@@ -96,6 +96,7 @@ pre.prompt { white-space: pre-wrap; word-break: break-word; background: var(--bg
 .talk { background: var(--slab); color: var(--slab-ink); border-radius: 8px; padding: 12px 14px; min-height: 120px; }
 .talk .you { margin: 10px 0 4px; color: #aab3b3; }
 .talk .them { margin: 4px 0 2px; color: var(--subtitle); font-size: 15px; text-shadow: 0 1px 0 #000; }
+.talk .think { margin: 6px 0 0; color: #8fa3a8; font-style: italic; font-size: 13px; }
 .talk .tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0; }
 .talk .pill { border-color: #485155; color: #b9c1c1; }
 .talk .pill.neg { border-color: #c8745f; color: #e39a88; }
@@ -565,6 +566,7 @@ function testTab() {
   T.turns.forEach((t, i) => {
     const last = i === T.turns.length - 1 && !T.memory;
     if (t.player) talk.append(h("div", { class: "you" }, name + ": " + t.player));
+    if (t.think) talk.append(h("div", { class: "think", title: "What they privately made of your line. Never shown to the player. The feel score follows from it, and it feeds their memory." }, "thinks: " + t.think));
     talk.append(h("div", { class: "them" }, t.speaker + ": " + t.say),
       h("div", { class: "tags" }, h("span", { class: "pill" }, "mood " + t.mood), h("span", { class: "pill" }, "posture " + t.posture), h("span", { class: "pill" + (t.move === "leave" || t.move === "turn_away" ? " neg" : "") }, "move " + t.move),
         h("span", { class: "pill" + (t.feel > 0 ? " share" : t.feel < 0 ? " neg" : "") }, "feel " + (t.feel > 0 ? "+" : "") + t.feel),

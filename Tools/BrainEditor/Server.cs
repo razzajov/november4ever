@@ -842,6 +842,7 @@ namespace NovemberForever.BrainEditor
             o["plan_rejected"] = r.PlanRejected;
             o["replies"] = new JArray(r.Replies.ToArray());
             o["failed"] = r.Failed; o["fail_reason"] = r.FailReason;
+            o["think"] = r.Think;
             o["notes"] = new JArray(r.Notes.ToArray());
             o["raw"] = new JArray(t.Model.Raw.ToArray());
             o["ms"] = t.Model.Ms;
