@@ -79,19 +79,27 @@ seed = 2724
 image = "concepts/Elena.png"
 rig = "skintokens"
 
+# upper_pitch on sit: the generated sit slouches back about 30 degrees; this tips the upper body forward (retarget option).
+# torso = "rest": keep the rig's own posture for hips/spine/neck/head (use it when a local leans back or looks up in idle).
 # Everyday clip set (Kimodo, 30 fps). Generated once on Tyler; every other local reuses the same source BVHs
 # (bvh = ...), so all locals share one set of motions retargeted onto their own rig.
 [assets.Tyler_st.motions]
-idle = { prompt = "A person stands still and relaxed with both arms hanging loosely at the sides, breathing calmly and shifting weight slightly.", seconds = 6.0, loop = true, seed = 41 }
-walk = { prompt = "A person walks forward at a slow, relaxed pace with arms swinging gently at the sides.", seconds = 2.4, loop = true, seed = 42 }
-talk = { prompt = "A person stands in place having a calm conversation, making small gestures with one hand in front of the body and nodding slightly.", seconds = 5.0, loop = true, seed = 43 }
-sit = { prompt = "A person sits still on a chair with hands resting on the thighs.", seconds = 4.0, loop = true, root = "static", seed = 44 }
-
-[assets.Elena_st.motions]
+# Generated once with Kimodo from these prompts (seeds 41-44), now read back from the saved BVHs so a settings
+# change never regenerates them:
+#   idle = { prompt = "A person stands still and relaxed with both arms hanging loosely at the sides, breathing calmly and shifting weight slightly.", seconds = 6.0, loop = true, seed = 41 }
+#   walk = { prompt = "A person walks forward at a slow, relaxed pace with arms swinging gently at the sides.", seconds = 2.4, loop = true, seed = 42 }
+#   talk = { prompt = "A person stands in place having a calm conversation, making small gestures with one hand in front of the body and nodding slightly.", seconds = 5.0, loop = true, seed = 43 }
+#   sit = { prompt = "A person sits still on a chair with hands resting on the thighs.", seconds = 4.0, loop = true, root = "static", seed = 44 }
 idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
-sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", upper_pitch = 15 }
+
+[assets.Elena_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", upper_pitch = 15, torso = "rest" }
 
 # Riley, 24, they/them, Lamplight dishwasher. The player character.
 # pick (2026-12-06): concepts.toml Riley_ref_2431, green work jacket (style_ref = Elena's concept; Tyler's kept giving Tyler's face)
@@ -106,7 +114,7 @@ rig = "skintokens"
 idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
-sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
 # Rick Kowalczyk, 56, Lamplight manager (look brief: project files locals/rick.json)
 [assets.Rick_st]
@@ -164,7 +172,7 @@ rig = "skintokens"
 idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
-sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
 # Jonah Kessler, 29, hardware store. pick (2026-12-06, Jov "go"): concepts.toml Jonah_ref_2902 (style_ref = Elena's concept)
 [assets.Jonah_st]
@@ -192,7 +200,7 @@ rig = "skintokens"
 idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
-sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
 # Marcus Bell, 41, rail yard labourer (Marcus thread).
 # pick (2026-12-06): concepts.toml Marcus_ref_4113 (style_ref = Elena's concept, reworded; text-only came out cartoony)
@@ -207,7 +215,7 @@ rig = "skintokens"
 idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
-sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
 # Chloe Ames, 27, county clerk at the Annex.
 # pick (2026-12-06): concepts.toml Chloe_ref_2754 (style_ref = Elena's concept): dark-blonde hair down, belted camel coat, tall brown boots
@@ -222,7 +230,7 @@ rig = "skintokens"
 idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
-sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", upper_pitch = 15 }
 
 # Dani Reyes, 24, night aide at Birchwood (look brief: project files locals/dani.md)
 # pick (2026-12-06): concepts.toml Dani_ref_2446 (style_ref = Elena's concept)
@@ -237,18 +245,4 @@ rig = "skintokens"
 idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
-sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static" }
-
-# Nadia Okafor, 26, bartender at the Millrace. pick (2026-12-06): concepts.toml Nadia_ref_2603 (the only candidate that kept her dark skin)
-[assets.Nadia_st]
-prompt = "Nadia (SkinTokens rig)"
-height = 1.78
-seed = 2603
-image = "concepts/Nadia.png"
-rig = "skintokens"
-
-[assets.Nadia_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
-walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
-talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
-sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", upper_pitch = 15 }

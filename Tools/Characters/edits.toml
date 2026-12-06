@@ -1,0 +1,50 @@
+﻿# Small edits to an existing concept (keeps the character, changes details). Used for Elena's written look.
+[project]
+name = "november_edits"
+output = "out/_concepts"
+
+[tools]
+blender = "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"
+
+[comfy]
+url = "http://127.0.0.1:8188"
+output_dir = "C:/New-Comfy-UI/output"
+
+[concept]
+style_ref_prompt = "Keep this exact character: the same face, body, clothes, art style, lighting, A-pose, framing and plain background. Change only this: {prompt}"
+workflow = "D:/Projects/Asset-Pipeline/workflows/zimage_concept.api.json"
+style = ""
+
+[defaults]
+type = "character"
+
+[assets.Elena_edit_2761]
+prompt = "add a pair of dark red framed glasses resting on top of her head, pushed up into the hair just above the forehead, and a bright yellow pencil stuck sideways through the hair bun. Her eyes are grey and uncovered. Give her a very slight lopsided smile."
+style_ref = "concepts/Elena_base2.png"
+pose_ref = false
+seed = 2761
+[assets.Elena_edit_2762]
+prompt = "add a pair of dark red framed glasses resting on top of her head, pushed up into the hair just above the forehead, and a bright yellow pencil stuck sideways through the hair bun. Her eyes are grey and uncovered. Give her a very slight lopsided smile."
+style_ref = "concepts/Elena_base2.png"
+pose_ref = false
+seed = 2762
+[assets.Elena_edit_2763]
+prompt = "add a pair of dark red framed glasses resting on top of her head, pushed up into the hair just above the forehead, and a bright yellow pencil stuck sideways through the hair bun. Her eyes are grey and uncovered. Give her a very slight lopsided smile."
+style_ref = "concepts/Elena_base2.png"
+pose_ref = false
+seed = 2763
+[assets.Elena_edit_2771]
+prompt = "add a pair of dark red framed glasses resting on top of her head, pushed up into the hair just above the forehead, and a small short yellow pencil stuck through the hair bun at the back. Keep her face, her eyes and her serious expression exactly as they are."
+style_ref = "concepts/Elena_base2.png"
+pose_ref = false
+seed = 2771
+[assets.Elena_edit_2772]
+prompt = "add a pair of dark red framed glasses resting on top of her head, pushed up into the hair just above the forehead, and a small short yellow pencil stuck through the hair bun at the back. Keep her face, her eyes and her serious expression exactly as they are."
+style_ref = "concepts/Elena_base2.png"
+pose_ref = false
+seed = 2772
+[assets.Elena_edit_2773]
+prompt = "add a pair of dark red framed glasses resting on top of her head, pushed up into the hair just above the forehead, and a small short yellow pencil stuck through the hair bun at the back. Keep her face, her eyes and her serious expression exactly as they are."
+style_ref = "concepts/Elena_base2.png"
+pose_ref = false
+seed = 2773
