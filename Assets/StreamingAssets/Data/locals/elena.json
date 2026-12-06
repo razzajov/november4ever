@@ -388,7 +388,10 @@
     },
     "other_local_present": {
       "tyler": [
-        "Chapter six, Tyler. Not most of chapter six.",
+        {
+          "line": "Chapter six, Tyler. Not most of chapter six.",
+          "needs": "ged"
+        },
         "It's tea. It has always been tea.",
         "Four dollars twenty. I'm choosing not to see it."
       ],
