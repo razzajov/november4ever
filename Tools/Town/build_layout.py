@@ -42,6 +42,10 @@ LOOKS = {
 # Spots that get more than an anchor.
 SPOT_PROPS = {"level_crossing": "crossing", "last_streetlight": "streetlight", "footbridge": "footbridge"}
 
+# Places where the player can sit and let time pass. The plan's own "wait" marks are kept too.
+WAIT = {"bench", "bus_stop", "diner", "library", "laundromat", "bar", "ridge_lookout", "stop_depot", "stop_school",
+        "stop_pell", "stop_park", "park"}
+
 # Small walkable yards the plan describes in words.
 EXTRA_AREAS = [
     dict(id="annex_car_park", name="Annex car park", kind="car_park", outline=[[-52, -19.5], [-39.5, -19.5], [-39.5, -7.5], [-52, -7.5]], walkable=True, anchor="annex_car_park"),
@@ -75,11 +79,15 @@ def main():
         if q.get("interior") not in BUILT_INTERIORS and q.get("enterable"):
             q["interior"] = "empty"          # the room is there; its furniture is a later job
         q.update(LOOKS.get(p["id"], {}))
+        if p.get("wait") or p["id"] in WAIT:
+            q["wait"] = True
         if p["id"] in SPOT_PROPS:
             q["prop"] = SPOT_PROPS[p["id"]]
         out["places"].append(q)
     for a in plan["areas"] + EXTRA_AREAS:
         b = {k: a[k] for k in ("id", "name", "kind", "outline", "walkable", "gates", "anchor") if k in a}
+        if a.get("wait") or a["id"] in WAIT:
+            b["wait"] = True
         if a["id"] == "rail_yard":
             b.pop("anchor", None)            # people stand on the apron inside the gate, not on the tracks
         out["areas"].append(b)

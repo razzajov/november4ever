@@ -503,7 +503,8 @@
    "wall": "brick_tan",
    "sign": "LAMPLIGHT DINER",
    "awning": "awning_red",
-   "height": 7.2
+   "height": 7.2,
+   "wait": true
   },
   {
    "id": "laundromat",
@@ -529,7 +530,8 @@
    "style": "shop",
    "wall": "brick_red",
    "sign": "WASH-O-MAT",
-   "door_offset": -1.5
+   "door_offset": -1.5,
+   "wait": true
   },
   {
    "id": "bus_stop",
@@ -542,7 +544,8 @@
    "enterable": false,
    "public": true,
    "prop": "bus_shelter",
-   "doors": []
+   "doors": [],
+   "wait": true
   },
   {
    "id": "hardware",
@@ -648,7 +651,8 @@
    "style": "civic",
    "wall": "brick_red",
    "sign": "HARLAN MILLS PUBLIC LIBRARY",
-   "height": 4.4
+   "height": 4.4,
+   "wait": true
   },
   {
    "id": "bench",
@@ -661,7 +665,8 @@
    "enterable": false,
    "public": true,
    "prop": "bench",
-   "doors": []
+   "doors": [],
+   "wait": true
   },
   {
    "id": "flats_elena",
@@ -791,7 +796,8 @@
    "doors": [],
    "style": "shop",
    "wall": "brick_brown",
-   "sign": "THE MILLRACE"
+   "sign": "THE MILLRACE",
+   "wait": true
   },
   {
    "id": "marcus_duplex",
@@ -947,7 +953,8 @@
    "enterable": false,
    "public": true,
    "prop": "bus_shelter",
-   "doors": []
+   "doors": [],
+   "wait": true
   },
   {
    "id": "bodega",
@@ -998,7 +1005,8 @@
    "enterable": false,
    "public": true,
    "prop": "bus_shelter",
-   "doors": []
+   "doors": [],
+   "wait": true
   },
   {
    "id": "stop_pell",
@@ -1011,7 +1019,8 @@
    "enterable": false,
    "public": true,
    "prop": "bus_shelter",
-   "doors": []
+   "doors": [],
+   "wait": true
   },
   {
    "id": "stop_park",
@@ -1024,7 +1033,8 @@
    "enterable": false,
    "public": true,
    "prop": "bus_shelter",
-   "doors": []
+   "doors": [],
+   "wait": true
   },
   {
    "id": "church",
@@ -1057,7 +1067,8 @@
    "enterable": false,
    "public": true,
    "prop": "bench",
-   "doors": []
+   "doors": [],
+   "wait": true
   },
   {
    "id": "last_streetlight",
@@ -1114,7 +1125,8 @@
      70,
      225
     ]
-   ]
+   ],
+   "wait": true
   },
   {
    "id": "cemetery",
