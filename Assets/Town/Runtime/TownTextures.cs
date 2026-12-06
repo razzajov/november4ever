@@ -13,6 +13,10 @@ namespace NovemberForever.Town
 
         public static Texture2D Generate(string kind)
         {
+            // A finished texture file wins. Tools/Town/gen_textures.py makes these with ComfyUI.
+            var made = Resources.Load<Texture2D>("TownTextures/" + kind);
+            if (made != null) return made;
+
             int seed = 17;
             unchecked { foreach (char c in kind) seed = seed * 31 + c; }
             var rng = new System.Random(seed);

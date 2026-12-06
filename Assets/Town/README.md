@@ -33,3 +33,8 @@ Unity -batchmode -projectPath . -executeMethod NovemberForever.Town.Editor.TownB
 ```
 
 Builds the street, checks every required anchor is on the NavMesh and reachable from the diner, and writes screenshots and `verify.txt`. Exit code 0 means pass.
+
+## Textures
+
+Surfaces are 256 px tiles in `Resources/TownTextures/<kind>.png`, generated with ComfyUI by `python Tools/Town/gen_textures.py` (ComfyUI must be running; `--force <kind>` regenerates one, `--process` only refits the raws). Each is a light, colour-neutral tile; the palette tint in `TownPalette` sets the colour, so one brick image serves every brick wall. A kind with no file falls back to the texture drawn in code by `TownTextures`.
+
