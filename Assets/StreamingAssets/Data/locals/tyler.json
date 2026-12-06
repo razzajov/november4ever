@@ -41,7 +41,7 @@
     { "from": "10:00", "to": "10:30", "place": "diner_door", "activity": "on a smoke break out front, apron still on" },
     { "from": "10:30", "to": "14:00", "place": "diner", "activity": "working the fryer through lunch", "fixed": true },
     { "from": "14:00", "to": "15:00", "place": "bench", "activity": "sitting on the bench after the shift, feet aching, not ready to go anywhere" },
-    { "from": "15:00", "to": "16:00", "place": "library", "activity": "at a back table in the library with Elena and a workbook you keep face down", "fixed": true },
+    { "from": "15:00", "to": "16:00", "place": "library_table", "activity": "at a back table in the library with Elena and a workbook you keep face down", "fixed": true },
     { "from": "16:00", "to": "17:30", "place": "bus_stop", "activity": "hanging around the bus shelter, not waiting for a bus" },
     { "from": "17:30", "to": "18:30", "place": "laundromat_door", "activity": "waiting on a load of Cody's school clothes at the laundromat" },
     { "from": "18:30", "to": "24:00", "place": "flats_tyler_door", "activity": "at home with Cody" }

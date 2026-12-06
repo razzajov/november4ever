@@ -112,7 +112,7 @@ namespace NovemberForever.Game
             Vector3 dir = wanted - pivot;
             RaycastHit hit;
             if (Physics.SphereCast(pivot, 0.2f, dir.normalized, out hit, dir.magnitude, ~0, QueryTriggerInteraction.Ignore) && hit.collider.GetComponentInParent<PlayerController>() == null)
-                wanted = pivot + dir.normalized * Mathf.Max(0.4f, hit.distance - 0.05f);
+                wanted = pivot + dir.normalized * Mathf.Max(1.6f, hit.distance - 0.05f);
 
             transform.position = wanted;
             transform.rotation = Quaternion.LookRotation((pivot + rot * new Vector3(Shoulder * 0.6f, 0, 6f)) - wanted, Vector3.up);

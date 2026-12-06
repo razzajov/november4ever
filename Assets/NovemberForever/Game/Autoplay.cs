@@ -123,9 +123,12 @@ namespace NovemberForever.Game
             game.Player.ScriptedMove = null;
             yield return Say("I came back because my mum got sick. she's better now.");
             yield return Shot("elena-mum");
-            // Walk off without a goodbye.
+            // Stand still, let her stop, then walk off without a goodbye.
+            yield return Say("anyway. this is me");
+            if (game.Partner != null) game.Partner.MoveTag = "stop";
             yield return Walk(7.0f);
             game.Player.ScriptedMove = null;
+            if (game.Partner != null) game.EndConversation("goodbye");
             Log("Walked off. Partner is now " + (game.Partner == null ? "none" : game.Partner.Id));
             yield return new WaitForSecondsRealtime(6f);
 

@@ -354,6 +354,8 @@ namespace NovemberForever.Game
             }
         }
 
+        static Material greyBox;
+
         public static GameObject Box(PrimitiveType type, Transform parent, Vector3 localPosition, Vector3 scale, Color color)
         {
             var o = GameObject.CreatePrimitive(type);
@@ -361,6 +363,8 @@ namespace NovemberForever.Game
             o.transform.localPosition = localPosition;
             o.transform.localScale = scale;
             var renderer = o.GetComponent<Renderer>();
+            if (greyBox == null) greyBox = Resources.Load<Material>("GreyBox");
+            if (greyBox != null) renderer.sharedMaterial = greyBox;
             var block = new MaterialPropertyBlock();
             block.SetColor("_BaseColor", color);
             block.SetColor("_Color", color);

@@ -235,7 +235,7 @@ namespace NovemberForever.Sim
             else if (mins > 0 && mins <= 45) sb.Append("In ").Append(mins).Append(" minutes you have to be: ").Append(what).Append(". Wrap up soon and leave when you have to.\n");
             else if (mins > 45 && mins <= 180) sb.Append("Coming up in an hour or two: ").Append(what).Append(".\n");
 
-            sb.Append("\nWHAT YOU KNOW ABOUT ").Append(player.Name.ToUpperInvariant()).Append("\n").Append(def.KnowsPlayer).Append("\n")
+            sb.Append("\nWHAT YOU KNOW ABOUT ").Append(player.Name.ToUpperInvariant()).Append("\n").Append(def.KnowsPlayer).Append(" (").Append(player.Pronouns).Append(")\n")
               .Append("How you feel about them: ").Append(WarmthWords(state.Warmth)).Append("; ").Append(TrustWords(state.Trust)).Append(".\n");
             if (state.LastTalkAbs >= 0)
             {
@@ -429,7 +429,8 @@ namespace NovemberForever.Sim
             string player = sim.Player.Name;
             var sb = new StringBuilder();
             sb.Append("You keep the memory of ").Append(def.FullName).Append(", ").Append(def.Age).Append(", ").Append(def.Job)
-              .Append(". Write in the first person, as ").Append(def.Name).Append(" would remember it, plain and specific.\n\n");
+              .Append(". Write in the first person, as ").Append(def.Name).Append(" would remember it, plain and specific. Refer to ")
+              .Append(player).Append(" by name or as ").Append(sim.Player.Pronouns).Append(".\n\n");
             sb.Append("What ").Append(def.Name).Append(" already remembered about ").Append(player).Append(":\n")
               .Append(string.IsNullOrEmpty(state.Summary) ? "(nothing yet beyond: " + def.KnowsPlayer + ")" : state.Summary).Append("\n");
             foreach (var f in state.Facts) sb.Append("- (day ").Append(f.Day).Append(") ").Append(f.Text).Append("\n");

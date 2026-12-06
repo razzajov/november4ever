@@ -15,6 +15,7 @@ namespace NovemberForever.EditorTools
     {
         const string MainScene = "Assets/NovemberForever/Scenes/Main.unity";
         const string TownScene = "Assets/Town/Scenes/CoreStrip.unity";
+        const string GreyBox = "Assets/NovemberForever/Resources/GreyBox.mat";
 
         /// <summary>Creates the bootstrap scene if it is missing and sets the build's scene list.</summary>
         [MenuItem("November Forever/Set Up Scenes")]
@@ -26,6 +27,15 @@ namespace NovemberForever.EditorTools
                 var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 new GameObject("Game").AddComponent<GameRoot>();
                 EditorSceneManager.SaveScene(scene, MainScene);
+            }
+
+            // Runtime-made capsules need a material that is in the build.
+            if (!File.Exists(GreyBox))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(GreyBox));
+                var material = new Material(Shader.Find("Universal Render Pipeline/Simple Lit"));
+                material.SetFloat("_Smoothness", 0f);
+                AssetDatabase.CreateAsset(material, GreyBox);
             }
 
             var scenes = new List<EditorBuildSettingsScene> { new EditorBuildSettingsScene(MainScene, true) };

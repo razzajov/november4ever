@@ -4,6 +4,11 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/NovemberForever/Scenes/Main.unity
+    guid: 0080ab9b35863fd4383432ad9f1d5056
+  - enabled: 1
+    path: Assets/Town/Scenes/CoreStrip.unity
+    guid: 538137497e1e51b4b89280500d23ae4b
   m_configObjects: {}
-  m_UseUCBPForAssetBundles: 0

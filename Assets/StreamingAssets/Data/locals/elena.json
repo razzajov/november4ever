@@ -39,7 +39,7 @@
     { "from": "08:50", "to": "12:00", "place": "library", "activity": "working the front desk at the library", "fixed": true },
     { "from": "12:00", "to": "13:00", "place": "bench", "activity": "eating lunch on the bench with a paperback" },
     { "from": "13:00", "to": "15:00", "place": "library", "activity": "working the front desk at the library", "fixed": true },
-    { "from": "15:00", "to": "16:00", "place": "library", "activity": "at a back table in the library, going through a workbook with Tyler", "fixed": true },
+    { "from": "15:00", "to": "16:00", "place": "library_table", "activity": "at a back table in the library, going through a workbook with Tyler", "fixed": true },
     { "from": "16:00", "to": "17:00", "place": "library", "activity": "shelving returns and closing up the library", "fixed": true },
     { "from": "17:00", "to": "18:00", "place": "laundromat_door", "activity": "waiting on a load at the laundromat" },
     { "from": "18:00", "to": "18:45", "place": "diner", "activity": "waiting at the diner counter for soup to take home to her dad" },

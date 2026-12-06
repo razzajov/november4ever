@@ -86,7 +86,7 @@ namespace NovemberForever.SimCli
             g.Clock.Set(1, 10 * 60 + 10);
             Check(g.Residents.WhereIs("tyler").Place == "diner_door", "Tyler is out front on his break");
             g.Clock.Set(1, 15 * 60 + 30);
-            Check(g.Residents.WhereIs("tyler").Place == "library" && g.Residents.WhereIs("elena").Place == "library", "both are in the library at 15:30");
+            Check(g.Residents.WhereIs("tyler").Place == "library_table" && g.Residents.WhereIs("elena").Place == "library_table", "both are in the library at 15:30");
             g.Clock.Set(1, 23 * 60);
             Check(g.Residents.WhereIs("elena").Place == "flats_elena_door", "Elena is home at night");
             string what;

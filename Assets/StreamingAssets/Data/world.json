@@ -14,6 +14,7 @@
     { "id": "diner", "name": "the Lamplight Diner", "public": true },
     { "id": "diner_door", "name": "the sidewalk outside the Lamplight Diner", "public": true },
     { "id": "library", "name": "the public library", "public": true },
+    { "id": "library_table", "name": "a table in the public library" },
     { "id": "library_door", "name": "the library steps", "public": true },
     { "id": "bench", "name": "the bench by the library", "public": true },
     { "id": "bus_stop", "name": "the bus shelter", "public": true },

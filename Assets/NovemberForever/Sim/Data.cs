@@ -46,6 +46,8 @@ namespace NovemberForever.Sim
         public string Name = "You";
         public int Age;
         public string About = "";
+        /// <summary>How locals refer to the player in the third person, such as "they/them".</summary>
+        public string Pronouns = "they/them";
         public string Home;
     }
 
