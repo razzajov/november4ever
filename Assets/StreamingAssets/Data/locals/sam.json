@@ -369,5 +369,136 @@
     }
   ],
   "look": "Tall and broad through the shoulders, gone a little soft at the middle and carrying it well. Thick hair that went silver in his thirties, cut short and kept neat, with eyebrows that stayed dark, which is the first thing people notice. Warm brown eyes with deep laugh lines, the kind that look at you as if you are the only stop on the route. Clean-shaven, a strong jaw, a good straight nose that was broken once and set well. Navy county transit jacket with the sleeves pushed up, forearms on the wheel, reading glasses in the breast pocket that he will not put on in front of anyone. A knit cap he carries and never wears. Outright good-looking, and the town has noticed for twenty years; he is the only one who has not quite caught up with it.",
-  "appeal": "The way he catches your eye in the big mirror and already knows your stop, and the slow smile that comes before he says your name."
+  "appeal": "The way he catches your eye in the big mirror and already knows your stop, and the slow smile that comes before he says your name.",
+  "barks": {
+    "entered": {
+      "low": [
+        "Two-fifty.",
+        "Morning.",
+        "Find a seat."
+      ],
+      "mid": [
+        "Morning. Two-fifty, or a good story.",
+        "There they are. Where to?",
+        "Sit up front if you like, nobody does."
+      ],
+      "high": [
+        "Back left seat's free. Kept it warm for you.",
+        "Well now. I was wondering when you'd turn up.",
+        "Seven down's still beating me. Sit, I need you."
+      ]
+    },
+    "returned_after_absence": {
+      "low": [
+        "Huh. Thought you'd gone again.",
+        "Been a while."
+      ],
+      "mid": [
+        "Thought I'd lost you to the city again.",
+        "There you are. I counted you missing two days running.",
+        "Well, look who remembered the bus."
+      ],
+      "high": [
+        "I've been holding the door at your stop for nobody.",
+        "Don't do that to an old man. Sit down and tell me where you've been.",
+        "Missed you up front. The county man's worse company."
+      ]
+    },
+    "late": {
+      "low": [
+        "Bus leaves when it leaves.",
+        "Next one's in forty minutes."
+      ],
+      "mid": [
+        "Cutting it fine.",
+        "I held it thirty seconds. Don't tell the county."
+      ],
+      "high": [
+        "I'd have waited another minute. Don't tell anyone that either.",
+        "Run, I've got the door."
+      ]
+    },
+    "lingering": {
+      "low": [
+        "You getting on, or just keeping warm?",
+        "Door's letting the cold in."
+      ],
+      "mid": [
+        "Ride round once if you want. Thinking's cheaper on a bus.",
+        "You're welcome to the heater. It's about the only thing working."
+      ],
+      "high": [
+        "Stay put. You can get off when you've decided.",
+        "No charge for a second loop. Don't tell anyone."
+      ]
+    },
+    "weather": {
+      "low": [
+        "Fog's in.",
+        "Cold one."
+      ],
+      "mid": [
+        "Fog's in. I'll go by memory.",
+        "Four degrees and the heater's sulking.",
+        "Hasn't rained properly in weeks. Hasn't stopped trying, either."
+      ],
+      "high": [
+        "Fog like this, you can pretend the town goes on forever.",
+        "Same weather as the day you left. I remember thinking it suited you."
+      ]
+    },
+    "time_of_day": {
+      "low": [
+        "First run.",
+        "Last bus."
+      ],
+      "mid": [
+        "Nobody's awake on the first loop but me and the night shift.",
+        "Layover. Crossword. Don't tell Rick I'm sitting still.",
+        "Last bus. Town's got its lights on."
+      ],
+      "high": [
+        "Ride the 21:40 with me sometime. Best view in town, all of it lying.",
+        "Early for you. Something on your mind, or just couldn't sleep?"
+      ]
+    },
+    "other_local_present": {
+      "tyler": [
+        "Door's open, Tyler. Heater's working, for once.",
+        "Ask Tyler about that rattle. He'll tell you it's the blower motor. He'll be right.",
+        "Good kid, that one. Don't tell him I said."
+      ],
+      "elena": [
+        "Morning, Pell Street. You still read at the stop, I see.",
+        "Elena used to make me wait at her stop till she finished the page. Still does, some days.",
+        "Tell your dad the county's run by idiots. He'll enjoy agreeing."
+      ],
+      "walt": [
+        "Watch the step, Walt. I've got the canister.",
+        "Seven down, Walt. Eight letters, 'stubborn old man'.",
+        "Walt's Walt. Gets himself the rest of the way."
+      ],
+      "deb": [
+        "Evening, Deb. Seat's warm.",
+        "Deb, you eat today? Don't lie to the driver.",
+        "Night shift's on board. Everybody quiet."
+      ],
+      "dani": [
+        "Friday already? Thank you, Dani.",
+        "Dani, earbuds out. Your stop.",
+        "She'll pretend she's asleep. She's not."
+      ],
+      "rick": [
+        "Same stool, Rick. Same coffee you'll charge me for.",
+        "Rick's never once given me the coffee free. I respect that in a man."
+      ]
+    },
+    "to_self": [
+      "Come on, old girl. Start.",
+      "Seven down. Eight letters.",
+      "Ninety riders. Sure.",
+      "Somebody's got to drive it.",
+      "Mm. Well, that's that."
+    ]
+  }
 }
