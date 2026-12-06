@@ -74,8 +74,8 @@ namespace NovemberForever.Sim
             happening = where.Happening != null && where.Happening.Count > 0 ? where.Happening[random.Next(where.Happening.Count)] : null;
             sim.NotePlayerWith(localId);
             string opener = where.ForPlan
-                ? "[" + sim.Player.Name + " shows up, as arranged.]"
-                : "[" + sim.Player.Name + " comes up to you.]";
+                ? "[" + sim.Player.Name + " shows up, as arranged. Let them see that you noticed.]"
+                : "[" + sim.Player.Name + " comes up to you. Greet them your own way and start something: notice them, mention what is going on around you, or pick up from last time.]";
             return Exchange(opener, cancel);
         }
 
@@ -260,9 +260,12 @@ namespace NovemberForever.Sim
                   .Append(", ").Append(sim.PlaceName(p.Place)).Append(string.IsNullOrEmpty(p.Note) ? "" : " (" + p.Note + ")").Append("\n");
             }
 
+            sb.Append("\nBEING WORTH TALKING TO\nGuarded is fine. A dead end is not. Even when you are busy, tired or unsure of ").Append(player.Name)
+              .Append(", most of your replies should leave them something to pick up: a question back, something you noticed about them, a detail from your day, a dry remark with a hook in it, or something from last time. You start things too. If you remember something about them, bring it up yourself. Short is good; flat is not.\n");
+
             sb.Append("\nHOW TO REPLY\nReply with one JSON object and nothing else:\n")
               .Append("{\"say\": \"...\", \"mood\": \"...\", \"posture\": \"...\", \"move\": \"...\", \"feel\": 0, \"plan\": null}\n")
-              .Append("- say: only the words you speak out loud. One or two short sentences, 30 words at most. No actions, no asterisks, no narration, no emoji. Talk like a real person in a cold street, not like a helper. Do not ask a question every time.\n")
+              .Append("- say: only the words you speak out loud. One or two short sentences, 30 words at most. No actions, no asterisks, no narration, no emoji. Talk like a real person in a cold street, not like a helper.\n")
               .Append("- mood: your face right now. One of: ").Append(string.Join(", ", Tags.Moods)).Append(".\n")
               .Append("- posture: what your hands and body are doing. One of: ").Append(string.Join(", ", Tags.Postures)).Append(".\n")
               .Append("- move: walk_with (keep walking beside them), stop (stand still to talk), turn_away (you are closing off), leave (you end the conversation and go). Use leave when you have to be somewhere, when you are done, or when they have gone too far.\n")

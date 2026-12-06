@@ -277,7 +277,7 @@ namespace NovemberForever.SimCli
             Check(p.Contains("In 30 minutes you have to be"), "the next obligation is in the prompt");
             g.Residents.States["tyler"].Trust = 80;
             Check(g.Conversation.BuildSystemPrompt("tyler").Contains("you would talk about it with Riley"), "high trust: he may open up");
-            Check(p.Length < 10000, "prompt stays small: " + p.Length);
+            Check(p.Length < 12000, "prompt stays small: " + p.Length);
             Check(!p.Contains("truck story"), "secrets far beyond current trust are not in the prompt");
 
             llm.Replies.Enqueue(Ok);
