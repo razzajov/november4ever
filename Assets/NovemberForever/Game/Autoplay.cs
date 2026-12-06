@@ -48,6 +48,7 @@ namespace NovemberForever.Game
             if (r != null)
                 Log(r.Speaker + ": " + r.Say + "   [mood " + r.Mood + ", posture " + r.Posture + ", move " + r.Move + ", feel " + r.Feel
                     + (r.Plan != null ? ", plan " + r.Plan.Place + " " + r.Plan.Minute : "") + (r.Failed ? ", FAILED " + r.FailReason : "") + "]");
+            if (r != null && game.Partner != null) Log("    could say: " + string.Join(" | ", r.Replies.ToArray()));
             yield return new WaitForSecondsRealtime(0.4f);
         }
 
@@ -65,6 +66,15 @@ namespace NovemberForever.Game
             game.Player.Teleport(p, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
             yield return new WaitForSecondsRealtime(0.5f);
             Log("--- with " + localId + " at " + game.Session.Residents.WhereIs(localId).Place + ", visible " + actor.Visible + ", pos " + actor.transform.position);
+        }
+
+        IEnumerator Pick(int index)
+        {
+            if (game.Partner == null || game.LastReply == null || index >= game.LastReply.Replies.Count) { Log("(nothing to pick)"); yield break; }
+            Log(game.Session.Player.Name + " (picked " + (index + 1) + "): " + game.LastReply.Replies[index]);
+            game.PickSuggestion(index);
+            yield return null;
+            yield return WaitReply();
         }
 
         IEnumerator Say(string line, bool screenshotTyping = false)
@@ -100,7 +110,7 @@ namespace NovemberForever.Game
             yield return null;
             yield return WaitReply();
             yield return Shot("tyler-greets");
-            yield return Say("hey. rough morning back there?", true);
+            yield return Pick(0);
             yield return Shot("tyler-reply");
             yield return Say("my brother was into trains at that age too. what's Cody into about them?");
             yield return Shot("tyler-cody");
@@ -115,7 +125,7 @@ namespace NovemberForever.Game
             yield return null;
             yield return WaitReply();
             yield return Shot("elena-greets");
-            yield return Say("mind if I sit? what are you reading");
+            yield return Pick(1);
             yield return Shot("elena-reply");
             game.Player.Teleport(game.Player.transform.position, 90f);
             yield return Walk(1.0f);

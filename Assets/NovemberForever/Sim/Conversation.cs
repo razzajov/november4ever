@@ -18,6 +18,8 @@ namespace NovemberForever.Sim
         public int Feel;
         public Commitment Plan;
         public string PlanRejected;
+        /// <summary>Three things the player might say next. Offered, never applied to any state.</summary>
+        public List<string> Replies = new List<string>();
         /// <summary>The model call or its output failed and a safe line was used instead.</summary>
         public bool Failed;
         public string FailReason;
@@ -39,6 +41,9 @@ namespace NovemberForever.Sim
     {
         public const int MaxPlayerChars = 300;
         public const int MaxSayChars = 280;
+        public const int SuggestedReplies = 3;
+        public const int MaxSuggestedChars = 100;
+        public const int MaxSuggestedWords = 16;
         public const int MaxTurnsInPrompt = 16;
         /// <summary>A secret is in the prompt only when its trust level is within this of the current trust.</summary>
         public const int PrivateHorizon = 30;
@@ -264,7 +269,7 @@ namespace NovemberForever.Sim
               .Append(", most of your replies should leave them something to pick up: a question back, something you noticed about them, a detail from your day, a dry remark with a hook in it, or something from last time. You start things too. If you remember something about them, bring it up yourself. Short is good; flat is not.\n");
 
             sb.Append("\nHOW TO REPLY\nReply with one JSON object and nothing else:\n")
-              .Append("{\"say\": \"...\", \"mood\": \"...\", \"posture\": \"...\", \"move\": \"...\", \"feel\": 0, \"plan\": null}\n")
+              .Append("{\"say\": \"...\", \"mood\": \"...\", \"posture\": \"...\", \"move\": \"...\", \"feel\": 0, \"plan\": null, \"replies\": [\"...\", \"...\", \"...\"]}\n")
               .Append("- say: only the words you speak out loud. One or two short sentences, 30 words at most. No actions, no asterisks, no narration, no emoji. Talk like a real person in a cold street, not like a helper.\n")
               .Append("- mood: your face right now. One of: ").Append(string.Join(", ", Tags.Moods)).Append(".\n")
               .Append("- posture: what your hands and body are doing. One of: ").Append(string.Join(", ", Tags.Postures)).Append(".\n")
@@ -280,7 +285,8 @@ namespace NovemberForever.Sim
                 sb.Append(place.Id).Append(" (").Append(place.Name).Append(")");
                 first = false;
             }
-            sb.Append(".\nLines in [square brackets] describe what is happening. They are not speech.");
+            sb.Append(".\n- replies: exactly three things ").Append(player.Name).Append(" might say back to you next. These are their words, in their voice, not yours: plain, first person, 12 words at most each, about this moment and never generic. The three go different ways. First, toward you: about what you just said or how your day is going. Second, something of their own: a bit about their day or themselves. Third, practical: suggest meeting up, ask or offer a small favour, or, if things are winding down, a way to say goodbye. Build them only from what ").Append(player.Name).Append(" could know: what has been said out loud here, what you remember them telling you, plans between you, and what is plainly visible. Get their own facts right and do not make up a past for them. They must never mention or hint at anything you have kept to yourself. They are only offered; they do not change what you know or feel. Past turns are shown without this field; always include it.");
+            sb.Append("\nLines in [square brackets] describe what is happening. They are not speech.");
             return sb.ToString();
         }
 
@@ -355,7 +361,36 @@ namespace NovemberForever.Sim
                 if (result.Accepted == null)
                     correction = "You realise you cannot actually make the plan you just agreed to (" + result.RejectedBecause + "). Say so and suggest something that works.";
             }
+            reply.Replies = CleanSuggestions(o["replies"] as JArray, def);
             return reply;
+        }
+
+        /// <summary>
+        /// Suggested player lines are checked like the tags. Anything malformed is dropped,
+        /// and if three good ones are not left, safe generic ones are offered instead.
+        /// </summary>
+        List<string> CleanSuggestions(JArray items, LocalDef def)
+        {
+            var good = new List<string>();
+            if (items != null)
+                foreach (var item in items)
+                {
+                    if (item.Type != JTokenType.String || good.Count >= SuggestedReplies) continue;
+                    string line = CleanPlayerLine(((string)item).Replace("*", ""));
+                    foreach (var prefix in new[] { sim.Player.Name + ":", "You:" })
+                        if (line.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) line = line.Substring(prefix.Length).Trim();
+                    if (line.Length >= 2 && line[0] == '"' && line[line.Length - 1] == '"') line = line.Substring(1, line.Length - 2).Trim();
+                    if (line.Length < 2 || line.Length > MaxSuggestedChars) continue;
+                    if (line.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Length > MaxSuggestedWords) continue;
+                    if (good.Exists(x => string.Equals(x, line, StringComparison.OrdinalIgnoreCase))) continue;
+                    good.Add(line);
+                }
+            return good.Count == SuggestedReplies ? good : GenericSuggestions(def);
+        }
+
+        public static List<string> GenericSuggestions(LocalDef def)
+        {
+            return new List<string> { "How's your day going?", "Not much going on with me today.", "I should get going. See you around." };
         }
 
         static string StrRaw(JObject o, string key)
@@ -409,7 +444,7 @@ namespace NovemberForever.Sim
             var def = sim.Defs[localId];
             var state = sim.States[localId];
             string line = def.FallbackLines.Count > 0 ? def.FallbackLines[random.Next(def.FallbackLines.Count)] : "Sorry. Lost my thread for a second.";
-            return new Reply { Speaker = def.Name, Say = line, Mood = "distracted", Posture = state.Posture, Move = "stop", Failed = true, FailReason = reason };
+            return new Reply { Speaker = def.Name, Say = line, Mood = "distracted", Posture = state.Posture, Move = "stop", Failed = true, FailReason = reason, Replies = GenericSuggestions(def) };
         }
 
         static string RawFor(Reply r)

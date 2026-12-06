@@ -130,6 +130,17 @@ namespace NovemberForever.Game
                 bottom -= 80f;
             }
 
+            // Things you could say, for when nothing comes to mind. Typing is always there too.
+            bool offering = Partner != null && !Typing && !Waiting && LastReply != null && LastReply.Replies.Count > 0;
+            if (offering)
+            {
+                var pick = new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 23 };
+                float y = H - 58f - LastReply.Replies.Count * 34f;
+                for (int i = 0; i < LastReply.Replies.Count; i++)
+                    Outlined(new Rect(textX - 100f, y + i * 34f, textWidth + 200f, 34f), (i + 1) + "   " + LastReply.Replies[i], pick, new Color(0.93f, 0.93f, 0.9f, 0.92f));
+                bottom = y - 14f;
+            }
+
             // Subtitle bar.
             string subtitle = null;
             Color subtitleColor = SubtitleYellow;
@@ -162,7 +173,7 @@ namespace NovemberForever.Game
             }
             else if (Partner != null && !Typing && !Waiting)
             {
-                Outlined(new Rect(0, H - 50f, W, 34f), "Enter   Say something        Esc   Leave it there", new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter }, new Color(1, 1, 1, 0.6f));
+                Outlined(new Rect(0, H - 46f, W, 34f), offering ? "1 2 3   Say one of these        Enter   Say something else        Esc   Leave it there" : "Enter   Say something        Esc   Leave it there", new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter }, new Color(1, 1, 1, 0.6f));
             }
 
             if (fade > 0f)

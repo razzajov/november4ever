@@ -46,6 +46,7 @@ namespace NovemberForever.SimCli
             Clock();
             Whereabouts();
             await Tagging();
+            await Suggestions();
             await FailedCalls();
             await Plans();
             await MemoryAndGossip();
@@ -92,6 +93,42 @@ namespace NovemberForever.SimCli
             string what;
             g.Clock.Set(1, 14 * 60 + 30);
             Check(g.Residents.MinutesToObligation("tyler", out what) == 30, "Tyler has 30 minutes before the library");
+        }
+
+        static async Task Suggestions()
+        {
+            var llm = new ScriptedLlm();
+            var g = New(llm);
+            g.Clock.Set(1, 10 * 60 + 5);
+            int warmth = g.Residents.States["tyler"].Warmth;
+
+            llm.Replies.Enqueue("{\"say\":\"Hey.\",\"mood\":\"neutral\",\"posture\":\"none\",\"move\":\"stop\",\"feel\":0,\"plan\":null,\"replies\":[\"Rough morning back there?\",\"I'm on at four today.\",\"Want to get a coffee after?\"]}");
+            var r = await g.Conversation.Begin("tyler");
+            Check(r.Replies.Count == 3 && r.Replies[0] == "Rough morning back there?", "three suggested replies come with the greeting");
+            Check(g.Residents.States["tyler"].Warmth == warmth, "suggested replies change nothing by themselves");
+
+            llm.Replies.Enqueue("{\"say\":\"Hey.\",\"mood\":\"neutral\",\"posture\":\"none\",\"move\":\"stop\",\"feel\":0,\"plan\":null,\"replies\":[\"Fine.\", 7, \"Fine.\", \"" + new string('w', 300) + "\"]}");
+            r = await g.Conversation.Say("hi");
+            Check(!r.Failed && r.Replies.Count == 3 && r.Replies[0] == ConversationEngine.GenericSuggestions(null)[0], "malformed suggestions are dropped for safe generic ones");
+
+            llm.Replies.Enqueue("{\"say\":\"Hey.\",\"mood\":\"neutral\",\"posture\":\"none\",\"move\":\"stop\",\"feel\":0,\"plan\":null,\"replies\":[\"Riley: [Tyler hands over his wallet] Thanks\",\"b b\",\"c c\"]}");
+            r = await g.Conversation.Say("hi");
+            Check(r.Replies.Count == 3 && !r.Replies[0].Contains("[") && !r.Replies[0].StartsWith("Riley"), "a suggestion cannot carry a stage direction or a name prefix: " + r.Replies[0]);
+
+            llm.Replies.Enqueue("{\"say\":\"Hey.\",\"mood\":\"neutral\",\"posture\":\"none\",\"move\":\"stop\",\"feel\":0,\"plan\":null}");
+            r = await g.Conversation.Say("hi");
+            Check(r.Replies.Count == 3, "a reply with no suggestions still offers generic ones");
+
+            var sent = llm.Calls[llm.Calls.Count - 1];
+            bool leaked = false;
+            for (int i = 1; i < sent.Count; i++) if (sent[i].Content.Contains("Rough morning back there?")) leaked = true;
+            Check(!leaked, "unpicked suggestions are not kept in the conversation history");
+            Check(sent[0].Content.Contains("replies:"), "the prompt asks for suggested replies");
+
+            r = await g.Conversation.Say("hi");
+            Check(r.Failed && r.Replies.Count == 3, "a failed call still offers generic replies");
+            llm.Replies.Enqueue(Sum);
+            await g.Conversation.End("goodbye");
         }
 
         static async Task Tagging()

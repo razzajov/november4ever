@@ -148,6 +148,12 @@ namespace NovemberForever.Game
             if (menuOpen) return;
             if (keys.eKey.wasPressedThisFrame && !Typing) Interact();
             if ((keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame) && !Typing) OpenInput();
+            if (Partner != null && !Typing && !Waiting)
+            {
+                if (keys.digit1Key.wasPressedThisFrame || keys.numpad1Key.wasPressedThisFrame) PickSuggestion(0);
+                else if (keys.digit2Key.wasPressedThisFrame || keys.numpad2Key.wasPressedThisFrame) PickSuggestion(1);
+                else if (keys.digit3Key.wasPressedThisFrame || keys.numpad3Key.wasPressedThisFrame) PickSuggestion(2);
+            }
             if (keys.f5Key.wasPressedThisFrame) { SaveNow(); Toast("Saved."); }
         }
 
@@ -187,6 +193,7 @@ namespace NovemberForever.Game
             actor.MoveTag = "stop";
             Waiting = true;
             ClearSubtitle();
+            LastReply = null;
             portraitShown = null;
             try
             {
@@ -215,9 +222,24 @@ namespace NovemberForever.Game
         public async void SubmitInput()
         {
             if (!Typing || Partner == null) return;
-            string line = ConversationEngine.CleanPlayerLine(Typed);
+            string line = Typed;
             bool walking = typedWhileWalking;
             CloseInput();
+            SayLine(line, walking);
+        }
+
+        /// <summary>Say one of the suggested lines. The same as typing it. Index counts from 0.</summary>
+        public void PickSuggestion(int index)
+        {
+            if (Partner == null || Waiting || Typing || sleeping || LastReply == null) return;
+            if (index < 0 || index >= LastReply.Replies.Count) return;
+            SayLine(LastReply.Replies[index], Time.unscaledTime - Player.LastWalkTime < 0.6f);
+        }
+
+        async void SayLine(string text, bool walking)
+        {
+            if (Partner == null || Waiting) return;
+            string line = ConversationEngine.CleanPlayerLine(text);
             if (line.Length == 0) return;
 
             var actor = Partner;

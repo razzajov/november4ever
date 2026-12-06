@@ -47,6 +47,7 @@ namespace NovemberForever.SimCli
                 + (r.Plan != null ? " | PLAN " + r.Plan.Place + " day " + r.Plan.Day + " " + TimeUtil.FormatHm(r.Plan.Minute) : "")
                 + (r.PlanRejected != null ? " | plan rejected: " + r.PlanRejected : "")
                 + (r.Failed ? " | FAILED: " + r.FailReason : "") + "]");
+            Console.WriteLine("      could say: " + string.Join(" | ", r.Replies));
         }
 
         public static void ShowMemory(GameSession g, string id)
