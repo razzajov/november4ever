@@ -9,7 +9,7 @@
     "wake_time": "07:00",
     "gossip_time": "16:00"
   },
-  "locals": ["tyler", "elena"],
+  "locals": ["tyler", "elena", "rick", "deb", "walt", "sam", "nadia", "dani", "jonah", "marcus", "chloe"],
   "places": [
     { "id": "diner", "name": "the Lamplight Diner", "public": true, "wait": true },
     { "id": "diner_door", "name": "the sidewalk outside the Lamplight Diner", "public": true },

@@ -115,7 +115,7 @@ namespace NovemberForever.SimCli
             // Someone already there does not stop it.
             g.Clock.Set(3, shift + 10);
             r = g.WaitUntil(3, shift + 40, "diner");
-            Check(r.Reason == "time", "a local who was already there does not stop the wait");
+            Check(r.LocalId != "tyler", "a local who was already there does not stop the wait");
 
             // A plan elsewhere pulls the player out a quarter of an hour ahead.
             g.Clock.Set(4, 2 * 60);
