@@ -52,6 +52,7 @@ namespace NovemberForever.Sim
         public readonly List<Turn> Turns = new List<Turn>();
         int feelTotal;
         string correction;
+        string happening;
 
         /// <summary>Plain-language notes about failures, for the log.</summary>
         public event Action<string> Problem;
@@ -70,6 +71,7 @@ namespace NovemberForever.Sim
             correction = null;
 
             var where = sim.WhereIs(localId);
+            happening = where.Happening != null && where.Happening.Count > 0 ? where.Happening[random.Next(where.Happening.Count)] : null;
             sim.NotePlayerWith(localId);
             string opener = where.ForPlan
                 ? "[" + sim.Player.Name + " shows up, as arranged.]"
@@ -231,7 +233,8 @@ namespace NovemberForever.Sim
               .Append("You are at ").Append(sim.PlaceName(where.Place)).Append(": ").Append(where.Activity).Append(".\n");
             string what;
             int mins = sim.MinutesToObligation(localId, out what);
-            if (mins == 0) sb.Append("You are on the clock right now (").Append(what).Append("), so you can only talk in snatches.\n");
+            if (happening != null && Active) sb.Append("Just now: ").Append(happening).Append("\n");
+            if (mins == 0) sb.Append("You are working right now and you keep working while you talk. Keep lines short, but stay yourself: this is where you are most at home. Talk about what is in front of you, grumble, joke, or get ").Append(player.Name).Append(" to do something useful. If they keep you too long, say you have to get back to it.\n");
             else if (mins > 0 && mins <= 45) sb.Append("In ").Append(mins).Append(" minutes you have to be: ").Append(what).Append(". Wrap up soon and leave when you have to.\n");
             else if (mins > 45 && mins <= 180) sb.Append("Coming up in an hour or two: ").Append(what).Append(".\n");
 

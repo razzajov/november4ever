@@ -10,6 +10,7 @@ namespace NovemberForever.Sim
         public bool Fixed;
         /// <summary>True when the local is here because of a plan with the player.</summary>
         public bool ForPlan;
+        public List<string> Happening;
     }
 
     public class PlanProposal
@@ -74,7 +75,7 @@ namespace NovemberForever.Sim
                 return new Whereabouts { Place = plan.Place, Activity = "waiting for " + Player.Name + (string.IsNullOrEmpty(plan.Note) ? "" : " (" + plan.Note + ")"), ForPlan = true };
 
             var block = BlockAt(def, GameClock.MinuteOf(abs));
-            if (block != null) return new Whereabouts { Place = block.Place, Activity = block.Activity, Fixed = block.Fixed };
+            if (block != null) return new Whereabouts { Place = block.Place, Activity = block.Activity, Fixed = block.Fixed, Happening = block.Happening };
             return new Whereabouts { Place = def.Home, Activity = "at home" };
         }
 

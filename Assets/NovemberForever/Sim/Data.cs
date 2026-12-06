@@ -106,6 +106,8 @@ namespace NovemberForever.Sim
         public string Activity;
         /// <summary>An obligation, such as a shift. Plans cannot pull the local away from it.</summary>
         public bool Fixed;
+        /// <summary>Small things going on around the local during this block. One is picked per conversation to give them something to talk about.</summary>
+        public List<string> Happening = new List<string>();
     }
 
     // ---- State: changes during play and is saved. ----
