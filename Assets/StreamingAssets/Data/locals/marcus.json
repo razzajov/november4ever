@@ -75,7 +75,7 @@
       "trust": 75
     },
     {
-      "text": "Ten years ago, at four in the morning, Ray Brandt called you from the bus station in Corbin Falls and asked for a lift. You drove out and took him from the station to a house on the other side of town, not a truck depot. He asked you to tell nobody, and said it would be a few weeks. You have never told Deb, Tyler or anyone, and you have no idea how he got to Corbin Falls or who else helped. Half of what you do for those boys is because of that night.",
+      "text": "Ten years ago, at four in the morning, Ray Brandt knocked on your door and asked for a lift. You drove him to a house in Corbin Falls, not a truck depot. He asked you to tell nobody, and said it would be a few weeks. You have never told Deb, Tyler or anyone, and you have no idea who else he saw that night. Half of what you do for those boys is because of that night.",
       "trust": 85
     }
   ],
@@ -274,7 +274,7 @@
       "day": 12,
       "time": "21:00",
       "title": "Tyler comes to the duplex",
-      "default": "Only if Tyler has learned by now where Ray is. He turns up at Marcus's door late, because Marcus is the adult he goes to. Marcus gives him coffee and the couch and says nothing about the night he picked Ray up in Corbin Falls. He carries it alone.",
+      "default": "Only if Tyler has learned by now where Ray is. He turns up at Marcus's door late, because Marcus is the adult he goes to. Marcus gives him coffee and the couch and says nothing about the night he drove Ray to Corbin Falls. He carries it alone.",
       "if_player": "If Marcus has told Riley about that night and Riley has told him to, he tells Tyler everything. It goes badly that night and better after: Tyler stops believing he was the only one lied to."
     },
     {
