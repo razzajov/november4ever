@@ -181,6 +181,47 @@ function takeState(state) {
   }
   document.getElementById("where").textContent = state.data_dir;
 }
+/** Three-way merge by top-level field: what I changed stays mine, everything else comes from disk. */
+function merge3(base, mine, disk) {
+  if (typeof mine !== "object" || typeof disk !== "object" || !mine || !disk || !base || typeof base !== "object") {
+    if (same(mine, base)) return { value: disk, clashes: [] };
+    if (same(disk, base) || same(disk, mine)) return { value: mine, clashes: [] };
+    return { value: mine, clashes: ["the text"] };
+  }
+  const out = clone(disk), clashes = [];
+  for (const k of new Set([...Object.keys(base), ...Object.keys(mine)])) {
+    if (same(mine[k], base[k])) continue;
+    if (!same(disk[k], base[k]) && !same(disk[k], mine[k])) clashes.push(k);
+    if (k in mine) out[k] = mine[k]; else delete out[k];
+  }
+  return { value: out, clashes };
+}
+
+/** Re-read the files. Anything changed on disk is folded in, so a save never drops what something else added. Returns fields changed on both sides. */
+async function sync() {
+  const st = await api("/api/state");
+  S.key = st.key;
+  const clashes = [];
+  let redraw = false;
+  for (const [key, doc] of Object.entries(st.docs)) {
+    const old = S.docs[key];
+    if (old && old.hash === doc.hash) continue;
+    if (key === S.sel || key === "world") redraw = true;
+    if (!old || old.error || doc.error) { S.docs[key] = doc.error ? { error: doc.error, hash: doc.hash } : { saved: doc.data, draft: clone(doc.data), hash: doc.hash }; continue; }
+    const m = merge3(old.saved, old.draft, doc.data);
+    old.saved = doc.data; old.draft = m.value; old.hash = doc.hash;
+    if (m.clashes.length) clashes.push(fileOf(key) + ": " + m.clashes.join(", "));
+  }
+  for (const key of Object.keys(S.docs)) if (!(key in st.docs) && (S.docs[key].error || same(S.docs[key].draft, S.docs[key].saved))) { delete S.docs[key]; redraw = true; }
+  if (redraw) {
+    const main = document.getElementById("main"), at = main.scrollTop;
+    if (!S.docs[S.sel]) S.sel = "world";
+    S.bad.clear(); renderMain(); main.scrollTop = at;
+  }
+  chrome();
+  return clashes;
+}
+
 const localKeys = () => Object.keys(S.docs).filter(k => k.startsWith("local:")).sort();
 const promptKeys = () => Object.keys(S.docs).filter(k => k.startsWith("prompt:")).sort();
 const dirtyKeys = () => Object.keys(S.docs).filter(k => !S.docs[k].error && !same(S.docs[k].draft, S.docs[k].saved));
@@ -347,7 +388,7 @@ function renderMain() {
 }
 
 const placeOptions = () => (world().places || []).map(p => [p.id, p.name ? p.id + " · " + p.name : p.id]);
-const LOCAL_KEYS = ["id", "name", "full_name", "age", "job", "backstory", "voice", "troubles", "people", "private", "knows_player", "start_warmth", "start_trust", "start_mood", "home", "schedule", "fallback_lines", "color", "wants", "fears", "warms_to", "cools_to", "sample_lines"];
+const LOCAL_KEYS = ["id", "name", "full_name", "age", "job", "backstory", "voice", "troubles", "people", "private", "knows_player", "start_warmth", "start_trust", "start_mood", "home", "schedule", "fallback_lines", "color", "wants", "fears", "warms_to", "cools_to", "sample_lines", "adult", "romance", "bonds_through", "story"];
 
 function localForm(key) {
   const d = S.docs[key].draft, id = key.slice(6), w = world();
@@ -376,10 +417,12 @@ function localForm(key) {
       h("div", { style: "margin-top:10px" }, f("Job", inp(d, "job"))),
       h("div", { class: "bar" }, tick("In the game", () => (w.locals || []).includes(id), on => { w.locals = (w.locals || []).filter(x => x !== id); if (on) w.locals.push(id); },
         "Listed in world.json. Switched off, the file is kept but the game does not load this local."),
-        h("span", { class: "hint" }, "Switching this changes world.json. The game reads locals when it starts."))),
+        tick("Adult", () => d.adult ?? ((d.age ?? 0) >= 18), on => { d.adult = on; }, "Must agree with the age. Romance only ever applies to adults."),
+        h("span", { class: "hint" }, "\"In the game\" changes world.json, which the game reads when it starts."))),
     card("Backstory", "Written to them as \"you\". Everything here is in every prompt, so they may talk about any of it.", area(d, "backstory", { rows: 5 })),
     card("Voice", "How they talk: rhythm, habits, what they dodge, a few lines that sound like them.", area(d, "voice", { rows: 5 })),
     card("What they know about the player", "Before play starts. What they learn later is remembered by the game, not written here.", area(d, "knows_player", { rows: 3 })),
+    card("Romance", "How they are about attraction and being flirted with, written to them as \"you\". Adults only.", area(d, "romance", { rows: 3 })),
     card("Starting point", "How they feel about the player on day one. Trust decides which secrets they will share.", h("div", { class: "grid" },
       f("Warmth (0 to 100)", range(d, "start_warmth")), f("Trust (0 to 100)", range(d, "start_trust")),
       f("Mood", pick(d, "start_mood", S.tags.moods.map(m => [m, m]))), f("Home", pick(d, "home", placeOptions())))),
@@ -394,6 +437,7 @@ function localForm(key) {
     card("What they are afraid of", null, lines(d, "fears", "Add a fear")),
     card("They warm to", "Guides how a line from the player lands.", lines(d, "warms_to", "Add")),
     card("They cool to", null, lines(d, "cools_to", "Add")),
+    card("What builds a bond beyond talk", "Small things done with or for them. Written now, used by the game from milestone 2.", lines(d, "bonds_through", "Add")),
     card("Sample lines", "For tone only. The model is told not to repeat them.", lines(d, "sample_lines", "Add a line")),
     card("Schedule", "Where they are through the day. Times are 24-hour, 00:00 to 24:00, and a row cannot cross midnight. A fixed row is an obligation such as a shift: plans cannot pull them away from it. Any gap means at home.",
       timeline, h("div", { class: "ticks" }, ["00", "03", "06", "09", "12", "15", "18", "21", "24"].map(t => h("span", null, t))),
@@ -405,6 +449,11 @@ function localForm(key) {
           h("details", { open: (b.happening || []).length > 0 }, h("summary", null, "Things going on around them (" + (b.happening || []).length + "). One is picked per conversation so they have something to talk about."),
             lines(b, "happening", "Add")));
       }, () => ({ from: "", to: "", place: (world().places[0] || {}).id || "", activity: "" }), "Add a block")),
+    card("Their own story", "Dated things that happen to them whether or not the player is there, and how the player being around changes it. Written now, used by the game from milestone 2.",
+      rows(d, "story", (arr, i) => h("div", { class: "block" },
+        h("div", { class: "sched", style: "grid-template-columns:minmax(110px,1fr) 60px 68px minmax(160px,3fr)" }, inp(arr[i], "id", { ph: "id", title: "Short id" }), inp(arr[i], "day", { num: true, min: 1, title: "Day" }), inp(arr[i], "time", { ph: "17:00", title: "Time" }), inp(arr[i], "title", { ph: "What happens, in a few words" })),
+        h("div", { style: "display:grid;gap:6px;margin:6px 0" }, f("If the player is not involved", area(arr[i], "default", { rows: 2 })), f("If the player is around", area(arr[i], "if_player", { rows: 2 })))),
+        () => ({ id: "", day: 1, time: "", title: "", default: "", if_player: "" }), "Add a story beat")),
     card("Fallback lines", "Said when the model fails or sends something unusable.", lines(d, "fallback_lines", "Add a line")),
     otherFields(d, LOCAL_KEYS, key)];
 }
@@ -601,21 +650,24 @@ function testTab() {
 
 function say(kind, title, items) { S.msg = { kind, title, items }; renderMain(); document.getElementById("main").scrollTop = 0; }
 
-async function save(force) {
+async function save(retried) {
   const keys = dirtyKeys();
   if (!keys.length) return;
   if (S.bad.size) return say("error", "Not saved", ["One of the JSON boxes is not valid JSON. Fix it first."]);
   try {
     const payload = drafts();
-    const res = await api("/api/save", { drafts: payload, hashes: Object.fromEntries(keys.map(k => [k, S.docs[k].hash])), force: !!force });
+    const res = await api("/api/save", { drafts: payload, hashes: Object.fromEntries(keys.map(k => [k, S.docs[k].hash])) });
     if (res.conflict) {
-      if (confirm("These files were changed by something else since you opened them:\n\n" + res.conflict.join("\n") + "\n\nOK overwrites them with what is on screen. Cancel leaves everything as it is so you can copy your work and reload.")) return save(true);
-      return;
+      // Something else changed these files. Take its changes in, keep mine on top, and try again.
+      if (retried) return say("error", "Not saved", ["These files keep changing on disk: " + res.conflict.join(", ") + ". Try again in a moment."]);
+      const clashes = await sync();
+      if (clashes.length && !confirm("Something else changed the same fields while you were editing:\n\n" + clashes.join("\n") + "\n\nOK saves your version of those fields. Everything else that changed on disk is kept either way. Cancel saves nothing.")) return;
+      return save(true);
     }
     for (const [k, doc] of Object.entries(res.saved)) { S.docs[k].saved = clone(payload[k]); S.docs[k].hash = doc.hash; }
-    say("ok", "Saved " + keys.map(fileOf).join(", ") + ". Prompt wording applies from the next conversation; locals, world and model settings from the next time the game starts.", res.warnings);
+    say("ok", "Saved " + keys.map(fileOf).join(", ") + ". Locals and prompt wording reach a running game at the next conversation; world, player and model settings when the game next starts.", res.warnings);
     chrome();
-    try { const st = await api("/api/state"); S.key = st.key; } catch (e) { }
+    sync().catch(() => { });
   } catch (e) { say("error", "Not saved. Nothing was written.", e.errors || [e.message]); }
 }
 
@@ -667,6 +719,7 @@ document.getElementById("larger").onclick = () => { zoom = setZoom(zoom + 0.1); 
 document.getElementById("save").onclick = () => save(false);
 document.getElementById("discard").onclick = discard;
 addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(false); } });
+addEventListener("focus", () => { if (!S.try.busy) sync().catch(() => { }); });
 addEventListener("beforeunload", e => { if (dirtyKeys().length) e.preventDefault(); });
 
 (async function start() {

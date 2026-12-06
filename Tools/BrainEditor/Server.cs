@@ -435,6 +435,32 @@ namespace NovemberForever.BrainEditor
                 }
             }
 
+            if (o["adult"] != null && o["adult"].Type != JTokenType.Boolean) e.Add("Adult must be true or false.");
+            Text(o, "romance", false, "Romance", e);
+            StringList(o, "bonds_through", "bonds_through", e);
+            if (o["story"] != null)
+            {
+                var a = o["story"] as JArray;
+                if (a == null) e.Add("Story must be a list.");
+                else
+                {
+                    var seen = new HashSet<string>();
+                    for (int i = 0; i < a.Count; i++)
+                    {
+                        string row = "Story beat " + (i + 1);
+                        if (!(a[i] is JObject)) { e.Add(row + " is not an entry."); continue; }
+                        Text(a[i], "id", true, row + ": id", e);
+                        if (!string.IsNullOrEmpty(S(a[i], "id")) && !seen.Add(S(a[i], "id"))) e.Add(row + ": id '" + S(a[i], "id") + "' is used twice.");
+                        if (!IsInt(a[i]["day"]) || (double)a[i]["day"] < 1) e.Add(row + ": day must be a whole number, 1 or more.");
+                        int at = TimeUtil.ParseHm(S(a[i], "time"));
+                        if (at < 0 || at >= 1440) e.Add(row + ": time must be like 17:00.");
+                        Text(a[i], "title", true, row + ": title", e);
+                        Text(a[i], "default", false, row + ": default", e);
+                        Text(a[i], "if_player", false, row + ": if_player", e);
+                    }
+                }
+            }
+
             if (o["color"] != null)
             {
                 var a = o["color"] as JArray;
