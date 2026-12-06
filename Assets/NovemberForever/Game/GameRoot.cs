@@ -92,6 +92,17 @@ namespace NovemberForever.Game
             }
             if (townAnchors == null) BuildFallbackGround();
 
+            // A place the town does not have a spot for yet cannot be somewhere to meet: nobody could get there.
+            var missing = new System.Collections.Generic.List<string>();
+            foreach (var place in Session.World.Places)
+            {
+                bool hasSpot = townAnchors != null ? townAnchors.Find(place.Id) != null : fallbackAnchors.ContainsKey(place.Id);
+                if (hasSpot || !place.Visible) continue;
+                missing.Add(place.Id);
+                place.Public = false;
+            }
+            if (missing.Count > 0) Debug.Log("[town] No spot in the town yet for: " + string.Join(", ", missing.ToArray()) + ". They are left out of places to meet.");
+
             // Player.
             var playerObject = new GameObject("Player");
             var controller = playerObject.AddComponent<CharacterController>();
