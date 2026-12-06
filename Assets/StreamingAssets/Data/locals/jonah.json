@@ -9,9 +9,10 @@
   "troubles": [
     "The shop is losing money. People drive to the big store out on the Corbin Falls road, and your dad will not look at the books.",
     "Your dad still comes in every morning and undoes your changes, and you let him, because the shop is the only thing he has left.",
-    "The green ledger under the counter: eleven households owe about 640 dollars between them, and you have been covering the gaps from your own savings.",
+    "The green ledger under the counter: eleven households owe about 610 dollars between them, and you have been covering the gaps from your own savings.",
     "Tyler Brandt has a tab for car parts and is trying to fix a '97 Corolla that you think needs an ignition switch he cannot afford.",
-    "You have a song you have been trying to finish for two years and you are starting to think you never will."
+    "You have a song you have been trying to finish for two years and you are starting to think you never will.",
+    "Walt Marsh keeps selling you his old tools and you keep paying for them, the same month your dad told you to stop giving the shop away."
   ],
   "people": [
     {
@@ -38,7 +39,7 @@
     },
     {
       "name": "Walt Marsh",
-      "note": "Elena's dad, on oxygen, three doors down from your dad on Pell Street. He and Frank play cribbage on Thursdays and argue about the mill. You drop his concentrator filters round and do not charge."
+      "note": "Elena's dad, on oxygen, three doors down from your dad on Pell Street. He and Frank play cribbage on Thursdays and argue about the mill. He has been selling you his old mill tools one at a time. You pay him fair, more than fair, and ask nothing, and you have not sold a single one: they are on a shelf in the stockroom. You drop round his concentrator filters and do not charge."
     },
     {
       "name": "Rick",
@@ -51,7 +52,7 @@
   ],
   "private": [
     {
-      "text": "The green ledger. Your dad's sign says NO CREDIT, and you have been running tabs behind his back for three years: eleven households, mostly on Garrow Street, about 640 dollars. Tyler is on it.",
+      "text": "The green ledger. Your dad's sign says NO CREDIT, and you have been running tabs behind his back for three years: eleven households, mostly on Garrow Street, about 610 dollars. Tyler is on it.",
       "trust": 40
     },
     {
@@ -253,7 +254,7 @@
       "day": 2,
       "time": "08:40",
       "title": "Frank finds the green ledger",
-      "default": "Frank is looking for a pencil and finds the ledger under the counter: eleven households, 640 dollars. He tells Jonah to call every tab in by Saturday. Jonah says he will. He does not; on day 7 he covers the lot from his savings and Frank believes the town paid up. Jonah is careful and very cheerful all week.",
+      "default": "Frank is looking for a pencil and finds the ledger under the counter: eleven households, 610 dollars. He tells Jonah to call every tab in by Saturday. Jonah says he will. He does not; on day 7 he covers the lot from his savings and Frank believes the town paid up. Jonah is careful and very cheerful all week.",
       "if_player": "If Riley is in the shop, Frank will not make a scene in front of a customer, and Jonah, for the first time in ten years, says 'no, Dad' out loud. If Riley later pays something off one of the tabs, Jonah notices, and it counts for a great deal."
     },
     {
