@@ -238,3 +238,17 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static" }
+
+# Nadia Okafor, 26, bartender at the Millrace. pick (2026-12-06): concepts.toml Nadia_ref_2603 (the only candidate that kept her dark skin)
+[assets.Nadia_st]
+prompt = "Nadia (SkinTokens rig)"
+height = 1.78
+seed = 2603
+image = "concepts/Nadia.png"
+rig = "skintokens"
+
+[assets.Nadia_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
