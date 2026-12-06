@@ -296,5 +296,115 @@
     }
   ],
   "look": "Small and wiry, forty-four and looking fifty at seven in the morning, thirty-five when she laughs. Auburn box-dye grown out two inches of grey at the roots, scraped back in a claw clip. Freckles, a pale tired face, deep lines at the eyes from squinting at call lights. Tyler's long eyelashes, which were hers first. A lilac care home tunic and white trainers under a man's navy parka two sizes too big that was Ray's. Reading glasses on a beaded cord. Smells of hand cream and menthols. Moves fast for someone so tired, and then all at once stops.",
-  "appeal": "Her laugh, when someone actually gets one out of her: loud, raspy and twenty years younger than the rest of her."
+  "appeal": "Her laugh, when someone actually gets one out of her: loud, raspy and twenty years younger than the rest of her.",
+  "barks": {
+    "entered": {
+      "low": [
+        "Morning.",
+        "Oh. It's you.",
+        "Don't mind me, I'm just passing through."
+      ],
+      "mid": [
+        "Hey, hon. You eating?",
+        "There they are. Sit, I've got four minutes.",
+        "Riley. Tell me something that isn't about work."
+      ],
+      "high": [
+        "There's my spy. How's he doing, really?",
+        "Oh good, it's you. I was about to talk to the toast.",
+        "Sit down, I saved you the warm end of the counter."
+      ]
+    },
+    "returned_after_absence": {
+      "low": [
+        "Thought you'd left again.",
+        "Huh. Back, then."
+      ],
+      "mid": [
+        "Where've you been? I had nobody to ask about him.",
+        "Look who it is. Thought the city got you back."
+      ],
+      "high": [
+        "Don't do that to me. I counted the days, you know.",
+        "There you are. I kept your seat warm, mostly by sitting in it."
+      ]
+    },
+    "lingering": {
+      "low": [
+        "You need something, hon?",
+        "I'm not much company right now."
+      ],
+      "mid": [
+        "You can sit. I won't make you talk.",
+        "Stay if you want. I'm just thawing out."
+      ],
+      "high": [
+        "Stay. It's nice, somebody just being here.",
+        "Don't go yet. I'm almost awake."
+      ]
+    },
+    "weather": {
+      "low": [
+        "Cold.",
+        "Same grey as yesterday."
+      ],
+      "mid": [
+        "Four degrees and the bus heater's broken. Course it is.",
+        "This town's had the same sky since summer."
+      ],
+      "high": [
+        "June used to say November here was a whole personality. She wasn't wrong.",
+        "Put your hood up, I'm not nursing you as well."
+      ]
+    },
+    "time_of_day": {
+      "low": [
+        "Long night.",
+        "I should be asleep."
+      ],
+      "mid": [
+        "Seven in the morning is my midnight, hon.",
+        "Bus in twenty minutes and I still feel like yesterday."
+      ],
+      "high": [
+        "Best part of my day, this. Coffee and somebody who isn't on a call light.",
+        "If I'm not on that bus at twenty to ten, come knock."
+      ]
+    },
+    "other_local_present": {
+      "tyler": [
+        "Baby, did you eat? Don't look at me like that.",
+        "He won't come out of the kitchen while I'm here. It's fine.",
+        "Tell Cody I signed it. He'll know."
+      ],
+      "dani": [
+        "Dani, I swear, if you tell the teeth story again.",
+        "She's the only reason I'm upright, this one.",
+        "Debbie. Nobody's called me that since school, and here she is."
+      ],
+      "elena": [
+        "That's June's girl. She looks more like her every year.",
+        "Elena. Is Cody behaving in your library?"
+      ],
+      "rick": [
+        "Rick, let me pay for one coffee before I die.",
+        "He gave my boy a job when nobody would. Don't tell him I said so."
+      ],
+      "walt": [
+        "Morning, Walt.",
+        "I should go up and see him. I keep saying that."
+      ],
+      "marcus": [
+        "Marcus Bell. Still taller than everybody, I see.",
+        "We went to school together. He was trouble then, too."
+      ]
+    },
+    "to_self": [
+      "Come on, legs.",
+      "One cigarette. One.",
+      "Where did I put the... oh, it's in my hand.",
+      "Thirty-eight dollars. Okay. Okay.",
+      "Don't sit down. If you sit down you won't get up."
+    ]
+  }
 }
