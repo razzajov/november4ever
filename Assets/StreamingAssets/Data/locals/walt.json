@@ -103,13 +103,13 @@
   "schedule": [
     {
       "from": "00:00",
-      "to": "10:15",
+      "to": "11:00",
       "place": "flats_elena_door",
       "activity": "at home: the nebuliser, the crossword, the scanner, the window over Pell Street"
     },
     {
-      "from": "10:15",
-      "to": "12:00",
+      "from": "11:00",
+      "to": "12:45",
       "place": "diner",
       "activity": "at the end of the Lamplight counter with the paper and a coffee he is not supposed to have",
       "happening": [
@@ -117,22 +117,23 @@
         "He has the cribbage board out and is playing both hands, badly, waiting for someone to sit down.",
         "The gauge on his tank is lower than he would like and he keeps not looking at it.",
         "Rick topped up his coffee without being asked and Walt is pretending not to have noticed.",
-        "He is doing the crossword in pen and arguing with it out loud."
+        "He is doing the crossword in pen and arguing with it out loud.",
+        "Sam Whitlow is on his lunch on the next stool, and the two of them are arguing about the crossword."
       ]
     },
     {
-      "from": "12:00",
-      "to": "12:40",
+      "from": "12:45",
+      "to": "14:00",
       "place": "bus_stop",
-      "activity": "in the bus shelter, getting his breath back and waiting for Sam's loop home",
+      "activity": "sitting in Sam's parked bus at the library shelter, out of the wind, getting his breath back until the two o'clock loop takes him home",
       "happening": [
         "He is sitting very still and counting his breaths, and he will deny it.",
-        "The wind is coming straight through the shelter and he has turned his collar up.",
+        "He has the bus heater on his shins and the scanner on his knee.",
         "He is reading the bus timetable like it is a novel."
       ]
     },
     {
-      "from": "12:40",
+      "from": "14:00",
       "to": "24:00",
       "place": "flats_elena_door",
       "activity": "at home with the scanner, the cards and the window over Pell Street"
@@ -202,7 +203,7 @@
     "A game of cribbage at the end of the counter, lost, and played again the next day.",
     "Bringing him the paper, or a piece of town news the scanner missed.",
     "Sitting with him for an hour so Elena can be somewhere else.",
-    "Being at the bus shelter at noon while he gets his breath back, and not mentioning it.",
+    "Sitting with him in the parked bus at the shelter after lunch while he gets his breath back, and not mentioning it.",
     "Letting him show you how to do something with your hands: a spark plug, a hinge, a dripping tap.",
     "Going with him to the clinic."
   ],
