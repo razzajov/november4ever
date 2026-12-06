@@ -23,6 +23,16 @@ namespace NovemberForever.Town
                 case "pole": Pole(mb, rng); return true;
                 case "streetlight": Streetlight(mb); return true;
                 case "barricade": Barricade(mb); return true;
+                case "hoop": Hoop(mb); return true;
+                case "bandstand": Bandstand(mb); return true;
+                case "memorial": Memorial(mb); return true;
+                case "fountain": mb.Prism("stone", Vector3.zero, 1.6f, 0.5f, 10); mb.Prism("stone", new Vector3(0, 0.5f, 0), 0.25f, 0.9f, 6); return true;
+                case "floodlight": mb.Prism("metal", Vector3.zero, 0.2f, 20f, 6, 0.12f); mb.Box("metal_dark", new Vector3(-1.2f, 20f, -0.3f), new Vector3(1.2f, 20.7f, 0.3f)); return true;
+                case "crossing_gate": CrossingGate(mb); return true;
+                case "water_tower": WaterTower(mb); return true;
+                case "shed": Shed(mb); return true;
+                case "boxcar": Boxcar(mb, rng); return true;
+                case "bus": Bus(mb); return true;
             }
             return false;
         }
@@ -30,7 +40,7 @@ namespace NovemberForever.Town
         /// <summary>Thin things get a capsule collider, the rest a box.</summary>
         public static bool IsThin(string kind)
         {
-            return kind == "pole" || kind == "streetlight" || kind == "sign_post" || kind == "tree";
+            return kind == "pole" || kind == "streetlight" || kind == "sign_post" || kind == "tree" || kind == "hoop" || kind == "floodlight" || kind == "crossing_gate";
         }
 
         /// <summary>Length runs along X.</summary>
@@ -120,6 +130,90 @@ namespace NovemberForever.Town
             {
                 mb.Beam("metal", new Vector3(x, 1.02f, 0), new Vector3(x, 0, 0.35f), 0.06f);
                 mb.Beam("metal", new Vector3(x, 1.02f, 0), new Vector3(x, 0, -0.35f), 0.06f);
+            }
+        }
+
+        /// <summary>Basketball hoop. The board faces +Z.</summary>
+        static void Hoop(MeshBuilder mb)
+        {
+            mb.Prism("metal", Vector3.zero, 0.07f, 3.1f, 6);
+            mb.Beam("metal", new Vector3(0, 3.0f, 0), new Vector3(0, 3.3f, 0.85f), 0.08f);
+            mb.Box("sign_white", new Vector3(-0.9f, 2.9f, 0.85f), new Vector3(0.9f, 3.95f, 0.9f));
+            mb.Box("sign_orange", new Vector3(-0.23f, 3.05f, 0.9f), new Vector3(0.23f, 3.08f, 1.36f));
+        }
+
+        static void Bandstand(MeshBuilder mb)
+        {
+            mb.Prism("stone", Vector3.zero, 4f, 0.7f, 8);
+            for (int i = 0; i < 8; i++)
+            {
+                float a = (i + 0.5f) * Mathf.PI / 4f;
+                mb.Prism("trim", new Vector3(Mathf.Cos(a) * 3.6f, 0.7f, Mathf.Sin(a) * 3.6f), 0.08f, 2.5f, 4);
+            }
+            mb.Prism("roof", new Vector3(0, 3.2f, 0), 4.4f, 1.6f, 8, 0.3f);
+        }
+
+        static void Memorial(MeshBuilder mb)
+        {
+            mb.Box("stone", new Vector3(-1.2f, 0, -1.2f), new Vector3(1.2f, 0.5f, 1.2f));
+            mb.Prism("stone", new Vector3(0, 0.5f, 0), 0.55f, 4.2f, 4, 0.25f);
+        }
+
+        /// <summary>Level crossing signal with its arm up.</summary>
+        static void CrossingGate(MeshBuilder mb)
+        {
+            mb.Prism("metal", Vector3.zero, 0.08f, 4.0f, 6);
+            mb.Box("metal_dark", new Vector3(-0.25f, 0.9f, -0.2f), new Vector3(0.25f, 1.4f, 0.2f));
+            mb.Beam("sign_white", new Vector3(-0.7f, 3.0f, 0.1f), new Vector3(0.7f, 3.9f, 0.1f), 0.14f);
+            mb.Beam("sign_white", new Vector3(-0.7f, 3.9f, 0.1f), new Vector3(0.7f, 3.0f, 0.1f), 0.14f);
+            mb.Beam("sign_red", new Vector3(0, 1.15f, 0), new Vector3(0.7f, 5.6f, 0), 0.12f);
+        }
+
+        /// <summary>The name panel faces +Z.</summary>
+        static void WaterTower(MeshBuilder mb)
+        {
+            foreach (float x in new[] { -1f, 1f })
+                foreach (float z in new[] { -1f, 1f })
+                    mb.Beam("metal", new Vector3(x * 5f, 0, z * 5f), new Vector3(x * 3.6f, 22f, z * 3.6f), 0.5f);
+            mb.Prism("metal", Vector3.zero, 0.6f, 22f, 6);
+            mb.Prism("siding_white", new Vector3(0, 22f, 0), 6f, 7f, 10);
+            mb.Prism("roof", new Vector3(0, 29f, 0), 6.2f, 2f, 10, 0.3f);
+            mb.Box("sign_white", new Vector3(-5.2f, 24.4f, 5.6f), new Vector3(5.2f, 26.9f, 6.2f));
+        }
+
+        /// <summary>Door on +Z.</summary>
+        static void Shed(MeshBuilder mb)
+        {
+            mb.Box("siding_grey", new Vector3(-3f, 0, -2.5f), new Vector3(3f, 2.8f, 2.5f));
+            mb.Box("roof", new Vector3(-3.2f, 2.8f, -2.7f), new Vector3(3.2f, 2.95f, 2.7f));
+            mb.Box("door", new Vector3(-0.5f, 0, 2.5f), new Vector3(0.5f, 2.1f, 2.56f));
+            mb.Box("glass", new Vector3(1.2f, 1.0f, 2.5f), new Vector3(2.4f, 2.0f, 2.54f));
+        }
+
+        /// <summary>Length runs along X.</summary>
+        static void Boxcar(MeshBuilder mb, System.Random rng)
+        {
+            string[] paints = { "brick_brown", "siding_green", "metal", "brick_red", "car_beige" };
+            string paint = paints[rng.Next(paints.Length)];
+            mb.Box(paint, new Vector3(-7f, 1.0f, -1.5f), new Vector3(7f, 4.2f, 1.5f));
+            mb.Box("metal_dark", new Vector3(-7f, 0.8f, -1.4f), new Vector3(7f, 1.0f, 1.4f));
+            mb.Box("metal_dark", new Vector3(-1.2f, 1.1f, 1.5f), new Vector3(1.2f, 4.0f, 1.56f));
+            mb.Box("metal_dark", new Vector3(-1.2f, 1.1f, -1.56f), new Vector3(1.2f, 4.0f, -1.5f));
+            foreach (float x in new[] { -4.6f, 4.6f })
+                mb.Box("tyre", new Vector3(x - 1f, 0.15f, -1.2f), new Vector3(x + 1f, 0.8f, 1.2f));
+        }
+
+        /// <summary>Length runs along X.</summary>
+        static void Bus(MeshBuilder mb)
+        {
+            mb.Box("sign_white", new Vector3(-5.5f, 0.45f, -1.25f), new Vector3(5.5f, 3.1f, 1.25f));
+            mb.Box("awning_green", new Vector3(-5.52f, 1.15f, -1.27f), new Vector3(5.52f, 1.45f, 1.27f));
+            mb.Box("glass", new Vector3(-5.0f, 1.7f, -1.27f), new Vector3(4.3f, 2.6f, 1.27f));
+            mb.Box("glass", new Vector3(5.45f, 1.5f, -1.1f), new Vector3(5.52f, 2.7f, 1.1f));
+            foreach (float x in new[] { -3.4f, 3.6f })
+            {
+                mb.Box("tyre", new Vector3(x - 0.5f, 0, 0.95f), new Vector3(x + 0.5f, 1.0f, 1.27f));
+                mb.Box("tyre", new Vector3(x - 0.5f, 0, -1.27f), new Vector3(x + 0.5f, 1.0f, -0.95f));
             }
         }
 

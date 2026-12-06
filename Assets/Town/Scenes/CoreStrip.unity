@@ -149,7 +149,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 696ab9cb3c589e348b62fb74e4a9329e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NovemberForever.Town::NovemberForever.Town.TownRoot
-  LayoutFile: Data/town/core_strip.json
+  LayoutFile: Data/town/harlan_mills.json
   WorldFile: 
   Kit: {fileID: 11400000, guid: 64c9683b645aca74c9d24a3e99f58df6, type: 2}
   BuildOnAwake: 1

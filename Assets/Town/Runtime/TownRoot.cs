@@ -4,15 +4,13 @@ using UnityEngine;
 namespace NovemberForever.Town
 {
     /// <summary>
-    /// Put this on one object and the street builds itself from data when the scene starts.
-    /// The scene holds no geometry: change the JSON, press play, and the street changes.
+    /// Put this on one object and the town builds itself from data when the scene starts.
+    /// The scene holds no geometry: change the JSON, press play, and the town changes.
     /// </summary>
     public class TownRoot : MonoBehaviour
     {
-        [Tooltip("Street layout, relative to StreamingAssets.")]
-        public string LayoutFile = "Data/town/core_strip.json";
-        [Tooltip("Optional. The simulation's world file, relative to StreamingAssets. Its street size and places with matching ids override the layout.")]
-        public string WorldFile = "";
+        [Tooltip("Town layout, relative to StreamingAssets.")]
+        public string LayoutFile = "Data/town/harlan_mills.json";
         [Tooltip("Optional. Left empty, Resources/TownKit is used when it exists.")]
         public TownKit Kit;
         public bool BuildOnAwake = true;
@@ -33,7 +31,7 @@ namespace NovemberForever.Town
             if (Current == this) Current = null;
         }
 
-        [ContextMenu("Rebuild street")]
+        [ContextMenu("Rebuild town")]
         public void Build()
         {
             Build(LoadLayout());
@@ -45,7 +43,7 @@ namespace NovemberForever.Town
             if (Kit == null) Kit = Resources.Load<TownKit>("TownKit");
             var atmosphere = GetComponent<TownAtmosphere>();
             if (atmosphere != null) atmosphere.Set(layout.Atmosphere);
-            Anchors = StreetGenerator.Build(layout, transform, Kit, BuildNavMesh);
+            Anchors = TownGenerator.Build(layout, transform, Kit, BuildNavMesh);
             if (!Application.isPlaying)
                 foreach (var t in GetComponentsInChildren<Transform>(true))
                     if (t != transform) t.gameObject.hideFlags = HideFlags.DontSave;
@@ -58,14 +56,8 @@ namespace NovemberForever.Town
             if (File.Exists(path)) layout = TownLayout.Parse(File.ReadAllText(path));
             else
             {
-                Debug.LogWarning("Town: layout file not found at " + path + ". Building an empty street.");
+                Debug.LogWarning("Town: layout file not found at " + path + ". Building an empty town.");
                 layout = new TownLayout();
-            }
-            if (!string.IsNullOrEmpty(WorldFile))
-            {
-                string world = Path.Combine(Application.streamingAssetsPath, WorldFile);
-                if (File.Exists(world)) layout.OverlayWorld(File.ReadAllText(world));
-                else Debug.LogWarning("Town: world file not found at " + world + ".");
             }
             return layout;
         }

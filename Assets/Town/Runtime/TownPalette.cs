@@ -24,6 +24,8 @@ namespace NovemberForever.Town
             { "curb", new Def("stucco", 3f, 0.68f, 0.68f, 0.66f) },
             { "ground", new Def("grass", 4f, 0.40f, 0.41f, 0.33f) },
             { "dirt", new Def("grass", 4f, 0.42f, 0.38f, 0.32f) },
+            { "gravel", new Def("asphalt", 3f, 0.50f, 0.47f, 0.43f) },
+            { "water", new Def("plain", 4f, 0.25f, 0.30f, 0.32f) },
 
             { "brick_red", new Def("brick", 1.5f, 0.56f, 0.36f, 0.31f) },
             { "brick_brown", new Def("brick", 1.5f, 0.47f, 0.38f, 0.32f) },

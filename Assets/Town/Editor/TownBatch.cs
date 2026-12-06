@@ -19,13 +19,16 @@ namespace NovemberForever.Town.Editor
         const string ScenePath = "Assets/Town/Scenes/CoreStrip.unity";
         const string KitPath = "Assets/Town/Resources/TownKit.asset";
 
+        // Names other code already relies on, on top of everything the layout itself promises.
         static readonly string[] RequiredAnchors =
         {
             "diner", "diner_door", "library", "library_door", "bench", "bus_stop", "laundromat_door",
             "flats_tyler_door", "flats_elena_door", "player_home_door", "player_spawn", "library_table", "library_table_b",
+            "rick_home_door", "hardware_back", "bar", "bar_door", "rail_yard", "rail_yard_gate", "dales_garage", "bus_depot",
+            "bus", "bodega", "mill_gate", "park",
         };
 
-        [MenuItem("November Forever/Town/Rebuild Street In Open Scene")]
+        [MenuItem("November Forever/Town/Rebuild Town In Open Scene")]
         public static void RebuildInScene()
         {
             var root = UnityEngine.Object.FindFirstObjectByType<TownRoot>();
@@ -123,31 +126,29 @@ namespace NovemberForever.Town.Editor
                 }
                 report.AppendLine("Meshes: " + renderers + ", triangles: " + tris);
 
+                var wanted = new System.Collections.Generic.List<string>(RequiredAnchors);
+                foreach (var id in root.Layout.PromisedAnchors()) if (!wanted.Contains(id)) wanted.Add(id);
+                foreach (Transform t in root.Anchors.transform) if (!wanted.Contains(t.name)) wanted.Add(t.name);
+                report.AppendLine("NavMesh built in " + TownGenerator.LastNavMeshMs + " ms. Anchors: " + wanted.Count);
+
                 bool ok = true;
-                foreach (var id in RequiredAnchors)
+                var from = root.Anchors.Find("diner");
+                foreach (var id in wanted)
                 {
                     var t = root.Anchors.Find(id);
                     if (t == null) { report.AppendLine("MISSING anchor " + id); ok = false; continue; }
                     NavMeshHit hit;
                     bool on = NavMesh.SamplePosition(t.position, out hit, 0.6f, NavMesh.AllAreas);
-                    report.AppendLine(string.Format("anchor {0,-18} at ({1,7:0.0},{2,5:0.00},{3,7:0.0})  navmesh {4}", id, t.position.x, t.position.y, t.position.z, on ? "ok, off by " + Vector3.Distance(hit.position, t.position).ToString("0.00") + " m" : "NOT ON NAVMESH"));
-                    if (!on) ok = false;
-                }
-                var from = root.Anchors.Find("diner");
-                if (from != null)
-                {
-                    foreach (var id in RequiredAnchors)
-                    {
-                        var to = root.Anchors.Find(id);
-                        if (to == null || to == from) continue;
-                        var path = new NavMeshPath();
-                        NavMesh.CalculatePath(from.position, to.position, NavMesh.AllAreas, path);
-                        float length = 0;
-                        for (int i = 1; i < path.corners.Length; i++) length += Vector3.Distance(path.corners[i - 1], path.corners[i]);
-                        bool complete = path.status == NavMeshPathStatus.PathComplete;
-                        report.AppendLine(string.Format("path diner -> {0,-18} {1,-12} {2,6:0.0} m, about {3:0} s on foot", id, path.status, length, length / 1.4f));
-                        if (!complete) ok = false;
-                    }
+                    string line = string.Format("anchor {0,-22} at ({1,7:0.0},{2,5:0.00},{3,7:0.0})  ", id, t.position.x, t.position.y, t.position.z);
+                    if (!on) { report.AppendLine(line + "NOT ON NAVMESH"); ok = false; continue; }
+                    if (from == null || t == from) { report.AppendLine(line + "ok"); continue; }
+                    var path = new NavMeshPath();
+                    NavMesh.CalculatePath(from.position, hit.position, NavMesh.AllAreas, path);
+                    float length = 0;
+                    for (int i = 1; i < path.corners.Length; i++) length += Vector3.Distance(path.corners[i - 1], path.corners[i]);
+                    bool complete = path.status == NavMeshPathStatus.PathComplete;
+                    report.AppendLine(line + string.Format("{0,-13} {1,6:0} m from the fryer, {2:0.0} min on foot", complete ? "reachable" : path.status.ToString(), length, length / 1.4f / 60f));
+                    if (!complete) ok = false;
                 }
                 report.AppendLine(ok ? "RESULT: PASS" : "RESULT: FAIL");
                 File.WriteAllText(Path.Combine(outDir, "verify.txt"), report.ToString());
@@ -165,23 +166,22 @@ namespace NovemberForever.Town.Editor
 
         static void Shots(TownRoot root, string outDir)
         {
-            var layout = root.Layout;
-            float lane = layout.LaneZ("north");
+            float curb = root.Layout.CurbHeight, lane = 6.17f;
             var camGo = new GameObject("ShotCamera") { hideFlags = HideFlags.DontSave };
             var cam = camGo.AddComponent<Camera>();
             cam.fieldOfView = 55f;
             cam.nearClipPlane = 0.1f;
-            cam.farClipPlane = 600f;
+            cam.farClipPlane = 900f;
 
             // Two stand-in people for scale, as in the reference shots.
-            var player = Person(new Vector3(-59.3f, layout.Street.CurbHeight, lane + 0.45f), new Color(0.16f, 0.16f, 0.17f));
-            var local = Person(new Vector3(-55.5f, layout.Street.CurbHeight, lane - 0.9f), new Color(0.38f, 0.38f, 0.40f));
+            var player = Person(new Vector3(-59.3f, curb, lane + 0.45f), new Color(0.16f, 0.16f, 0.17f));
+            var local = Person(new Vector3(-55.5f, curb, lane - 0.9f), new Color(0.38f, 0.38f, 0.40f));
 
             Shot(cam, new Vector3(-61.2f, 1.9f, lane - 0.2f), new Vector3(-40f, 1.3f, lane - 0.6f), Path.Combine(outDir, "warmup.png"));
             Shot(cam, new Vector3(-61.2f, 1.9f, lane - 0.2f), new Vector3(-40f, 1.3f, lane - 0.6f), Path.Combine(outDir, "01_walk_and_talk.png"));
-            Shot(cam, new Vector3(20f, 1.7f, -layout.LaneZ("north") + 0.5f), new Vector3(60f, 2.2f, -9f), Path.Combine(outDir, "02_library_side.png"));
-            Shot(cam, new Vector3(-30f, 1.7f, 0f), new Vector3(40f, 2.5f, 0f), Path.Combine(outDir, "03_down_the_road.png"));
-            Shot(cam, new Vector3(-10f, 38f, -46f), new Vector3(0f, 0f, 2f), Path.Combine(outDir, "04_overview.png"));
+            Shot(cam, new Vector3(20f, 1.7f, -lane + 0.5f), new Vector3(60f, 2.2f, -9f), Path.Combine(outDir, "02_library_side.png"));
+            Shot(cam, new Vector3(-30f, 1.7f, 0f), new Vector3(40f, 2.5f, 0f), Path.Combine(outDir, "03_down_mill_street.png"));
+            Shot(cam, new Vector3(-48f, 1.7f, -5.5f), new Vector3(-42f, 4.0f, 8f), Path.Combine(outDir, "04_lamplight_two_storeys.png"));
             var inside = root.Anchors.Find("diner_inside");
             var fryer = root.Anchors.Find("diner");
             if (inside != null && fryer != null)
@@ -190,6 +190,26 @@ namespace NovemberForever.Town.Editor
             var libraryIn = root.Anchors.Find("library_inside");
             if (desk != null && libraryIn != null)
                 Shot(cam, libraryIn.position + new Vector3(-3.5f, 1.7f, 0.5f), desk.position + Vector3.up * 1.0f, Path.Combine(outDir, "06_library_inside.png"));
+            Shot(cam, new Vector3(2f, 1.7f, 12f), new Vector3(2f, 3f, 80f), Path.Combine(outDir, "07_up_court_street.png"));
+            Shot(cam, new Vector3(-8f, 1.7f, 180f), new Vector3(20f, 2f, 235f), Path.Combine(outDir, "08_park_gate.png"));
+            Shot(cam, new Vector3(-212.5f, 1.7f, 99f), new Vector3(-232f, 2.2f, 114f), Path.Combine(outDir, "09_rail_yard_gate.png"));
+            Shot(cam, new Vector3(-228f, 1.7f, -2f), new Vector3(-262f, 2.5f, 1f), Path.Combine(outDir, "10_level_crossing.png"));
+            Shot(cam, new Vector3(100f, 1.7f, -8f), new Vector3(104f, 2.5f, -60f), Path.Combine(outDir, "11_down_pell_street.png"));
+            Shot(cam, new Vector3(-100f, 1.7f, -112f), new Vector3(-90f, 2.5f, -127f), Path.Combine(outDir, "12_sunnys.png"));
+            Shot(cam, new Vector3(-190f, 1.7f, -4f), new Vector3(-197f, 3f, 8f), Path.Combine(outDir, "13_millrace.png"));
+            Shot(cam, new Vector3(-20f, 1.7f, 276f), new Vector3(-60f, 8f, 300f), Path.Combine(outDir, "14_st_brigids.png"));
+            Shot(cam, new Vector3(-40f, 70f, -110f), new Vector3(0f, 0f, 10f), Path.Combine(outDir, "15_core_from_above.png"));
+
+            // The whole town from straight above, without the fog, to hold against the plan's map.
+            bool fog = RenderSettings.fog;
+            RenderSettings.fog = false;
+            cam.orthographic = true;
+            cam.orthographicSize = 430f;
+            cam.farClipPlane = 1500f;
+            cam.transform.position = new Vector3(-50f, 800f, -40f);
+            cam.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            Capture(cam, 1600, 1600, Path.Combine(outDir, "16_map.png"));
+            RenderSettings.fog = fog;
 
             UnityEngine.Object.DestroyImmediate(player);
             UnityEngine.Object.DestroyImmediate(local);
@@ -211,9 +231,13 @@ namespace NovemberForever.Town.Editor
 
         static void Shot(Camera cam, Vector3 from, Vector3 lookAt, string file)
         {
-            const int w = 1376, h = 768;
             cam.transform.position = from;
             cam.transform.LookAt(lookAt);
+            Capture(cam, 1376, 768, file);
+        }
+
+        static void Capture(Camera cam, int w, int h, string file)
+        {
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
             cam.targetTexture = rt;
             cam.Render();

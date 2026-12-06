@@ -1,27 +1,34 @@
-using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
 using UnityEngine;
 
 namespace NovemberForever.Town
 {
     /// <summary>
-    /// One street, described as data. The generator turns this into geometry, anchors and a NavMesh.
-    /// Keys are snake_case in the file. Street runs along X (west is negative), north side is +Z.
+    /// A whole town, described as data: straight streets on a grid, the places along them, open areas,
+    /// and the mix of filler buildings per district. The generator turns this into geometry, anchors
+    /// and a NavMesh. Keys are snake_case in the file. Metres, x east, z north.
     /// </summary>
     public class TownLayout
     {
-        public string Id = "street";
+        public string Id = "town";
+        public string Name;
         public int Seed = 1108;
-        public StreetSpec Street = new StreetSpec();
+        public float CurbHeight = 0.15f;
+        /// <summary>How far a road visibly runs on past an exit, into the fog.</summary>
+        public float Overrun = 120f;
+        public float[] BoundsX = { -200, 200 };
+        public float[] BoundsZ = { -100, 100 };
+        public List<StreetSpec> Streets = new List<StreetSpec>();
+        public List<DistrictSpec> Districts = new List<DistrictSpec>();
+        public List<EdgeSpec> Edges = new List<EdgeSpec>();
         public List<PlaceSpec> Places = new List<PlaceSpec>();
-        public List<PropSpec> Props = new List<PropSpec>();
+        public List<AreaSpec> Areas = new List<AreaSpec>();
+        /// <summary>Extra named points at world positions.</summary>
+        public List<AnchorSpec> Anchors = new List<AnchorSpec>();
         public FillSpec Fill = new FillSpec();
         public AtmosphereSpec Atmosphere = new AtmosphereSpec();
-        /// <summary>Extra named points. A place id plus an offset, or a raw position.</summary>
-        public List<AnchorSpec> Anchors = new List<AnchorSpec>();
 
         static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
         {
@@ -33,46 +40,13 @@ namespace NovemberForever.Town
         public static TownLayout Parse(string json)
         {
             var layout = JsonConvert.DeserializeObject<TownLayout>(json, Settings) ?? new TownLayout();
-            layout.Normalise();
-            return layout;
-        }
-
-        /// <summary>
-        /// Lays the simulation's world file over this layout. Its street size and any place with a
-        /// matching id win, so positions have one source of truth, while looks stay in the town file.
-        /// </summary>
-        public void OverlayWorld(string worldJson)
-        {
-            if (string.IsNullOrWhiteSpace(worldJson)) return;
-            var world = JObject.Parse(worldJson);
-            var street = world["street"] as JObject;
-            if (street != null) JsonConvert.PopulateObject(street.ToString(), Street, Settings);
-            var places = world["places"] as JArray;
-            if (places != null)
+            foreach (var p in layout.Places)
             {
-                foreach (var token in places)
-                {
-                    var obj = token as JObject;
-                    var id = obj == null ? null : (string)obj["id"];
-                    if (string.IsNullOrEmpty(id)) continue;
-                    var place = Place(id);
-                    if (place == null) { place = new PlaceSpec { Id = id }; Places.Add(place); }
-                    JsonConvert.PopulateObject(obj.ToString(), place, Settings);
-                }
-            }
-            Normalise();
-        }
-
-        void Normalise()
-        {
-            Street.Length = Mathf.Max(20, Street.Length);
-            foreach (var p in Places)
-            {
-                p.Side = p.Side == "south" ? "south" : "north";
-                p.Width = Mathf.Max(3, p.Width);
+                p.Frontage = Mathf.Max(3, p.Frontage);
                 p.Depth = Mathf.Max(4, p.Depth);
-                p.Height = Mathf.Max(3, p.Height);
+                p.Storeys = Mathf.Max(1, p.Storeys);
             }
+            return layout;
         }
 
         public PlaceSpec Place(string id)
@@ -81,72 +55,101 @@ namespace NovemberForever.Town
             return null;
         }
 
-        // ---- Geometry every consumer agrees on. No scene needed. ----
-
-        public float HalfLength { get { return Street.Length * 0.5f; } }
-        public float SideSign(string side) { return side == "south" ? -1f : 1f; }
-        /// <summary>Z of the back edge of the sidewalk, where building fronts stand.</summary>
-        public float FrontZ(string side) { return SideSign(side) * (Street.RoadHalfWidth + Street.SidewalkWidth); }
-        /// <summary>Z of the walking lane on a sidewalk, kept clear of street furniture.</summary>
-        public float LaneZ(string side) { return SideSign(side) * (Street.RoadHalfWidth + Street.SidewalkWidth * 0.62f); }
-        public float CurbZ(string side) { return SideSign(side) * (Street.RoadHalfWidth + 0.5f); }
-
-        /// <summary>World X of a place's door.</summary>
-        public float DoorX(PlaceSpec p) { return p.X + Mathf.Clamp(p.DoorOffset, -p.Width * 0.5f + 1.2f, p.Width * 0.5f - 1.2f); }
-
-        /// <summary>The spot on the sidewalk outside a place's door, or the spot itself for a sidewalk place.</summary>
-        public Vector3 DoorPoint(PlaceSpec p)
+        /// <summary>Every anchor name the layout promises, for checking a built town against.</summary>
+        public List<string> PromisedAnchors()
         {
-            if (p.Kind == "spot") return new Vector3(p.X, Street.CurbHeight, LaneZ(p.Side));
-            return new Vector3(DoorX(p), Street.CurbHeight, FrontZ(p.Side) - SideSign(p.Side) * 1.0f);
+            var list = new List<string>();
+            foreach (var p in Places)
+            {
+                list.Add(p.Id);
+                if (p.Kind != "spot") list.Add(p.Id + "_door");
+                if (!string.IsNullOrEmpty(p.Anchor)) list.Add(p.Anchor);
+                foreach (var d in p.Doors) if (!string.IsNullOrEmpty(d.Anchor)) list.Add(d.Anchor);
+                foreach (var a in p.ExtraAnchors) list.Add(a);
+            }
+            foreach (var a in Areas) if (!string.IsNullOrEmpty(a.Anchor)) list.Add(a.Anchor);
+            foreach (var a in Anchors) if (!string.IsNullOrEmpty(a.Id)) list.Add(a.Id);
+            return list;
         }
     }
 
     public class StreetSpec
     {
-        /// <summary>Walkable length in metres, centred on x = 0.</summary>
-        public float Length = 200;
-        public float RoadHalfWidth = 4;
-        public float SidewalkWidth = 3.5f;
-        public float CurbHeight = 0.15f;
-        /// <summary>How far the street visibly continues past each end, into the fog.</summary>
-        public float Overrun = 160;
-        /// <summary>Invisible walls and barricades at both ends of the walkable length.</summary>
-        public bool ClosedEnds = true;
+        public string Id;
+        public string Name;
+        public string District;
+        /// <summary>Centre line ends, [x, z]. Streets run east-west or north-south.</summary>
+        public float[] Start = { 0, 0 };
+        public float[] End = { 0, 0 };
+        public float RoadWidth = 8;
+        public float SidewalkWidth = 3;
+    }
+
+    public class DistrictSpec
+    {
+        public string Id;
+        public string Name;
+        public List<float[]> Outline = new List<float[]>();
+        /// <summary>Share of each filler kind: shops, vacant_shops, tenements, houses, warehouses, vacant_lots.</summary>
+        public Dictionary<string, float> Filler = new Dictionary<string, float>();
+    }
+
+    public class EdgeSpec
+    {
+        public string Street;
+        public float[] At;
+        /// <summary>"exit" lets the road run on into the fog. Anything else is a closed end.</summary>
+        public string Kind;
     }
 
     public class PlaceSpec
     {
         public string Id;
         public string Name;
-        /// <summary>Centre along the street, metres. West is negative.</summary>
-        public float X;
+        public string Street;
+        /// <summary>World coordinate along the street: x on an east-west street, z on a north-south one.</summary>
+        public float At;
+        /// <summary>"north" or "south" of an east-west street, "east" or "west" of a north-south one.</summary>
         public string Side = "north";
         /// <summary>"building" or "spot" (a place on the sidewalk).</summary>
         public string Kind = "building";
-        public float Width = 14;
+        public float Frontage = 14;
         public float Depth = 10;
-        public float Height = 6;
+        public int Storeys = 2;
+        /// <summary>Overrides the height worked out from the storeys.</summary>
+        public float Height;
         public bool Enterable;
         public bool Public;
+        /// <summary>Anchor name for the door, when it is not just id + "_door".</summary>
+        public string Anchor;
+        /// <summary>More named points inside an enterable place, such as a back room.</summary>
+        public List<string> ExtraAnchors = new List<string>();
 
-        // ---- Looks. Only the town file sets these. ----
+        // ---- Looks ----
 
-        /// <summary>"shop" (flat roof, storefront), "house" (gable, siding) or "civic" (flat roof, tall windows).</summary>
+        /// <summary>"shop" (flat roof, storefront), "house" (gable, siding), "civic" (flat roof, tall windows) or "warehouse".</summary>
         public string Style = "shop";
         /// <summary>Palette key for the walls, such as "brick_red". Empty picks one from the seed.</summary>
         public string Wall;
         /// <summary>Interior template for an enterable place: "diner", "library" or "empty".</summary>
         public string Interior = "empty";
-        /// <summary>Sign text. Empty means no sign. "auto" uses the name.</summary>
+        /// <summary>Sign text. Empty means no sign.</summary>
         public string Sign;
         public string Awning;
-        /// <summary>Door position from the centre, metres, east positive.</summary>
+        public bool Vacant;
+        /// <summary>"steeple" for a tower and spire, "bus" for a bus parked at the kerb outside.</summary>
+        public string Feature;
+        /// <summary>Door position from the centre, metres, east or north positive.</summary>
         public float DoorOffset;
-        /// <summary>For a spot: "bench", "bus_shelter" or empty for just an anchor.</summary>
+        /// <summary>When set, only a room this size behind the door can be entered; the rest is a solid shell.</summary>
+        public float RoomWidth;
+        public float RoomDepth;
+        /// <summary>For a spot: "bench", "bus_shelter", "crossing", "streetlight", "footbridge", or empty for just an anchor.</summary>
         public string Prop;
         /// <summary>More doors on the same front, each with its own anchor, such as a flat above a shop.</summary>
         public List<DoorSpec> Doors = new List<DoorSpec>();
+
+        public float BuiltHeight { get { return Height > 0 ? Height : (Storeys <= 1 ? 4.0f : Storeys * 3.1f + 0.5f); } }
     }
 
     public class DoorSpec
@@ -156,22 +159,25 @@ namespace NovemberForever.Town
         public float Offset;
     }
 
-    public class PropSpec
+    public class AreaSpec
     {
-        /// <summary>"car", "bench", "bin", "hydrant", "mailbox", "sign_post", "tree", "bus_shelter".</summary>
+        public string Id;
+        public string Name;
+        /// <summary>park, cemetery, rail_yard, tracks, industrial, water, yard, overpass, landmark, lot, car_park, apron.</summary>
         public string Kind;
-        public float X;
-        public string Side = "north";
-        public string Color;
+        public List<float[]> Outline = new List<float[]>();
+        public bool Walkable;
+        public List<float[]> Gates = new List<float[]>();
+        public string Anchor;
     }
 
     public class AnchorSpec
     {
         public string Id;
-        /// <summary>Optional place this anchor belongs to. The position starts at that place's door point.</summary>
-        public string Place;
         public float X;
         public float Z;
+        /// <summary>Height. Left out, the point sits at sidewalk level; 0 is the road.</summary>
+        public float Y = -1;
         /// <summary>Heading in degrees, 0 faces +Z (north), 90 faces east.</summary>
         public float Facing;
     }
@@ -180,16 +186,10 @@ namespace NovemberForever.Town
     {
         /// <summary>Fill empty frontage with seeded facade buildings.</summary>
         public bool Enabled = true;
-        public float MinLot = 7;
-        public float MaxLot = 13;
-        /// <summary>Share of lots that are houses rather than shops, inside the walkable length.</summary>
-        public float HouseShare = 0.35f;
-        public float AlleyChance = 0.14f;
-        public float VacantChance = 0.07f;
         public bool Poles = true;
         public bool Streetlights = true;
         /// <summary>Parked cars per 100 m of curb.</summary>
-        public float Cars = 5;
+        public float Cars = 4;
         public bool Clutter = true;
     }
 

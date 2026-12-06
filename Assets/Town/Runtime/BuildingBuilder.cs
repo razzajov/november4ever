@@ -22,6 +22,10 @@ namespace NovemberForever.Town
         public List<float> Doors = new List<float>();
         /// <summary>Anchor names for the doors, same order. Empty entries get no anchor.</summary>
         public List<string> DoorAnchors = new List<string>();
+        /// <summary>More named points: at the back of the room when it can be entered, otherwise at the door.</summary>
+        public List<string> ExtraAnchors = new List<string>();
+        /// <summary>"steeple" adds a tower and spire.</summary>
+        public string Feature;
     }
 
     public struct LocalAnchor
@@ -56,6 +60,7 @@ namespace NovemberForever.Town
             float groundH = unit * 1.13f, upperH = unit;
             bool house = p.Style == "house", civic = p.Style == "civic";
             if (p.Doors.Count == 0) p.Doors.Add(0);
+            if (p.Style == "warehouse") { Warehouse(mb, p, rng, anchors, signs); return; }
 
             // Foundation, so the building meets the lot ground whatever the curb height.
             mb.Box("concrete", new Vector3(-hw, -p.Curb - 0.4f, -d), new Vector3(hw, 0, 0));
@@ -137,6 +142,11 @@ namespace NovemberForever.Town
             {
                 mb.Box("roof_flat", new Vector3(-hw + Wall, h - 0.5f, -d + Wall), new Vector3(hw - Wall, h - 0.38f, -Wall));
                 mb.Box(civic ? "stone" : "trim", new Vector3(-hw - 0.06f, h - 0.14f, -0.04f), new Vector3(hw + 0.06f, h + 0.06f, 0.14f));
+                if (p.Feature == "steeple")
+                {
+                    mb.Box(p.Wall, new Vector3(-2.2f, h, -4.6f), new Vector3(2.2f, h + 9f, -0.2f));
+                    mb.Prism("roof", new Vector3(0, h + 9f, -2.4f), 3.1f, 9f, 4, 0.1f);
+                }
             }
 
             // ---- Awning and sign ----
@@ -173,6 +183,7 @@ namespace NovemberForever.Town
             if (!p.Enterable)
             {
                 if (!string.IsNullOrEmpty(p.Id)) anchors.Add(new LocalAnchor(p.Id, new Vector3(p.Doors[0], 0, 1.0f), 0));
+                foreach (var extra in p.ExtraAnchors) anchors.Add(new LocalAnchor(extra, new Vector3(p.Doors[0], 0, 1.0f), 0));
                 return;
             }
             float xi0 = -hw + Wall, xi1 = hw - Wall, zi0 = -d + Wall, zi1 = -Wall, ceil = Mathf.Min(groundH - 0.2f, h - 0.75f);
@@ -188,6 +199,40 @@ namespace NovemberForever.Town
             if (p.Interior == "diner") Diner(mb, p, anchors, xi0, xi1, zi0, zi1, ceil, dx);
             else if (p.Interior == "library") Library(mb, p, anchors, xi0, xi1, zi0, zi1, ceil, dx);
             else anchors.Add(new LocalAnchor(p.Id, new Vector3(dx, 0, (zi0 + zi1) * 0.5f), 0));
+            for (int k = 0; k < p.ExtraAnchors.Count; k++)
+                anchors.Add(new LocalAnchor(p.ExtraAnchors[k], new Vector3(Mathf.Clamp(dx + (k + 1) * 1.5f, xi0 + 1f, xi1 - 1f), 0, zi0 + 1.4f), 0));
+        }
+
+        /// <summary>A plain shed: blank walls, roll-up doors, a strip of high windows.</summary>
+        static void Warehouse(MeshBuilder mb, BuildingPlan p, System.Random rng, List<LocalAnchor> anchors, List<SignLabel> signs)
+        {
+            float hw = p.Width * 0.5f, d = p.Depth, h = p.Height, dx = Mathf.Clamp(p.Doors[0], -hw + 1f, hw - 1f);
+            p.Doors[0] = dx;
+            mb.Box(p.Wall, new Vector3(-hw, -p.Curb - 0.4f, -d), new Vector3(hw, h, 0));
+            mb.Box("metal_dark", new Vector3(-hw - 0.05f, h, -d - 0.05f), new Vector3(hw + 0.05f, h + 0.12f, 0.05f));
+            mb.Box("door", new Vector3(dx - 0.5f, 0, 0), new Vector3(dx + 0.5f, 2.1f, 0.07f));
+            int docks = Mathf.Max(1, Mathf.RoundToInt(p.Width / 9f));
+            for (int i = 0; i < docks; i++)
+            {
+                float cx = -hw + (i + 0.5f) * p.Width / docks;
+                if (Mathf.Abs(cx - dx) < 2.6f) continue;
+                mb.Box("metal_dark", new Vector3(cx - 1.7f, 0, 0), new Vector3(cx + 1.7f, Mathf.Min(3.4f, h - 1.2f), 0.06f));
+                if (h > 5.6f) mb.Box(rng.NextDouble() < 0.3 ? "plywood" : "glass_blind", new Vector3(cx - 1.5f, h - 1.7f, 0), new Vector3(cx + 1.5f, h - 0.9f, 0.04f));
+            }
+            if (!string.IsNullOrEmpty(p.Sign))
+            {
+                float sw = Mathf.Min(p.Width - 0.8f, Mathf.Max(3f, p.Sign.Length * 0.42f + 1.2f)), y0 = Mathf.Min(h - 1.0f, 3.7f);
+                mb.Box(p.SignMat, new Vector3(dx - sw * 0.5f, y0, 0), new Vector3(dx + sw * 0.5f, y0 + 0.7f, 0.12f));
+                bool light = p.SignMat == "sign_white";
+                signs.Add(new SignLabel { Text = p.Sign, Position = new Vector3(dx, y0 + 0.35f, 0.135f), Height = 0.42f, MaxWidth = sw - 0.5f, Color = light ? new Color(0.16f, 0.15f, 0.15f) : new Color(0.88f, 0.86f, 0.78f) });
+            }
+            for (int k = 0; k < p.Doors.Count; k++)
+            {
+                string name = k < p.DoorAnchors.Count ? p.DoorAnchors[k] : null;
+                if (!string.IsNullOrEmpty(name)) anchors.Add(new LocalAnchor(name, new Vector3(p.Doors[k], 0, 1.0f), 0));
+            }
+            if (!string.IsNullOrEmpty(p.Id)) anchors.Add(new LocalAnchor(p.Id, new Vector3(dx, 0, 1.0f), 0));
+            foreach (var extra in p.ExtraAnchors) anchors.Add(new LocalAnchor(extra, new Vector3(dx, 0, 1.0f), 0));
         }
 
         static string PickGlass(BuildingPlan p, System.Random rng, float blinds)

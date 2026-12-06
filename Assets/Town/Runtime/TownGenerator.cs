@@ -1,0 +1,1012 @@
+using System.Collections.Generic;
+using Unity.AI.Navigation;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace NovemberForever.Town
+{
+    /// <summary>
+    /// Turns a TownLayout into a walkable town under one root: a grid of streets, the named places along
+    /// them, seeded filler buildings per district, open areas, street furniture, named anchors and a NavMesh.
+    /// Everything is positioned in the root's local space. Same layout and seed always give the same town.
+    /// </summary>
+    public sealed partial class TownGenerator
+    {
+        static readonly string[] FillerSigns =
+        {
+            "FOR LEASE", "PAWN", "TV REPAIR", "FOR LEASE", "BARBER", "TAX SERVICE", "DISCOUNT", "CHECKS CASHED", "FOR LEASE", "SHOE REPAIR", "CLOSED",
+            "LIQUOR", "VACUUM REPAIR", "THRIFT", "FOR SALE",
+        };
+        static readonly string[] SignMats = { "sign_white", "sign_white", "sign_red", "sign_green" };
+
+        // Ground classes. A higher class wins where two overlap.
+        const int Lot = 0, Gravel = 1, Blacktop = 2, Water = 3, Grass = 4, Yard = 5, GravelWalk = 6, Path = 7, Sidewalk = 8, Curb = 9, Road = 10, Hole = 11;
+        // What stands in the way of a new building.
+        const int BCorridor = 1, BWalk = 2, BArea = 4, BBuilding = 8, BTracks = 16;
+
+        /// <summary>One street, with the frame everything along it is placed in: u metres from its start, v metres out from the centre line.</summary>
+        sealed class Way
+        {
+            public StreetSpec S;
+            public Vector2 A, D;
+            public float L, Rh, Sw;
+            public bool EW;
+            public float RoadA, RoadB, SideA, SideB;       // how far road and sidewalk run past each end
+            public bool OpenA, OpenB, ExitA, ExitB;
+            public readonly List<Crossing> Cross = new List<Crossing>();
+            public Vector2[] Normals;
+            public float Front { get { return Rh + Sw; } }
+            public bool Walk { get { return Sw >= 1f; } }
+            public Vector2 P(float u, Vector2 n, float v) { return A + D * u + n * v; }
+            public Vector3 P3(float u, Vector2 n, float v, float y) { var p = P(u, n, v); return new Vector3(p.x, y, p.y); }
+            public float U(float at) { return EW ? (at - A.x) * D.x : (at - A.y) * D.y; }
+            public Rect Corridor { get { return Span(P(-SideA, Normals[0], Front), P(L + SideB, Normals[1], Front)); } }
+            public bool InCross(float u, float margin)
+            {
+                foreach (var c in Cross) if (u > c.U0 - margin && u < c.U1 + margin) return true;
+                return false;
+            }
+        }
+
+        struct Crossing { public float U0, U1; public Way Other; }
+        struct Zone { public Rect R; public int Cls; }
+        struct Block { public Rect R; public int Kind; }
+        struct Shelter { public Way W; public Vector2 N; public float U; }
+
+        readonly TownLayout _l;
+        readonly Transform _root;
+        readonly TownKit _kit;
+        readonly TownPalette _pal;
+        readonly System.Random _rng;
+        readonly float _curb;
+        readonly List<Way> _ways = new List<Way>();
+        readonly List<Zone> _zones = new List<Zone>();
+        readonly List<Block> _blocks = new List<Block>();
+        readonly List<Shelter> _shelters = new List<Shelter>();
+        readonly List<Vector3> _curbUsed = new List<Vector3>();
+        readonly MeshBuilder _lots = new MeshBuilder();
+        readonly Dictionary<long, MeshBuilder> _facadeChunks = new Dictionary<long, MeshBuilder>();
+        readonly Dictionary<long, MeshBuilder> _propChunks = new Dictionary<long, MeshBuilder>();
+        readonly Dictionary<long, MeshBuilder> _paintChunks = new Dictionary<long, MeshBuilder>();
+        readonly Dictionary<string, Bounds> _propBounds = new Dictionary<string, Bounds>();
+        readonly Dictionary<Color, Material> _signMats = new Dictionary<Color, Material>();
+        /// <summary>How long the last NavMesh bake took, for the verify report.</summary>
+        public static long LastNavMeshMs;
+        Transform _hubs, _facades, _props, _anchors, _blockers, _scenery;
+        Font _font;
+
+        TownGenerator(TownLayout layout, Transform root, TownKit kit)
+        {
+            _l = layout; _root = root; _kit = kit;
+            _pal = new TownPalette(kit);
+            _rng = new System.Random(layout.Seed);
+            _curb = layout.CurbHeight;
+        }
+
+        /// <summary>Builds the town under root, replacing whatever was generated before. Returns the anchors root.</summary>
+        public static TownAnchors Build(TownLayout layout, Transform root, TownKit kit, bool navMesh)
+        {
+            return new TownGenerator(layout, root, kit).Run(navMesh);
+        }
+
+        public static void Clear(Transform root)
+        {
+            for (int i = root.childCount - 1; i >= 0; i--)
+            {
+                var child = root.GetChild(i).gameObject;
+                if (child.GetComponent<Light>() != null) continue;      // the atmosphere's sun
+                child.transform.SetParent(null, false);
+                if (Application.isPlaying) Object.Destroy(child); else Object.DestroyImmediate(child);
+            }
+        }
+
+        TownAnchors Run(bool navMesh)
+        {
+            Clear(_root);
+            var ground = Container("Ground", false);
+            var lots = Container("Lots", true);
+            _hubs = Container("Hubs", false);
+            _facades = Container("Facades", true);
+            _blockers = Container("Blockers", true);
+            _props = Container("Props", true);
+            _scenery = Container("Scenery", true);
+            _anchors = Container("TownAnchors", false);
+            var anchors = _anchors.gameObject.AddComponent<TownAnchors>();
+
+            Ways();
+            AreaZones();
+            foreach (var p in _l.Places) if (p.Kind != "spot") Place(p);
+            foreach (var p in _l.Places) if (p.Kind == "spot") Spot(p);
+            Areas();
+            foreach (var w in _ways)
+            {
+                foreach (var n in w.Normals) Frontage(w, n);
+                Furniture(w);
+                Paint(w);
+                Ends(w);
+            }
+            DataAnchors();
+            Ground(ground, lots);
+
+            _lots.ToObject("Fences", lots, _pal, true);
+            Flush(_facadeChunks, "Facades", _facades);
+            Flush(_propChunks, "Props", _props);
+            Flush(_paintChunks, "Paint", ground);
+
+            if (navMesh)
+            {
+                var surface = _root.GetComponent<NavMeshSurface>();
+                if (surface == null) surface = _root.gameObject.AddComponent<NavMeshSurface>();
+                surface.collectObjects = CollectObjects.Children;
+                surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+                surface.layerMask = ~0;
+                Physics.SyncTransforms();
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                surface.BuildNavMesh();
+                LastNavMeshMs = clock.ElapsedMilliseconds;
+            }
+            return anchors;
+        }
+
+        Transform Container(string name, bool notWalkable)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(_root, false);
+            if (notWalkable)
+            {
+                var mod = go.AddComponent<NavMeshModifier>();
+                mod.overrideArea = true;
+                mod.area = 1;                       // built-in "Not Walkable"
+                mod.applyToChildren = true;
+            }
+            return go.transform;
+        }
+
+        void Flush(Dictionary<long, MeshBuilder> chunks, string name, Transform parent)
+        {
+            int i = 0;
+            foreach (var mb in chunks.Values) mb.ToObject(name + "_" + (i++), parent, _pal, false);
+        }
+
+        static MeshBuilder Chunk(Dictionary<long, MeshBuilder> chunks, Vector3 p)
+        {
+            long key = ((long)Mathf.FloorToInt(p.x / 128f) << 32) ^ (uint)Mathf.FloorToInt(p.z / 128f);
+            MeshBuilder mb;
+            if (!chunks.TryGetValue(key, out mb)) { mb = new MeshBuilder(); chunks[key] = mb; }
+            return mb;
+        }
+
+        // ---- Small geometry helpers ----
+
+        static Rect Span(Vector2 a, Vector2 b)
+        {
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+        }
+
+        static Rect Grow(Rect r, float by) { return Rect.MinMaxRect(r.xMin - by, r.yMin - by, r.xMax + by, r.yMax + by); }
+
+        static Rect Outline(List<float[]> pts)
+        {
+            float x0 = float.MaxValue, z0 = float.MaxValue, x1 = float.MinValue, z1 = float.MinValue;
+            foreach (var p in pts)
+            {
+                if (p == null || p.Length < 2) continue;
+                x0 = Mathf.Min(x0, p[0]); x1 = Mathf.Max(x1, p[0]); z0 = Mathf.Min(z0, p[1]); z1 = Mathf.Max(z1, p[1]);
+            }
+            return x0 > x1 ? new Rect(0, 0, 0, 0) : Rect.MinMaxRect(x0, z0, x1, z1);
+        }
+
+        static Vector3 V3(Vector2 p, float y) { return new Vector3(p.x, y, p.y); }
+        static Quaternion Face(Vector2 n) { return Quaternion.LookRotation(new Vector3(-n.x, 0, -n.y)); }
+        static float Yaw(Vector2 n) { return Face(n).eulerAngles.y; }
+        float Rnd() { return (float)_rng.NextDouble(); }
+
+        static Vector2 Normal(string side)
+        {
+            switch (side)
+            {
+                case "south": return new Vector2(0, -1);
+                case "east": return new Vector2(1, 0);
+                case "west": return new Vector2(-1, 0);
+                default: return new Vector2(0, 1);
+            }
+        }
+
+        Way WayOf(string id)
+        {
+            foreach (var w in _ways) if (w.S.Id == id) return w;
+            return null;
+        }
+
+        void AddZone(Rect r, int cls) { if (r.width > 0.01f && r.height > 0.01f) _zones.Add(new Zone { R = r, Cls = cls }); }
+        void AddBlock(Rect r, int kind) { _blocks.Add(new Block { R = r, Kind = kind }); }
+
+        int Hits(Rect r)
+        {
+            int hit = 0;
+            foreach (var b in _blocks) if (b.R.Overlaps(r)) hit |= b.Kind;
+            return hit;
+        }
+
+        // ---- Streets ----
+
+        void Ways()
+        {
+            foreach (var s in _l.Streets)
+            {
+                var a = new Vector2(s.Start[0], s.Start[1]);
+                var b = new Vector2(s.End[0], s.End[1]);
+                var w = new Way { S = s, A = a, L = (b - a).magnitude, Rh = s.RoadWidth * 0.5f, Sw = Mathf.Max(0, s.SidewalkWidth) };
+                if (w.L < 1f) continue;
+                w.D = (b - a) / w.L;
+                w.EW = Mathf.Abs(w.D.x) > Mathf.Abs(w.D.y);
+                w.D = w.EW ? new Vector2(Mathf.Sign(w.D.x), 0) : new Vector2(0, Mathf.Sign(w.D.y));
+                w.Normals = w.EW ? new[] { new Vector2(0, 1), new Vector2(0, -1) } : new[] { new Vector2(1, 0), new Vector2(-1, 0) };
+                _ways.Add(w);
+            }
+            // Where a street ends on another, its road and sidewalks run on to fill the corner.
+            foreach (var w in _ways)
+            {
+                foreach (var t in _ways)
+                {
+                    if (t == w || t.EW == w.EW) continue;
+                    for (int end = 0; end < 2; end++)
+                    {
+                        var p = end == 0 ? w.A : w.A + w.D * w.L;
+                        float ut = Vector2.Dot(p - t.A, t.D);
+                        float off = Mathf.Abs(Vector2.Dot(p - t.A, new Vector2(-t.D.y, t.D.x)));
+                        if (ut < -0.1f || ut > t.L + 0.1f || off > 0.1f) continue;
+                        if (end == 0) { w.OpenA = true; w.RoadA = Mathf.Max(w.RoadA, t.Rh); w.SideA = Mathf.Max(w.SideA, t.Front); }
+                        else { w.OpenB = true; w.RoadB = Mathf.Max(w.RoadB, t.Rh); w.SideB = Mathf.Max(w.SideB, t.Front); }
+                    }
+                }
+                foreach (var e in _l.Edges)
+                {
+                    if (e.Street != w.S.Id || e.Kind != "exit" || e.At == null || e.At.Length < 2) continue;
+                    var at = new Vector2(e.At[0], e.At[1]);
+                    if (!w.OpenA && (at - w.A).magnitude < 1f) { w.ExitA = true; w.RoadA = _l.Overrun; }
+                    if (!w.OpenB && (at - (w.A + w.D * w.L)).magnitude < 1f) { w.ExitB = true; w.RoadB = _l.Overrun; }
+                }
+            }
+            foreach (var w in _ways)
+            {
+                var n = w.Normals[0];
+                AddZone(Span(w.P(-w.RoadA, n, w.Rh), w.P(w.L + w.RoadB, n, -w.Rh)), Road);
+                if (w.Walk)
+                {
+                    AddZone(Span(w.P(-(w.ExitA ? 0 : w.RoadA), n, w.Rh + 0.2f), w.P(w.L + (w.ExitB ? 0 : w.RoadB), n, -w.Rh - 0.2f)), Curb);
+                    AddZone(w.Corridor, Sidewalk);
+                }
+                AddBlock(w.Corridor, BCorridor);
+                if (w.ExitA || w.ExitB) AddBlock(Span(w.P(-w.RoadA, n, w.Rh + 1f), w.P(w.L + w.RoadB, n, -w.Rh - 1f)), BCorridor);
+            }
+            // Where each street is crossed, so nothing is parked or planted in a junction.
+            foreach (var w in _ways)
+            {
+                foreach (var t in _ways)
+                {
+                    if (t == w || t.EW == w.EW) continue;
+                    var c = t.Corridor;
+                    float lat = w.EW ? w.A.y : w.A.x;
+                    if (lat < (w.EW ? c.yMin : c.xMin) - w.Rh || lat > (w.EW ? c.yMax : c.xMax) + w.Rh) continue;
+                    float u0 = w.U(w.EW ? c.xMin : c.yMin), u1 = w.U(w.EW ? c.xMax : c.yMax);
+                    if (u0 > u1) { float s = u0; u0 = u1; u1 = s; }
+                    if (u1 < -0.01f || u0 > w.L + 0.01f) continue;
+                    w.Cross.Add(new Crossing { U0 = u0, U1 = u1, Other = t });
+                }
+            }
+        }
+
+        // ---- Ground ----
+
+        static bool WalkableClass(int c) { return c >= Grass && c <= Road; }
+
+        void Ground(Transform ground, Transform lots)
+        {
+            var bounds = Rect.MinMaxRect(_l.BoundsX[0], _l.BoundsZ[0], _l.BoundsX[1], _l.BoundsZ[1]);
+            var xs = new List<float> { bounds.xMin, bounds.xMax };
+            var zs = new List<float> { bounds.yMin, bounds.yMax };
+            foreach (var z in _zones) { xs.Add(z.R.xMin); xs.Add(z.R.xMax); zs.Add(z.R.yMin); zs.Add(z.R.yMax); }
+            xs = Unique(xs); zs = Unique(zs);
+            int nx = xs.Count - 1, nz = zs.Count - 1;
+            var cls = new int[nz, nx];
+            for (int j = 0; j < nz; j++)
+            {
+                float cz = (zs[j] + zs[j + 1]) * 0.5f;
+                var row = new List<Zone>();
+                foreach (var z in _zones) if (cz > z.R.yMin && cz < z.R.yMax) row.Add(z);
+                for (int i = 0; i < nx; i++)
+                {
+                    float cx = (xs[i] + xs[i + 1]) * 0.5f;
+                    int best = bounds.Contains(new Vector2(cx, cz)) ? Lot : -1;
+                    foreach (var z in row) if (cx > z.R.xMin && cx < z.R.xMax && z.Cls > best) best = z.Cls;
+                    cls[j, i] = best;
+                }
+            }
+            var walk = new MeshBuilder();
+            var rest = new MeshBuilder();
+            var done = new bool[nz, nx];
+            for (int j = 0; j < nz; j++)
+            {
+                for (int i = 0; i < nx; i++)
+                {
+                    if (done[j, i]) continue;
+                    int c = cls[j, i];
+                    int i1 = i;
+                    while (i1 + 1 < nx && !done[j, i1 + 1] && cls[j, i1 + 1] == c) i1++;
+                    int j1 = j;
+                    while (j1 + 1 < nz)
+                    {
+                        bool same = true;
+                        for (int k = i; k <= i1 && same; k++) same = !done[j1 + 1, k] && cls[j1 + 1, k] == c;
+                        if (!same) break;
+                        j1++;
+                    }
+                    for (int jj = j; jj <= j1; jj++) for (int k = i; k <= i1; k++) done[jj, k] = true;
+                    if (c < 0 || c == Hole) continue;
+                    string mat; float top;
+                    switch (c)
+                    {
+                        case Road: mat = "asphalt"; top = 0; break;
+                        case Curb: mat = "curb"; top = _curb; break;
+                        case Sidewalk: case Path: mat = "concrete"; top = _curb; break;
+                        case Yard: mat = "asphalt_patch"; top = _curb; break;
+                        case GravelWalk: mat = "gravel"; top = _curb; break;
+                        case Grass: mat = "ground"; top = _curb; break;
+                        case Water: mat = "water"; top = -1.0f; break;
+                        case Blacktop: mat = "asphalt_patch"; top = _curb - 0.03f; break;
+                        case Gravel: mat = "gravel"; top = 0.05f; break;
+                        default: mat = "ground"; top = _curb - 0.03f; break;
+                    }
+                    (WalkableClass(c) ? walk : rest).Box(mat, new Vector3(xs[i], -1.6f, zs[j]), new Vector3(xs[i1 + 1], top, zs[j1 + 1]));
+                }
+            }
+            walk.ToObject("Street", ground, _pal, true);
+            rest.ToObject("LotGround", lots, _pal, true);
+        }
+
+        static List<float> Unique(List<float> values)
+        {
+            values.Sort();
+            var result = new List<float>();
+            foreach (float v in values) if (result.Count == 0 || v - result[result.Count - 1] > 0.005f) result.Add(v);
+            return result;
+        }
+
+        void Flat(Vector2 a, Vector2 b, string mat = "road_line", float y = 0.012f)
+        {
+            float x0 = Mathf.Min(a.x, b.x), x1 = Mathf.Max(a.x, b.x), z0 = Mathf.Min(a.y, b.y), z1 = Mathf.Max(a.y, b.y);
+            Chunk(_paintChunks, new Vector3(x0, 0, z0)).Quad(mat, new Vector3(x0, y, z0), new Vector3(x0, y, z1), new Vector3(x1, y, z1), new Vector3(x1, y, z0));
+        }
+
+        /// <summary>Lines, repairs, manholes, drains and fallen leaves along one street.</summary>
+        void Paint(Way w)
+        {
+            var n = w.Normals[0];
+            var rng = new System.Random(_l.Seed * 7 + 3 + _ways.IndexOf(w) * 101);
+            if (w.S.RoadWidth >= 6f)
+            {
+                for (float u = -(w.ExitA ? w.RoadA : 0); u < w.L + (w.ExitB ? w.RoadB : 0); u += 9f)
+                    if (!w.InCross(u + 1.5f, 2.5f)) Flat(w.P(u, n, -0.06f), w.P(u + 3f, n, 0.06f));
+                foreach (var c in w.Cross)
+                {
+                    bool main = w.S.Id.StartsWith("mill") || c.Other.S.Id.StartsWith("mill");
+                    if (!main || c.Other.Sw < 2f) continue;
+                    foreach (float u0 in new[] { c.U0 + 0.3f, c.U1 - c.Other.Sw + 0.3f })
+                    {
+                        if (u0 < 0.5f || u0 + c.Other.Sw > w.L - 0.5f) continue;
+                        for (float v = -w.Rh + 0.35f; v + 0.45f < w.Rh; v += 0.9f) Flat(w.P(u0, n, v), w.P(u0 + c.Other.Sw - 0.6f, n, v + 0.45f));
+                    }
+                }
+            }
+            for (float u = 6f; u < w.L - 8f; u += 11f + (float)rng.NextDouble() * 16f)
+            {
+                float len = 1.5f + (float)rng.NextDouble() * 4f, d = 0.8f + (float)rng.NextDouble() * 1.8f;
+                float v = ((float)rng.NextDouble() - 0.5f) * (w.Rh * 2f - d - 0.6f);
+                Flat(w.P(u, n, v - d * 0.5f), w.P(u + len, n, v + d * 0.5f), "asphalt_patch", 0.006f);
+            }
+            for (float u = 19f; u < w.L; u += 47f)
+                Chunk(_paintChunks, w.P3(u, n, 0, 0)).Prism("metal_dark", w.P3(u, n, (rng.Next(2) == 0 ? -1 : 1) * 1.6f, 0.002f), 0.42f, 0.008f, 10);
+            if (!w.Walk) return;
+            for (float u = 12f; u < w.L; u += 38f)
+                foreach (float s in new[] { 1f, -1f })
+                    if (!w.InCross(u, 0.5f)) Flat(w.P(u, n, s * (w.Rh - 0.42f) - 0.2f), w.P(u + 0.7f, n, s * (w.Rh - 0.42f) + 0.2f), "metal_dark", 0.008f);
+
+            // Leaves gather in the gutters and along the foot of the buildings.
+            int leaves = Mathf.RoundToInt(w.L * 2.2f);
+            for (int i = 0; i < leaves; i++)
+            {
+                float u = (float)rng.NextDouble() * w.L;
+                float side = rng.Next(2) == 0 ? -1f : 1f;
+                double where = rng.NextDouble();
+                float y, v;
+                if (where < 0.45) { v = side * (w.Rh - 0.05f - Mathf.Pow((float)rng.NextDouble(), 2f) * 0.9f); y = 0.014f; }
+                else if (where < 0.85) { v = side * (w.Front - 0.05f - Mathf.Pow((float)rng.NextDouble(), 2f) * 1.0f); y = _curb + 0.006f; }
+                else { v = side * (w.Rh + 0.25f + (float)rng.NextDouble() * (w.Sw - 0.3f)); y = _curb + 0.006f; }
+                float size = 0.05f + (float)rng.NextDouble() * 0.06f, a = (float)rng.NextDouble() * Mathf.PI;
+                if (w.InCross(u, 0f) && y > 0.1f) continue;
+                var e = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * size;
+                var f = new Vector3(-e.z, 0, e.x) * 0.7f;
+                var c = w.P3(u, n, v, y);
+                Chunk(_paintChunks, c).QuadFacing(rng.Next(3) == 0 ? "leaf_dark" : "leaf", c - e - f, c - e + f, c + e + f, c + e - f, Vector3.up);
+            }
+        }
+
+        // ---- Named places ----
+
+        void Place(PlaceSpec p)
+        {
+            var w = WayOf(p.Street);
+            if (w == null) { Debug.LogWarning("Town: place '" + p.Id + "' names an unknown street '" + p.Street + "'."); return; }
+            var n = Normal(p.Side);
+            float u = w.U(p.At), height = p.BuiltHeight;
+            var rot = Face(n);
+            // Door offsets are east or north positive in the file. Turn them into the building's own left and right.
+            var right = rot * Vector3.right;
+            float flip = (w.EW ? right.x : right.z) >= 0 ? 1f : -1f;
+            float axis = w.EW ? w.D.x : w.D.y;          // +1 when u grows east or north
+            float doorLocal = Mathf.Clamp(p.DoorOffset, -p.Frontage * 0.5f + 1.2f, p.Frontage * 0.5f - 1.2f) * flip;
+            bool partRoom = p.Enterable && p.RoomWidth > 0 && p.RoomWidth < p.Frontage - 2f;
+
+            var plan = new BuildingPlan
+            {
+                Id = p.Id, Width = p.Frontage, Depth = p.Depth, Height = height, Style = p.Style ?? "shop",
+                Enterable = p.Enterable, Interior = p.Interior ?? "empty", Awning = p.Awning, Curb = _curb, Vacant = p.Vacant,
+                Wall = !string.IsNullOrEmpty(p.Wall) ? p.Wall : PickWall(p.Style == "house"),
+                SignMat = SignMats[Mathf.Abs(StableHash(p.Id)) % SignMats.Length], Sign = p.Sign, Feature = p.Feature,
+            };
+            plan.Doors.Add(doorLocal);
+            plan.DoorAnchors.Add(p.Id + "_door");
+            foreach (var d in p.Doors)
+            {
+                plan.Doors.Add(d.Offset * flip);
+                plan.DoorAnchors.Add(d.Anchor);
+            }
+            foreach (var a in p.ExtraAnchors) plan.ExtraAnchors.Add(a);
+            AddBlock(Span(w.P(u - p.Frontage * 0.5f, n, w.Front), w.P(u + p.Frontage * 0.5f, n, w.Front + p.Depth)), BBuilding);
+
+            if (partRoom)
+            {
+                // Only a small room behind the door can be entered. The rest of the footprint is a solid shell.
+                float rw = p.RoomWidth, rd = Mathf.Min(p.RoomDepth > 0 ? p.RoomDepth : 7f, p.Depth - 1f), rh = 3.8f, hw = p.Frontage * 0.5f;
+                float rc = Mathf.Clamp(doorLocal, -hw + rw * 0.5f, hw - rw * 0.5f);
+                var shell = new MeshBuilder();
+                string wall = plan.Wall;
+                shell.Box(wall, new Vector3(-hw, -_curb - 0.4f, -p.Depth), new Vector3(rc - rw * 0.5f, height, 0));
+                shell.Box(wall, new Vector3(rc + rw * 0.5f, -_curb - 0.4f, -p.Depth), new Vector3(hw, height, 0));
+                shell.Box(wall, new Vector3(rc - rw * 0.5f, -_curb - 0.4f, -p.Depth), new Vector3(rc + rw * 0.5f, height, -rd));
+                shell.Box(wall, new Vector3(rc - rw * 0.5f, rh, -rd), new Vector3(rc + rw * 0.5f, height, 0));
+                shell.Box("metal_dark", new Vector3(-hw - 0.05f, height, -p.Depth - 0.05f), new Vector3(hw + 0.05f, height + 0.12f, 0.05f));
+                for (float x = -hw + 5f; x + 3.6f < hw; x += 9f)
+                {
+                    if (x < rc + rw * 0.5f + 0.5f && x + 3.6f > rc - rw * 0.5f - 0.5f) continue;
+                    shell.Box("metal_dark", new Vector3(x, 0, 0), new Vector3(x + 3.6f, 3.6f, 0.06f));
+                }
+                var pos = w.P3(u, n, w.Front, _curb);
+                var shellGo = shell.ToObject("Place_" + p.Id + "_Shell", _facades, _pal, true);
+                shellGo.transform.localPosition = pos;
+                shellGo.transform.localRotation = rot;
+                if (!string.IsNullOrEmpty(p.Sign))
+                {
+                    float sw = Mathf.Min(p.Frontage - 2f, p.Sign.Length * 0.6f + 2f);
+                    Sign(shellGo.transform, new SignLabel { Text = p.Sign, Position = new Vector3(0, height - 1.6f, 0.02f), Height = 0.7f, MaxWidth = sw, Color = new Color(0.88f, 0.86f, 0.78f) });
+                }
+                plan.Width = rw; plan.Depth = rd; plan.Height = rh; plan.Style = "shop"; plan.Sign = null; plan.Feature = null;
+                plan.Doors[0] = doorLocal - rc;
+                for (int k = plan.Doors.Count - 1; k >= 1; k--) { plan.Doors.RemoveAt(k); plan.DoorAnchors.RemoveAt(k); }
+                u += rc * flip * axis;
+            }
+
+            if (p.Enterable) AddZone(Span(w.P(u - plan.Width * 0.5f, n, w.Front), w.P(u + plan.Width * 0.5f, n, w.Front + plan.Depth)), Hole);
+            Building(plan, w.P3(u, n, w.Front, _curb), rot, true);
+
+            var door = _anchors.Find(p.Id + "_door");
+            if (door != null && !string.IsNullOrEmpty(p.Anchor)) Anchor(p.Anchor, door.localPosition, door.localRotation);
+            if (p.Feature == "bus") Prop("bus", w.P3(u + 9f * axis, n, w.Rh - 1.45f, 0), Yaw(n), null, true);
+            if (_l.Fill.Clutter && w.Walk)
+            {
+                float du = u + plan.Doors[0] * flip * axis;
+                if (p.Enterable) CurbProp(w, "bin", du + 1.8f, n);
+                if (p.Style == "civic") CurbProp(w, "mailbox", du - 2.6f, n);
+            }
+        }
+
+        string PickWall(bool house)
+        {
+            var set = house ? TownPalette.SidingWalls : TownPalette.BrickWalls;
+            return set[_rng.Next(set.Length)];
+        }
+
+        void Building(BuildingPlan plan, Vector3 pos, Quaternion rot, bool named)
+        {
+            var anchors = new List<LocalAnchor>();
+            var signs = new List<SignLabel>();
+            string name = named ? "Place_" + plan.Id : "Lot";
+
+            var prefab = named && _kit != null ? _kit.Piece("place:" + plan.Id) : null;
+            if (prefab != null)
+            {
+                var made = Object.Instantiate(prefab, _hubs);
+                made.name = name;
+                made.transform.localPosition = pos;
+                made.transform.localRotation = rot;
+                foreach (var t in made.GetComponentsInChildren<Transform>())
+                {
+                    if (t.name == "anchor") Anchor(plan.Id, _root.InverseTransformPoint(t.position), Quaternion.Inverse(_root.rotation) * t.rotation);
+                    else if (t.name.StartsWith("anchor_")) Anchor(plan.Id + "_" + t.name.Substring(7), _root.InverseTransformPoint(t.position), Quaternion.Inverse(_root.rotation) * t.rotation);
+                }
+                return;
+            }
+
+            GameObject go;
+            if (plan.Enterable)
+            {
+                var mb = new MeshBuilder();
+                BuildingBuilder.Build(mb, plan, _rng, anchors, signs);
+                go = mb.ToObject(name, _hubs, _pal, true);
+                // A solid cap over the room, so the roof never bakes as a walkable island.
+                float groundH = plan.Height / (1.13f + (Mathf.Max(1, Mathf.RoundToInt(plan.Height / 3.1f)) - 1)) * 1.13f;
+                var cap = new GameObject(name + "_Cap");
+                cap.transform.SetParent(_blockers, false);
+                cap.transform.localPosition = pos;
+                cap.transform.localRotation = rot;
+                var box = cap.AddComponent<BoxCollider>();
+                float top = plan.Height + 1.5f;
+                box.center = new Vector3(0, (groundH + top) * 0.5f, -plan.Depth * 0.5f);
+                box.size = new Vector3(plan.Width + 0.8f, top - groundH, plan.Depth + 0.8f);
+            }
+            else
+            {
+                // Facades share a mesh per patch of town. Each keeps its own collider, which also carries its sign.
+                var mb = Chunk(_facadeChunks, pos);
+                mb.Matrix = Matrix4x4.TRS(pos, rot, Vector3.one);
+                BuildingBuilder.Build(mb, plan, _rng, anchors, signs);
+                mb.Matrix = Matrix4x4.identity;
+                go = new GameObject(name);
+                go.transform.SetParent(_facades, false);
+                var box = go.AddComponent<BoxCollider>();
+                box.center = new Vector3(0, plan.Height * 0.5f, -plan.Depth * 0.5f);
+                box.size = new Vector3(plan.Width, plan.Height, plan.Depth);
+            }
+            go.transform.localPosition = pos;
+            go.transform.localRotation = rot;
+            foreach (var s in signs) Sign(go.transform, s);
+            foreach (var a in anchors) Anchor(a.Name, pos + rot * a.Position, rot * Quaternion.Euler(0, a.Yaw, 0));
+        }
+
+        void Sign(Transform parent, SignLabel label)
+        {
+            if (_font == null) _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (_font == null) return;
+            Material mat;
+            if (!_signMats.TryGetValue(label.Color, out mat))
+            {
+                if (_kit != null && _kit.SignTextMaterial != null) mat = new Material(_kit.SignTextMaterial);
+                else
+                {
+                    var shader = Shader.Find("Town/SignText");
+                    mat = shader != null ? new Material(shader) : new Material(_font.material);
+                }
+                mat.hideFlags = HideFlags.DontSave;
+                mat.mainTexture = _font.material.mainTexture;
+                mat.color = label.Color;
+                _signMats[label.Color] = mat;
+            }
+            var go = new GameObject("Sign");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = label.Position;
+            go.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+            var text = go.AddComponent<TextMesh>();
+            text.font = _font;
+            text.fontSize = 64;
+            text.fontStyle = FontStyle.Bold;
+            text.anchor = TextAnchor.MiddleCenter;
+            text.alignment = TextAlignment.Center;
+            text.text = label.Text;
+            float size = label.Height / 6.4f * 1.25f;
+            float estimate = label.Text.Length * label.Height * 0.72f;
+            if (estimate > label.MaxWidth) size *= label.MaxWidth / estimate;
+            text.characterSize = size;
+            go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+        }
+
+        // ---- Sidewalk places ----
+
+        void Spot(PlaceSpec p)
+        {
+            var w = WayOf(p.Street);
+            if (w == null) { Debug.LogWarning("Town: spot '" + p.Id + "' names an unknown street '" + p.Street + "'."); return; }
+            var n = Normal(p.Side);
+            float u = w.U(p.At), y = w.Walk ? _curb : 0;
+            var face = Face(n);
+            var stand = w.Walk ? w.P3(u, n, w.Rh + w.Sw * 0.6f, y) : w.P3(u, n, w.Rh - 0.8f, 0);
+            if (p.Prop == "bench" && w.Walk)
+            {
+                Prop("bench", w.P3(u, n, w.Front - 0.32f, y), Yaw(n), null, true);
+                stand = w.P3(u, n, w.Front - 1.1f, y);
+            }
+            else if (p.Prop == "bus_shelter" && w.Walk)
+            {
+                float v = w.Rh + 0.2f + 0.85f;
+                Prop("bus_shelter", w.P3(u, n, v, y), Yaw(n) + 180f, null, true);
+                stand = w.Sw >= 3.4f ? w.P3(u, n, v + 1.5f, y) : w.P3(u + 2.7f, n, w.Rh + w.Sw * 0.55f, y);
+                _shelters.Add(new Shelter { W = w, N = n, U = u });
+                foreach (float du in new[] { -1.5f, 0f, 1.5f }) _curbUsed.Add(w.P3(u + du, n, w.Rh + 0.5f, 0));
+            }
+            else if (p.Prop == "streetlight")
+            {
+                Prop("streetlight", w.P3(u, n, w.Rh + 0.7f, w.Walk ? _curb : _curb - 0.03f), Yaw(n), null, false);
+            }
+            else if (p.Prop == "crossing")
+            {
+                Prop("crossing_gate", w.P3(u + 11.5f, n, w.Rh + 0.6f, y), Yaw(n) + 90f, null, false);
+                Prop("crossing_gate", w.P3(u - 11.5f, -n, w.Rh + 0.6f, y), Yaw(-n) + 90f, null, false);
+            }
+            else if (p.Prop == "footbridge") Footbridge(w, n, u);
+            Anchor(p.Id, stand, face);
+            if (!string.IsNullOrEmpty(p.Anchor)) Anchor(p.Anchor, stand, face);
+        }
+
+        // ---- Frontage: fences and seeded filler buildings ----
+
+        void Frontage(Way w, Vector2 n)
+        {
+            float u = 0, runStart = 0;
+            int mode = 0;                                   // 0 open, 1 fence, 2 unseen wall
+            while (u < w.L - 0.01f)
+            {
+                float step = Mathf.Min(0.5f, w.L - u);
+                int hit = Hits(Span(w.P(u, n, w.Front + 0.05f), w.P(u + step, n, w.Front + 1.0f)));
+                int want;
+                if ((hit & (BCorridor | BWalk | BBuilding)) != 0) want = 0;
+                else if ((hit & BTracks) != 0) want = 2;
+                else if (hit != 0 || !_l.Fill.Enabled || !w.Walk) want = 1;
+                else
+                {
+                    float used = TryLot(w, n, u);
+                    if (used > 0)
+                    {
+                        EndRun(w, n, mode, runStart, u);
+                        mode = 0;
+                        u += used;
+                        continue;
+                    }
+                    want = 1;
+                }
+                if (want != mode)
+                {
+                    EndRun(w, n, mode, runStart, u);
+                    mode = want;
+                    runStart = u;
+                }
+                u += step;
+            }
+            EndRun(w, n, mode, runStart, w.L);
+        }
+
+        void EndRun(Way w, Vector2 n, int mode, float u0, float u1)
+        {
+            if (mode == 1) Fence(w, n, u0, u1);
+            else if (mode == 2 && u1 - u0 > 0.05f)
+            {
+                var wall = new GameObject("TrackWall");
+                wall.transform.SetParent(_blockers, false);
+                wall.transform.localPosition = w.P3((u0 + u1) * 0.5f, n, w.Front + 0.6f, 1.5f);
+                wall.AddComponent<BoxCollider>().size = w.EW ? new Vector3(u1 - u0, 4f, 0.3f) : new Vector3(0.3f, 4f, u1 - u0);
+            }
+        }
+
+        /// <summary>Closes a stretch of frontage so nobody wanders behind the buildings.</summary>
+        void Fence(Way w, Vector2 n, float u0, float u1)
+        {
+            if (u1 - u0 < 0.05f) return;
+            var a = w.P(u0, n, w.Front + 0.56f);
+            var b = w.P(u1, n, w.Front + 0.64f);
+            _lots.Box("fence", new Vector3(a.x, _curb - 0.03f, a.y), new Vector3(b.x, _curb + 1.8f, b.y));
+        }
+
+        bool Free(Way w, Vector2 n, float u, float width, float depth)
+        {
+            return u + width <= w.L + 0.01f && Hits(Span(w.P(u + 0.02f, n, w.Front + 0.05f), w.P(u + width - 0.02f, n, w.Front + depth))) == 0;
+        }
+
+        DistrictSpec DistrictAt(Vector2 p)
+        {
+            foreach (var d in _l.Districts)
+            {
+                bool inside = false;
+                var o = d.Outline;
+                for (int i = 0, j = o.Count - 1; i < o.Count; j = i++)
+                    if ((o[i][1] > p.y) != (o[j][1] > p.y) && p.x < (o[j][0] - o[i][0]) * (p.y - o[i][1]) / (o[j][1] - o[i][1]) + o[i][0]) inside = !inside;
+                if (inside) return d;
+            }
+            return null;
+        }
+
+        /// <summary>Tries to put one filler lot at u. Returns the frontage it used, or 0 when nothing fits here.</summary>
+        float TryLot(Way w, Vector2 n, float u)
+        {
+            var district = DistrictAt(w.P(u + 5f, n, w.Front + 5f));
+            if (district == null || district.Filler.Count == 0) return 0;
+            if (_rng.NextDouble() < 0.08)
+            {
+                float alley = 2.4f + Rnd() * 1.6f;
+                if (!Free(w, n, u, alley, 1.2f)) return 0;
+                Fence(w, n, u, u + alley);
+                return alley;
+            }
+            float total = 0;
+            foreach (var kv in district.Filler) total += kv.Value;
+            float roll = Rnd() * total;
+            string kind = null;
+            foreach (var kv in district.Filler) { kind = kv.Key; roll -= kv.Value; if (roll <= 0) break; }
+
+            if (kind == "vacant_lots")
+            {
+                float open = 9f + Rnd() * 6f;
+                if (!Free(w, n, u, open, 6f)) return 0;
+                Fence(w, n, u, u + open);
+                Prop("tree", w.P3(u + open * 0.5f, n, w.Front + 3f + Rnd() * 2.5f, _curb - 0.03f), Rnd() * 360f, null, false);
+                AddBlock(Span(w.P(u, n, w.Front), w.P(u + open, n, w.Front + 6f)), BBuilding);
+                return open;
+            }
+
+            var plan = new BuildingPlan { Curb = _curb };
+            float lot, min = 7f, yard = 0;
+            switch (kind)
+            {
+                case "houses":
+                    lot = 8f + Rnd() * 4f;
+                    plan.Style = "house"; plan.Wall = PickWall(true);
+                    plan.Depth = 9f + Rnd() * 3f; plan.Height = 5.4f + Rnd();
+                    break;
+                case "tenements":
+                    lot = 12f + Rnd() * 6f; min = 10f;
+                    plan.Style = "civic"; plan.Wall = TownPalette.BrickWalls[_rng.Next(4)];
+                    plan.Depth = 11f + Rnd() * 2f; plan.Height = (_rng.NextDouble() < 0.7 ? 3 : 4) * 3.1f + 0.4f + Rnd() * 0.4f;
+                    break;
+                case "warehouses":
+                    lot = 18f + Rnd() * 14f; min = 12f;
+                    plan.Style = "warehouse"; plan.Wall = _rng.Next(3) == 0 ? "brick_brown" : (_rng.Next(2) == 0 ? "siding_grey" : "metal");
+                    plan.Depth = 14f + Rnd() * 8f; plan.Height = 6f + Rnd() * 3f;
+                    if (_rng.NextDouble() < 0.3) { plan.Sign = _rng.Next(2) == 0 ? "FOR LEASE" : "NO TRESPASSING"; plan.SignMat = "sign_white"; }
+                    break;
+                default:
+                    lot = 7f + Rnd() * 6f;
+                    int storeys = _rng.NextDouble() < 0.18 ? 1 : (_rng.NextDouble() < 0.6 ? 2 : 3);
+                    plan.Style = "shop"; plan.Wall = PickWall(false);
+                    plan.Depth = 9f + Rnd() * 4f; plan.Height = storeys * 3.1f + 0.4f + Rnd() * 0.6f;
+                    plan.Vacant = kind == "vacant_shops";
+                    if (!plan.Vacant && _rng.NextDouble() < 0.35) plan.Awning = TownPalette.Awnings[_rng.Next(TownPalette.Awnings.Length)];
+                    if (plan.Vacant) { if (_rng.NextDouble() < 0.6) { plan.Sign = _rng.Next(3) == 0 ? "CLOSED" : "FOR LEASE"; plan.SignMat = "sign_white"; } }
+                    else if (_rng.NextDouble() < 0.7) { plan.Sign = FillerSigns[_rng.Next(FillerSigns.Length)]; plan.SignMat = SignMats[_rng.Next(SignMats.Length)]; plan.Vacant = plan.Sign == "FOR LEASE" || plan.Sign == "CLOSED"; }
+                    break;
+            }
+            float door = Rnd() - 0.5f;
+            foreach (float ws in new[] { 1f, 0.75f, 0.6f })
+            {
+                foreach (float ds in new[] { 1f, 0.7f })
+                {
+                    float lw = Mathf.Max(min, lot * ws), ld = Mathf.Max(6f, plan.Depth * ds);
+                    if (!Free(w, n, u, lw, ld)) continue;
+                    if (plan.Style == "house" && lw > 9f) yard = 1.1f;
+                    plan.Width = lw - yard * 2f;
+                    plan.Depth = ld;
+                    plan.Doors.Add(door * plan.Width * (plan.Style == "house" ? 0.44f : 0.6f));
+                    if (yard > 0) { Fence(w, n, u, u + yard); Fence(w, n, u + lw - yard, u + lw); }
+                    Building(plan, w.P3(u + lw * 0.5f, n, w.Front, _curb), Face(n), false);
+                    AddBlock(Span(w.P(u, n, w.Front), w.P(u + lw, n, w.Front + ld)), BBuilding);
+                    return lw;
+                }
+            }
+            return 0;
+        }
+
+        // ---- Street furniture ----
+
+        void Furniture(Way w)
+        {
+            var f = _l.Fill;
+            Vector2 nA = w.Normals[0], nB = w.Normals[1];
+            float curbV = w.Rh + (w.Walk ? 0.5f : 0.9f), y = w.Walk ? _curb : _curb - 0.03f;
+
+            if (f.Poles && w.S.RoadWidth >= 6f)
+            {
+                Vector3? last = null;
+                var across = new Vector3(nB.x, 0, nB.y);
+                for (float u = 12f; u < w.L; u += 34f)
+                {
+                    if (w.InCross(u, 1.5f)) continue;
+                    var at = w.P3(u, nB, curbV, y);
+                    Prop("pole", at, Yaw(nB), null, w.Walk);
+                    _curbUsed.Add(at);
+                    if (last.HasValue)
+                    {
+                        Wire(last.Value + Vector3.up * 8.05f - across, at + Vector3.up * 8.05f - across, 0.8f);
+                        Wire(last.Value + Vector3.up * 8.05f + across, at + Vector3.up * 8.05f + across, 0.8f);
+                        Wire(last.Value + Vector3.up * 7.0f, at + Vector3.up * 7.0f, 1.0f);
+                    }
+                    last = at;
+                }
+            }
+            if (f.Streetlights && w.S.RoadWidth >= 6f)
+            {
+                for (float u = 27f; u < w.L; u += 44f)
+                {
+                    if (w.InCross(u, 1.5f)) continue;
+                    var at = w.P3(u, nA, curbV, y);
+                    Prop("streetlight", at, Yaw(nA), null, w.Walk);
+                    _curbUsed.Add(at);
+                }
+            }
+
+            // Parked cars. Kept out of junctions and away from bus stops.
+            if (f.Cars > 0 && w.S.RoadWidth >= 6f && w.Walk)
+            {
+                float mean = 100f / f.Cars;
+                foreach (var n in w.Normals)
+                {
+                    if (w.S.RoadWidth < 7f && n != nA) continue;
+                    float u = Rnd() * mean;
+                    while (u < w.L - 3f)
+                    {
+                        bool blocked = u < 3f || w.InCross(u, 6f);
+                        foreach (var s in _shelters) if (s.W == w && s.N == n && Mathf.Abs(s.U - u) < 9f) blocked = true;
+                        if (!blocked) Prop("car", w.P3(u, n, w.Rh - 1.02f, 0), Yaw(n) + (Rnd() - 0.5f) * 3f, null, true);
+                        u += 6.2f + Rnd() * Mathf.Max(1f, mean * 2f - 12.4f);
+                    }
+                }
+            }
+
+            if (f.Clutter && w.Sw >= 2f)
+            {
+                for (float u = 9f; u < w.L; u += 27f)
+                {
+                    CurbProp(w, "sign_post", u, nA);
+                    CurbProp(w, "sign_post", u + 13f, nB);
+                }
+                for (float u = 31f; u < w.L; u += 73f) CurbProp(w, "hydrant", u, ((int)(u / 73f) & 1) == 0 ? nA : nB);
+            }
+        }
+
+        void CurbProp(Way w, string kind, float u, Vector2 n)
+        {
+            if (u < 1f || u > w.L - 1f || w.InCross(u, 0.6f)) return;
+            var at = w.P3(u, n, w.Rh + 0.5f, _curb);
+            foreach (var used in _curbUsed)
+                if (Mathf.Abs(used.x - at.x) < 1.3f && Mathf.Abs(used.z - at.z) < 1.3f) return;
+            _curbUsed.Add(at);
+            Prop(kind, at, Yaw(n), null, true);
+        }
+
+        GameObject Prop(string kind, Vector3 pos, float yaw, string color, bool collide)
+        {
+            var rot = Quaternion.Euler(0, yaw, 0);
+            var prefab = _kit != null ? _kit.Piece(kind) : null;
+            if (prefab != null)
+            {
+                var made = Object.Instantiate(prefab, _props);
+                made.name = kind;
+                made.transform.localPosition = pos;
+                made.transform.localRotation = rot;
+                return made;
+            }
+            var mb = Chunk(_propChunks, pos);
+            mb.Matrix = Matrix4x4.TRS(pos, rot, Vector3.one);
+            bool known = PropBuilder.Build(mb, kind, _rng, color);
+            mb.Matrix = Matrix4x4.identity;
+            if (!known) { Debug.LogWarning("Town: unknown prop kind '" + kind + "'."); return null; }
+            if (!collide) return null;
+
+            Bounds bounds;
+            if (!_propBounds.TryGetValue(kind, out bounds))
+            {
+                var probe = new MeshBuilder();
+                PropBuilder.Build(probe, kind, new System.Random(1), null);
+                string[] unused;
+                var mesh = probe.Build("probe", out unused);
+                bounds = mesh.bounds;
+                if (Application.isPlaying) Object.Destroy(mesh); else Object.DestroyImmediate(mesh);
+                _propBounds[kind] = bounds;
+            }
+            var go = new GameObject(kind);
+            go.transform.SetParent(_props, false);
+            go.transform.localPosition = pos;
+            go.transform.localRotation = rot;
+            if (PropBuilder.IsThin(kind))
+            {
+                var capsule = go.AddComponent<CapsuleCollider>();
+                capsule.radius = 0.17f;
+                capsule.height = Mathf.Min(bounds.size.y, 4f);
+                capsule.center = new Vector3(0, capsule.height * 0.5f, 0);
+            }
+            else
+            {
+                var box = go.AddComponent<BoxCollider>();
+                box.center = bounds.center;
+                box.size = bounds.size;
+            }
+            return go;
+        }
+
+        void Wire(Vector3 a, Vector3 b, float sag)
+        {
+            const int steps = 6;
+            var prev = a;
+            var mb = Chunk(_propChunks, a);
+            for (int i = 1; i <= steps; i++)
+            {
+                float t = i / (float)steps;
+                var p = Vector3.Lerp(a, b, t);
+                p.y -= sag * 4f * t * (1f - t);
+                mb.Beam("wire", prev, p, 0.035f);
+                prev = p;
+            }
+        }
+
+        // ---- Ends and anchors ----
+
+        /// <summary>Closes any end of a street that does not meet another street.</summary>
+        void Ends(Way w)
+        {
+            for (int end = 0; end < 2; end++)
+            {
+                if (end == 0 ? w.OpenA : w.OpenB) continue;
+                bool exit = end == 0 ? w.ExitA : w.ExitB;
+                float u = end == 0 ? -0.25f : w.L + 0.25f;
+                var n = w.Normals[0];
+                float half = w.Front + 1.5f;
+                var wall = new GameObject("EndWall");
+                wall.transform.SetParent(_blockers, false);
+                wall.transform.localPosition = w.P3(u, n, 0, 2.5f);
+                wall.AddComponent<BoxCollider>().size = w.EW ? new Vector3(0.5f, 6f, half * 2f) : new Vector3(half * 2f, 6f, 0.5f);
+                var facing = Quaternion.LookRotation(V3(end == 0 ? w.D : -w.D, 0));
+                Anchor((exit ? "exit_" : "end_") + w.S.Id, w.P3(end == 0 ? 2f : w.L - 2f, n, 0, 0), facing);
+                if (exit) continue;
+                // A chained gate across the road.
+                float gu = end == 0 ? -0.9f : w.L + 0.9f;
+                var a = w.P(gu - 0.04f, n, -w.Front - 0.6f);
+                var b = w.P(gu + 0.04f, n, w.Front + 0.6f);
+                _lots.Box("metal", new Vector3(a.x, 0, a.y), new Vector3(b.x, 2.4f, b.y));
+                for (float v = -w.Front; v <= w.Front + 0.01f; v += w.Front)
+                    Chunk(_propChunks, w.P3(gu, n, v, 0)).Prism("metal_dark", w.P3(gu, n, v, 0), 0.09f, 2.7f, 6);
+            }
+        }
+
+        void DataAnchors()
+        {
+            foreach (var a in _l.Anchors)
+            {
+                if (string.IsNullOrEmpty(a.Id)) continue;
+                Anchor(a.Id, new Vector3(a.X, a.Y >= 0 ? a.Y : _curb, a.Z), Quaternion.Euler(0, a.Facing, 0), true);
+            }
+        }
+
+        void Anchor(string name, Vector3 localPos, Quaternion localRot, bool replace = false)
+        {
+            if (string.IsNullOrEmpty(name)) return;
+            var existing = _anchors.Find(name);
+            if (existing != null)
+            {
+                if (!replace) return;
+                existing.localPosition = localPos;
+                existing.localRotation = localRot;
+                return;
+            }
+            var go = new GameObject(name);
+            go.transform.SetParent(_anchors, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = localRot;
+        }
+
+        static int StableHash(string s)
+        {
+            unchecked
+            {
+                int h = 23;
+                if (s != null) foreach (char c in s) h = h * 31 + c;
+                return h;
+            }
+        }
+    }
+}
