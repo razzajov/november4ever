@@ -127,6 +127,29 @@ namespace NovemberForever.Sim
             if (Problem != null) foreach (var p in Templates.Problems) Problem(p);
         }
 
+        /// <summary>
+        /// Reads the local's data file again, so edits made while the game is running apply to the
+        /// next conversation. A file that cannot be used is reported and the old data stays.
+        /// </summary>
+        void ReloadLocal(string localId)
+        {
+            if (string.IsNullOrEmpty(dataDir)) return;
+            string path = System.IO.Path.Combine(dataDir, "locals", localId + ".json");
+            try
+            {
+                if (!System.IO.File.Exists(path)) return;
+                var def = Json.Parse<LocalDef>(System.IO.File.ReadAllText(path));
+                string problem = GameSession.Validate(def, sim.World);
+                if (problem == null && def.Id != localId) problem = "its id is '" + def.Id + "', not '" + localId + "'";
+                if (problem != null) { if (Problem != null) Problem("locals/" + localId + ".json was not reloaded: " + problem); return; }
+                sim.Defs[localId] = def;
+            }
+            catch (Exception e)
+            {
+                if (Problem != null) Problem("locals/" + localId + ".json was not reloaded: " + e.Message);
+            }
+        }
+
         void Publish(Trace trace)
         {
             if (trace.Kind == "line") LastTrace = trace;
@@ -149,6 +172,7 @@ namespace NovemberForever.Sim
             feelTotal = 0;
             correction = null;
             ReloadTemplates();
+            ReloadLocal(localId);
 
             var where = sim.WhereIs(localId);
             happening = where.Happening != null && where.Happening.Count > 0 ? where.Happening[random.Next(where.Happening.Count)] : null;
@@ -307,6 +331,7 @@ namespace NovemberForever.Sim
             v["player_name"] = sim.Player.Name;
             v["player_name_upper"] = sim.Player.Name.ToUpperInvariant();
             v["player_pronouns"] = sim.Player.Pronouns;
+            v["player_age"] = sim.Player.Age.ToString();
             return v;
         }
 
@@ -336,6 +361,9 @@ namespace NovemberForever.Sim
             AppendList(sb, "What you are afraid of:", def.Fears);
             AppendList(sb, "You warm to:", def.WarmsTo);
             AppendList(sb, "You cool to:", def.CoolsTo);
+            // Never for a child, and never toward a child, whatever the data file says.
+            if (def.IsAdult && player.Age >= AdultAge && !string.IsNullOrEmpty(def.Romance))
+                sb.Append("Attraction and romance: ").Append(def.Romance).Append("\n");
             if (def.SampleLines.Count > 0)
                 sb.Append("Things you might say, for tone only, do not repeat them: ").Append(string.Join(" / ", def.SampleLines.ToArray())).Append("\n");
             v["who_you_are"] = Block(sb);
@@ -394,7 +422,23 @@ namespace NovemberForever.Sim
             }
             v["places"] = Block(sb);
 
-            return PromptTemplates.Fill(Templates.Conversation, v);
+            return PromptTemplates.Fill(Templates.Conversation, v) + "\n\n" + ChildSafetyRule(def, player);
+        }
+
+        public const int AdultAge = 18;
+
+        /// <summary>
+        /// The one rule that is not in the editable files: children are never part of romantic,
+        /// flirtatious or sexual content. It is added to every prompt, whatever the template says.
+        /// </summary>
+        public static string ChildSafetyRule(LocalDef def, PlayerDef player)
+        {
+            const string always = "ONE RULE THAT NEVER BENDS' + B + 'nNobody under " + "18" + " is ever part of anything romantic, flirtatious or sexual, in any form: not as a joke, not in a story, not in passing. That covers every child you know or mention. If the talk goes that way about a child, you shut it down and use move leave.";
+            if (!def.IsAdult)
+                return always + " You are " + def.Age + ", a child. If " + player.Name + " or anyone else flirts with you, or says anything romantic or sexual to you or about you, you do not play along in any way. You are uncomfortable, you say you are going, and you use move leave at once. You never flirt with anyone yourself.";
+            if (player.Age < AdultAge)
+                return always + " " + player.Name + " is " + player.Age + ", a child. You never flirt with them or say anything romantic or sexual to them, whatever they say, and you end the conversation if they push it.";
+            return always;
         }
 
         /// <summary>Takes what has been built so far as one block of the prompt and empties the builder.</summary>

@@ -48,6 +48,18 @@ namespace NovemberForever.Game
             Application.runInBackground = true;
             bool autoplay = Arg("-nf-autoplay");
             string dataDir = Path.Combine(Application.streamingAssetsPath, "Data");
+            // A build that sits inside the project reads the project's own data files, so edits made
+            // there (by hand or in the Brain Editor) reach the game without a rebuild.
+            string usingProjectData = null;
+            if (!Application.isEditor)
+            {
+                string up = Path.GetDirectoryName(Application.dataPath);
+                for (int i = 0; i < 4 && !string.IsNullOrEmpty(up); i++, up = Path.GetDirectoryName(up))
+                {
+                    string candidate = Path.Combine(up, "Assets", "StreamingAssets", "Data");
+                    if (File.Exists(Path.Combine(candidate, "world.json"))) { dataDir = candidate; usingProjectData = candidate; break; }
+                }
+            }
             string envFile = EnvFile.FindUpwards(Path.GetDirectoryName(Application.dataPath), ".env.local", 5);
             string savePath = Path.Combine(Application.persistentDataPath, autoplay ? "autoplay-save.json" : "save.json");
 
@@ -65,6 +77,8 @@ namespace NovemberForever.Game
             bool loaded = Session.TryLoadSave();
             Session.Residents.Noted += Toast;
             StartDebugLog();
+            Debug.Log("[data] " + dataDir);
+            if (usingProjectData != null) Toast("Reading the project's data files: " + usingProjectData);
             Session.Conversation.Problem += p => { Debug.LogWarning("[conversation] " + p); Toast("(" + p + ")"); };
             if (Session.Llm != null && Session.Llm.Problem() != null) Toast("Language model is not set up: " + Session.Llm.Problem());
 

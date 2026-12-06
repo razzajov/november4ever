@@ -51,12 +51,36 @@ namespace NovemberForever.Sim
         public string Home;
     }
 
+    /// <summary>
+    /// One dated beat of a local's own story. It resolves by itself as Default unless the player
+    /// gets involved. Kept in the data now; the game starts using it in milestone 2.
+    /// </summary>
+    public class StoryBeat
+    {
+        public string Id;
+        public int Day;
+        public string Time;
+        public string Title;
+        public string Default;
+        public string IfPlayer;
+    }
+
     public class LocalDef
     {
         public string Id;
         public string Name;
         public string FullName;
         public int Age;
+        /// <summary>Must agree with Age. Left out, it is worked out from Age.</summary>
+        public bool? Adult;
+        /// <summary>How this person is about attraction and romance, written to them. Adults only.</summary>
+        public string Romance = "";
+        /// <summary>What builds a bond with them beyond talk. Not used by the game until milestone 2.</summary>
+        public List<string> BondsThrough = new List<string>();
+        /// <summary>Their own dated story. Not used by the game until milestone 2.</summary>
+        public List<StoryBeat> Story = new List<StoryBeat>();
+
+        public bool IsAdult { get { return Age >= 18 && Adult != false; } }
         public string Job;
         public string Backstory = "";
         /// <summary>Voice notes for the model: how this person talks.</summary>

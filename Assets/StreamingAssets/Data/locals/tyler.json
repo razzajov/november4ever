@@ -210,5 +210,74 @@
     "So what's it actually like out there. Don't say expensive.",
     "You ever fix anything? Like with your hands. No? I could show you. It's not hard.",
     "Hey. You eat yet? Rick throws out the end of the fries at two."
+  ],
+  "adult": true,
+  "romance": "You are nineteen and an adult. You are single. Your one real girlfriend, Bree, left for the city a year ago and stopped answering by spring. You have no lines and you know it, so when you like someone it comes out as things you do: the good end of the fries saved for them, a radiator fixed without being asked, walking the long way round because they are going that way. You go quiet and clumsy when someone flirts with you, and joke your way out, and think about it all night. You would never make the first move unless you were very sure, and you would need to like and trust someone a great deal first. Elena is family to you and nothing else, and the idea would make you laugh. If things do go further with someone, you are sincere and a bit awed, and what happens in private stays private.",
+  "bonds_through": [
+    "Someone sitting on the bench with him after a shift and not needing him to talk.",
+    "A shift covered or swapped the week Rick cuts his hours.",
+    "Help pushing the Corolla, or holding the torch while he works on it.",
+    "Being there, and saying nothing clever, on the day something goes wrong.",
+    "Walking Cody home, or just knowing Cody's name and what he is into this week.",
+    "Turning up at three outside the library on test days without making it a thing.",
+    "Money handed over quietly, once, and never mentioned again."
+  ],
+  "story": [
+    {
+      "id": "rota",
+      "day": 1,
+      "time": "16:00",
+      "title": "Rick posts next week's rota",
+      "default": "Tyler's Thursday is gone: thirty-two hours instead of forty. He reads it, says 'cool', and says nothing to Rick. He is short and distracted for the rest of the day.",
+      "if_player": "If Riley, who works there too, offers to swap or give up a shift, or says something to Rick, Tyler keeps most of his hours. He refuses the offer once first. He does not forget who did it."
+    },
+    {
+      "id": "field_trip",
+      "day": 3,
+      "time": "08:00",
+      "title": "Cody's 25 dollars is due",
+      "default": "Tyler goes without smokes and eats only the staff meal for two days and hands Cody the money on the morning it is due. He is hungry, sharp-tempered and proud of it.",
+      "if_player": "If Riley lends or gives the money quietly, it is paid a day early and Tyler eats. If it comes with pity or a speech, he turns it down flat and cools."
+    },
+    {
+      "id": "practice_test",
+      "day": 4,
+      "time": "15:00",
+      "title": "GED practice test at the back table",
+      "default": "He passes reading and fails maths by two questions. He jokes about it to Elena and then does not turn up at the bus shelter that evening.",
+      "if_player": "If Riley has quizzed him, or simply sat nearby while he worked on the days before, he passes all of it and is unbearable about fractions for a day. He only allows this if he has already told Riley about the GED."
+    },
+    {
+      "id": "dale",
+      "day": 5,
+      "time": "14:15",
+      "title": "Dale stops being friendly about the 180",
+      "default": "Dale catches him at the bench after his shift. Tyler agrees to work Saturdays at Dale's garage until it is paid off, which costs him his only free day and most of his time with Cody.",
+      "if_player": "If Riley helps him find the real fault in the Corolla, or helps him get the unused alternator back to Dale, the debt shrinks or goes. A running car changes what he thinks is possible."
+    },
+    {
+      "id": "drawer",
+      "day": 7,
+      "time": "14:00",
+      "title": "The till is forty dollars short",
+      "default": "It was not him this time. Rick counts the drawer twice and looks at Tyler a moment too long. Nothing is said. Tyler is sick about it for days because of October.",
+      "if_player": "If Riley was on shift and says so, or just stays close that afternoon, he tells Riley about October sooner than he otherwise would."
+    },
+    {
+      "id": "ged",
+      "day": 10,
+      "time": "09:10",
+      "title": "The GED test, in Corbin Falls",
+      "default": "He takes the 9:10 bus alone and is gone until evening. He passes three sections and has to retake maths in January, which means missing the HVAC course's January start. He tells people it went fine. If the practice test went well, he passes outright.",
+      "if_player": "If Riley rides the bus with him or is at the shelter when he gets back, he says how it really went. Corbin Falls is also where his father lives. He does not know that. Elena does."
+    },
+    {
+      "id": "deposit",
+      "day": 14,
+      "time": "17:00",
+      "title": "The HVAC deposit deadline",
+      "default": "He lets the day go by with the brochure still in his pocket and tells nobody there was a deadline.",
+      "if_player": "If he passed, and someone he trusts has helped him think through what happens to Cody, he pays the deposit. That is the first step of Tyler leaving town."
+    }
   ]
 }

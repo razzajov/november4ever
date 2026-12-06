@@ -49,6 +49,7 @@ namespace NovemberForever.SimCli
             await Suggestions();
             await TemplatesAndTraces();
             await Thinking();
+            ContentLines();
             await FailedCalls();
             await Plans();
             await MemoryAndGossip();
@@ -176,6 +177,21 @@ namespace NovemberForever.SimCli
                 Check(sent[0].Content.Contains("you would trust them") || sent[0].Content.Contains("you are careful around them"), "wording left out of the file keeps its default");
                 Check(g.Conversation.Templates.Problems.Count == 1 && g.Conversation.Templates.Problems[0].Contains("made_up"), "an unknown placeholder is reported and left as written");
                 await g.Conversation.End("goodbye");
+                string tylerFile = Path.Combine(data, "locals", "tyler.json");
+                string original = File.ReadAllText(tylerFile);
+                File.WriteAllText(tylerFile, original.Replace("fryer at the Lamplight Diner", "juggler at the Lamplight Diner"));
+                llm.Replies.Enqueue(Ok);
+                await g.Conversation.Begin("tyler");
+                Check(llm.Calls[llm.Calls.Count - 1][0].Content.Contains("juggler at the Lamplight Diner"), "an edited local is picked up at the next conversation");
+                await g.Conversation.End("goodbye");
+                File.WriteAllText(tylerFile, "{ broken");
+                var problems = new List<string>();
+                g.Conversation.Problem += problems.Add;
+                llm.Replies.Enqueue(Ok);
+                await g.Conversation.Begin("tyler");
+                Check(problems.Exists(x => x.Contains("was not reloaded")) && llm.Calls[llm.Calls.Count - 1][0].Content.Contains("juggler"), "a broken local file is reported and the last good data stays");
+                File.WriteAllText(tylerFile, original);
+                await g.Conversation.End("goodbye");
 
                 File.WriteAllText(file, File.ReadAllText(file).Replace("{secrets}", ""));
                 var broken = PromptTemplates.Load(data);
@@ -229,6 +245,42 @@ namespace NovemberForever.SimCli
             await g.Conversation.End("goodbye");
             sent = llm.Calls[llm.Calls.Count - 1];
             Check(sent[sent.Count - 1].Content.Contains("(Tyler thought, without saying it: They asked about Cody"), "the memory call is given the thought");
+        }
+
+        static void ContentLines()
+        {
+            var g = New(new ScriptedLlm());
+            string p = g.Conversation.BuildSystemPrompt("tyler");
+            Check(p.Contains("WHERE THE LINES ARE") && p.Contains("the scene fades out"), "the prompt carries the tone rules");
+            Check(p.TrimEnd().EndsWith(ConversationEngine.ChildSafetyRule(g.Residents.Defs["tyler"], g.Player)) && p.Contains("Nobody under 18"), "every prompt ends with the rule about children");
+            Check(!p.Contains("a child. If"), "an adult local is not told they are a child");
+            Check(p.Contains("Attraction and romance: You are nineteen"), "an adult local's romance notes are in the prompt");
+            Check(g.Residents.Defs["tyler"].Story.Count >= 1 && g.Residents.Defs["tyler"].Story[0].IfPlayer != null && g.Residents.Defs["tyler"].BondsThrough.Count >= 1, "the story calendar and bonds load from the data");
+            Check(!p.Contains(g.Residents.Defs["tyler"].Story[0].Title), "the story calendar is not in the prompt yet");
+
+            string data = CopyData();
+            try
+            {
+                string prompts = Path.Combine(data, PromptTemplates.Folder);
+                File.WriteAllText(Path.Combine(prompts, PromptTemplates.ConversationFile), "{who_you_are} {secrets} {right_now} {about_player} {moods} {postures} {free_windows} {places}");
+                string tylerFile = Path.Combine(data, "locals", "tyler.json");
+                File.WriteAllText(tylerFile, File.ReadAllText(tylerFile).Replace("\"age\": 19", "\"age\": 12"));
+                bool mismatch = false;
+                try { GameSession.Load(data, null, null, new ScriptedLlm()); } catch (InvalidDataException) { mismatch = true; }
+                Check(mismatch, "a local marked adult with a child's age does not load");
+                File.WriteAllText(tylerFile, File.ReadAllText(tylerFile).Replace("\"adult\": true", "\"adult\": false"));
+                var g2 = GameSession.Load(data, null, null, new ScriptedLlm());
+                string child = g2.Conversation.BuildSystemPrompt("tyler");
+                Check(!child.Contains("Attraction and romance"), "a child local never gets romance notes");
+                Check(child.Contains("Nobody under 18") && child.Contains("You are 12, a child") && child.Contains("use move leave at once"), "a child local is told to leave, even when the prompt file has been rewritten");
+
+                File.WriteAllText(tylerFile, File.ReadAllText(tylerFile).Replace("\"age\": 12", "\"age\": 0"));
+                bool refused = false;
+                try { GameSession.Load(data, null, null, new ScriptedLlm()); }
+                catch (InvalidDataException e) { refused = e.Message.Contains("age"); }
+                Check(refused, "a local with no age does not load");
+            }
+            finally { try { Directory.Delete(data, true); } catch (Exception) { } }
         }
 
         static async Task Tagging()
@@ -414,7 +466,7 @@ namespace NovemberForever.SimCli
             Check(p.Contains("In 30 minutes you have to be"), "the next obligation is in the prompt");
             g.Residents.States["tyler"].Trust = 80;
             Check(g.Conversation.BuildSystemPrompt("tyler").Contains("you would talk about it with Riley"), "high trust: he may open up");
-            Check(p.Length < 13000, "prompt stays small: " + p.Length);
+            Check(p.Length < 15000, "prompt stays small: " + p.Length);
             Check(!p.Contains("truck story"), "secrets far beyond current trust are not in the prompt");
 
             llm.Replies.Enqueue(Ok);

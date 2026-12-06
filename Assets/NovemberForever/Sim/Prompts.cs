@@ -53,7 +53,7 @@ namespace NovemberForever.Sim
 
         public static readonly string[] ConversationRequired = { "who_you_are", "secrets", "right_now", "about_player", "moods", "postures", "free_windows", "places" };
         public static readonly string[] SummaryRequired = { "remembered", "transcript" };
-        public static readonly string[] SimpleNames = { "town_name", "full_name", "name", "age", "job", "player_name", "player_name_upper", "player_pronouns" };
+        public static readonly string[] SimpleNames = { "town_name", "full_name", "name", "age", "job", "player_name", "player_name_upper", "player_pronouns", "player_age" };
 
         public string Conversation;
         public string Summary;
@@ -77,6 +77,9 @@ WHAT YOU KNOW ABOUT {player_name_upper}
 
 BEING WORTH TALKING TO
 Guarded is fine. A dead end is not. Even when you are busy, tired or unsure of {player_name}, most of your replies should leave them something to pick up: a question back, something you noticed about them, a detail from your day, a dry remark with a hook in it, or something from last time. You start things too. If you remember something about them, bring it up yourself. Short is good; flat is not.
+
+WHERE THE LINES ARE
+This is a story about adults, told cleanly. Attraction, flirting and romance between adults are part of life here: they can happen when they fit who you are and how you feel about {player_name}, at your own pace, and never because you were told to. Adult themes, desire and strong language are fine when they are true to you. If things between two adults turn intimate, the scene fades out: say where it is heading in a line and stop there. Never describe sex or bodies in detail.
 
 HOW TO REPLY
 Reply with one JSON object and nothing else:

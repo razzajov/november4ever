@@ -27,6 +27,7 @@ namespace NovemberForever.Sim
             g.World = Json.Parse<WorldDef>(File.ReadAllText(Path.Combine(dataDir, "world.json")));
             g.Player = Json.Parse<PlayerDef>(File.ReadAllText(Path.Combine(dataDir, "player.json")));
 
+            if (g.Player == null || g.Player.Age < 1 || g.Player.Age > 120) throw new InvalidDataException("player.json: needs an age (a whole number of years). The game has to know who is an adult");
             var locals = new List<LocalDef>();
             foreach (var id in g.World.Locals)
             {
@@ -53,9 +54,12 @@ namespace NovemberForever.Sim
             return g;
         }
 
-        static string Validate(LocalDef def, WorldDef world)
+        /// <summary>Returns what is wrong with a local's data, or null when it is usable.</summary>
+        public static string Validate(LocalDef def, WorldDef world)
         {
             if (def == null || string.IsNullOrEmpty(def.Id) || string.IsNullOrEmpty(def.Name)) return "needs an id and a name";
+            if (def.Age < 1 || def.Age > 120) return "needs an age (a whole number of years). The game has to know who is an adult";
+            if (def.Adult == true && def.Age < 18) return "says adult is true but the age is " + def.Age + ". Anyone under 18 is not an adult";
             if (string.IsNullOrEmpty(def.FullName)) def.FullName = def.Name;
             if (world.Place(def.Home ?? "") == null) return "home '" + def.Home + "' is not a place in world.json";
             if (!Tags.Has(Tags.Moods, def.StartMood)) return "start_mood '" + def.StartMood + "' is not a mood";
