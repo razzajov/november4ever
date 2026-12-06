@@ -100,6 +100,7 @@ namespace NovemberForever.Game
         public float Distance = 3.6f;
         public float Height = 1.65f;
         public float Shoulder = 0.75f;
+        bool bodyShown = true;
 
         void LateUpdate()
         {
@@ -112,7 +113,15 @@ namespace NovemberForever.Game
             Vector3 dir = wanted - pivot;
             RaycastHit hit;
             if (Physics.SphereCast(pivot, 0.2f, dir.normalized, out hit, dir.magnitude, ~0, QueryTriggerInteraction.Ignore) && hit.collider.GetComponentInParent<PlayerController>() == null)
-                wanted = pivot + dir.normalized * Mathf.Max(1.6f, hit.distance - 0.05f);
+                wanted = pivot + dir.normalized * Mathf.Max(0.5f, hit.distance - 0.05f);
+
+            // Squeezed against a wall: hide our own body rather than fill the screen with it.
+            bool showBody = (wanted - pivot).magnitude > 1.3f;
+            if (showBody != bodyShown)
+            {
+                bodyShown = showBody;
+                foreach (var r in Target.GetComponentsInChildren<Renderer>()) r.enabled = showBody;
+            }
 
             transform.position = wanted;
             transform.rotation = Quaternion.LookRotation((pivot + rot * new Vector3(Shoulder * 0.6f, 0, 6f)) - wanted, Vector3.up);

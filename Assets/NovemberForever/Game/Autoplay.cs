@@ -58,7 +58,9 @@ namespace NovemberForever.Game
             LocalActor actor = null;
             foreach (var a in game.Locals) { a.Warp(); if (a.Id == localId) actor = a; }
             yield return null;
-            Vector3 p = actor.transform.position + new Vector3(-1.6f, 0.2f, -0.8f);
+            // Stand on the road side of them so the camera has room behind us.
+            float roadSide = actor.transform.position.z > 0 ? -1f : 1f;
+            Vector3 p = actor.transform.position + new Vector3(-1.0f, 0.2f, 1.9f * roadSide);
             Vector3 to = actor.transform.position - p;
             game.Player.Teleport(p, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
             yield return new WaitForSecondsRealtime(0.5f);

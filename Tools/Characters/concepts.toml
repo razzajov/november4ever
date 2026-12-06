@@ -1,0 +1,82 @@
+﻿# Concept candidates only (concept stage). Picks get copied into project.toml as image = "...".
+#   python -m assetpipe run D:\Projects\November-Forever\Tools\Characters\concepts.toml --only concept
+[project]
+name = "november_concepts"
+output = "out/_concepts"
+
+[tools]
+blender = "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"
+
+[comfy]
+url = "http://127.0.0.1:8188"
+output_dir = "C:/New-Comfy-UI/output"
+
+[concept]
+# used when an asset sets style_ref: keep the rendering, change the person (the default prompt also keeps the body proportions)
+style_ref_prompt = "Replace the man in the image with a completely different person, keeping exactly the same art style, 3D rendering, level of realism, texture detail, materials, lighting, camera framing, A-pose and plain background. Do not keep his face, hair, build or clothes. The new character has her own body shape and face: {prompt} {style}"
+workflow = "D:/Projects/Asset-Pipeline/workflows/zimage_concept.api.json"
+style = "Single character, full body front view, character model from a 2008 open-world video game: realistic adult proportions, low-polygon 3D model with slightly angular edges, simple low-resolution photo-sourced textures, muted desaturated colours, ordinary worn everyday clothes, flat overcast lighting with no strong highlights, no cast shadow, plain flat light grey background, no text."
+
+[defaults]
+type = "character"
+
+[assets.Tyler_work_1]
+prompt = "Tyler, a 19 year old fry cook in a small American town: skinny, lanky young man with a narrow tired face, short messy brown hair, faint stubble, a plain tan short-sleeved work shirt tucked loosely over dark blue jeans, scuffed black work shoes. Bare forearms. No hat, no apron, no bag, nothing in the hands. Clothes fit close to the body."
+seed = 1901
+[assets.Tyler_work_2]
+prompt = "Tyler, a 19 year old fry cook in a small American town: skinny, lanky young man with a narrow tired face, short messy brown hair, faint stubble, a plain tan short-sleeved work shirt tucked loosely over dark blue jeans, scuffed black work shoes. Bare forearms. No hat, no apron, no bag, nothing in the hands. Clothes fit close to the body."
+seed = 1902
+[assets.Tyler_street_1]
+prompt = "Tyler, a 19 year old fry cook in a small American town on his way to work: skinny, lanky young man with a narrow tired face, short messy brown hair, faint stubble, a faded olive-grey zip-up hoodie worn closed with the hood down flat behind the neck, dark blue jeans, beat-up grey sneakers. Bare hands sticking out of the cuffs. No hat, no bag, nothing in the hands. Clothes fit close to the body."
+seed = 1903
+[assets.Tyler_street_2]
+prompt = "Tyler, a 19 year old fry cook in a small American town on his way to work: skinny, lanky young man with a narrow tired face, short messy brown hair, faint stubble, a faded olive-grey zip-up hoodie worn closed with the hood down flat behind the neck, dark blue jeans, beat-up grey sneakers. Bare hands sticking out of the cuffs. No hat, no bag, nothing in the hands. Clothes fit close to the body."
+seed = 1904
+
+[assets.Elena_work_1]
+prompt = "Elena, a 27 year old library assistant in a small American town: slim woman of average height with a calm, slightly guarded face, dark brown hair tied back in a low bun, thin-framed glasses, a muted rust-brown knitted cardigan buttoned closed over a pale collared blouse, straight dark grey trousers, flat brown leather shoes. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands. Clothes fit close to the body."
+seed = 2701
+[assets.Elena_work_2]
+prompt = "Elena, a 27 year old library assistant in a small American town: slim woman of average height with a calm, slightly guarded face, dark brown hair tied back in a low bun, thin-framed glasses, a muted rust-brown knitted cardigan buttoned closed over a pale collared blouse, straight dark grey trousers, flat brown leather shoes. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands. Clothes fit close to the body."
+seed = 2702
+[assets.Elena_street_1]
+prompt = "Elena, a 27 year old library assistant in a small American town on her way to work: slim woman of average height with a calm, slightly guarded face, dark brown hair tied back in a low bun, thin-framed glasses, a hip-length dark navy wool coat buttoned closed, straight dark grey trousers, flat brown ankle boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands. Clothes fit close to the body."
+seed = 2703
+[assets.Elena_street_2]
+prompt = "Elena, a 27 year old library assistant in a small American town on her way to work: slim woman of average height with a calm, slightly guarded face, dark brown hair tied back in a low bun, thin-framed glasses, a hip-length dark navy wool coat buttoned closed, straight dark grey trousers, flat brown ankle boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands. Clothes fit close to the body."
+seed = 2704
+
+# Same look as Tyler: his picked concept sets the rendering style (Qwen-Image-Edit)
+[assets.Elena_ref_1]
+prompt = "Elena, a 27 year old library assistant in a small American town: slim woman of average height with a calm, slightly guarded face, dark brown hair tied back in a low bun, thin-framed glasses, a muted rust-brown knitted cardigan buttoned closed over a pale collared blouse, straight dark grey trousers, flat brown leather shoes. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2711
+[assets.Elena_ref_2]
+prompt = "Elena, a 27 year old library assistant in a small American town: slim woman of average height with a calm, slightly guarded face, dark brown hair tied back in a low bun, thin-framed glasses, a muted rust-brown knitted cardigan buttoned closed over a pale collared blouse, straight dark grey trousers, flat brown leather shoes. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2712
+
+
+# Round 2 (Jov: same style as Tyler)
+[assets.Elena_ref_2721]
+prompt = "Elena, a 27 year old woman, library assistant in a small American town: slim feminine build with narrow shoulders and a soft calm face, about 166 cm tall, dark brown hair tied back in a low bun, thin-framed glasses, a muted rust-brown knitted cardigan buttoned closed over a pale collared blouse, straight dark grey trousers, flat brown leather shoes. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2721
+[assets.Elena_ref_2722]
+prompt = "Elena, a 27 year old woman, library assistant in a small American town: slim feminine build with narrow shoulders and a soft calm face, about 166 cm tall, dark brown hair tied back in a low bun, thin-framed glasses, a muted rust-brown knitted cardigan buttoned closed over a pale collared blouse, straight dark grey trousers, flat brown leather shoes. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2722
+[assets.Elena_ref_2723]
+prompt = "Elena, a 27 year old woman, library assistant in a small American town: slim feminine build with narrow shoulders and a soft calm face, about 166 cm tall, dark brown hair tied back in a low bun, thin-framed glasses, a muted rust-brown knitted cardigan buttoned closed over a pale collared blouse, straight dark grey trousers, flat brown leather shoes. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2723
+[assets.Elena_ref_2724]
+prompt = "Elena, a 27 year old woman, library assistant in a small American town: slim feminine build with narrow shoulders and a soft calm face, about 166 cm tall, dark brown hair tied back in a low bun, thin-framed glasses, a muted rust-brown knitted cardigan buttoned closed over a pale collared blouse, straight dark grey trousers, flat brown leather shoes. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2724

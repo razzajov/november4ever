@@ -1,0 +1,55 @@
+﻿# November Forever characters. Run from D:\Projects\Asset-Pipeline (ComfyUI must be running):
+#   python -m assetpipe run D:\Projects\November-Forever\Tools\Characters\project.toml Tyler --to rig
+# Work files go to Tools/Characters/out (gitignored). Then run finish.py (see its header) to write the game-ready files to Assets/Characters/Models.
+# Adding a local: add an [assets.<Name>] block with a prompt (or a picked concept image) and run it.
+[project]
+name = "november"
+output = "out"
+
+[tools]
+blender = "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"
+
+[comfy]
+url = "http://127.0.0.1:8188"
+output_dir = "C:/New-Comfy-UI/output"
+
+[concept]
+workflow = "D:/Projects/Asset-Pipeline/workflows/zimage_concept.api.json"
+style = "Single character, full body front view, character model from a 2008 open-world video game: realistic adult proportions, low-polygon 3D model with slightly angular edges, simple low-resolution photo-sourced textures, muted desaturated colours, ordinary worn everyday clothes, flat overcast lighting with no strong highlights, no cast shadow, plain flat light grey background, no text."
+
+[mesh]
+workflow = "D:/Projects/Asset-Pipeline/workflows/trellis2_pixal3d.api.json"
+model = "pixal3d"
+
+[skeletons]
+# The one skeleton every human in town shares (24 bones, A-pose rest, no finger bones).
+# Copied into the repo's work area so the game does not depend on another project's folder.
+humanoid = "skeleton/humanoid_template.glb"
+
+# No [export] here: Tools/Characters/finish.py writes the game files (FBX without embedded textures + 256px colour map).
+
+[defaults]
+type = "character"
+skeleton = "humanoid"
+rig = "template"          # shared-skeleton fit: same bones and names for every local, so every clip plays on everyone
+tris = 6000               # design target: 3k to 8k triangles per local
+texture_size = 256        # design target: 256px textures
+height = 1.75
+
+[assets.Tyler]
+# Tyler, 19, diner fryer. First playable life.
+prompt = "Tyler, a 19 year old fry cook in a small American town: skinny, lanky young man with a narrow tired face, short messy brown hair, faint stubble, a plain tan short-sleeved work shirt tucked loosely over dark blue jeans, scuffed black work shoes. Bare forearms. No hat, no apron, no bag, nothing in the hands. Clothes fit close to the body."
+height = 1.78
+seed = 1904
+# provisional pick (2026-12-06): street outfit, concepts.toml Tyler_street_2. Olive-grey hoodie, jeans, grey sneakers.
+image = "concepts/Tyler.png"
+
+
+[assets.Elena]
+# Elena, 27, library assistant. Knows Tyler.
+prompt = "Elena, a 27 year old library assistant: slim woman, dark brown hair in a low bun, thin-framed glasses, rust-brown cardigan over a pale blouse, dark grey trousers, flat brown shoes."
+height = 1.66
+seed = 2702
+# provisional pick (2026-12-06): work outfit, concepts.toml Elena_work_2
+image = "concepts/Elena.png"
+# floating scraps beside the arms: run drop_debris.py after cleanup, then --only rig --force
