@@ -102,6 +102,8 @@ pre.prompt { white-space: pre-wrap; word-break: break-word; background: var(--bg
 .talk .pill.neg { border-color: #c8745f; color: #e39a88; }
 .talk .pill.share { border-color: #7fae87; color: #9fcea7; }
 .talk .note { font-size: 12px; color: #e39a88; margin: 3px 0; }
+.nowline { margin-top: 8px; padding: 6px 10px; border: 1px solid var(--accent); border-radius: 6px; font-weight: 600; font-size: 13px; }
+.talk .reset { background: #4a3d12; color: #f3df8a; border: 1px solid #8a742a; border-radius: 6px; padding: 7px 10px; margin-bottom: 8px; font-size: 13px; font-weight: 600; }
 .talk .sugg { display: flex; flex-direction: column; gap: 3px; margin: 6px 0 4px; align-items: flex-start; }
 .talk .sugg button { background: #2a3134; border-color: #3c4548; color: var(--slab-ink); text-align: left; font-size: 12.5px; }
 .talk details { margin: 2px 0 8px; }
@@ -564,7 +566,13 @@ function renderTry() {
     h("p", { class: "hint" }, "Runs the game's own conversation code on what is on screen now, saved or not."),
     h("div", { class: "grid", style: "grid-template-columns:1fr 1fr" },
       f("Local", who), f("Day and time", h("div", { class: "range", style: "grid-template-columns:60px 1fr" }, inp(T, "day", { num: true, min: 1, title: "Day" }), inp(T, "time", { ph: "10:05", title: "Time, 24-hour" }))),
-      f("Trust", range(T, "trust")), f("Warmth", range(T, "warmth"))),
+      f("Starting trust", range(T, "trust")), f("Starting warmth", range(T, "warmth"))),
+    h("p", { class: "hint", style: "margin:6px 0 0" }, "Where the test begins. Each line then moves warmth and trust from here, shown under the line. Changing these, the time or the form starts a fresh conversation."),
+    T.turns.length > 0 && (() => {
+      const now = T.memory || T.turns[T.turns.length - 1].situation, from = T.from || now;
+      const d2 = (n, w) => n === w ? "" : " (" + (n > w ? "+" : "") + (n - w) + " since the start)";
+      return h("div", { class: "nowline" }, "Now, in the test conversation: warmth " + now.warmth + d2(now.warmth, from.warmth) + " · trust " + now.trust + d2(now.trust, from.trust));
+    })(),
     h("div", { class: "bar" }, h("button", { class: "link", onclick: () => { T.trust = d.start_trust ?? 35; T.warmth = d.start_warmth ?? 45; renderTry(); } }, "Use " + (d.name || T.id) + "'s starting trust and warmth")),
     h("div", { class: "tabs" }, [["preview", "Prompt preview"], ["test", "Test conversation"]].map(([id, label]) => h("button", { class: T.tab === id ? "on" : "", onclick: () => { T.tab = id; renderTry(); } }, label))),
     body);
@@ -604,22 +612,25 @@ function testTab() {
   const send = (line, restart) => guarded("The test could not run", async () => {
     const had = T.turns.length > 0 && !T.memory;
     const res = await api("/api/test", tryPayload({ line: line || "", restart: !!restart }));
-    if (res.restarted) { T.turns = []; T.memory = null; T.note = restart || !had ? null : "Something changed since the last line, so this is a fresh conversation."; if (res.model) T.model = res.model; }
+    if (res.restarted) { T.turns = []; T.memory = null; T.from = { warmth: T.warmth, trust: T.trust }; T.note = restart || !had ? null : "Fresh conversation: the form, the starting values or the time changed since the last line, so warmth and trust are back at their starting values."; if (res.model) T.model = res.model; }
     T.turns.push(...res.turns); T.testPrompt = res.prompt;
   });
   const box = h("input", { type: "text", maxlength: 300, placeholder: T.turns.length ? "Say something as " + name : "Type a first line, or just start", disabled: T.busy,
     onkeydown: e => { if (e.key === "Enter" && !T.busy) send(box.value.trim(), false); } });
   const talk = h("div", { class: "talk" });
   if (!T.turns.length && !T.busy) talk.append(h("div", { class: "you" }, "Nothing yet. Start, and they speak first, as in the game."));
-  if (T.note) talk.append(h("div", { class: "note" }, T.note));
+  if (T.note) talk.append(h("div", { class: "reset" }, T.note));
   T.turns.forEach((t, i) => {
     const last = i === T.turns.length - 1 && !T.memory;
+    const before = i > 0 ? T.turns[i - 1].situation : (T.from || t.situation);
+    const moved = (now, was) => now + (now === was ? "" : " (" + (now > was ? "+" : "") + (now - was) + ")");
+    const dw = t.situation.warmth - before.warmth, dt = t.situation.trust - before.trust;
     if (t.player) talk.append(h("div", { class: "you" }, name + ": " + t.player));
     if (t.think) talk.append(h("div", { class: "think", title: "What they privately made of your line. Never shown to the player. The feel score follows from it, and it feeds their memory." }, "thinks: " + t.think));
     talk.append(h("div", { class: "them" }, t.speaker + ": " + t.say),
       h("div", { class: "tags" }, h("span", { class: "pill" }, "mood " + t.mood), h("span", { class: "pill" }, "posture " + t.posture), h("span", { class: "pill" + (t.move === "leave" || t.move === "turn_away" ? " neg" : "") }, "move " + t.move),
         h("span", { class: "pill" + (t.feel > 0 ? " share" : t.feel < 0 ? " neg" : "") }, "feel " + (t.feel > 0 ? "+" : "") + t.feel),
-        h("span", { class: "pill" }, "warmth " + t.situation.warmth + " · trust " + t.situation.trust), h("span", { class: "pill" }, (t.ms / 1000).toFixed(1) + " s")));
+        h("span", { class: "pill" + (dw > 0 || dt > 0 ? " share" : dw < 0 || dt < 0 ? " neg" : "") }, "warmth " + moved(t.situation.warmth, before.warmth) + " · trust " + moved(t.situation.trust, before.trust)), h("span", { class: "pill" }, (t.ms / 1000).toFixed(1) + " s")));
     if (t.plan) talk.append(h("div", { class: "note", style: "color:#9fcea7" }, "Plan made: " + t.plan.place + ", day " + t.plan.day + " at " + t.plan.time + (t.plan.note ? " (" + t.plan.note + ")" : "")));
     if (t.failed) talk.append(h("div", { class: "note" }, "The model's reply could not be used, so a fallback line was said. " + (t.fail_reason || "")));
     for (const p of t.problems || []) if (!t.failed) talk.append(h("div", { class: "note" }, "First try failed and was retried: " + p));
