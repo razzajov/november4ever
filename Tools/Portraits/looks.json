@@ -26,8 +26,14 @@
     "warm": "a sudden big open laugh, mouth open, eyes creased shut, looking ten years younger"
   },
   "deb": {
-    "look": "a 44 year old night care aide who looks older than her age: a small wiry woman with a pale tired freckled face, long eyelashes, fine lines at the eyes, auburn dyed hair with two inches of grey roots scraped back in a claw clip, reading glasses hanging on a beaded cord round her neck, wearing a man's navy parka two sizes too big open over a lilac care-home tunic",
-    "warm": "a loud raspy open laugh, mouth open, eyes crinkled, looking years younger"
+    "look": "(base seed 35, distracted take 42) a 44 year old night care aide, tired but kind and still pretty: a small wiry woman with a pale freckled face, soft features, long dark eyelashes, faint lines at the eyes, dull auburn box-dyed hair with an inch of grey roots at the parting, scraped back in a claw clip with loose strands, reading glasses hanging on a beaded cord round her neck, wearing a man's navy parka two sizes too big open over a lilac care-home tunic",
+    "warm": "a warm, real laugh caught at its start: a wide genuine smile with the lips just parted, eyes crinkled and bright, cheeks lifted, looking years younger and lovely, head still facing the viewer",
+    "box": [
+      130,
+      10,
+      790,
+      670
+    ]
   },
   "walt": {
     "look": "a 63 year old retired mill worker with a sly, knowing look: a big broad-framed weathered man, thick cropped white hair, short white-grey stubble beard, a ruddy weathered face with deep laugh lines, bright pale blue eyes, a very thin clear plastic tube as thin as a cord resting just under his nostrils and looped back over both ears (a nasal cannula only, no mask, nothing covering the nose or mouth), reading glasses hanging on a cord round his neck, a red and grey plaid flannel shirt buttoned to the collar under a worn brown canvas work jacket with a frayed patch on the shoulder",

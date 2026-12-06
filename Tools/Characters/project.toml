@@ -135,7 +135,7 @@ rig = "skintokens"
 idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
-sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
 # Walt Marsh, 63, retired mill line lead, on oxygen. Cannula: add_cannula.py between cleanup and rig; the tank cart is a separate prop.
 # pick (2026-12-06): concepts.toml Walt_ref_6302 (style_ref = Elena's concept)
