@@ -97,7 +97,7 @@ namespace NovemberForever.SimCli
         static void Waiting()
         {
             var g = New(new ScriptedLlm());
-            Check(g.World.Place("bench").Wait && g.World.Place("bus_stop").Wait && g.World.Place("diner").Wait && !g.World.Place("library").Wait, "the bench, the bus shelter and the diner counter are places to wait");
+            Check(g.World.Place("bench").Wait && g.World.Place("bus_stop").Wait && g.World.Place("diner").Wait && !g.World.Place("diner_door").Wait, "the bench, the bus shelter and the diner counter are places to wait");
 
             // Nobody comes to the bus shelter in the small hours.
             g.Clock.Set(1, 2 * 60);

@@ -13,7 +13,7 @@
   "places": [
     { "id": "diner", "name": "the Lamplight Diner", "public": true, "wait": true },
     { "id": "diner_door", "name": "the sidewalk outside the Lamplight Diner", "public": true },
-    { "id": "library", "name": "the public library", "public": true },
+    { "id": "library", "name": "the public library", "public": true, "wait": true },
     { "id": "library_table", "name": "a table in the public library" },
     { "id": "library_door", "name": "the library steps", "public": true },
     { "id": "bench", "name": "the bench by the library", "public": true, "wait": true },
@@ -33,7 +33,7 @@
     { "id": "kessler_house_door", "name": "the Kessler house on Pell Street", "visible": false },
     { "id": "okafor_house_door", "name": "Ruth Okafor's house at the top of Pell Street", "visible": false },
     { "id": "flats_dani_door", "name": "the flat over the closed shop on Mill Street", "visible": false },
-    { "id": "bar", "name": "the Millrace", "public": true },
+    { "id": "bar", "name": "the Millrace", "public": true, "wait": true },
     { "id": "bar_door", "name": "the sidewalk outside the Millrace", "public": true },
     { "id": "flats_marcus_door", "name": "the duplex by the Mill Street crossing", "visible": false },
     { "id": "rail_yard", "name": "the rail yard" },
@@ -44,6 +44,6 @@
     { "id": "care_home", "name": "Birchwood House", "visible": false },
     { "id": "bodega", "name": "Sunny's Corner Market", "public": true },
     { "id": "mill_gate", "name": "the old mill gates", "public": true },
-    { "id": "park", "name": "Memorial Park", "public": true }
+    { "id": "park", "name": "Memorial Park", "public": true, "wait": true }
   ]
 }

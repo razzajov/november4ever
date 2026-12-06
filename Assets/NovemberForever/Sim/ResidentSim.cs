@@ -260,6 +260,7 @@ namespace NovemberForever.Sim
             if (array == null) return list;
             foreach (var item in array)
             {
+                // An entry written as {"line", "needs"} waits on something the player has to know first. Not said yet.
                 if (item.Type != Newtonsoft.Json.Linq.JTokenType.String) continue;
                 string s = Clip(((string)item ?? "").Trim(), 160);
                 if (s.Length > 0) list.Add(s);
