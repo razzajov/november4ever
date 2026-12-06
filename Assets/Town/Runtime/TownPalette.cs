@@ -1,0 +1,153 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace NovemberForever.Town
+{
+    /// <summary>
+    /// Every surface in the grey-box town: a desaturated tint over a tiny generated texture.
+    /// Small textures, bilinear blur and no specular are the 2008 look, so nothing here is above 256 px.
+    /// </summary>
+    public sealed class TownPalette
+    {
+        struct Def
+        {
+            public string Tex; public float Tile; public Color Color;
+            public Def(string tex, float tile, float r, float g, float b) { Tex = tex; Tile = tile; Color = new Color(r, g, b, 1); }
+        }
+
+        static readonly Dictionary<string, Def> Defs = new Dictionary<string, Def>
+        {
+            { "asphalt", new Def("asphalt", 4f, 0.30f, 0.30f, 0.31f) },
+            { "road_line", new Def("plain", 2f, 0.66f, 0.63f, 0.48f) },
+            { "concrete", new Def("slab", 3f, 0.62f, 0.62f, 0.60f) },
+            { "curb", new Def("stucco", 3f, 0.68f, 0.68f, 0.66f) },
+            { "ground", new Def("grass", 4f, 0.40f, 0.41f, 0.33f) },
+            { "dirt", new Def("grass", 4f, 0.42f, 0.38f, 0.32f) },
+            { "gravel", new Def("asphalt", 3f, 0.50f, 0.47f, 0.43f) },
+            { "water", new Def("plain", 4f, 0.25f, 0.30f, 0.32f) },
+
+            { "brick_red", new Def("brick", 1.5f, 0.56f, 0.36f, 0.31f) },
+            { "brick_brown", new Def("brick", 1.5f, 0.47f, 0.38f, 0.32f) },
+            { "brick_tan", new Def("brick", 1.5f, 0.66f, 0.58f, 0.47f) },
+            { "brick_grey", new Def("brick", 1.5f, 0.54f, 0.52f, 0.50f) },
+            { "siding_cream", new Def("siding", 1.8f, 0.76f, 0.74f, 0.65f) },
+            { "siding_grey", new Def("siding", 1.8f, 0.62f, 0.64f, 0.64f) },
+            { "siding_green", new Def("siding", 1.8f, 0.53f, 0.58f, 0.51f) },
+            { "siding_blue", new Def("siding", 1.8f, 0.53f, 0.60f, 0.66f) },
+            { "siding_white", new Def("siding", 1.8f, 0.82f, 0.82f, 0.80f) },
+            { "stucco", new Def("stucco", 3f, 0.70f, 0.66f, 0.58f) },
+            { "stone", new Def("slab", 1.6f, 0.60f, 0.59f, 0.56f) },
+
+            { "trim", new Def("plain", 2f, 0.80f, 0.80f, 0.77f) },
+            { "trim_dark", new Def("plain", 2f, 0.24f, 0.24f, 0.25f) },
+            { "glass", new Def("glass", 2f, 0.30f, 0.35f, 0.38f) },
+            { "glass_blind", new Def("blind", 1f, 0.66f, 0.64f, 0.57f) },
+            { "plywood", new Def("wood", 1.4f, 0.60f, 0.49f, 0.35f) },
+            { "asphalt_patch", new Def("asphalt", 4f, 0.22f, 0.22f, 0.23f) },
+            { "leaf", new Def("plain", 2f, 0.44f, 0.33f, 0.20f) },
+            { "leaf_dark", new Def("plain", 2f, 0.30f, 0.24f, 0.17f) },
+            { "door", new Def("wood", 1.4f, 0.33f, 0.26f, 0.21f) },
+            { "door_green", new Def("plain", 2f, 0.24f, 0.33f, 0.28f) },
+            { "roof", new Def("shingle", 1.6f, 0.30f, 0.29f, 0.29f) },
+            { "roof_flat", new Def("tar", 4f, 0.31f, 0.31f, 0.32f) },
+            { "sign_white", new Def("plain", 2f, 0.86f, 0.85f, 0.79f) },
+            { "sign_red", new Def("plain", 2f, 0.55f, 0.22f, 0.19f) },
+            { "sign_green", new Def("plain", 2f, 0.25f, 0.38f, 0.30f) },
+            { "sign_orange", new Def("plain", 2f, 0.80f, 0.48f, 0.20f) },
+            { "awning_blue", new Def("plain", 2f, 0.27f, 0.34f, 0.44f) },
+            { "awning_red", new Def("plain", 2f, 0.50f, 0.23f, 0.21f) },
+            { "awning_green", new Def("plain", 2f, 0.25f, 0.38f, 0.31f) },
+            { "fence", new Def("wood", 1.4f, 0.42f, 0.37f, 0.32f) },
+
+            { "metal", new Def("metal", 2f, 0.40f, 0.41f, 0.42f) },
+            { "metal_dark", new Def("metal", 2f, 0.20f, 0.21f, 0.22f) },
+            { "steel", new Def("plain", 2f, 0.66f, 0.68f, 0.69f) },
+            { "wood_pole", new Def("wood", 1.4f, 0.36f, 0.30f, 0.25f) },
+            { "wood", new Def("wood", 1.4f, 0.46f, 0.36f, 0.27f) },
+            { "wire", new Def("plain", 2f, 0.07f, 0.07f, 0.08f) },
+            { "bark", new Def("plain", 2f, 0.25f, 0.22f, 0.20f) },
+            { "hydrant", new Def("plain", 2f, 0.58f, 0.25f, 0.20f) },
+            { "mailbox", new Def("plain", 2f, 0.24f, 0.32f, 0.46f) },
+            { "tyre", new Def("plain", 2f, 0.10f, 0.10f, 0.10f) },
+            { "car_blue", new Def("plain", 2f, 0.31f, 0.38f, 0.50f) },
+            { "car_green", new Def("plain", 2f, 0.38f, 0.43f, 0.35f) },
+            { "car_red", new Def("plain", 2f, 0.50f, 0.25f, 0.23f) },
+            { "car_beige", new Def("plain", 2f, 0.64f, 0.60f, 0.50f) },
+            { "car_grey", new Def("plain", 2f, 0.52f, 0.53f, 0.54f) },
+            { "car_white", new Def("plain", 2f, 0.80f, 0.80f, 0.78f) },
+
+            { "lino", new Def("checker", 1.2f, 0.78f, 0.75f, 0.69f) },
+            { "carpet", new Def("asphalt", 4f, 0.42f, 0.40f, 0.50f) },
+            { "wall_inside", new Def("plain", 2f, 0.74f, 0.72f, 0.64f) },
+            { "counter", new Def("plain", 2f, 0.55f, 0.30f, 0.26f) },
+            { "seat", new Def("plain", 2f, 0.50f, 0.22f, 0.21f) },
+            { "books", new Def("books", 1.0f, 0.62f, 0.52f, 0.45f) },
+        };
+
+        public static readonly string[] BrickWalls = { "brick_red", "brick_brown", "brick_tan", "brick_grey", "stucco" };
+        public static readonly string[] SidingWalls = { "siding_cream", "siding_grey", "siding_green", "siding_blue", "siding_white" };
+        public static readonly string[] CarPaints = { "car_blue", "car_green", "car_red", "car_beige", "car_grey", "car_white" };
+        public static readonly string[] Awnings = { "awning_blue", "awning_red", "awning_green" };
+
+        readonly TownKit _kit;
+        readonly Dictionary<string, Material> _materials = new Dictionary<string, Material>();
+        readonly Dictionary<string, Texture2D> _textures = new Dictionary<string, Texture2D>();
+        Shader _shader;
+
+        public TownPalette(TownKit kit) { _kit = kit; }
+
+        public Material Get(string key)
+        {
+            Material m;
+            if (_materials.TryGetValue(key, out m)) return m;
+            m = _kit != null ? _kit.MaterialFor(key) : null;
+            if (m == null) m = Make(key);
+            _materials[key] = m;
+            return m;
+        }
+
+        Material Make(string key)
+        {
+            Def def;
+            if (!Defs.TryGetValue(key, out def)) def = new Def("plain", 2f, 0.55f, 0.55f, 0.55f);
+            Material m;
+            if (_kit != null && _kit.BaseMaterial != null) m = new Material(_kit.BaseMaterial);
+            else
+            {
+                if (_shader == null) _shader = Shader.Find("Universal Render Pipeline/Simple Lit") ?? Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+                m = new Material(_shader);
+                Flatten(m);
+            }
+            m.name = "Town_" + key;
+            m.hideFlags = HideFlags.DontSave;
+            var tex = Texture(def.Tex);
+            var scale = new Vector2(1f / def.Tile, 1f / def.Tile);
+            if (m.HasProperty("_BaseMap")) { m.SetTexture("_BaseMap", tex); m.SetTextureScale("_BaseMap", scale); }
+            if (m.HasProperty("_MainTex")) { m.SetTexture("_MainTex", tex); m.SetTextureScale("_MainTex", scale); }
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", def.Color);
+            if (m.HasProperty("_Color")) m.SetColor("_Color", def.Color);
+            return m;
+        }
+
+        /// <summary>No specular, no gloss, no reflections: flat 2008 surfaces.</summary>
+        public static void Flatten(Material m)
+        {
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0f);
+            if (m.HasProperty("_SpecColor")) m.SetColor("_SpecColor", Color.black);
+            if (m.HasProperty("_SpecularHighlights")) m.SetFloat("_SpecularHighlights", 0f);
+            if (m.HasProperty("_EnvironmentReflections")) m.SetFloat("_EnvironmentReflections", 0f);
+            m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+        }
+
+        Texture2D Texture(string kind)
+        {
+            Texture2D t;
+            if (_textures.TryGetValue(kind, out t)) return t;
+            t = TownTextures.Generate(kind);
+            _textures[kind] = t;
+            return t;
+        }
+    }
+}

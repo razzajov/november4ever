@@ -1,0 +1,1469 @@
+{
+ "id": "harlan_mills",
+ "name": "Harlan Mills",
+ "seed": 1108,
+ "curb_height": 0.15,
+ "overrun": 120,
+ "bounds_x": [
+  -460,
+  440
+ ],
+ "bounds_z": [
+  -470,
+  380
+ ],
+ "streets": [
+  {
+   "id": "mill_west",
+   "name": "Mill Street",
+   "district": "rail",
+   "start": [
+    -330,
+    0
+   ],
+   "end": [
+    -104,
+    0
+   ],
+   "road_width": 8,
+   "sidewalk_width": 2.5
+  },
+  {
+   "id": "mill",
+   "name": "Mill Street",
+   "district": "core",
+   "start": [
+    -104,
+    0
+   ],
+   "end": [
+    104,
+    0
+   ],
+   "road_width": 8,
+   "sidewalk_width": 3.5
+  },
+  {
+   "id": "mill_east",
+   "name": "Mill Street",
+   "district": "flats",
+   "start": [
+    104,
+    0
+   ],
+   "end": [
+    230,
+    0
+   ],
+   "road_width": 8,
+   "sidewalk_width": 2.5
+  },
+  {
+   "id": "corbin_road",
+   "name": "Corbin Road",
+   "district": "flats",
+   "start": [
+    230,
+    0
+   ],
+   "end": [
+    300,
+    0
+   ],
+   "road_width": 7,
+   "sidewalk_width": 0
+  },
+  {
+   "id": "garrow",
+   "name": "Garrow Street",
+   "district": "flats",
+   "start": [
+    -104,
+    280
+   ],
+   "end": [
+    -104,
+    -330
+   ],
+   "road_width": 7,
+   "sidewalk_width": 2.5
+  },
+  {
+   "id": "court",
+   "name": "Court Street",
+   "district": "core",
+   "start": [
+    2,
+    170
+   ],
+   "end": [
+    2,
+    -330
+   ],
+   "road_width": 7,
+   "sidewalk_width": 3
+  },
+  {
+   "id": "pell",
+   "name": "Pell Street",
+   "district": "flats",
+   "start": [
+    104,
+    0
+   ],
+   "end": [
+    104,
+    -330
+   ],
+   "road_width": 7,
+   "sidewalk_width": 2.5
+  },
+  {
+   "id": "alder",
+   "name": "Alder Road",
+   "district": "ridge",
+   "start": [
+    104,
+    280
+   ],
+   "end": [
+    104,
+    0
+   ],
+   "road_width": 7,
+   "sidewalk_width": 2.5
+  },
+  {
+   "id": "lowell",
+   "name": "Lowell Street",
+   "district": "flats",
+   "start": [
+    230,
+    0
+   ],
+   "end": [
+    230,
+    -330
+   ],
+   "road_width": 7,
+   "sidewalk_width": 2
+  },
+  {
+   "id": "depot",
+   "name": "Depot Road",
+   "district": "rail",
+   "start": [
+    -214,
+    240
+   ],
+   "end": [
+    -214,
+    -300
+   ],
+   "road_width": 7,
+   "sidewalk_width": 1.5
+  },
+  {
+   "id": "ridge",
+   "name": "Ridge Avenue",
+   "district": "ridge",
+   "start": [
+    -104,
+    280
+   ],
+   "end": [
+    230,
+    280
+   ],
+   "road_width": 7,
+   "sidewalk_width": 3
+  },
+  {
+   "id": "linden",
+   "name": "Linden Street",
+   "district": "ridge",
+   "start": [
+    -104,
+    170
+   ],
+   "end": [
+    104,
+    170
+   ],
+   "road_width": 7,
+   "sidewalk_width": 3
+  },
+  {
+   "id": "tanner",
+   "name": "Tanner Street",
+   "district": "flats",
+   "start": [
+    -214,
+    -120
+   ],
+   "end": [
+    230,
+    -120
+   ],
+   "road_width": 7,
+   "sidewalk_width": 2.5
+  },
+  {
+   "id": "ash",
+   "name": "Ash Street",
+   "district": "flats",
+   "start": [
+    -214,
+    -230
+   ],
+   "end": [
+    230,
+    -230
+   ],
+   "road_width": 7,
+   "sidewalk_width": 2.5
+  },
+  {
+   "id": "furnace",
+   "name": "Furnace Street",
+   "district": "flats",
+   "start": [
+    -104,
+    -330
+   ],
+   "end": [
+    230,
+    -330
+   ],
+   "road_width": 6,
+   "sidewalk_width": 2
+  },
+  {
+   "id": "tower_lane",
+   "name": "Tower Lane",
+   "district": "ridge",
+   "start": [
+    230,
+    280
+   ],
+   "end": [
+    230,
+    318
+   ],
+   "road_width": 4,
+   "sidewalk_width": 0
+  }
+ ],
+ "districts": [
+  {
+   "id": "core",
+   "name": "Core Strip",
+   "outline": [
+    [
+     -110,
+     -25
+    ],
+    [
+     110,
+     -25
+    ],
+    [
+     110,
+     140
+    ],
+    [
+     -110,
+     140
+    ]
+   ],
+   "filler": {
+    "shops": 0.45,
+    "vacant_shops": 0.25,
+    "tenements": 0.15,
+    "houses": 0.05,
+    "vacant_lots": 0.1
+   }
+  },
+  {
+   "id": "flats",
+   "name": "Low-Rent Flats",
+   "outline": [
+    [
+     -110,
+     -25
+    ],
+    [
+     110,
+     -25
+    ],
+    [
+     110,
+     0
+    ],
+    [
+     240,
+     0
+    ],
+    [
+     240,
+     -345
+    ],
+    [
+     -110,
+     -345
+    ]
+   ],
+   "filler": {
+    "tenements": 0.55,
+    "houses": 0.15,
+    "shops": 0.1,
+    "vacant_shops": 0.05,
+    "vacant_lots": 0.15
+   }
+  },
+  {
+   "id": "rail",
+   "name": "Rail and Industrial Edge",
+   "outline": [
+    [
+     -400,
+     -345
+    ],
+    [
+     -110,
+     -345
+    ],
+    [
+     -110,
+     250
+    ],
+    [
+     -400,
+     250
+    ]
+   ],
+   "filler": {
+    "warehouses": 0.5,
+    "vacant_lots": 0.3,
+    "shops": 0.1,
+    "houses": 0.1
+   }
+  },
+  {
+   "id": "ridge",
+   "name": "North Ridge and Park",
+   "outline": [
+    [
+     -110,
+     140
+    ],
+    [
+     110,
+     140
+    ],
+    [
+     110,
+     0
+    ],
+    [
+     240,
+     0
+    ],
+    [
+     270,
+     350
+    ],
+    [
+     -110,
+     350
+    ]
+   ],
+   "filler": {
+    "houses": 0.85,
+    "vacant_lots": 0.05,
+    "shops": 0.05,
+    "tenements": 0.05
+   }
+  }
+ ],
+ "edges": [
+  {
+   "street": "corbin_road",
+   "at": [
+    300,
+    0
+   ],
+   "kind": "exit"
+  },
+  {
+   "street": "depot",
+   "at": [
+    -214,
+    240
+   ],
+   "kind": "exit"
+  },
+  {
+   "street": "mill_west",
+   "at": [
+    -330,
+    0
+   ],
+   "kind": "dead_end"
+  },
+  {
+   "street": "depot",
+   "at": [
+    -214,
+    -300
+   ],
+   "kind": "dead_end"
+  },
+  {
+   "street": "furnace",
+   "at": [
+    -104,
+    -330
+   ],
+   "kind": "edge"
+  },
+  {
+   "street": "lowell",
+   "at": [
+    230,
+    -330
+   ],
+   "kind": "edge"
+  },
+  {
+   "street": "ridge",
+   "at": [
+    -104,
+    280
+   ],
+   "kind": "edge"
+  },
+  {
+   "street": "tower_lane",
+   "at": [
+    230,
+    318
+   ],
+   "kind": "dead_end"
+  },
+  {
+   "area": "mainline",
+   "at": [
+    -258,
+    350
+   ],
+   "kind": "exit_hidden"
+  }
+ ],
+ "places": [
+  {
+   "id": "flats_tyler",
+   "name": "Garrow Street flats",
+   "district": "core",
+   "street": "mill",
+   "at": -86,
+   "side": "north",
+   "kind": "building",
+   "frontage": 16,
+   "depth": 12,
+   "storeys": 3,
+   "enterable": false,
+   "public": false,
+   "anchor": "flats_tyler_door",
+   "doors": [],
+   "style": "civic",
+   "wall": "brick_brown"
+  },
+  {
+   "id": "diner",
+   "name": "Lamplight Diner",
+   "district": "core",
+   "street": "mill",
+   "at": -42,
+   "side": "north",
+   "kind": "building",
+   "frontage": 16,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": true,
+   "public": true,
+   "interior": "diner",
+   "doors": [
+    {
+     "anchor": "rick_home_door",
+     "offset": 6.5
+    }
+   ],
+   "style": "shop",
+   "wall": "brick_tan",
+   "sign": "LAMPLIGHT DINER",
+   "awning": "awning_red",
+   "height": 7.2,
+   "wait": true
+  },
+  {
+   "id": "laundromat",
+   "name": "Wash-O-Mat",
+   "district": "core",
+   "street": "mill",
+   "at": -14,
+   "side": "north",
+   "kind": "building",
+   "frontage": 12,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": true,
+   "public": true,
+   "interior": "empty",
+   "doors": [
+    {
+     "anchor": "player_home_door",
+     "offset": 4.2
+    }
+   ],
+   "anchor": "laundromat_door",
+   "style": "shop",
+   "wall": "brick_red",
+   "sign": "WASH-O-MAT",
+   "door_offset": -1.5,
+   "wait": true
+  },
+  {
+   "id": "bus_stop",
+   "name": "Mill Street bus shelter",
+   "district": "core",
+   "street": "mill",
+   "at": 14,
+   "side": "north",
+   "kind": "spot",
+   "enterable": false,
+   "public": true,
+   "prop": "bus_shelter",
+   "doors": [],
+   "wait": true
+  },
+  {
+   "id": "hardware",
+   "name": "Kessler's Hardware",
+   "district": "core",
+   "street": "mill",
+   "at": 42,
+   "side": "north",
+   "kind": "building",
+   "frontage": 14,
+   "depth": 12,
+   "storeys": 2,
+   "enterable": true,
+   "public": true,
+   "interior": "empty",
+   "doors": [
+    {
+     "anchor": "flats_chloe_door",
+     "offset": -6.0
+    }
+   ],
+   "anchor": "hardware_door",
+   "extra_anchors": [
+    "hardware_back"
+   ],
+   "style": "shop",
+   "wall": "brick_grey",
+   "sign": "KESSLER'S HARDWARE",
+   "awning": "awning_green"
+  },
+  {
+   "id": "sam_house",
+   "name": "Whitlow's (downstairs)",
+   "district": "core",
+   "street": "mill",
+   "at": 62,
+   "side": "north",
+   "kind": "building",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "anchor": "sam_home_door",
+   "doors": [],
+   "style": "house",
+   "wall": "siding_grey"
+  },
+  {
+   "id": "annex",
+   "name": "Corbin County Annex",
+   "district": "core",
+   "street": "mill",
+   "at": -30,
+   "side": "south",
+   "kind": "building",
+   "frontage": 18,
+   "depth": 12,
+   "storeys": 2,
+   "enterable": true,
+   "public": true,
+   "interior": "empty",
+   "anchor": "annex_door",
+   "doors": [],
+   "style": "civic",
+   "wall": "stone",
+   "sign": "CORBIN COUNTY ANNEX"
+  },
+  {
+   "id": "savings_loan",
+   "name": "Harlan Mills Savings and Loan",
+   "district": "core",
+   "street": "mill",
+   "at": 20,
+   "side": "south",
+   "kind": "building",
+   "frontage": 14,
+   "depth": 12,
+   "storeys": 2,
+   "enterable": false,
+   "public": true,
+   "doors": [],
+   "style": "civic",
+   "wall": "stone",
+   "sign": "SAVINGS AND LOAN"
+  },
+  {
+   "id": "library",
+   "name": "Harlan Mills Public Library",
+   "district": "core",
+   "street": "mill",
+   "at": 44,
+   "side": "south",
+   "kind": "building",
+   "frontage": 18,
+   "depth": 12,
+   "storeys": 1,
+   "enterable": true,
+   "public": true,
+   "interior": "library",
+   "anchor": "library_door",
+   "doors": [],
+   "style": "civic",
+   "wall": "brick_red",
+   "sign": "HARLAN MILLS PUBLIC LIBRARY",
+   "height": 4.4,
+   "wait": true
+  },
+  {
+   "id": "bench",
+   "name": "Bench by the library",
+   "district": "core",
+   "street": "mill",
+   "at": 57,
+   "side": "south",
+   "kind": "spot",
+   "enterable": false,
+   "public": true,
+   "prop": "bench",
+   "doors": [],
+   "wait": true
+  },
+  {
+   "id": "flats_elena",
+   "name": "Pell Street flats",
+   "district": "core",
+   "street": "mill",
+   "at": 84,
+   "side": "south",
+   "kind": "building",
+   "frontage": 16,
+   "depth": 12,
+   "storeys": 3,
+   "enterable": false,
+   "public": false,
+   "anchor": "flats_elena_door",
+   "doors": [],
+   "style": "civic",
+   "wall": "brick_red"
+  },
+  {
+   "id": "rialto",
+   "name": "The Rialto",
+   "district": "core",
+   "street": "mill_west",
+   "at": -130,
+   "side": "south",
+   "kind": "building",
+   "frontage": 20,
+   "depth": 24,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "shop",
+   "wall": "stucco",
+   "sign": "R  A L T O",
+   "vacant": true,
+   "height": 9.5
+  },
+  {
+   "id": "ames_house",
+   "name": "Linda Ames's house",
+   "district": "flats",
+   "street": "pell",
+   "at": -28,
+   "side": "west",
+   "kind": "building",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "siding_cream"
+  },
+  {
+   "id": "kessler_house",
+   "name": "The Kessler house",
+   "district": "flats",
+   "street": "pell",
+   "at": -52,
+   "side": "west",
+   "kind": "building",
+   "frontage": 11,
+   "depth": 11,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "anchor": "kessler_house_door",
+   "doors": [],
+   "style": "house",
+   "wall": "siding_green"
+  },
+  {
+   "id": "okafor_house",
+   "name": "Ruth Okafor's house",
+   "district": "flats",
+   "street": "pell",
+   "at": -22,
+   "side": "east",
+   "kind": "building",
+   "frontage": 8,
+   "depth": 12,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "anchor": "okafor_house_door",
+   "doors": [],
+   "style": "house",
+   "wall": "siding_blue"
+  },
+  {
+   "id": "dani_flat",
+   "name": "Mill Street flat over the old shoe shop",
+   "district": "flats",
+   "street": "mill_east",
+   "at": 130,
+   "side": "north",
+   "kind": "building",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "anchor": "flats_dani_door",
+   "doors": [],
+   "style": "shop",
+   "wall": "brick_brown",
+   "vacant": true
+  },
+  {
+   "id": "bar",
+   "name": "The Millrace",
+   "district": "rail",
+   "street": "mill_west",
+   "at": -197,
+   "side": "north",
+   "kind": "building",
+   "frontage": 16,
+   "depth": 12,
+   "storeys": 2,
+   "enterable": true,
+   "public": true,
+   "interior": "empty",
+   "anchor": "bar_door",
+   "doors": [],
+   "style": "shop",
+   "wall": "brick_brown",
+   "sign": "THE MILLRACE",
+   "wait": true
+  },
+  {
+   "id": "marcus_duplex",
+   "name": "Duplex by the crossing",
+   "district": "rail",
+   "street": "mill_west",
+   "at": -236,
+   "side": "south",
+   "kind": "building",
+   "frontage": 14,
+   "depth": 11,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "anchor": "flats_marcus_door",
+   "doors": [],
+   "style": "house",
+   "wall": "siding_white"
+  },
+  {
+   "id": "level_crossing",
+   "name": "Mill Street crossing",
+   "district": "rail",
+   "street": "mill_west",
+   "at": -258,
+   "side": "north",
+   "kind": "spot",
+   "enterable": false,
+   "public": true,
+   "doors": [],
+   "prop": "crossing"
+  },
+  {
+   "id": "mill_gate",
+   "name": "Harlan Paper Company gates",
+   "district": "rail",
+   "street": "mill_west",
+   "at": -326,
+   "side": "north",
+   "kind": "spot",
+   "enterable": false,
+   "public": true,
+   "doors": []
+  },
+  {
+   "id": "bus_depot",
+   "name": "County bus yard",
+   "district": "rail",
+   "street": "depot",
+   "at": 60,
+   "side": "east",
+   "kind": "building",
+   "frontage": 30,
+   "depth": 24,
+   "storeys": 1,
+   "enterable": false,
+   "public": false,
+   "anchor": "bus_depot",
+   "doors": [],
+   "style": "warehouse",
+   "wall": "siding_grey",
+   "sign": "COUNTY TRANSIT",
+   "height": 6.5,
+   "feature": "bus"
+  },
+  {
+   "id": "rail_yard_gate",
+   "name": "Rail yard gate",
+   "district": "rail",
+   "street": "depot",
+   "at": 112,
+   "side": "west",
+   "kind": "spot",
+   "enterable": false,
+   "public": true,
+   "doors": []
+  },
+  {
+   "id": "dales_garage",
+   "name": "Dale's Auto and Parts",
+   "district": "rail",
+   "street": "depot",
+   "at": 112,
+   "side": "east",
+   "kind": "building",
+   "frontage": 22,
+   "depth": 16,
+   "storeys": 1,
+   "enterable": true,
+   "public": true,
+   "interior": "empty",
+   "doors": [],
+   "style": "shop",
+   "wall": "stucco",
+   "sign": "DALE'S AUTO AND PARTS",
+   "height": 4.6
+  },
+  {
+   "id": "warehouse",
+   "name": "Tri-County Freight",
+   "district": "rail",
+   "street": "depot",
+   "at": -70,
+   "side": "east",
+   "kind": "building",
+   "frontage": 44,
+   "depth": 30,
+   "storeys": 2,
+   "enterable": true,
+   "public": true,
+   "interior": "empty",
+   "doors": [],
+   "style": "warehouse",
+   "wall": "siding_grey",
+   "sign": "TRI-COUNTY FREIGHT",
+   "height": 9.0,
+   "room_width": 9,
+   "room_depth": 7
+  },
+  {
+   "id": "footbridge",
+   "name": "Tanner Street footbridge",
+   "district": "rail",
+   "street": "depot",
+   "at": -120,
+   "side": "west",
+   "kind": "spot",
+   "enterable": false,
+   "public": true,
+   "doors": [],
+   "prop": "footbridge"
+  },
+  {
+   "id": "salvage_gate",
+   "name": "Pruitt Salvage",
+   "district": "rail",
+   "street": "depot",
+   "at": -280,
+   "side": "west",
+   "kind": "spot",
+   "enterable": false,
+   "public": true,
+   "doors": []
+  },
+  {
+   "id": "stop_depot",
+   "name": "Depot Road stop",
+   "district": "rail",
+   "street": "depot",
+   "at": -15,
+   "side": "west",
+   "kind": "spot",
+   "enterable": false,
+   "public": true,
+   "prop": "bus_shelter",
+   "doors": [],
+   "wait": true
+  },
+  {
+   "id": "bodega",
+   "name": "Sunny's Corner Market",
+   "district": "flats",
+   "street": "tanner",
+   "at": -90,
+   "side": "south",
+   "kind": "building",
+   "frontage": 12,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": true,
+   "public": true,
+   "interior": "empty",
+   "doors": [],
+   "style": "shop",
+   "wall": "brick_tan",
+   "sign": "SUNNY'S CORNER MARKET",
+   "awning": "awning_green"
+  },
+  {
+   "id": "school",
+   "name": "Harlan Mills Consolidated School",
+   "district": "flats",
+   "street": "ash",
+   "at": -52,
+   "side": "south",
+   "kind": "building",
+   "frontage": 56,
+   "depth": 24,
+   "storeys": 2,
+   "enterable": false,
+   "public": true,
+   "doors": [],
+   "style": "civic",
+   "wall": "brick_red",
+   "sign": "HARLAN MILLS CONSOLIDATED SCHOOL"
+  },
+  {
+   "id": "stop_school",
+   "name": "Ash and Garrow stop",
+   "district": "flats",
+   "street": "ash",
+   "at": -80,
+   "side": "south",
+   "kind": "spot",
+   "enterable": false,
+   "public": true,
+   "prop": "bus_shelter",
+   "doors": [],
+   "wait": true
+  },
+  {
+   "id": "stop_pell",
+   "name": "Ash and Pell stop",
+   "district": "flats",
+   "street": "ash",
+   "at": 120,
+   "side": "south",
+   "kind": "spot",
+   "enterable": false,
+   "public": true,
+   "prop": "bus_shelter",
+   "doors": [],
+   "wait": true
+  },
+  {
+   "id": "stop_park",
+   "name": "Park gate stop",
+   "district": "ridge",
+   "street": "linden",
+   "at": 20,
+   "side": "north",
+   "kind": "spot",
+   "enterable": false,
+   "public": true,
+   "prop": "bus_shelter",
+   "doors": [],
+   "wait": true
+  },
+  {
+   "id": "church",
+   "name": "St. Brigid's",
+   "district": "ridge",
+   "street": "ridge",
+   "at": -60,
+   "side": "north",
+   "kind": "building",
+   "frontage": 18,
+   "depth": 30,
+   "storeys": 2,
+   "enterable": false,
+   "public": true,
+   "doors": [],
+   "style": "civic",
+   "wall": "stone",
+   "sign": "ST. BRIGID'S",
+   "feature": "steeple",
+   "height": 9.0
+  },
+  {
+   "id": "ridge_lookout",
+   "name": "Ridge lookout",
+   "district": "ridge",
+   "street": "ridge",
+   "at": 200,
+   "side": "south",
+   "kind": "spot",
+   "enterable": false,
+   "public": true,
+   "prop": "bench",
+   "doors": [],
+   "wait": true
+  },
+  {
+   "id": "last_streetlight",
+   "name": "The last streetlight",
+   "district": "flats",
+   "street": "corbin_road",
+   "at": 296,
+   "side": "south",
+   "kind": "spot",
+   "enterable": false,
+   "public": true,
+   "doors": [],
+   "prop": "streetlight"
+  }
+ ],
+ "areas": [
+  {
+   "id": "park",
+   "name": "Memorial Park",
+   "kind": "park",
+   "outline": [
+    [
+     -70,
+     184
+    ],
+    [
+     70,
+     184
+    ],
+    [
+     70,
+     266
+    ],
+    [
+     -70,
+     266
+    ]
+   ],
+   "walkable": true,
+   "gates": [
+    [
+     2,
+     184
+    ],
+    [
+     0,
+     266
+    ],
+    [
+     -70,
+     225
+    ],
+    [
+     70,
+     225
+    ]
+   ],
+   "wait": true
+  },
+  {
+   "id": "cemetery",
+   "name": "St. Brigid's cemetery",
+   "kind": "cemetery",
+   "outline": [
+    [
+     -40,
+     290
+    ],
+    [
+     60,
+     290
+    ],
+    [
+     60,
+     345
+    ],
+    [
+     -40,
+     345
+    ]
+   ],
+   "walkable": true,
+   "gates": [
+    [
+     -35,
+     290
+    ]
+   ]
+  },
+  {
+   "id": "rail_yard",
+   "name": "Corbin and Northern rail yard",
+   "kind": "rail_yard",
+   "outline": [
+    [
+     -300,
+     62
+    ],
+    [
+     -226,
+     62
+    ],
+    [
+     -226,
+     175
+    ],
+    [
+     -300,
+     175
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "mainline",
+   "name": "Mainline tracks",
+   "kind": "tracks",
+   "outline": [
+    [
+     -268,
+     -450
+    ],
+    [
+     -248,
+     -450
+    ],
+    [
+     -248,
+     350
+    ],
+    [
+     -268,
+     350
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "papermill",
+   "name": "Harlan Paper Company mill (closed)",
+   "kind": "industrial",
+   "outline": [
+    [
+     -400,
+     -90
+    ],
+    [
+     -338,
+     -90
+    ],
+    [
+     -338,
+     70
+    ],
+    [
+     -400,
+     70
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "river",
+   "name": "Corbin River",
+   "kind": "water",
+   "outline": [
+    [
+     -440,
+     -450
+    ],
+    [
+     -405,
+     -450
+    ],
+    [
+     -405,
+     350
+    ],
+    [
+     -440,
+     350
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "salvage",
+   "name": "Pruitt Salvage yard",
+   "kind": "yard",
+   "outline": [
+    [
+     -300,
+     -320
+    ],
+    [
+     -222,
+     -320
+    ],
+    [
+     -222,
+     -245
+    ],
+    [
+     -300,
+     -245
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "overpass",
+   "name": "Route 9 bypass overpass",
+   "kind": "overpass",
+   "outline": [
+    [
+     -420,
+     184
+    ],
+    [
+     -130,
+     184
+    ],
+    [
+     -130,
+     196
+    ],
+    [
+     -420,
+     196
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "schoolyard",
+   "name": "School yard",
+   "kind": "yard",
+   "outline": [
+    [
+     -78,
+     -322
+    ],
+    [
+     -26,
+     -322
+    ],
+    [
+     -26,
+     -262
+    ],
+    [
+     -78,
+     -262
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "water_tower",
+   "name": "Water tower",
+   "kind": "landmark",
+   "outline": [
+    [
+     222,
+     318
+    ],
+    [
+     250,
+     318
+    ],
+    [
+     250,
+     340
+    ],
+    [
+     222,
+     340
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "back_lot",
+   "name": "Back lot behind the Garrow Street flats",
+   "kind": "lot",
+   "outline": [
+    [
+     -94,
+     20.5
+    ],
+    [
+     -78,
+     20.5
+    ],
+    [
+     -78,
+     34
+    ],
+    [
+     -94,
+     34
+    ]
+   ],
+   "walkable": true
+  },
+  {
+   "id": "annex_car_park",
+   "name": "Annex car park",
+   "kind": "car_park",
+   "outline": [
+    [
+     -52,
+     -19.5
+    ],
+    [
+     -39.5,
+     -19.5
+    ],
+    [
+     -39.5,
+     -7.5
+    ],
+    [
+     -52,
+     -7.5
+    ]
+   ],
+   "walkable": true,
+   "anchor": "annex_car_park"
+  },
+  {
+   "id": "rail_yard_apron",
+   "name": "Rail yard gate apron",
+   "kind": "apron",
+   "outline": [
+    [
+     -233,
+     107
+    ],
+    [
+     -222,
+     107
+    ],
+    [
+     -222,
+     117
+    ],
+    [
+     -233,
+     117
+    ]
+   ],
+   "walkable": true,
+   "anchor": "rail_yard"
+  }
+ ],
+ "anchors": [
+  {
+   "id": "player_spawn",
+   "x": -9.8,
+   "z": 6.2,
+   "facing": 180
+  },
+  {
+   "id": "bus",
+   "x": 14,
+   "z": 2.7,
+   "y": 0,
+   "facing": 90
+  }
+ ],
+ "fill": {
+  "enabled": true,
+  "poles": true,
+  "streetlights": true,
+  "cars": 4,
+  "clutter": true
+ },
+ "atmosphere": {
+  "fog": [
+   0.7,
+   0.72,
+   0.71
+  ],
+  "sky": [
+   0.8,
+   0.81,
+   0.8
+  ],
+  "ambient": [
+   0.6,
+   0.61,
+   0.62
+  ],
+  "fog_density": 0.011,
+  "sun_intensity": 0.55
+ }
+}
