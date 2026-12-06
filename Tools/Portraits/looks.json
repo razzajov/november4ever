@@ -1,0 +1,63 @@
+{
+  "nadia": {
+    "look": "a 26 year old bartender, the best-dressed person in her small town: a tall, striking, beautiful dark-skinned Black woman with high cheekbones and a long neck, short natural hair cut close at the sides, small gold hoop earrings, deep red lipstick, wearing a camel wool coat open over a black turtleneck",
+    "neutral": "completely still and attentive: face at rest, mouth closed, listening closely, looking at the viewer",
+    "smirk": "a quick knowing half-smile on one side of her closed mouth, eyes amused, very attractive",
+    "warm": "a quick, wide, genuinely warm smile showing a little of her teeth, bright eyes, at her most beautiful"
+  },
+  "dani": {
+    "look": "a 24 year old night care aide: a small, cute, round-faced woman with deep dimples, big dark-brown eyes with faint tired shadows under them, warm brown skin, a light scatter of freckles across the nose, thick dark curly hair piled up high in a scrunchie with two plastic hair clips holding back loose curls, wearing a puffy maroon winter coat two sizes too big open over teal hospital scrubs, a work lanyard round her neck",
+    "smirk": "a cheeky closed-mouth half-grin with one deep dimple showing, eyes amused, very cute",
+    "warm": "a full, wide, dimpled grin showing her teeth, eyes bright and crinkled, tired but glowing, at her cutest"
+  },
+  "marcus": {
+    "look": "a 41 year old rail yard labourer: a big broad-shouldered man, good-looking in a weathered way, strong square jaw, short salt-and-pepper stubble, short dark hair going grey at the temples, deep laugh lines, warm brown eyes, a nose that was broken once long ago, wearing a rust-coloured canvas work coat over a grey thermal shirt",
+    "smirk": "a slow grin just starting on one side of his closed mouth, eyes warm and amused, very attractive",
+    "warm": "a slow, broad, genuinely warm grin, eyes creased almost shut with laugh lines, at his most handsome"
+  },
+  "jonah": {
+    "look": "a 29 year old hardware store keeper: a tall broad-shouldered man, handsome in a plain unfussy way, dark blond hair that needs a cut, a few days of beard, warm brown eyes, a carpenter's pencil tucked behind one ear, wearing a faded green fleece jacket zipped halfway over a plain t-shirt",
+    "smirk": "a small amused closed-mouth smile on one side, eyes attentive and warm, very attractive",
+    "warm": "a slow, genuinely warm smile that reaches all the way up into his eyes, at his most handsome"
+  },
+  "rick": {
+    "look": "a 56 year old diner manager: a heavyset broad-shouldered man with a big creased face that sits in a scowl at rest, grey hair buzzed short and receding, a grey-flecked moustache, a pen tucked behind his ear, reading glasses hanging on a cord round his neck, wearing a short-sleeved white shirt and a dark tie under a stained white cook's apron",
+    "neutral": "his resting scowl: face at rest, heavy brows, mouth closed and turned down a little, looking at the viewer",
+    "warm": "a sudden big open laugh, mouth open, eyes creased shut, looking ten years younger"
+  },
+  "deb": {
+    "look": "a 44 year old night care aide who looks older than her age: a small wiry woman with a pale tired freckled face, long eyelashes, fine lines at the eyes, auburn dyed hair with two inches of grey roots scraped back in a claw clip, reading glasses hanging on a beaded cord round her neck, wearing a man's navy parka two sizes too big open over a lilac care-home tunic",
+    "warm": "a loud raspy open laugh, mouth open, eyes crinkled, looking years younger"
+  },
+  "walt": {
+    "look": "a 63 year old retired mill worker with lung disease: a big-framed man gone thin, cropped white hair, grey stubble, a weathered red face, sharp pale blue eyes, a clear plastic nasal oxygen cannula under his nose with thin tubes looped over both ears, reading glasses hanging on a cord round his neck, wearing a plaid flannel shirt buttoned to the collar under a brown work jacket with a frayed union patch on the shoulder",
+    "smirk": "a dry sly closed-mouth half-smile, pale eyes twinkling",
+    "warm": "a warm open laugh, mouth open, eyes creased, delighted"
+  },
+  "sam": {
+    "look": "a 48 year old county bus driver: a tall broad-shouldered man, outright handsome, thick neat short silver hair with dark eyebrows, warm brown eyes with deep laugh lines, clean-shaven, strong jaw, a good straight nose that was broken once, wearing a navy transit jacket over a collared shirt",
+    "smirk": "a small wry closed-mouth smile on one side, eyes warm and attentive, very attractive",
+    "warm": "a broad genuinely warm smile with deep laugh lines, looking at the viewer as if they are the only person there, at his most handsome"
+  },
+  "tyler": {
+    "look": "(base from appeal.py Tyler2 seed 32) a 19 year old fry cook: lean lanky young man with a likeable boyish face, long eyelashes, short messy brown hair, faint stubble, no glasses, faded olive-grey zip-up hoodie over a dark t-shirt",
+    "neutral": "tired and neutral: face at rest, mouth closed, looking at the viewer. He wears no glasses",
+    "guarded": "slightly wary and guarded: eyes narrowed just a little, lips pressed together, chin a touch lower. He wears no glasses",
+    "irritated": "mildly irritated: brows lowered a little, mouth a flat line, a tired annoyed look. He wears no glasses",
+    "distracted": "distracted: only the pupils glancing away to the side past the viewer, face blank and at rest. He wears no glasses",
+    "sigh": "a weary sigh: eyes closed, face relaxed, lips slightly parted as if breathing out, calm. He wears no glasses",
+    "hurt": "quietly stung: eyes lowered to the ground, mouth closed and slightly tight, brows almost at rest. He wears no glasses",
+    "smirk": "a shy half-smile he is trying to bite back: one corner of the closed mouth lifting, eyes amused, boyish and charming. He wears no glasses",
+    "warm": "an open, easy, genuinely warm smile with bright soft eyes, at his most likeable and good-looking. He wears no glasses"
+  },
+  "elena": {
+    "look": "(base from appeal.py Elena3 seed 31) quietly beautiful 27 year old library assistant, very dark hair pinned up with a pencil, grey eyes, glasses pushed up into her hair, rust cardigan over cream blouse",
+    "smirk": "a slow lopsided smile just starting on one side of her closed mouth, eyes amused and knowing, very attractive",
+    "warm": "a slow, lopsided, genuinely warm closed-mouth smile with soft bright eyes, at her most beautiful"
+  },
+  "chloe": {
+    "look": "a 27 year old county clerk, the prettiest woman in her small town and she knows it: an outright good-looking young white woman with a heart-shaped face, hazel eyes, a few faint freckles across the nose, a wide mouth with red lipstick, long dark-blonde hair worn down past the shoulders in soft done waves, wearing a fitted camel wool coat buttoned closed over a cream roll-neck sweater",
+    "smirk": "a knowing, teasing half-smile on one side of her red-lipped closed mouth, one brow a touch raised, eyes amused, very attractive",
+    "warm": "a wide, sudden, genuinely delighted smile showing a little of her teeth, eyes bright, looking straight at the viewer as if they are the best thing all week, at her most beautiful"
+  }
+}

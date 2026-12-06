@@ -62,6 +62,22 @@ def get(path):
     return json.load(urllib.request.urlopen(COMFY + path))
 
 
+LOCK = Path(__file__).resolve().parents[2] / ".gpu-busy"
+ME = "portraits thread"
+
+
+def gpu_lock():
+    """Shared rule with the 3D characters thread: one GPU user at a time. Wait if someone else holds .gpu-busy."""
+    while LOCK.exists() and not LOCK.read_text(errors="ignore").startswith(ME):
+        time.sleep(20)
+    LOCK.write_text(ME)
+
+
+def gpu_unlock():
+    if LOCK.exists() and LOCK.read_text(errors="ignore").startswith(ME):
+        LOCK.unlink()
+
+
 def run(graph, dest: Path):
     """Queue a graph, wait for it, copy its first output image to dest."""
     pid = post("/prompt", {"prompt": graph, "client_id": uuid.uuid4().hex})["prompt_id"]
