@@ -92,3 +92,18 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static" }
+
+# Riley, 24, they/them, Lamplight dishwasher. The player character.
+# pick (2026-12-06): concepts.toml Riley_ref_2422 (style_ref = Elena's concept; Tyler's kept giving Tyler's face)
+[assets.Riley_st]
+prompt = "Riley (SkinTokens rig)"
+height = 1.68
+seed = 2422
+image = "concepts/Riley.png"
+rig = "skintokens"
+
+[assets.Riley_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static" }

@@ -91,6 +91,14 @@ namespace NovemberForever.Game
             yield return WaitReply();
         }
 
+        void LogAnimator(string who, Animator animator)
+        {
+            if (animator == null) { Log("animation: " + who + " has no animator"); return; }
+            var clips = animator.GetCurrentAnimatorClipInfo(0);
+            Log("animation: " + who + " while walking: Speed " + animator.GetFloat("Speed").ToString("0.00") + ", clip " + (clips.Length > 0 ? clips[0].clip.name : "(none)")
+                + ", controller " + (animator.runtimeAnimatorController != null ? animator.runtimeAnimatorController.name : "(none)"));
+        }
+
         IEnumerator Walk(float seconds)
         {
             game.Player.ScriptedMove = new Vector2(0, 1);
@@ -102,6 +110,13 @@ namespace NovemberForever.Game
             yield return new WaitForSecondsRealtime(1.5f);
             Log("Town anchors found: " + (GameObject.Find("TownAnchors") != null) + ". Model problem: " + (game.Session.Llm.Problem() ?? "none"));
             yield return Shot("start");
+            // A clear stretch of pavement: check that the player's body really walks.
+            Vector3 before = game.Player.transform.position;
+            yield return Walk(1.5f);
+            LogAnimator("player", game.Player.Body);
+            Log("walked " + Vector3.Distance(before, game.Player.transform.position).ToString("0.0") + " m in 1.5 s");
+            yield return Shot("walk-test");
+            game.Player.ScriptedMove = null;
 
             // Day 1, Tyler's smoke break.
             yield return GoTo("tyler", 1, 10 * 60 + 2);
@@ -134,6 +149,8 @@ namespace NovemberForever.Game
             yield return Walk(1.0f);
             yield return Say("walk with me a minute? I heard they might cut the library's days");
             yield return Walk(4.0f);
+            LogAnimator("player", game.Player.Body);
+            if (game.Partner != null) LogAnimator(game.Partner.Id, game.Partner.GetComponentInChildren<Animator>());
             yield return Shot("elena-walking");
             game.Player.ScriptedMove = null;
             yield return Say("I came back because my mum got sick. she's better now.");

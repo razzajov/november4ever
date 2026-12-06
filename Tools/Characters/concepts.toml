@@ -1,4 +1,4 @@
-﻿# Concept candidates only (concept stage). Picks get copied into project.toml as image = "...".
+# Concept candidates only (concept stage). Picks get copied into project.toml as image = "...".
 #   python -m assetpipe run D:\Projects\November-Forever\Tools\Characters\concepts.toml --only concept
 [project]
 name = "november_concepts"
@@ -13,7 +13,7 @@ output_dir = "C:/New-Comfy-UI/output"
 
 [concept]
 # used when an asset sets style_ref: keep the rendering, change the person (the default prompt also keeps the body proportions)
-style_ref_prompt = "Replace the man in the image with a completely different person, keeping exactly the same art style, 3D rendering, level of realism, texture detail, materials, lighting, camera framing, A-pose and plain background. Do not keep his face, hair, build or clothes. The new character has her own body shape and face: {prompt} {style}"
+style_ref_prompt = "Replace the person in the image with a completely different person, keeping exactly the same art style, 3D rendering, level of realism, texture detail, materials, lighting, camera framing, A-pose and plain background. Do not keep their face, hair, build or clothes. The new character has their own body shape and face: {prompt} {style}"
 workflow = "D:/Projects/Asset-Pipeline/workflows/zimage_concept.api.json"
 style = "Single character, full body front view, character model from a 2008 open-world video game: realistic adult proportions, low-polygon 3D model with slightly angular edges, simple low-resolution photo-sourced textures, muted desaturated colours, ordinary worn everyday clothes, flat overcast lighting with no strong highlights, no cast shadow, plain flat light grey background, no text."
 
@@ -80,3 +80,265 @@ prompt = "Elena, a 27 year old woman, library assistant in a small American town
 style_ref = "concepts/Tyler.png"
 pose_ref = false
 seed = 2724
+
+# Riley, the player character (24, they/them, Lamplight dishwasher), in Tyler's style
+[assets.Riley_ref_2401]
+prompt = "Riley, a 24 year old dishwasher at a small-town diner, androgynous: slight, medium height build with a soft open face, no facial hair, short choppy dark blond hair falling a little over the forehead, a faded dark teal crew-neck sweatshirt with the sleeves pushed up to the elbows, worn black work trousers, old black canvas sneakers. Bare forearms and hands. No hat, no apron, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2401
+[assets.Riley_ref_2402]
+prompt = "Riley, a 24 year old dishwasher at a small-town diner, androgynous: slight, medium height build with a soft open face, no facial hair, short choppy dark blond hair falling a little over the forehead, a faded dark teal crew-neck sweatshirt with the sleeves pushed up to the elbows, worn black work trousers, old black canvas sneakers. Bare forearms and hands. No hat, no apron, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2402
+[assets.Riley_ref_2403]
+prompt = "Riley, a 24 year old dishwasher at a small-town diner, androgynous: slight, medium height build with a soft open face, no facial hair, short choppy dark blond hair falling a little over the forehead, a faded dark teal crew-neck sweatshirt with the sleeves pushed up to the elbows, worn black work trousers, old black canvas sneakers. Bare forearms and hands. No hat, no apron, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2403
+[assets.Riley_ref_2404]
+prompt = "Riley, a 24 year old dishwasher at a small-town diner, androgynous: slight, medium height build with a soft open face, no facial hair, short choppy dark blond hair falling a little over the forehead, a faded dark teal crew-neck sweatshirt with the sleeves pushed up to the elbows, worn black work trousers, old black canvas sneakers. Bare forearms and hands. No hat, no apron, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2404
+
+# Round 2: round 1 came out as Tyler recoloured
+[assets.Riley_ref_2411]
+prompt = "Riley, a 24 year old androgynous person who could be read as a young woman or a young man, dishwasher at a small-town diner: small slight build, about 168 cm tall, narrow shoulders, a round soft freckled face with a small nose and no facial hair at all, bleached pale blond hair cropped short at the sides with a longer untidy top, a faded mustard-yellow crew-neck sweatshirt with no hood and no zip, sleeves pushed up to the elbows, worn charcoal work trousers, old black canvas sneakers with white soles. Bare forearms and hands. No hat, no apron, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2411
+[assets.Riley_ref_2412]
+prompt = "Riley, a 24 year old androgynous person who could be read as a young woman or a young man, dishwasher at a small-town diner: small slight build, about 168 cm tall, narrow shoulders, a round soft freckled face with a small nose and no facial hair at all, bleached pale blond hair cropped short at the sides with a longer untidy top, a faded mustard-yellow crew-neck sweatshirt with no hood and no zip, sleeves pushed up to the elbows, worn charcoal work trousers, old black canvas sneakers with white soles. Bare forearms and hands. No hat, no apron, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2412
+[assets.Riley_ref_2413]
+prompt = "Riley, a 24 year old androgynous person who could be read as a young woman or a young man, dishwasher at a small-town diner: small slight build, about 168 cm tall, narrow shoulders, a round soft freckled face with a small nose and no facial hair at all, bleached pale blond hair cropped short at the sides with a longer untidy top, a faded mustard-yellow crew-neck sweatshirt with no hood and no zip, sleeves pushed up to the elbows, worn charcoal work trousers, old black canvas sneakers with white soles. Bare forearms and hands. No hat, no apron, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2413
+[assets.Riley_ref_2414]
+prompt = "Riley, a 24 year old androgynous person who could be read as a young woman or a young man, dishwasher at a small-town diner: small slight build, about 168 cm tall, narrow shoulders, a round soft freckled face with a small nose and no facial hair at all, bleached pale blond hair cropped short at the sides with a longer untidy top, a faded mustard-yellow crew-neck sweatshirt with no hood and no zip, sleeves pushed up to the elbows, worn charcoal work trousers, old black canvas sneakers with white soles. Bare forearms and hands. No hat, no apron, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2414
+
+# Round 3: Elena's concept as the style reference, to get away from Tyler's face
+[assets.Riley_ref_2421]
+prompt = "Riley, a 24 year old androgynous person who could be read as a young woman or a young man, dishwasher at a small-town diner: small slight build, about 168 cm tall, flat chest, narrow shoulders, a round soft freckled face with a small nose, no glasses, no facial hair at all, bleached pale blond hair cropped short at the sides with a longer untidy top, no bun, a faded mustard-yellow crew-neck sweatshirt with no buttons, no hood and no zip, sleeves pushed up to the elbows, loose worn charcoal work trousers, old black canvas sneakers with white soles. Bare forearms and hands. No hat, no apron, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2421
+[assets.Riley_ref_2422]
+prompt = "Riley, a 24 year old androgynous person who could be read as a young woman or a young man, dishwasher at a small-town diner: small slight build, about 168 cm tall, flat chest, narrow shoulders, a round soft freckled face with a small nose, no glasses, no facial hair at all, bleached pale blond hair cropped short at the sides with a longer untidy top, no bun, a faded mustard-yellow crew-neck sweatshirt with no buttons, no hood and no zip, sleeves pushed up to the elbows, loose worn charcoal work trousers, old black canvas sneakers with white soles. Bare forearms and hands. No hat, no apron, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2422
+[assets.Riley_ref_2423]
+prompt = "Riley, a 24 year old androgynous person who could be read as a young woman or a young man, dishwasher at a small-town diner: small slight build, about 168 cm tall, flat chest, narrow shoulders, a round soft freckled face with a small nose, no glasses, no facial hair at all, bleached pale blond hair cropped short at the sides with a longer untidy top, no bun, a faded mustard-yellow crew-neck sweatshirt with no buttons, no hood and no zip, sleeves pushed up to the elbows, loose worn charcoal work trousers, old black canvas sneakers with white soles. Bare forearms and hands. No hat, no apron, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2423
+[assets.Riley_ref_2424]
+prompt = "Riley, a 24 year old androgynous person who could be read as a young woman or a young man, dishwasher at a small-town diner: small slight build, about 168 cm tall, flat chest, narrow shoulders, a round soft freckled face with a small nose, no glasses, no facial hair at all, bleached pale blond hair cropped short at the sides with a longer untidy top, no bun, a faded mustard-yellow crew-neck sweatshirt with no buttons, no hood and no zip, sleeves pushed up to the elbows, loose worn charcoal work trousers, old black canvas sneakers with white soles. Bare forearms and hands. No hat, no apron, no bag, nothing in the hands. Clothes fit close to the body."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2424
+
+# Riley second pass: winter jacket, more androgynous, more appealing
+[assets.Riley_ref_2431]
+prompt = "Riley, a 24 year old androgynous person who could equally be a young woman or a young man, dishwasher at a small-town diner, likeable and quietly good-looking in an ordinary way: slight straight-up-and-down build, about 168 cm tall, flat chest, narrow shoulders, an open friendly round freckled face with bright eyes, a small nose and the start of a smile, no glasses, no facial hair, bleached pale blond hair that needs cutting, short at the sides with a longer untidy top, no bun. A boxy dark green canvas work jacket with a corduroy collar, zipped closed to the chest over a mustard-yellow sweatshirt whose neckline shows, loose worn charcoal work trousers, old black canvas sneakers with white soles. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2431
+[assets.Riley_ref_2432]
+prompt = "Riley, a 24 year old androgynous person who could equally be a young woman or a young man, dishwasher at a small-town diner, likeable and quietly good-looking in an ordinary way: slight straight-up-and-down build, about 168 cm tall, flat chest, narrow shoulders, an open friendly round freckled face with bright eyes, a small nose and the start of a smile, no glasses, no facial hair, bleached pale blond hair that needs cutting, short at the sides with a longer untidy top, no bun. A boxy dark green canvas work jacket with a corduroy collar, zipped closed to the chest over a mustard-yellow sweatshirt whose neckline shows, loose worn charcoal work trousers, old black canvas sneakers with white soles. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2432
+[assets.Riley_ref_2433]
+prompt = "Riley, a 24 year old androgynous person who could equally be a young woman or a young man, dishwasher at a small-town diner, likeable and quietly good-looking in an ordinary way: slight straight-up-and-down build, about 168 cm tall, flat chest, narrow shoulders, an open friendly round freckled face with bright eyes, a small nose and the start of a smile, no glasses, no facial hair, bleached pale blond hair that needs cutting, short at the sides with a longer untidy top, no bun. A boxy dark green canvas work jacket with a corduroy collar, zipped closed to the chest over a mustard-yellow sweatshirt whose neckline shows, loose worn charcoal work trousers, old black canvas sneakers with white soles. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2433
+[assets.Riley_ref_2434]
+prompt = "Riley, a 24 year old androgynous person who could equally be a young woman or a young man, dishwasher at a small-town diner, likeable and quietly good-looking in an ordinary way: slight straight-up-and-down build, about 168 cm tall, flat chest, narrow shoulders, an open friendly round freckled face with bright eyes, a small nose and the start of a smile, no glasses, no facial hair, bleached pale blond hair that needs cutting, short at the sides with a longer untidy top, no bun. A boxy dark green canvas work jacket with a corduroy collar, zipped closed to the chest over a mustard-yellow sweatshirt whose neckline shows, loose worn charcoal work trousers, old black canvas sneakers with white soles. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2434
+
+# Nadia Okafor, 26, bartender (look brief: project files locals/nadia.md)
+[assets.Nadia_ref_2601]
+prompt = "Nadia, a 26 year old woman, bartender in a small American town, strikingly good-looking in a real-world way: tall, about 178 cm, slim athletic runner build, dark brown skin, high cheekbones, a long neck, calm confident face with a slight closed-mouth smile and deep red lipstick, short natural black hair cut close at the sides, small gold hoop earrings, no glasses, no bun. A well-cut knee-length camel wool coat buttoned closed over a black turtleneck whose collar shows, slim dark trousers, good dark brown leather ankle boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2601
+[assets.Nadia_ref_2602]
+prompt = "Nadia, a 26 year old woman, bartender in a small American town, strikingly good-looking in a real-world way: tall, about 178 cm, slim athletic runner build, dark brown skin, high cheekbones, a long neck, calm confident face with a slight closed-mouth smile and deep red lipstick, short natural black hair cut close at the sides, small gold hoop earrings, no glasses, no bun. A well-cut knee-length camel wool coat buttoned closed over a black turtleneck whose collar shows, slim dark trousers, good dark brown leather ankle boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2602
+[assets.Nadia_ref_2603]
+prompt = "Nadia, a 26 year old woman, bartender in a small American town, strikingly good-looking in a real-world way: tall, about 178 cm, slim athletic runner build, dark brown skin, high cheekbones, a long neck, calm confident face with a slight closed-mouth smile and deep red lipstick, short natural black hair cut close at the sides, small gold hoop earrings, no glasses, no bun. A well-cut knee-length camel wool coat buttoned closed over a black turtleneck whose collar shows, slim dark trousers, good dark brown leather ankle boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2603
+[assets.Nadia_ref_2604]
+prompt = "Nadia, a 26 year old woman, bartender in a small American town, strikingly good-looking in a real-world way: tall, about 178 cm, slim athletic runner build, dark brown skin, high cheekbones, a long neck, calm confident face with a slight closed-mouth smile and deep red lipstick, short natural black hair cut close at the sides, small gold hoop earrings, no glasses, no bun. A well-cut knee-length camel wool coat buttoned closed over a black turtleneck whose collar shows, slim dark trousers, good dark brown leather ankle boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2604
+
+# Dani Reyes, 24, care assistant on nights (look brief: project files locals/dani.md)
+[assets.Dani_ref_2441]
+prompt = "Dani, a 24 year old woman, night-shift care assistant in a small American town, cute in a warm immediate way: small, about 160 cm tall, soft build, warm brown skin, a round face with deep dimples and a wide friendly grin, big dark brown eyes, a few freckles across the nose, thick dark curly hair piled up on top of the head in a scrunchie, no glasses. A puffy quilted maroon winter coat two sizes too big, zipped closed, hem at the hips, over teal hospital scrub trousers, white sneakers gone grey at the toes. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2441
+[assets.Dani_ref_2442]
+prompt = "Dani, a 24 year old woman, night-shift care assistant in a small American town, cute in a warm immediate way: small, about 160 cm tall, soft build, warm brown skin, a round face with deep dimples and a wide friendly grin, big dark brown eyes, a few freckles across the nose, thick dark curly hair piled up on top of the head in a scrunchie, no glasses. A puffy quilted maroon winter coat two sizes too big, zipped closed, hem at the hips, over teal hospital scrub trousers, white sneakers gone grey at the toes. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2442
+[assets.Dani_ref_2443]
+prompt = "Dani, a 24 year old woman, night-shift care assistant in a small American town, cute in a warm immediate way: small, about 160 cm tall, soft build, warm brown skin, a round face with deep dimples and a wide friendly grin, big dark brown eyes, a few freckles across the nose, thick dark curly hair piled up on top of the head in a scrunchie, no glasses. A puffy quilted maroon winter coat two sizes too big, zipped closed, hem at the hips, over teal hospital scrub trousers, white sneakers gone grey at the toes. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2443
+[assets.Dani_ref_2444]
+prompt = "Dani, a 24 year old woman, night-shift care assistant in a small American town, cute in a warm immediate way: small, about 160 cm tall, soft build, warm brown skin, a round face with deep dimples and a wide friendly grin, big dark brown eyes, a few freckles across the nose, thick dark curly hair piled up on top of the head in a scrunchie, no glasses. A puffy quilted maroon winter coat two sizes too big, zipped closed, hem at the hips, over teal hospital scrub trousers, white sneakers gone grey at the toes. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2444
+
+# Marcus Bell, 41, rail yard (look brief: project files locals/marcus.md)
+[assets.Marcus_ref_4101]
+prompt = "Marcus, a 41 year old man, rail-yard worker in a small American town, ruggedly good-looking in a weathered way: tall, about 185 cm, big broad shoulders and a little heavy through the middle, strong square jaw with short salt-and-pepper stubble, short dark hair going grey at the temples, deep laugh lines, warm brown eyes, a nose broken once long ago, a slow one-sided grin, big hands, no glasses. A rust-coloured canvas work coat buttoned closed over a grey thermal shirt whose collar shows, worn dark work jeans, heavy brown steel-toe boots. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4101
+[assets.Marcus_ref_4102]
+prompt = "Marcus, a 41 year old man, rail-yard worker in a small American town, ruggedly good-looking in a weathered way: tall, about 185 cm, big broad shoulders and a little heavy through the middle, strong square jaw with short salt-and-pepper stubble, short dark hair going grey at the temples, deep laugh lines, warm brown eyes, a nose broken once long ago, a slow one-sided grin, big hands, no glasses. A rust-coloured canvas work coat buttoned closed over a grey thermal shirt whose collar shows, worn dark work jeans, heavy brown steel-toe boots. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4102
+[assets.Marcus_ref_4103]
+prompt = "Marcus, a 41 year old man, rail-yard worker in a small American town, ruggedly good-looking in a weathered way: tall, about 185 cm, big broad shoulders and a little heavy through the middle, strong square jaw with short salt-and-pepper stubble, short dark hair going grey at the temples, deep laugh lines, warm brown eyes, a nose broken once long ago, a slow one-sided grin, big hands, no glasses. A rust-coloured canvas work coat buttoned closed over a grey thermal shirt whose collar shows, worn dark work jeans, heavy brown steel-toe boots. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 4103
+[assets.Marcus_ref_4104]
+prompt = "Marcus, a 41 year old man, rail-yard worker in a small American town, ruggedly good-looking in a weathered way: tall, about 185 cm, big broad shoulders and a little heavy through the middle, strong square jaw with short salt-and-pepper stubble, short dark hair going grey at the temples, deep laugh lines, warm brown eyes, a nose broken once long ago, a slow one-sided grin, big hands, no glasses. A rust-coloured canvas work coat buttoned closed over a grey thermal shirt whose collar shows, worn dark work jeans, heavy brown steel-toe boots. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 4104
+
+# Jonah Kessler, 29, hardware store (look brief: project files locals/jonah.json)
+[assets.Jonah_ref_2901]
+prompt = "Jonah, a 29 year old man who runs a small-town hardware store, handsome in a plain unfussy way: tall, about 186 cm, broad strong shoulders, dark blond hair that needs a cut, a few days of beard, warm brown eyes, a slow easy smile, no glasses. A brown canvas work jacket worn open over a faded green fleece zipped to the collar, worn blue work jeans with a small tape measure clipped on the belt, brown leather work boots. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2901
+[assets.Jonah_ref_2902]
+prompt = "Jonah, a 29 year old man who runs a small-town hardware store, handsome in a plain unfussy way: tall, about 186 cm, broad strong shoulders, dark blond hair that needs a cut, a few days of beard, warm brown eyes, a slow easy smile, no glasses. A brown canvas work jacket worn open over a faded green fleece zipped to the collar, worn blue work jeans with a small tape measure clipped on the belt, brown leather work boots. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2902
+[assets.Jonah_ref_2903]
+prompt = "Jonah, a 29 year old man who runs a small-town hardware store, handsome in a plain unfussy way: tall, about 186 cm, broad strong shoulders, dark blond hair that needs a cut, a few days of beard, warm brown eyes, a slow easy smile, no glasses. A brown canvas work jacket worn open over a faded green fleece zipped to the collar, worn blue work jeans with a small tape measure clipped on the belt, brown leather work boots. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2903
+[assets.Jonah_ref_2904]
+prompt = "Jonah, a 29 year old man who runs a small-town hardware store, handsome in a plain unfussy way: tall, about 186 cm, broad strong shoulders, dark blond hair that needs a cut, a few days of beard, warm brown eyes, a slow easy smile, no glasses. A brown canvas work jacket worn open over a faded green fleece zipped to the collar, worn blue work jeans with a small tape measure clipped on the belt, brown leather work boots. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2904
+
+# Rick Kowalczyk, 56, Lamplight manager (look brief: project files locals/rick.json)
+[assets.Rick_ref_5601]
+prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner: heavyset, broad shoulders and a big gut, thick bare forearms, a big creased face that scowls at rest, grey hair buzzed very short and receding, a grey-flecked moustache, no beard, no glasses on the face. A short-sleeved white shirt with a plain dark tie, a white bib apron tied flat over the front of the body, dark grey trousers, worn black work shoes. Bare head. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 5601
+[assets.Rick_ref_5602]
+prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner: heavyset, broad shoulders and a big gut, thick bare forearms, a big creased face that scowls at rest, grey hair buzzed very short and receding, a grey-flecked moustache, no beard, no glasses on the face. A short-sleeved white shirt with a plain dark tie, a white bib apron tied flat over the front of the body, dark grey trousers, worn black work shoes. Bare head. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 5602
+[assets.Rick_ref_5603]
+prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner: heavyset, broad shoulders and a big gut, thick bare forearms, a big creased face that scowls at rest, grey hair buzzed very short and receding, a grey-flecked moustache, no beard, no glasses on the face. A short-sleeved white shirt with a plain dark tie, a white bib apron tied flat over the front of the body, dark grey trousers, worn black work shoes. Bare head. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 5603
+[assets.Rick_ref_5604]
+prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner: heavyset, broad shoulders and a big gut, thick bare forearms, a big creased face that scowls at rest, grey hair buzzed very short and receding, a grey-flecked moustache, no beard, no glasses on the face. A short-sleeved white shirt with a plain dark tie, a white bib apron tied flat over the front of the body, dark grey trousers, worn black work shoes. Bare head. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 5604
+
+# Deb Brandt, 44, night aide, Tyler's mother (look brief: project files locals/deb.json)
+[assets.Deb_ref_4401]
+prompt = "Deb, a 44 year old woman, night aide at a care home in a small American town, tired but with a kind face: small and wiry, about 160 cm tall, pale freckled face with fine lines at the eyes and long eyelashes, auburn dyed hair with grey roots scraped back and held up at the back of the head with a claw clip, no glasses on the face. A man's navy blue parka two sizes too big, zipped closed, hem at the thighs, over lilac care-home uniform trousers, white trainers. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4401
+[assets.Deb_ref_4402]
+prompt = "Deb, a 44 year old woman, night aide at a care home in a small American town, tired but with a kind face: small and wiry, about 160 cm tall, pale freckled face with fine lines at the eyes and long eyelashes, auburn dyed hair with grey roots scraped back and held up at the back of the head with a claw clip, no glasses on the face. A man's navy blue parka two sizes too big, zipped closed, hem at the thighs, over lilac care-home uniform trousers, white trainers. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4402
+[assets.Deb_ref_4403]
+prompt = "Deb, a 44 year old woman, night aide at a care home in a small American town, tired but with a kind face: small and wiry, about 160 cm tall, pale freckled face with fine lines at the eyes and long eyelashes, auburn dyed hair with grey roots scraped back and held up at the back of the head with a claw clip, no glasses on the face. A man's navy blue parka two sizes too big, zipped closed, hem at the thighs, over lilac care-home uniform trousers, white trainers. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4403
+[assets.Deb_ref_4404]
+prompt = "Deb, a 44 year old woman, night aide at a care home in a small American town, tired but with a kind face: small and wiry, about 160 cm tall, pale freckled face with fine lines at the eyes and long eyelashes, auburn dyed hair with grey roots scraped back and held up at the back of the head with a claw clip, no glasses on the face. A man's navy blue parka two sizes too big, zipped closed, hem at the thighs, over lilac care-home uniform trousers, white trainers. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4404
+
+# Walt Marsh, 63, retired, on oxygen (tank cart is a separate prop) and Sam Whitlow, 48, bus driver (look briefs: project files locals/walt.json, sam.json)
+[assets.Walt_ref_6301]
+prompt = "Walt, a 63 year old retired mill worker in a small American town: a big man gone thin, large frame with less on it, slightly stooped, cropped white hair, grey stubble, a weathered red face, sharp pale blue eyes, a thin clear oxygen tube under the nose looped over both ears, no glasses on the face. A brown canvas union jacket with a frayed patch on one shoulder, zipped closed over a flannel shirt buttoned to the collar, worn grey work trousers, old brown leather boots. Bare head, big bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 6301
+[assets.Walt_ref_6302]
+prompt = "Walt, a 63 year old retired mill worker in a small American town: a big man gone thin, large frame with less on it, slightly stooped, cropped white hair, grey stubble, a weathered red face, sharp pale blue eyes, a thin clear oxygen tube under the nose looped over both ears, no glasses on the face. A brown canvas union jacket with a frayed patch on one shoulder, zipped closed over a flannel shirt buttoned to the collar, worn grey work trousers, old brown leather boots. Bare head, big bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 6302
+[assets.Walt_ref_6303]
+prompt = "Walt, a 63 year old retired mill worker in a small American town: a big man gone thin, large frame with less on it, slightly stooped, cropped white hair, grey stubble, a weathered red face, sharp pale blue eyes, a thin clear oxygen tube under the nose looped over both ears, no glasses on the face. A brown canvas union jacket with a frayed patch on one shoulder, zipped closed over a flannel shirt buttoned to the collar, worn grey work trousers, old brown leather boots. Bare head, big bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 6303
+[assets.Walt_ref_6304]
+prompt = "Walt, a 63 year old retired mill worker in a small American town: a big man gone thin, large frame with less on it, slightly stooped, cropped white hair, grey stubble, a weathered red face, sharp pale blue eyes, a thin clear oxygen tube under the nose looped over both ears, no glasses on the face. A brown canvas union jacket with a frayed patch on one shoulder, zipped closed over a flannel shirt buttoned to the collar, worn grey work trousers, old brown leather boots. Bare head, big bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 6304
+[assets.Sam_ref_4801]
+prompt = "Sam, a 48 year old man, small-town bus driver, outright good-looking in an easy unshowy way: tall, about 186 cm, broad shoulders, a little soft at the middle, thick neat short silver hair with dark eyebrows, clean-shaven with a strong jaw and a straight nose, warm brown eyes with deep laugh lines, a kind half smile, no glasses. A navy blue county transit uniform jacket zipped closed with a small plain shoulder patch, dark grey uniform trousers, black leather shoes. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4801
+[assets.Sam_ref_4802]
+prompt = "Sam, a 48 year old man, small-town bus driver, outright good-looking in an easy unshowy way: tall, about 186 cm, broad shoulders, a little soft at the middle, thick neat short silver hair with dark eyebrows, clean-shaven with a strong jaw and a straight nose, warm brown eyes with deep laugh lines, a kind half smile, no glasses. A navy blue county transit uniform jacket zipped closed with a small plain shoulder patch, dark grey uniform trousers, black leather shoes. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4802
+[assets.Sam_ref_4803]
+prompt = "Sam, a 48 year old man, small-town bus driver, outright good-looking in an easy unshowy way: tall, about 186 cm, broad shoulders, a little soft at the middle, thick neat short silver hair with dark eyebrows, clean-shaven with a strong jaw and a straight nose, warm brown eyes with deep laugh lines, a kind half smile, no glasses. A navy blue county transit uniform jacket zipped closed with a small plain shoulder patch, dark grey uniform trousers, black leather shoes. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 4803
+[assets.Sam_ref_4804]
+prompt = "Sam, a 48 year old man, small-town bus driver, outright good-looking in an easy unshowy way: tall, about 186 cm, broad shoulders, a little soft at the middle, thick neat short silver hair with dark eyebrows, clean-shaven with a strong jaw and a straight nose, warm brown eyes with deep laugh lines, a kind half smile, no glasses. A navy blue county transit uniform jacket zipped closed with a small plain shoulder patch, dark grey uniform trousers, black leather shoes. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 4804
