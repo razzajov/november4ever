@@ -236,7 +236,7 @@ namespace NovemberForever.Game
                 portraitChangedAt = Time.unscaledTime;
             }
 
-            var frame = new Rect(x, y, 200, 200);
+            var frame = new Rect(x - 40, y - 40, 240, 240);
             Fill(new Rect(frame.x - 4, frame.y - 4, frame.width + 8, frame.height + 8), new Color(0, 0, 0, 0.8f));
             float blend = Mathf.Clamp01((Time.unscaledTime - portraitChangedAt) / 0.35f);
             var old = GUI.color;
