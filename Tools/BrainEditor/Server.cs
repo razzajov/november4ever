@@ -346,6 +346,15 @@ namespace NovemberForever.BrainEditor
                 if (a[i].Type != JTokenType.String || ((string)a[i]).Trim().Length == 0) errs.Add(what + ", line " + (i + 1) + " is empty.");
         }
 
+        /// <summary>An out-loud line is text, or {"line": text, "needs": what the player must know first}.</summary>
+        static bool BarkOk(JToken t)
+        {
+            if (t.Type == JTokenType.String) return ((string)t).Trim().Length > 0;
+            if (!(t is JObject)) return false;
+            string line = S(t, "line");
+            return line != null && line.Trim().Length > 0 && (t["needs"] == null || t["needs"].Type == JTokenType.String);
+        }
+
         static HashSet<string> PlaceIds(JToken world)
         {
             var set = new HashSet<string>();
@@ -435,6 +444,13 @@ namespace NovemberForever.BrainEditor
                 }
             }
 
+            if (o["barks"] != null && o["barks"].Type != JTokenType.Null)
+            {
+                if (!(o["barks"] is JObject)) e.Add("Out-loud lines (barks) must be an object.");
+                else foreach (var leaf in ((JObject)o["barks"]).Descendants().OfType<JArray>())
+                    for (int i = 0; i < leaf.Count; i++)
+                        if (!BarkOk(leaf[i])) e.Add("Out-loud lines, " + leaf.Path.Substring(leaf.Path.LastIndexOf("barks") + 5).TrimStart('.').Replace(".", ", ") + ": line " + (i + 1) + " is empty or not a line.");
+            }
             if (o["adult"] != null && o["adult"].Type != JTokenType.Boolean) e.Add("Adult must be true or false.");
             Text(o, "romance", false, "Romance", e);
             StringList(o, "bonds_through", "bonds_through", e);
@@ -486,8 +502,10 @@ namespace NovemberForever.BrainEditor
                     int m = TimeUtil.ParseHm(S(clock, key));
                     if (m < 0 || m >= 1440) e.Add("Clock: " + key + " must be a time like 07:30.");
                 }
-                foreach (var key in new[] { "real_minutes_per_day", "typing_time_scale" })
-                    if (!IsNum(clock[key]) || (double)clock[key] <= 0) e.Add("Clock: " + key + " must be a number above 0.");
+                if (!IsNum(clock["typing_time_scale"]) || (double)clock["typing_time_scale"] <= 0) e.Add("Clock: typing_time_scale must be a number above 0.");
+                // game_minutes_per_real_minute is the setting; real_minutes_per_day is the old one, still read when the new one is missing.
+                foreach (var key in new[] { "game_minutes_per_real_minute", "real_minutes_per_day" })
+                    if (clock[key] != null && clock[key].Type != JTokenType.Null && (!IsNum(clock[key]) || (double)clock[key] <= 0)) e.Add("Clock: " + key + " must be a number above 0.");
                 if (!IsInt(clock["start_day"]) || (double)clock["start_day"] < 1) e.Add("Clock: start_day must be a whole number, 1 or more.");
             }
             var places = o["places"] as JArray;
@@ -503,7 +521,7 @@ namespace NovemberForever.BrainEditor
                     if (id == null || !Regex.IsMatch(id, "^[a-z][a-z0-9_]*$")) e.Add(row + ": id must be lower-case letters, digits and underscores.");
                     else if (!seen.Add(id)) e.Add(row + ": id '" + id + "' is used twice.");
                     Text(places[i], "name", true, row + ": name", e);
-                    foreach (var key in new[] { "public", "visible" })
+                    foreach (var key in new[] { "public", "visible", "wait" })
                         if (places[i][key] != null && places[i][key].Type != JTokenType.Boolean) e.Add(row + ": " + key + " must be true or false.");
                 }
             }

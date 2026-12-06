@@ -288,7 +288,7 @@ const card = (title, hint, ...kids) => h("section", { class: "card" }, h("h3", n
 function rows(obj, key, rowFn, makeNew, addLabel) {
   const box = h("div", { class: "rows" });
   const render = (focusLast) => {
-    const arr = obj[key] || [];
+    const arr = ((typeof obj === "function" ? obj(false) : obj) || {})[key] || [];
     box.replaceChildren();
     arr.forEach((item, i) => {
       box.append(h("div", { class: "row" }, h("div", { class: "rowbody" }, rowFn(arr, i)), h("div", { class: "rowtools" },
@@ -296,7 +296,7 @@ function rows(obj, key, rowFn, makeNew, addLabel) {
         h("button", { class: "icon", title: "Move down", disabled: i === arr.length - 1, onclick: () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; render(); changed(); } }, "↓"),
         h("button", { class: "icon del", title: "Remove", onclick: () => { arr.splice(i, 1); render(); changed(); } }, "✕"))));
     });
-    box.append(h("button", { class: "add", onclick: () => { if (!obj[key]) obj[key] = []; obj[key].push(makeNew()); render(true); changed(); } }, "+ " + addLabel));
+    box.append(h("button", { class: "add", onclick: () => { const o = typeof obj === "function" ? obj(true) : obj; if (!Array.isArray(o[key])) o[key] = []; o[key].push(makeNew()); render(true); changed(); } }, "+ " + addLabel));
     if (focusLast) { const all = box.querySelectorAll(".row"); const el = all[all.length - 1] && all[all.length - 1].querySelector("input, textarea"); if (el) el.focus(); }
   };
   render();
@@ -390,7 +390,43 @@ function renderMain() {
 }
 
 const placeOptions = () => (world().places || []).map(p => [p.id, p.name ? p.id + " · " + p.name : p.id]);
-const LOCAL_KEYS = ["id", "name", "full_name", "age", "job", "backstory", "voice", "troubles", "people", "private", "knows_player", "start_warmth", "start_trust", "start_mood", "home", "schedule", "fallback_lines", "color", "wants", "fears", "warms_to", "cools_to", "sample_lines", "adult", "romance", "bonds_through", "story"];
+const LOCAL_KEYS = ["id", "name", "full_name", "age", "job", "backstory", "voice", "troubles", "people", "private", "knows_player", "start_warmth", "start_trust", "start_mood", "home", "schedule", "fallback_lines", "color", "wants", "fears", "warms_to", "cools_to", "sample_lines", "adult", "romance", "bonds_through", "story", "barks"];
+
+const BARKS = [["entered", "The player walks in"], ["returned_after_absence", "The player is back after days away"], ["late", "The player is late"],
+  ["lingering", "The player hangs around"], ["weather", "The weather"], ["time_of_day", "The time of day"]];
+const BANDS = [["low", "Low warmth (below 35): a glance, curt, or hurt quiet"], ["mid", "Middling (35 to 65)"], ["high", "High (above 65): leans on shared history"]];
+
+/** One out-loud line. Plain text, or {line, needs} when it is only said once the player knows something. */
+function barkRow(arr, i) {
+  const isObj = () => arr[i] && typeof arr[i] === "object";
+  const line = h("textarea", { rows: 1, oninput: () => { if (isObj()) arr[i].line = line.value; else arr[i] = line.value; changed(); } });
+  line.value = isObj() ? (arr[i].line ?? "") : (arr[i] ?? "");
+  const needs = h("input", { type: "text", placeholder: "needs", title: "Only said once the player knows this, for example ged. Leave empty for a line that can always be said.", value: isObj() ? (arr[i].needs ?? "") : "",
+    oninput: () => {
+      const v = needs.value.trim();
+      if (isObj()) { if (v) arr[i].needs = v; else { delete arr[i].needs; if (Object.keys(arr[i]).every(k => k === "line")) arr[i] = arr[i].line ?? ""; } }
+      else if (v) arr[i] = { line: arr[i] ?? "", needs: v };
+      changed();
+    } });
+  return h("div", { style: "display:grid;grid-template-columns:1fr 110px;gap:6px" }, line, needs);
+}
+
+function barksCard(d, others) {
+  const at = (...path) => create => { let o = d; for (const p of ["barks", ...path]) { if (!o[p] || typeof o[p] !== "object" || Array.isArray(o[p])) { if (!create) return null; o[p] = {}; } o = o[p]; } return o; };
+  const count = v => Array.isArray(v) ? v.length : v && typeof v === "object" ? Object.values(v).reduce((n, x) => n + count(x), 0) : 0;
+  const b = d.barks || {};
+  const known = [...BARKS.map(x => x[0]), "other_local_present", "to_self"];
+  const extra = Object.keys(b).filter(k => !known.includes(k));
+  return card("Out-loud lines", "Short lines they say without a conversation, shown in the yellow bar. The game picks when; the model never does. Two to four per band, one sentence each, in their own voice. The small box gates a line on something the player has to know first.",
+    BARKS.map(([key, label]) => h("details", { open: false }, h("summary", null, label + " (" + count(b[key]) + ")"),
+      h("div", { class: "block", style: "margin:6px 0 10px" }, BANDS.map(([band, bandLabel]) => h("div", { style: "margin-bottom:6px" }, h("div", { class: "hint" }, bandLabel), rows(at(key), band, barkRow, () => "", "Add a line")))))),
+    h("details", null, h("summary", null, "Overheard when another local is near (" + count(b.other_local_present) + ")"),
+      h("div", { class: "block", style: "margin:6px 0 10px" }, others.length ? others.map(([id]) => h("div", { style: "margin-bottom:6px" }, h("div", { class: "hint" }, "To or about " + id), rows(at("other_local_present"), id, barkRow, () => "", "Add a line")))
+        : h("div", { class: "hint" }, "There are no other locals yet."))),
+    h("details", null, h("summary", null, "Muttering to themselves or the room (" + count(b.to_self) + ")"),
+      h("div", { class: "block", style: "margin:6px 0 10px" }, rows(at(), "to_self", barkRow, () => "", "Add a line"))),
+    extra.length > 0 && h("p", { class: "hint" }, "Also in the file and kept as they are: " + extra.join(", ") + "."));
+}
 
 function localForm(key) {
   const d = S.docs[key].draft, id = key.slice(6), w = world();
@@ -440,6 +476,7 @@ function localForm(key) {
     card("They warm to", "Guides how a line from the player lands.", lines(d, "warms_to", "Add")),
     card("They cool to", null, lines(d, "cools_to", "Add")),
     card("What builds a bond beyond talk", "Small things done with or for them. Written now, used by the game from milestone 2.", lines(d, "bonds_through", "Add")),
+    barksCard(d, others),
     card("Sample lines", "For tone only. The model is told not to repeat them.", lines(d, "sample_lines", "Add a line")),
     card("Schedule", "Where they are through the day. Times are 24-hour, 00:00 to 24:00, and a row cannot cross midnight. A fixed row is an obligation such as a shift: plans cannot pull them away from it. Any gap means at home.",
       timeline, h("div", { class: "ticks" }, ["00", "03", "06", "09", "12", "15", "18", "21", "24"].map(t => h("span", null, t))),
@@ -503,13 +540,14 @@ function worldForm() {
   return [h("h2", null, "Town, clock and places"), h("p", { class: "lede" }, "world.json · read when the game starts"),
     card("The town", null, h("div", { class: "grid" }, f("Town name", inp(d, "town_name"))), h("div", { style: "margin-top:10px" }, f("Weather (in every prompt)", area(d, "weather")))),
     card("Clock", null, h("div", { class: "grid" },
-      f("Real minutes per game day", inp(d.clock, "real_minutes_per_day", { num: true, min: 1, step: "any" })),
+      f("Game minutes per real minute", inp(d.clock, "game_minutes_per_real_minute", { num: true, min: 0, step: "any" }), "How fast the clock runs inside a scene. 5 means an hour of game time takes 12 real minutes. Longer stretches are skipped by sleeping or waiting."),
       f("Speed while typing (1 is normal)", inp(d.clock, "typing_time_scale", { num: true, min: 0, step: "any" })),
       f("Start day", inp(d.clock, "start_day", { num: true, min: 1 })), f("Start time", inp(d.clock, "start_time", { ph: "07:30" })),
       f("Wake time", inp(d.clock, "wake_time", { ph: "07:00" })), f("Word gets around at", inp(d.clock, "gossip_time", { ph: "16:00" })))),
-    card("Places", "The id is also the name of the marker in the town scene and is what schedules point at, so rename with care. Public places are ones two people can arrange to meet at. Hidden places are ones the player cannot follow someone into, such as a home.",
-      rows(d, "places", (arr, i) => h("div", { class: "sched", style: "grid-template-columns:minmax(120px,1fr) minmax(160px,2fr) auto auto" }, inp(arr[i], "id", { ph: "id" }), inp(arr[i], "name", { ph: "the name as it reads in a sentence" }),
+    card("Places", "The id is also the name of the marker in the town scene and is what schedules point at, so rename with care. Public places are ones two people can arrange to meet at. Places marked \"can wait\" let the player sit and pass time. Hidden places are ones the player cannot follow someone into, such as a home.",
+      rows(d, "places", (arr, i) => h("div", { class: "sched", style: "grid-template-columns:minmax(120px,1fr) minmax(160px,2fr) auto auto auto" }, inp(arr[i], "id", { ph: "id" }), inp(arr[i], "name", { ph: "the name as it reads in a sentence" }),
         tick("public", () => !!arr[i].public, on => { if (on) arr[i].public = true; else delete arr[i].public; }),
+        tick("can wait", () => !!arr[i].wait, on => { if (on) arr[i].wait = true; else delete arr[i].wait; }, "Somewhere the player can sit and let time pass: a bench, a shelter, a counter."),
         tick("hidden", () => arr[i].visible === false, on => { if (on) arr[i].visible = false; else delete arr[i].visible; })), () => ({ id: "", name: "" }), "Add a place")),
     card("Locals in the game", "Only ticked locals are loaded.", h("div", { class: "bar" }, localKeys().map(k => { const id = k.slice(6); return tick(id, () => (d.locals || []).includes(id), on => { d.locals = (d.locals || []).filter(x => x !== id); if (on) d.locals.push(id); }); }))),
     otherFields(d, ["town_name", "weather", "clock", "places", "locals"], "world")];
