@@ -289,5 +289,108 @@
     }
   ],
   "look": "Striking in a way the whole town clocks and pretends not to. Tall, dark-skinned, with high cheekbones and a long neck, short natural hair cut close at the sides, small gold hoops. The best-dressed person in Harlan Mills by a distance: a camel wool coat from the city over a black turtleneck, dark trousers, good boots she resoles herself; on shift, sleeves pushed up and a deep red lipstick. Running, an old grey city-marathon sweatshirt and white trainers. Her smile is quick and wide and arrives before she has decided on it, and when she is really listening it goes away entirely and she goes very still.",
-  "appeal": "The quick, wide smile that gets there before she does, and the stillness when she stops performing and actually listens."
+  "appeal": "The quick, wide smile that gets there before she does, and the stillness when she stops performing and actually listens.",
+  "barks": {
+    "entered": {
+      "low": [
+        "Evening.",
+        "Sit anywhere, it's all the same stool.",
+        "What can I get you."
+      ],
+      "mid": [
+        "Okay, so. Look who's here.",
+        "Hey, you. Usual, or are we being brave?",
+        "There you are. I was starting to lose a bet."
+      ],
+      "high": [
+        "Good. You came. Stool's warm, I kept it.",
+        "Riley. I saved you a terrible story.",
+        "Sit. Tell me everything, starting with the bad part."
+      ]
+    },
+    "returned_after_absence": {
+      "low": [
+        "Oh. You're back.",
+        "Huh. Thought you'd left again."
+      ],
+      "mid": [
+        "Look who remembered where Mill Street is.",
+        "Days, Riley. Days. I had to talk to Dale."
+      ],
+      "high": [
+        "Don't do that again without telling me.",
+        "There you are. I kept counting the door."
+      ]
+    },
+    "lingering": {
+      "low": [
+        "You can stay, but you have to order something.",
+        "Closing at quarter to two. Just so you know."
+      ],
+      "mid": [
+        "You're still here. I'm choosing to find that flattering.",
+        "If you're staying, the chairs aren't going to put themselves up."
+      ],
+      "high": [
+        "Stay till close. I'll drive you home. Kidding. I'll walk you.",
+        "Don't go yet. It's the good quiet part."
+      ]
+    },
+    "weather": {
+      "low": [
+        "Shut the door, the fog's getting in.",
+        "Sleet again."
+      ],
+      "mid": [
+        "It's not raining, it's just wet in the air. This town invented that.",
+        "Four degrees. I ran in it. Nobody clapped."
+      ],
+      "high": [
+        "Come stand by the heater, you look like a wet receipt.",
+        "You walked here in that? Sit, I'll put the kettle on in the back."
+      ]
+    },
+    "time_of_day": {
+      "low": [
+        "Morning.",
+        "Last call."
+      ],
+      "mid": [
+        "Quarter to eleven and I've already run further than this town moves all week.",
+        "Happy hour is a myth here, but the hour is still happening.",
+        "Last call, everybody, and I mean it this time."
+      ],
+      "high": [
+        "You're up. Run with me tomorrow, it's the only time this town is pretty.",
+        "It's two. Walk me to the corner and I'll let you have the last word."
+      ]
+    },
+    "other_local_present": {
+      "tyler": [
+        "Coke for Tyler. You're nineteen, I can count.",
+        "Tyler, the cooler's making the noise again. Thirty and a burger?",
+        "Don't go red, Tyler, I only said your name."
+      ],
+      "elena": [
+        "Elena brought me a coffee once and I've been chasing that standard ever since.",
+        "Elena, sit, it's on the house, and before you argue, it's ginger ale.",
+        "Elena Marsh. Smartest person in this town, and nobody's told her."
+      ],
+      "deb": [
+        "Deb, I topped that up with water. Don't argue.",
+        "Your corner's free, Deb. I kept the heater on that end."
+      ],
+      "rick": [
+        "Rick, the eggs were great. The coffee was a crime.",
+        "Rick says he's not listening. Rick is listening."
+      ]
+    },
+    "to_self": [
+      "Okay, so. Fifteen glasses, one sink, no help.",
+      "Come on, cooler. Not tonight.",
+      "Club soda, lime. Club soda, lime.",
+      "Two hundred to the county, two-fifty to Ruth. Fine. Fine.",
+      "Same Springsteen. Every night. Somebody save me."
+    ]
+  }
 }
