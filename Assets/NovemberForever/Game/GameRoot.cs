@@ -97,9 +97,31 @@ namespace NovemberForever.Game
             var controller = playerObject.AddComponent<CharacterController>();
             controller.height = 1.8f; controller.radius = 0.35f; controller.center = new Vector3(0, 0.9f, 0);
             controller.stepOffset = 0.35f;
+            controller.skinWidth = 0.03f;
+            controller.minMoveDistance = 0f;
             Player = playerObject.AddComponent<PlayerController>();
-            var shape = Box(PrimitiveType.Capsule, playerObject.transform, new Vector3(0, 0.9f, 0), new Vector3(0.6f, 0.9f, 0.6f), new Color(0.32f, 0.33f, 0.36f));
-            Destroy(shape.GetComponent<Collider>());
+            // The controller rides its skin width above the ground, so the body is sunk by that much to stand on it.
+            var body = new GameObject("Body");
+            body.transform.SetParent(playerObject.transform, false);
+            body.transform.localPosition = new Vector3(0, -controller.skinWidth, 0);
+            // The player's own model, when there is one at Resources/Characters/<name>; a capsule until then.
+            var playerPrefab = Resources.Load<GameObject>("Characters/" + Session.Player.Name.Trim().ToLowerInvariant());
+            if (playerPrefab != null)
+            {
+                var model = Instantiate(playerPrefab, body.transform);
+                model.transform.localPosition = Vector3.zero;
+                model.transform.localRotation = Quaternion.identity;
+                foreach (var c in model.GetComponentsInChildren<Collider>()) Destroy(c);
+                Player.Body = model.GetComponentInChildren<Animator>();
+            }
+            else
+            {
+                var shape = Box(PrimitiveType.Capsule, body.transform, new Vector3(0, 0.9f, 0), new Vector3(0.6f, 0.9f, 0.6f), new Color(0.32f, 0.33f, 0.36f));
+                Destroy(shape.GetComponent<Collider>());
+                // A dark patch under it, so it reads as standing on the ground. The real model brings its own shadow.
+                var patch = Box(PrimitiveType.Cylinder, body.transform, new Vector3(0, 0.012f, 0), new Vector3(0.78f, 0.004f, 0.78f), new Color(0.07f, 0.07f, 0.08f));
+                Destroy(patch.GetComponent<Collider>());
+            }
             Vector3 spawn = AnchorPosition("player_spawn");
             if (loaded && Session.HasPlayerPosition)
             {

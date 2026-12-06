@@ -20,6 +20,9 @@ namespace NovemberForever.Game
         /// <summary>When set, replaces the keyboard. x is strafe, y is forward. Used by the scripted play-through.</summary>
         public Vector2? ScriptedMove;
         public bool LookEnabled = true;
+        /// <summary>The animator of the player's model, when there is one. Same parameters as the locals.</summary>
+        public Animator Body;
+        float speedShown;
 
         public bool IsWalking { get; private set; }
         public float LastWalkTime { get; private set; } = -100f;
@@ -90,6 +93,13 @@ namespace NovemberForever.Game
 
             fall = body.isGrounded ? -1f : fall - 9.8f * Time.deltaTime;
             body.Move((move + Vector3.up * fall) * Time.deltaTime);
+
+            if (Body != null && Body.runtimeAnimatorController != null)
+            {
+                Vector3 flat = body.velocity; flat.y = 0;
+                speedShown = Mathf.Lerp(speedShown, flat.magnitude, 1f - Mathf.Exp(-8f * Time.deltaTime));
+                Body.SetFloat("Speed", speedShown);
+            }
         }
     }
 
