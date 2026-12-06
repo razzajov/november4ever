@@ -15,6 +15,8 @@ namespace NovemberForever.Town
         public string Sign;
         public string SignMat = "sign_white";
         public string Awning;
+        /// <summary>Empty premises: some windows are boarded up.</summary>
+        public bool Vacant;
         public float Curb = 0.15f;
         /// <summary>Door centres in building space. The first is the main door.</summary>
         public List<float> Doors = new List<float>();
@@ -85,14 +87,14 @@ namespace NovemberForever.Town
                 else if (house)
                 {
                     float cx = (x0 + x1) * 0.5f;
-                    Bay(mb, p.Wall, x0, x1, 0, groundH, cx - 0.6f, cx + 0.6f, 0.95f, Mathf.Min(2.35f, windowTop), Fill.Glass, null);
+                    Bay(mb, p.Wall, x0, x1, 0, groundH, cx - 0.6f, cx + 0.6f, 0.95f, Mathf.Min(2.35f, windowTop), Fill.Glass, null, PickGlass(p, rng, 0.25f));
                 }
                 else
                 {
                     if (civic) mb.Box("stone", new Vector3(x0, 0, 0), new Vector3(x1, 0.5f, 0.08f));
                     float inset = civic ? Mathf.Max(0.5f, bw * 0.5f - 0.75f) : 0.35f;
                     float sill = civic ? 0.9f : 0.7f;
-                    Bay(mb, p.Wall, x0, x1, 0, groundH, x0 + inset, x1 - inset, sill, windowTop, p.Enterable ? Fill.OpenWindow : Fill.Glass, null);
+                    Bay(mb, p.Wall, x0, x1, 0, groundH, x0 + inset, x1 - inset, sill, windowTop, p.Enterable ? Fill.OpenWindow : Fill.Glass, null, p.Vacant && rng.NextDouble() < 0.5 ? "plywood" : "glass");
                 }
             }
 
@@ -105,7 +107,7 @@ namespace NovemberForever.Town
                     float x0 = -hw + i * bw, x1 = x0 + bw, cx = (x0 + x1) * 0.5f;
                     if (rng.NextDouble() < 0.12) { mb.Box(p.Wall, new Vector3(x0, y0, -Wall), new Vector3(x1, y1, 0)); continue; }
                     float half = civic ? 0.7f : 0.55f;
-                    Bay(mb, p.Wall, x0, x1, y0, y1, cx - half, cx + half, y0 + 0.95f, y0 + Mathf.Min(2.3f, upperH - 0.4f), Fill.Glass, null);
+                    Bay(mb, p.Wall, x0, x1, y0, y1, cx - half, cx + half, y0 + 0.95f, y0 + Mathf.Min(2.3f, upperH - 0.4f), Fill.Glass, null, PickGlass(p, rng, 0.35f));
                 }
             }
 
@@ -188,8 +190,15 @@ namespace NovemberForever.Town
             else anchors.Add(new LocalAnchor(p.Id, new Vector3(dx, 0, (zi0 + zi1) * 0.5f), 0));
         }
 
+        static string PickGlass(BuildingPlan p, System.Random rng, float blinds)
+        {
+            double r = rng.NextDouble();
+            if (p.Vacant && r < 0.22) return "plywood";
+            return r > 1.0 - blinds ? "glass_blind" : "glass";
+        }
+
         /// <summary>One slice of front wall with one opening, built from boxes so it has real depth.</summary>
-        static void Bay(MeshBuilder mb, string wall, float x0, float x1, float y0, float y1, float ox0, float ox1, float oy0, float oy1, Fill fill, string doorMat)
+        static void Bay(MeshBuilder mb, string wall, float x0, float x1, float y0, float y1, float ox0, float ox1, float oy0, float oy1, Fill fill, string doorMat, string glass = "glass")
         {
             ox0 = Mathf.Max(ox0, x0 + 0.1f); ox1 = Mathf.Min(ox1, x1 - 0.1f);
             oy1 = Mathf.Min(oy1, y1 - 0.15f);
@@ -204,8 +213,8 @@ namespace NovemberForever.Town
             switch (fill)
             {
                 case Fill.Glass:
-                    mb.Box("glass", new Vector3(ox0, oy0, -0.16f), new Vector3(ox1, oy1, -0.10f));
-                    Mullions(mb, ox0, ox1, oy0, oy1, -0.17f, -0.08f);
+                    mb.Box(glass, new Vector3(ox0, oy0, -0.16f), new Vector3(ox1, oy1, -0.10f));
+                    if (glass != "plywood") Mullions(mb, ox0, ox1, oy0, oy1, -0.17f, -0.08f);
                     break;
                 case Fill.Door:
                     mb.Box(doorMat ?? "door", new Vector3(ox0, oy0, -0.20f), new Vector3(ox1, oy1, -0.12f));

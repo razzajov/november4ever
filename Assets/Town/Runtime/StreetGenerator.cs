@@ -156,14 +156,48 @@ namespace NovemberForever.Town
             }
             for (float z = -_rh + 0.35f; z + 0.45f < _rh; z += 0.9f) Flat(paint, -1.5f, 1.5f, z, z + 0.45f);
 
+            GroundDetail(paint);
             street.ToObject("Street", parent, _pal, true);
             paint.ToObject("RoadPaint", parent, _pal, false);
         }
 
-        static void Flat(MeshBuilder mb, float x0, float x1, float z0, float z1)
+        /// <summary>Flat detail on the walkable stretch: road repairs, manholes, drains and fallen leaves.</summary>
+        void GroundDetail(MeshBuilder mb)
         {
-            const float y = 0.012f;
-            mb.Quad("road_line", new Vector3(x0, y, z0), new Vector3(x0, y, z1), new Vector3(x1, y, z1), new Vector3(x1, y, z0));
+            var rng = new System.Random(_l.Seed * 7 + 3);
+            for (float x = -_hl + 6f; x < _hl - 8f; x += 11f + (float)rng.NextDouble() * 16f)
+            {
+                float w = 1.5f + (float)rng.NextDouble() * 4f, d = 0.8f + (float)rng.NextDouble() * 1.8f;
+                float z = ((float)rng.NextDouble() - 0.5f) * (_rh * 2f - d - 0.6f);
+                Flat(mb, x, x + w, z - d * 0.5f, z + d * 0.5f, "asphalt_patch", 0.006f);
+            }
+            for (float x = -_hl + 19f; x < _hl; x += 47f)
+                mb.Prism("metal_dark", new Vector3(x, 0.002f, (rng.Next(2) == 0 ? -1 : 1) * 1.6f), 0.42f, 0.008f, 10);
+            for (float x = -_hl + 12f; x < _hl; x += 38f)
+                foreach (float s in new[] { 1f, -1f })
+                    Flat(mb, x, x + 0.7f, s * (_rh - 0.42f) - 0.2f, s * (_rh - 0.42f) + 0.2f, "metal_dark", 0.008f);
+
+            // Leaves gather in the gutters and along the foot of the buildings.
+            for (int i = 0; i < 900; i++)
+            {
+                float x = ((float)rng.NextDouble() * 2f - 1f) * _hl;
+                float side = rng.Next(2) == 0 ? -1f : 1f;
+                double where = rng.NextDouble();
+                float y, z;
+                if (where < 0.45) { z = side * (_rh - 0.05f - Mathf.Pow((float)rng.NextDouble(), 2f) * 0.9f); y = 0.014f; }
+                else if (where < 0.85) { z = side * (_rh + _sw - 0.05f - Mathf.Pow((float)rng.NextDouble(), 2f) * 1.0f); y = _curb + 0.006f; }
+                else { z = side * (_rh + 0.25f + (float)rng.NextDouble() * (_sw - 0.3f)); y = _curb + 0.006f; }
+                float size = 0.05f + (float)rng.NextDouble() * 0.06f, a = (float)rng.NextDouble() * Mathf.PI;
+                var u = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * size;
+                var w2 = new Vector3(-u.z, 0, u.x) * 0.7f;
+                var c = new Vector3(x, y, z);
+                mb.QuadFacing(rng.Next(3) == 0 ? "leaf_dark" : "leaf", c - u - w2, c - u + w2, c + u + w2, c + u - w2, Vector3.up);
+            }
+        }
+
+        static void Flat(MeshBuilder mb, float x0, float x1, float z0, float z1, string mat = "road_line", float y = 0.012f)
+        {
+            mb.Quad(mat, new Vector3(x0, y, z0), new Vector3(x0, y, z1), new Vector3(x1, y, z1), new Vector3(x1, y, z0));
         }
 
         // ---- Buildings ----
@@ -266,6 +300,7 @@ namespace NovemberForever.Town
                     {
                         plan.Sign = FillerSigns[_rng.Next(FillerSigns.Length)];
                         plan.SignMat = SignMats[_rng.Next(SignMats.Length)];
+                        plan.Vacant = plan.Sign == "FOR LEASE" || plan.Sign == "CLOSED";
                     }
                 }
                 Building(plan, x + lot * 0.5f, side, near, false);
