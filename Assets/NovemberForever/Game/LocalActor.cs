@@ -36,7 +36,10 @@ namespace NovemberForever.Game
             Def = def;
             Id = def.Id;
             name = "Local_" + def.Id;
-            PlaceOffset = new Vector3(index % 2 == 0 ? -0.6f : 0.6f, 0, index * 0.35f);
+            // A small ring around the spot, so several locals at one place do not stand in each other
+            // and nobody is pushed through a wall however many locals there are.
+            float turn = index * 137.5f * Mathf.Deg2Rad, reach = 0.45f + 0.12f * (index % 4);
+            PlaceOffset = new Vector3(Mathf.Cos(turn) * reach, 0, Mathf.Sin(turn) * reach);
 
             var prefab = Resources.Load<GameObject>("Characters/" + def.Id);
             if (prefab != null)
@@ -54,8 +57,29 @@ namespace NovemberForever.Game
                 var nose = GameRoot.Box(PrimitiveType.Cube, transform, new Vector3(0, 1.55f, 0.3f), new Vector3(0.18f, 0.12f, 0.2f), tint * 0.6f);
                 Destroy(nose.GetComponent<Collider>());
             }
+            AttachProp(def.Prop);
             renderers = GetComponentsInChildren<Renderer>();
             path = new NavMeshPath();
+        }
+
+        /// <summary>
+        /// Something they pull along, such as Walt's oxygen cart. It trails just behind their right
+        /// hand: the prop's "Handle" point is put where the hand hangs, and it moves with them.
+        /// </summary>
+        void AttachProp(string propName)
+        {
+            if (string.IsNullOrEmpty(propName)) return;
+            var prefab = Resources.Load<GameObject>("Props/" + propName);
+            if (prefab == null) { Debug.LogWarning("[local] No prop called " + propName + " for " + Id); return; }
+            var prop = Instantiate(prefab, transform);
+            prop.name = "Prop_" + propName;
+            prop.transform.localPosition = Vector3.zero;
+            prop.transform.localRotation = Quaternion.identity;
+            foreach (var c in prop.GetComponentsInChildren<Collider>()) Destroy(c);
+            Transform handle = null;
+            foreach (var t in prop.GetComponentsInChildren<Transform>()) if (t.name == "Handle") handle = t;
+            Vector3 grip = handle != null ? transform.InverseTransformPoint(handle.position) : Vector3.zero;
+            prop.transform.localPosition = new Vector3(0.32f - grip.x, 0f, -0.28f - grip.z);
         }
 
         Vector3 ScheduleTarget(out bool placeVisible)
@@ -63,7 +87,12 @@ namespace NovemberForever.Game
             var where = game.Session.Residents.WhereIs(Id);
             var place = game.Session.World.Place(where.Place);
             placeVisible = place == null || place.Visible;
-            return game.AnchorPosition(where.Place) + (placeVisible ? PlaceOffset : Vector3.zero);
+            Vector3 spot = game.AnchorPosition(where.Place);
+            if (!placeVisible) return spot;
+            // Keep to ground people can stand on.
+            NavMeshHit hit;
+            if (NavMesh.SamplePosition(spot + PlaceOffset, out hit, 1.0f, NavMesh.AllAreas)) return new Vector3(hit.position.x, spot.y, hit.position.z);
+            return spot;
         }
 
         /// <summary>Put the local where the schedule says, at once. Used on load and after sleeping.</summary>

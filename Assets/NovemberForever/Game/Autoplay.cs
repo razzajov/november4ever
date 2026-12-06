@@ -106,11 +106,38 @@ namespace NovemberForever.Game
             yield return new WaitForSeconds(seconds);
         }
 
+        IEnumerator WaltShot()
+        {
+            if (!game.Session.Residents.Defs.ContainsKey("walt")) yield break;
+            yield return GoTo("walt", game.Session.Clock.Day + 1, 13 * 60);
+            LocalActor walt = null;
+            foreach (var a in game.Locals) if (a.Id == "walt") walt = a;
+            // From three sides, so the cart shows whichever way the street lies.
+            Vector3[] from = { new Vector3(3.2f, 0.2f, -1.2f), new Vector3(-3.2f, 0.2f, -1.2f), new Vector3(0.8f, 0.2f, -3.4f) };
+            for (int i = 0; i < from.Length; i++)
+            {
+                Vector3 p = walt.transform.position + from[i];
+                Vector3 to = walt.transform.position - p;
+                game.Player.Teleport(p, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+                yield return new WaitForSecondsRealtime(0.6f);
+                yield return Shot("walt-cart-" + (i + 1));
+            }
+        }
+
         IEnumerator Script()
         {
             yield return new WaitForSecondsRealtime(1.5f);
             Log("Town anchors found: " + (GameObject.Find("TownAnchors") != null) + ". Model problem: " + (game.Session.Llm.Problem() ?? "none"));
             yield return Shot("start");
+            // -nf-cart: only look at Walt and his cart, then stop.
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-nf-cart") >= 0)
+            {
+                yield return WaltShot();
+                Log("DONE");
+                log.Close();
+                Application.Quit();
+                yield break;
+            }
             // A clear stretch of pavement: check that the player's body really walks.
             Vector3 before = game.Player.transform.position;
             yield return Walk(1.5f);
@@ -227,6 +254,9 @@ namespace NovemberForever.Game
             yield return Shot("day2-tyler-reply");
             game.EndConversation("goodbye");
             yield return new WaitForSecondsRealtime(6f);
+
+            // Walt and his oxygen cart, out at the bus shelter.
+            yield return WaltShot();
 
             foreach (var kv in game.Session.Residents.States)
                 Log(kv.Key + " end: warmth " + kv.Value.Warmth + ", trust " + kv.Value.Trust + ". " + kv.Value.Summary);

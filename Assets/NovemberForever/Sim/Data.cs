@@ -111,6 +111,8 @@ namespace NovemberForever.Sim
         /// "low", "mid" and "high" lists, picked by warmth. The game decides when one is said.
         /// </summary>
         public JObject Barks;
+        /// <summary>Something they always have with them, by the name of a prop under Resources/Props. Empty for nothing.</summary>
+        public string Prop = "";
         public string Job;
         public string Backstory = "";
         /// <summary>Voice notes for the model: how this person talks.</summary>
