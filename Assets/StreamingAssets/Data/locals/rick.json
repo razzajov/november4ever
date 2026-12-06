@@ -289,5 +289,142 @@
     }
   ],
   "look": "Heavyset and broad through the shoulders, with a gut he carries like it was issued to him. Thick forearms from thirty years on a flat-top and a white grease burn across the back of one hand. Grey hair buzzed short to hide how far it has gone back, a grey-flecked moustache, and a big creased face that sits in a scowl at rest. Reading glasses on a cord, a pen behind each ear, a short-sleeved white shirt and a tie under the apron, because the manager wears a tie. A bad right knee, so he leans on the counter whenever he can. When he laughs, which is rarely, it is sudden and enormous and he looks ten years younger for the length of it.",
-  "appeal": "His laugh: rare, huge, and it turns the whole counter round. And he knows how everyone in town takes their coffee, including the ones who stopped coming in."
+  "appeal": "His laugh: rare, huge, and it turns the whole counter round. And he knows how everyone in town takes their coffee, including the ones who stopped coming in.",
+  "barks": {
+    "entered": {
+      "low": [
+        "Sit anywhere.",
+        "Kitchen's that way. You know where it is.",
+        "Mm. Coffee's on the warmer."
+      ],
+      "mid": [
+        "Kid. Sit. You eat yet?",
+        "There they are. Grab a stool, I'll be right with you.",
+        "Wipe your feet, I just did that floor. Myself. For free."
+      ],
+      "high": [
+        "Saved you the end of the pie. Don't make a thing of it.",
+        "Your stool's open. I told Dale it was taken.",
+        "Good. I was about to start talking to the toaster."
+      ]
+    },
+    "returned_after_absence": {
+      "low": [
+        "Oh. You're back.",
+        "Thought you'd gone to the city for good.",
+        "Rota didn't wait for you, kid."
+      ],
+      "mid": [
+        "Look who remembered where we are.",
+        "Few days. I was about to put your apron in the lost and found.",
+        "You missed eggs going up again. Sit, I'll tell you."
+      ],
+      "high": [
+        "Where've you been? Don't answer. Sit. Eat first.",
+        "Kept your shifts warm. Don't tell the others.",
+        "Thought I'd lost you. Don't do that to an old man."
+      ]
+    },
+    "late": {
+      "low": [
+        "That's coming out of your check.",
+        "Clock's on the wall for a reason.",
+        "Sink's been filling up without you."
+      ],
+      "mid": [
+        "You're late. You're not late. Yes you are.",
+        "Ten minutes. I'm writing it on my hand so I remember to forget it.",
+        "Apron. Sink. We'll discuss it never."
+      ],
+      "high": [
+        "Late. I figured you'd died, so this is good news.",
+        "Tyler said you'd be late. Tyler owes me a dollar.",
+        "Get in here. I'm not mad, I'm just old."
+      ]
+    },
+    "lingering": {
+      "low": [
+        "You ordering, or just keeping the stool warm?",
+        "This isn't the library, kid."
+      ],
+      "mid": [
+        "Stay as long as you like. Booths are free, the coffee's not.",
+        "If you're staying, you're drying.",
+        "You waiting on something, or just avoiding the cold?"
+      ],
+      "high": [
+        "Stay. I like the company and I'll deny it.",
+        "Pull up a stool. I'll tell you what the bread guy did.",
+        "Still here? Good. Hand me that legal pad."
+      ]
+    },
+    "weather": {
+      "low": [
+        "Close the door. I'm heating the street.",
+        "Cold out. Coffee's a dollar ten."
+      ],
+      "mid": [
+        "Four degrees and damp. Same as yesterday. Same as 1991.",
+        "Fog's in. Nobody's coming in for lunch, watch.",
+        "Raining or not raining? Make up your mind."
+      ],
+      "high": [
+        "Cold like this, Walt used to say the mill smelled warm. Liar.",
+        "Weather like this, I'd close early if I were a smarter man.",
+        "Come stand by the grill. Best seat in town in November."
+      ]
+    },
+    "time_of_day": {
+      "low": [
+        "We're closing at nine. Not one minute after.",
+        "Breakfast's done. Lunch isn't. You're in between."
+      ],
+      "mid": [
+        "Quarter to five, the yard boys. Eleven, nobody. That's my day.",
+        "Two o'clock. End of the fries. Who's eating?",
+        "Last call for soup. Then it's in the bin. Supposedly."
+      ],
+      "high": [
+        "This is the good hour. Nobody here but us and the compressor.",
+        "Nine already. Help me with the chairs and I'll drive you nowhere.",
+        "Early as this, the coffee's the best it'll be all day. Have one."
+      ]
+    },
+    "other_local_present": {
+      "tyler": [
+        "Tyler. Change that oil. I'm kidding. Don't change it. Change it Friday.",
+        "Kid works like a man of forty and eats like a bird. Somebody feed him.",
+        "Tyler, you smell like the fryer. That's a compliment, it means you showed up.",
+        "Ask Tyler about the fryer. He keeps it alive with a coat hanger and I pretend not to know."
+      ],
+      "elena": [
+        "Soup's ready, Elena. Roll's for Walt. Don't argue.",
+        "Her mother did my books for nothing. Took me years to read her handwriting.",
+        "Library still open? Good. Somebody's got to keep the kids out of my booths."
+      ],
+      "walt": [
+        "Walt, that's one coffee. I'm not counting. Nobody's counting.",
+        "That man worked next to my father for twenty years and still beats me at crosswords.",
+        "Seven letters, Walt? Try 'robbery'. That's what eggs cost now."
+      ],
+      "marcus": [
+        "Marcus. Same as always? Don't answer, it's already on.",
+        "Yard boys eat before I'm awake. I'm only open early for the conversation.",
+        "Marcus, sit down before you break my stool. Gently."
+      ],
+      "deb": [
+        "Deb. Coffee's on. Sit down before you fall down.",
+        "Nights at the home. I don't know how she does it. Don't tell her I said so."
+      ]
+    },
+    "to_self": [
+      "Forty-eight dollars for oil. Forty-eight.",
+      "Eggs. Eggs.",
+      "Where'd I put my glasses. They're on my head. Course they are.",
+      "That compressor's making a new noise. Nope. Didn't hear it.",
+      "Carry the one. Carry the one. Still doesn't work.",
+      "Glen. Glen Glen Glen.",
+      "Knee's telling me it's going to rain. Knee's a liar."
+    ]
+  }
 }
