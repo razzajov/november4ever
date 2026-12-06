@@ -22,7 +22,7 @@ namespace NovemberForever.Town.Editor
         static readonly string[] RequiredAnchors =
         {
             "diner", "diner_door", "library", "library_door", "bench", "bus_stop", "laundromat_door",
-            "flats_tyler_door", "flats_elena_door", "player_home_door", "player_spawn",
+            "flats_tyler_door", "flats_elena_door", "player_home_door", "player_spawn", "library_table", "library_table_b",
         };
 
         [MenuItem("November Forever/Town/Rebuild Street In Open Scene")]

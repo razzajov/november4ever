@@ -312,18 +312,24 @@ namespace NovemberForever.Town
 
             // Stacks at the back, split by a centre aisle.
             float mid = (xi0 + xi1) * 0.5f;
+            // The half away from the desk keeps its back corner clear for the back table.
+            bool tableLeft = side > 0;
             for (float z = zi0 + 0.9f; z < dz - 2.6f; z += 1.9f)
             {
-                Shelf(mb, xi0 + 1.1f, mid - 0.9f, z);
-                Shelf(mb, mid + 0.9f, xi1 - 1.1f, z);
+                bool clear = z < zi0 + 3.5f;
+                if (!(clear && tableLeft)) Shelf(mb, xi0 + 1.1f, mid - 0.9f, z);
+                if (!(clear && !tableLeft)) Shelf(mb, mid + 0.9f, xi1 - 1.1f, z);
             }
             // Shelving along the side walls and one reading table.
             mb.Box("books", new Vector3(xi0 + 0.02f, 0.1f, zi0 + 0.6f), new Vector3(xi0 + 0.4f, 2.1f, dz - 2.6f));
             mb.Box("books", new Vector3(xi1 - 0.4f, 0.1f, zi0 + 0.6f), new Vector3(xi1 - 0.02f, 2.1f, dz - 2.6f));
-            float tx = dx - side * 3.2f;
-            mb.Box("wood", new Vector3(tx - 0.85f, 0.7f, zi1 - 2.7f), new Vector3(tx + 0.85f, 0.75f, zi1 - 1.85f));
-            mb.Box("wood", new Vector3(tx - 0.05f, 0, zi1 - 2.33f), new Vector3(tx + 0.05f, 0.7f, zi1 - 2.23f));
-            anchors.Add(new LocalAnchor(p.Id + "_table", new Vector3(tx, 0, zi1 - 3.4f), 0));
+            // The back table, where the tutoring hour happens.
+            float tx = tableLeft ? (xi0 + 1.1f + mid - 0.9f) * 0.5f : (mid + 0.9f + xi1 - 1.1f) * 0.5f;
+            float tz = zi0 + 1.5f;
+            mb.Box("wood", new Vector3(tx - 0.85f, 0.7f, tz - 0.42f), new Vector3(tx + 0.85f, 0.75f, tz + 0.42f));
+            mb.Box("wood", new Vector3(tx - 0.05f, 0, tz - 0.05f), new Vector3(tx + 0.05f, 0.7f, tz + 0.05f));
+            anchors.Add(new LocalAnchor(p.Id + "_table", new Vector3(tx - 0.4f, 0, tz + 1.05f), 180));
+            anchors.Add(new LocalAnchor(p.Id + "_table_b", new Vector3(tx + 0.4f, 0, tz + 1.05f), 180));
         }
 
         static void Shelf(MeshBuilder mb, float x0, float x1, float z)
