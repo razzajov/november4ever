@@ -302,5 +302,119 @@
     }
   ],
   "look": "Small, about five foot three, and round-faced, with deep dimples that go off whether she wants them to or not. Big dark-brown eyes with tired shadows under them that she covers badly with drugstore concealer. Warm brown skin, a little scatter of freckles across the nose that nobody expects. Thick dark curly hair piled up in a scrunchie, with a couple of plastic hair clips holding back the bits that escape. Teal scrubs with a faded cartoon-cat print under a puffy maroon coat two sizes too big, a work lanyard she forgets to take off, white sneakers gone grey at the toes. Cute in a warm, immediate way: the full-volume dimpled grin she gives even when she is dead on her feet, a laugh slightly too loud for a bus, and the way she goes still, chin on her hand at the counter, when she is really listening.",
-  "appeal": "The full-volume dimpled grin she gives even when she is dead on her feet, and the way she goes still, chin on her hand, when she is really listening."
+  "appeal": "The full-volume dimpled grin she gives even when she is dead on her feet, and the way she goes still, chin on her hand, when she is really listening.",
+  "barks": {
+    "entered": {
+      "low": [
+        "Oh. Hey.",
+        "Hi. Sorry, I'm just tired.",
+        "Mm. Morning, I guess."
+      ],
+      "mid": [
+        "Oh my god, a face I know. Hi!",
+        "Riley! Sit, sit, I'm telling a story.",
+        "Hey, hon. You're up early. Or late. Which one?"
+      ],
+      "high": [
+        "There you are. I saved you a stool, don't make it weird.",
+        "Okay, finally, someone who'll laugh at my stuff.",
+        "Hi. Oh, I'm so glad it's you."
+      ]
+    },
+    "returned_after_absence": {
+      "low": [
+        "Oh. You're back.",
+        "Huh. Haven't seen you in a while."
+      ],
+      "mid": [
+        "Look who's alive! I was about to file a report.",
+        "Where have you been? I had stories, they went stale."
+      ],
+      "high": [
+        "You disappeared on me. Don't do that, I worry at four in the morning.",
+        "Okay, you owe me like four days of gossip. Sit down."
+      ]
+    },
+    "lingering": {
+      "low": [
+        "You need something, or?",
+        "I'm kind of just eating, sorry."
+      ],
+      "mid": [
+        "You can sit, you know. I don't bite before coffee.",
+        "Are you staying? Stay. I'm boring alone."
+      ],
+      "high": [
+        "Stay a bit. I like it when you're just here.",
+        "You don't have to say anything. I'll do the talking, I've got loads."
+      ]
+    },
+    "weather": {
+      "low": [
+        "Cold.",
+        "Of course it's damp."
+      ],
+      "mid": [
+        "It's four degrees and I'm in scrubs. I made choices.",
+        "This fog is so thick the bus is going to find us by smell."
+      ],
+      "high": [
+        "Come here, stand on the warm side, you're shivering.",
+        "If it ever actually snows I'm making you build a snowman with me."
+      ]
+    },
+    "time_of_day": {
+      "low": [
+        "Long night.",
+        "Need to sleep."
+      ],
+      "mid": [
+        "Seven a.m. is my midnight, so technically I'm out partying.",
+        "Bus in ten minutes. Not eleven. Sam doesn't do eleven.",
+        "My alarm says four p.m. and calls it morning. Rude."
+      ],
+      "high": [
+        "You're the first normal thing I've seen since ten last night.",
+        "Walk me to the shelter later? I'll be fun, I promise."
+      ]
+    },
+    "other_local_present": {
+      "tyler": [
+        "Fry Guy! Two eggs, the good toast, and smile for once.",
+        "Your mum's okay, hon. She's just tired.",
+        "Tyler, your eyelashes are wasted on a fryer, I'm just saying.",
+        "Did Cody get his money for the trip? Good. Good."
+      ],
+      "elena": [
+        "Elena, I know it's overdue, I'm learning kidneys, have mercy.",
+        "You look so good today, I'm sorry, I have to say it.",
+        "If I fail this exam I'm moving into the library, Elena, I'm warning you."
+      ],
+      "deb": [
+        "Debbie, come on, it's your turn to complain, I've been going for ten minutes.",
+        "I'll do the east end tonight, you do the tea.",
+        "Your birthday's coming up and you can't stop me.",
+        "You eat anything today, Deb? Here. Take half."
+      ],
+      "sam": [
+        "Morning, Sam. Coffee's on Friday, don't get greedy.",
+        "Sam, you waited for me. You did. I saw you."
+      ],
+      "rick": [
+        "Rick, you topped me up. I saw. I'm telling everyone you're nice.",
+        "Rick, the toast was perfect, give Tyler a raise."
+      ],
+      "marcus": [
+        "Marcus, you fixed the change machine with a butter knife again? Hero.",
+        "Morning, Marcus. Don't lift anything stupid today."
+      ]
+    },
+    "to_self": [
+      "Okay. Kidneys. Kidneys filter. Filter what. Ugh.",
+      "Do not fall asleep on the folding table again.",
+      "Room nine, room nine, check room nine.",
+      "Seventy dollars. Seventy. Okay.",
+      "Come on, machine four, I believe in you."
+    ]
+  }
 }
