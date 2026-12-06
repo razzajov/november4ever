@@ -347,6 +347,7 @@ namespace NovemberForever.Sim
 
             sb.Append(def.FullName).Append(", ").Append(def.Age).Append(", ").Append(def.Job).Append(".\n")
               .Append(def.Backstory).Append("\nHow you talk: ").Append(def.Voice).Append("\n");
+            if (!string.IsNullOrEmpty(def.Look)) sb.Append("How you look: ").Append(def.Look).Append("\n");
             if (def.Troubles.Count > 0)
             {
                 sb.Append("On your mind:\n");

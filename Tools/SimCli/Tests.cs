@@ -257,6 +257,7 @@ namespace NovemberForever.SimCli
             Check(p.Contains("Attraction and romance: You are nineteen"), "an adult local's romance notes are in the prompt");
             Check(g.Residents.Defs["tyler"].Story.Count >= 1 && g.Residents.Defs["tyler"].Story[0].IfPlayer != null && g.Residents.Defs["tyler"].BondsThrough.Count >= 1, "the story calendar and bonds load from the data");
             Check(!p.Contains(g.Residents.Defs["tyler"].Story[0].Title), "the story calendar is not in the prompt yet");
+            Check(g.Residents.Defs["tyler"].Look.Length > 20 && p.Contains("How you look: " + g.Residents.Defs["tyler"].Look) && g.Residents.Defs["tyler"].Appeal.Length > 5 && !p.Contains(g.Residents.Defs["tyler"].Appeal), "look is in the prompt and appeal is loaded but kept out of it");
 
             string data = CopyData();
             try

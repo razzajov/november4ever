@@ -285,5 +285,7 @@
       "default": "Only if she interviewed. They offer her the job, starting in January. She has a week to answer and a father on the second floor.",
       "if_player": "This is the first step of Elena leaving town. Who she leaves with, and what happens to Walt, depends on who has been there."
     }
-  ]
+  ],
+  "look": "Quietly beautiful in a way the town stopped noticing years ago. Dark hair pinned up with whatever pencil was nearest, strands always coming loose. Grey eyes, pale from too little daylight, reading glasses pushed up into her hair and forgotten there. A long dark coat with a paperback in the pocket and the green thermos in her hand. Her resting face is composed and a little severe, which is why her real smile, slow and slightly lopsided, changes the whole of it. She stands very straight and tilts her head when she is actually listening.",
+  "appeal": "The slow, lopsided smile that undoes the severity, and the head tilt when she is really listening."
 }

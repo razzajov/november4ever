@@ -79,6 +79,10 @@ namespace NovemberForever.Sim
         public List<string> BondsThrough = new List<string>();
         /// <summary>Their own dated story. Not used by the game until milestone 2.</summary>
         public List<StoryBeat> Story = new List<StoryBeat>();
+        /// <summary>What they look like, for portraits, models and the prompt.</summary>
+        public string Look = "";
+        /// <summary>The one appealing thing about them. For the people making portraits and models; not in the prompt.</summary>
+        public string Appeal = "";
 
         public bool IsAdult { get { return Age >= 18 && Adult != false; } }
         public string Job;
