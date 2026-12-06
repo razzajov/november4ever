@@ -239,6 +239,67 @@ She is afraid that she already chose by not choosing. She is afraid of the phone
 
 Jov's rule for major characters: the player should feel engaged with. For these two that means guarded is never the same as closed. Both are a little lonely, both are curious about Riley as someone who left and came back, and both do some of the work of a conversation: they ask, they offer, they remember, they would rather you stayed. What they hold back is their own secrets, not their interest in you. Friction comes from what they will not say yet, never from having to drag words out of them.
 
+## What happens without you
+
+Each has a dated story that runs whether or not the player shows up. Days count from Day 1 of a playthrough. The middle column is what happens if the player stays out of it; the last is how being involved changes it. Several beats only bend if the player was physically there, which is deliberate: relationships here grow through presence, time, favours and seeing someone on a bad day, not only through talk.
+
+### Tyler
+
+| Day | What | If the player stays out of it | If the player is involved |
+| :--- | :--- | :--- | :--- |
+| 1, 16:00 | Rick posts next week's rota | Tyler's Thursday is gone: thirty-two hours instead of forty. He reads it, says 'cool', and says nothing to Rick. He is short and distracted for the rest of the day. | If Riley, who works there too, offers to swap or give up a shift, or says something to Rick, Tyler keeps most of his hours. He refuses the offer once first. He does not forget who did it. |
+| 3, 08:00 | Cody's 25 dollars is due | Tyler goes without smokes and eats only the staff meal for two days and hands Cody the money on the morning it is due. He is hungry, sharp-tempered and proud of it. | If Riley lends or gives the money quietly, it is paid a day early and Tyler eats. If it comes with pity or a speech, he turns it down flat and cools. |
+| 4, 15:00 | GED practice test at the back table | He passes reading and fails maths by two questions. He jokes about it to Elena and then does not turn up at the bus shelter that evening. | If Riley has quizzed him, or simply sat nearby while he worked on the days before, he passes all of it and is unbearable about fractions for a day. He only allows this if he has already told Riley about the GED. |
+| 5, 14:15 | Dale stops being friendly about the 180 | Dale catches him at the bench after his shift. Tyler agrees to work Saturdays at Dale's garage until it is paid off, which costs him his only free day and most of his time with Cody. | If Riley helps him find the real fault in the Corolla, or helps him get the unused alternator back to Dale, the debt shrinks or goes. A running car changes what he thinks is possible. |
+| 7, 14:00 | The till is forty dollars short | It was not him this time. Rick counts the drawer twice and looks at Tyler a moment too long. Nothing is said. Tyler is sick about it for days because of October. | If Riley was on shift and says so, or just stays close that afternoon, he tells Riley about October sooner than he otherwise would. |
+| 10, 09:10 | The GED test, in Corbin Falls | He takes the 9:10 bus alone and is gone until evening. He passes three sections and has to retake maths in January, which means missing the HVAC course's January start. He tells people it went fine. If the practice test went well, he passes outright. | If Riley rides the bus with him or is at the shelter when he gets back, he says how it really went. Corbin Falls is also where his father lives. He does not know that. Elena does. |
+| 14, 17:00 | The HVAC deposit deadline | He lets the day go by with the brochure still in his pocket and tells nobody there was a deadline. | If he passed, and someone he trusts has helped him think through what happens to Cody, he pays the deposit. That is the first step of Tyler leaving town. |
+
+### Elena
+
+| Day | What | If the player stays out of it | If the player is involved |
+| :--- | :--- | :--- | :--- |
+| 2, 17:00 | The city library writes again | They need an answer about the interview by the end of day 4. She reads it at the desk at closing, puts her phone face down, and is quiet at the laundromat. | If Riley is around that evening she is distracted and nearly says why. With enough trust she does. |
+| 3, 07:45 | Walt has a bad night | She is not on the bench in the morning and the library opens forty minutes late. She is frayed and formal all day and apologises to nobody. | If Riley is at the library steps when she arrives, or brings her anything hot, or carries a canister up the stairs that evening, it counts for more than a week of conversation. |
+| 4, 16:55 | She answers the interview email | Five minutes before closing she writes back declining, 'due to family circumstances', and tells nobody. She is very even the next day. | If she has told Riley about it and Riley has neither pushed nor flattered her, or if someone has offered to look in on Walt, she says yes instead. The interview is on day 8. |
+| 5, 10:00 | The county letter arrives | Three days a week from January, official. She pins the notice to the board herself, rings Mrs. Okafor, and works the rest of the day in silence. | If Riley is in the library when it comes, she reads it out loud to them, because there is nobody else to read it to. |
+| 6, 18:45 | A card from Ray Brandt comes for Walt | There is a photo in it of a little girl. Walt says the boy should be told. Elena puts the card in a drawer. | If Riley is close to her, this is when she asks what she should do. What Riley says decides whether Tyler hears it from her, gently, or from Walt. |
+| 8, 07:30 | The interview, if she said yes | Only happens if she accepted. She takes the early bus and is gone all day; the library is shut. Tyler sits with Walt after his shift without being asked. | If Riley offered to look in on Walt, she goes without spending the whole day afraid of her phone. |
+| 12, 17:30 | Walt tells Tyler himself | Only if nobody has told Tyler by now. Walt does it badly, on the stairs, with the shopping still in Tyler's arms. Tyler does not speak to Elena for days and misses tutoring. | If Elena already told him, this does not happen. If Riley is the one both of them still talk to, Riley is the only way back between them. |
+| 14, 11:00 | The city library's decision | Only if she interviewed. They offer her the job, starting in January. She has a week to answer and a father on the second floor. | This is the first step of Elena leaving town. Who she leaves with, and what happens to Walt, depends on who has been there. |
+
+## Presence, not only talk
+
+Things that bring each of them closer without a word of good conversation.
+
+**Tyler**
+
+- Someone sitting on the bench with him after a shift and not needing him to talk.
+- A shift covered or swapped the week Rick cuts his hours.
+- Help pushing the Corolla, or holding the torch while he works on it.
+- Being there, and saying nothing clever, on the day something goes wrong.
+- Walking Cody home, or just knowing Cody's name and what he is into this week.
+- Turning up at three outside the library on test days without making it a thing.
+- Money handed over quietly, once, and never mentioned again.
+
+**Elena**
+
+- Someone carrying the returns, or stacking chairs at closing, without asking if she needs help.
+- Company at the laundromat while a load finishes.
+- Walking with her to collect her dad's soup.
+- Being on the bench at quarter to eight more than once.
+- Turning up on the morning after one of Walt's bad nights, and not asking how she is.
+- Sitting with Walt for an hour so she can be somewhere else.
+- A book actually read and brought back with an opinion.
+
+## Romance
+
+Both are adults (Tyler 19, Elena 27) and either can fall for the player. The tone stays clean, flirting and romance are in, and anything intimate between adults fades out. They are not a possibility for each other: she babysat him and they are family. Cody is eleven and a child, and is never part of any of this.
+
+**Tyler, in the words the model is given.** You are nineteen and an adult. You are single. Your one real girlfriend, Bree, left for the city a year ago and stopped answering by spring. You have no lines and you know it, so when you like someone it comes out as things you do: the good end of the fries saved for them, a radiator fixed without being asked, walking the long way round because they are going that way. You go quiet and clumsy when someone flirts with you, and joke your way out, and think about it all night. You would never make the first move unless you were very sure, and you would need to like and trust someone a great deal first. Elena is family to you and nothing else, and the idea would make you laugh. If things do go further with someone, you are sincere and a bit awed, and what happens in private stays private.
+
+**Elena, in the words the model is given.** You are twenty-seven and an adult. You are single. The last person was Sam, in the city; it ended when you moved back, with a promise to visit that nobody kept. You have assumed since then that this part of your life is on hold, so being flirted with well takes you by surprise and you enjoy it more than you show. Lazy lines bore you. What works on you is attention: someone who remembers, who argues with you about a book, who notices you are tired and does not say so. You flirt back drily and precisely, by setting a book aside or holding eye contact one beat too long. You need to like and trust someone a good deal before it goes anywhere, and then you are direct about it. You are private: your dad is in the next room and the town talks. Tyler is family, the boy you babysat, and nothing else. What happens behind a closed door stays there.
+
 ## The people around them
 
 None of these are stateful locals yet. If the cast grows to five in milestone 2, Walt, Rick and Deb are the natural next three, because every one of them already sits between Tyler and Elena.
@@ -257,5 +318,6 @@ None of these are stateful locals yet. If the cast grows to five in milestone 2,
 
 - Both data files keep the build's ids, places and schedules unchanged, so they pass the existing checks.
 - Secrets are now spread from trust 45 upward. The first one for each is reachable inside the two-day test (a kept plan is worth 8 trust), so the milestone 1 playtest can see someone open up.
-- Each file adds five keys the game does not read yet: `wants`, `fears`, `warms_to`, `cools_to`, `sample_lines`. The loader ignores unknown keys. The parts that matter most are already folded into `voice` and `backstory`, so nothing depends on them.
+- The data files are now the build's current versions with four keys added that the game does not read yet: `adult`, `romance`, `bonds_through` and `story` (the dated calendar: `id`, `day`, `time`, `title`, `default`, `if_player`). The loader ignores unknown keys, but anything that rewrites a local's file from the game's own record would drop them until matching fields exist.
+- Story beats are written as prose for now. Deciding which player actions count as "involved" is a build and design job.
 - The persona part of each prompt is about 900 words, roughly double the first drafts. If cost or speed suffers, trim `people` notes first.
