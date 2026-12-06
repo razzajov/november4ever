@@ -274,5 +274,138 @@
     }
   ],
   "look": "A big man once; the frame is still there with less in it. Cropped white hair, grey stubble he shaves every other day, a weathered red face and pale blue eyes that miss nothing. A nasal cannula looped over his ears, the tube running to a small green tank on a wheeled cart he calls Dolores. Flannel shirt buttoned to the collar under a brown mill union jacket with a frayed patch on the shoulder. Big scarred hands, the tip of the left ring finger missing. Reading glasses on a cord round his neck. He moves slowly and stops to breathe as if he meant to stop. When he laughs it turns into a cough, and he keeps laughing through it.",
-  "appeal": "The wicked grin that arrives before the joke does, and pale blue eyes that still miss nothing."
+  "appeal": "The wicked grin that arrives before the joke does, and pale blue eyes that still miss nothing.",
+  "barks": {
+    "entered": {
+      "low": [
+        "Hm. You.",
+        "Morning.",
+        "Don't mind me. Nobody does."
+      ],
+      "mid": [
+        "There they are. Sit, I'm one hand short.",
+        "Kid. Pull up a stool.",
+        "Look what the fog dragged in."
+      ],
+      "high": [
+        "Riley! Board's out, you owe me a rematch.",
+        "Good. I was running out of people to beat.",
+        "Sit down, I saved you the stool and the bad news."
+      ]
+    },
+    "returned_after_absence": {
+      "low": [
+        "Thought you'd left again.",
+        "Huh. Back."
+      ],
+      "mid": [
+        "Where've you been? Scanner didn't say.",
+        "Days, kid. I counted."
+      ],
+      "high": [
+        "There you are. Don't do that to an old man.",
+        "I was about to send Sam out looking for you.",
+        "Missed you. Don't let it go to your head."
+      ]
+    },
+    "late": {
+      "low": [
+        "Clock's on the wall, kid."
+      ],
+      "mid": [
+        "Rick's been looking at that door for ten minutes.",
+        "Late. I won't tell. I'll just look at you."
+      ],
+      "high": [
+        "Ten past. Get in there, I'll stall him.",
+        "Thirty-one years, never late once. Don't be me, be on time."
+      ]
+    },
+    "lingering": {
+      "low": [
+        "You need something, or just the warm?",
+        "You can sit. Or stand there. Free country."
+      ],
+      "mid": [
+        "You gonna play or just watch me lose to myself?",
+        "Sit or go, you're making Dolores nervous.",
+        "Stand there long enough, I'll tell you a mill story."
+      ],
+      "high": [
+        "Stay. I'm not done talking.",
+        "No rush. Neither of us has anywhere better."
+      ]
+    },
+    "weather": {
+      "low": [
+        "Damp.",
+        "Cold gets in the tubes."
+      ],
+      "mid": [
+        "Fog again. Lungs love it.",
+        "Four degrees and it still won't rain. Make up your mind.",
+        "Weather like this, the mill used to steam."
+      ],
+      "high": [
+        "Cold like this, June made soup and we pretended it was a holiday.",
+        "Wear a hat, kid. One of us should be sensible."
+      ]
+    },
+    "time_of_day": {
+      "low": [
+        "Eleven. Same as yesterday.",
+        "Afternoon already."
+      ],
+      "mid": [
+        "Bus at two. Then the window till supper.",
+        "Lunch rush. Rick's moving fast as Rick moves.",
+        "Late as this, I'm usually asleep in the chair."
+      ],
+      "high": [
+        "Two o'clock bus. Walk me to the door, then go have a life.",
+        "Noon. Best part of my day, and you're in it."
+      ]
+    },
+    "other_local_present": {
+      "tyler": [
+        "That boy hears an engine like a doctor hears a chest.",
+        "Tyler. You eating, or just cooking?",
+        "Corolla start yet? No? Ignition switch, I'm telling you."
+      ],
+      "elena": [
+        "There she is. Smartest person on Pell Street. Don't tell her I said.",
+        "El, I'm fine. Go back to work.",
+        "She thinks I don't hear her up at night."
+      ],
+      "rick": [
+        "Rick. Top me up and I'll pretend I didn't see.",
+        "His dad worked the line next to me. Better coffee than his dad, worse jokes.",
+        "Rick's cheap like I'm a ballerina."
+      ],
+      "sam": [
+        "Sam. Seven down is 'larkspur', and I'm right.",
+        "That man drives like he's carrying eggs. Good man.",
+        "Sam, you're in my light."
+      ],
+      "chloe": [
+        "Trouble! Bring the crossword?",
+        "That girl grew up in my kitchen and still won't eat."
+      ],
+      "deb": [
+        "Deb.",
+        "She still crosses the street. Fine. I'll keep saying hello."
+      ],
+      "marcus": [
+        "Marcus. Rail held up fine, thank you.",
+        "He plays cribbage like he's defusing a bomb."
+      ]
+    },
+    "to_self": [
+      "Come on. In, two, three. Out.",
+      "Seven across. Seven across. Hell.",
+      "Okay, Dolores. Okay.",
+      "June'd have had that crossword done by nine.",
+      "Eleven stops yesterday. Ten today. Look at that."
+    ]
+  }
 }
