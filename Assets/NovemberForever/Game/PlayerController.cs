@@ -7,8 +7,8 @@ namespace NovemberForever.Game
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerController : MonoBehaviour
     {
-        public float WalkSpeed = 2.0f;
-        public float BriskSpeed = 3.4f;
+        public float WalkSpeed = 3.2f;
+        public float BriskSpeed = 5.0f;
         public float MouseSensitivity = 0.12f;
         public float Yaw;
         public float Pitch = 10f;

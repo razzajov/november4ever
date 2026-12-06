@@ -13,7 +13,7 @@ namespace NovemberForever.Game
     {
         public string Id;
         public LocalDef Def;
-        public float WalkSpeed = 1.5f;
+        public float WalkSpeed = 1.8f;
         /// <summary>Small sideways offset so two locals at one place do not stand inside each other.</summary>
         public Vector3 PlaceOffset;
 
@@ -90,7 +90,7 @@ namespace NovemberForever.Game
                 {
                     Vector3 beside = player.position + player.right * 0.95f;
                     float gap = Vector3.Distance(transform.position, beside);
-                    if (gap > 0.35f) MoveToward(beside, Mathf.Min(3.6f, 1.2f + gap * 1.5f), dt);
+                    if (gap > 0.35f) MoveToward(beside, Mathf.Min(5.6f, 1.6f + gap * 2f), dt);
                     Face(game.Player.IsWalking ? player.forward : toPlayer, dt);
                 }
                 else if (MoveTag == "turn_away")
