@@ -1,0 +1,25 @@
+{
+  "town_name": "Harlan Mills",
+  "weather": "Overcast, 4 degrees, damp. It has not properly rained or cleared in weeks",
+  "clock": {
+    "real_minutes_per_day": 24,
+    "typing_time_scale": 0.08,
+    "start_day": 1,
+    "start_time": "07:30",
+    "wake_time": "07:00",
+    "gossip_time": "16:00"
+  },
+  "locals": ["tyler", "elena"],
+  "places": [
+    { "id": "diner", "name": "the Lamplight Diner", "public": true },
+    { "id": "diner_door", "name": "the sidewalk outside the Lamplight Diner", "public": true },
+    { "id": "library", "name": "the public library", "public": true },
+    { "id": "library_door", "name": "the library steps", "public": true },
+    { "id": "bench", "name": "the bench by the library", "public": true },
+    { "id": "bus_stop", "name": "the bus shelter", "public": true },
+    { "id": "laundromat_door", "name": "the laundromat", "public": true },
+    { "id": "flats_tyler_door", "name": "the Garrow Street flats", "visible": false },
+    { "id": "flats_elena_door", "name": "the flats on Pell Street", "visible": false },
+    { "id": "player_home_door", "name": "the room above the laundromat", "visible": false }
+  ]
+}

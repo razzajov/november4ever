@@ -1,0 +1,167 @@
+using System.Collections.Generic;
+
+namespace NovemberForever.Sim
+{
+    // ---- Definitions: read from data files, never changed at runtime. ----
+
+    public class WorldDef
+    {
+        public string TownName = "town";
+        public string Weather = "overcast";
+        public ClockDef Clock = new ClockDef();
+        public List<PlaceDef> Places = new List<PlaceDef>();
+        public List<string> Locals = new List<string>();
+
+        public PlaceDef Place(string id)
+        {
+            foreach (var p in Places) if (p.Id == id) return p;
+            return null;
+        }
+    }
+
+    public class ClockDef
+    {
+        public double RealMinutesPerDay = 24;
+        /// <summary>How fast the world runs while the player is typing. 1 is normal.</summary>
+        public double TypingTimeScale = 0.08;
+        public int StartDay = 1;
+        public string StartTime = "07:30";
+        public string WakeTime = "07:00";
+        public string GossipTime = "16:00";
+    }
+
+    public class PlaceDef
+    {
+        /// <summary>Also the name of the anchor in the town scene that marks this place.</summary>
+        public string Id;
+        public string Name;
+        /// <summary>False for places the player cannot follow someone into, such as a home.</summary>
+        public bool Visible = true;
+        /// <summary>Somewhere two people could arrange to meet.</summary>
+        public bool Public;
+    }
+
+    public class PlayerDef
+    {
+        public string Name = "You";
+        public int Age;
+        public string About = "";
+        public string Home;
+    }
+
+    public class LocalDef
+    {
+        public string Id;
+        public string Name;
+        public string FullName;
+        public int Age;
+        public string Job;
+        public string Backstory = "";
+        /// <summary>Voice notes for the model: how this person talks.</summary>
+        public string Voice = "";
+        public List<string> Troubles = new List<string>();
+        public List<RelationDef> People = new List<RelationDef>();
+        public List<PrivateDef> Private = new List<PrivateDef>();
+        /// <summary>What this local knows about the player character before play starts.</summary>
+        public string KnowsPlayer = "";
+        public int StartWarmth = 45;
+        public int StartTrust = 35;
+        public string StartMood = "neutral";
+        public string Home;
+        public List<BlockDef> Schedule = new List<BlockDef>();
+        public List<string> FallbackLines = new List<string>();
+        /// <summary>RGB 0..1, the grey-box capsule and portrait tint.</summary>
+        public float[] Color = { 0.6f, 0.6f, 0.6f };
+    }
+
+    public class RelationDef
+    {
+        /// <summary>A local's id when the person is one of the stateful locals, otherwise empty.</summary>
+        public string Id;
+        public string Name;
+        public string Note;
+    }
+
+    public class PrivateDef
+    {
+        public string Text;
+        /// <summary>Trust at or above which the local would open up about this.</summary>
+        public int Trust = 60;
+    }
+
+    public class BlockDef
+    {
+        public string From;
+        public string To;
+        public string Place;
+        public string Activity;
+        /// <summary>An obligation, such as a shift. Plans cannot pull the local away from it.</summary>
+        public bool Fixed;
+    }
+
+    // ---- State: changes during play and is saved. ----
+
+    public class LocalState
+    {
+        public string Id;
+        public string Mood = "neutral";
+        public string Posture = "none";
+        /// <summary>0..100, how much they like the player.</summary>
+        public int Warmth;
+        /// <summary>0..100, how far they would rely on or confide in the player.</summary>
+        public int Trust;
+        /// <summary>Rolling summary of everything between them and the player.</summary>
+        public string Summary = "";
+        public List<Fact> Facts = new List<Fact>();
+        public List<Commitment> Plans = new List<Commitment>();
+        public int Conversations;
+        public double LastTalkAbs = -1;
+    }
+
+    public class Fact
+    {
+        public int Day;
+        public int Minute;
+        public string Text;
+        /// <summary>"direct", "gossip" or "plan".</summary>
+        public string Kind = "direct";
+        public bool Pinned;
+    }
+
+    public class Commitment
+    {
+        public string Id;
+        public int Day;
+        public int Minute;
+        public string Place;
+        public string Note;
+        /// <summary>"pending", "kept" or "broken".</summary>
+        public string Status = "pending";
+    }
+
+    public class SaveData
+    {
+        public int Version = 1;
+        public int Day;
+        public double MinuteOfDay;
+        public float PlayerX;
+        public float PlayerZ;
+        public bool HasPlayerPosition;
+        public double LastGossipAbs = -1;
+        public List<LocalState> Locals = new List<LocalState>();
+    }
+
+    public static class Tags
+    {
+        public static readonly string[] Moods = { "neutral", "guarded", "smirk", "irritated", "distracted", "sigh", "warm", "hurt" };
+        public static readonly string[] Postures = { "none", "hands_in_pockets", "arms_crossed", "looking_at_phone", "rubbing_neck", "holding_coffee", "smoking", "leaning" };
+        public static readonly string[] Moves = { "walk_with", "stop", "turn_away", "leave" };
+
+        public static bool Has(string[] set, string value)
+        {
+            if (value == null) return false;
+            for (int i = 0; i < set.Length; i++) if (set[i] == value) return true;
+            return false;
+        }
+    }
+}

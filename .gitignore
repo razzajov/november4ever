@@ -34,3 +34,17 @@ crashlytics-build.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# Character pipeline work files (raw meshes, checks); game-ready files are exported to Assets/Characters
+/Tools/Characters/out/
+
+# Raw library clips copied in for import; the extracted .anim clips in Animation/Clips are what the game uses
+/Assets/Characters/Animation/_Source/
+/Assets/Characters/Animation/_Source.meta
+
+# Command-line harness build output
+/Tools/SimCli/bin/
+/Tools/SimCli/*-save.json
+
+# Lock file the threads use to take turns running Unity
+/.unity-busy

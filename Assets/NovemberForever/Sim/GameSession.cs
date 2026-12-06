@@ -1,0 +1,106 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace NovemberForever.Sim
+{
+    /// <summary>
+    /// The whole simulation with no graphics: data, clock, residents, conversation, save.
+    /// The Unity layer and the command-line harness both drive this.
+    /// </summary>
+    public sealed class GameSession
+    {
+        public WorldDef World;
+        public PlayerDef Player;
+        public GameClock Clock;
+        public ResidentSim Residents;
+        public ConversationEngine Conversation;
+        public LlmSettings Llm;
+        public string SavePath;
+        public float PlayerX, PlayerZ;
+        public bool HasPlayerPosition;
+
+        /// <summary>Loads every data file under dataDir. llm may be null to build the real client from llm.json.</summary>
+        public static GameSession Load(string dataDir, string envFilePath, string savePath, ILlmClient llm = null)
+        {
+            var g = new GameSession();
+            g.World = Json.Parse<WorldDef>(File.ReadAllText(Path.Combine(dataDir, "world.json")));
+            g.Player = Json.Parse<PlayerDef>(File.ReadAllText(Path.Combine(dataDir, "player.json")));
+
+            var locals = new List<LocalDef>();
+            foreach (var id in g.World.Locals)
+            {
+                var def = Json.Parse<LocalDef>(File.ReadAllText(Path.Combine(dataDir, "locals", id + ".json")));
+                string problem = Validate(def, g.World);
+                if (problem != null) throw new InvalidDataException("locals/" + id + ".json: " + problem);
+                locals.Add(def);
+            }
+
+            int startMinute = Math.Max(0, TimeUtil.ParseHm(g.World.Clock.StartTime));
+            g.Clock = new GameClock(g.World.Clock.StartDay, startMinute);
+            g.Clock.RealSecondsPerDay = g.World.Clock.RealMinutesPerDay * 60.0;
+            g.Clock.AddDaily(g.World.Clock.GossipTime, "gossip");
+
+            g.Residents = new ResidentSim(g.World, g.Player, locals, g.Clock);
+
+            if (llm == null)
+            {
+                g.Llm = LlmSettings.Load(File.ReadAllText(Path.Combine(dataDir, "llm.json")), EnvFile.Read(envFilePath));
+                llm = new OpenAiCompatClient(g.Llm);
+            }
+            g.Conversation = new ConversationEngine(g.Residents, llm);
+            g.SavePath = savePath;
+            return g;
+        }
+
+        static string Validate(LocalDef def, WorldDef world)
+        {
+            if (def == null || string.IsNullOrEmpty(def.Id) || string.IsNullOrEmpty(def.Name)) return "needs an id and a name";
+            if (string.IsNullOrEmpty(def.FullName)) def.FullName = def.Name;
+            if (world.Place(def.Home ?? "") == null) return "home '" + def.Home + "' is not a place in world.json";
+            if (!Tags.Has(Tags.Moods, def.StartMood)) return "start_mood '" + def.StartMood + "' is not a mood";
+            foreach (var b in def.Schedule)
+            {
+                if (world.Place(b.Place ?? "") == null) return "schedule place '" + b.Place + "' is not a place in world.json";
+                int from = TimeUtil.ParseHm(b.From), to = TimeUtil.ParseHm(b.To);
+                if (from < 0 || to < 0 || to <= from) return "schedule block " + b.From + "-" + b.To + " is not a valid time range";
+            }
+            return null;
+        }
+
+        /// <summary>Move time forward by real seconds, then let residents react.</summary>
+        public void Advance(double realSeconds, double scale = 1.0)
+        {
+            Clock.Advance(realSeconds, scale);
+            Residents.Tick();
+        }
+
+        /// <summary>Sleep until the wake time on the next morning.</summary>
+        public void SleepUntilMorning()
+        {
+            int wake = Math.Max(0, TimeUtil.ParseHm(World.Clock.WakeTime));
+            int day = Clock.MinuteOfDay < wake ? Clock.Day : Clock.Day + 1;
+            Clock.SkipTo(day, wake);
+            Residents.Tick();
+        }
+
+        public void Save()
+        {
+            if (string.IsNullOrEmpty(SavePath)) return;
+            var data = new SaveData();
+            Residents.WriteTo(data);
+            data.PlayerX = PlayerX; data.PlayerZ = PlayerZ; data.HasPlayerPosition = HasPlayerPosition;
+            SaveSystem.Save(SavePath, data);
+        }
+
+        /// <summary>True when a save was found and restored.</summary>
+        public bool TryLoadSave()
+        {
+            var data = SaveSystem.Load(SavePath);
+            if (data == null) return false;
+            Residents.ReadFrom(data);
+            PlayerX = data.PlayerX; PlayerZ = data.PlayerZ; HasPlayerPosition = data.HasPlayerPosition;
+            return true;
+        }
+    }
+}

@@ -1,0 +1,289 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using NovemberForever.Sim;
+
+namespace NovemberForever.SimCli
+{
+    /// <summary>Returns queued replies. "THROW" makes the call fail like a dead connection.</summary>
+    sealed class ScriptedLlm : ILlmClient
+    {
+        public readonly Queue<string> Replies = new Queue<string>();
+        public readonly List<IList<ChatMessage>> Calls = new List<IList<ChatMessage>>();
+
+        public Task<string> Complete(IList<ChatMessage> messages, CancellationToken cancel)
+        {
+            Calls.Add(new List<ChatMessage>(messages));
+            string next = Replies.Count > 0 ? Replies.Dequeue() : "THROW";
+            if (next == "THROW") throw new LlmException("scripted failure");
+            return Task.FromResult(next);
+        }
+    }
+
+    static class Tests
+    {
+        static int failed, passed;
+
+        static void Check(bool ok, string what)
+        {
+            if (ok) passed++;
+            else { failed++; Console.WriteLine("FAIL: " + what); }
+        }
+
+        const string Ok = "{\"say\":\"Hey.\",\"mood\":\"neutral\",\"posture\":\"hands_in_pockets\",\"move\":\"stop\",\"feel\":0,\"plan\":null}";
+        const string Sum = "{\"summary\":\"We talked.\",\"facts\":[\"Riley offered me twenty dollars for Cody's trip.\"]}";
+
+        static GameSession New(ScriptedLlm llm, string save = null)
+        {
+            string root = Path.GetDirectoryName(EnvFile.FindUpwards(Directory.GetCurrentDirectory(), "CLAUDE.md", 6));
+            return GameSession.Load(Path.Combine(root, "Assets", "StreamingAssets", "Data"), null, save, llm);
+        }
+
+        public static async Task<int> Run()
+        {
+            Clock();
+            Whereabouts();
+            await Tagging();
+            await FailedCalls();
+            await Plans();
+            await MemoryAndGossip();
+            await SaveRoundTrip();
+            await PromptContents();
+            Console.WriteLine(passed + " checks passed, " + failed + " failed.");
+            return failed == 0 ? 0 : 1;
+        }
+
+        static void Clock()
+        {
+            var c = new GameClock(1, 0);
+            c.RealSecondsPerDay = 24 * 60;
+            var fired = new List<string>();
+            int days = 0;
+            c.AddDaily("16:00", "gossip");
+            c.Fired += (id, day) => fired.Add(id + day);
+            c.DayStarted += d => days++;
+            c.Advance(60);
+            Check(Math.Abs(c.MinuteOfDay - 60) < 0.001, "one real minute is one game hour at 24 minutes a day");
+            c.Advance(60, 0.08);
+            Check(Math.Abs(c.MinuteOfDay - 64.8) < 0.001, "typing scale slows the clock");
+            c.Advance(24 * 60);
+            Check(c.Day == 2 && days == 1, "a day takes 24 real minutes");
+            Check(fired.Count == 1 && fired[0] == "gossip1", "daily event fires once when crossed");
+            c.SkipTo(4, 7 * 60);
+            Check(c.Day == 4 && fired.Count == 3 && days == 3, "skipping fires the events in between");
+            c.Paused = true; c.Advance(1000);
+            Check(c.Day == 4 && Math.Abs(c.MinuteOfDay - 420) < 0.001, "paused clock does not move");
+            Check(c.Weekday == "Thu", "weekday follows the day counter");
+        }
+
+        static void Whereabouts()
+        {
+            var g = New(new ScriptedLlm());
+            g.Clock.Set(1, 7 * 60);
+            Check(g.Residents.WhereIs("tyler").Place == "diner" && g.Residents.WhereIs("tyler").Fixed, "Tyler is on shift at 7");
+            g.Clock.Set(1, 10 * 60 + 10);
+            Check(g.Residents.WhereIs("tyler").Place == "diner_door", "Tyler is out front on his break");
+            g.Clock.Set(1, 15 * 60 + 30);
+            Check(g.Residents.WhereIs("tyler").Place == "library" && g.Residents.WhereIs("elena").Place == "library", "both are in the library at 15:30");
+            g.Clock.Set(1, 23 * 60);
+            Check(g.Residents.WhereIs("elena").Place == "flats_elena_door", "Elena is home at night");
+            string what;
+            g.Clock.Set(1, 14 * 60 + 30);
+            Check(g.Residents.MinutesToObligation("tyler", out what) == 30, "Tyler has 30 minutes before the library");
+        }
+
+        static async Task Tagging()
+        {
+            var llm = new ScriptedLlm();
+            var g = New(llm);
+            g.Clock.Set(1, 10 * 60 + 5);
+
+            llm.Replies.Enqueue("```json\n{\"say\":\"Tyler: *shrugs* Yeah, it's whatever.\",\"mood\":\"SMIRK\",\"posture\":\"juggling\",\"move\":\"fly\",\"feel\":99}\n```");
+            var r = await g.Conversation.Begin("tyler");
+            Check(!r.Failed, "a fenced reply with bad tags still parses");
+            Check(r.Say == "shrugs Yeah, it's whatever.", "name prefix and asterisks are stripped: " + r.Say);
+            Check(r.Mood == "smirk", "mood is case-insensitive");
+            Check(r.Posture == "none", "unknown posture keeps the old one");
+            Check(r.Move == "stop", "unknown move becomes stop");
+            Check(r.Feel == 2, "feel is clamped");
+            Check(g.Residents.States["tyler"].Mood == "smirk", "valid mood is saved to the local");
+
+            llm.Replies.Enqueue("{\"say\":\"" + new string('a', 200) + ". " + new string('b', 200) + ".\",\"mood\":\"warm\",\"posture\":\"smoking\",\"move\":\"walk_with\",\"feel\":-7}");
+            r = await g.Conversation.Say("x[y]\nz" + new string('q', 500));
+            Check(r.Say.Length <= ConversationEngine.MaxSayChars, "long lines are cut");
+            Check(r.Feel == -2, "negative feel is clamped");
+            var sent = llm.Calls[llm.Calls.Count - 1];
+            string lastUser = sent[sent.Count - 1].Content;
+            Check(lastUser.Length <= ConversationEngine.MaxPlayerChars && !lastUser.Contains("[") && !lastUser.Contains("\n"), "player input is capped and cannot fake stage directions");
+
+            // Warmth cannot run away inside one conversation.
+            int before = g.Residents.States["tyler"].Warmth;
+            for (int i = 0; i < 10; i++)
+            {
+                llm.Replies.Enqueue("{\"say\":\"Ha.\",\"mood\":\"warm\",\"posture\":\"none\",\"move\":\"stop\",\"feel\":2}");
+                await g.Conversation.Say("you're the best");
+            }
+            Check(g.Residents.States["tyler"].Warmth - before <= 8, "warmth gain is capped per conversation");
+        }
+
+        static async Task FailedCalls()
+        {
+            var llm = new ScriptedLlm();
+            var g = New(llm);
+            g.Clock.Set(1, 10 * 60 + 5);
+            llm.Replies.Enqueue("THROW"); llm.Replies.Enqueue("THROW");
+            var r = await g.Conversation.Begin("tyler");
+            Check(r.Failed && r.Say.Length > 0 && Tags.Has(Tags.Moods, r.Mood) && Tags.Has(Tags.Moves, r.Move), "a dead call gives a safe line with valid tags");
+
+            llm.Replies.Enqueue("I'm sorry, I can't help with that.");
+            llm.Replies.Enqueue(Ok);
+            r = await g.Conversation.Say("hello?");
+            Check(!r.Failed && r.Say == "Hey.", "a non-JSON reply is retried once");
+            Check(llm.Calls.Count == 4, "exactly one retry per line");
+
+            llm.Replies.Enqueue("{\"say\":\"\",\"mood\":\"warm\"}"); llm.Replies.Enqueue("{\"mood\":\"warm\"}");
+            r = await g.Conversation.Say("anyone there");
+            Check(r.Failed, "an empty line counts as a failure");
+            Check(g.Conversation.Active, "the conversation survives failures");
+
+            llm.Replies.Enqueue("THROW");
+            await g.Conversation.End("goodbye");
+            Check(!g.Conversation.Active, "ending works when the memory call fails");
+            Check(g.Residents.States["tyler"].Facts.Count == 1, "a failed memory call still leaves a plain fact");
+        }
+
+        static async Task Plans()
+        {
+            var llm = new ScriptedLlm();
+            var g = New(llm);
+            g.Clock.Set(1, 10 * 60 + 5);
+            var sim = g.Residents;
+
+            Check(sim.TryAcceptPlan("tyler", new PlanProposal { Place = "moon", Day = "today", Time = "15:00" }).Accepted == null, "unknown place is rejected");
+            Check(sim.TryAcceptPlan("tyler", new PlanProposal { Place = "flats_tyler_door", Day = "today", Time = "19:00" }).Accepted == null, "a home is not a meeting place");
+            Check(sim.TryAcceptPlan("tyler", new PlanProposal { Place = "bench", Day = "today", Time = "12:00" }).Accepted == null, "cannot meet during a shift somewhere else");
+            Check(sim.TryAcceptPlan("tyler", new PlanProposal { Place = "bench", Day = "today", Time = "09:00" }).Accepted == null, "cannot meet in the past");
+            Check(sim.TryAcceptPlan("tyler", new PlanProposal { Place = "bench", Day = "someday", Time = "17:00" }).Accepted == null, "day must be today or tomorrow");
+            Check(sim.TryAcceptPlan("tyler", new PlanProposal { Place = "bench", Day = "today", Time = "3am" }).Accepted == null, "time must parse");
+            Check(sim.TryAcceptPlan("tyler", new PlanProposal { Place = "diner", Day = "today", Time = "12:00" }).Accepted != null, "can meet at work during the shift");
+
+            llm.Replies.Enqueue("{\"say\":\"Yeah, alright. Bench at five.\",\"mood\":\"neutral\",\"posture\":\"smoking\",\"move\":\"stop\",\"feel\":1,\"plan\":{\"place\":\"bench\",\"day\":\"today\",\"time\":\"17:00\",\"note\":\"hang out\"}}");
+            var r = await g.Conversation.Begin("tyler");
+            Check(r.Plan != null && r.Plan.Minute == 17 * 60, "a valid plan from the model is accepted");
+            llm.Replies.Enqueue(Sum);
+            await g.Conversation.End("goodbye");
+
+            g.Clock.SkipTo(1, 16 * 60 + 50); sim.Tick();
+            Check(sim.WhereIs("tyler").Place == "bench" && sim.WhereIs("tyler").ForPlan, "Tyler goes to the bench early for the plan");
+            int trust = sim.States["tyler"].Trust, warmth = sim.States["tyler"].Warmth;
+            g.Clock.SkipTo(1, 18 * 60 + 5); sim.Tick();
+            Check(sim.States["tyler"].Trust == trust - 12 && sim.States["tyler"].Warmth == warmth - 8, "standing him up costs trust and warmth");
+            Check(sim.States["tyler"].Facts.Exists(f => f.Pinned && f.Text.Contains("never showed")), "he remembers being stood up");
+            Check(sim.WhereIs("tyler").Place == "laundromat_door", "after waiting he goes back to his day");
+
+            // Kept plan.
+            Check(sim.TryAcceptPlan("elena", new PlanProposal { Place = "laundromat_door", Day = "tomorrow", Time = "17:15" }).Accepted != null, "Elena accepts a plan for tomorrow");
+            g.Clock.SkipTo(2, 17 * 60 + 10); sim.Tick();
+            trust = sim.States["elena"].Trust;
+            llm.Replies.Enqueue(Ok);
+            await g.Conversation.Begin("elena");
+            Check(sim.States["elena"].Trust == trust + 8, "showing up builds trust");
+            Check(llm.Calls[llm.Calls.Count - 1][1].Content.Contains("as arranged"), "she is told you came as arranged");
+            llm.Replies.Enqueue("THROW");
+            await g.Conversation.End("goodbye");
+
+            // A plan the game rejects is corrected on the next line.
+            g.Clock.Set(3, 10 * 60 + 5);
+            llm.Replies.Enqueue("{\"say\":\"Sure, noon at the bench.\",\"mood\":\"neutral\",\"posture\":\"none\",\"move\":\"stop\",\"feel\":0,\"plan\":{\"place\":\"bench\",\"day\":\"today\",\"time\":\"12:00\"}}");
+            r = await g.Conversation.Begin("tyler");
+            Check(r.Plan == null && r.PlanRejected != null, "a plan during his shift is rejected");
+            llm.Replies.Enqueue(Ok);
+            await g.Conversation.Say("great");
+            var last = llm.Calls[llm.Calls.Count - 1];
+            Check(last[last.Count - 1].Content.Contains("cannot actually make the plan"), "the local is told to take the plan back");
+        }
+
+        static async Task MemoryAndGossip()
+        {
+            var llm = new ScriptedLlm();
+            var g = New(llm);
+            g.Clock.Set(1, 10 * 60 + 5);
+            llm.Replies.Enqueue(Ok);
+            await g.Conversation.Begin("tyler");
+            llm.Replies.Enqueue(Ok);
+            await g.Conversation.Say("I can cover Cody's trip money");
+            llm.Replies.Enqueue("{\"summary\":\"" + new string('s', 900) + "\",\"facts\":[\"Riley offered me twenty dollars for Cody's trip.\",\"ok\",\"b is a real fact here.\",\"c is a real fact here.\",\"d is a real fact here.\"]}");
+            await g.Conversation.End("goodbye");
+            var t = g.Residents.States["tyler"];
+            Check(t.Summary.Length <= 601, "summary is capped");
+            Check(t.Facts.Count == 3, "at most three facts per conversation, junk dropped");
+            Check(g.Conversation.Turns.Count == 0, "the transcript is not kept");
+
+            g.Clock.SkipTo(1, 16 * 60 + 1);
+            var e = g.Residents.States["elena"];
+            Check(e.Facts.Count == 1 && e.Facts[0].Kind == "gossip" && e.Facts[0].Text.StartsWith("Tyler told me"), "Elena hears about it from Tyler at four");
+            g.Clock.SkipTo(2, 16 * 60 + 1);
+            Check(e.Facts.Count == 1 && t.Facts.Count == 3, "gossip does not repeat or bounce back");
+
+            for (int i = 0; i < 30; i++) g.Residents.AddFact("tyler", "filler fact number " + i, "direct");
+            Check(t.Facts.Count == ResidentSim.MaxFacts, "facts are capped");
+
+            // A walk-up with nothing said leaves no memory and makes no memory call.
+            int calls = llm.Calls.Count;
+            llm.Replies.Enqueue(Ok);
+            await g.Conversation.Begin("elena");
+            await g.Conversation.End("player_walked_off");
+            Check(llm.Calls.Count == calls + 1, "no memory call when the player said nothing");
+        }
+
+        static async Task SaveRoundTrip()
+        {
+            string path = Path.Combine(Path.GetTempPath(), "nf-test-" + Guid.NewGuid().ToString("N") + ".json");
+            var llm = new ScriptedLlm();
+            var g = New(llm, path);
+            g.Clock.Set(2, 14 * 60 + 15.5);
+            llm.Replies.Enqueue("{\"say\":\"Hey.\",\"mood\":\"warm\",\"posture\":\"leaning\",\"move\":\"stop\",\"feel\":2,\"plan\":{\"place\":\"bench\",\"day\":\"tomorrow\",\"time\":\"14:30\",\"note\":\"coffee\"}}");
+            await g.Conversation.Begin("tyler");
+            llm.Replies.Enqueue(Ok);
+            await g.Conversation.Say("hi");
+            llm.Replies.Enqueue(Sum);
+            await g.Conversation.End("goodbye");
+            g.PlayerX = 12.5f; g.PlayerZ = -3; g.HasPlayerPosition = true;
+            g.Save();
+
+            var h = New(new ScriptedLlm(), path);
+            Check(h.TryLoadSave(), "save loads");
+            var a = g.Residents.States["tyler"]; var b = h.Residents.States["tyler"];
+            Check(h.Clock.Day == 2 && Math.Abs(h.Clock.MinuteOfDay - g.Clock.MinuteOfDay) < 0.001, "clock is restored");
+            Check(b.Mood == a.Mood && b.Posture == "hands_in_pockets" && b.Warmth == a.Warmth && b.Trust == a.Trust, "feelings are restored");
+            Check(b.Summary == "We talked." && b.Facts.Count == 1 && b.Plans.Count == 1 && b.Plans[0].Place == "bench", "memory and plans are restored");
+            Check(h.PlayerX == 12.5f && h.HasPlayerPosition, "player position is restored");
+
+            File.WriteAllText(path, "{ this is not json");
+            Check(!New(new ScriptedLlm(), path).TryLoadSave(), "a broken save is ignored, not fatal");
+            File.Delete(path);
+            Check(!New(new ScriptedLlm(), path).TryLoadSave(), "no save is fine");
+        }
+
+        static async Task PromptContents()
+        {
+            var llm = new ScriptedLlm();
+            var g = New(llm);
+            g.Clock.Set(1, 14 * 60 + 30);
+            string p = g.Conversation.BuildSystemPrompt("tyler");
+            Check(p.Contains("do not trust Riley enough") && p.Contains("GED"), "low trust: the secret is marked as kept back");
+            Check(p.Contains("In 30 minutes you have to be"), "the next obligation is in the prompt");
+            g.Residents.States["tyler"].Trust = 80;
+            Check(g.Conversation.BuildSystemPrompt("tyler").Contains("you would talk about it with Riley"), "high trust: he may open up");
+            Check(p.Length < 6000, "prompt stays small: " + p.Length);
+
+            llm.Replies.Enqueue(Ok);
+            await g.Conversation.Begin("tyler");
+            for (int i = 0; i < 20; i++) { llm.Replies.Enqueue(Ok); await g.Conversation.Say("line " + i); }
+            var last = llm.Calls[llm.Calls.Count - 1];
+            Check(last.Count <= ConversationEngine.MaxTurnsInPrompt + 1 && last[1].Role == "user", "history sent to the model is capped and starts on the player's turn");
+        }
+    }
+}
