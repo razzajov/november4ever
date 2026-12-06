@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brain Editor · November Forever</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root {
+  --bg: #e6e8e4; --panel: #f4f4f0; --panel2: #ecede8; --ink: #22282b; --muted: #677176; --line: #cdd1cb;
+  --accent: #3d6472; --accent-ink: #fff; --danger: #a3432e; --ok: #456f4c; --warn: #8a6a1c;
+  --slab: #1d2224; --subtitle: #ecd35a; --slab-ink: #d9dcd6;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #171b1d; --panel: #1f2426; --panel2: #262c2f; --ink: #dfe2dc; --muted: #8f999c; --line: #353d40;
+    --accent: #7fb0bf; --accent-ink: #10181b; --danger: #e0846e; --ok: #8fc098; --warn: #d9b65a; --slab: #101314; }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; display: grid; grid-template: "top top top" auto "nav main try" 1fr / 220px minmax(0, 1fr) minmax(360px, 34vw); }
+button, input, select, textarea { font: inherit; color: inherit; }
+header { grid-area: top; display: flex; align-items: center; gap: 14px; padding: 9px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header h1 { font-size: 15px; margin: 0; font-weight: 600; letter-spacing: .02em; }
+header .sub { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+header .grow { flex: 1; }
+nav { grid-area: nav; overflow: auto; padding: 10px 8px 30px; border-right: 1px solid var(--line); background: var(--panel); }
+nav h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 16px 8px 5px; font-weight: 600; }
+nav h3:first-child { margin-top: 4px; }
+.navitem { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: 5px; background: none; text-align: left; cursor: pointer; }
+.navitem:hover { background: var(--panel2); }
+.navitem.on { background: var(--accent); color: var(--accent-ink); }
+.navitem .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; border: 1px solid rgba(0,0,0,.25); }
+.navitem .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.navitem .badge { font-size: 10px; padding: 0 5px; border-radius: 8px; border: 1px solid currentColor; opacity: .7; }
+.navitem .dirty { font-weight: 700; }
+main { grid-area: main; overflow: auto; padding: 18px 22px 80px; }
+aside { grid-area: try; overflow: auto; border-left: 1px solid var(--line); background: var(--panel); padding: 14px 16px 60px; }
+h2 { font-size: 20px; margin: 0 0 2px; font-weight: 600; }
+.lede { color: var(--muted); margin: 0 0 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+.card > h3 { margin: 0 0 3px; font-size: 14px; font-weight: 600; }
+.card > .hint { margin: 0 0 10px; }
+.hint { color: var(--muted); font-size: 12.5px; }
+.grid { display: grid; gap: 10px 14px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+label.f { display: block; }
+label.f > span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+input[type=text], input[type=number], select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 5px 8px; }
+textarea { resize: vertical; min-height: 34px; field-sizing: content; line-height: 1.45; display: block; }
+textarea.mono, pre { font: 12.5px/1.5 Consolas, "Cascadia Mono", monospace; }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.bad { border-color: var(--danger) !important; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--panel2); border-radius: 5px; padding: 5px 11px; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+button.icon { padding: 1px 7px; font-size: 12px; background: none; }
+button.icon.del:hover { color: var(--danger); border-color: var(--danger); }
+button.add { margin-top: 4px; background: none; border-style: dashed; color: var(--muted); }
+button.link { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; }
+.rows .row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
+.rows .rowbody { flex: 1; min-width: 0; }
+.rows .rowtools { display: flex; gap: 2px; flex: none; padding-top: 3px; }
+.pair { display: grid; grid-template-columns: 170px 1fr; gap: 8px; }
+.secret { display: grid; grid-template-columns: 150px 1fr; gap: 10px; }
+.sched { display: grid; grid-template-columns: 68px 68px minmax(120px, 1fr) minmax(160px, 2fr) auto; gap: 6px; align-items: center; }
+.sched + details { margin: 4px 0 6px; }
+.block { border-left: 3px solid var(--line); padding-left: 10px; }
+.block.fixed { border-left-color: var(--accent); }
+details > summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+.range { display: grid; grid-template-columns: 1fr 62px; gap: 8px; align-items: center; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.check { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.timeline { position: relative; height: 26px; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; margin: 4px 0 2px; overflow: hidden; }
+.timeline i { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 30%, transparent); border-right: 1px solid var(--panel); font-style: normal; font-size: 10px; padding: 5px 3px; overflow: hidden; white-space: nowrap; }
+.timeline i.fixed { background: color-mix(in srgb, var(--accent) 75%, transparent); color: var(--accent-ink); }
+.timeline i.clash { background: var(--danger); }
+.ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); margin-bottom: 10px; }
+.msg { border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; border: 1px solid; position: relative; }
+.msg.error { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, var(--panel)); }
+.msg.ok { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--panel)); }
+.msg b { display: block; margin-bottom: 2px; }
+.msg ul { margin: 4px 0 0; padding-left: 18px; }
+.msg .x { position: absolute; right: 6px; top: 6px; border: 0; background: none; }
+aside h2 { font-size: 15px; }
+.tabs { display: flex; gap: 4px; margin: 12px 0 10px; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 6px 10px; color: var(--muted); }
+.tabs button.on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+pre.prompt { white-space: pre-wrap; word-break: break-word; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin: 8px 0; max-height: none; }
+.sit { font-size: 12.5px; color: var(--muted); margin: 6px 0; }
+.secrets { list-style: none; padding: 0; margin: 6px 0; font-size: 12.5px; }
+.secrets li { display: flex; gap: 8px; padding: 2px 0; }
+.pill { font-size: 11px; border-radius: 9px; padding: 0 7px; border: 1px solid var(--line); white-space: nowrap; height: 19px; line-height: 17px; flex: none; }
+.pill.share { border-color: var(--ok); color: var(--ok); }
+.pill.guard { border-color: var(--warn); color: var(--warn); }
+.pill.neg { border-color: var(--danger); color: var(--danger); }
+.talk { background: var(--slab); color: var(--slab-ink); border-radius: 8px; padding: 12px 14px; min-height: 120px; }
+.talk .you { margin: 10px 0 4px; color: #aab3b3; }
+.talk .them { margin: 4px 0 2px; color: var(--subtitle); font-size: 15px; text-shadow: 0 1px 0 #000; }
+.talk .tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0; }
+.talk .pill { border-color: #485155; color: #b9c1c1; }
+.talk .pill.neg { border-color: #c8745f; color: #e39a88; }
+.talk .pill.share { border-color: #7fae87; color: #9fcea7; }
+.talk .note { font-size: 12px; color: #e39a88; margin: 3px 0; }
+.talk .sugg { display: flex; flex-direction: column; gap: 3px; margin: 6px 0 4px; align-items: flex-start; }
+.talk .sugg button { background: #2a3134; border-color: #3c4548; color: var(--slab-ink); text-align: left; font-size: 12.5px; }
+.talk details { margin: 2px 0 8px; }
+.talk details pre { white-space: pre-wrap; word-break: break-word; color: #aab3b3; margin: 4px 0; font-size: 11.5px; }
+.talk .mem { border-top: 1px solid #3c4548; margin-top: 10px; padding-top: 8px; font-size: 13px; }
+.say { display: flex; gap: 6px; margin-top: 8px; }
+.say input { flex: 1; }
+.bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); padding: 18px 20px; width: 380px; }
+dialog::backdrop { background: rgba(0,0,0,.45); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.spin::after { content: " …"; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Brain Editor</h1>
+  <span class="sub" id="where"></span>
+  <span class="grow"></span>
+  <span class="sub" id="status"></span>
+  <button id="discard">Discard changes</button>
+  <button id="save" class="primary">Save</button>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<aside id="try"></aside>
+
+<dialog id="newlocal">
+  <h2>New local</h2>
+  <p class="hint">Creates a blank file in <code>locals/</code>. The new local stays out of the game until you switch them on.</p>
+  <label class="f"><span>Id (file name: lower-case letters, digits, underscores)</span><input type="text" id="nl-id" placeholder="marcus"></label>
+  <label class="f" style="margin-top:8px"><span>First name</span><input type="text" id="nl-name" placeholder="Marcus"></label>
+  <p class="hint" id="nl-err" style="color:var(--danger)"></p>
+  <div class="bar" style="justify-content:flex-end"><button id="nl-cancel">Cancel</button><button id="nl-ok" class="primary">Create</button></div>
+</dialog>
+
+<script>
+"use strict";
+// Everything here edits plain objects that mirror the game's data files. The server validates and writes them.
+const S = { docs: {}, tags: {}, key: {}, sel: null, msg: null, bad: new Set(), hooks: [],
+  try: { id: null, trust: 35, warmth: 45, day: 1, time: "10:05", tab: "preview", turns: [], preview: null, memory: null, busy: false, error: null, note: null, model: null } };
+
+const clone = x => JSON.parse(JSON.stringify(x));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "value") el.value = v;
+    else if (k === "checked") el.checked = true;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : String(kid));
+  return el;
+}
+
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? "POST" : "GET", headers: { "X-NF-Editor": "1", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({ error: "The editor's server sent something unreadable." }));
+  if (!r.ok) throw Object.assign(new Error(j.error || "Something went wrong."), { errors: j.errors || [j.error] });
+  return j;
+}
+
+// ---- Documents ----
+
+function takeState(state) {
+  S.tags = state.tags; S.key = state.key; S.defaults = state.prompt_defaults || {}; S.required = state.prompt_required || {};
+  S.envOverride = [state.env_base_url && "NF_LLM_BASE_URL", state.env_model && "NF_LLM_MODEL"].filter(Boolean);
+  for (const [key, doc] of Object.entries(state.docs)) {
+    const old = S.docs[key];
+    if (old && !doc.error && !same(old.draft, old.saved)) { old.hash = old.hash; continue; } // keep unsaved work
+    S.docs[key] = doc.error ? { error: doc.error, hash: doc.hash } : { saved: doc.data, draft: clone(doc.data), hash: doc.hash };
+  }
+  document.getElementById("where").textContent = state.data_dir;
+}
+const localKeys = () => Object.keys(S.docs).filter(k => k.startsWith("local:")).sort();
+const promptKeys = () => Object.keys(S.docs).filter(k => k.startsWith("prompt:")).sort();
+const dirtyKeys = () => Object.keys(S.docs).filter(k => !S.docs[k].error && !same(S.docs[k].draft, S.docs[k].saved));
+const drafts = () => Object.fromEntries(dirtyKeys().map(k => [k, S.docs[k].draft]));
+const world = () => (S.docs.world && S.docs.world.draft) || { places: [], locals: [], clock: {} };
+const playerName = () => (S.docs.player && S.docs.player.draft && S.docs.player.draft.name) || "You";
+const fileOf = key => key.startsWith("local:") ? "locals/" + key.slice(6) + ".json" : key.startsWith("prompt:") ? "prompts/" + key.slice(7) : key + ".json";
+
+function changed() {
+  for (const hook of S.hooks) hook();
+  chrome();
+}
+
+function chrome() {
+  const n = dirtyKeys().length;
+  const save = document.getElementById("save");
+  save.textContent = n ? "Save " + n + (n === 1 ? " file" : " files") : "Saved";
+  save.disabled = !n;
+  document.getElementById("discard").disabled = !n;
+  document.getElementById("status").textContent = n ? "Unsaved: " + dirtyKeys().map(fileOf).join(", ") : "";
+  renderNav();
+}
+
+// ---- Bound controls ----
+
+function inp(obj, key, o = {}) {
+  const el = h("input", { type: o.num ? "number" : "text", placeholder: o.ph, min: o.min, max: o.max, step: o.step, value: obj[key] ?? "", title: o.title,
+    oninput: () => {
+      if (o.num) obj[key] = el.value === "" ? null : Number(el.value);
+      else if (o.dropEmpty && el.value === "") delete obj[key];
+      else obj[key] = el.value;
+      changed();
+    } });
+  return el;
+}
+function area(obj, key, o = {}) {
+  const el = h("textarea", { rows: o.rows || 1, placeholder: o.ph, class: o.mono ? "mono" : null, spellcheck: o.mono ? "false" : null, oninput: () => { obj[key] = el.value; changed(); } });
+  el.value = obj[key] ?? "";
+  return el;
+}
+function pick(obj, key, options, o = {}) {
+  const have = options.some(([v]) => v === (obj[key] ?? ""));
+  const el = h("select", { onchange: () => { if (o.dropEmpty && el.value === "") delete obj[key]; else obj[key] = el.value; changed(); } },
+    !have && h("option", { value: obj[key] ?? "" }, (obj[key] ?? "") === "" ? "(choose)" : obj[key] + " (not found)"),
+    options.map(([v, label]) => h("option", { value: v }, label)));
+  el.value = obj[key] ?? "";
+  return el;
+}
+function tick(label, get, set, title) {
+  const el = h("input", { type: "checkbox", checked: get(), onchange: () => { set(el.checked); changed(); } });
+  return h("label", { class: "check", title }, el, label);
+}
+function range(obj, key) {
+  const r = h("input", { type: "range", min: 0, max: 100, value: obj[key] ?? 0, oninput: () => { obj[key] = Number(r.value); n.value = r.value; changed(); } });
+  const n = h("input", { type: "number", min: 0, max: 100, value: obj[key] ?? "", oninput: () => { obj[key] = n.value === "" ? null : Number(n.value); r.value = n.value; changed(); } });
+  return h("div", { class: "range" }, r, n);
+}
+const f = (label, control, hint) => h("label", { class: "f" }, h("span", null, label), control, hint && h("div", { class: "hint" }, hint));
+const card = (title, hint, ...kids) => h("section", { class: "card" }, h("h3", null, title), hint && h("p", { class: "hint" }, hint), kids);
+
+/** A list of rows with move, remove and add. rowFn(array, index) builds one row. */
+function rows(obj, key, rowFn, makeNew, addLabel) {
+  const box = h("div", { class: "rows" });
+  const render = (focusLast) => {
+    const arr = obj[key] || [];
+    box.replaceChildren();
+    arr.forEach((item, i) => {
+      box.append(h("div", { class: "row" }, h("div", { class: "rowbody" }, rowFn(arr, i)), h("div", { class: "rowtools" },
+        h("button", { class: "icon", title: "Move up", disabled: i === 0, onclick: () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; render(); changed(); } }, "↑"),
+        h("button", { class: "icon", title: "Move down", disabled: i === arr.length - 1, onclick: () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; render(); changed(); } }, "↓"),
+        h("button", { class: "icon del", title: "Remove", onclick: () => { arr.splice(i, 1); render(); changed(); } }, "✕"))));
+    });
+    box.append(h("button", { class: "add", onclick: () => { if (!obj[key]) obj[key] = []; obj[key].push(makeNew()); render(true); changed(); } }, "+ " + addLabel));
+    if (focusLast) { const all = box.querySelectorAll(".row"); const el = all[all.length - 1] && all[all.length - 1].querySelector("input, textarea"); if (el) el.focus(); }
+  };
+  render();
+  return box;
+}
+const lines = (obj, key, addLabel, ph) => rows(obj, key, (arr, i) => area(arr, i, { ph }), () => "", addLabel);
+
+/** Fields the form does not know about stay editable as JSON, so nothing is lost. */
+function otherFields(obj, known, id) {
+  const extra = Object.fromEntries(Object.entries(obj).filter(([k]) => !known.includes(k)));
+  const el = h("textarea", { class: "mono", spellcheck: "false", oninput: () => {
+    try {
+      const parsed = JSON.parse(el.value.trim() || "{}");
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw 0;
+      for (const k of Object.keys(obj)) if (!known.includes(k)) delete obj[k];
+      for (const [k, v] of Object.entries(parsed)) if (!known.includes(k)) obj[k] = v;
+      S.bad.delete(id); el.classList.remove("bad");
+    } catch (e) { S.bad.add(id); el.classList.add("bad"); }
+    changed();
+  } });
+  el.value = JSON.stringify(extra, null, 2);
+  return card("Other fields", "Anything in the file that this form has no box for, as JSON. Leave it as {} if there is nothing.", el);
+}
+function jsonBox(obj, key, id) {
+  const el = h("textarea", { class: "mono", spellcheck: "false", oninput: () => {
+    try {
+      const parsed = JSON.parse(el.value.trim() || "null");
+      if (parsed === null) delete obj[key];
+      else if (typeof parsed !== "object" || Array.isArray(parsed)) throw 0;
+      else obj[key] = parsed;
+      S.bad.delete(id); el.classList.remove("bad");
+    } catch (e) { S.bad.add(id); el.classList.add("bad"); }
+    changed();
+  } });
+  el.value = obj[key] == null ? "" : JSON.stringify(obj[key], null, 2);
+  return el;
+}
+
+// ---- Navigation ----
+
+function renderNav() {
+  const nav = document.getElementById("nav");
+  const active = world().locals || [];
+  const item = (key, label, extra = {}) => h("button", { class: "navitem" + (S.sel === key ? " on" : ""), onclick: () => select(key) },
+    extra.dot, h("span", { class: "name" }, label), extra.badge && h("span", { class: "badge" }, extra.badge),
+    S.docs[key] && !S.docs[key].error && !same(S.docs[key].draft, S.docs[key].saved) && h("span", { class: "dirty", title: "Unsaved changes" }, "•"));
+  nav.replaceChildren(...[
+    h("h3", null, "Locals"),
+    localKeys().map(key => {
+      const d = S.docs[key].draft, id = key.slice(6);
+      const c = d && Array.isArray(d.color) ? "rgb(" + d.color.map(x => Math.round(x * 255)).join(",") + ")" : "transparent";
+      return item(key, d ? (d.name || id) : id, { dot: h("span", { class: "dot", style: "background:" + c }), badge: S.docs[key].error ? "broken" : active.includes(id) ? null : "off" });
+    }),
+    h("button", { class: "navitem", onclick: openNewLocal }, h("span", { class: "name", style: "color:var(--muted)" }, "+ New local")),
+    h("h3", null, "The prompt"),
+    promptKeys().length ? promptKeys().map(key => item(key, PROMPT_LABEL[key.slice(7)] || key.slice(7)))
+      : h("button", { class: "navitem", onclick: createPrompts }, h("span", { class: "name", style: "color:var(--muted)" }, "+ Make it editable")),
+    h("h3", null, "The world"),
+    item("world", "Town, clock and places"),
+    item("player", "The player's life"),
+    item("llm", "Language model")].flat());
+}
+const PROMPT_LABEL = { "conversation.txt": "Conversation prompt", "summary.txt": "Memory prompt", "wording.json": "Small wording" };
+
+function select(key) {
+  S.sel = key; S.hooks = [];
+  if (key.startsWith("local:") && S.docs[key].draft) pointTryAt(key.slice(6));
+  renderNav(); renderMain(); renderTry();
+  document.getElementById("main").scrollTop = 0;
+}
+
+// ---- Main forms ----
+
+function renderMain() {
+  const main = document.getElementById("main");
+  S.hooks = [];
+  const key = S.sel, doc = S.docs[key];
+  const kids = [];
+  if (S.msg) kids.push(h("div", { class: "msg " + S.msg.kind }, h("button", { class: "x", title: "Dismiss", onclick: () => { S.msg = null; renderMain(); } }, "✕"),
+    h("b", null, S.msg.title), S.msg.items && S.msg.items.length > 0 && h("ul", null, S.msg.items.map(x => h("li", null, x)))));
+  if (!doc) kids.push(h("p", { class: "lede" }, "Pick something on the left."));
+  else if (doc.error) kids.push(h("h2", null, fileOf(key)), h("div", { class: "msg error" }, doc.error));
+  else if (key.startsWith("local:")) kids.push(localForm(key));
+  else if (key.startsWith("prompt:") && key.endsWith(".txt")) kids.push(templateForm(key));
+  else if (key === "prompt:wording.json") kids.push(wordingForm(key));
+  else if (key === "world") kids.push(worldForm());
+  else if (key === "player") kids.push(playerForm());
+  else if (key === "llm") kids.push(llmForm());
+  else kids.push(h("h2", null, fileOf(key)), otherFields(doc.draft, [], key));
+  main.replaceChildren(...kids.flat());
+}
+
+const placeOptions = () => (world().places || []).map(p => [p.id, p.name ? p.id + " · " + p.name : p.id]);
+const LOCAL_KEYS = ["id", "name", "full_name", "age", "job", "backstory", "voice", "troubles", "people", "private", "knows_player", "start_warmth", "start_trust", "start_mood", "home", "schedule", "fallback_lines", "color", "wants", "fears", "warms_to", "cools_to", "sample_lines"];
+
+function localForm(key) {
+  const d = S.docs[key].draft, id = key.slice(6), w = world();
+  const others = localKeys().map(k => k.slice(6)).filter(x => x !== id).map(x => [x, x]);
+  const toHex = c => "#" + (Array.isArray(c) ? c : [.6, .6, .6]).map(x => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, "0")).join("");
+  const colour = h("input", { type: "color", value: toHex(d.color), style: "width:100%;height:31px;padding:1px",
+    oninput: () => { d.color = [1, 3, 5].map(i => Math.round(parseInt(colour.value.slice(i, i + 2), 16) / 255 * 100) / 100); changed(); } });
+
+  const timeline = h("div", { class: "timeline" });
+  const drawTimeline = () => {
+    const mins = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return m ? Math.min(1440, +m[1] * 60 + +m[2]) : -1; };
+    const spans = (d.schedule || []).map(b => ({ a: mins(b.from), z: mins(b.to), b })).filter(s => s.a >= 0 && s.z > s.a);
+    timeline.replaceChildren(...spans.map(s => {
+      const clash = spans.some(o => o !== s && o.a < s.z && s.a < o.z);
+      return h("i", { class: (s.b.fixed ? "fixed" : "") + (clash ? " clash" : ""), style: "left:" + s.a / 14.4 + "%;width:" + (s.z - s.a) / 14.4 + "%", title: s.b.from + " to " + s.b.to + ": " + (s.b.activity || "") + (clash ? " (overlaps another row)" : "") }, s.b.place || "");
+    }));
+  };
+  S.hooks.push(drawTimeline); drawTimeline();
+
+  return [
+    h("h2", null, d.name || id), h("p", { class: "lede" }, fileOf(key)),
+    card("Who they are", null, h("div", { class: "grid" },
+      f("Id", h("input", { type: "text", value: d.id ?? "", disabled: true })),
+      f("First name", inp(d, "name")), f("Full name", inp(d, "full_name")), f("Age", inp(d, "age", { num: true, min: 0, max: 120 })),
+      f("Colour (grey-box and portrait tint)", colour)),
+      h("div", { style: "margin-top:10px" }, f("Job", inp(d, "job"))),
+      h("div", { class: "bar" }, tick("In the game", () => (w.locals || []).includes(id), on => { w.locals = (w.locals || []).filter(x => x !== id); if (on) w.locals.push(id); },
+        "Listed in world.json. Switched off, the file is kept but the game does not load this local."),
+        h("span", { class: "hint" }, "Switching this changes world.json. The game reads locals when it starts."))),
+    card("Backstory", "Written to them as \"you\". Everything here is in every prompt, so they may talk about any of it.", area(d, "backstory", { rows: 5 })),
+    card("Voice", "How they talk: rhythm, habits, what they dodge, a few lines that sound like them.", area(d, "voice", { rows: 5 })),
+    card("What they know about the player", "Before play starts. What they learn later is remembered by the game, not written here.", area(d, "knows_player", { rows: 3 })),
+    card("Starting point", "How they feel about the player on day one. Trust decides which secrets they will share.", h("div", { class: "grid" },
+      f("Warmth (0 to 100)", range(d, "start_warmth")), f("Trust (0 to 100)", range(d, "start_trust")),
+      f("Mood", pick(d, "start_mood", S.tags.moods.map(m => [m, m]))), f("Home", pick(d, "home", placeOptions())))),
+    card("Secrets", "Each has a trust level. At or above it they will talk about it if it comes up. Within 30 below it, it is in the prompt but they deflect. Further below, it is left out of the prompt altogether, so it cannot leak.",
+      rows(d, "private", (arr, i) => h("div", { class: "secret" }, f("Trust needed", range(arr[i], "trust")), f("The secret", area(arr[i], "text", { rows: 2 }))), () => ({ text: "", trust: 60 }), "Add a secret")),
+    card("On their mind", "Current troubles. Always in the prompt.", lines(d, "troubles", "Add a trouble")),
+    card("People in their life", "Link a person to another local and the two pass on news about the player.",
+      rows(d, "people", (arr, i) => h("div", { class: "pair" },
+        h("div", null, inp(arr[i], "name", { ph: "Name" }), h("div", { style: "margin-top:4px" }, pick(arr[i], "id", [["", "not a local"], ...others], { dropEmpty: true }))),
+        area(arr[i], "note", { rows: 2, ph: "Who they are to this local" })), () => ({ name: "", note: "" }), "Add a person")),
+    card("What they want", null, lines(d, "wants", "Add a want")),
+    card("What they are afraid of", null, lines(d, "fears", "Add a fear")),
+    card("They warm to", "Guides how a line from the player lands.", lines(d, "warms_to", "Add")),
+    card("They cool to", null, lines(d, "cools_to", "Add")),
+    card("Sample lines", "For tone only. The model is told not to repeat them.", lines(d, "sample_lines", "Add a line")),
+    card("Schedule", "Where they are through the day. Times are 24-hour, 00:00 to 24:00, and a row cannot cross midnight. A fixed row is an obligation such as a shift: plans cannot pull them away from it. Any gap means at home.",
+      timeline, h("div", { class: "ticks" }, ["00", "03", "06", "09", "12", "15", "18", "21", "24"].map(t => h("span", null, t))),
+      rows(d, "schedule", (arr, i) => {
+        const b = arr[i];
+        return h("div", { class: "block" + (b.fixed ? " fixed" : "") },
+          h("div", { class: "sched" }, inp(b, "from", { ph: "06:00", title: "From" }), inp(b, "to", { ph: "14:00", title: "To" }), pick(b, "place", placeOptions()), inp(b, "activity", { ph: "what they are doing" }),
+            tick("fixed", () => !!b.fixed, on => { if (on) b.fixed = true; else delete b.fixed; })),
+          h("details", { open: (b.happening || []).length > 0 }, h("summary", null, "Things going on around them (" + (b.happening || []).length + "). One is picked per conversation so they have something to talk about."),
+            lines(b, "happening", "Add")));
+      }, () => ({ from: "", to: "", place: (world().places[0] || {}).id || "", activity: "" }), "Add a block")),
+    card("Fallback lines", "Said when the model fails or sends something unusable.", lines(d, "fallback_lines", "Add a line")),
+    otherFields(d, LOCAL_KEYS, key)];
+}
+
+function templateForm(key) {
+  const doc = S.docs[key], name = key.slice(7);
+  const box = h("textarea", { class: "mono", spellcheck: "false", rows: 24, oninput: () => { doc.draft = box.value; changed(); } });
+  box.value = doc.draft;
+  const chips = h("div", { class: "chips" });
+  const draw = () => {
+    const found = new Set([...doc.draft.matchAll(/\{([a-z_]+)\}/g)].map(m => m[1]));
+    const need = S.required[key] || [];
+    chips.replaceChildren(...need.map(p => h("span", { class: "pill " + (found.has(p) ? "share" : "neg"), title: found.has(p) ? "Present" : "Missing: the game would ignore this whole file" }, (found.has(p) ? "✓ " : "✗ ") + "{" + p + "}")),
+      ...[...found].filter(p => !need.includes(p)).map(p => h("span", { class: "pill" }, "{" + p + "}")));
+  };
+  S.hooks.push(draw); draw();
+  return [h("h2", null, PROMPT_LABEL[name] || name), h("p", { class: "lede" }, fileOf(key) + (name === "conversation.txt" ? " · the whole system prompt for a local's line" : name === "summary.txt" ? " · the request that turns a finished conversation into memory" : "")),
+    card("Template", "The framing and the rules. Parts in {curly_names} are filled in by the game: who they are, secrets, the moment, what they know about the player. A line holding only a placeholder that comes out empty is dropped. The game reads this file again at the start of every conversation.",
+      box, h("div", { class: "hint", style: "margin-top:8px" }, "Placeholders in the text. The ticked ones must stay, or the game ignores the file and uses its built-in text:"), chips,
+      h("div", { class: "bar" }, h("button", { disabled: S.defaults[key] == null, onclick: () => { if (confirm("Replace this text with the game's built-in version? Nothing is saved until you press Save.")) { doc.draft = S.defaults[key]; changed(); renderMain(); } } }, "Put back the built-in text")))];
+}
+
+const WORDING = [
+  ["secret_shareable", "A secret they would share", "{text} is the secret."], ["secret_guarded", "A secret they guard", "{text} is the secret."],
+  ["just_now", "What is going on around them", "{happening} is the line picked from the schedule."], ["working_now", "While on a fixed block", ""],
+  ["leaving_soon", "An obligation within 45 minutes", "{minutes} and {what}."], ["coming_up", "An obligation in an hour or two", "{what}."],
+  ["opener", "The player walks up", "The stage direction that makes them speak first."], ["opener_plan", "The player shows up for a plan", ""],
+  ["walking_note", "The player is walking while talking", ""], ["plan_correction", "They agreed to a plan the game refused", "{reason}."],
+  ["nothing_yet", "Memory prompt: nothing remembered yet", "{knows_player}."], ["summary_system", "Memory prompt: system line", ""]];
+
+function wordingForm(key) {
+  const d = S.docs[key].draft;
+  const bands = name => rows(d, name, (arr, i) => h("div", { class: "pair", style: "grid-template-columns:90px 1fr" }, inp(arr[i], "below", { num: true, min: 1, max: 101, title: "Used when the value is below this" }), inp(arr[i], "text")), () => ({ below: 101, text: "" }), "Add a step");
+  return [h("h2", null, "Small wording"), h("p", { class: "lede" }, fileOf(key) + " · short phrases the game slots into the prompt. {player_name} and {name} work in all of them."),
+    card("Phrases", null, h("div", { style: "display:grid;gap:10px" }, WORDING.map(([k, label, hint]) => f(label, area(d, k, { rows: 1 }), hint)))),
+    card("How warmth is put into words", "Each step is used when warmth is below its number. Keep them rising and end with 101.", bands("warmth")),
+    card("How trust is put into words", "Same, for trust.", bands("trust")),
+    h("div", { class: "bar", style: "margin-bottom:14px" }, h("button", { disabled: S.defaults[key] == null, onclick: () => { if (confirm("Replace all of this with the game's built-in wording? Nothing is saved until you press Save.")) { S.docs[key].draft = clone(S.defaults[key]); changed(); renderMain(); } } }, "Put back the built-in wording")),
+    otherFields(d, [...WORDING.map(x => x[0]), "warmth", "trust"], key)];
+}
+
+function worldForm() {
+  const d = S.docs.world.draft;
+  if (!d.clock) d.clock = {};
+  return [h("h2", null, "Town, clock and places"), h("p", { class: "lede" }, "world.json · read when the game starts"),
+    card("The town", null, h("div", { class: "grid" }, f("Town name", inp(d, "town_name"))), h("div", { style: "margin-top:10px" }, f("Weather (in every prompt)", area(d, "weather")))),
+    card("Clock", null, h("div", { class: "grid" },
+      f("Real minutes per game day", inp(d.clock, "real_minutes_per_day", { num: true, min: 1, step: "any" })),
+      f("Speed while typing (1 is normal)", inp(d.clock, "typing_time_scale", { num: true, min: 0, step: "any" })),
+      f("Start day", inp(d.clock, "start_day", { num: true, min: 1 })), f("Start time", inp(d.clock, "start_time", { ph: "07:30" })),
+      f("Wake time", inp(d.clock, "wake_time", { ph: "07:00" })), f("Word gets around at", inp(d.clock, "gossip_time", { ph: "16:00" })))),
+    card("Places", "The id is also the name of the marker in the town scene and is what schedules point at, so rename with care. Public places are ones two people can arrange to meet at. Hidden places are ones the player cannot follow someone into, such as a home.",
+      rows(d, "places", (arr, i) => h("div", { class: "sched", style: "grid-template-columns:minmax(120px,1fr) minmax(160px,2fr) auto auto" }, inp(arr[i], "id", { ph: "id" }), inp(arr[i], "name", { ph: "the name as it reads in a sentence" }),
+        tick("public", () => !!arr[i].public, on => { if (on) arr[i].public = true; else delete arr[i].public; }),
+        tick("hidden", () => arr[i].visible === false, on => { if (on) arr[i].visible = false; else delete arr[i].visible; })), () => ({ id: "", name: "" }), "Add a place")),
+    card("Locals in the game", "Only ticked locals are loaded.", h("div", { class: "bar" }, localKeys().map(k => { const id = k.slice(6); return tick(id, () => (d.locals || []).includes(id), on => { d.locals = (d.locals || []).filter(x => x !== id); if (on) d.locals.push(id); }); }))),
+    otherFields(d, ["town_name", "weather", "clock", "places", "locals"], "world")];
+}
+
+function playerForm() {
+  const d = S.docs.player.draft;
+  return [h("h2", null, "The player's life"), h("p", { class: "lede" }, "player.json · read when the game starts"),
+    card("Who the player is", "Locals use the name and pronouns. What each local knows about this person is written on the local.", h("div", { class: "grid" },
+      f("Name", inp(d, "name")), f("Age", inp(d, "age", { num: true, min: 0, max: 120 })), f("Pronouns", inp(d, "pronouns", { ph: "they/them" })), f("Home", pick(d, "home", placeOptions()))),
+      h("div", { style: "margin-top:10px" }, f("About", area(d, "about", { rows: 3 })))),
+    otherFields(d, ["name", "age", "about", "pronouns", "home"], "player")];
+}
+
+function llmForm() {
+  const d = S.docs.llm.draft;
+  return [h("h2", null, "Language model"), h("p", { class: "lede" }, "llm.json · any service that speaks OpenAI-style chat completions"),
+    card("Connection", null, h("div", { class: "grid" }, f("Base URL", inp(d, "base_url", { ph: "https://…/v1" })), f("Model", inp(d, "model"))),
+      S.envOverride.length > 0 && h("p", { class: "hint", style: "color:var(--warn)" }, "On this PC " + S.envOverride.join(" and ") + " is set in the environment and overrides what is written here."),
+      h("div", { class: "grid", style: "margin-top:10px" }, f("Name of the key in .env.local", inp(d, "key_name")),
+        f("The key itself", h("input", { type: "text", disabled: true, value: S.key.found ? "found in .env.local (never shown here)" : "not found: add " + (S.key.name || "the key") + "=… to .env.local" })))),
+    card("Request", null, h("div", { class: "grid" },
+      f("Max tokens per reply", inp(d, "max_tokens", { num: true, min: 1 })), f("Give up after (seconds)", inp(d, "timeout_seconds", { num: true, min: 1 })),
+      f("JSON mode", tick("ask for a JSON object", () => d.json_mode !== false, on => { d.json_mode = on; }, "Turn off for servers that reject response_format."))),
+      h("div", { style: "margin-top:10px" }, f("Extra request fields, as JSON", jsonBox(d, "extra", "llm.extra"), "Merged into every request as written. Some models need these, for example a reasoning setting."))),
+    otherFields(d, ["base_url", "model", "key_name", "max_tokens", "timeout_seconds", "json_mode", "extra"], "llm")];
+}
+
+// ---- Try it: prompt preview and test conversation ----
+
+function pointTryAt(id) {
+  const T = S.try;
+  if (T.id === id) return;
+  const d = S.docs["local:" + id].draft, c = world().clock || {};
+  Object.assign(T, { id, trust: d.start_trust ?? 35, warmth: d.start_warmth ?? 45, day: c.start_day || 1, time: T.time || c.start_time || "10:00", turns: [], preview: null, memory: null, error: null, note: null });
+}
+
+function tryPayload(extra) {
+  const T = S.try;
+  return Object.assign({ id: T.id, drafts: drafts(), trust: T.trust, warmth: T.warmth, day: T.day, time: T.time }, extra);
+}
+
+function renderTry() {
+  const el = document.getElementById("try"), T = S.try;
+  const usable = localKeys().filter(k => S.docs[k].draft);
+  if (!T.id && usable.length) pointTryAt(usable[0].slice(6));
+  if (!T.id) { el.replaceChildren(h("h2", null, "Try it"), h("p", { class: "hint" }, "Make a local first.")); return; }
+  const d = S.docs["local:" + T.id].draft;
+  const who = h("select", { onchange: () => { pointTryAt(who.value); renderTry(); } }, usable.map(k => h("option", { value: k.slice(6) }, S.docs[k].draft.name || k.slice(6))));
+  who.value = T.id;
+  const body = h("div");
+  el.replaceChildren(
+    h("h2", null, "Try it"),
+    h("p", { class: "hint" }, "Runs the game's own conversation code on what is on screen now, saved or not."),
+    h("div", { class: "grid", style: "grid-template-columns:1fr 1fr" },
+      f("Local", who), f("Day and time", h("div", { class: "range", style: "grid-template-columns:60px 1fr" }, inp(T, "day", { num: true, min: 1, title: "Day" }), inp(T, "time", { ph: "10:05", title: "Time, 24-hour" }))),
+      f("Trust", range(T, "trust")), f("Warmth", range(T, "warmth"))),
+    h("div", { class: "bar" }, h("button", { class: "link", onclick: () => { T.trust = d.start_trust ?? 35; T.warmth = d.start_warmth ?? 45; renderTry(); } }, "Use " + (d.name || T.id) + "'s starting trust and warmth")),
+    h("div", { class: "tabs" }, [["preview", "Prompt preview"], ["test", "Test conversation"]].map(([id, label]) => h("button", { class: T.tab === id ? "on" : "", onclick: () => { T.tab = id; renderTry(); } }, label))),
+    body);
+  if (T.error) body.append(h("div", { class: "msg error" }, h("b", null, T.error.title), h("ul", null, T.error.items.map(x => h("li", null, x)))));
+  body.append(...(T.tab === "preview" ? previewTab() : testTab()));
+}
+
+async function guarded(title, work) {
+  const T = S.try;
+  if (T.busy) return;
+  if (S.bad.size) { T.error = { title, items: ["One of the JSON boxes in the form is not valid JSON. Fix it first."] }; renderTry(); return; }
+  T.busy = true; T.error = null; renderTry();
+  try { await work(); }
+  catch (e) { T.error = { title, items: e.errors || [e.message] }; }
+  T.busy = false; renderTry();
+}
+
+function previewTab() {
+  const T = S.try, p = T.preview, d = S.docs["local:" + T.id].draft;
+  const out = [h("div", { class: "bar" }, h("button", { class: "primary" + (T.busy ? " spin" : ""), disabled: T.busy, onclick: () => guarded("Could not build the prompt", async () => { T.preview = await api("/api/preview", tryPayload()); }) }, "Preview prompt"),
+    h("span", { class: "hint" }, "The exact system prompt at this trust, warmth and time. No model call."))];
+  if (!p) return out;
+  out.push(h("div", { class: "sit" }, p.clock + " · at " + p.place + ": " + p.activity + (p.fixed ? " (fixed)" : "") + " · trust " + p.trust + ", warmth " + p.warmth));
+  const secrets = d.private || [];
+  if (secrets.length) out.push(h("ul", { class: "secrets" }, secrets.map(s => {
+    const inPrompt = s.text && p.prompt.includes(s.text), share = p.trust >= s.trust;
+    return h("li", null, h("span", { class: "pill " + (!inPrompt ? "" : share ? "share" : "guard") }, !inPrompt ? "not in prompt" : share ? "would share" : "guarded"), h("span", null, "trust " + s.trust + " · " + (s.text || "").slice(0, 70) + ((s.text || "").length > 70 ? "…" : "")));
+  })));
+  out.push(h("div", { class: "bar" }, h("span", { class: "hint" }, p.prompt.length.toLocaleString() + " characters, about " + Math.round(p.prompt.length / 4).toLocaleString() + " tokens"),
+    h("button", { class: "icon", onclick: e => { navigator.clipboard.writeText(p.prompt); e.target.textContent = "Copied"; } }, "Copy")),
+    h("pre", { class: "prompt" }, p.prompt));
+  return out;
+}
+
+function testTab() {
+  const T = S.try, name = playerName();
+  const send = (line, restart) => guarded("The test could not run", async () => {
+    const had = T.turns.length > 0 && !T.memory;
+    const res = await api("/api/test", tryPayload({ line: line || "", restart: !!restart }));
+    if (res.restarted) { T.turns = []; T.memory = null; T.note = restart || !had ? null : "Something changed since the last line, so this is a fresh conversation."; if (res.model) T.model = res.model; }
+    T.turns.push(...res.turns); T.testPrompt = res.prompt;
+  });
+  const box = h("input", { type: "text", maxlength: 300, placeholder: T.turns.length ? "Say something as " + name : "Type a first line, or just start", disabled: T.busy,
+    onkeydown: e => { if (e.key === "Enter" && !T.busy) send(box.value.trim(), false); } });
+  const talk = h("div", { class: "talk" });
+  if (!T.turns.length && !T.busy) talk.append(h("div", { class: "you" }, "Nothing yet. Start, and they speak first, as in the game."));
+  if (T.note) talk.append(h("div", { class: "note" }, T.note));
+  T.turns.forEach((t, i) => {
+    const last = i === T.turns.length - 1 && !T.memory;
+    if (t.player) talk.append(h("div", { class: "you" }, name + ": " + t.player));
+    talk.append(h("div", { class: "them" }, t.speaker + ": " + t.say),
+      h("div", { class: "tags" }, h("span", { class: "pill" }, "mood " + t.mood), h("span", { class: "pill" }, "posture " + t.posture), h("span", { class: "pill" + (t.move === "leave" || t.move === "turn_away" ? " neg" : "") }, "move " + t.move),
+        h("span", { class: "pill" + (t.feel > 0 ? " share" : t.feel < 0 ? " neg" : "") }, "feel " + (t.feel > 0 ? "+" : "") + t.feel),
+        h("span", { class: "pill" }, "warmth " + t.situation.warmth + " · trust " + t.situation.trust), h("span", { class: "pill" }, (t.ms / 1000).toFixed(1) + " s")));
+    if (t.plan) talk.append(h("div", { class: "note", style: "color:#9fcea7" }, "Plan made: " + t.plan.place + ", day " + t.plan.day + " at " + t.plan.time + (t.plan.note ? " (" + t.plan.note + ")" : "")));
+    if (t.failed) talk.append(h("div", { class: "note" }, "The model's reply could not be used, so a fallback line was said. " + (t.fail_reason || "")));
+    for (const p of t.problems || []) if (!t.failed) talk.append(h("div", { class: "note" }, "First try failed and was retried: " + p));
+    for (const n of t.notes || []) talk.append(h("div", { class: "note", style: "color:#c9b96a" }, "Game: " + n));
+    if (t.move === "leave") talk.append(h("div", { class: "note" }, t.speaker + " ended the conversation and left."));
+    if (t.replies && t.replies.length) talk.append(h("div", { class: "sugg" }, t.replies.map((r, n) => h("button", { disabled: !last || T.busy, title: "Suggested reply. Click to say it.", onclick: () => send(r, false) }, (n + 1) + ". " + r))));
+    talk.append(h("details", null, h("summary", null, "Raw reply from the model"), (t.raw && t.raw.length ? t.raw : ["(nothing came back)"]).map(r => h("pre", null, r))));
+  });
+  if (T.busy) talk.append(h("div", { class: "you spin" }, "Waiting for the model"));
+  if (T.memory) {
+    const m = T.memory;
+    talk.append(h("div", { class: "mem" }, h("div", { class: "you" }, "What " + (T.turns[0] ? T.turns[0].speaker : "they") + " would remember · warmth " + m.warmth + ", trust " + m.trust),
+      h("div", null, m.summary || "(no summary: nothing was said worth remembering)"), m.facts.length > 0 && h("ul", null, m.facts.map(x => h("li", null, x))),
+      m.plans.length > 0 && h("div", null, "Plans: " + m.plans.join("; ")), (m.problems || []).map(p => h("div", { class: "note" }, p))));
+  }
+  const out = [h("p", { class: "hint" }, "Uses the real model" + (T.model ? " (" + T.model + ")" : "") + ", so each line is a paid call of a few seconds. Nothing here touches the saved game."),
+    talk,
+    h("div", { class: "say" }, box, h("button", { class: "primary", disabled: T.busy, onclick: () => send(box.value.trim(), false) }, T.turns.length ? "Say" : "Start")),
+    h("div", { class: "bar" }, h("button", { disabled: T.busy || !T.turns.length, onclick: () => send("", true) }, "Start over"),
+      h("button", { disabled: T.busy || !T.turns.length || !!T.memory, title: "Ends the conversation the way the game does and shows the memory it would keep. One more model call.",
+        onclick: () => guarded("Could not end the conversation", async () => { T.memory = await api("/api/test/end", {}); }) }, "End and show what they remember"))];
+  if (T.testPrompt) out.push(h("details", null, h("summary", null, "System prompt used for the last line"), h("pre", { class: "prompt" }, T.testPrompt)));
+  setTimeout(() => { if (!T.busy && T.tab === "test" && document.activeElement === document.body) box.focus(); talk.scrollTop = talk.scrollHeight; }, 0);
+  return out;
+}
+
+// ---- Save, discard, new ----
+
+function say(kind, title, items) { S.msg = { kind, title, items }; renderMain(); document.getElementById("main").scrollTop = 0; }
+
+async function save(force) {
+  const keys = dirtyKeys();
+  if (!keys.length) return;
+  if (S.bad.size) return say("error", "Not saved", ["One of the JSON boxes is not valid JSON. Fix it first."]);
+  try {
+    const payload = drafts();
+    const res = await api("/api/save", { drafts: payload, hashes: Object.fromEntries(keys.map(k => [k, S.docs[k].hash])), force: !!force });
+    if (res.conflict) {
+      if (confirm("These files were changed by something else since you opened them:\n\n" + res.conflict.join("\n") + "\n\nOK overwrites them with what is on screen. Cancel leaves everything as it is so you can copy your work and reload.")) return save(true);
+      return;
+    }
+    for (const [k, doc] of Object.entries(res.saved)) { S.docs[k].saved = clone(payload[k]); S.docs[k].hash = doc.hash; }
+    say("ok", "Saved " + keys.map(fileOf).join(", ") + ". Prompt wording applies from the next conversation; locals, world and model settings from the next time the game starts.", res.warnings);
+    chrome();
+    try { const st = await api("/api/state"); S.key = st.key; } catch (e) { }
+  } catch (e) { say("error", "Not saved. Nothing was written.", e.errors || [e.message]); }
+}
+
+function discard() {
+  if (!dirtyKeys().length || !confirm("Throw away every unsaved change?")) return;
+  for (const k of dirtyKeys()) S.docs[k].draft = clone(S.docs[k].saved);
+  S.bad.clear(); S.msg = null;
+  renderMain(); chrome(); renderTry();
+}
+
+function openNewLocal() {
+  const dlg = document.getElementById("newlocal");
+  document.getElementById("nl-id").value = ""; document.getElementById("nl-name").value = ""; document.getElementById("nl-err").textContent = "";
+  dlg.showModal();
+}
+document.getElementById("nl-cancel").onclick = () => document.getElementById("newlocal").close();
+document.getElementById("nl-name").oninput = e => { const id = document.getElementById("nl-id"); if (!id.dataset.touched) id.value = e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^[^a-z]+|_+$/g, ""); };
+document.getElementById("nl-id").oninput = e => { e.target.dataset.touched = e.target.value ? "1" : ""; };
+document.getElementById("nl-ok").onclick = async () => {
+  try {
+    const res = await api("/api/new-local", { id: document.getElementById("nl-id").value.trim(), name: document.getElementById("nl-name").value.trim() });
+    S.docs[res.key] = { saved: res.doc.data, draft: clone(res.doc.data), hash: res.doc.hash };
+    document.getElementById("newlocal").close();
+    S.msg = { kind: "ok", title: "Created " + fileOf(res.key) + ". Fill them in, then tick \"In the game\" when they are ready.", items: [] };
+    select(res.key);
+  } catch (e) { document.getElementById("nl-err").textContent = e.message; }
+};
+
+async function createPrompts() {
+  if (!confirm("Write the game's built-in prompt text into three files under Data/prompts so it can be edited here? The game behaves the same until you change them.")) return;
+  try { takeState(await api("/api/create-prompts", {})); select("prompt:conversation.txt"); }
+  catch (e) { say("error", "Could not create the template files", e.errors || [e.message]); }
+}
+
+document.getElementById("save").onclick = () => save(false);
+document.getElementById("discard").onclick = discard;
+addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(false); } });
+addEventListener("beforeunload", e => { if (dirtyKeys().length) e.preventDefault(); });
+
+(async function start() {
+  try {
+    takeState(await api("/api/state"));
+    const first = localKeys().find(k => S.docs[k].draft) || "world";
+    S.try.time = "10:05";
+    select(first); chrome();
+  } catch (e) {
+    document.getElementById("main").replaceChildren(h("div", { class: "msg error" }, h("b", null, "The editor could not read the game's files."), e.message));
+  }
+})();
+</script>
+</body>
+</html>
