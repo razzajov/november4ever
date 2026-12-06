@@ -342,3 +342,15 @@ prompt = "Sam, a 48 year old man, small-town bus driver, outright good-looking i
 style_ref = "concepts/Tyler.png"
 pose_ref = false
 seed = 4804
+
+# Sam, more candidates in Elena's style (Tyler's style_ref gives Tyler's face), sleeves pushed up per the look brief
+[assets.Sam_ref_4805]
+prompt = "Sam, a 48 year old man, small-town bus driver, outright good-looking in an easy unshowy way: tall, about 186 cm, broad shoulders, a little soft at the middle, thick neat short silver hair with dark eyebrows, clean-shaven with a strong jaw and a straight nose, warm brown eyes with deep laugh lines, a kind half smile, no glasses. A navy blue county transit uniform jacket zipped closed with a small plain shoulder patch, sleeves pushed up to the forearms, dark grey uniform trousers, black leather shoes. Bare head, bare forearms and hands. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4805
+[assets.Sam_ref_4806]
+prompt = "Sam, a 48 year old man, small-town bus driver, outright good-looking in an easy unshowy way: tall, about 186 cm, broad shoulders, a little soft at the middle, thick neat short silver hair with dark eyebrows, clean-shaven with a strong jaw and a straight nose, warm brown eyes with deep laugh lines, a kind half smile, no glasses. A navy blue county transit uniform jacket zipped closed with a small plain shoulder patch, sleeves pushed up to the forearms, dark grey uniform trousers, black leather shoes. Bare head, bare forearms and hands. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4806

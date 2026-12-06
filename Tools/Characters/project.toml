@@ -107,3 +107,17 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static" }
+
+# Sam Whitlow, 48, bus driver. pick (2026-12-06): concepts.toml Sam_ref_4805 (style_ref = Elena's concept)
+[assets.Sam_st]
+prompt = "Sam (SkinTokens rig)"
+height = 1.86
+seed = 4805
+image = "concepts/Sam.png"
+rig = "skintokens"
+
+[assets.Sam_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static" }
