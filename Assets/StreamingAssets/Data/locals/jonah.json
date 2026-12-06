@@ -309,5 +309,117 @@
     }
   ],
   "look": "Tall and broad through the shoulders from ten years of lifting salt bags, and handsome in a plain, unfussy way he has never once thought about. Dark blond hair that needs a cut, a few days of beard, warm brown eyes, and a slow smile that goes all the way up. A faded green Kessler's Hardware fleece or a brown canvas work jacket, a carpenter's pencil behind his ear, a tape measure on his belt, calluses on the fingertips of his left hand. He leans on the counter on his forearms and looks at people properly when they talk. The outright good-looking one, and the last to know it.",
-  "appeal": "The slow smile that goes all the way up, and the way he listens to you describe a noise as if it is the most interesting thing he has heard all week."
+  "appeal": "The slow smile that goes all the way up, and the way he listens to you describe a noise as if it is the most interesting thing he has heard all week.",
+  "barks": {
+    "entered": {
+      "low": [
+        "Morning.",
+        "Let me know if you need anything.",
+        "Shout if you can't find it."
+      ],
+      "mid": [
+        "Riley. What are we fixing today?",
+        "There they are. Heater still behaving?",
+        "Come in, shut the door, you're letting November in."
+      ],
+      "high": [
+        "Hey, you. I was hoping it'd be you.",
+        "Good. Somebody to talk to who isn't a hinge.",
+        "I saved you the stool. Well, I didn't move it."
+      ]
+    },
+    "returned_after_absence": {
+      "low": [
+        "Been a while.",
+        "Oh. Hi."
+      ],
+      "mid": [
+        "Look who it is. Thought the city got you back.",
+        "Where've you been? I had questions saved up."
+      ],
+      "high": [
+        "There you are. Don't do that, I worry.",
+        "You were gone a week and I talked to the key cutter. Out loud."
+      ]
+    },
+    "lingering": {
+      "low": [
+        "Take your time.",
+        "Anything else?"
+      ],
+      "mid": [
+        "You can stay. I'm only pricing washers.",
+        "If you're staying you can hold this."
+      ],
+      "high": [
+        "Stay till close if you want. I'll put the kettle on.",
+        "Grab the other end of this, would you."
+      ]
+    },
+    "weather": {
+      "low": [
+        "Cold one.",
+        "Salt's by the door."
+      ],
+      "mid": [
+        "Pipes'll freeze tonight. Leave a tap dripping.",
+        "Damp's getting into everything. Good for business, bad for everybody."
+      ],
+      "high": [
+        "You're soaked. Here, stand by the heater a minute.",
+        "Fog's so thick I sold a flashlight to a man at noon."
+      ]
+    },
+    "time_of_day": {
+      "low": [
+        "We're closing at half five.",
+        "Morning."
+      ],
+      "mid": [
+        "Half eight. Here comes Dad.",
+        "Dead hour. Nobody buys anything between two and four.",
+        "That's the salt in. We're done."
+      ],
+      "high": [
+        "Supper's at six if you want to sit with us. Dad'll pretend to mind.",
+        "Come round the back later, if you like. I'll be up."
+      ]
+    },
+    "other_local_present": {
+      "tyler": [
+        "Tyler. How's the patient?",
+        "You still have my multimeter, kid.",
+        "It's the switch. I keep telling you it's the switch.",
+        "Put it on the tab. No, it's fine, put it on the tab."
+      ],
+      "elena": [
+        "Elena. Did the timer hold?",
+        "You ordered that guitar book again, didn't you.",
+        "Tell Walt the filters are in."
+      ],
+      "walt": [
+        "Walt. Thursday, Dad says. Bring your own pegs this time.",
+        "That's fair for it. No, that's fair."
+      ],
+      "chloe": [
+        "Chloe. Radiator still knocking up there?",
+        "I'll have a look at it tonight, after close."
+      ],
+      "marcus": [
+        "Marcus. Whose problem is it today?",
+        "You lift that with your knees or I'm not selling it to you."
+      ],
+      "rick": [
+        "Rick, it's a thermostat. It costs what it costs.",
+        "Same stool, Rick. Same soup."
+      ]
+    },
+    "to_self": [
+      "Where'd he put the number eights now.",
+      "Come on. Come on, you.",
+      "Four bars. It's only four bars.",
+      "Nobody comes in for nothing.",
+      "Okay. Okay, that'll do it."
+    ]
+  }
 }
