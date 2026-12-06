@@ -1,4 +1,4 @@
-﻿# November Forever characters. Run from D:\Projects\Asset-Pipeline (ComfyUI must be running):
+# November Forever characters. Run from D:\Projects\Asset-Pipeline (ComfyUI must be running):
 #   python -m assetpipe run D:\Projects\November-Forever\Tools\Characters\project.toml Tyler --to rig
 # Work files go to Tools/Characters/out (gitignored). Then run finish.py (see its header) to write the game-ready files to Assets/Characters/Models.
 # Adding a local: add an [assets.<Name>] block with a prompt (or a picked concept image) and run it.
@@ -94,58 +94,15 @@ talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static" }
 
 # Riley, 24, they/them, Lamplight dishwasher. The player character.
-# pick (2026-12-06): concepts.toml Riley_ref_2422 (style_ref = Elena's concept; Tyler's kept giving Tyler's face)
+# pick (2026-12-06): concepts.toml Riley_ref_2431, green work jacket (style_ref = Elena's concept; Tyler's kept giving Tyler's face)
 [assets.Riley_st]
 prompt = "Riley (SkinTokens rig)"
 height = 1.68
-seed = 2422
+seed = 2431
 image = "concepts/Riley.png"
 rig = "skintokens"
 
 [assets.Riley_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
-walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
-talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
-sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static" }
-
-# Sam Whitlow, 48, bus driver. pick (2026-12-06): concepts.toml Sam_ref_4805 (style_ref = Elena's concept)
-[assets.Sam_st]
-prompt = "Sam (SkinTokens rig)"
-height = 1.86
-seed = 4805
-image = "concepts/Sam.png"
-rig = "skintokens"
-
-[assets.Sam_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
-walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
-talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
-sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static" }
-
-# Walt Marsh, 63, retired mill line lead, on oxygen. Cannula: add_cannula.py between cleanup and rig; the tank cart is a separate prop.
-# pick (2026-12-06): concepts.toml Walt_ref_6302 (style_ref = Elena's concept)
-[assets.Walt_st]
-prompt = "Walt (SkinTokens rig)"
-height = 1.83
-seed = 6302
-image = "concepts/Walt.png"
-rig = "skintokens"
-
-[assets.Walt_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
-walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
-talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
-sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static" }
-
-# Jonah Kessler, 29, hardware store. pick (2026-12-06, Jov "go"): concepts.toml Jonah_ref_2902 (style_ref = Elena's concept)
-[assets.Jonah_st]
-prompt = "Jonah (SkinTokens rig)"
-height = 1.86
-seed = 2902
-image = "concepts/Jonah.png"
-rig = "skintokens"
-
-[assets.Jonah_st.motions]
 idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
@@ -164,3 +121,120 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest" }
+
+# Deb Brandt, 44, night aide, Tyler's mother.
+# pick (2026-12-06): concepts.toml Deb_ref_4402 (style_ref = Elena's concept)
+[assets.Deb_st]
+prompt = "Deb (SkinTokens rig)"
+height = 1.60
+seed = 4402
+image = "concepts/Deb.png"
+rig = "skintokens"
+
+[assets.Deb_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest" }
+
+# Walt Marsh, 63, retired mill line lead, on oxygen. Cannula: add_cannula.py between cleanup and rig; the tank cart is a separate prop.
+# pick (2026-12-06): concepts.toml Walt_ref_6302 (style_ref = Elena's concept)
+[assets.Walt_st]
+prompt = "Walt (SkinTokens rig)"
+height = 1.83
+seed = 6302
+image = "concepts/Walt.png"
+rig = "skintokens"
+
+[assets.Walt_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest" }
+
+# Sam Whitlow, 48, bus driver. pick (2026-12-06): concepts.toml Sam_ref_4805 (style_ref = Elena's concept)
+[assets.Sam_st]
+prompt = "Sam (SkinTokens rig)"
+height = 1.86
+seed = 4805
+image = "concepts/Sam.png"
+rig = "skintokens"
+
+[assets.Sam_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest" }
+
+# Jonah Kessler, 29, hardware store. pick (2026-12-06, Jov "go"): concepts.toml Jonah_ref_2902 (style_ref = Elena's concept)
+[assets.Jonah_st]
+prompt = "Jonah (SkinTokens rig)"
+height = 1.86
+seed = 2902
+image = "concepts/Jonah.png"
+rig = "skintokens"
+
+[assets.Jonah_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest" }
+
+# Nadia Okafor, 26, bartender at the Millrace. pick (2026-12-06): concepts.toml Nadia_ref_2603 (the only candidate that kept her dark skin)
+[assets.Nadia_st]
+prompt = "Nadia (SkinTokens rig)"
+height = 1.78
+seed = 2603
+image = "concepts/Nadia.png"
+rig = "skintokens"
+
+[assets.Nadia_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest" }
+
+# Marcus Bell, 41, rail yard labourer (Marcus thread).
+# pick (2026-12-06): concepts.toml Marcus_ref_4113 (style_ref = Elena's concept, reworded; text-only came out cartoony)
+[assets.Marcus_st]
+prompt = "Marcus (SkinTokens rig)"
+height = 1.85
+seed = 4113
+image = "concepts/Marcus.png"
+rig = "skintokens"
+
+[assets.Marcus_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest" }
+
+# Chloe Ames, 27, county clerk at the Annex.
+# pick (2026-12-06): concepts.toml Chloe_ref_2754 (style_ref = Elena's concept): dark-blonde hair down, belted camel coat, tall brown boots
+[assets.Chloe_st]
+prompt = "Chloe (SkinTokens rig)"
+height = 1.75
+seed = 2754
+image = "concepts/Chloe.png"
+rig = "skintokens"
+
+[assets.Chloe_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static" }
+
+# Dani Reyes, 24, night aide at Birchwood (look brief: project files locals/dani.md)
+# pick (2026-12-06): concepts.toml Dani_ref_2446 (style_ref = Elena's concept)
+[assets.Dani_st]
+prompt = "Dani (SkinTokens rig)"
+height = 1.60
+seed = 2446
+image = "concepts/Dani.png"
+rig = "skintokens"
+
+[assets.Dani_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static" }

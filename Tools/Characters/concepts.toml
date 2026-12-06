@@ -343,6 +343,50 @@ style_ref = "concepts/Tyler.png"
 pose_ref = false
 seed = 4804
 
+# Chloe Ames, 27, county clerk at the Annex (look brief: project files locals/chloe.md)
+[assets.Chloe_ref_2751]
+prompt = "Chloe, a 27 year old woman, county clerk in a small American town, outright good-looking and well put together: tall, about 175 cm, slim with a confident upright stance, a pretty heart-shaped face with hazel eyes, a few faint freckles across the nose, a wide mouth with red lipstick, a small knowing smile, long dark-blonde hair worn down past the shoulders in soft done waves, no glasses, no bun. A fitted mid-thigh camel wool coat, belted at the waist and buttoned closed, too thin for winter, a cream knitted roll-neck sweater showing at the neck, slim dark charcoal trousers tucked into tall dark brown heeled leather boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2751
+[assets.Chloe_ref_2752]
+prompt = "Chloe, a 27 year old woman, county clerk in a small American town, outright good-looking and well put together: tall, about 175 cm, slim with a confident upright stance, a pretty heart-shaped face with hazel eyes, a few faint freckles across the nose, a wide mouth with red lipstick, a small knowing smile, long dark-blonde hair worn down past the shoulders in soft done waves, no glasses, no bun. A fitted mid-thigh camel wool coat, belted at the waist and buttoned closed, too thin for winter, a cream knitted roll-neck sweater showing at the neck, slim dark charcoal trousers tucked into tall dark brown heeled leather boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2752
+[assets.Chloe_ref_2753]
+prompt = "Chloe, a 27 year old woman, county clerk in a small American town, outright good-looking and well put together: tall, about 175 cm, slim with a confident upright stance, a pretty heart-shaped face with hazel eyes, a few faint freckles across the nose, a wide mouth with red lipstick, a small knowing smile, long dark-blonde hair worn down past the shoulders in soft done waves, no glasses, no bun. A fitted mid-thigh camel wool coat, belted at the waist and buttoned closed, too thin for winter, a cream knitted roll-neck sweater showing at the neck, slim dark charcoal trousers tucked into tall dark brown heeled leather boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2753
+[assets.Chloe_ref_2754]
+prompt = "Chloe, a 27 year old woman, county clerk in a small American town, outright good-looking and well put together: tall, about 175 cm, slim with a confident upright stance, a pretty heart-shaped face with hazel eyes, a few faint freckles across the nose, a wide mouth with red lipstick, a small knowing smile, long dark-blonde hair worn down past the shoulders in soft done waves, no glasses, no bun. A fitted mid-thigh camel wool coat, belted at the waist and buttoned closed, too thin for winter, a cream knitted roll-neck sweater showing at the neck, slim dark charcoal trousers tucked into tall dark brown heeled leather boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2754
+
+# Elena update to the written look: pencil in the hair, glasses pushed up, grey eyes, winter coat
+[assets.Elena_ref_2731]
+prompt = "Elena, a 27 year old woman, library assistant in a small American town, quietly beautiful: slim feminine build with narrow shoulders, about 166 cm tall, a fine-boned serious face with clear grey eyes and the faintest lopsided smile, dark brown hair twisted up into a loose messy bun high on the back of the head with a yellow pencil pushed through it and a few loose strands, dark red framed glasses pushed up to sit on top of the hair above the forehead, nothing over the eyes. A hip-length dark navy wool coat worn open over a muted rust-brown knitted cardigan buttoned closed over a cream top, straight dark grey trousers, flat brown leather ankle boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2731
+[assets.Elena_ref_2732]
+prompt = "Elena, a 27 year old woman, library assistant in a small American town, quietly beautiful: slim feminine build with narrow shoulders, about 166 cm tall, a fine-boned serious face with clear grey eyes and the faintest lopsided smile, dark brown hair twisted up into a loose messy bun high on the back of the head with a yellow pencil pushed through it and a few loose strands, dark red framed glasses pushed up to sit on top of the hair above the forehead, nothing over the eyes. A hip-length dark navy wool coat worn open over a muted rust-brown knitted cardigan buttoned closed over a cream top, straight dark grey trousers, flat brown leather ankle boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2732
+[assets.Elena_ref_2733]
+prompt = "Elena, a 27 year old woman, library assistant in a small American town, quietly beautiful: slim feminine build with narrow shoulders, about 166 cm tall, a fine-boned serious face with clear grey eyes and the faintest lopsided smile, dark brown hair twisted up into a loose messy bun high on the back of the head with a yellow pencil pushed through it and a few loose strands, dark red framed glasses pushed up to sit on top of the hair above the forehead, nothing over the eyes. A hip-length dark navy wool coat worn open over a muted rust-brown knitted cardigan buttoned closed over a cream top, straight dark grey trousers, flat brown leather ankle boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2733
+[assets.Elena_ref_2734]
+prompt = "Elena, a 27 year old woman, library assistant in a small American town, quietly beautiful: slim feminine build with narrow shoulders, about 166 cm tall, a fine-boned serious face with clear grey eyes and the faintest lopsided smile, dark brown hair twisted up into a loose messy bun high on the back of the head with a yellow pencil pushed through it and a few loose strands, dark red framed glasses pushed up to sit on top of the hair above the forehead, nothing over the eyes. A hip-length dark navy wool coat worn open over a muted rust-brown knitted cardigan buttoned closed over a cream top, straight dark grey trousers, flat brown leather ankle boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2734
+
 # Sam, more candidates in Elena's style (Tyler's style_ref gives Tyler's face), sleeves pushed up per the look brief
 [assets.Sam_ref_4805]
 prompt = "Sam, a 48 year old man, small-town bus driver, outright good-looking in an easy unshowy way: tall, about 186 cm, broad shoulders, a little soft at the middle, thick neat short silver hair with dark eyebrows, clean-shaven with a strong jaw and a straight nose, warm brown eyes with deep laugh lines, a kind half smile, no glasses. A navy blue county transit uniform jacket zipped closed with a small plain shoulder patch, sleeves pushed up to the forearms, dark grey uniform trousers, black leather shoes. Bare head, bare forearms and hands. No hat, no scarf, no bag, nothing in the hands."
@@ -355,27 +399,68 @@ style_ref = "concepts/Elena.png"
 pose_ref = false
 seed = 4806
 
-# Rick Kowalczyk, 56, Lamplight manager (look brief: project files locals/rick.json)
-[assets.Rick_ref_5601]
-prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner: heavyset, broad shoulders and a big gut, thick bare forearms, a big creased face that scowls at rest, grey hair buzzed very short and receding, a grey-flecked moustache, no beard, no glasses on the face. A short-sleeved white shirt with a plain dark tie, a white bib apron tied flat over the front of the body, dark grey trousers, worn black work shoes. Bare head. No hat, no bag, nothing in the hands."
+
+# Marcus round 2 (Marcus thread): round 1 kept the reference's clothes and face. 4111/4112 text-only like Tyler's own concept, 4113/4114 reworded edits
+[assets.Marcus_ref_4111]
+prompt = "Marcus, a big heavy-set 41 year old man, rail-yard labourer in a small American town, ruggedly good-looking in a weathered way: tall, about 185 cm, very broad shoulders, thick arms and a thick neck, a little heavy through the middle, strong square jaw with short salt-and-pepper stubble, short dark hair going grey at the temples, deep laugh lines, warm brown eyes, a nose broken once long ago, a slow one-sided grin, big hands, no glasses. A hip-length heavy rust-orange canvas work coat with a brown corduroy collar, buttoned closed, over a grey thermal shirt whose collar shows, a scrap of fluorescent yellow hi-vis vest stuffed into one coat pocket, worn dark work jeans, heavy brown steel-toe work boots. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+seed = 4111
+[assets.Marcus_ref_4112]
+prompt = "Marcus, a big heavy-set 41 year old man, rail-yard labourer in a small American town, ruggedly good-looking in a weathered way: tall, about 185 cm, very broad shoulders, thick arms and a thick neck, a little heavy through the middle, strong square jaw with short salt-and-pepper stubble, short dark hair going grey at the temples, deep laugh lines, warm brown eyes, a nose broken once long ago, a slow one-sided grin, big hands, no glasses. A hip-length heavy rust-orange canvas work coat with a brown corduroy collar, buttoned closed, over a grey thermal shirt whose collar shows, a scrap of fluorescent yellow hi-vis vest stuffed into one coat pocket, worn dark work jeans, heavy brown steel-toe work boots. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+seed = 4112
+[assets.Marcus_ref_4113]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie. Marcus, a big heavy-set 41 year old man, rail-yard labourer in a small American town, ruggedly good-looking in a weathered way: tall, about 185 cm, very broad shoulders, thick arms and a thick neck, a little heavy through the middle, strong square jaw with short salt-and-pepper stubble, short dark hair going grey at the temples, deep laugh lines, warm brown eyes, a nose broken once long ago, a slow one-sided grin, big hands, no glasses. A hip-length heavy rust-orange canvas work coat with a brown corduroy collar, buttoned closed, over a grey thermal shirt whose collar shows, a scrap of fluorescent yellow hi-vis vest stuffed into one coat pocket, worn dark work jeans, heavy brown steel-toe work boots. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
 style_ref = "concepts/Elena.png"
 pose_ref = false
-seed = 5601
-[assets.Rick_ref_5602]
-prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner: heavyset, broad shoulders and a big gut, thick bare forearms, a big creased face that scowls at rest, grey hair buzzed very short and receding, a grey-flecked moustache, no beard, no glasses on the face. A short-sleeved white shirt with a plain dark tie, a white bib apron tied flat over the front of the body, dark grey trousers, worn black work shoes. Bare head. No hat, no bag, nothing in the hands."
+seed = 4113
+[assets.Marcus_ref_4114]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie. Marcus, a big heavy-set 41 year old man, rail-yard labourer in a small American town, ruggedly good-looking in a weathered way: tall, about 185 cm, very broad shoulders, thick arms and a thick neck, a little heavy through the middle, strong square jaw with short salt-and-pepper stubble, short dark hair going grey at the temples, deep laugh lines, warm brown eyes, a nose broken once long ago, a slow one-sided grin, big hands, no glasses. A hip-length heavy rust-orange canvas work coat with a brown corduroy collar, buttoned closed, over a grey thermal shirt whose collar shows, a scrap of fluorescent yellow hi-vis vest stuffed into one coat pocket, worn dark work jeans, heavy brown steel-toe work boots. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Riley.png"
+pose_ref = false
+seed = 4114
+
+# Dani, round 2 (hair up in a bun, browner skin)
+[assets.Dani_ref_2445]
+prompt = "Dani, a 24 year old Puerto Rican-American woman, night-shift care assistant in a small American town, cute in a warm immediate way: short, about 160 cm tall, soft rounded build, warm medium-brown skin, a round soft face with full cheeks, deep dimples and a wide friendly grin, big dark brown eyes, a few freckles across the nose, no glasses. Her thick dark curly hair is pulled up off the neck into one big messy curly bun high on top of the head, tied with a scrunchie, the sides pulled back tight. A puffy quilted maroon winter coat two sizes too big, zipped closed, hem at the hips, over teal hospital scrub trousers, white sneakers gone grey at the toes. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
 style_ref = "concepts/Elena.png"
 pose_ref = false
-seed = 5602
-[assets.Rick_ref_5603]
-prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner: heavyset, broad shoulders and a big gut, thick bare forearms, a big creased face that scowls at rest, grey hair buzzed very short and receding, a grey-flecked moustache, no beard, no glasses on the face. A short-sleeved white shirt with a plain dark tie, a white bib apron tied flat over the front of the body, dark grey trousers, worn black work shoes. Bare head. No hat, no bag, nothing in the hands."
-style_ref = "concepts/Tyler.png"
+seed = 2445
+[assets.Dani_ref_2446]
+prompt = "Dani, a 24 year old Puerto Rican-American woman, night-shift care assistant in a small American town, cute in a warm immediate way: short, about 160 cm tall, soft rounded build, warm medium-brown skin, a round soft face with full cheeks, deep dimples and a wide friendly grin, big dark brown eyes, a few freckles across the nose, no glasses. Her thick dark curly hair is pulled up off the neck into one big messy curly bun high on top of the head, tied with a scrunchie, the sides pulled back tight. A puffy quilted maroon winter coat two sizes too big, zipped closed, hem at the hips, over teal hospital scrub trousers, white sneakers gone grey at the toes. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
 pose_ref = false
-seed = 5603
-[assets.Rick_ref_5604]
-prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner: heavyset, broad shoulders and a big gut, thick bare forearms, a big creased face that scowls at rest, grey hair buzzed very short and receding, a grey-flecked moustache, no beard, no glasses on the face. A short-sleeved white shirt with a plain dark tie, a white bib apron tied flat over the front of the body, dark grey trousers, worn black work shoes. Bare head. No hat, no bag, nothing in the hands."
-style_ref = "concepts/Tyler.png"
+seed = 2446
+[assets.Dani_ref_2447]
+prompt = "Dani, a 24 year old Puerto Rican-American woman, night-shift care assistant in a small American town, cute in a warm immediate way: short, about 160 cm tall, soft rounded build, warm medium-brown skin, a round soft face with full cheeks, deep dimples and a wide friendly grin, big dark brown eyes, a few freckles across the nose, no glasses. Her thick dark curly hair is pulled up off the neck into one big messy curly bun high on top of the head, tied with a scrunchie, the sides pulled back tight. A puffy quilted maroon winter coat two sizes too big, zipped closed, hem at the hips, over teal hospital scrub trousers, white sneakers gone grey at the toes. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
 pose_ref = false
-seed = 5604
+seed = 2447
+[assets.Dani_ref_2448]
+prompt = "Dani, a 24 year old Puerto Rican-American woman, night-shift care assistant in a small American town, cute in a warm immediate way: short, about 160 cm tall, soft rounded build, warm medium-brown skin, a round soft face with full cheeks, deep dimples and a wide friendly grin, big dark brown eyes, a few freckles across the nose, no glasses. Her thick dark curly hair is pulled up off the neck into one big messy curly bun high on top of the head, tied with a scrunchie, the sides pulled back tight. A puffy quilted maroon winter coat two sizes too big, zipped closed, hem at the hips, over teal hospital scrub trousers, white sneakers gone grey at the toes. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2448
+
+# Marcus round 3 (Marcus thread): 4113 style, heavier build and grey temples
+[assets.Marcus_ref_4121]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie. Marcus, a 41 year old rail-yard labourer in a small American town, ruggedly handsome in a weathered way: a big heavy-built man, tall, about 185 cm, much broader and thicker than the reference person, very wide heavy shoulders, a thick chest, thick arms and a thick neck, a solid belly a little heavy through the middle, a strong square jaw with short salt-and-pepper stubble, short dark hair clearly going grey at the temples, deep laugh lines at the eyes, warm brown eyes, a nose broken once long ago, a slow one-sided grin, big hands, no glasses. A hip-length heavy rust-orange canvas work coat with a brown corduroy collar, buttoned closed, over a grey thermal shirt whose collar shows, a scrap of fluorescent yellow hi-vis vest stuffed into one lower coat pocket, worn dark work jeans, heavy brown steel-toe work boots. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4121
+[assets.Marcus_ref_4122]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie. Marcus, a 41 year old rail-yard labourer in a small American town, ruggedly handsome in a weathered way: a big heavy-built man, tall, about 185 cm, much broader and thicker than the reference person, very wide heavy shoulders, a thick chest, thick arms and a thick neck, a solid belly a little heavy through the middle, a strong square jaw with short salt-and-pepper stubble, short dark hair clearly going grey at the temples, deep laugh lines at the eyes, warm brown eyes, a nose broken once long ago, a slow one-sided grin, big hands, no glasses. A hip-length heavy rust-orange canvas work coat with a brown corduroy collar, buttoned closed, over a grey thermal shirt whose collar shows, a scrap of fluorescent yellow hi-vis vest stuffed into one lower coat pocket, worn dark work jeans, heavy brown steel-toe work boots. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4122
+[assets.Marcus_ref_4123]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie. Marcus, a 41 year old rail-yard labourer in a small American town, ruggedly handsome in a weathered way: a big heavy-built man, tall, about 185 cm, much broader and thicker than the reference person, very wide heavy shoulders, a thick chest, thick arms and a thick neck, a solid belly a little heavy through the middle, a strong square jaw with short salt-and-pepper stubble, short dark hair clearly going grey at the temples, deep laugh lines at the eyes, warm brown eyes, a nose broken once long ago, a slow one-sided grin, big hands, no glasses. A hip-length heavy rust-orange canvas work coat with a brown corduroy collar, buttoned closed, over a grey thermal shirt whose collar shows, a scrap of fluorescent yellow hi-vis vest stuffed into one lower coat pocket, worn dark work jeans, heavy brown steel-toe work boots. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4123
+[assets.Marcus_ref_4124]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie. Marcus, a 41 year old rail-yard labourer in a small American town, ruggedly handsome in a weathered way: a big heavy-built man, tall, about 185 cm, much broader and thicker than the reference person, very wide heavy shoulders, a thick chest, thick arms and a thick neck, a solid belly a little heavy through the middle, a strong square jaw with short salt-and-pepper stubble, short dark hair clearly going grey at the temples, deep laugh lines at the eyes, warm brown eyes, a nose broken once long ago, a slow one-sided grin, big hands, no glasses. A hip-length heavy rust-orange canvas work coat with a brown corduroy collar, buttoned closed, over a grey thermal shirt whose collar shows, a scrap of fluorescent yellow hi-vis vest stuffed into one lower coat pocket, worn dark work jeans, heavy brown steel-toe work boots. Bare head, bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4124
 
 # Rick round 2: heavier, older (round 1 came out slim and young)
 [assets.Rick_ref_5611]
@@ -398,3 +483,47 @@ prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner,
 style_ref = "concepts/Tyler.png"
 pose_ref = false
 seed = 5614
+
+# Elena round 4: round 3 ignored the glasses, pencil and coat
+[assets.Elena_ref_2741]
+prompt = "Elena, a 27 year old woman, quietly beautiful: a pair of dark red framed glasses resting on top of her head, pushed up into her hair above the forehead like a hairband, nothing over her grey eyes. Dark brown hair in a loose messy bun high on the back of the head with a bright yellow pencil stuck through the bun, loose strands at the temples. Fine-boned serious face, faint lopsided smile, slim build with narrow shoulders, about 166 cm tall. A long dark navy wool winter coat reaching the thighs, worn open over a rust-brown knitted cardigan and a cream top, straight dark grey trousers, brown leather ankle boots. Bare hands sticking out of the coat cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2741
+[assets.Elena_ref_2742]
+prompt = "Elena, a 27 year old woman, quietly beautiful: a pair of dark red framed glasses resting on top of her head, pushed up into her hair above the forehead like a hairband, nothing over her grey eyes. Dark brown hair in a loose messy bun high on the back of the head with a bright yellow pencil stuck through the bun, loose strands at the temples. Fine-boned serious face, faint lopsided smile, slim build with narrow shoulders, about 166 cm tall. A long dark navy wool winter coat reaching the thighs, worn open over a rust-brown knitted cardigan and a cream top, straight dark grey trousers, brown leather ankle boots. Bare hands sticking out of the coat cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2742
+[assets.Elena_ref_2743]
+prompt = "Elena, a 27 year old woman, quietly beautiful: a pair of dark red framed glasses resting on top of her head, pushed up into her hair above the forehead like a hairband, nothing over her grey eyes. Dark brown hair in a loose messy bun high on the back of the head with a bright yellow pencil stuck through the bun, loose strands at the temples. Fine-boned serious face, faint lopsided smile, slim build with narrow shoulders, about 166 cm tall. A long dark navy wool winter coat reaching the thighs, worn open over a rust-brown knitted cardigan and a cream top, straight dark grey trousers, brown leather ankle boots. Bare hands sticking out of the coat cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2743
+[assets.Elena_ref_2744]
+prompt = "Elena, a 27 year old woman, quietly beautiful: a pair of dark red framed glasses resting on top of her head, pushed up into her hair above the forehead like a hairband, nothing over her grey eyes. Dark brown hair in a loose messy bun high on the back of the head with a bright yellow pencil stuck through the bun, loose strands at the temples. Fine-boned serious face, faint lopsided smile, slim build with narrow shoulders, about 166 cm tall. A long dark navy wool winter coat reaching the thighs, worn open over a rust-brown knitted cardigan and a cream top, straight dark grey trousers, brown leather ankle boots. Bare hands sticking out of the coat cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2744
+
+# Elena round 5: Tyler as the style reference (her own concept as reference just returns her old look)
+[assets.Elena_ref_2751]
+prompt = "Elena, a 27 year old woman, library assistant, quietly beautiful: slim feminine build with narrow shoulders, about 166 cm tall, fine-boned serious face with grey eyes and a faint lopsided smile, no glasses over the eyes. Dark brown hair in a loose messy bun high on the back of the head with a bright yellow pencil stuck through the bun, loose strands at the temples, and a pair of dark red framed glasses pushed up on top of her head like a hairband. A long dark navy wool winter coat reaching the thighs, worn open over a rust-brown knitted cardigan and a cream top, straight dark grey trousers, brown leather ankle boots. Bare hands sticking out of the coat cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2751
+[assets.Elena_ref_2752]
+prompt = "Elena, a 27 year old woman, library assistant, quietly beautiful: slim feminine build with narrow shoulders, about 166 cm tall, fine-boned serious face with grey eyes and a faint lopsided smile, no glasses over the eyes. Dark brown hair in a loose messy bun high on the back of the head with a bright yellow pencil stuck through the bun, loose strands at the temples, and a pair of dark red framed glasses pushed up on top of her head like a hairband. A long dark navy wool winter coat reaching the thighs, worn open over a rust-brown knitted cardigan and a cream top, straight dark grey trousers, brown leather ankle boots. Bare hands sticking out of the coat cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2752
+[assets.Elena_ref_2753]
+prompt = "Elena, a 27 year old woman, library assistant, quietly beautiful: slim feminine build with narrow shoulders, about 166 cm tall, fine-boned serious face with grey eyes and a faint lopsided smile, no glasses over the eyes. Dark brown hair in a loose messy bun high on the back of the head with a bright yellow pencil stuck through the bun, loose strands at the temples, and a pair of dark red framed glasses pushed up on top of her head like a hairband. A long dark navy wool winter coat reaching the thighs, worn open over a rust-brown knitted cardigan and a cream top, straight dark grey trousers, brown leather ankle boots. Bare hands sticking out of the coat cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2753
+[assets.Elena_ref_2754]
+prompt = "Elena, a 27 year old woman, library assistant, quietly beautiful: slim feminine build with narrow shoulders, about 166 cm tall, fine-boned serious face with grey eyes and a faint lopsided smile, no glasses over the eyes. Dark brown hair in a loose messy bun high on the back of the head with a bright yellow pencil stuck through the bun, loose strands at the temples, and a pair of dark red framed glasses pushed up on top of her head like a hairband. A long dark navy wool winter coat reaching the thighs, worn open over a rust-brown knitted cardigan and a cream top, straight dark grey trousers, brown leather ankle boots. Bare hands sticking out of the coat cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 2754
