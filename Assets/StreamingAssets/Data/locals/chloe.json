@@ -283,5 +283,117 @@
     }
   ],
   "look": "Outright good-looking, and she knows it. Dark-blonde hair worn down and properly done, the only hair in Harlan Mills that is finished at eight in the morning. Hazel eyes, a few freckles across the nose she covers for work, a wide mouth with red lipstick at the counter. Tall in heeled boots she cannot afford, a fitted camel coat too thin for November, chosen for how it looks and not for the cold. She walks down Mill Street as if it is watching, because it is. Her laugh is loud, sudden and far too big for the Annex.",
-  "appeal": "The way she leans on the counter and looks straight at you, as if you are the best thing to come through the door all week, and the laugh that is too big for the room."
+  "appeal": "The way she leans on the counter and looks straight at you, as if you are the best thing to come through the door all week, and the laugh that is too big for the room.",
+  "barks": {
+    "entered": {
+      "low": [
+        "Take a number.",
+        "Mm-hm. Form's on the side.",
+        "Oh. It's you."
+      ],
+      "mid": [
+        "Well, look who it is.",
+        "Hi, hon. Tell me something I don't have on file.",
+        "Sit, sit. I'm bored out of my mind."
+      ],
+      "high": [
+        "There you are. I saved you the good stool.",
+        "Finally. I've been saving things up to tell you.",
+        "You're late for being early. Sit."
+      ]
+    },
+    "returned_after_absence": {
+      "low": [
+        "Huh. Thought you'd filed a change of address.",
+        "Back, then."
+      ],
+      "mid": [
+        "Where've you been? Don't make me look it up.",
+        "Missed you. Don't let it go to your head."
+      ],
+      "high": [
+        "Don't do that again, I had nobody to talk at.",
+        "You disappear for days and I'm supposed to just cope?",
+        "Oh, thank God. Come here, I've got so much."
+      ]
+    },
+    "lingering": {
+      "low": [
+        "Did you need something, or.",
+        "I can see you, you know."
+      ],
+      "mid": [
+        "You can stand there, or you can talk to me.",
+        "Hovering's not a form I process, hon."
+      ],
+      "high": [
+        "Just sit down, you're making the queue nervous.",
+        "Stay. I've got nineteen minutes and no plans for them."
+      ]
+    },
+    "weather": {
+      "low": [
+        "Lovely.",
+        "Of course it's damp."
+      ],
+      "mid": [
+        "This coat was not built for November.",
+        "Four degrees. Again. Who do I complain to?"
+      ],
+      "high": [
+        "If you love me you'll walk on the wet side.",
+        "Same fog as yesterday. I'm starting to take it personally."
+      ]
+    },
+    "time_of_day": {
+      "low": [
+        "Too early.",
+        "Long day."
+      ],
+      "mid": [
+        "Eight in the morning and the hair's done. Somebody notice.",
+        "Four o'clock is the longest hour in the county.",
+        "Another coffee and I'll be human."
+      ],
+      "high": [
+        "Lunch with you beats lunch with a paperback.",
+        "Five o'clock. Want to sit in a running car with me?"
+      ]
+    },
+    "other_local_present": {
+      "elena": [
+        "Elena, put the book down, I'm telling you something.",
+        "She's been reading the same page since I sat down. I can tell.",
+        "Your tea's cold, babe. It's always cold.",
+        "Don't look at me like that, Marsh. I'm eating."
+      ],
+      "tyler": [
+        "Morning, sweetheart. Watch, he's going red.",
+        "We used to make him lunch, you know. He lined his cars up by size.",
+        "Tyler Brandt. I have your car on file, mister."
+      ],
+      "walt": [
+        "Hi, Walt. I brought the crossword, don't start without me.",
+        "He calls me trouble. He's right."
+      ],
+      "jonah": [
+        "My radiator's knocking again, Kessler.",
+        "Rent's on the counter. Don't say I never pay on time."
+      ],
+      "rick": [
+        "Rick, you forgot to charge me again.",
+        "Rick's pretending he can't see me. It's our thing."
+      ],
+      "dani": [
+        "Dani, sit, you look like you've been up all night. Oh. You have."
+      ]
+    },
+    "to_self": [
+      "Twelve-B, twelve-B, everybody's a twelve-B.",
+      "Who files in pencil. Who does that.",
+      "Don't check your phone. Don't.",
+      "Okay. Okay. Nobody saw that.",
+      "God, this town."
+    ]
+  }
 }
