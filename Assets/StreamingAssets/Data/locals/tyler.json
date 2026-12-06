@@ -281,5 +281,156 @@
     }
   ],
   "look": "Lanky and narrow-faced, a bit underfed, with tired eyes and absurdly long eyelashes he has no idea about. Short messy brown hair, faint stubble that has never quite joined up, a burn scar on the left forearm. Olive-grey hoodie, hands shoved in the pocket. Cute rather than handsome, and mostly when he forgets himself: a crooked half-smile he tries to bite back, a laugh that comes out through his nose, and the careful, sure way his hands move when he is fixing something.",
-  "appeal": "The half-smile he tries to bite back, and his hands when he is fixing something."
+  "appeal": "The half-smile he tries to bite back, and his hands when he is fixing something.",
+  "barks": {
+    "entered": {
+      "low": [
+        "Hey.",
+        "Oh. You.",
+        "What."
+      ],
+      "mid": [
+        "Hey, Riley. You on today?",
+        "Look who it is.",
+        "You eat yet?",
+        "Cold enough for you?"
+      ],
+      "high": [
+        "There you are. Was hoping you'd show.",
+        "Riley. Come here, you gotta hear what Cody said.",
+        "Finally, someone I actually like."
+      ]
+    },
+    "returned_after_absence": {
+      "low": [
+        "Thought you'd left again.",
+        "Huh. Still here, then."
+      ],
+      "mid": [
+        "Where've you been? Rick asked. I didn't.",
+        "Hey, stranger.",
+        "Been a few days. You good?"
+      ],
+      "high": [
+        "Don't do that. Disappear like that.",
+        "Cody asked where you went. I said I didn't know.",
+        "Okay, so a lot happened. Sit down."
+      ]
+    },
+    "late": {
+      "low": [
+        "Rick's looking for you.",
+        "Shift started."
+      ],
+      "mid": [
+        "You're late. I covered. You owe me a smoke.",
+        "Rick hasn't noticed. Go, go.",
+        "Clock in before he counts heads."
+      ],
+      "high": [
+        "I told Rick you were out back. Don't make me a liar.",
+        "You said three. It's ten past. I'm keeping score.",
+        "Late. You're lucky you're you."
+      ]
+    },
+    "lingering": {
+      "low": [
+        "You need something?",
+        "I'm kind of busy."
+      ],
+      "mid": [
+        "You can sit. I'm not gonna talk much.",
+        "What. Is there something on my face?",
+        "You just gonna stand there? Hand me that wrench."
+      ],
+      "high": [
+        "Stay. It's fine. I like the company.",
+        "You don't have to say anything. This is good.",
+        "Hold the torch a sec? Yeah. Like that."
+      ]
+    },
+    "weather": {
+      "low": [
+        "Cold.",
+        "Still grey."
+      ],
+      "mid": [
+        "Cold's fine. Beats the fryer.",
+        "Reckon it'll ever actually rain?",
+        "Can't feel my hands. Great for a guy who fixes stuff."
+      ],
+      "high": [
+        "Same sky as when you left, right? Same exact one.",
+        "Cody thinks the sun moved away. I didn't argue.",
+        "If it ever clears up I'm getting that car out. You're coming."
+      ]
+    },
+    "time_of_day": {
+      "low": [
+        "Early.",
+        "Long day."
+      ],
+      "mid": [
+        "Five a.m. should be illegal.",
+        "Two o'clock. Free man. Sort of.",
+        "Getting dark already. It's like four."
+      ],
+      "high": [
+        "You're up early. For me? Kidding. Mostly.",
+        "Three o'clock. I got my thing. You know the thing.",
+        "Go home, Riley, it's late. Text me you got in."
+      ]
+    },
+    "other_local_present": {
+      "elena": [
+        "Elena. Is that tea or is that 'tea'?",
+        "She babysat me. She thinks that means she gets a vote.",
+        "I did the chapter. Most of the chapter."
+      ],
+      "rick": [
+        "Rick, I can't lose Thursday. I'm just saying.",
+        "Fryer's fixed. Again. You're welcome."
+      ],
+      "walt": [
+        "Give me those bags, Walt. Don't argue.",
+        "Still gapping plugs the way you showed me."
+      ],
+      "marcus": [
+        "Marcus. Cody's still on about that engine ride.",
+        "You look wrecked, man. Worse than me."
+      ],
+      "deb": [
+        "Mom. Did you eat?",
+        "I've got the rent. Friday. I said Friday."
+      ],
+      "jonah": [
+        "I'll bring your multimeter back. I will.",
+        "Forty-six for a switch, Jonah. Come on."
+      ],
+      "nadia": [
+        "Your cooler dying again? Burger rate still stands.",
+        "I know, I know. Nineteen. I'm here for the ice machine."
+      ],
+      "sam": [
+        "Morning, Sam. Not riding. Just standing here.",
+        "What's the fare to Corbin Falls these days?"
+      ],
+      "dani": [
+        "My mom make the bus last night?",
+        "You look like I feel."
+      ],
+      "chloe": [
+        "It doesn't run, so I don't have to register it. Right?",
+        "You and Elena have got to stop telling the bath story."
+      ]
+    },
+    "to_self": [
+      "Come on. Just start. Once.",
+      "Twenty-five by Friday. Okay.",
+      "Three-quarters times two-thirds. Flip the. No.",
+      "I smell like a fryer.",
+      "It's whatever.",
+      "Don't look at the drawer."
+    ]
+  }
 }

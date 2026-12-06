@@ -163,12 +163,22 @@ namespace NovemberForever.Game
             DrawPortrait(textX - 230f, H - 290f);
 
             // What E would do.
-            if (Partner == null && !Waiting && !sleeping && !menuOpen)
+            if (WaitPlace != null && !sleeping && !menuOpen)
+            {
+                bool tomorrow = GameClock.DayOf(WaitTarget) > Session.Clock.Day;
+                var mid = new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 30 };
+                Outlined(new Rect(0, H - 220f, W, 44f), "Wait at " + WaitPlace.Name + " until " + TimeUtil.FormatHm(GameClock.MinuteOf(WaitTarget)) + (tomorrow ? " tomorrow" : ""), mid, new Color(0.96f, 0.84f, 0.25f));
+                Outlined(new Rect(0, H - 170f, W, 34f), "Left Right   15 minutes        Up Down   An hour        Enter   Wait        Esc   Never mind", new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter }, new Color(1, 1, 1, 0.8f));
+                Outlined(new Rect(0, H - 134f, W, 30f), "You stop waiting if someone turns up or it is nearly time to meet somebody.", new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter }, new Color(1, 1, 1, 0.55f));
+            }
+            else if (Partner == null && !Waiting && !sleeping && !menuOpen)
             {
                 string hint = null;
                 var near = NearestLocal();
-                if (near != null) hint = "E   Talk to " + near.Def.Name;
+                if (Greeter != null && !Typing) hint = "Enter   Answer " + Greeter.Def.Name + (near == Greeter ? "        E   Go over and talk" : "");
+                else if (near != null) hint = "E   Talk to " + near.Def.Name;
                 else if (NearHome()) hint = "E   Go up to your room and sleep";
+                else if (NearWaitSpot() != null) hint = "E   Wait here a while";
                 if (hint != null) Outlined(new Rect(0, H - 170f, W, 40f), hint, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 24 }, Color.white);
             }
             else if (Partner != null && !Typing && !Waiting)

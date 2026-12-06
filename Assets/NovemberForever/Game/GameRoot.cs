@@ -175,7 +175,7 @@ namespace NovemberForever.Game
             Time.timeScale = wantPause ? 0f : (Typing ? (float)Session.World.Clock.TypingTimeScale : 1f);
             Session.Advance(Time.deltaTime);
 
-            Player.InputEnabled = !Typing && !menuOpen && !sleeping;
+            Player.InputEnabled = !Typing && !menuOpen && !sleeping && WaitPlace == null;
             Player.Coast = Typing;
             if (GetComponent<Autoplay>() == null)
                 Cursor.lockState = Player.InputEnabled ? CursorLockMode.Locked : CursorLockMode.None;
@@ -186,8 +186,10 @@ namespace NovemberForever.Game
                 if (gap > WalkOffRange && !Typing) EndConversation("player_walked_off");
             }
 
+            if (!sleeping) UpdateGreetings();
             if (keys != null) UpdateDebugKeys(keys);
             if (keys == null || sleeping) return;
+            if (WaitPlace != null) { UpdateWaitChooser(keys); return; }
             if (keys.escapeKey.wasPressedThisFrame)
             {
                 if (Typing) CloseInput();
@@ -232,7 +234,152 @@ namespace NovemberForever.Game
             if (Partner != null || Waiting || sleeping) return;
             var near = NearestLocal();
             if (near != null) { BeginConversation(near); return; }
-            if (NearHome()) StartCoroutine(SleepRoutine());
+            if (NearHome()) { StartCoroutine(SleepRoutine()); return; }
+            var spot = NearWaitSpot();
+            if (spot != null) OpenWait(spot);
+        }
+
+        // ---- Locals calling out as the player comes near ----
+
+        /// <summary>The local whose hello is still hanging in the air, or null.</summary>
+        public LocalActor Greeter { get; private set; }
+        public string GreetingLine { get; private set; }
+        float greetingUntil;
+        readonly HashSet<string> nearby = new HashSet<string>();
+        const float GreetRange = 6f, GreetGoneRange = 11f, GreetingSeconds = 9f;
+
+        void UpdateGreetings()
+        {
+            // Who has just come within earshot? The sim decides whether they say anything.
+            foreach (var actor in Locals)
+            {
+                bool near = actor.Visible && Vector3.Distance(Player.transform.position, actor.transform.position) < GreetRange;
+                if (!near) { nearby.Remove(actor.Id); continue; }
+                if (!nearby.Add(actor.Id)) continue;
+                if (Partner != null || Waiting || Greeter != null || WaitPlace != null) continue;
+                string line = Session.Residents.TryGreet(actor.Id);
+                if (line == null) continue;
+                Greeter = actor;
+                GreetingLine = line;
+                greetingUntil = Time.unscaledTime + GreetingSeconds;
+                ShowSubtitle(actor.Def.Name, line, false);
+            }
+
+            if (Greeter == null) return;
+            if (Partner != null) { Greeter = null; return; }   // The player walked up and talked: answered.
+            if (Typing) { greetingUntil = Time.unscaledTime + 2f; return; }
+            bool gone = !Greeter.Visible || Vector3.Distance(Player.transform.position, Greeter.transform.position) > GreetGoneRange;
+            if (gone || Time.unscaledTime > greetingUntil)
+            {
+                Session.Residents.GreetingIgnored(Greeter.Id);
+                Greeter = null;
+            }
+        }
+
+        /// <summary>The player answers a hello: a real conversation starts, with the hello as its first line.</summary>
+        public void AnswerGreeting(string text, bool walking)
+        {
+            var actor = Greeter;
+            string line = ConversationEngine.CleanPlayerLine(text);
+            if (actor == null || Partner != null || Waiting || line.Length == 0) return;
+            try { Session.Conversation.BeginFromGreeting(actor.Id, GreetingLine); }
+            catch (Exception e) { Debug.LogException(e); return; }
+            Greeter = null;
+            Partner = actor;
+            actor.InConversation = true;
+            actor.MoveTag = "stop";
+            LastReply = null;
+            portraitShown = null;
+            SayLine(line, walking);
+        }
+
+        // ---- Waiting: the way to skip time between scenes ----
+
+        /// <summary>The place the player is choosing how long to wait at, or null.</summary>
+        public PlaceDef WaitPlace { get; private set; }
+        /// <summary>The time being chosen, in minutes since the start of day 1.</summary>
+        public double WaitTarget { get; private set; }
+        const float WaitRange = 3f;
+        const int WaitStepMinutes = 15, WaitLongestMinutes = 12 * 60;
+
+        /// <summary>A bench, shelter or counter within reach, or null.</summary>
+        public PlaceDef NearWaitSpot()
+        {
+            PlaceDef best = null;
+            float bestGap = WaitRange;
+            foreach (var place in Session.World.Places)
+            {
+                if (!place.Wait || !HasAnchor(place.Id)) continue;
+                float gap = Vector3.Distance(Player.transform.position, AnchorPosition(place.Id));
+                if (gap < bestGap) { bestGap = gap; best = place; }
+            }
+            return best;
+        }
+
+        public void OpenWait(PlaceDef place)
+        {
+            WaitPlace = place;
+            // The next quarter hour that is at least half an hour off.
+            WaitTarget = Math.Ceiling((Session.Clock.AbsMinute + 30) / WaitStepMinutes) * WaitStepMinutes;
+        }
+
+        public void CloseWait() { WaitPlace = null; }
+
+        void UpdateWaitChooser(Keyboard keys)
+        {
+            double now = Session.Clock.AbsMinute;
+            if (keys.rightArrowKey.wasPressedThisFrame || keys.dKey.wasPressedThisFrame) WaitTarget += WaitStepMinutes;
+            if (keys.leftArrowKey.wasPressedThisFrame || keys.aKey.wasPressedThisFrame) WaitTarget -= WaitStepMinutes;
+            if (keys.upArrowKey.wasPressedThisFrame || keys.wKey.wasPressedThisFrame) WaitTarget += 60;
+            if (keys.downArrowKey.wasPressedThisFrame || keys.sKey.wasPressedThisFrame) WaitTarget -= 60;
+            double least = Math.Ceiling((now + 1) / WaitStepMinutes) * WaitStepMinutes;
+            WaitTarget = Math.Max(least, Math.Min(Math.Floor((now + WaitLongestMinutes) / WaitStepMinutes) * WaitStepMinutes, WaitTarget));
+
+            if (keys.escapeKey.wasPressedThisFrame) { CloseWait(); return; }
+            if (keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame || keys.eKey.wasPressedThisFrame)
+                StartCoroutine(WaitRoutine(WaitPlace, WaitTarget));
+        }
+
+        IEnumerator WaitRoutine(PlaceDef place, double target)
+        {
+            WaitPlace = null;
+            sleeping = true;
+            fadeText = "";
+            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime * 2f) { fade = t; yield return null; }
+            fade = 1f;
+            var result = WaitNow(place.Id, GameClock.DayOf(target), GameClock.MinuteOf(target));
+            fadeText = TimeUtil.FormatHm(Session.Clock.MinuteOfDay);
+            yield return new WaitForSecondsRealtime(1.2f);
+            for (float t = 1f; t > 0f; t -= Time.unscaledDeltaTime * 2f) { fade = t; yield return null; }
+            fade = 0f;
+            sleeping = false;
+            Toast(DescribeWait(result));
+        }
+
+        /// <summary>Wait with no fade. Used by the fade above and by the scripted play-through.</summary>
+        public WaitResult WaitNow(string placeId, int day, int minute)
+        {
+            var result = Session.WaitUntil(day, minute, placeId);
+            foreach (var actor in Locals) actor.Warp();
+            SaveNow();
+            return result;
+        }
+
+        public string DescribeWait(WaitResult result)
+        {
+            string now = TimeUtil.FormatHm(Session.Clock.MinuteOfDay);
+            if (result.Reason == "local") return Session.Residents.Defs[result.LocalId].Name + " turns up. It is " + now + ".";
+            if (result.Reason == "plan")
+            {
+                var place = Session.World.Place(result.Plan.Place);
+                return "It is " + now + ". You said you would meet " + Session.Residents.Defs[result.LocalId].Name + " at " + (place != null ? place.Name : result.Plan.Place) + " at " + TimeUtil.FormatHm(result.Plan.Minute) + ".";
+            }
+            return "You waited until " + now + ".";
+        }
+
+        bool HasAnchor(string id)
+        {
+            return townAnchors != null ? townAnchors.Find(id) != null : fallbackAnchors.ContainsKey(id);
         }
 
         async void BeginConversation(LocalActor actor)
@@ -259,7 +406,7 @@ namespace NovemberForever.Game
 
         public void OpenInput()
         {
-            if (Partner == null || Waiting || Typing || sleeping) return;
+            if ((Partner == null && Greeter == null) || Waiting || Typing || sleeping) return;
             Typing = true;
             Typed = "";
             typingOpenedFrame = Time.frameCount;
@@ -270,11 +417,12 @@ namespace NovemberForever.Game
 
         public async void SubmitInput()
         {
-            if (!Typing || Partner == null) return;
+            if (!Typing || (Partner == null && Greeter == null)) return;
             string line = Typed;
             bool walking = typedWhileWalking;
             CloseInput();
-            SayLine(line, walking);
+            if (Partner == null) AnswerGreeting(line, walking);
+            else SayLine(line, walking);
         }
 
         /// <summary>Say one of the suggested lines. The same as typing it. Index counts from 0.</summary>

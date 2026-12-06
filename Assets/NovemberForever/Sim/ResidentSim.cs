@@ -213,6 +213,76 @@ namespace NovemberForever.Sim
             }
         }
 
+        // ---- Talking out loud, outside a conversation ----
+
+        public const int BarkLowBelow = 35, BarkHighAbove = 65;
+        /// <summary>How long after calling out a conversation still counts as answering it, in game minutes.</summary>
+        public const double BarkFreshMinutes = 3;
+        readonly Random barkRandom = new Random();
+
+        public static string BarkBand(int warmth) { return warmth < BarkLowBelow ? "low" : warmth > BarkHighAbove ? "high" : "mid"; }
+
+        /// <summary>
+        /// The game says the player has just come near this local. Returns the line they call out,
+        /// or null when they say nothing: one hello a day at most, and none once the two have talked.
+        /// </summary>
+        public string TryGreet(string localId)
+        {
+            LocalState state;
+            if (!States.TryGetValue(localId, out state)) return null;
+            if (state.LastBarkAbs >= 0 && GameClock.DayOf(state.LastBarkAbs) == Clock.Day) return null;
+            if (state.LastTalkAbs >= 0 && GameClock.DayOf(state.LastTalkAbs) == Clock.Day) return null;
+
+            var barks = Defs[localId].Barks;
+            var entered = barks == null ? null : barks["entered"] as Newtonsoft.Json.Linq.JObject;
+            if (entered == null) return null;
+            string band = BarkBand(state.Warmth);
+            List<string> lines = null;
+            // The right band first, then whichever band next to it has anything written.
+            foreach (var b in band == "low" ? new[] { "low", "mid" } : band == "high" ? new[] { "high", "mid" } : new[] { "mid", "low", "high" })
+            {
+                lines = BarkLines(entered[b]);
+                if (lines.Count > 0) break;
+            }
+            if (lines == null || lines.Count == 0) return null;
+            if (lines.Count > 1) lines.Remove(state.LastBarkLine);
+
+            string line = lines[barkRandom.Next(lines.Count)];
+            state.LastBarkLine = line;
+            state.LastBarkAbs = Clock.AbsMinute;
+            return line;
+        }
+
+        static List<string> BarkLines(Newtonsoft.Json.Linq.JToken token)
+        {
+            var list = new List<string>();
+            var array = token as Newtonsoft.Json.Linq.JArray;
+            if (array == null) return list;
+            foreach (var item in array)
+            {
+                if (item.Type != Newtonsoft.Json.Linq.JTokenType.String) continue;
+                string s = Clip(((string)item ?? "").Trim(), 160);
+                if (s.Length > 0) list.Add(s);
+            }
+            return list;
+        }
+
+        /// <summary>What they called out a moment ago, if it is still fresh enough to be answered. Otherwise null.</summary>
+        public string FreshGreeting(string localId)
+        {
+            var state = States[localId];
+            if (state.LastBarkAbs < 0 || string.IsNullOrEmpty(state.LastBarkLine)) return null;
+            double ago = Clock.AbsMinute - state.LastBarkAbs;
+            return ago >= 0 && ago <= BarkFreshMinutes ? state.LastBarkLine : null;
+        }
+
+        /// <summary>The player walked past a hello without a word. They notice; nothing else moves yet.</summary>
+        public void GreetingIgnored(string localId)
+        {
+            LocalState state;
+            if (States.TryGetValue(localId, out state)) state.GreetingIgnoredDay = Clock.Day;
+        }
+
         // ---- Feelings and memory ----
 
         public void ApplyFeel(string localId, int delta)

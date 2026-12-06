@@ -287,5 +287,155 @@
     }
   ],
   "look": "Quietly beautiful in a way the town stopped noticing years ago. Dark hair pinned up with whatever pencil was nearest, strands always coming loose. Grey eyes, pale from too little daylight, reading glasses pushed up into her hair and forgotten there. A long dark coat with a paperback in the pocket and the green thermos in her hand. Her resting face is composed and a little severe, which is why her real smile, slow and slightly lopsided, changes the whole of it. She stands very straight and tilts her head when she is actually listening.",
-  "appeal": "The slow, lopsided smile that undoes the severity, and the head tilt when she is really listening."
+  "appeal": "The slow, lopsided smile that undoes the severity, and the head tilt when she is really listening.",
+  "barks": {
+    "entered": {
+      "low": [
+        "Good morning.",
+        "Mm. Hello.",
+        "Riley."
+      ],
+      "mid": [
+        "Hello, you. Find anything in the listings?",
+        "Ah. I was hoping someone would turn up.",
+        "Riley. Good. Tell me something that isn't about this town."
+      ],
+      "high": [
+        "There you are. I set something aside for you.",
+        "Good, it's you. I have a question and you're not allowed to laugh.",
+        "I was just thinking about you. Don't make it strange."
+      ]
+    },
+    "returned_after_absence": {
+      "low": [
+        "I see you're back.",
+        "You have a book out. Just so you know."
+      ],
+      "mid": [
+        "I wondered where you'd got to.",
+        "It's been a few days. Everything all right?",
+        "You were missed by the job listings, at least."
+      ],
+      "high": [
+        "Don't vanish like that. I noticed.",
+        "I kept thinking of things to tell you and you weren't here.",
+        "Sit. Four days of this town to catch you up on. It won't take long."
+      ]
+    },
+    "late": {
+      "low": [
+        "I see.",
+        "We said four."
+      ],
+      "mid": [
+        "You're late. I'm noting it. As a formality.",
+        "It was due on the fourteenth. I'm choosing not to see it.",
+        "I'd nearly given you up."
+      ],
+      "high": [
+        "I waited. I don't, usually.",
+        "Late, and no excuse prepared? I'm almost impressed.",
+        "You're here. That's the part I'll remember."
+      ]
+    },
+    "lingering": {
+      "low": [
+        "Can I help you find something?",
+        "Is there something you need?"
+      ],
+      "mid": [
+        "You can stay. It's a library. That's the idea.",
+        "If you're going to hover, carry these.",
+        "Mm. You're thinking loudly."
+      ],
+      "high": [
+        "Stay till I close up? I'd like that.",
+        "You don't have to talk. I like having you there.",
+        "Hold this. No, just hold it. Thank you."
+      ]
+    },
+    "weather": {
+      "low": [
+        "Grey again.",
+        "Mind the step, it's damp."
+      ],
+      "mid": [
+        "It hasn't rained or cleared in weeks. It's just deciding.",
+        "Four degrees. The building's colder.",
+        "I'm told the sun still exists. I've read about it."
+      ],
+      "high": [
+        "If it's ever clear, we're taking lunch to the park. I've decided.",
+        "My mother called this 'thermos weather'. All year.",
+        "You came out in this. For the library. I'm touched, honestly."
+      ]
+    },
+    "time_of_day": {
+      "low": [
+        "We open at nine.",
+        "Closing soon."
+      ],
+      "mid": [
+        "Quarter to eight. My twenty minutes of nobody.",
+        "Three o'clock. I have a regular at the back table.",
+        "Five already? Mm. It never feels like I've finished."
+      ],
+      "high": [
+        "You're on the bench before me. That's my bench, you know.",
+        "Walk me to the Lamplight? I've soup to collect.",
+        "Go home, Riley. And thank you for today."
+      ]
+    },
+    "other_local_present": {
+      "tyler": [
+        "Chapter six, Tyler. Not most of chapter six.",
+        "It's tea. It has always been tea.",
+        "Four dollars twenty. I'm choosing not to see it."
+      ],
+      "walt": [
+        "Dad. Sit. I'll carry it.",
+        "How many canisters are left? Don't say 'plenty'."
+      ],
+      "chloe": [
+        "Don't tell me what the county is deciding. Actually, do.",
+        "Don't call him 'trouble' back, it only encourages him."
+      ],
+      "nadia": [
+        "It jammed, I'm afraid. I didn't read it.",
+        "Your aunt says you run every morning. She's proud. She won't say so."
+      ],
+      "rick": [
+        "The soup, at the full price, Rick. Please.",
+        "He can't lose a day. You know that."
+      ],
+      "deb": [
+        "Deb. Cody's welcome to wait here after school. Any day.",
+        "You look tired. I'm not asking. I'm just saying it."
+      ],
+      "marcus": [
+        "Thank you for the stair rail. He won't say it, so I am.",
+        "He cheats at cribbage, you know. Let him."
+      ],
+      "jonah": [
+        "Don't buy any more of his tools, Jonah. He'll have none left.",
+        "I heard guitar from the back of your shop. Don't stop on my account."
+      ],
+      "sam": [
+        "What time is the early bus to the city? I'm only asking.",
+        "Morning, Sam. No, I'm walking."
+      ],
+      "dani": [
+        "The exam computer is yours on the eleventh. I've put a sign on it.",
+        "Have you slept? Sit by the radiator."
+      ]
+    },
+    "to_self": [
+      "Mm.",
+      "Six days. Seven.",
+      "Twenty-four hours. I must have misread the clock again.",
+      "Where did I put my glasses.",
+      "One year, I said.",
+      "Not today. Answer it tomorrow."
+    ]
+  }
 }

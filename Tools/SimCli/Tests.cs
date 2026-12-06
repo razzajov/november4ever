@@ -44,6 +44,8 @@ namespace NovemberForever.SimCli
         public static async Task<int> Run()
         {
             Clock();
+            Waiting();
+            await Greetings();
             Whereabouts();
             await Tagging();
             await Suggestions();
@@ -62,7 +64,7 @@ namespace NovemberForever.SimCli
         static void Clock()
         {
             var c = new GameClock(1, 0);
-            c.RealSecondsPerDay = 24 * 60;
+            c.RealSecondsPerDay = 24 * 60;   // a fast clock, to test the arithmetic
             var fired = new List<string>();
             int days = 0;
             c.AddDaily("16:00", "gossip");
@@ -80,6 +82,57 @@ namespace NovemberForever.SimCli
             c.Paused = true; c.Advance(1000);
             Check(c.Day == 4 && Math.Abs(c.MinuteOfDay - 420) < 0.001, "paused clock does not move");
             Check(c.Weekday == "Thu", "weekday follows the day counter");
+
+            var g = New(new ScriptedLlm());
+            Check(Math.Abs(g.World.Clock.SceneRate - 5) < 0.001, "the scene rate comes from world.json");
+            g.Clock.Set(1, 600);
+            g.Advance(60);
+            Check(Math.Abs(g.Clock.MinuteOfDay - 605) < 0.001, "inside a scene one real minute is five game minutes");
+            g.Advance(60, g.World.Clock.TypingTimeScale);
+            Check(Math.Abs(g.Clock.MinuteOfDay - 605.4) < 0.001, "typing slows the scene clock further");
+            var old = Json.Parse<ClockDef>("{\"real_minutes_per_day\": 24}");
+            Check(Math.Abs(old.SceneRate - 60) < 0.001, "an old world file with real_minutes_per_day still works");
+        }
+
+        static void Waiting()
+        {
+            var g = New(new ScriptedLlm());
+            Check(g.World.Place("bench").Wait && g.World.Place("bus_stop").Wait && g.World.Place("diner").Wait && !g.World.Place("library").Wait, "the bench, the bus shelter and the diner counter are places to wait");
+
+            // Nobody comes to the bus shelter in the small hours.
+            g.Clock.Set(1, 2 * 60);
+            var r = g.WaitUntil(1, 3 * 60, "bus_stop");
+            Check(r.Reason == "time" && Math.Abs(g.Clock.MinuteOfDay - 180) < 0.001 && Math.Abs(r.Minutes - 60) < 0.001, "a wait with nothing happening runs to the time asked for");
+
+            // Tyler starts at the diner; waiting there from before his shift stops when he walks in.
+            int shift = -1;
+            foreach (var b in g.Residents.Defs["tyler"].Schedule) if (b.Place == "diner" && shift < 0) shift = TimeUtil.ParseHm(b.From);
+            g.Clock.Set(2, Math.Max(0, shift - 30));
+            bool already = g.Residents.WhereIs("tyler").Place == "diner";
+            r = g.WaitUntil(2, shift + 120, "diner");
+            Check(already || (r.Reason == "local" && r.LocalId == "tyler" && g.Clock.MinuteOfDay <= shift + 1.001), "a wait stops when a local walks up");
+
+            // Someone already there does not stop it.
+            g.Clock.Set(3, shift + 10);
+            r = g.WaitUntil(3, shift + 40, "diner");
+            Check(r.Reason == "time", "a local who was already there does not stop the wait");
+
+            // A plan elsewhere pulls the player out a quarter of an hour ahead.
+            g.Clock.Set(4, 2 * 60);
+            g.Residents.States["elena"].Plans.Add(new Commitment { Id = "t", Day = 4, Minute = 4 * 60, Place = "library", Status = "pending" });
+            r = g.WaitUntil(4, 6 * 60, "bus_stop");
+            Check(r.Reason == "plan" && r.LocalId == "elena" && Math.Abs(g.Clock.MinuteOfDay - (4 * 60 - GameSession.PlanWarningMinutes)) < 0.001, "a wait stops when a plan is about to come due");
+            Check(g.Residents.States["elena"].Plans[0].Status == "pending", "and the plan can still be kept");
+
+            // The gossip hour still fires while waiting.
+            int fired = 0;
+            g.Residents.States["elena"].Plans.Clear();
+            g.Clock.Fired += (id, day) => { if (id == "gossip") fired++; };
+            g.Clock.Set(5, 1 * 60);
+            g.WaitUntil(5, 2 * 60, "bus_stop");
+            g.Clock.Set(5, 15 * 60 + 50);
+            g.WaitUntil(5, 16 * 60 + 5, "nowhere");
+            Check(fired == 1, "daily events still fire during a wait");
         }
 
         static void Whereabouts()
@@ -282,6 +335,69 @@ namespace NovemberForever.SimCli
                 Check(refused, "a local with no age does not load");
             }
             finally { try { Directory.Delete(data, true); } catch (Exception) { } }
+        }
+
+        static async Task Greetings()
+        {
+            var llm = new ScriptedLlm();
+            var g = New(llm);
+            var tyler = g.Residents.States["tyler"];
+            g.Clock.Set(1, 10 * 60 + 5);
+            Check(g.Residents.Defs["tyler"].Barks != null && g.Residents.Defs["elena"].Barks != null, "both locals have a bank of written lines");
+
+            tyler.Warmth = 20;
+            string hello = g.Residents.TryGreet("tyler");
+            var low = g.Residents.Defs["tyler"].Barks["entered"]["low"].ToObject<List<string>>();
+            Check(hello != null && low.Contains(hello), "a cool local greets from the low band");
+            Check(g.Residents.TryGreet("tyler") == null, "one hello a day, no repeats");
+            Check(llm.Calls.Count == 0, "a hello never calls the model");
+
+            // Answering it starts a real conversation with their hello as the first line.
+            g.Conversation.BeginFromGreeting("tyler", hello);
+            Check(g.Conversation.Active && g.Conversation.Turns.Count == 2 && g.Conversation.Turns[1].Text == hello && llm.Calls.Count == 0, "answering starts a conversation without a model call");
+            llm.Replies.Enqueue(Ok);
+            await g.Conversation.Say("hey. long morning?");
+            var sent = llm.Calls[llm.Calls.Count - 1];
+            Check(sent.Count == 4 && sent[2].Role == "assistant" && sent[2].Content.Contains(hello) && sent[3].Content.Contains("long morning"), "the model sees the hello as its own line, then the answer");
+            llm.Replies.Enqueue(Sum);
+            await g.Conversation.End("goodbye");
+            Check(tyler.Conversations == 1, "an answered hello counts as a conversation");
+
+            // Walking up with E just after a hello: they do not say hello twice.
+            g.Clock.Set(2, 10 * 60 + 5);
+            tyler.Warmth = 80;
+            string warm = g.Residents.TryGreet("tyler");
+            var high = g.Residents.Defs["tyler"].Barks["entered"]["high"].ToObject<List<string>>();
+            Check(warm != null && high.Contains(warm), "a fond local greets from the high band");
+            llm.Replies.Enqueue(Ok);
+            await g.Conversation.Begin("tyler");
+            sent = llm.Calls[llm.Calls.Count - 1];
+            Check(sent[sent.Count - 1].Content.Contains(warm) && sent[sent.Count - 1].Content.Contains("Do not greet them again"), "walking up after a hello carries on from it");
+            llm.Replies.Enqueue(Sum);
+            await g.Conversation.End("goodbye");
+            Check(g.Residents.TryGreet("tyler") == null, "no hello once they have talked that day");
+
+            // An ignored hello is noticed, that day only.
+            g.Clock.Set(3, 10 * 60 + 5);
+            tyler.Warmth = 50;
+            string mid = g.Residents.TryGreet("tyler");
+            Check(mid != null, "a new day, a new hello");
+            g.Residents.GreetingIgnored("tyler");
+            g.Clock.Set(3, 10 * 60 + 30);
+            Check(g.Conversation.BuildSystemPrompt("tyler").Contains("walked past without a word"), "an ignored hello is in their mind later that day");
+            g.Clock.Set(4, 10 * 60 + 5);
+            Check(!g.Conversation.BuildSystemPrompt("tyler").Contains("walked past without a word"), "and gone the next day");
+
+            // The hello survives a save.
+            string path = Path.Combine(Path.GetTempPath(), "nf-greet-" + Guid.NewGuid().ToString("N") + ".json");
+            var g2 = New(new ScriptedLlm(), path);
+            g2.Clock.Set(1, 600);
+            string once = g2.Residents.TryGreet("elena");
+            g2.Save();
+            var g3 = New(new ScriptedLlm(), path);
+            g3.TryLoadSave();
+            Check(once != null && g3.Residents.TryGreet("elena") == null, "the one-a-day rule survives a save and load");
+            try { File.Delete(path); } catch (Exception) { }
         }
 
         static async Task Tagging()

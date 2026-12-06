@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using NovemberForever.Sim;
 using UnityEngine;
 
 namespace NovemberForever.Game
@@ -174,6 +175,37 @@ namespace NovemberForever.Game
                 foreach (var f in kv.Value.Facts) Log("   - (day " + f.Day + ", " + f.Kind + ") " + f.Text);
                 foreach (var p in kv.Value.Plans) Log("   plan: " + p.Place + " day " + p.Day + " minute " + p.Minute + " " + p.Status);
             }
+
+            // Waiting at the bench skips time, in game minutes, and never past the time asked for.
+            var bench = game.Session.World.Place("bench");
+            double waitFrom = game.Session.Clock.AbsMinute;
+            game.OpenWait(bench);
+            Log("Wait chooser offers " + TimeUtil.FormatHm(GameClock.MinuteOf(game.WaitTarget)) + " at " + game.Session.Clock.Label);
+            yield return null;
+            yield return Shot("wait-chooser");
+            game.CloseWait();
+            var waited = game.WaitNow("bench", 2, 7 * 60 + 40);
+            double waitedFor = game.Session.Clock.AbsMinute - waitFrom;
+            Log("Waited at the bench: " + game.DescribeWait(waited) + " (" + waitedFor.ToString("0") + " game minutes, reason " + waited.Reason + ")"
+                + (waitedFor < 1 || waitedFor > 40.01 ? "  FAILED wait did not move the clock as asked" : ""));
+
+            // Elena calls out when the player comes near, with no conversation open; answering starts one.
+            yield return GoTo("elena", 2, 7 * 60 + 50);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Log("Hello: " + (game.Greeter == null ? "none  FAILED nobody called out" : game.Greeter.Def.Name + ": " + game.GreetingLine) + ". In a conversation: " + (game.Partner != null));
+            yield return Shot("hello");
+            game.AnswerGreeting("Morning. That your bench, then?", false);
+            yield return WaitReply();
+            Log("After answering: partner " + (game.Partner == null ? "none  FAILED answering did not start a conversation" : game.Partner.Id) + ", turns " + game.Session.Conversation.Turns.Count);
+            yield return Shot("hello-answered");
+            if (game.Partner != null) game.EndConversation("goodbye");
+            yield return new WaitForSecondsRealtime(6f);
+
+            // In a scene the clock crawls: about five game minutes to a real minute.
+            double sceneFrom = game.Session.Clock.AbsMinute;
+            yield return new WaitForSeconds(6f);
+            double scenePassed = game.Session.Clock.AbsMinute - sceneFrom;
+            Log("Six real seconds in a scene took " + scenePassed.ToString("0.00") + " game minutes" + (scenePassed < 0.3 || scenePassed > 0.8 ? "  FAILED scene clock rate is off" : ""));
 
             // Day 2.
             yield return GoTo("elena", 2, 8 * 60);

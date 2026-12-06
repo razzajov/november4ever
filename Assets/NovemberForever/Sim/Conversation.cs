@@ -177,8 +177,33 @@ namespace NovemberForever.Sim
             var where = sim.WhereIs(localId);
             happening = where.Happening != null && where.Happening.Count > 0 ? where.Happening[random.Next(where.Happening.Count)] : null;
             sim.NotePlayerWith(localId);
-            string opener = PromptTemplates.Fill(where.ForPlan ? Templates.Wording.OpenerPlan : Templates.Wording.Opener, BaseValues(sim.Defs[localId]));
+            string greeting = sim.FreshGreeting(localId);
+            string opener = greeting != null && !where.ForPlan
+                ? PromptTemplates.Fill(Templates.Wording.OpenerGreeted, BaseValues(sim.Defs[localId]), "greeting", greeting)
+                : PromptTemplates.Fill(where.ForPlan ? Templates.Wording.OpenerPlan : Templates.Wording.Opener, BaseValues(sim.Defs[localId]));
             return Exchange(opener, cancel);
+        }
+
+        /// <summary>
+        /// Start a conversation from a line the local has already called out, with no call to the
+        /// model: their hello stands as their first line, and the player's answer goes in with Say.
+        /// </summary>
+        public void BeginFromGreeting(string localId, string greeting)
+        {
+            if (Active) throw new InvalidOperationException("Already talking to " + LocalId);
+            LocalId = localId;
+            Turns.Clear();
+            feelTotal = 0;
+            correction = null;
+            ReloadTemplates();
+            ReloadLocal(localId);
+            happening = null;
+            sim.NotePlayerWith(localId);
+
+            var state = sim.States[localId];
+            var said = new Reply { Speaker = sim.Defs[localId].Name, Say = greeting, Mood = state.Mood, Posture = state.Posture, Move = "stop" };
+            Turns.Add(new Turn { FromPlayer = true, Text = PromptTemplates.Fill(Templates.Wording.GreetingAnswered, BaseValues(sim.Defs[localId])) });
+            Turns.Add(new Turn { FromPlayer = false, Text = greeting, Raw = RawFor(said) });
         }
 
         public Task<Reply> Say(string playerLine, bool playerWalking = false, CancellationToken cancel = default(CancellationToken))
@@ -382,6 +407,7 @@ namespace NovemberForever.Sim
             string what;
             int mins = sim.MinutesToObligation(localId, out what);
             if (happening != null && Active) sb.Append(PromptTemplates.Fill(w.JustNow, v, "happening", happening)).Append("\n");
+            if (state.GreetingIgnoredDay == sim.Clock.Day && sim.FreshGreeting(localId) == null) sb.Append(PromptTemplates.Fill(w.GreetingIgnored, v)).Append("\n");
             if (mins == 0) sb.Append(PromptTemplates.Fill(w.WorkingNow, v)).Append("\n");
             else if (mins > 0 && mins <= 45) sb.Append(PromptTemplates.Fill(w.LeavingSoon, v, "minutes", mins.ToString(), "what", what)).Append("\n");
             else if (mins > 45 && mins <= 180) sb.Append(PromptTemplates.Fill(w.ComingUp, v, "what", what)).Append("\n");

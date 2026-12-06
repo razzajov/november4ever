@@ -8,6 +8,17 @@ namespace NovemberForever.Sim
     /// The whole simulation with no graphics: data, clock, residents, conversation, save.
     /// The Unity layer and the command-line harness both drive this.
     /// </summary>
+    /// <summary>How a wait ended.</summary>
+    public sealed class WaitResult
+    {
+        /// <summary>"time" when the wait ran its course, "local" when someone turned up, "plan" when a plan is nearly due.</summary>
+        public string Reason;
+        public string LocalId;
+        public Commitment Plan;
+        /// <summary>Game minutes that passed.</summary>
+        public double Minutes;
+    }
+
     public sealed class GameSession
     {
         public WorldDef World;
@@ -39,7 +50,7 @@ namespace NovemberForever.Sim
 
             int startMinute = Math.Max(0, TimeUtil.ParseHm(g.World.Clock.StartTime));
             g.Clock = new GameClock(g.World.Clock.StartDay, startMinute);
-            g.Clock.RealSecondsPerDay = g.World.Clock.RealMinutesPerDay * 60.0;
+            g.Clock.RealSecondsPerDay = GameClock.MinutesPerDay * 60.0 / g.World.Clock.SceneRate;
             g.Clock.AddDaily(g.World.Clock.GossipTime, "gossip");
 
             g.Residents = new ResidentSim(g.World, g.Player, locals, g.Clock);
@@ -86,6 +97,51 @@ namespace NovemberForever.Sim
             int day = Clock.MinuteOfDay < wake ? Clock.Day : Clock.Day + 1;
             Clock.SkipTo(day, wake);
             Residents.Tick();
+        }
+
+        /// <summary>How long before a plan the player is pulled out of a wait, so they can still get there.</summary>
+        public const int PlanWarningMinutes = 15;
+
+        /// <summary>
+        /// Let time pass at a place until the given time. Stops early when a local turns up there
+        /// or a plan with the player is about to come due. Story calendar events will stop it too
+        /// once they exist. Sleep is not interrupted; this is.
+        /// </summary>
+        public WaitResult WaitUntil(int day, int minute, string placeId)
+        {
+            double start = Clock.AbsMinute, target = GameClock.Abs(day, minute);
+            var result = new WaitResult { Reason = "time" };
+            var here = new HashSet<string>();
+            foreach (var id in Residents.Defs.Keys) if (Residents.WhereIs(id).Place == placeId) here.Add(id);
+
+            while (result.Reason == "time" && Clock.AbsMinute < target - 0.0001)
+            {
+                double before = Clock.AbsMinute;
+                Clock.AdvanceMinutes(Math.Min(1.0, target - before));
+                double now = Clock.AbsMinute;
+
+                foreach (var kv in Residents.States)
+                {
+                    foreach (var p in kv.Value.Plans)
+                    {
+                        if (p.Status != "pending") continue;
+                        double warn = GameClock.Abs(p.Day, p.Minute) - PlanWarningMinutes;
+                        if (before < warn && now >= warn) { result.Reason = "plan"; result.LocalId = kv.Key; result.Plan = p; break; }
+                    }
+                    if (result.Reason != "time") break;
+                }
+                Residents.Tick();
+                if (result.Reason != "time") break;
+
+                foreach (var id in Residents.Defs.Keys)
+                {
+                    bool at = Residents.WhereIs(id).Place == placeId;
+                    if (at && !here.Contains(id)) { result.Reason = "local"; result.LocalId = id; break; }
+                    if (!at) here.Remove(id);
+                }
+            }
+            result.Minutes = Clock.AbsMinute - start;
+            return result;
         }
 
         public void Save()

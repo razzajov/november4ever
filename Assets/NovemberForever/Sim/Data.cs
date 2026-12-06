@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Newtonsoft.Json.Linq;
 
 namespace NovemberForever.Sim
 {
@@ -21,7 +22,24 @@ namespace NovemberForever.Sim
 
     public class ClockDef
     {
-        public double RealMinutesPerDay = 24;
+        /// <summary>
+        /// How fast the clock runs inside a scene, while the player walks and talks: game minutes
+        /// that pass in one real minute. Longer stretches are skipped, by sleeping or waiting.
+        /// </summary>
+        public double GameMinutesPerRealMinute;
+        /// <summary>The old setting. Only read when the one above is missing from the file.</summary>
+        public double? RealMinutesPerDay;
+        public const double DefaultSceneRate = 5;
+
+        public double SceneRate
+        {
+            get
+            {
+                if (GameMinutesPerRealMinute > 0) return GameMinutesPerRealMinute;
+                if (RealMinutesPerDay.HasValue && RealMinutesPerDay.Value > 0) return 1440.0 / RealMinutesPerDay.Value;
+                return DefaultSceneRate;
+            }
+        }
         /// <summary>How fast the world runs while the player is typing. 1 is normal.</summary>
         public double TypingTimeScale = 0.08;
         public int StartDay = 1;
@@ -37,6 +55,8 @@ namespace NovemberForever.Sim
         public string Name;
         /// <summary>False for places the player cannot follow someone into, such as a home.</summary>
         public bool Visible = true;
+        /// <summary>Somewhere the player can sit and let time pass: a bench, a shelter, a counter.</summary>
+        public bool Wait;
         /// <summary>Somewhere two people could arrange to meet.</summary>
         public bool Public;
     }
@@ -85,6 +105,12 @@ namespace NovemberForever.Sim
         public string Appeal = "";
 
         public bool IsAdult { get { return Age >= 18 && Adult != false; } }
+
+        /// <summary>
+        /// Written lines they say out loud outside a conversation, by trigger. Most triggers hold
+        /// "low", "mid" and "high" lists, picked by warmth. The game decides when one is said.
+        /// </summary>
+        public JObject Barks;
         public string Job;
         public string Backstory = "";
         /// <summary>Voice notes for the model: how this person talks.</summary>
@@ -155,6 +181,11 @@ namespace NovemberForever.Sim
         public List<Commitment> Plans = new List<Commitment>();
         public int Conversations;
         public double LastTalkAbs = -1;
+        /// <summary>The last thing they called out to the player outside a conversation, and when.</summary>
+        public string LastBarkLine;
+        public double LastBarkAbs = -1;
+        /// <summary>The day they last said hello and got nothing back. 0 for never.</summary>
+        public int GreetingIgnoredDay;
     }
 
     public class Fact

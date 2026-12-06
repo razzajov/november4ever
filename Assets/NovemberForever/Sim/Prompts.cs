@@ -25,6 +25,9 @@ namespace NovemberForever.Sim
         public string ComingUp;
         public string Opener;
         public string OpenerPlan;
+        public string OpenerGreeted;
+        public string GreetingAnswered;
+        public string GreetingIgnored;
         public string WalkingNote;
         public string PlanCorrection;
         public string NothingYet;
@@ -118,6 +121,9 @@ Reply with one JSON object and nothing else: {""summary"": ""..."", ""facts"": [
                 ComingUp = "Coming up in an hour or two: {what}.",
                 Opener = "[{player_name} comes up to you. Greet them your own way and start something: notice them, mention what is going on around you, or pick up from last time.]",
                 OpenerPlan = "[{player_name} shows up, as arranged. Let them see that you noticed.]",
+                OpenerGreeted = "[A moment ago you called out to {player_name}: \"{greeting}\" Now they come over. Do not greet them again; carry on from there.]",
+                GreetingAnswered = "[{player_name} comes near. You call out to them.]",
+                GreetingIgnored = "Earlier today you said hello to {player_name} and they walked past without a word. You noticed.",
                 WalkingNote = "[{player_name} is walking along the street as they say this. Use walk_with if you are willing to walk along.]",
                 PlanCorrection = "You realise you cannot actually make the plan you just agreed to ({reason}). Say so and suggest something that works.",
                 NothingYet = "(nothing yet beyond: {knows_player})",
