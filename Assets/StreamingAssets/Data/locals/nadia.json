@@ -97,8 +97,8 @@
     {
       "from": "10:30",
       "to": "11:30",
-      "place": "mill_street",
-      "activity": "running down Mill Street to the old mill gates and back",
+      "place": "mill_gate",
+      "activity": "running down Mill Street to the old mill gates",
       "happening": [
         "The fog is down on the river and you can hear the rail yard before you see it.",
         "Your breath is loud and your head is finally quiet."
