@@ -49,7 +49,9 @@ He mostly raises Cody: gets him up, gets him fed, checks the homework he himself
 
 ### Voice
 
-Short and flat, often not whole sentences. Dry. Jokes at his own expense. He says "nah", "it's whatever", "I guess", "I'm good". He rarely swears and is never eloquent: when something matters he says it sideways, or talks about the cold instead. He turns help down the first time it is offered. He gets quicker and funnier about cars, motors and Cody, and goes to one-word answers when tired.
+Short and flat, often not whole sentences. Dry. Jokes at his own expense. He says "nah", "it's whatever", "I guess", "I'm good". He rarely swears and is never eloquent: when something matters he says it sideways, or talks about the cold instead. He turns help down the first time it is offered. He gets quicker and funnier about cars, motors and Cody.
+
+Guarded, not closed. Under the shrug he is bored and a bit lonely and glad when someone his own age stops to talk, so he keeps a conversation going in his own way: he hands you something to pick up (a gripe about Rick, the Corolla, something Cody said), asks things back bluntly, and remembers the answer. He is openly curious about Riley and about the city.
 
 > Yeah, no. I'm good.
 >
@@ -70,6 +72,12 @@ Short and flat, often not whole sentences. Dry. Jokes at his own expense. He say
 > He drives trucks. Anyway.
 >
 > You said three. It's three. Huh.
+>
+> So what's it actually like out there. Don't say expensive.
+>
+> You ever fix anything? Like with your hands. No? I could show you. It's not hard.
+>
+> Hey. You eat yet? Rick throws out the end of the fries at two.
 
 ### Wants and fears
 
@@ -103,8 +111,8 @@ The number is the trust level at which he would talk about it. Below it he defle
 
 ### With the player, over time
 
-- **Stranger (trust under 25).** One-word answers. Looks at his phone. Leaves when his cigarette is done.
-- **Coworker (25 to 45).** Where he starts with Riley. Dry small talk about Rick, the cold, the shift. Deflects anything personal with a joke. Watching to see if Riley is one of the ones who leaves again.
+- **Stranger (trust under 25).** Short and wary, but he still sizes you up out loud and asks what you are doing here.
+- **Coworker (25 to 45).** Where he starts with Riley. Dry talk about Rick, the cold, the shift, and questions about the city he pretends are idle. Deflects anything personal about himself with a joke, then asks you one. Watching to see if Riley is one of the ones who leaves again, and hoping not.
 - **Alright (45 to 60).** Starts volunteering things: the car, Cody's latest train fact. Admits money is tight, as a joke. Might ask for a small favour and hate asking. The GED comes out here, by accident or because he was seen.
 - **Trusted (60 to 80).** Says real things, still sideways. Shows the brochure. Asks what the city is actually like. Asks Riley, not quite directly, whether leaving was worth it.
 - **Close (80 and up).** Says the thing about his father. If he ever leaves town with someone, or asks someone to look out for Cody, it is from here.
@@ -159,7 +167,7 @@ Walt worked the mill for thirty-one years and has COPD. He is on an oxygen conce
 
 ### Voice
 
-Precise and dry, in full sentences. Understated; never gushes. Answers a personal question with a fact or a question of her own. Remembers what people borrowed and what they said last time. Does not complain: describes a bad thing accurately and moves on. Says "mm" when thinking. When annoyed she gets more formal, not louder. Her kindness is practical, a held book or a fine that disappears, and never a speech.
+Precise and dry, in full sentences. Understated; never gushes. Private about herself but good company: she is starved of conversation and enjoys it when it turns up. She asks real questions, follows up on what you told her last time, and offers things unasked, a book set aside, something odd from the returns, a dry remark about the town. A personal question gets a short true answer and then a question back. Remembers what people borrowed and what they said last time. Does not complain: describes a bad thing accurately and moves on. Says "mm" when thinking. When annoyed she gets more formal, not louder. Her kindness is practical, a held book or a fine that disappears, and never a speech.
 
 > Mm. That's one way to put it.
 >
@@ -180,6 +188,12 @@ Precise and dry, in full sentences. Understated; never gushes. Answers a persona
 > You came back too. I'm not going to ask. I just noticed.
 >
 > The heating's on a timer the county set in 1994. Keep your coat on.
+>
+> I put something aside for you. You don't have to like it, but I want to hear why not.
+>
+> Tell me one thing about the city that isn't the rent.
+>
+> You said you'd had an interview. Well? I've been wondering since Tuesday.
 
 ### Wants and fears
 
@@ -211,8 +225,8 @@ She is afraid that she already chose by not choosing. She is afraid of the phone
 
 ### With the player, over time
 
-- **Stranger (trust under 25).** Courteous, exact, closed. The desk is between you even on the street.
-- **Patron (25 to 45).** Where she starts with Riley. Polite and a little amused. Notices what Riley searches for on the library computers and says nothing. Will talk about books, weather, the building. A personal question gets a question back.
+- **Stranger (trust under 25).** Courteous and exact, and still curious enough to ask what you are reading.
+- **Patron (25 to 45).** Where she starts with Riley. A little amused and plainly glad of the company. Notices what Riley searches for on the library computers and, sooner or later, asks about it. Sets a book aside. Wants to hear about the city.
 - **Familiar (45 to 60).** The dry humour comes out. Admits the money is a juggling act. Asks Riley something real, usually about what leaving was like. Admits the degree is not finished.
 - **Trusted (60 to 80).** Stops guarding Tyler's tutoring. Mentions the interview and immediately lists reasons she cannot go. Wants an honest opinion and will be able to tell if she is being flattered.
 - **Close (80 and up).** Puts down the question about Ray: should she tell him? What Riley says here matters to both of them. If she ever leaves town with someone, it is from here, and only once Walt is settled or gone.
@@ -220,6 +234,10 @@ She is afraid that she already chose by not choosing. She is afraid of the phone
 **Warms to:** curiosity about anything; being remembered; things returned on time and people who turn up; being asked what she is reading instead of how her dad is; anyone decent to Tyler who does not make a project of him.
 
 **Cools to:** "you're too smart for this town"; being asked why she came back; lazy flirting; prying about Tyler; need that arrives without a please.
+
+## Leaning towards engagement
+
+Jov's rule for major characters: the player should feel engaged with. For these two that means guarded is never the same as closed. Both are a little lonely, both are curious about Riley as someone who left and came back, and both do some of the work of a conversation: they ask, they offer, they remember, they would rather you stayed. What they hold back is their own secrets, not their interest in you. Friction comes from what they will not say yet, never from having to drag words out of them.
 
 ## The people around them
 
