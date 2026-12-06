@@ -12,6 +12,8 @@ namespace NovemberForever.Sim
     {
         public string Speaker;
         public string Say;
+        /// <summary>What the local privately made of the last thing said. Never shown in the game.</summary>
+        public string Think;
         public string Mood;
         public string Posture;
         public string Move;
@@ -65,6 +67,8 @@ namespace NovemberForever.Sim
     {
         public bool FromPlayer;
         public string Text;
+        /// <summary>For local turns, their private thought, so the memory can use it.</summary>
+        public string Think;
         /// <summary>For local turns, the tags as sent back to the model so it keeps the format.</summary>
         public string Raw;
     }
@@ -80,6 +84,7 @@ namespace NovemberForever.Sim
         public const int SuggestedReplies = 3;
         public const int MaxSuggestedChars = 100;
         public const int MaxSuggestedWords = 16;
+        public const int MaxThinkChars = 220;
         public const int MaxTurnsInPrompt = 16;
         /// <summary>A secret is in the prompt only when its trust level is within this of the current trust.</summary>
         public const int PrivateHorizon = 30;
@@ -213,9 +218,9 @@ namespace NovemberForever.Sim
 
             // The player may have ended the conversation while the call was in flight.
             if (LocalId == localId)
-                Turns.Add(new Turn { FromPlayer = false, Text = reply.Say, Raw = RawFor(reply) });
+                Turns.Add(new Turn { FromPlayer = false, Text = reply.Say, Think = reply.Think, Raw = RawFor(reply) });
 
-            trace.Result = reply.Speaker + ": " + reply.Say + "\n[mood " + reply.Mood + ", posture " + reply.Posture + ", move " + reply.Move + ", feel " + reply.Feel
+            trace.Result = (string.IsNullOrEmpty(reply.Think) ? "" : "thought: " + reply.Think + "\n") + reply.Speaker + ": " + reply.Say + "\n[mood " + reply.Mood + ", posture " + reply.Posture + ", move " + reply.Move + ", feel " + reply.Feel
                 + (reply.Plan != null ? ", plan " + reply.Plan.Place + " day " + reply.Plan.Day + " " + TimeUtil.FormatHm(reply.Plan.Minute) : "") + "]"
                 + "\ncould say: " + string.Join(" | ", reply.Replies.ToArray())
                 + "\nnow: warmth " + state.Warmth + ", trust " + state.Trust;
@@ -434,6 +439,10 @@ namespace NovemberForever.Sim
             var reply = new Reply { Speaker = def.Name, Say = say };
             if (say != saidRaw.Trim()) reply.Notes.Add("say was tidied or cut. As sent: " + saidRaw.Trim());
 
+            string think = StrRaw(o, "think");
+            if (string.IsNullOrEmpty(think)) reply.Notes.Add("think was missing, so the feeling came with no reason given.");
+            else reply.Think = ResidentSim.Clip(think.Replace("\n", " "), MaxThinkChars);
+
             string mood = Str(o, "mood"), posture = Str(o, "posture"), move = Str(o, "move");
             reply.Mood = Tags.Has(Tags.Moods, mood) ? mood : state.Mood;
             reply.Posture = Tags.Has(Tags.Postures, posture) ? posture : state.Posture;
@@ -558,6 +567,7 @@ namespace NovemberForever.Sim
         static string RawFor(Reply r)
         {
             var o = new JObject();
+            if (!string.IsNullOrEmpty(r.Think)) o["think"] = r.Think;
             o["say"] = r.Say; o["mood"] = r.Mood; o["posture"] = r.Posture; o["move"] = r.Move; o["feel"] = r.Feel;
             if (r.Plan != null)
             {
@@ -591,6 +601,7 @@ namespace NovemberForever.Sim
                 string text = t.Text;
                 int stage = text.IndexOf("\n[", StringComparison.Ordinal);
                 if (stage >= 0) text = text.Substring(0, stage);
+                if (!t.FromPlayer && !string.IsNullOrEmpty(t.Think)) sb.Append("(").Append(def.Name).Append(" thought, without saying it: ").Append(t.Think).Append(")\n");
                 sb.Append(t.FromPlayer ? (text.StartsWith("[") ? "" : player + ": ") : def.Name + ": ").Append(text).Append("\n");
             }
             if (reason == "player_walked_off") sb.Append("[").Append(player).Append(" walked off without saying goodbye.]\n");

@@ -16,6 +16,7 @@
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
+body { zoom: var(--zoom, 1.2); }
 body { background: var(--bg); color: var(--ink); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; display: grid; grid-template: "top top top" auto "nav main try" 1fr / 220px minmax(0, 1fr) minmax(360px, 34vw); }
 button, input, select, textarea { font: inherit; color: inherit; }
 header { grid-area: top; display: flex; align-items: center; gap: 14px; padding: 9px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
@@ -120,6 +121,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
   <span class="sub" id="where"></span>
   <span class="grow"></span>
   <span class="sub" id="status"></span>
+  <span class="check" title="Text size. Remembered on this PC."><button id="smaller" class="icon" aria-label="Smaller text">A−</button><span class="sub" id="zoomlabel"></span><button id="larger" class="icon" style="font-size:15px" aria-label="Larger text">A+</button></span>
   <button id="discard">Discard changes</button>
   <button id="save" class="primary">Save</button>
 </header>
@@ -645,6 +647,20 @@ async function createPrompts() {
   try { takeState(await api("/api/create-prompts", {})); select("prompt:conversation.txt"); }
   catch (e) { say("error", "Could not create the template files", e.errors || [e.message]); }
 }
+
+// Text size: the whole page scales, and the choice is remembered in this browser.
+function setZoom(z) {
+  z = Math.max(0.8, Math.min(2, Math.round(z * 10) / 10));
+  document.documentElement.style.setProperty("--zoom", z);
+  document.getElementById("zoomlabel").textContent = Math.round(z * 100) + "%";
+  try { localStorage.setItem("nf-brain-zoom", z); } catch (e) { }
+  return z;
+}
+let zoom = 1.2;
+try { zoom = parseFloat(localStorage.getItem("nf-brain-zoom")) || 1.2; } catch (e) { }
+zoom = setZoom(zoom);
+document.getElementById("smaller").onclick = () => { zoom = setZoom(zoom - 0.1); };
+document.getElementById("larger").onclick = () => { zoom = setZoom(zoom + 0.1); };
 
 document.getElementById("save").onclick = () => save(false);
 document.getElementById("discard").onclick = discard;

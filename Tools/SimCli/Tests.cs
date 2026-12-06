@@ -48,6 +48,7 @@ namespace NovemberForever.SimCli
             await Tagging();
             await Suggestions();
             await TemplatesAndTraces();
+            await Thinking();
             await FailedCalls();
             await Plans();
             await MemoryAndGossip();
@@ -204,6 +205,30 @@ namespace NovemberForever.SimCli
                 Check(traced == 3 && written.Contains("==== LINE | elena") && written.Contains("==== MEMORY | elena") && written.Contains("jolly"), "every call is written to the debug log");
             }
             finally { try { Directory.Delete(data, true); } catch (Exception) { } }
+        }
+
+        static async Task Thinking()
+        {
+            var llm = new ScriptedLlm();
+            var g = New(llm);
+            g.Clock.Set(1, 10 * 60 + 5);
+            llm.Replies.Enqueue(Ok);
+            await g.Conversation.Begin("tyler");
+            int warmth = g.Residents.States["tyler"].Warmth;
+            llm.Replies.Enqueue("{\"think\":\"They asked about Cody without making it a thing. I liked that.\",\"say\":\"He is into the timetables.\",\"mood\":\"warm\",\"posture\":\"none\",\"move\":\"stop\",\"feel\":2}");
+            var r = await g.Conversation.Say("what is Cody into?");
+            Check(r.Think != null && r.Think.StartsWith("They asked about Cody") && !r.Say.Contains("I liked that"), "the private thought is kept apart from what is said");
+            Check(g.Residents.States["tyler"].Warmth == warmth + 2, "the feeling that follows the thought moves warmth");
+            Check(g.Conversation.LastTrace.Result.StartsWith("thought: They asked about Cody"), "the thought shows in the debug trace");
+            llm.Replies.Enqueue(Ok);
+            await g.Conversation.Say("ok");
+            var sent = llm.Calls[llm.Calls.Count - 1];
+            Check(sent[sent.Count - 2].Role == "assistant" && sent[sent.Count - 2].Content.Contains("I liked that"), "the local sees their own earlier thought on the next turn");
+            Check(sent[0].Content.Contains("- think:"), "the prompt asks for a thought first");
+            llm.Replies.Enqueue(Sum);
+            await g.Conversation.End("goodbye");
+            sent = llm.Calls[llm.Calls.Count - 1];
+            Check(sent[sent.Count - 1].Content.Contains("(Tyler thought, without saying it: They asked about Cody"), "the memory call is given the thought");
         }
 
         static async Task Tagging()
@@ -389,7 +414,7 @@ namespace NovemberForever.SimCli
             Check(p.Contains("In 30 minutes you have to be"), "the next obligation is in the prompt");
             g.Residents.States["tyler"].Trust = 80;
             Check(g.Conversation.BuildSystemPrompt("tyler").Contains("you would talk about it with Riley"), "high trust: he may open up");
-            Check(p.Length < 12000, "prompt stays small: " + p.Length);
+            Check(p.Length < 13000, "prompt stays small: " + p.Length);
             Check(!p.Contains("truck story"), "secrets far beyond current trust are not in the prompt");
 
             llm.Replies.Enqueue(Ok);

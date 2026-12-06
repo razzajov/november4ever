@@ -43,6 +43,7 @@ namespace NovemberForever.SimCli
 
         public static void Show(GameSession g, Reply r)
         {
+            if (!string.IsNullOrEmpty(r.Think)) Console.WriteLine("      (thinks: " + r.Think + ")");
             Console.WriteLine("  " + r.Speaker + ": " + r.Say);
             Console.WriteLine("      [" + g.Clock.Label + " | mood " + r.Mood + " | posture " + r.Posture + " | move " + r.Move + " | feel " + r.Feel
                 + (r.Plan != null ? " | PLAN " + r.Plan.Place + " day " + r.Plan.Day + " " + TimeUtil.FormatHm(r.Plan.Minute) : "")
