@@ -287,5 +287,117 @@
     }
   ],
   "look": "Big through the shoulders and a little heavy through the middle, six foot one, standing loose until his back reminds him. Outright good-looking in a weathered way: a strong square jaw under short salt-and-pepper stubble, dark hair going grey at the temples and cut short by himself, deep laugh lines, and warm brown eyes that crease shut when he grins. A nose broken once, long ago. Big scarred hands. Canvas work coat the colour of rust over a grey thermal, hi-vis vest stuffed in the pocket, steel-toe boots, a knit cap he takes off indoors. The grin is slow, starts on one side, and makes people forget what they were saying.",
-  "appeal": "The slow grin that starts on one side, and the way he takes the heavy end of things without being asked."
+  "appeal": "The slow grin that starts on one side, and the way he takes the heavy end of things without being asked.",
+  "barks": {
+    "entered": {
+      "low": [
+        "Kid.",
+        "Door, kid. Cold's getting in.",
+        "Huh. Riley."
+      ],
+      "mid": [
+        "There they are. You eaten?",
+        "Riley! Grab a stool.",
+        "Good timing. I need a third hand."
+      ],
+      "high": [
+        "Pennies-on-the-rails kid. Sit, I ordered you eggs.",
+        "There's my favourite dishwasher.",
+        "You bring my dish back? No? Then you owe me a visit."
+      ]
+    },
+    "returned_after_absence": {
+      "low": [
+        "Thought you'd gone again.",
+        "Look who it is."
+      ],
+      "mid": [
+        "Where've you been? Thought the city got you back.",
+        "Been a few days, kid. Everything alright?"
+      ],
+      "high": [
+        "There you are. I've been cooking for three all week.",
+        "Don't vanish on me like that. I worry, it's a whole thing."
+      ]
+    },
+    "lingering": {
+      "low": [
+        "Something you need?",
+        "You're in my light, kid."
+      ],
+      "mid": [
+        "You can stand there or you can hold this.",
+        "Pull up a stool if you're staying."
+      ],
+      "high": [
+        "Stay as long as you like. I like the company.",
+        "You're not in anybody's way. Sit."
+      ]
+    },
+    "weather": {
+      "low": [
+        "Cold.",
+        "Damp again."
+      ],
+      "mid": [
+        "Four degrees and wet. November's got ambitions.",
+        "Rails sweat in this. Everything slips."
+      ],
+      "high": [
+        "Wear a hat. I'm not saying it twice. I'm saying it twice.",
+        "Weather like this, I make soup. Come by."
+      ]
+    },
+    "time_of_day": {
+      "low": [
+        "Early.",
+        "Long day."
+      ],
+      "mid": [
+        "Quarter to five's the best hour in town. Nobody wants anything yet.",
+        "Dark already, and I never saw the sun."
+      ],
+      "high": [
+        "Morning, kid. First one up gets the good eggs.",
+        "Evening. Pot's on if you're hungry."
+      ]
+    },
+    "other_local_present": {
+      "tyler": [
+        "Kid, put that out and come eat something.",
+        "Ignition switch, Tyler. I'm just saying it out loud.",
+        "You look like the fryer won today.",
+        "Tell Cody the 10:40's got new engines this week."
+      ],
+      "elena": [
+        "Evening, Professor.",
+        "Give me that bag, Elena, it's two flights.",
+        "Tell your dad I'm coming up tonight. He owes me a dollar ten."
+      ],
+      "rick": [
+        "Morning, Rick. Lights first, then coffee, I know.",
+        "Put Tyler's lunch on mine, Rick, and don't tell him.",
+        "You're a soft touch, Rick. Your secret's safe."
+      ],
+      "walt": [
+        "Deal, Walt. I've got all night.",
+        "Your rail's holding. I checked."
+      ],
+      "deb": [
+        "Deb. Anything need fixing at the flats?",
+        "Sit down a minute, Deb. You look done in."
+      ],
+      "jonah": [
+        "Jonah, I need a hinge for somebody's somebody.",
+        "Put it on mine, Jonah. It's not for me."
+      ]
+    },
+    "to_self": [
+      "Come on, back. One more.",
+      "Lift with the legs, Marcus, you idiot.",
+      "Too much rice again. Devon'll eat it.",
+      "10:40's late again.",
+      "She's doing great. She is."
+    ]
+  }
 }
