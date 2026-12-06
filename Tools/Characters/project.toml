@@ -49,7 +49,32 @@ image = "concepts/Tyler.png"
 # Elena, 27, library assistant. Knows Tyler.
 prompt = "Elena, a 27 year old library assistant: slim woman, dark brown hair in a low bun, thin-framed glasses, rust-brown cardigan over a pale blouse, dark grey trousers, flat brown shoes."
 height = 1.66
-seed = 2702
-# provisional pick (2026-12-06): work outfit, concepts.toml Elena_work_2
+seed = 2724
+# pick (2026-12-06): work outfit in Tyler's style, concepts.toml Elena_ref_2724 (style_ref = Tyler's concept)
 image = "concepts/Elena.png"
 # floating scraps beside the arms: run drop_debris.py after cleanup, then --only rig --force
+
+
+# ---- SkinTokens variants (learned skeleton + weights per mesh; shared humanoid names mapped on export) ----
+[skintokens]
+repo = "D:/Tools/SkinTokens"
+python = "D:/Tools/SkinTokens/.venv/Scripts/python.exe"
+
+[kimodo]
+repo = "D:/Tools/Kimodo"
+python = "D:/Tools/Kimodo/.venv/Scripts/python.exe"
+model = "Kimodo-SOMA-RP-v1.2"
+
+[assets.Tyler_st]
+prompt = "Tyler (SkinTokens rig)"
+height = 1.78
+seed = 1904
+image = "concepts/Tyler.png"
+rig = "skintokens"
+
+[assets.Elena_st]
+prompt = "Elena (SkinTokens rig)"
+height = 1.66
+seed = 2724
+image = "concepts/Elena.png"
+rig = "skintokens"
