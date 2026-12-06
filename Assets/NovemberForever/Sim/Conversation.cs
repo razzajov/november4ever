@@ -75,11 +75,13 @@ namespace NovemberForever.Sim
             return Exchange(opener, cancel);
         }
 
-        public Task<Reply> Say(string playerLine, CancellationToken cancel = default(CancellationToken))
+        public Task<Reply> Say(string playerLine, bool playerWalking = false, CancellationToken cancel = default(CancellationToken))
         {
             if (!Active) throw new InvalidOperationException("Not in a conversation");
             sim.NotePlayerWith(LocalId);
-            return Exchange(CleanPlayerLine(playerLine), cancel);
+            string text = CleanPlayerLine(playerLine);
+            if (playerWalking) text += "\n[" + sim.Player.Name + " is walking along the street as they say this. Use walk_with if you are willing to walk along.]";
+            return Exchange(text, cancel);
         }
 
         async Task<Reply> Exchange(string playerText, CancellationToken cancel)
@@ -415,7 +417,13 @@ namespace NovemberForever.Sim
               .Append(string.IsNullOrEmpty(state.Summary) ? "(nothing yet beyond: " + def.KnowsPlayer + ")" : state.Summary).Append("\n");
             foreach (var f in state.Facts) sb.Append("- (day ").Append(f.Day).Append(") ").Append(f.Text).Append("\n");
             sb.Append("\nThe conversation that just happened (").Append(sim.Clock.Label).Append(", at ").Append(sim.PlaceName(sim.WhereIs(localId).Place)).Append("):\n");
-            foreach (var t in turns) sb.Append(t.FromPlayer ? (t.Text.StartsWith("[") ? "" : player + ": ") : def.Name + ": ").Append(t.Text).Append("\n");
+            foreach (var t in turns)
+            {
+                string text = t.Text;
+                int stage = text.IndexOf("\n[", StringComparison.Ordinal);
+                if (stage >= 0) text = text.Substring(0, stage);
+                sb.Append(t.FromPlayer ? (text.StartsWith("[") ? "" : player + ": ") : def.Name + ": ").Append(text).Append("\n");
+            }
             if (reason == "player_walked_off") sb.Append("[").Append(player).Append(" walked off without saying goodbye.]\n");
             else if (reason == "local_left") sb.Append("[").Append(def.Name).Append(" ended it and left.]\n");
             sb.Append("\nReply with one JSON object and nothing else: {\"summary\": \"...\", \"facts\": [\"...\"]}\n")
