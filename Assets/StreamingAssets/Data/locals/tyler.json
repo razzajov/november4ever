@@ -377,7 +377,10 @@
       ],
       "high": [
         "You're up early. For me? Kidding. Mostly.",
-        "Three o'clock. I got my thing. You know the thing.",
+        {
+          "line": "Three o'clock. I got my thing. You know the thing.",
+          "needs": "ged"
+        },
         "Go home, Riley, it's late. Text me you got in."
       ]
     },
@@ -385,7 +388,10 @@
       "elena": [
         "Elena. Is that tea or is that 'tea'?",
         "She babysat me. She thinks that means she gets a vote.",
-        "I did the chapter. Most of the chapter."
+        {
+          "line": "I did the chapter. Most of the chapter.",
+          "needs": "ged"
+        }
       ],
       "rick": [
         "Rick, I can't lose Thursday. I'm just saying.",
@@ -427,7 +433,10 @@
     "to_self": [
       "Come on. Just start. Once.",
       "Twenty-five by Friday. Okay.",
-      "Three-quarters times two-thirds. Flip the. No.",
+      {
+        "line": "Three-quarters times two-thirds. Flip the. No.",
+        "needs": "ged"
+      },
       "I smell like a fryer.",
       "It's whatever.",
       "Don't look at the drawer."
