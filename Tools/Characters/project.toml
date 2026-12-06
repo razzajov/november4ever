@@ -136,3 +136,18 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static" }
+
+# Jonah Kessler, 29, hardware store. pick (2026-12-06, Jov "go"): concepts.toml Jonah_ref_2902 (style_ref = Elena's concept)
+[assets.Jonah_st]
+prompt = "Jonah (SkinTokens rig)"
+height = 1.86
+seed = 2902
+image = "concepts/Jonah.png"
+rig = "skintokens"
+
+[assets.Jonah_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest" }
+
