@@ -1,0 +1,7 @@
+{
+  "name": "NovemberForever.Town.Editor",
+  "rootNamespace": "NovemberForever.Town.Editor",
+  "references": ["NovemberForever.Town", "Unity.AI.Navigation"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

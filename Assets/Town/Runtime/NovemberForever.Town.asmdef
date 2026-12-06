@@ -1,0 +1,6 @@
+{
+  "name": "NovemberForever.Town",
+  "rootNamespace": "NovemberForever.Town",
+  "references": ["Unity.AI.Navigation"],
+  "autoReferenced": true
+}
