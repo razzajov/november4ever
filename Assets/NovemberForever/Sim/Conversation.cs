@@ -40,6 +40,8 @@ namespace NovemberForever.Sim
         public const int MaxPlayerChars = 300;
         public const int MaxSayChars = 280;
         public const int MaxTurnsInPrompt = 16;
+        /// <summary>A secret is in the prompt only when its trust level is within this of the current trust.</summary>
+        public const int PrivateHorizon = 30;
 
         readonly ResidentSim sim;
         readonly ILlmClient llm;
@@ -209,8 +211,16 @@ namespace NovemberForever.Sim
                 sb.Append("People in your life:\n");
                 foreach (var p in def.People) sb.Append("- ").Append(p.Name).Append(": ").Append(p.Note).Append("\n");
             }
+            AppendList(sb, "What you want:", def.Wants);
+            AppendList(sb, "What you are afraid of:", def.Fears);
+            AppendList(sb, "You warm to:", def.WarmsTo);
+            AppendList(sb, "You cool to:", def.CoolsTo);
+            if (def.SampleLines.Count > 0)
+                sb.Append("Things you might say, for tone only, do not repeat them: ").Append(string.Join(" / ", def.SampleLines.ToArray())).Append("\n");
             foreach (var p in def.Private)
             {
+                // Secrets far beyond the current trust are left out entirely: they cannot leak and the prompt stays small.
+                if (p.Trust > state.Trust + PrivateHorizon) continue;
                 if (state.Trust >= p.Trust)
                     sb.Append("- Private, but you would talk about it with ").Append(player.Name).Append(" if it came up: ").Append(p.Text).Append("\n");
                 else
@@ -266,6 +276,13 @@ namespace NovemberForever.Sim
             }
             sb.Append(".\nLines in [square brackets] describe what is happening. They are not speech.");
             return sb.ToString();
+        }
+
+        static void AppendList(StringBuilder sb, string title, List<string> items)
+        {
+            if (items == null || items.Count == 0) return;
+            sb.Append(title).Append("\n");
+            foreach (var item in items) sb.Append("- ").Append(item).Append("\n");
         }
 
         static string WarmthWords(int w)

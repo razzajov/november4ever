@@ -1,0 +1,14 @@
+{
+  "name": "NovemberForever.Editor",
+  "rootNamespace": "NovemberForever.EditorTools",
+  "references": ["NovemberForever.Game", "NovemberForever.Sim"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

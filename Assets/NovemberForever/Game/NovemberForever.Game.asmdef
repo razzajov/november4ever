@@ -1,0 +1,14 @@
+{
+  "name": "NovemberForever.Game",
+  "rootNamespace": "NovemberForever.Game",
+  "references": ["NovemberForever.Sim", "Unity.InputSystem"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

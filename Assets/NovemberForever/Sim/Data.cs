@@ -70,6 +70,13 @@ namespace NovemberForever.Sim
         public string Home;
         public List<BlockDef> Schedule = new List<BlockDef>();
         public List<string> FallbackLines = new List<string>();
+        public List<string> Wants = new List<string>();
+        public List<string> Fears = new List<string>();
+        /// <summary>What makes this local like someone more, and less. Guides the feel tag.</summary>
+        public List<string> WarmsTo = new List<string>();
+        public List<string> CoolsTo = new List<string>();
+        /// <summary>Lines in this local's voice, as examples of tone only.</summary>
+        public List<string> SampleLines = new List<string>();
         /// <summary>RGB 0..1, the grey-box capsule and portrait tint.</summary>
         public float[] Color = { 0.6f, 0.6f, 0.6f };
     }

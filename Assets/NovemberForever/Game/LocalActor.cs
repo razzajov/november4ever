@@ -1,0 +1,183 @@
+using NovemberForever.Sim;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace NovemberForever.Game
+{
+    /// <summary>
+    /// A local's body in the world. Where it should be comes from the simulation; this only
+    /// walks it there, and during a conversation follows the movement tag.
+    /// Uses the character prefab at Resources/Characters/&lt;id&gt; when there is one, else a capsule.
+    /// </summary>
+    public sealed class LocalActor : MonoBehaviour
+    {
+        public string Id;
+        public LocalDef Def;
+        public float WalkSpeed = 1.5f;
+        /// <summary>Small sideways offset so two locals at one place do not stand inside each other.</summary>
+        public Vector3 PlaceOffset;
+
+        public bool InConversation;
+        public string MoveTag = "stop";
+        public bool Visible { get; private set; } = true;
+
+        GameRoot game;
+        Animator animator;
+        Renderer[] renderers;
+        NavMeshPath path;
+        Vector3 pathTarget;
+        float pathAge = 99f;
+        int corner;
+        float speedNow;
+
+        public void Init(GameRoot root, LocalDef def, int index)
+        {
+            game = root;
+            Def = def;
+            Id = def.Id;
+            name = "Local_" + def.Id;
+            PlaceOffset = new Vector3(index % 2 == 0 ? -0.6f : 0.6f, 0, index * 0.35f);
+
+            var prefab = Resources.Load<GameObject>("Characters/" + def.Id);
+            if (prefab != null)
+            {
+                var model = Instantiate(prefab, transform);
+                model.transform.localPosition = Vector3.zero;
+                model.transform.localRotation = Quaternion.identity;
+                animator = model.GetComponentInChildren<Animator>();
+            }
+            else
+            {
+                var tint = new Color(def.Color[0], def.Color[1], def.Color[2]);
+                var bodyShape = GameRoot.Box(PrimitiveType.Capsule, transform, new Vector3(0, 0.9f, 0), new Vector3(0.6f, 0.9f, 0.6f), tint);
+                Destroy(bodyShape.GetComponent<Collider>());
+                var nose = GameRoot.Box(PrimitiveType.Cube, transform, new Vector3(0, 1.55f, 0.3f), new Vector3(0.18f, 0.12f, 0.2f), tint * 0.6f);
+                Destroy(nose.GetComponent<Collider>());
+            }
+            renderers = GetComponentsInChildren<Renderer>();
+            path = new NavMeshPath();
+        }
+
+        Vector3 ScheduleTarget(out bool placeVisible)
+        {
+            var where = game.Session.Residents.WhereIs(Id);
+            var place = game.Session.World.Place(where.Place);
+            placeVisible = place == null || place.Visible;
+            return game.AnchorPosition(where.Place) + (placeVisible ? PlaceOffset : Vector3.zero);
+        }
+
+        /// <summary>Put the local where the schedule says, at once. Used on load and after sleeping.</summary>
+        public void Warp()
+        {
+            bool placeVisible;
+            transform.position = ScheduleTarget(out placeVisible);
+            SetVisible(placeVisible);
+            pathAge = 99f;
+        }
+
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            Vector3 before = transform.position;
+            var player = game.Player.transform;
+
+            if (InConversation)
+            {
+                SetVisible(true);
+                Vector3 toPlayer = player.position - transform.position;
+                toPlayer.y = 0;
+                if (MoveTag == "walk_with")
+                {
+                    Vector3 beside = player.position + player.right * 0.95f;
+                    float gap = Vector3.Distance(transform.position, beside);
+                    if (gap > 0.35f) MoveToward(beside, Mathf.Min(3.6f, 1.2f + gap * 1.5f), dt);
+                    Face(game.Player.IsWalking ? player.forward : toPlayer, dt);
+                }
+                else if (MoveTag == "turn_away")
+                {
+                    Face(Quaternion.Euler(0, 130f, 0) * toPlayer, dt);
+                }
+                else
+                {
+                    Face(toPlayer, dt);
+                }
+            }
+            else
+            {
+                bool placeVisible;
+                Vector3 target = ScheduleTarget(out placeVisible);
+                float gap = Vector3.Distance(transform.position, target);
+                if (gap > 0.3f)
+                {
+                    SetVisible(true);
+                    MoveToward(target, WalkSpeed, dt);
+                }
+                else if (!placeVisible) SetVisible(false);
+            }
+
+            float moved = dt > 0 ? Vector3.Distance(before, transform.position) / dt : 0;
+            speedNow = Mathf.Lerp(speedNow, moved, 1f - Mathf.Exp(-8f * dt));
+            if (animator != null && animator.runtimeAnimatorController != null)
+            {
+                animator.SetFloat("Speed", speedNow);
+                animator.SetBool("Talking", InConversation);
+            }
+        }
+
+        void Face(Vector3 direction, float dt)
+        {
+            direction.y = 0;
+            if (direction.sqrMagnitude < 0.01f) return;
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), 1f - Mathf.Exp(-6f * dt));
+        }
+
+        void MoveToward(Vector3 target, float speed, float dt)
+        {
+            pathAge += Time.unscaledDeltaTime;
+            if (pathAge > 0.6f || (target - pathTarget).sqrMagnitude > 1f)
+            {
+                pathAge = 0;
+                pathTarget = target;
+                corner = 1;
+                NavMeshHit a, b;
+                bool ok = NavMesh.SamplePosition(transform.position, out a, 2f, NavMesh.AllAreas)
+                       && NavMesh.SamplePosition(target, out b, 2f, NavMesh.AllAreas)
+                       && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path)
+                       && path.status != NavMeshPathStatus.PathInvalid && path.corners.Length > 1;
+                if (!ok) path.ClearCorners();
+            }
+
+            Vector3 next = target;
+            var corners = path.corners;
+            if (corners.Length > 1)
+            {
+                while (corner < corners.Length - 1 && Flat(corners[corner] - transform.position).magnitude < 0.25f) corner++;
+                next = corner < corners.Length ? corners[corner] : target;
+                if (corner >= corners.Length - 1 && Flat(next - transform.position).magnitude < 0.25f) next = target;
+            }
+
+            Vector3 step = Flat(next - transform.position);
+            float distance = step.magnitude;
+            if (distance < 0.001f) return;
+            Vector3 pos = transform.position + step / distance * Mathf.Min(distance, speed * dt);
+
+            RaycastHit ground;
+            if (Physics.Raycast(pos + Vector3.up * 1.5f, Vector3.down, out ground, 4f, ~0, QueryTriggerInteraction.Ignore) && ground.collider.GetComponentInParent<PlayerController>() == null)
+                pos.y = ground.point.y;
+            else
+                pos.y = Mathf.MoveTowards(pos.y, next.y, speed * dt);
+
+            transform.position = pos;
+            if (!InConversation) Face(step, dt);
+        }
+
+        static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+
+        void SetVisible(bool visible)
+        {
+            if (Visible == visible) return;
+            Visible = visible;
+            foreach (var r in renderers) if (r != null) r.enabled = visible;
+        }
+    }
+}

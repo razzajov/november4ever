@@ -1,0 +1,171 @@
+using System.Collections;
+using System.IO;
+using UnityEngine;
+
+namespace NovemberForever.Game
+{
+    /// <summary>
+    /// A scripted play-through for checking the build without a person at the keyboard.
+    /// Start the game with -nf-autoplay. It walks up to both locals over two in-game days,
+    /// types real lines to the real model, and writes screenshots and a log next to the game.
+    /// </summary>
+    public sealed class Autoplay : MonoBehaviour
+    {
+        GameRoot game;
+        string outDir;
+        StreamWriter log;
+        int shot;
+
+        public void Run(GameRoot root)
+        {
+            game = root;
+            outDir = Path.Combine(Path.GetDirectoryName(Application.dataPath), "autoplay");
+            Directory.CreateDirectory(outDir);
+            foreach (var f in Directory.GetFiles(outDir)) File.Delete(f);
+            log = new StreamWriter(Path.Combine(outDir, "log.txt")) { AutoFlush = true };
+            StartCoroutine(Script());
+        }
+
+        void Log(string text)
+        {
+            log.WriteLine("[" + game.Session.Clock.Label + "] " + text);
+        }
+
+        IEnumerator Shot(string label)
+        {
+            yield return new WaitForEndOfFrame();
+            shot++;
+            ScreenCapture.CaptureScreenshot(Path.Combine(outDir, shot.ToString("00") + "-" + label + ".png"));
+            yield return null;
+            yield return null;
+        }
+
+        IEnumerator WaitReply()
+        {
+            float start = Time.unscaledTime;
+            while (game.Waiting && Time.unscaledTime - start < 60f) yield return null;
+            var r = game.LastReply;
+            if (r != null)
+                Log(r.Speaker + ": " + r.Say + "   [mood " + r.Mood + ", posture " + r.Posture + ", move " + r.Move + ", feel " + r.Feel
+                    + (r.Plan != null ? ", plan " + r.Plan.Place + " " + r.Plan.Minute : "") + (r.Failed ? ", FAILED " + r.FailReason : "") + "]");
+            yield return new WaitForSecondsRealtime(0.4f);
+        }
+
+        IEnumerator GoTo(string localId, int day, int minute)
+        {
+            game.Session.Clock.SkipTo(day, minute);
+            game.Session.Residents.Tick();
+            LocalActor actor = null;
+            foreach (var a in game.Locals) { a.Warp(); if (a.Id == localId) actor = a; }
+            yield return null;
+            Vector3 p = actor.transform.position + new Vector3(-1.6f, 0.2f, -0.8f);
+            Vector3 to = actor.transform.position - p;
+            game.Player.Teleport(p, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Log("--- with " + localId + " at " + game.Session.Residents.WhereIs(localId).Place + ", visible " + actor.Visible + ", pos " + actor.transform.position);
+        }
+
+        IEnumerator Say(string line, bool screenshotTyping = false)
+        {
+            if (game.Partner == null) { Log("(conversation already over, skipped: " + line + ")"); yield break; }
+            game.OpenInput();
+            for (int i = 1; i <= line.Length; i += 3) { game.Typed = line.Substring(0, i); yield return null; }
+            game.Typed = line;
+            if (screenshotTyping) yield return Shot("typing");
+            yield return null; yield return null;
+            Log(game.Session.Player.Name + ": " + line);
+            game.SubmitInput();
+            yield return null;
+            yield return WaitReply();
+        }
+
+        IEnumerator Walk(float seconds)
+        {
+            game.Player.ScriptedMove = new Vector2(0, 1);
+            yield return new WaitForSeconds(seconds);
+        }
+
+        IEnumerator Script()
+        {
+            yield return new WaitForSecondsRealtime(1.5f);
+            Log("Town anchors found: " + (GameObject.Find("TownAnchors") != null) + ". Model problem: " + (game.Session.Llm.Problem() ?? "none"));
+            yield return Shot("start");
+
+            // Day 1, Tyler's smoke break.
+            yield return GoTo("tyler", 1, 10 * 60 + 2);
+            yield return Shot("tyler-before");
+            game.Interact();
+            yield return null;
+            yield return WaitReply();
+            yield return Shot("tyler-greets");
+            yield return Say("hey. rough morning back there?", true);
+            yield return Shot("tyler-reply");
+            yield return Say("my brother was into trains at that age too. what's Cody into about them?");
+            yield return Shot("tyler-cody");
+            yield return Say("want to hang out after your shift tomorrow? bench, quarter past two?");
+            yield return Shot("tyler-plan");
+            game.EndConversation("goodbye");
+            yield return new WaitForSecondsRealtime(6f);
+
+            // Day 1, Elena's lunch, then walk together.
+            yield return GoTo("elena", 1, 12 * 60 + 5);
+            game.Interact();
+            yield return null;
+            yield return WaitReply();
+            yield return Shot("elena-greets");
+            yield return Say("mind if I sit? what are you reading");
+            yield return Shot("elena-reply");
+            game.Player.Teleport(game.Player.transform.position, 90f);
+            yield return Walk(1.0f);
+            yield return Say("walk with me a minute? I heard they might cut the library's days");
+            yield return Walk(4.0f);
+            yield return Shot("elena-walking");
+            game.Player.ScriptedMove = null;
+            yield return Say("I came back because my mum got sick. she's better now.");
+            yield return Shot("elena-mum");
+            // Walk off without a goodbye.
+            yield return Walk(7.0f);
+            game.Player.ScriptedMove = null;
+            Log("Walked off. Partner is now " + (game.Partner == null ? "none" : game.Partner.Id));
+            yield return new WaitForSecondsRealtime(6f);
+
+            // Sleep to day 2.
+            game.Session.Clock.SkipTo(1, 21 * 60);
+            game.SleepNow();
+            Log("Slept.");
+            foreach (var kv in game.Session.Residents.States)
+            {
+                Log(kv.Key + ": warmth " + kv.Value.Warmth + ", trust " + kv.Value.Trust + ". " + kv.Value.Summary);
+                foreach (var f in kv.Value.Facts) Log("   - (day " + f.Day + ", " + f.Kind + ") " + f.Text);
+                foreach (var p in kv.Value.Plans) Log("   plan: " + p.Place + " day " + p.Day + " minute " + p.Minute + " " + p.Status);
+            }
+
+            // Day 2.
+            yield return GoTo("elena", 2, 8 * 60);
+            game.Interact();
+            yield return null;
+            yield return WaitReply();
+            yield return Shot("day2-elena");
+            yield return Say("morning. sorry I wandered off yesterday");
+            yield return Shot("day2-elena-reply");
+            game.EndConversation("goodbye");
+            yield return new WaitForSecondsRealtime(5f);
+
+            yield return GoTo("tyler", 2, 14 * 60 + 15);
+            game.Interact();
+            yield return null;
+            yield return WaitReply();
+            yield return Shot("day2-tyler");
+            yield return Say("told you I'd be here. how's Cody?");
+            yield return Shot("day2-tyler-reply");
+            game.EndConversation("goodbye");
+            yield return new WaitForSecondsRealtime(6f);
+
+            foreach (var kv in game.Session.Residents.States)
+                Log(kv.Key + " end: warmth " + kv.Value.Warmth + ", trust " + kv.Value.Trust + ". " + kv.Value.Summary);
+            Log("DONE");
+            log.Close();
+            Application.Quit();
+        }
+    }
+}

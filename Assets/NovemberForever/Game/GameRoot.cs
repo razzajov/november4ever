@@ -1,0 +1,371 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Threading.Tasks;
+using NovemberForever.Sim;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+namespace NovemberForever.Game
+{
+    /// <summary>
+    /// Milestone 1 scene: loads the simulation and the town, spawns the player and the locals,
+    /// and runs the walk-and-talk. All game state lives in the simulation; this is presentation.
+    /// </summary>
+    public sealed partial class GameRoot : MonoBehaviour
+    {
+        public const string TownScene = "CoreStrip";
+        public const float TalkRange = 3.2f;
+        public const float WalkOffRange = 8f;
+
+        public GameSession Session { get; private set; }
+        public PlayerController Player { get; private set; }
+        public readonly List<LocalActor> Locals = new List<LocalActor>();
+        public bool Ready { get; private set; }
+
+        /// <summary>The local we are talking with, or null.</summary>
+        public LocalActor Partner { get; private set; }
+        /// <summary>A model call is in flight for the next line.</summary>
+        public bool Waiting { get; private set; }
+        public bool Typing { get; private set; }
+        public string Typed = "";
+
+        readonly Dictionary<string, Vector3> fallbackAnchors = new Dictionary<string, Vector3>();
+        Transform townAnchors;
+        Camera cam;
+        bool menuOpen;
+        bool sleeping;
+        bool typedWhileWalking;
+        int typingOpenedFrame;
+        string startError;
+
+        static bool Arg(string flag) { return Array.IndexOf(Environment.GetCommandLineArgs(), flag) >= 0; }
+
+        IEnumerator Start()
+        {
+            Application.runInBackground = true;
+            bool autoplay = Arg("-nf-autoplay");
+            string dataDir = Path.Combine(Application.streamingAssetsPath, "Data");
+            string envFile = EnvFile.FindUpwards(Path.GetDirectoryName(Application.dataPath), ".env.local", 5);
+            string savePath = Path.Combine(Application.persistentDataPath, autoplay ? "autoplay-save.json" : "save.json");
+
+            try
+            {
+                Session = GameSession.Load(dataDir, envFile, savePath);
+            }
+            catch (Exception e)
+            {
+                startError = "Could not load the game data: " + e.Message;
+                Debug.LogError(startError);
+                yield break;
+            }
+            if (autoplay || Arg("-nf-newgame")) { if (File.Exists(savePath)) File.Delete(savePath); }
+            bool loaded = Session.TryLoadSave();
+            Session.Residents.Noted += Toast;
+            Session.Conversation.Problem += p => { Debug.LogWarning("[conversation] " + p); Toast("(" + p + ")"); };
+            if (Session.Llm != null && Session.Llm.Problem() != null) Toast("Language model is not set up: " + Session.Llm.Problem());
+
+            // The town is another scene, owned elsewhere. Without it, stand on a plain slab.
+            if (Application.CanStreamedLevelBeLoaded(TownScene))
+            {
+                yield return SceneManager.LoadSceneAsync(TownScene, LoadSceneMode.Additive);
+                yield return null;
+                var anchors = GameObject.Find("TownAnchors");
+                if (anchors != null) townAnchors = anchors.transform;
+            }
+            if (townAnchors == null) BuildFallbackGround();
+
+            // Player.
+            var playerObject = new GameObject("Player");
+            var controller = playerObject.AddComponent<CharacterController>();
+            controller.height = 1.8f; controller.radius = 0.35f; controller.center = new Vector3(0, 0.9f, 0);
+            controller.stepOffset = 0.35f;
+            Player = playerObject.AddComponent<PlayerController>();
+            var shape = Box(PrimitiveType.Capsule, playerObject.transform, new Vector3(0, 0.9f, 0), new Vector3(0.6f, 0.9f, 0.6f), new Color(0.32f, 0.33f, 0.36f));
+            Destroy(shape.GetComponent<Collider>());
+            Vector3 spawn = AnchorPosition("player_spawn");
+            if (loaded && Session.HasPlayerPosition)
+            {
+                var saved = new Vector3(Session.PlayerX, spawn.y + 3f, Session.PlayerZ);
+                RaycastHit ground;
+                spawn = Physics.Raycast(saved, Vector3.down, out ground, 20f) ? ground.point : spawn;
+            }
+            Player.Teleport(spawn + Vector3.up * 0.1f, 90f);
+
+            // Camera.
+            var camObject = new GameObject("Main Camera");
+            camObject.tag = "MainCamera";
+            cam = camObject.AddComponent<Camera>();
+            cam.fieldOfView = 58f;
+            cam.nearClipPlane = 0.1f;
+            cam.farClipPlane = 400f;
+            camObject.AddComponent<AudioListener>();
+            camObject.AddComponent<FollowCamera>().Target = Player;
+
+            // Locals.
+            int index = 0;
+            foreach (var id in Session.World.Locals)
+            {
+                var actor = new GameObject().AddComponent<LocalActor>();
+                actor.Init(this, Session.Residents.Defs[id], index++);
+                actor.Warp();
+                Locals.Add(actor);
+            }
+
+            Ready = true;
+            if (autoplay) gameObject.AddComponent<Autoplay>().Run(this);
+        }
+
+        void Update()
+        {
+            if (!Ready) return;
+            var keys = Keyboard.current;
+
+            bool wantPause = menuOpen || sleeping;
+            Time.timeScale = wantPause ? 0f : (Typing ? (float)Session.World.Clock.TypingTimeScale : 1f);
+            Session.Advance(Time.deltaTime);
+
+            Player.InputEnabled = !Typing && !menuOpen && !sleeping;
+            Player.Coast = Typing;
+            if (GetComponent<Autoplay>() == null)
+                Cursor.lockState = Player.InputEnabled ? CursorLockMode.Locked : CursorLockMode.None;
+
+            if (Partner != null && !sleeping)
+            {
+                float gap = Vector3.Distance(Player.transform.position, Partner.transform.position);
+                if (gap > WalkOffRange && !Typing) EndConversation("player_walked_off");
+            }
+
+            if (keys == null || sleeping) return;
+            if (keys.escapeKey.wasPressedThisFrame)
+            {
+                if (Typing) CloseInput();
+                else if (Partner != null) EndConversation("goodbye");
+                else menuOpen = !menuOpen;
+            }
+            if (menuOpen) return;
+            if (keys.eKey.wasPressedThisFrame && !Typing) Interact();
+            if ((keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame) && !Typing) OpenInput();
+            if (keys.f5Key.wasPressedThisFrame) { SaveNow(); Toast("Saved."); }
+        }
+
+        // ---- What the player can do ----
+
+        /// <summary>The nearest visible local within reach, or null.</summary>
+        public LocalActor NearestLocal()
+        {
+            LocalActor best = null;
+            float bestGap = TalkRange;
+            foreach (var actor in Locals)
+            {
+                if (!actor.Visible) continue;
+                float gap = Vector3.Distance(Player.transform.position, actor.transform.position);
+                if (gap < bestGap) { bestGap = gap; best = actor; }
+            }
+            return best;
+        }
+
+        public bool NearHome()
+        {
+            return Vector3.Distance(Player.transform.position, AnchorPosition(Session.Player.Home)) < 2.5f;
+        }
+
+        public void Interact()
+        {
+            if (Partner != null || Waiting || sleeping) return;
+            var near = NearestLocal();
+            if (near != null) { BeginConversation(near); return; }
+            if (NearHome()) StartCoroutine(SleepRoutine());
+        }
+
+        async void BeginConversation(LocalActor actor)
+        {
+            Partner = actor;
+            actor.InConversation = true;
+            actor.MoveTag = "stop";
+            Waiting = true;
+            ClearSubtitle();
+            portraitShown = null;
+            try
+            {
+                var reply = await Session.Conversation.Begin(actor.Id);
+                Hear(actor, reply);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                Waiting = false;
+                EndConversation("goodbye");
+            }
+        }
+
+        public void OpenInput()
+        {
+            if (Partner == null || Waiting || Typing || sleeping) return;
+            Typing = true;
+            Typed = "";
+            typingOpenedFrame = Time.frameCount;
+            typedWhileWalking = Time.unscaledTime - Player.LastWalkTime < 0.6f;
+        }
+
+        public void CloseInput() { Typing = false; Typed = ""; }
+
+        public async void SubmitInput()
+        {
+            if (!Typing || Partner == null) return;
+            string line = ConversationEngine.CleanPlayerLine(Typed);
+            bool walking = typedWhileWalking;
+            CloseInput();
+            if (line.Length == 0) return;
+
+            var actor = Partner;
+            ShowSubtitle(Session.Player.Name, line, true);
+            Waiting = true;
+            try
+            {
+                var reply = await Session.Conversation.Say(line, walking);
+                Hear(actor, reply);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                Waiting = false;
+            }
+        }
+
+        void Hear(LocalActor actor, Reply reply)
+        {
+            Waiting = false;
+            if (Partner != actor) return; // The conversation ended while they were thinking.
+            actor.MoveTag = reply.Move;
+            ShowSubtitle(reply.Speaker, reply.Say, false);
+            LastReply = reply;
+            if (reply.Move == "leave") EndConversation("local_left");
+        }
+
+        public void EndConversation(string reason)
+        {
+            if (Partner == null) return;
+            var actor = Partner;
+            Partner = null;
+            actor.InConversation = false;
+            Typing = false;
+            Waiting = false;
+            portraitHold = Time.unscaledTime + 3f;
+            RememberAndSave(reason);
+        }
+
+        async void RememberAndSave(string reason)
+        {
+            try { await Session.Conversation.End(reason); }
+            catch (Exception e) { Debug.LogException(e); }
+            SaveNow();
+        }
+
+        IEnumerator SleepRoutine()
+        {
+            sleeping = true;
+            fadeText = "";
+            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime * 1.5f) { fade = t; yield return null; }
+            fade = 1f;
+            Session.SleepUntilMorning();
+            foreach (var actor in Locals) actor.Warp();
+            fadeText = "Day " + Session.Clock.Day + "\n" + Session.Clock.Weekday + ", still November";
+            SaveNow();
+            yield return new WaitForSecondsRealtime(2.2f);
+            for (float t = 1f; t > 0f; t -= Time.unscaledDeltaTime * 1.5f) { fade = t; yield return null; }
+            fade = 0f;
+            sleeping = false;
+        }
+
+        /// <summary>Sleep with no fade. Used by the scripted play-through.</summary>
+        public void SleepNow()
+        {
+            Session.SleepUntilMorning();
+            foreach (var actor in Locals) actor.Warp();
+            SaveNow();
+        }
+
+        public void SaveNow()
+        {
+            if (Player != null)
+            {
+                Session.PlayerX = Player.transform.position.x;
+                Session.PlayerZ = Player.transform.position.z;
+                Session.HasPlayerPosition = true;
+            }
+            try { Session.Save(); }
+            catch (Exception e) { Debug.LogWarning("Save failed: " + e.Message); Toast("(Could not save.)"); }
+        }
+
+        void NewGame()
+        {
+            if (File.Exists(Session.SavePath)) File.Delete(Session.SavePath);
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        void OnApplicationQuit()
+        {
+            if (Ready) SaveNow();
+        }
+
+        // ---- The world ----
+
+        public Vector3 AnchorPosition(string id)
+        {
+            if (townAnchors != null)
+            {
+                var anchor = townAnchors.Find(id);
+                if (anchor != null) return anchor.position;
+            }
+            Vector3 p;
+            if (id != null && fallbackAnchors.TryGetValue(id, out p)) return p;
+            return townAnchors != null ? townAnchors.position : Vector3.zero;
+        }
+
+        /// <summary>A bare slab with markers, used only when the town scene is not in the build.</summary>
+        void BuildFallbackGround()
+        {
+            var ground = Box(PrimitiveType.Cube, null, new Vector3(0, -0.5f, 0), new Vector3(220, 1, 30), new Color(0.38f, 0.38f, 0.38f));
+            ground.name = "FallbackGround";
+            var light = new GameObject("FallbackLight").AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.shadows = LightShadows.None;
+            light.intensity = 0.8f;
+            light.transform.rotation = Quaternion.Euler(60, 30, 0);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogDensity = 0.012f;
+            RenderSettings.fogColor = new Color(0.62f, 0.62f, 0.6f);
+
+            float x = -80f;
+            string[] ids = { "flats_tyler_door", "diner_door", "diner", "bus_stop", "laundromat_door", "player_home_door", "player_spawn", "bench", "library_door", "library", "flats_elena_door" };
+            foreach (var id in ids)
+            {
+                bool north = id == "diner" || id == "library";
+                var pos = new Vector3(x, 0, north ? 9f : 5f);
+                if (!north) x += 18f;
+                fallbackAnchors[id] = pos;
+                var post = Box(PrimitiveType.Cube, null, pos + new Vector3(0, 1.5f, 2.5f), new Vector3(0.3f, 3f, 0.3f), new Color(0.5f, 0.5f, 0.45f));
+                post.name = "Marker_" + id;
+            }
+        }
+
+        public static GameObject Box(PrimitiveType type, Transform parent, Vector3 localPosition, Vector3 scale, Color color)
+        {
+            var o = GameObject.CreatePrimitive(type);
+            if (parent != null) o.transform.SetParent(parent, false);
+            o.transform.localPosition = localPosition;
+            o.transform.localScale = scale;
+            var renderer = o.GetComponent<Renderer>();
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", color);
+            block.SetColor("_Color", color);
+            renderer.SetPropertyBlock(block);
+            return o;
+        }
+    }
+}
