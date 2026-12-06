@@ -1,4 +1,4 @@
-// Builds everything a local needs from the files the asset pipeline exports into Assets/Characters/Models.
+﻿// Builds everything a local needs from the files the asset pipeline exports into Assets/Characters/Models.
 // Menu: November Forever > Characters > Rebuild All.   Batch: -executeMethod NovemberForever.Characters.CharacterBuilder.RebuildAll
 //
 // For each <Name>_rigged.fbx: Humanoid import (one shared 24-bone skeleton, no fingers), a flat matte URP material with
@@ -44,6 +44,7 @@ namespace NovemberForever.Characters
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 if (path.EndsWith("_rigged.fbx")) BuildCharacter(path, controller);
+                if (path.EndsWith("_anim.fbx")) BuildAnimatedCharacter(path);
             }
             AssetDatabase.SaveAssets();
             Debug.Log("[Characters] rebuild done");
@@ -83,12 +84,11 @@ namespace NovemberForever.Characters
                 var sheet = new Texture2D(W * clipNames.Length, H * 2, TextureFormat.RGB24, false);
                 for (int i = 0; i < clipNames.Length; i++)
                 {
-                    var clip = Clip(clipNames[i]);
+                    var animator = go.GetComponent<Animator>();
+                    var clip = animator.runtimeAnimatorController.animationClips.FirstOrDefault(c => c.name == clipNames[i]);
                     if (clip != null)
                     {
-                        var animator = go.GetComponent<Animator>();
-                        var arm = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
-                        var before = arm != null ? arm.localRotation : Quaternion.identity;
+
                         var graph = UnityEngine.Playables.PlayableGraph.Create("check");
                         var output = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "out", animator);
                         var cp = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip);
@@ -96,13 +96,6 @@ namespace NovemberForever.Characters
                         cp.SetTime(clip.length * 0.4f);
                         graph.Evaluate(0f);
                         graph.Destroy();
-                        var hand = animator.GetBoneTransform(HumanBodyBones.LeftHand);
-                        var knee = animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
-                        var hips = animator.GetBoneTransform(HumanBodyBones.Hips);
-                        var smr = go.GetComponentInChildren<SkinnedMeshRenderer>();
-                        Debug.Log($"[Characters] {prefab.name} {clipNames[i]}: left upper arm {(arm ? arm.name : "UNMAPPED")} moved {(arm ? Quaternion.Angle(before, arm.localRotation) : 0):0} deg; " +
-                                  $"hand {hand.position:F2} knee {knee.position:F2} hips {hips.position:F2}; smr bones {smr.bones.Length} has arm {System.Array.IndexOf(smr.bones, arm) >= 0} root {(smr.rootBone ? smr.rootBone.name : "none")} " +
-                                  $"armPath {AnimationUtility.CalculateTransformPath(arm, go.transform)} smrArm {AnimationUtility.CalculateTransformPath(System.Array.Find(smr.bones, b => b.name == arm.name), go.transform)}");
                     }
                     go.transform.position = Vector3.zero; go.transform.rotation = Quaternion.identity;
                     // A manual Camera.Render in edit mode draws skinned meshes unskinned (bind pose stuck to the hips),
@@ -145,6 +138,32 @@ namespace NovemberForever.Characters
         public static void RebuildAndCheck() { RebuildAll(); RenderCheckSheets(); }
 
         // ---------------------------------------------------------------- models
+        // <Name>_anim.fbx: SkinTokens rig with its own Kimodo clips baked in by the pipeline (one take per clip).
+        // Imported as Generic so the game plays exactly what the pipeline's motion sheet shows; every local gets the
+        // same clip names and the same Animator parameters through its own controller.
+        static void BuildAnimatedCharacter(string fbx)
+        {
+            var name = Path.GetFileNameWithoutExtension(fbx).Replace("_anim", "");
+            var imp = (ModelImporter)AssetImporter.GetAtPath(fbx);
+            imp.animationType = ModelImporterAnimationType.Generic;
+            imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            imp.importAnimation = true;
+            imp.animationCompression = ModelImporterAnimationCompression.KeyframeReduction;
+            var defs = imp.defaultClipAnimations;
+            foreach (var c in defs)
+            {
+                c.name = c.name.Contains("|") ? c.name.Substring(c.name.LastIndexOf('|') + 1) : c.name;
+                c.name = c.name.ToLowerInvariant();
+                c.loopTime = true;
+            }
+            imp.clipAnimations = defs;
+            FinishImport(imp);
+            var clips = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview__")).ToDictionary(c => c.name, c => c);
+            var controller = BuildController($"{Root}/Animation/{name}.controller", n => clips.TryGetValue(n, out var c) ? c : null);
+            FinishCharacter(fbx, name, controller);
+            Debug.Log($"[Characters] {name}: generic rig, clips [{string.Join(", ", clips.Keys)}]");
+        }
+
         static void BuildCharacter(string fbx, RuntimeAnimatorController controller)
         {
             var name = Path.GetFileNameWithoutExtension(fbx).Replace("_rigged", "");
@@ -152,13 +171,22 @@ namespace NovemberForever.Characters
             imp.animationType = ModelImporterAnimationType.Human;
             imp.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             imp.importAnimation = false;
+            FinishImport(imp);
+            FinishCharacter(fbx, name, controller);
+        }
+
+        static void FinishImport(ModelImporter imp)
+        {
             imp.importBlendShapes = false;
             imp.importCameras = false;
             imp.importLights = false;
             imp.materialImportMode = ModelImporterMaterialImportMode.None;
             imp.optimizeGameObjects = false;
             imp.SaveAndReimport();
+        }
 
+        static void FinishCharacter(string fbx, string name, RuntimeAnimatorController controller)
+        {
             var tex = FindTexture(name);
             if (tex != null)
             {
@@ -207,7 +235,7 @@ namespace NovemberForever.Characters
             PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
             Object.DestroyImmediate(go);
             var avatar = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<Avatar>().FirstOrDefault();
-            Debug.Log($"[Characters] {name}: prefab {prefabPath}, humanoid avatar valid={(avatar != null && avatar.isValid && avatar.isHuman)}, texture={(tex ? tex.name : "none")}");
+            Debug.Log($"[Characters] {name}: prefab {prefabPath}, avatar valid={(avatar != null && avatar.isValid)} human={(avatar != null && avatar.isHuman)}, texture={(tex ? tex.name : "none")}");
         }
 
         static Texture2D FindTexture(string name)
@@ -307,10 +335,12 @@ namespace NovemberForever.Characters
         static AnimationClip Clip(string name) => AssetDatabase.LoadAssetAtPath<AnimationClip>($"{Clips}/{name}.anim");
 
         // Shared controller. Parameters: float Speed (m/s), bool Talking, bool Sitting.
-        static RuntimeAnimatorController BuildController()
+        static RuntimeAnimatorController BuildController() => BuildController(ControllerPath, Clip);
+
+        static RuntimeAnimatorController BuildController(string path, System.Func<string, AnimationClip> Clip)
         {
-            AssetDatabase.DeleteAsset(ControllerPath);
-            var c = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+            AssetDatabase.DeleteAsset(path);
+            var c = AnimatorController.CreateAnimatorControllerAtPath(path);
             c.AddParameter("Speed", AnimatorControllerParameterType.Float);
             c.AddParameter("Talking", AnimatorControllerParameterType.Bool);
             c.AddParameter("Sitting", AnimatorControllerParameterType.Bool);

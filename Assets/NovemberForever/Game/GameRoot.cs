@@ -64,6 +64,7 @@ namespace NovemberForever.Game
             if (autoplay || Arg("-nf-newgame")) { if (File.Exists(savePath)) File.Delete(savePath); }
             bool loaded = Session.TryLoadSave();
             Session.Residents.Noted += Toast;
+            StartDebugLog();
             Session.Conversation.Problem += p => { Debug.LogWarning("[conversation] " + p); Toast("(" + p + ")"); };
             if (Session.Llm != null && Session.Llm.Problem() != null) Toast("Language model is not set up: " + Session.Llm.Problem());
 
@@ -138,6 +139,7 @@ namespace NovemberForever.Game
                 if (gap > WalkOffRange && !Typing) EndConversation("player_walked_off");
             }
 
+            if (keys != null) UpdateDebugKeys(keys);
             if (keys == null || sleeping) return;
             if (keys.escapeKey.wasPressedThisFrame)
             {

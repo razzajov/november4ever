@@ -114,6 +114,9 @@ namespace NovemberForever.Game
             yield return Shot("tyler-reply");
             yield return Say("my brother was into trains at that age too. what's Cody into about them?");
             yield return Shot("tyler-cody");
+            game.DebugOpen = true;
+            yield return Shot("debug-view");
+            game.DebugOpen = false;
             yield return Say("want to hang out after your shift tomorrow? bench, quarter past two?");
             yield return Shot("tyler-plan");
             game.EndConversation("goodbye");

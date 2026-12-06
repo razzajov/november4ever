@@ -36,7 +36,8 @@ namespace NovemberForever.SimCli
             if (mode == "talk") return await Talk(args.Length > 1 ? args[1] : "tyler");
             if (mode == "twoday") return await TwoDay(args.Length > 1 ? args[1] : null);
             if (mode == "prompt") { var g = NewSession(null, null); Console.WriteLine(g.Conversation.BuildSystemPrompt(args.Length > 1 ? args[1] : "tyler")); return 0; }
-            Console.WriteLine("Modes: test, talk <local>, twoday, prompt <local>");
+            if (mode == "write-prompts") { PromptTemplates.WriteDefaults(DataDir()); Console.WriteLine("Default prompt files written to " + Path.Combine(DataDir(), PromptTemplates.Folder)); return 0; }
+            Console.WriteLine("Modes: test, talk <local>, twoday, prompt <local>, write-prompts");
             return 1;
         }
 

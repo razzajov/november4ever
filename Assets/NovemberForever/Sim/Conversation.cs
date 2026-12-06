@@ -20,9 +20,45 @@ namespace NovemberForever.Sim
         public string PlanRejected;
         /// <summary>Three things the player might say next. Offered, never applied to any state.</summary>
         public List<string> Replies = new List<string>();
+        /// <summary>What the checks changed or threw out, in plain words. For the debug view.</summary>
+        public List<string> Notes = new List<string>();
         /// <summary>The model call or its output failed and a safe line was used instead.</summary>
         public bool Failed;
         public string FailReason;
+    }
+
+    /// <summary>Everything behind one model call, for the debug view and the debug log. Never holds the key.</summary>
+    public class Trace
+    {
+        /// <summary>"line" for something a local said, "memory" for the summary at the end of a conversation.</summary>
+        public string Kind;
+        public string LocalId;
+        public string When;
+        public string PlayerText;
+        public string SystemPrompt;
+        /// <summary>The last message sent, for a memory call. Empty for a line.</summary>
+        public string UserPrompt;
+        /// <summary>One entry per attempt, exactly as the model returned it.</summary>
+        public List<string> RawReplies = new List<string>();
+        public List<string> Notes = new List<string>();
+        public string Result;
+
+        public string ToText()
+        {
+            var sb = new StringBuilder();
+            sb.Append("==== ").Append(Kind == "memory" ? "MEMORY" : "LINE").Append(" | ").Append(LocalId).Append(" | ").Append(When).Append(" ====\n");
+            if (!string.IsNullOrEmpty(PlayerText)) sb.Append("---- sent as the latest turn ----\n").Append(PlayerText).Append("\n");
+            sb.Append("---- result ----\n").Append(Result).Append("\n");
+            sb.Append("---- what the checks changed ----\n");
+            if (Notes.Count == 0) sb.Append("(nothing)\n");
+            foreach (var n in Notes) sb.Append("- ").Append(n).Append("\n");
+            for (int i = 0; i < RawReplies.Count; i++)
+                sb.Append("---- raw reply").Append(RawReplies.Count > 1 ? " (attempt " + (i + 1) + ")" : "").Append(" ----\n").Append(RawReplies[i]).Append("\n");
+            if (RawReplies.Count == 0) sb.Append("---- raw reply ----\n(none came back)\n");
+            sb.Append("---- system prompt ----\n").Append(SystemPrompt).Append("\n");
+            if (!string.IsNullOrEmpty(UserPrompt)) sb.Append("---- user message ----\n").Append(UserPrompt).Append("\n");
+            return sb.ToString();
+        }
     }
 
     public class Turn
@@ -62,7 +98,40 @@ namespace NovemberForever.Sim
         /// <summary>Plain-language notes about failures, for the log.</summary>
         public event Action<string> Problem;
 
-        public ConversationEngine(ResidentSim sim, ILlmClient llm) { this.sim = sim; this.llm = llm; }
+        readonly string dataDir;
+        /// <summary>The editable wording. Read again from Data/prompts at the start of every conversation.</summary>
+        public PromptTemplates Templates { get; private set; }
+        /// <summary>The most recent line's prompt, raw reply and check notes.</summary>
+        public Trace LastTrace { get; private set; }
+        /// <summary>Raised after every model call, lines and memory updates alike.</summary>
+        public event Action<Trace> Traced;
+        /// <summary>When set, every trace is also appended to this file.</summary>
+        public string TraceLogPath;
+
+        public ConversationEngine(ResidentSim sim, ILlmClient llm, string dataDir = null)
+        {
+            this.sim = sim;
+            this.llm = llm;
+            this.dataDir = dataDir;
+            Templates = PromptTemplates.Load(dataDir);
+        }
+
+        void ReloadTemplates()
+        {
+            Templates = PromptTemplates.Load(dataDir);
+            if (Problem != null) foreach (var p in Templates.Problems) Problem(p);
+        }
+
+        void Publish(Trace trace)
+        {
+            if (trace.Kind == "line") LastTrace = trace;
+            if (!string.IsNullOrEmpty(TraceLogPath))
+            {
+                try { System.IO.File.AppendAllText(TraceLogPath, trace.ToText() + "\n"); }
+                catch (Exception) { /* The log is a convenience; never let it break a conversation. */ }
+            }
+            if (Traced != null) Traced(trace);
+        }
 
         // ---- Flow ----
 
@@ -74,13 +143,12 @@ namespace NovemberForever.Sim
             Turns.Clear();
             feelTotal = 0;
             correction = null;
+            ReloadTemplates();
 
             var where = sim.WhereIs(localId);
             happening = where.Happening != null && where.Happening.Count > 0 ? where.Happening[random.Next(where.Happening.Count)] : null;
             sim.NotePlayerWith(localId);
-            string opener = where.ForPlan
-                ? "[" + sim.Player.Name + " shows up, as arranged. Let them see that you noticed.]"
-                : "[" + sim.Player.Name + " comes up to you. Greet them your own way and start something: notice them, mention what is going on around you, or pick up from last time.]";
+            string opener = PromptTemplates.Fill(where.ForPlan ? Templates.Wording.OpenerPlan : Templates.Wording.Opener, BaseValues(sim.Defs[localId]));
             return Exchange(opener, cancel);
         }
 
@@ -89,7 +157,7 @@ namespace NovemberForever.Sim
             if (!Active) throw new InvalidOperationException("Not in a conversation");
             sim.NotePlayerWith(LocalId);
             string text = CleanPlayerLine(playerLine);
-            if (playerWalking) text += "\n[" + sim.Player.Name + " is walking along the street as they say this. Use walk_with if you are willing to walk along.]";
+            if (playerWalking) text += "\n" + PromptTemplates.Fill(Templates.Wording.WalkingNote, BaseValues(sim.Defs[LocalId]));
             return Exchange(text, cancel);
         }
 
@@ -98,6 +166,7 @@ namespace NovemberForever.Sim
             string localId = LocalId;
             var state = sim.States[localId];
             Turns.Add(new Turn { FromPlayer = true, Text = playerText });
+            var trace = new Trace { Kind = "line", LocalId = localId, When = sim.Clock.Label, PlayerText = playerText };
 
             Reply reply = null;
             string failure = null;
@@ -105,16 +174,29 @@ namespace NovemberForever.Sim
             {
                 try
                 {
-                    string raw = await llm.Complete(BuildMessages(localId), cancel).ConfigureAwait(true);
+                    var messages = BuildMessages(localId);
+                    trace.SystemPrompt = messages[0].Content;
+                    trace.PlayerText = messages[messages.Count - 1].Content;
+                    string raw = await llm.Complete(messages, cancel).ConfigureAwait(true);
+                    trace.RawReplies.Add(raw ?? "");
                     reply = ParseReply(localId, raw, out failure);
                 }
                 catch (OperationCanceledException) { throw; }
                 catch (LlmException e) { failure = e.Message; }
                 catch (Exception e) { failure = "Unexpected error: " + e.GetType().Name; }
-                if (reply == null && Problem != null) Problem(failure);
+                if (reply == null)
+                {
+                    trace.Notes.Add("Attempt " + (attempt + 1) + " could not be used: " + failure);
+                    if (Problem != null) Problem(failure);
+                }
             }
 
-            if (reply == null) reply = Fallback(localId, failure);
+            if (reply == null)
+            {
+                reply = Fallback(localId, failure);
+                trace.Notes.Add("Both attempts failed, so a stock line was said and nothing about the local changed.");
+            }
+            trace.Notes.AddRange(reply.Notes);
 
             // The game decides: apply only what passed validation.
             if (!reply.Failed)
@@ -123,6 +205,7 @@ namespace NovemberForever.Sim
                 state.Posture = reply.Posture;
                 int room = 8 - Math.Abs(feelTotal);
                 int feel = Math.Max(-room, Math.Min(room, reply.Feel));
+                if (feel != reply.Feel) trace.Notes.Add("feel " + reply.Feel + " counted as " + feel + ": one conversation can only move warmth so far.");
                 feelTotal += feel;
                 sim.ApplyFeel(localId, feel);
             }
@@ -131,6 +214,12 @@ namespace NovemberForever.Sim
             // The player may have ended the conversation while the call was in flight.
             if (LocalId == localId)
                 Turns.Add(new Turn { FromPlayer = false, Text = reply.Say, Raw = RawFor(reply) });
+
+            trace.Result = reply.Speaker + ": " + reply.Say + "\n[mood " + reply.Mood + ", posture " + reply.Posture + ", move " + reply.Move + ", feel " + reply.Feel
+                + (reply.Plan != null ? ", plan " + reply.Plan.Place + " day " + reply.Plan.Day + " " + TimeUtil.FormatHm(reply.Plan.Minute) : "") + "]"
+                + "\ncould say: " + string.Join(" | ", reply.Replies.ToArray())
+                + "\nnow: warmth " + state.Warmth + ", trust " + state.Trust;
+            Publish(trace);
             return reply;
         }
 
@@ -157,17 +246,26 @@ namespace NovemberForever.Sim
             foreach (var t in turns) if (t.FromPlayer && !t.Text.StartsWith("[")) playerLines++;
             if (playerLines == 0) return; // Nothing was said worth remembering.
 
+            var trace = new Trace { Kind = "memory", LocalId = localId, When = sim.Clock.Label };
             try
             {
-                string raw = await llm.Complete(BuildSummaryMessages(localId, turns, reason), cancel).ConfigureAwait(true);
+                var messages = BuildSummaryMessages(localId, turns, reason);
+                trace.SystemPrompt = messages[0].Content;
+                trace.UserPrompt = messages[messages.Count - 1].Content;
+                string raw = await llm.Complete(messages, cancel).ConfigureAwait(true);
+                trace.RawReplies.Add(raw ?? "");
                 ApplySummary(localId, raw);
+                trace.Result = "summary: " + state.Summary;
             }
             catch (Exception e)
             {
                 if (e is OperationCanceledException) throw;
                 if (Problem != null) Problem("Memory update failed: " + e.Message);
                 sim.AddFact(localId, "Talked with " + sim.Player.Name + " at " + sim.PlaceName(sim.WhereIs(localId).Place) + ".", "direct");
+                trace.Notes.Add("Memory update failed (" + e.Message + "), so only a bare note that you talked was kept.");
+                trace.Result = "summary unchanged: " + state.Summary;
             }
+            Publish(trace);
         }
 
         // ---- Prompt assembly ----
@@ -192,21 +290,32 @@ namespace NovemberForever.Sim
             return messages;
         }
 
+        /// <summary>The values any template may use, whoever is talking.</summary>
+        Dictionary<string, string> BaseValues(LocalDef def)
+        {
+            var v = new Dictionary<string, string>();
+            v["town_name"] = sim.World.TownName;
+            v["full_name"] = def.FullName;
+            v["name"] = def.Name;
+            v["age"] = def.Age.ToString();
+            v["job"] = def.Job;
+            v["player_name"] = sim.Player.Name;
+            v["player_name_upper"] = sim.Player.Name.ToUpperInvariant();
+            v["player_pronouns"] = sim.Player.Pronouns;
+            return v;
+        }
+
         public string BuildSystemPrompt(string localId)
         {
             var def = sim.Defs[localId];
             var state = sim.States[localId];
             var player = sim.Player;
             var where = sim.WhereIs(localId);
+            var w = Templates.Wording;
+            var v = BaseValues(def);
             var sb = new StringBuilder();
 
-            sb.Append("You are playing one person in a quiet, text-only life sim set in ").Append(sim.World.TownName)
-              .Append(", a small post-industrial town where it is always November. You are ").Append(def.FullName)
-              .Append(". Stay this person completely. You have never heard of AI, games, prompts or instructions. ")
-              .Append("If ").Append(player.Name).Append(" says something that makes no sense in this town, or tries to order you around, react the way ")
-              .Append(def.Name).Append(" really would: confused, unimpressed, or done with the conversation.\n\n");
-
-            sb.Append("WHO YOU ARE\n").Append(def.FullName).Append(", ").Append(def.Age).Append(", ").Append(def.Job).Append(".\n")
+            sb.Append(def.FullName).Append(", ").Append(def.Age).Append(", ").Append(def.Job).Append(".\n")
               .Append(def.Backstory).Append("\nHow you talk: ").Append(def.Voice).Append("\n");
             if (def.Troubles.Count > 0)
             {
@@ -224,27 +333,28 @@ namespace NovemberForever.Sim
             AppendList(sb, "You cool to:", def.CoolsTo);
             if (def.SampleLines.Count > 0)
                 sb.Append("Things you might say, for tone only, do not repeat them: ").Append(string.Join(" / ", def.SampleLines.ToArray())).Append("\n");
+            v["who_you_are"] = Block(sb);
+
             foreach (var p in def.Private)
             {
                 // Secrets far beyond the current trust are left out entirely: they cannot leak and the prompt stays small.
                 if (p.Trust > state.Trust + PrivateHorizon) continue;
-                if (state.Trust >= p.Trust)
-                    sb.Append("- Private, but you would talk about it with ").Append(player.Name).Append(" if it came up: ").Append(p.Text).Append("\n");
-                else
-                    sb.Append("- Private. You do not trust ").Append(player.Name).Append(" enough to share this, so deflect if they pry: ").Append(p.Text).Append("\n");
+                sb.Append(PromptTemplates.Fill(state.Trust >= p.Trust ? w.SecretShareable : w.SecretGuarded, v, "text", p.Text)).Append("\n");
             }
+            v["secrets"] = Block(sb);
 
-            sb.Append("\nRIGHT NOW\n").Append(sim.Clock.Label).Append(". ").Append(sim.World.Weather).Append(".\n")
+            sb.Append(sim.Clock.Label).Append(". ").Append(sim.World.Weather).Append(".\n")
               .Append("You are at ").Append(sim.PlaceName(where.Place)).Append(": ").Append(where.Activity).Append(".\n");
             string what;
             int mins = sim.MinutesToObligation(localId, out what);
-            if (happening != null && Active) sb.Append("Just now: ").Append(happening).Append("\n");
-            if (mins == 0) sb.Append("You are working right now and you keep working while you talk. Keep lines short, but stay yourself: this is where you are most at home. Talk about what is in front of you, grumble, joke, or get ").Append(player.Name).Append(" to do something useful. If they keep you too long, say you have to get back to it.\n");
-            else if (mins > 0 && mins <= 45) sb.Append("In ").Append(mins).Append(" minutes you have to be: ").Append(what).Append(". Wrap up soon and leave when you have to.\n");
-            else if (mins > 45 && mins <= 180) sb.Append("Coming up in an hour or two: ").Append(what).Append(".\n");
+            if (happening != null && Active) sb.Append(PromptTemplates.Fill(w.JustNow, v, "happening", happening)).Append("\n");
+            if (mins == 0) sb.Append(PromptTemplates.Fill(w.WorkingNow, v)).Append("\n");
+            else if (mins > 0 && mins <= 45) sb.Append(PromptTemplates.Fill(w.LeavingSoon, v, "minutes", mins.ToString(), "what", what)).Append("\n");
+            else if (mins > 45 && mins <= 180) sb.Append(PromptTemplates.Fill(w.ComingUp, v, "what", what)).Append("\n");
+            v["right_now"] = Block(sb);
 
-            sb.Append("\nWHAT YOU KNOW ABOUT ").Append(player.Name.ToUpperInvariant()).Append("\n").Append(def.KnowsPlayer).Append(" (").Append(player.Pronouns).Append(")\n")
-              .Append("How you feel about them: ").Append(WarmthWords(state.Warmth)).Append("; ").Append(TrustWords(state.Trust)).Append(".\n");
+            sb.Append(def.KnowsPlayer).Append(" (").Append(player.Pronouns).Append(")\n")
+              .Append("How you feel about them: ").Append(Wording.Pick(w.Warmth, state.Warmth)).Append("; ").Append(Wording.Pick(w.Trust, state.Trust)).Append(".\n");
             if (state.LastTalkAbs >= 0)
             {
                 double ago = sim.Clock.AbsMinute - state.LastTalkAbs;
@@ -264,19 +374,11 @@ namespace NovemberForever.Sim
                 sb.Append("- ").Append(p.Day == sim.Clock.Day ? "today" : "day " + p.Day).Append(" at ").Append(TimeUtil.FormatHm(p.Minute))
                   .Append(", ").Append(sim.PlaceName(p.Place)).Append(string.IsNullOrEmpty(p.Note) ? "" : " (" + p.Note + ")").Append("\n");
             }
+            v["about_player"] = Block(sb);
 
-            sb.Append("\nBEING WORTH TALKING TO\nGuarded is fine. A dead end is not. Even when you are busy, tired or unsure of ").Append(player.Name)
-              .Append(", most of your replies should leave them something to pick up: a question back, something you noticed about them, a detail from your day, a dry remark with a hook in it, or something from last time. You start things too. If you remember something about them, bring it up yourself. Short is good; flat is not.\n");
-
-            sb.Append("\nHOW TO REPLY\nReply with one JSON object and nothing else:\n")
-              .Append("{\"say\": \"...\", \"mood\": \"...\", \"posture\": \"...\", \"move\": \"...\", \"feel\": 0, \"plan\": null, \"replies\": [\"...\", \"...\", \"...\"]}\n")
-              .Append("- say: only the words you speak out loud. One or two short sentences, 30 words at most. No actions, no asterisks, no narration, no emoji. Talk like a real person in a cold street, not like a helper.\n")
-              .Append("- mood: your face right now. One of: ").Append(string.Join(", ", Tags.Moods)).Append(".\n")
-              .Append("- posture: what your hands and body are doing. One of: ").Append(string.Join(", ", Tags.Postures)).Append(".\n")
-              .Append("- move: walk_with (keep walking beside them), stop (stand still to talk), turn_away (you are closing off), leave (you end the conversation and go). Use leave when you have to be somewhere, when you are done, or when they have gone too far.\n")
-              .Append("- feel: how the last thing they said landed with you, a whole number from -2 (stung or annoyed you) to 2 (meant something). Usually 0.\n")
-              .Append("- plan: null, unless the two of you have just agreed to meet. Then {\"place\": id, \"day\": \"today\" or \"tomorrow\", \"time\": \"HH:MM\", \"note\": \"a few words\"}. Only agree to times you can really make. Your fixed hours: ")
-              .Append(sim.FreeWindows(localId)).Append(". Places: ");
+            v["moods"] = string.Join(", ", Tags.Moods);
+            v["postures"] = string.Join(", ", Tags.Postures);
+            v["free_windows"] = sim.FreeWindows(localId);
             bool first = true;
             foreach (var place in sim.World.Places)
             {
@@ -285,9 +387,17 @@ namespace NovemberForever.Sim
                 sb.Append(place.Id).Append(" (").Append(place.Name).Append(")");
                 first = false;
             }
-            sb.Append(".\n- replies: exactly three things ").Append(player.Name).Append(" might say back to you next. These are their words, in their voice, not yours: plain, first person, 12 words at most each, about this moment and never generic. The three go different ways. First, toward you: about what you just said or how your day is going. Second, something of their own: a bit about their day or themselves. Third, practical: suggest meeting up, ask or offer a small favour, or, if things are winding down, a way to say goodbye. Build them only from what ").Append(player.Name).Append(" could know: what has been said out loud here, what you remember them telling you, plans between you, and what is plainly visible. Get their own facts right and do not make up a past for them. They must never mention or hint at anything you have kept to yourself. They are only offered; they do not change what you know or feel. Past turns are shown without this field; always include it.");
-            sb.Append("\nLines in [square brackets] describe what is happening. They are not speech.");
-            return sb.ToString();
+            v["places"] = Block(sb);
+
+            return PromptTemplates.Fill(Templates.Conversation, v);
+        }
+
+        /// <summary>Takes what has been built so far as one block of the prompt and empties the builder.</summary>
+        static string Block(StringBuilder sb)
+        {
+            string text = sb.ToString().TrimEnd('\n');
+            sb.Length = 0;
+            return text;
         }
 
         static void AppendList(StringBuilder sb, string title, List<string> items)
@@ -295,25 +405,6 @@ namespace NovemberForever.Sim
             if (items == null || items.Count == 0) return;
             sb.Append(title).Append("\n");
             foreach (var item in items) sb.Append("- ").Append(item).Append("\n");
-        }
-
-        static string WarmthWords(int w)
-        {
-            if (w < 20) return "you do not like them";
-            if (w < 40) return "you are cool toward them";
-            if (w < 55) return "they seem alright, but you do not know them well";
-            if (w < 70) return "you like them";
-            if (w < 85) return "you are fond of them";
-            return "they matter a lot to you";
-        }
-
-        static string TrustWords(int t)
-        {
-            if (t < 25) return "you do not trust them";
-            if (t < 45) return "you are careful around them";
-            if (t < 60) return "you would trust them with small things";
-            if (t < 80) return "you trust them";
-            return "you would tell them almost anything";
         }
 
         static string AgoWords(double minutes)
@@ -336,20 +427,28 @@ namespace NovemberForever.Sim
             if (o == null) { failure = "The reply was not a JSON object."; return null; }
 
             var sayToken = o["say"];
-            string say = CleanSay(sayToken != null && sayToken.Type == JTokenType.String ? (string)sayToken : "", def);
+            string saidRaw = sayToken != null && sayToken.Type == JTokenType.String ? (string)sayToken : "";
+            string say = CleanSay(saidRaw, def);
             if (say.Length == 0) { failure = "The reply had nothing said in it."; return null; }
 
             var reply = new Reply { Speaker = def.Name, Say = say };
+            if (say != saidRaw.Trim()) reply.Notes.Add("say was tidied or cut. As sent: " + saidRaw.Trim());
+
             string mood = Str(o, "mood"), posture = Str(o, "posture"), move = Str(o, "move");
             reply.Mood = Tags.Has(Tags.Moods, mood) ? mood : state.Mood;
             reply.Posture = Tags.Has(Tags.Postures, posture) ? posture : state.Posture;
             reply.Move = Tags.Has(Tags.Moves, move) ? move : "stop";
+            if (reply.Mood != mood) reply.Notes.Add("mood '" + (mood ?? "(missing)") + "' is not a mood, so it stayed '" + reply.Mood + "'.");
+            if (reply.Posture != posture) reply.Notes.Add("posture '" + (posture ?? "(missing)") + "' is not a posture, so it stayed '" + reply.Posture + "'.");
+            if (reply.Move != move) reply.Notes.Add("move '" + (move ?? "(missing)") + "' is not a move, so it became 'stop'.");
 
             int feel = 0;
             var feelToken = o["feel"];
             if (feelToken != null && (feelToken.Type == JTokenType.Integer || feelToken.Type == JTokenType.Float))
                 feel = (int)Math.Round(feelToken.Value<double>());
+            else reply.Notes.Add("feel was missing or not a number, so it counted as 0.");
             reply.Feel = Math.Max(-2, Math.Min(2, feel));
+            if (reply.Feel != feel) reply.Notes.Add("feel " + feel + " was outside -2 to 2, so it became " + reply.Feel + ".");
 
             var plan = o["plan"] as JObject;
             if (plan != null)
@@ -359,9 +458,13 @@ namespace NovemberForever.Sim
                 reply.Plan = result.Accepted;
                 reply.PlanRejected = result.RejectedBecause;
                 if (result.Accepted == null)
-                    correction = "You realise you cannot actually make the plan you just agreed to (" + result.RejectedBecause + "). Say so and suggest something that works.";
+                {
+                    correction = PromptTemplates.Fill(Templates.Wording.PlanCorrection, BaseValues(def), "reason", result.RejectedBecause);
+                    reply.Notes.Add("plan rejected: " + result.RejectedBecause + ". The local is told to take it back on their next line.");
+                }
+                else reply.Notes.Add("plan accepted: " + result.Accepted.Place + ", day " + result.Accepted.Day + " at " + TimeUtil.FormatHm(result.Accepted.Minute) + ".");
             }
-            reply.Replies = CleanSuggestions(o["replies"] as JArray, def);
+            reply.Replies = CleanSuggestions(o["replies"] as JArray, def, reply.Notes);
             return reply;
         }
 
@@ -369,23 +472,28 @@ namespace NovemberForever.Sim
         /// Suggested player lines are checked like the tags. Anything malformed is dropped,
         /// and if three good ones are not left, safe generic ones are offered instead.
         /// </summary>
-        List<string> CleanSuggestions(JArray items, LocalDef def)
+        List<string> CleanSuggestions(JArray items, LocalDef def, List<string> notes)
         {
             var good = new List<string>();
-            if (items != null)
+            if (items == null) notes.Add("replies was missing or not a list.");
+            else
                 foreach (var item in items)
                 {
-                    if (item.Type != JTokenType.String || good.Count >= SuggestedReplies) continue;
+                    if (good.Count >= SuggestedReplies) { notes.Add("an extra suggested reply was dropped."); continue; }
+                    if (item.Type != JTokenType.String) { notes.Add("a suggested reply was not text, dropped."); continue; }
                     string line = CleanPlayerLine(((string)item).Replace("*", ""));
                     foreach (var prefix in new[] { sim.Player.Name + ":", "You:" })
                         if (line.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) line = line.Substring(prefix.Length).Trim();
                     if (line.Length >= 2 && line[0] == '"' && line[line.Length - 1] == '"') line = line.Substring(1, line.Length - 2).Trim();
-                    if (line.Length < 2 || line.Length > MaxSuggestedChars) continue;
-                    if (line.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Length > MaxSuggestedWords) continue;
-                    if (good.Exists(x => string.Equals(x, line, StringComparison.OrdinalIgnoreCase))) continue;
+                    if (line.Length < 2) { notes.Add("an empty suggested reply was dropped."); continue; }
+                    if (line.Length > MaxSuggestedChars || line.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Length > MaxSuggestedWords)
+                    { notes.Add("a suggested reply was too long, dropped: " + ResidentSim.Clip(line, 60)); continue; }
+                    if (good.Exists(x => string.Equals(x, line, StringComparison.OrdinalIgnoreCase))) { notes.Add("a repeated suggested reply was dropped."); continue; }
                     good.Add(line);
                 }
-            return good.Count == SuggestedReplies ? good : GenericSuggestions(def);
+            if (good.Count == SuggestedReplies) return good;
+            notes.Add("only " + good.Count + " of " + SuggestedReplies + " suggested replies were usable, so the stock ones are offered.");
+            return GenericSuggestions(def);
         }
 
         public static List<string> GenericSuggestions(LocalDef def)
@@ -468,14 +576,16 @@ namespace NovemberForever.Sim
             var def = sim.Defs[localId];
             var state = sim.States[localId];
             string player = sim.Player.Name;
+            var w = Templates.Wording;
+            var v = BaseValues(def);
             var sb = new StringBuilder();
-            sb.Append("You keep the memory of ").Append(def.FullName).Append(", ").Append(def.Age).Append(", ").Append(def.Job)
-              .Append(". Write in the first person, as ").Append(def.Name).Append(" would remember it, plain and specific. Refer to ")
-              .Append(player).Append(" by name or as ").Append(sim.Player.Pronouns).Append(".\n\n");
-            sb.Append("What ").Append(def.Name).Append(" already remembered about ").Append(player).Append(":\n")
-              .Append(string.IsNullOrEmpty(state.Summary) ? "(nothing yet beyond: " + def.KnowsPlayer + ")" : state.Summary).Append("\n");
+
+            sb.Append(string.IsNullOrEmpty(state.Summary) ? PromptTemplates.Fill(w.NothingYet, v, "knows_player", def.KnowsPlayer) : state.Summary).Append("\n");
             foreach (var f in state.Facts) sb.Append("- (day ").Append(f.Day).Append(") ").Append(f.Text).Append("\n");
-            sb.Append("\nThe conversation that just happened (").Append(sim.Clock.Label).Append(", at ").Append(sim.PlaceName(sim.WhereIs(localId).Place)).Append("):\n");
+            v["remembered"] = Block(sb);
+            v["when"] = sim.Clock.Label;
+            v["where"] = sim.PlaceName(sim.WhereIs(localId).Place);
+
             foreach (var t in turns)
             {
                 string text = t.Text;
@@ -485,15 +595,11 @@ namespace NovemberForever.Sim
             }
             if (reason == "player_walked_off") sb.Append("[").Append(player).Append(" walked off without saying goodbye.]\n");
             else if (reason == "local_left") sb.Append("[").Append(def.Name).Append(" ended it and left.]\n");
-            sb.Append("\nReply with one JSON object and nothing else: {\"summary\": \"...\", \"facts\": [\"...\"]}\n")
-              .Append("- summary: the whole story so far between ").Append(def.Name).Append(" and ").Append(player)
-              .Append(", old and new together, in 70 words or fewer. Include how ").Append(def.Name).Append(" feels about them now.\n")
-              .Append("- facts: 0 to 3 new, concrete things from this conversation worth remembering tomorrow: something ").Append(player)
-              .Append(" said about themselves, did, asked for, or promised, or something ").Append(def.Name)
-              .Append(" told them. One sentence each, 25 words at most. Nothing that is already in the list above. No small talk.");
+            v["transcript"] = Block(sb);
+
             var messages = new List<ChatMessage>();
-            messages.Add(new ChatMessage("system", "You turn conversations into short, accurate memories. You never invent things that were not said."));
-            messages.Add(new ChatMessage("user", sb.ToString()));
+            messages.Add(new ChatMessage("system", PromptTemplates.Fill(w.SummarySystem, v)));
+            messages.Add(new ChatMessage("user", PromptTemplates.Fill(Templates.Summary, v)));
             return messages;
         }
 

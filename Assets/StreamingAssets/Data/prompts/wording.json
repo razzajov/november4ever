@@ -1,0 +1,62 @@
+{
+  "secret_shareable": "- Private, but you would talk about it with {player_name} if it came up: {text}",
+  "secret_guarded": "- Private. You do not trust {player_name} enough to share this, so deflect if they pry: {text}",
+  "just_now": "Just now: {happening}",
+  "working_now": "You are working right now and you keep working while you talk. Keep lines short, but stay yourself: this is where you are most at home. Talk about what is in front of you, grumble, joke, or get {player_name} to do something useful. If they keep you too long, say you have to get back to it.",
+  "leaving_soon": "In {minutes} minutes you have to be: {what}. Wrap up soon and leave when you have to.",
+  "coming_up": "Coming up in an hour or two: {what}.",
+  "opener": "[{player_name} comes up to you. Greet them your own way and start something: notice them, mention what is going on around you, or pick up from last time.]",
+  "opener_plan": "[{player_name} shows up, as arranged. Let them see that you noticed.]",
+  "walking_note": "[{player_name} is walking along the street as they say this. Use walk_with if you are willing to walk along.]",
+  "plan_correction": "You realise you cannot actually make the plan you just agreed to ({reason}). Say so and suggest something that works.",
+  "nothing_yet": "(nothing yet beyond: {knows_player})",
+  "summary_system": "You turn conversations into short, accurate memories. You never invent things that were not said.",
+  "warmth": [
+    {
+      "below": 20,
+      "text": "you do not like them"
+    },
+    {
+      "below": 40,
+      "text": "you are cool toward them"
+    },
+    {
+      "below": 55,
+      "text": "they seem alright, but you do not know them well"
+    },
+    {
+      "below": 70,
+      "text": "you like them"
+    },
+    {
+      "below": 85,
+      "text": "you are fond of them"
+    },
+    {
+      "below": 101,
+      "text": "they matter a lot to you"
+    }
+  ],
+  "trust": [
+    {
+      "below": 25,
+      "text": "you do not trust them"
+    },
+    {
+      "below": 45,
+      "text": "you are careful around them"
+    },
+    {
+      "below": 60,
+      "text": "you would trust them with small things"
+    },
+    {
+      "below": 80,
+      "text": "you trust them"
+    },
+    {
+      "below": 101,
+      "text": "you would tell them almost anything"
+    }
+  ]
+}

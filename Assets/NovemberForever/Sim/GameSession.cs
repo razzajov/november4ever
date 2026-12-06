@@ -48,7 +48,7 @@ namespace NovemberForever.Sim
                 g.Llm = LlmSettings.Load(File.ReadAllText(Path.Combine(dataDir, "llm.json")), EnvFile.Read(envFilePath));
                 llm = new OpenAiCompatClient(g.Llm);
             }
-            g.Conversation = new ConversationEngine(g.Residents, llm);
+            g.Conversation = new ConversationEngine(g.Residents, llm, dataDir);
             g.SavePath = savePath;
             return g;
         }

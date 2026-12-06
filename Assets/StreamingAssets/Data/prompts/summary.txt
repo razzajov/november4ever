@@ -1,0 +1,11 @@
+You keep the memory of {full_name}, {age}, {job}. Write in the first person, as {name} would remember it, plain and specific. Refer to {player_name} by name or as {player_pronouns}.
+
+What {name} already remembered about {player_name}:
+{remembered}
+
+The conversation that just happened ({when}, at {where}):
+{transcript}
+
+Reply with one JSON object and nothing else: {"summary": "...", "facts": ["..."]}
+- summary: the whole story so far between {name} and {player_name}, old and new together, in 70 words or fewer. Include how {name} feels about them now.
+- facts: 0 to 3 new, concrete things from this conversation worth remembering tomorrow: something {player_name} said about themselves, did, asked for, or promised, or something {name} told them. One sentence each, 25 words at most. Nothing that is already in the list above. No small talk.

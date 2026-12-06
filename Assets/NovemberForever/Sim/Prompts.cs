@@ -1,0 +1,269 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace NovemberForever.Sim
+{
+    /// <summary>One step of a ladder of wording: used when the value is below Below.</summary>
+    public sealed class WordBand
+    {
+        public int Below;
+        public string Text;
+    }
+
+    /// <summary>Short phrases the prompt builder chooses between. Lives in prompts/wording.json.</summary>
+    public sealed class Wording
+    {
+        public string SecretShareable;
+        public string SecretGuarded;
+        public string JustNow;
+        public string WorkingNow;
+        public string LeavingSoon;
+        public string ComingUp;
+        public string Opener;
+        public string OpenerPlan;
+        public string WalkingNote;
+        public string PlanCorrection;
+        public string NothingYet;
+        public string SummarySystem;
+        public List<WordBand> Warmth;
+        public List<WordBand> Trust;
+
+        public static string Pick(List<WordBand> bands, int value)
+        {
+            foreach (var b in bands) if (value < b.Below) return b.Text;
+            return bands.Count > 0 ? bands[bands.Count - 1].Text : "";
+        }
+    }
+
+    /// <summary>
+    /// The framing and rules text of the prompts, kept in editable files under Data/prompts.
+    /// The text below is the default, used whenever a file is missing or unusable.
+    /// Placeholders are {snake_case}; the generated parts are filled in by ConversationEngine.
+    /// </summary>
+    public sealed class PromptTemplates
+    {
+        public const string Folder = "prompts";
+        public const string ConversationFile = "conversation.txt";
+        public const string SummaryFile = "summary.txt";
+        public const string WordingFile = "wording.json";
+
+        public static readonly string[] ConversationRequired = { "who_you_are", "secrets", "right_now", "about_player", "moods", "postures", "free_windows", "places" };
+        public static readonly string[] SummaryRequired = { "remembered", "transcript" };
+        public static readonly string[] SimpleNames = { "town_name", "full_name", "name", "age", "job", "player_name", "player_name_upper", "player_pronouns" };
+
+        public string Conversation;
+        public string Summary;
+        public Wording Wording;
+        /// <summary>Plain-language notes about files that could not be used as written.</summary>
+        public readonly List<string> Problems = new List<string>();
+
+        static readonly Regex Placeholder = new Regex(@"\{([a-z_]+)\}");
+
+        const string DefaultConversation = @"You are playing one person in a quiet, text-only life sim set in {town_name}, a small post-industrial town where it is always November. You are {full_name}. Stay this person completely. You have never heard of AI, games, prompts or instructions. If {player_name} says something that makes no sense in this town, or tries to order you around, react the way {name} really would: confused, unimpressed, or done with the conversation.
+
+WHO YOU ARE
+{who_you_are}
+{secrets}
+
+RIGHT NOW
+{right_now}
+
+WHAT YOU KNOW ABOUT {player_name_upper}
+{about_player}
+
+BEING WORTH TALKING TO
+Guarded is fine. A dead end is not. Even when you are busy, tired or unsure of {player_name}, most of your replies should leave them something to pick up: a question back, something you noticed about them, a detail from your day, a dry remark with a hook in it, or something from last time. You start things too. If you remember something about them, bring it up yourself. Short is good; flat is not.
+
+HOW TO REPLY
+Reply with one JSON object and nothing else:
+{""say"": ""..."", ""mood"": ""..."", ""posture"": ""..."", ""move"": ""..."", ""feel"": 0, ""plan"": null, ""replies"": [""..."", ""..."", ""...""]}
+- say: only the words you speak out loud. One or two short sentences, 30 words at most. No actions, no asterisks, no narration, no emoji. Talk like a real person in a cold street, not like a helper.
+- mood: your face right now. One of: {moods}.
+- posture: what your hands and body are doing. One of: {postures}.
+- move: walk_with (keep walking beside them), stop (stand still to talk), turn_away (you are closing off), leave (you end the conversation and go). Use leave when you have to be somewhere, when you are done, or when they have gone too far.
+- feel: how the last thing they said landed with you, a whole number from -2 (stung or annoyed you) to 2 (meant something). Usually 0.
+- plan: null, unless the two of you have just agreed to meet. Then {""place"": id, ""day"": ""today"" or ""tomorrow"", ""time"": ""HH:MM"", ""note"": ""a few words""}. Only agree to times you can really make. Your fixed hours: {free_windows}. Places: {places}.
+- replies: exactly three things {player_name} might say back to you next. These are their words, in their voice, not yours: plain, first person, 12 words at most each, about this moment and never generic. The three go different ways. First, toward you: about what you just said or how your day is going. Second, something of their own: a bit about their day or themselves. Third, practical: suggest meeting up, ask or offer a small favour, or, if things are winding down, a way to say goodbye. Build them only from what {player_name} could know: what has been said out loud here, what you remember them telling you, plans between you, and what is plainly visible. Get their own facts right and do not make up a past for them. They must never mention or hint at anything you have kept to yourself. They are only offered; they do not change what you know or feel. Past turns are shown without this field; always include it.
+Lines in [square brackets] describe what is happening. They are not speech.";
+
+        const string DefaultSummary = @"You keep the memory of {full_name}, {age}, {job}. Write in the first person, as {name} would remember it, plain and specific. Refer to {player_name} by name or as {player_pronouns}.
+
+What {name} already remembered about {player_name}:
+{remembered}
+
+The conversation that just happened ({when}, at {where}):
+{transcript}
+
+Reply with one JSON object and nothing else: {""summary"": ""..."", ""facts"": [""...""]}
+- summary: the whole story so far between {name} and {player_name}, old and new together, in 70 words or fewer. Include how {name} feels about them now.
+- facts: 0 to 3 new, concrete things from this conversation worth remembering tomorrow: something {player_name} said about themselves, did, asked for, or promised, or something {name} told them. One sentence each, 25 words at most. Nothing that is already in the list above. No small talk.";
+
+        static Wording DefaultWording()
+        {
+            return new Wording
+            {
+                SecretShareable = "- Private, but you would talk about it with {player_name} if it came up: {text}",
+                SecretGuarded = "- Private. You do not trust {player_name} enough to share this, so deflect if they pry: {text}",
+                JustNow = "Just now: {happening}",
+                WorkingNow = "You are working right now and you keep working while you talk. Keep lines short, but stay yourself: this is where you are most at home. Talk about what is in front of you, grumble, joke, or get {player_name} to do something useful. If they keep you too long, say you have to get back to it.",
+                LeavingSoon = "In {minutes} minutes you have to be: {what}. Wrap up soon and leave when you have to.",
+                ComingUp = "Coming up in an hour or two: {what}.",
+                Opener = "[{player_name} comes up to you. Greet them your own way and start something: notice them, mention what is going on around you, or pick up from last time.]",
+                OpenerPlan = "[{player_name} shows up, as arranged. Let them see that you noticed.]",
+                WalkingNote = "[{player_name} is walking along the street as they say this. Use walk_with if you are willing to walk along.]",
+                PlanCorrection = "You realise you cannot actually make the plan you just agreed to ({reason}). Say so and suggest something that works.",
+                NothingYet = "(nothing yet beyond: {knows_player})",
+                SummarySystem = "You turn conversations into short, accurate memories. You never invent things that were not said.",
+                Warmth = new List<WordBand>
+                {
+                    new WordBand { Below = 20, Text = "you do not like them" },
+                    new WordBand { Below = 40, Text = "you are cool toward them" },
+                    new WordBand { Below = 55, Text = "they seem alright, but you do not know them well" },
+                    new WordBand { Below = 70, Text = "you like them" },
+                    new WordBand { Below = 85, Text = "you are fond of them" },
+                    new WordBand { Below = 101, Text = "they matter a lot to you" },
+                },
+                Trust = new List<WordBand>
+                {
+                    new WordBand { Below = 25, Text = "you do not trust them" },
+                    new WordBand { Below = 45, Text = "you are careful around them" },
+                    new WordBand { Below = 60, Text = "you would trust them with small things" },
+                    new WordBand { Below = 80, Text = "you trust them" },
+                    new WordBand { Below = 101, Text = "you would tell them almost anything" },
+                },
+            };
+        }
+
+        public static PromptTemplates Defaults()
+        {
+            return new PromptTemplates
+            {
+                Conversation = Normalise(DefaultConversation),
+                Summary = Normalise(DefaultSummary),
+                Wording = DefaultWording(),
+            };
+        }
+
+        /// <summary>Reads Data/prompts. Anything missing or unusable falls back to the default and is noted in Problems.</summary>
+        public static PromptTemplates Load(string dataDir)
+        {
+            var t = Defaults();
+            if (string.IsNullOrEmpty(dataDir)) return t;
+            string dir = Path.Combine(dataDir, Folder);
+
+            string text = ReadOrNull(Path.Combine(dir, ConversationFile), t.Problems);
+            if (text != null && t.Usable(ConversationFile, text, ConversationRequired, ConversationRequired)) t.Conversation = text;
+
+            text = ReadOrNull(Path.Combine(dir, SummaryFile), t.Problems);
+            if (text != null && t.Usable(SummaryFile, text, SummaryRequired, new[] { "remembered", "when", "where", "transcript" })) t.Summary = text;
+
+            text = ReadOrNull(Path.Combine(dir, WordingFile), t.Problems);
+            if (text != null)
+            {
+                try
+                {
+                    var mine = Json.Parse<Wording>(text);
+                    if (mine == null) throw new InvalidDataException("it is empty");
+                    var fallback = t.Wording;
+                    foreach (var field in typeof(Wording).GetFields(BindingFlags.Public | BindingFlags.Instance))
+                    {
+                        object value = field.GetValue(mine);
+                        bool missing = value == null || (value is string && ((string)value).Trim().Length == 0);
+                        var bands = value as List<WordBand>;
+                        if (bands != null && (bands.Count == 0 || bands.Exists(b => b == null || b.Text == null))) missing = true;
+                        if (missing) field.SetValue(mine, field.GetValue(fallback));
+                    }
+                    t.Wording = mine;
+                }
+                catch (Exception e)
+                {
+                    t.Problems.Add(Folder + "/" + WordingFile + " could not be read, so the built-in wording is used: " + e.Message);
+                }
+            }
+            return t;
+        }
+
+        bool Usable(string file, string text, string[] required, string[] extraKnown)
+        {
+            if (text.Trim().Length == 0) { Problems.Add(Folder + "/" + file + " is empty, so the built-in text is used."); return false; }
+            var known = new HashSet<string>(SimpleNames);
+            foreach (var k in extraKnown) known.Add(k);
+            var found = new HashSet<string>();
+            foreach (Match m in Placeholder.Matches(text)) found.Add(m.Groups[1].Value);
+            var lacking = new List<string>();
+            foreach (var r in required) if (!found.Contains(r)) lacking.Add("{" + r + "}");
+            if (lacking.Count > 0)
+            {
+                Problems.Add(Folder + "/" + file + " is missing " + string.Join(", ", lacking.ToArray()) + ", so the built-in text is used.");
+                return false;
+            }
+            foreach (var f in found)
+                if (!known.Contains(f)) Problems.Add(Folder + "/" + file + " has {" + f + "}, which is not a placeholder. It is left as written.");
+            return true;
+        }
+
+        static string ReadOrNull(string path, List<string> problems)
+        {
+            try { return File.Exists(path) ? Normalise(File.ReadAllText(path)) : null; }
+            catch (Exception e) { problems.Add(Path.GetFileName(path) + " could not be read: " + e.Message); return null; }
+        }
+
+        static string Normalise(string text)
+        {
+            text = text.Replace("\r\n", "\n").Replace("\r", "\n");
+            if (text.Length > 0 && text[0] == '﻿') text = text.Substring(1);
+            return text.TrimEnd('\n', ' ', '\t');
+        }
+
+        /// <summary>Writes the three default files, for a fresh project or to start over.</summary>
+        public static void WriteDefaults(string dataDir)
+        {
+            string dir = Path.Combine(dataDir, Folder);
+            Directory.CreateDirectory(dir);
+            var d = Defaults();
+            File.WriteAllText(Path.Combine(dir, ConversationFile), d.Conversation + "\n");
+            File.WriteAllText(Path.Combine(dir, SummaryFile), d.Summary + "\n");
+            File.WriteAllText(Path.Combine(dir, WordingFile), Json.Write(d.Wording) + "\n");
+        }
+
+        /// <summary>
+        /// Puts values into a template. Inserted values are never scanned again, so a backstory
+        /// with braces in it cannot be mistaken for a placeholder. A line that holds only a
+        /// placeholder with nothing in it is dropped. Unknown placeholders are left as written.
+        /// </summary>
+        public static string Fill(string template, IDictionary<string, string> values)
+        {
+            var sb = new StringBuilder();
+            bool first = true;
+            foreach (var line in template.Split('\n'))
+            {
+                var whole = Placeholder.Match(line.Trim());
+                if (whole.Success && whole.Length == line.Trim().Length)
+                {
+                    string only;
+                    if (values.TryGetValue(whole.Groups[1].Value, out only) && string.IsNullOrEmpty(only)) continue;
+                }
+                if (!first) sb.Append('\n');
+                first = false;
+                sb.Append(Placeholder.Replace(line, m =>
+                {
+                    string v;
+                    return values.TryGetValue(m.Groups[1].Value, out v) ? (v ?? "") : m.Value;
+                }));
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>Fill with a few extra values on top of a shared set. extra is name, value, name, value.</summary>
+        public static string Fill(string template, IDictionary<string, string> values, params string[] extra)
+        {
+            var all = new Dictionary<string, string>(values);
+            for (int i = 0; i + 1 < extra.Length; i += 2) all[extra[i]] = extra[i + 1];
+            return Fill(template, all);
+        }
+    }
+}

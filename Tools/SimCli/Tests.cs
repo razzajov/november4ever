@@ -47,6 +47,7 @@ namespace NovemberForever.SimCli
             Whereabouts();
             await Tagging();
             await Suggestions();
+            await TemplatesAndTraces();
             await FailedCalls();
             await Plans();
             await MemoryAndGossip();
@@ -129,6 +130,80 @@ namespace NovemberForever.SimCli
             Check(r.Failed && r.Replies.Count == 3, "a failed call still offers generic replies");
             llm.Replies.Enqueue(Sum);
             await g.Conversation.End("goodbye");
+        }
+
+        static string CopyData()
+        {
+            string root = Path.GetDirectoryName(EnvFile.FindUpwards(Directory.GetCurrentDirectory(), "CLAUDE.md", 6));
+            string from = Path.Combine(root, "Assets", "StreamingAssets", "Data");
+            string to = Path.Combine(Path.GetTempPath(), "nf-data-" + Guid.NewGuid().ToString("N"));
+            foreach (var file in Directory.GetFiles(from, "*", SearchOption.AllDirectories))
+            {
+                if (file.EndsWith(".meta")) continue;
+                string dest = Path.Combine(to, file.Substring(from.Length + 1));
+                Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                File.Copy(file, dest);
+            }
+            return to;
+        }
+
+        static async Task TemplatesAndTraces()
+        {
+            string data = CopyData();
+            string prompts = Path.Combine(data, PromptTemplates.Folder);
+            try
+            {
+                var llm = new ScriptedLlm();
+                var g = GameSession.Load(data, null, null, llm);
+                g.Clock.Set(1, 10 * 60 + 5);
+                string shipped = g.Conversation.BuildSystemPrompt("tyler");
+
+                Directory.Delete(prompts, true);
+                g = GameSession.Load(data, null, null, llm);
+                g.Clock.Set(1, 10 * 60 + 5);
+                Check(g.Conversation.BuildSystemPrompt("tyler") == shipped && g.Conversation.Templates.Problems.Count == 0, "with no prompt files the built-in text is used and it matches the shipped files");
+
+                PromptTemplates.WriteDefaults(data);
+                string file = Path.Combine(prompts, PromptTemplates.ConversationFile);
+                File.WriteAllText(file, "HOUSE RULE for {name}: be brief. {made_up}\r\n" + File.ReadAllText(file));
+                File.WriteAllText(Path.Combine(prompts, PromptTemplates.WordingFile), "{\"opener\": \"[{player_name} waves at {name}.]\"}");
+                llm.Replies.Enqueue(Ok);
+                await g.Conversation.Begin("tyler");
+                var sent = llm.Calls[llm.Calls.Count - 1];
+                Check(sent[0].Content.StartsWith("HOUSE RULE for Tyler: be brief. {made_up}\n"), "an edited prompt file is picked up at the next conversation");
+                Check(sent[1].Content == "[Riley waves at Tyler.]", "edited wording is used: " + sent[1].Content);
+                Check(sent[0].Content.Contains("you would trust them") || sent[0].Content.Contains("you are careful around them"), "wording left out of the file keeps its default");
+                Check(g.Conversation.Templates.Problems.Count == 1 && g.Conversation.Templates.Problems[0].Contains("made_up"), "an unknown placeholder is reported and left as written");
+                await g.Conversation.End("goodbye");
+
+                File.WriteAllText(file, File.ReadAllText(file).Replace("{secrets}", ""));
+                var broken = PromptTemplates.Load(data);
+                Check(broken.Conversation == PromptTemplates.Defaults().Conversation && broken.Problems.Exists(x => x.Contains("{secrets}")), "a prompt file missing a needed placeholder falls back to the built-in text");
+                File.WriteAllText(Path.Combine(prompts, PromptTemplates.WordingFile), "{ not json");
+                broken = PromptTemplates.Load(data);
+                Check(broken.Wording.Opener == PromptTemplates.Defaults().Wording.Opener && broken.Problems.Count >= 2, "broken wording.json falls back to the built-in wording");
+
+                Check(PromptTemplates.Fill("a {x} b" + (char)10 + "{y}" + (char)10 + "c {z}", new Dictionary<string, string> { { "x", "{y}" }, { "y", "" } }) == "a {y} b" + (char)10 + "c {z}", "filling never rescans inserted text and drops empty block lines");
+
+                // Traces.
+                string log = Path.Combine(data, "debug.log");
+                g.Conversation.TraceLogPath = log;
+                int traced = 0;
+                g.Conversation.Traced += t => traced++;
+                llm.Replies.Enqueue("{\"say\":\"Elena: Yeah.\",\"mood\":\"jolly\",\"posture\":\"none\",\"move\":\"stop\",\"feel\":9}");
+                var r = await g.Conversation.Begin("elena");
+                var trace = g.Conversation.LastTrace;
+                Check(trace != null && trace.SystemPrompt == llm.Calls[llm.Calls.Count - 1][0].Content, "the trace holds the exact system prompt that was sent");
+                Check(trace.RawReplies.Count == 1 && trace.RawReplies[0].Contains("jolly"), "the trace holds the raw reply");
+                Check(trace.Notes.Exists(n => n.Contains("jolly")) && trace.Notes.Exists(n => n.Contains("feel 9")) && trace.Notes.Exists(n => n.Contains("say was tidied")) && trace.Notes.Exists(n => n.Contains("stock ones")), "the trace says what the checks changed: " + string.Join(" / ", trace.Notes));
+                r = await g.Conversation.Say("hi");
+                Check(g.Conversation.LastTrace.RawReplies.Count == 0 && g.Conversation.LastTrace.Notes.Count >= 3, "a failed call is traced too");
+                llm.Replies.Enqueue(Sum);
+                await g.Conversation.End("goodbye");
+                string written = File.ReadAllText(log);
+                Check(traced == 3 && written.Contains("==== LINE | elena") && written.Contains("==== MEMORY | elena") && written.Contains("jolly"), "every call is written to the debug log");
+            }
+            finally { try { Directory.Delete(data, true); } catch (Exception) { } }
         }
 
         static async Task Tagging()

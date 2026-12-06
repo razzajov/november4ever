@@ -78,3 +78,17 @@ height = 1.66
 seed = 2724
 image = "concepts/Elena.png"
 rig = "skintokens"
+
+# Everyday clip set (Kimodo, 30 fps). Generated once on Tyler; every other local reuses the same source BVHs
+# (bvh = ...), so all locals share one set of motions retargeted onto their own rig.
+[assets.Tyler_st.motions]
+idle = { prompt = "A person stands still and relaxed with both arms hanging loosely at the sides, breathing calmly and shifting weight slightly.", seconds = 6.0, loop = true, seed = 41 }
+walk = { prompt = "A person walks forward at a slow, relaxed pace with arms swinging gently at the sides.", seconds = 2.4, loop = true, seed = 42 }
+talk = { prompt = "A person stands in place having a calm conversation, making small gestures with one hand in front of the body and nodding slightly.", seconds = 5.0, loop = true, seed = 43 }
+sit = { prompt = "A person sits still on a chair with hands resting on the thighs.", seconds = 4.0, loop = true, root = "static", seed = 44 }
+
+[assets.Elena_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static" }
