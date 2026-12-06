@@ -6,6 +6,7 @@ Full design: https://claude.ai/artifact/PXmxVv3ctJYswDCWEFNMrz (the design doc i
 
 ## Always remember
 
+0. **Relationships are the central pull.** Money and time exist to put pressure on them. Every system is judged by whether it makes relationships with the locals matter more.
 1. **One milestone at a time.** Order: conversation, one life, the look, the town. Do not start the next until the current one passes its "done when" test in the design doc.
 2. **Four pillars.** No power fantasy. People are the content. Friction is the gameplay. Quiet over spectacle. If a feature fails one, cut it.
 3. **Text only.** No voice in or out. Typed walk-and-talk and phone threads.
@@ -24,6 +25,10 @@ Full design: https://claude.ai/artifact/PXmxVv3ctJYswDCWEFNMrz (the design doc i
 - Asset pipeline: `D:\Projects\Asset-Pipeline`, run with `python -m assetpipe run <project.toml>`. Stages: concept (ComfyUI), mesh (TRELLIS.2 or Pixal3D), cleanup (Blender), rig (SkinTokens), motion (Kimodo), export. Read its README before using it. ComfyUI must be running.
 - Animation library: `D:\Projects\November-Forever\AnimationLibrary` (CMU mocap, KayKit, Mixamo clips). Reference only: outside the Unity project and outside git. Do not redistribute the raw files.
 - Other tools: Blender via MCP, Higgsfield, ComfyUI for images.
+
+## Visual targets
+
+Jov's reference images are in the project files under `visual-refs/`. Overcast, foggy, desaturated, GTA IV era. Yellow subtitle bar as `Name: line`, small phone icon bottom right, over-the-shoulder camera.
 
 ## First two locals
 
