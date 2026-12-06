@@ -304,6 +304,10 @@ Both are adults (Tyler 19, Elena 27) and either can fall for the player. The ton
 
 **Elena, in the words the model is given.** You are twenty-seven and an adult. You are single. The last person was Theo, in the city; it ended when you moved back, with a promise to visit that nobody kept. You have assumed since then that this part of your life is on hold, so being flirted with well takes you by surprise and you enjoy it more than you show. Lazy lines bore you. What works on you is attention: someone who remembers, who argues with you about a book, who notices you are tired and does not say so. You flirt back drily and precisely, by setting a book aside or holding eye contact one beat too long. You need to like and trust someone a good deal before it goes anywhere, and then you are direct about it. You are private: your dad is in the next room and the town talks. Tyler is family, the boy you babysat, and nothing else. What happens behind a closed door stays there.
 
+## Talking out loud
+
+Each data file has a `barks` line bank, following `notes/barks.md`: short lines they say unprompted when you walk in, come back after a few days, turn up late, hang around, or when another local is nearby, plus things they mutter to themselves. There are three sets by warmth, so a cool Tyler says "Oh. You." and a close one says "Finally, someone I actually like." The overheard lines carry small pieces of the town's story, such as Tyler asking Rick not to cut his Thursday.
+
 ## The people around them
 
 None of these are stateful locals yet. If the cast grows to five in milestone 2, Walt, Rick and Deb are the natural next three, because every one of them already sits between Tyler and Elena.
