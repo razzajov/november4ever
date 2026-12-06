@@ -151,3 +151,16 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest" }
 
+# Rick Kowalczyk, 56, Lamplight manager (look brief: project files locals/rick.json)
+[assets.Rick_st]
+prompt = "Rick (SkinTokens rig)"
+height = 1.80
+seed = 5612
+image = "concepts/Rick.png"
+rig = "skintokens"
+
+[assets.Rick_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest" }

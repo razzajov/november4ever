@@ -354,3 +354,47 @@ prompt = "Sam, a 48 year old man, small-town bus driver, outright good-looking i
 style_ref = "concepts/Elena.png"
 pose_ref = false
 seed = 4806
+
+# Rick Kowalczyk, 56, Lamplight manager (look brief: project files locals/rick.json)
+[assets.Rick_ref_5601]
+prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner: heavyset, broad shoulders and a big gut, thick bare forearms, a big creased face that scowls at rest, grey hair buzzed very short and receding, a grey-flecked moustache, no beard, no glasses on the face. A short-sleeved white shirt with a plain dark tie, a white bib apron tied flat over the front of the body, dark grey trousers, worn black work shoes. Bare head. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 5601
+[assets.Rick_ref_5602]
+prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner: heavyset, broad shoulders and a big gut, thick bare forearms, a big creased face that scowls at rest, grey hair buzzed very short and receding, a grey-flecked moustache, no beard, no glasses on the face. A short-sleeved white shirt with a plain dark tie, a white bib apron tied flat over the front of the body, dark grey trousers, worn black work shoes. Bare head. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 5602
+[assets.Rick_ref_5603]
+prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner: heavyset, broad shoulders and a big gut, thick bare forearms, a big creased face that scowls at rest, grey hair buzzed very short and receding, a grey-flecked moustache, no beard, no glasses on the face. A short-sleeved white shirt with a plain dark tie, a white bib apron tied flat over the front of the body, dark grey trousers, worn black work shoes. Bare head. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 5603
+[assets.Rick_ref_5604]
+prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner: heavyset, broad shoulders and a big gut, thick bare forearms, a big creased face that scowls at rest, grey hair buzzed very short and receding, a grey-flecked moustache, no beard, no glasses on the face. A short-sleeved white shirt with a plain dark tie, a white bib apron tied flat over the front of the body, dark grey trousers, worn black work shoes. Bare head. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 5604
+
+# Rick round 2: heavier, older (round 1 came out slim and young)
+[assets.Rick_ref_5611]
+prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner, clearly in his late fifties: a big heavy overweight man, about 120 kg, very broad shoulders, a wide thick waist and a large round beer gut pushing the apron out, a thick neck, heavy thick bare forearms, a big wide fleshy weathered face with deep creases, jowls and a heavy scowl at rest, short buzzed grey hair receding far back from the forehead, a thick grey moustache, no beard, no glasses on the face. A short-sleeved white shirt with a plain dark tie, a white bib apron tied over the front of the body, dark grey trousers, worn black work shoes. Bare head. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 5611
+[assets.Rick_ref_5612]
+prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner, clearly in his late fifties: a big heavy overweight man, about 120 kg, very broad shoulders, a wide thick waist and a large round beer gut pushing the apron out, a thick neck, heavy thick bare forearms, a big wide fleshy weathered face with deep creases, jowls and a heavy scowl at rest, short buzzed grey hair receding far back from the forehead, a thick grey moustache, no beard, no glasses on the face. A short-sleeved white shirt with a plain dark tie, a white bib apron tied over the front of the body, dark grey trousers, worn black work shoes. Bare head. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 5612
+[assets.Rick_ref_5613]
+prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner, clearly in his late fifties: a big heavy overweight man, about 120 kg, very broad shoulders, a wide thick waist and a large round beer gut pushing the apron out, a thick neck, heavy thick bare forearms, a big wide fleshy weathered face with deep creases, jowls and a heavy scowl at rest, short buzzed grey hair receding far back from the forehead, a thick grey moustache, no beard, no glasses on the face. A short-sleeved white shirt with a plain dark tie, a white bib apron tied over the front of the body, dark grey trousers, worn black work shoes. Bare head. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 5613
+[assets.Rick_ref_5614]
+prompt = "Rick, a 56 year old man, manager and grill cook of a small-town diner, clearly in his late fifties: a big heavy overweight man, about 120 kg, very broad shoulders, a wide thick waist and a large round beer gut pushing the apron out, a thick neck, heavy thick bare forearms, a big wide fleshy weathered face with deep creases, jowls and a heavy scowl at rest, short buzzed grey hair receding far back from the forehead, a thick grey moustache, no beard, no glasses on the face. A short-sleeved white shirt with a plain dark tie, a white bib apron tied over the front of the body, dark grey trousers, worn black work shoes. Bare head. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Tyler.png"
+pose_ref = false
+seed = 5614
