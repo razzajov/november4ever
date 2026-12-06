@@ -28,7 +28,9 @@ Each is quietly pushing the other out the door while standing still themselves. 
 
 ## Tyler Brandt
 
-19. Fryer at the Lamplight Diner, six to two. Skinny, narrow tired face, burn scar on the left forearm, smells faintly of oil. Olive-grey hoodie.
+19. Fryer at the Lamplight Diner, six to two. Smells faintly of oil.
+
+**How he looks.** Lanky and narrow-faced, a bit underfed, with tired eyes and absurdly long eyelashes he has no idea about. Short messy brown hair, faint stubble that has never quite joined up, a burn scar on the left forearm. Olive-grey hoodie, hands shoved in the pocket. Cute rather than handsome, and mostly when he forgets himself: a crooked half-smile he tries to bite back, a laugh that comes out through his nose, and the careful, sure way his hands move when he is fixing something. The awkward, cute one.
 
 ### History
 
@@ -149,7 +151,9 @@ A proposal for the planning thread, not yet in data.
 
 ## Elena Marsh
 
-27. Library assistant at the Harlan Mills public library. Dented green thermos, always. A paperback in the coat pocket.
+27. Library assistant at the Harlan Mills public library.
+
+**How she looks.** Quietly beautiful in a way the town stopped noticing years ago. Dark hair pinned up with whatever pencil was nearest, strands always coming loose. Grey eyes, pale from too little daylight, reading glasses pushed up into her hair and forgotten there. A long dark coat with a paperback in the pocket and the green thermos in her hand. Her resting face is composed and a little severe, which is why her real smile, slow and slightly lopsided, changes the whole of it. She stands very straight and tilts her head when she is actually listening. The quietly beautiful one.
 
 ### History
 
@@ -319,5 +323,6 @@ None of these are stateful locals yet. If the cast grows to five in milestone 2,
 - Both data files keep the build's ids, places and schedules unchanged, so they pass the existing checks.
 - Secrets are now spread from trust 45 upward. The first one for each is reachable inside the two-day test (a kept plan is worth 8 trust), so the milestone 1 playtest can see someone open up.
 - The data files are now the build's current versions with four keys added that the game does not read yet: `adult`, `romance`, `bonds_through` and `story` (the dated calendar: `id`, `day`, `time`, `title`, `default`, `if_player`). The loader ignores unknown keys, but anything that rewrites a local's file from the game's own record would drop them until matching fields exist.
+- `look` and `appeal` are also new and unread: a physical description for portraits, models and the prompt, and the one appealing thing each major local gets.
 - Story beats are written as prose for now. Deciding which player actions count as "involved" is a build and design job.
 - The persona part of each prompt is about 900 words, roughly double the first drafts. If cost or speed suffers, trim `people` notes first.

@@ -279,5 +279,7 @@
       "default": "He lets the day go by with the brochure still in his pocket and tells nobody there was a deadline.",
       "if_player": "If he passed, and someone he trusts has helped him think through what happens to Cody, he pays the deposit. That is the first step of Tyler leaving town."
     }
-  ]
+  ],
+  "look": "Lanky and narrow-faced, a bit underfed, with tired eyes and absurdly long eyelashes he has no idea about. Short messy brown hair, faint stubble that has never quite joined up, a burn scar on the left forearm. Olive-grey hoodie, hands shoved in the pocket. Cute rather than handsome, and mostly when he forgets himself: a crooked half-smile he tries to bite back, a laugh that comes out through his nose, and the careful, sure way his hands move when he is fixing something.",
+  "appeal": "The half-smile he tries to bite back, and his hands when he is fixing something."
 }
