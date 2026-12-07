@@ -50,3 +50,7 @@ Thumbs.db
 # Lock file the threads use to take turns running Unity
 /.unity-busy
 *.slnx
+
+# Cross-thread locks
+.gpu-busy
+.unity-busy
