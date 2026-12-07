@@ -247,3 +247,19 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", upper_pitch = 15 }
 # Chloe re-pick (2026-12-07): look changed to Vietnamese-American; concept is now concepts.toml Chloe_ref_2761 (same file concepts/Chloe.png, rebuilt with --force)
+
+# Cody Brandt, 11, Tyler's brother (look brief: Data/locals/cody.json). A child: height 1.42 m, a head and more under Tyler.
+# pick (2026-12-07): concepts_child.toml Cody_ref_1133 (Elena as style_ref with a child edit prompt; concepts.toml's
+# shared style asks for adult proportions and gave a grown-up body)
+[assets.Cody_st]
+prompt = "Cody (SkinTokens rig)"
+height = 1.42
+seed = 1133
+image = "concepts/Cody.png"
+rig = "skintokens"
+
+[assets.Cody_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
