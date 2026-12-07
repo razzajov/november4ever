@@ -290,6 +290,25 @@ namespace NovemberForever.BrainEditor
             o["data_dir"] = DataDir;
             o["env_base_url"] = Environment.GetEnvironmentVariable("NF_LLM_BASE_URL");
             o["env_model"] = Environment.GetEnvironmentVariable("NF_LLM_MODEL");
+
+            // Lives the player can wake up in. Only what the page needs to offer "playing as".
+            var lives = new JArray();
+            string livesDir = Path.Combine(DataDir, "lives");
+            if (Directory.Exists(livesDir))
+                foreach (var f in Directory.GetFiles(livesDir, "*.json").OrderBy(x => x, StringComparer.Ordinal))
+                {
+                    string lifeId = Path.GetFileNameWithoutExtension(f);
+                    if (!IdRx.IsMatch(lifeId)) continue;
+                    try
+                    {
+                        var life = ParseJson(File.ReadAllText(f)) as JObject;
+                        var entry = new JObject();
+                        entry["id"] = lifeId; entry["name"] = S(life, "name") ?? lifeId; entry["local"] = S(life, "local") ?? "";
+                        lives.Add(entry);
+                    }
+                    catch (Exception) { }
+                }
+            o["lives"] = lives;
             return o;
         }
 
@@ -650,8 +669,12 @@ namespace NovemberForever.BrainEditor
             string dir = Overlay(drafts, drafts.Keys.Where(k => k.StartsWith("local:")).Select(k => k.Substring(6)));
             try
             {
-                var g = GameSession.Load(dir, EnvPath, null, new NoModel());
-                foreach (var id in g.Residents.Defs.Keys) g.Conversation.BuildSystemPrompt(id);
+                // Once as the game will run it, and once with no life, so the local who is being played is checked too.
+                foreach (var life in new[] { null, GameSession.NoLife })
+                {
+                    var g = GameSession.Load(dir, EnvPath, null, new NoModel(), life);
+                    foreach (var id in g.Residents.Defs.Keys.ToList()) g.Conversation.BuildSystemPrompt(id);
+                }
                 // The game quietly falls back to its built-in text when a template is unusable. Here that is said out loud.
                 var problems = PromptTemplates.Load(dir).Problems;
                 if (problems.Count > 0 && drafts.Keys.Any(k => k.StartsWith("prompt:"))) throw new UserError(problems.ToList());
@@ -814,7 +837,12 @@ namespace NovemberForever.BrainEditor
 
         static GameSession Stage(string dir, string id, JObject body, ILlmClient llm)
         {
-            var g = GameSession.Load(dir, EnvPath, null, llm);
+            // "Playing as": empty means the life world.json names, "none" the stand-in player with no life.
+            string life = ((string)body["life"] ?? "").Trim();
+            if (life.Length > 0 && life != GameSession.NoLife && (!IdRx.IsMatch(life) || !File.Exists(Path.Combine(dir, "lives", life + ".json"))))
+                throw new UserError("There is no life called '" + life + "'.");
+            var g = GameSession.Load(dir, EnvPath, null, llm, life.Length == 0 ? null : life);
+            if (g.Self != null && g.Self.Id == id) throw new UserError("In this life you are " + g.Self.Name + ", so nobody talks to " + g.Self.Name + ". Change \"Playing as\" to see them as someone you meet.");
             if (!g.Residents.States.ContainsKey(id)) throw new UserError("There is no local called '" + id + "'.");
             var state = g.Residents.States[id];
             if (IsInt(body["trust"])) state.Trust = Math.Max(0, Math.Min(100, (int)(double)body["trust"]));
@@ -838,6 +866,7 @@ namespace NovemberForever.BrainEditor
             o["warmth"] = s.Warmth;
             o["trust"] = s.Trust;
             o["mood"] = s.Mood;
+            o["player"] = g.Player.Name;
             return o;
         }
 
@@ -902,7 +931,7 @@ namespace NovemberForever.BrainEditor
             var drafts = Drafts(body);
             string line = ((string)body["line"] ?? "").Trim();
             bool restart = (bool?)body["restart"] ?? false;
-            string key = Hash(Encoding.UTF8.GetBytes(id + "|" + (body["drafts"] ?? "").ToString(Formatting.None) + "|" + body["trust"] + "|" + body["warmth"] + "|" + body["day"] + "|" + body["time"]));
+            string key = Hash(Encoding.UTF8.GetBytes(id + "|" + (body["drafts"] ?? "").ToString(Formatting.None) + "|" + body["trust"] + "|" + body["warmth"] + "|" + body["day"] + "|" + body["time"] + "|" + body["life"]));
 
             var result = new JObject();
             var turns = new JArray();
