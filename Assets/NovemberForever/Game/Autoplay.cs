@@ -219,7 +219,7 @@ namespace NovemberForever.Game
             // Elena calls out when the player comes near, with no conversation open; answering starts one.
             yield return GoTo("elena", 2, 7 * 60 + 50);
             yield return new WaitForSecondsRealtime(0.5f);
-            Log("Hello: " + (game.Greeter == null ? "none  FAILED nobody called out" : game.Greeter.Def.Name + ": " + game.GreetingLine) + ". In a conversation: " + (game.Partner != null));
+            Log("Hello: " + (game.Greeter == null ? "none  FAILED nobody called out" : game.OutLoudSpeaker(game.Greeter.Def.Name, game.GreetingLine) + ": " + game.GreetingLine) + ". In a conversation: " + (game.Partner != null));
             yield return Shot("hello");
             game.AnswerGreeting("Morning. That your bench, then?", false);
             yield return WaitReply();

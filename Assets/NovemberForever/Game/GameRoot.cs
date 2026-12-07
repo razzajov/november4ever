@@ -262,7 +262,7 @@ namespace NovemberForever.Game
                 Greeter = actor;
                 GreetingLine = line;
                 greetingUntil = Time.unscaledTime + GreetingSeconds;
-                ShowSubtitle(actor.Def.Name, line, false);
+                ShowSubtitle(OutLoudSpeaker(actor.Def.Name, line), line, false);
             }
 
             if (Greeter == null) return;
@@ -274,6 +274,17 @@ namespace NovemberForever.Game
                 Session.Residents.GreetingIgnored(Greeter.Id);
                 Greeter = null;
             }
+        }
+
+        /// <summary>
+        /// Who an out-loud line is shown as coming from. Outside a conversation it has to be plain
+        /// that the line is meant for the player: "Rick to Riley", unless the line already uses their name.
+        /// </summary>
+        public string OutLoudSpeaker(string speaker, string line)
+        {
+            string player = Session.Player.Name;
+            bool named = !string.IsNullOrEmpty(player) && System.Text.RegularExpressions.Regex.IsMatch(line ?? "", @"\b" + System.Text.RegularExpressions.Regex.Escape(player) + @"\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            return named ? speaker : speaker + " to " + player;
         }
 
         /// <summary>The player answers a hello: a real conversation starts, with the hello as its first line.</summary>
