@@ -609,3 +609,67 @@ prompt = "A completely different man, not a woman, no glasses on the face. Sunny
 style_ref = "concepts/Rick.png"
 pose_ref = false
 seed = 4607
+
+# Priya Gill, 18, high-school senior over the corner market (look brief: Data/locals/priya.json)
+[assets.Priya_ref_1801]
+prompt = "A completely different person, a young woman. Priya, an 18 year old Punjabi Sikh girl, a high-school senior in a small American town, quick and clever and very likeable: medium height, slim with narrow shoulders, standing very upright. Brown skin, a sharp clever face with a small dry half-smile, heavy dark eyebrows, dark brown eyes behind thin black rectangular glasses on her face. Long black hair in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1801
+[assets.Priya_ref_1802]
+prompt = "A completely different person, a young woman. Priya, an 18 year old Punjabi Sikh girl, a high-school senior in a small American town, quick and clever and very likeable: medium height, slim with narrow shoulders, standing very upright. Brown skin, a sharp clever face with a small dry half-smile, heavy dark eyebrows, dark brown eyes behind thin black rectangular glasses on her face. Long black hair in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1802
+[assets.Priya_ref_1803]
+prompt = "A completely different person, a young woman. Priya, an 18 year old Punjabi Sikh girl, a high-school senior in a small American town, quick and clever and very likeable: medium height, slim with narrow shoulders, standing very upright. Brown skin, a sharp clever face with a small dry half-smile, heavy dark eyebrows, dark brown eyes behind thin black rectangular glasses on her face. Long black hair in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Dani.png"
+pose_ref = false
+seed = 1803
+[assets.Priya_ref_1804]
+prompt = "A completely different person, a young woman. Priya, an 18 year old Punjabi Sikh girl, a high-school senior in a small American town, quick and clever and very likeable: medium height, slim with narrow shoulders, standing very upright. Brown skin, a sharp clever face with a small dry half-smile, heavy dark eyebrows, dark brown eyes behind thin black rectangular glasses on her face. Long black hair in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Dani.png"
+pose_ref = false
+seed = 1804
+# Priya round 2: browner skin, black hair, thin glasses, softer face
+[assets.Priya_ref_1811]
+prompt = "A completely different person, a young woman. Priya, an 18 year old Punjabi Indian-American girl, a high-school senior, pretty and very likeable in an ordinary way: medium height, slim with narrow shoulders, standing very upright. Warm medium-brown South Asian skin, a soft oval young face with a small dry amused smile, heavy straight black eyebrows, large dark brown eyes behind thin black wire-rimmed rectangular glasses on her face. Jet black hair, long, in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1811
+[assets.Priya_ref_1812]
+prompt = "A completely different person, a young woman. Priya, an 18 year old Punjabi Indian-American girl, a high-school senior, pretty and very likeable in an ordinary way: medium height, slim with narrow shoulders, standing very upright. Warm medium-brown South Asian skin, a soft oval young face with a small dry amused smile, heavy straight black eyebrows, large dark brown eyes behind thin black wire-rimmed rectangular glasses on her face. Jet black hair, long, in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1812
+[assets.Priya_ref_1813]
+prompt = "A completely different person, a young woman. Priya, an 18 year old Punjabi Indian-American girl, a high-school senior, pretty and very likeable in an ordinary way: medium height, slim with narrow shoulders, standing very upright. Warm medium-brown South Asian skin, a soft oval young face with a small dry amused smile, heavy straight black eyebrows, large dark brown eyes behind thin black wire-rimmed rectangular glasses on her face. Jet black hair, long, in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 1813
+[assets.Priya_ref_1814]
+prompt = "A completely different person, a young woman. Priya, an 18 year old Punjabi Indian-American girl, a high-school senior, pretty and very likeable in an ordinary way: medium height, slim with narrow shoulders, standing very upright. Warm medium-brown South Asian skin, a soft oval young face with a small dry amused smile, heavy straight black eyebrows, large dark brown eyes behind thin black wire-rimmed rectangular glasses on her face. Jet black hair, long, in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 1814
+# Priya round 3: skin between the Elena and Nadia refs
+[assets.Priya_ref_1821]
+prompt = "A completely different person, a young woman, not a man, no turban, no beard, no cardigan. Priya, an 18 year old Punjabi Indian-American girl, a high-school senior, pretty and very likeable in an ordinary way: medium height, slim with narrow shoulders, standing very upright. Light brown South Asian skin the colour of caramel, a soft oval young face with a small dry amused smile, heavy straight black eyebrows, large dark brown eyes behind thin black wire-rimmed rectangular glasses on her face, no lipstick. Jet black hair, long, in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Sunny.png"
+pose_ref = false
+seed = 1821
+[assets.Priya_ref_1822]
+prompt = "A completely different person, a young woman, not a man, no turban, no beard, no cardigan. Priya, an 18 year old Punjabi Indian-American girl, a high-school senior, pretty and very likeable in an ordinary way: medium height, slim with narrow shoulders, standing very upright. Light brown South Asian skin the colour of caramel, a soft oval young face with a small dry amused smile, heavy straight black eyebrows, large dark brown eyes behind thin black wire-rimmed rectangular glasses on her face, no lipstick. Jet black hair, long, in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Sunny.png"
+pose_ref = false
+seed = 1822
+[assets.Priya_ref_1823]
+prompt = "A completely different person, a young woman, not a man, no turban, no beard, no cardigan. Priya, an 18 year old Punjabi Indian-American girl, a high-school senior, pretty and very likeable in an ordinary way: medium height, slim with narrow shoulders, standing very upright. Light brown South Asian skin the colour of caramel, a soft oval young face with a small dry amused smile, heavy straight black eyebrows, large dark brown eyes behind thin black wire-rimmed rectangular glasses on her face, no lipstick. Jet black hair, long, in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1823
+[assets.Priya_ref_1824]
+prompt = "A completely different person, a young woman, not a man, no turban, no beard, no cardigan. Priya, an 18 year old Punjabi Indian-American girl, a high-school senior, pretty and very likeable in an ordinary way: medium height, slim with narrow shoulders, standing very upright. Light brown South Asian skin the colour of caramel, a soft oval young face with a small dry amused smile, heavy straight black eyebrows, large dark brown eyes behind thin black wire-rimmed rectangular glasses on her face, no lipstick. Jet black hair, long, in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1824

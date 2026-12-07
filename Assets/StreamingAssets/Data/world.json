@@ -10,7 +10,7 @@
     "gossip_time": "16:00"
   },
   "life": "tyler",
-  "locals": ["tyler", "cody", "elena", "rick", "deb", "walt", "sam", "nadia", "dani", "jonah", "marcus", "chloe", "dale", "sunny"],
+  "locals": ["tyler", "cody", "elena", "rick", "deb", "walt", "sam", "nadia", "dani", "jonah", "marcus", "chloe", "dale", "sunny", "priya"],
   "places": [
     { "id": "diner", "name": "the Lamplight Diner", "public": true, "wait": true },
     { "id": "diner_door", "name": "the sidewalk outside the Lamplight Diner", "public": true },
@@ -47,6 +47,7 @@
     { "id": "gill_home_door", "name": "the flat above Sunny's Corner Market", "visible": false },
     { "id": "mill_gate", "name": "the old mill gates", "public": true },
     { "id": "park", "name": "Memorial Park", "public": true, "wait": true },
-    { "id": "school", "name": "Harlan Mills Consolidated School", "visible": false }
+    { "id": "school", "name": "Harlan Mills Consolidated School", "visible": false },
+    { "id": "corbin_falls_high", "name": "Corbin Falls High School", "visible": false }
   ]
 }

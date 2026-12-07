@@ -81,5 +81,16 @@
     "smirk": "a knowing closed-mouth grin starting under the beard, one brow a little raised, eyes amused as if he already knows the punchline",
     "warm": "a big sudden open laugh, mouth open under the beard, eyes creased almost shut with delight, head still facing the viewer, eyes dry, no tears",
     "hurt": "quietly stung: eyes lowered, mouth closed under the beard, brows almost at rest, eyes dry, no tears"
+  },
+  "priya": {
+    "look": "a young Punjabi Indian-American woman of about twenty with warm light-brown skin, a grown woman with an adult face, college-student age: a pretty, clever oval face with defined cheekbones and a defined jaw, a slim long neck, heavy straight black eyebrows, large dark brown eyes with a thin line of black eyeliner behind thin black rectangular glasses, long jet black hair in one thick braid over her shoulder, small gold stud earrings, wearing a long black puffer coat open over a heather-grey hooded sweatshirt, painted from life in a bare studio against an empty smooth pale grey painted backdrop",
+    "neutral": "deadpan and at rest: face relaxed, mouth closed, eyes sharp and attentive behind the glasses, looking at the viewer",
+    "smirk": "a dry deadpan half-smile on one side of her closed mouth, one eyebrow slightly raised, eyes amused as if she has just corrected your change",
+    "warm": "a real unguarded smile breaking through, mouth open a little showing her teeth, eyes bright and crinkled, at her most likeable, eyes dry, no tears",
+    "hurt": "quietly stung: eyes lowered, mouth closed and slightly tight, a smooth young forehead with no wrinkles, brows almost relaxed, eyes clear and dry, no tears",
+    "guarded": "cool deadpan side-eye: a level unimpressed look straight at the viewer, lips pressed together in a neutral line, chin a touch lower. Eyebrows level, flat and relaxed, not raised and not knitted together, a completely smooth forehead, eyes clear and dry.",
+    "irritated": "flatly unimpressed: a deadpan stare, mouth a flat line, one corner pulled in, a smooth young forehead with no wrinkles, brows almost relaxed, eyes clear and dry, no tears",
+    "distracted": "distracted: only the pupils glancing away to the side past the viewer, face blank and at rest, mouth closed, a smooth young forehead with no wrinkles, brows almost relaxed, eyes clear and dry, no tears",
+    "sigh": "a calm bored sigh: eyelids lowered and closed, face relaxed and calm, lips slightly parted breathing out, like she has heard this one before. Eyebrows level, flat and relaxed, not raised and not knitted together, a completely smooth forehead, eyes clear and dry."
   }
 }
