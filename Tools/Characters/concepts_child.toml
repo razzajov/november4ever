@@ -1,0 +1,71 @@
+# Concept candidates for child locals (Cody). Same as concepts.toml, but the shared style there asks for
+# "realistic adult proportions", and an adult style_ref keeps an adult body. Here the style asks for a child.
+#   python -m assetpipe run D:\Projects\November-Forever\Tools\Characters\concepts_child.toml <asset> --only concept
+[project]
+name = "november_concepts_child"
+output = "out/_concepts"
+
+[tools]
+blender = "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"
+
+[comfy]
+url = "http://127.0.0.1:8188"
+output_dir = "C:/New-Comfy-UI/output"
+
+[concept]
+style_ref_prompt = "Replace the adult in the image with a small child of about eleven, keeping exactly the same art style, 3D rendering, level of realism, texture detail, materials, lighting, camera angle, A-pose and plain background. The child is much shorter and slighter than the adult was: a bigger head for the body, a short torso, short thin arms and legs, narrow shoulders, small hands and feet. Do not keep the adult's face, hair, build, height or clothes. {prompt} {style}"
+workflow = "D:/Projects/Asset-Pipeline/workflows/zimage_concept.api.json"
+style = "Single character, full body front view, character model from a 2008 open-world video game: realistic child proportions, low-polygon 3D model with slightly angular edges, simple low-resolution photo-sourced textures, muted desaturated colours, ordinary worn everyday clothes, flat overcast lighting with no strong highlights, no cast shadow, plain flat light grey background, no text."
+
+[defaults]
+type = "character"
+
+# round 2a: Elena as style_ref with the child edit prompt above
+[assets.Cody_ref_1111]
+prompt = "Cody, an 11 year old boy, a small skinny kid, clearly a young child, not a teenager or an adult: about 142 cm tall, child body proportions with a big head for his small body (about six heads tall), short thin arms and legs, narrow little shoulders, all elbows. A round young child's face with soft cheeks and no stubble, ears that stick out, two big front teeth, a big spray of freckles across the nose and cheeks, pale winter skin, lively brown eyes. Uneven grown-out buzz cut of auburn red-brown hair with a cowlick sticking up at the front, a yellow pencil tucked behind one ear. An oversized olive green puffer jacket three sizes too big on him, worn closed, sleeves rolled back at the wrists, and over it a bright orange reflective safety vest with silver stripes. Baggy grey sweatpants, bright new white sneakers. Bare small hands sticking out of the rolled cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1111
+[assets.Cody_ref_1112]
+prompt = "Cody, an 11 year old boy, a small skinny kid, clearly a young child, not a teenager or an adult: about 142 cm tall, child body proportions with a big head for his small body (about six heads tall), short thin arms and legs, narrow little shoulders, all elbows. A round young child's face with soft cheeks and no stubble, ears that stick out, two big front teeth, a big spray of freckles across the nose and cheeks, pale winter skin, lively brown eyes. Uneven grown-out buzz cut of auburn red-brown hair with a cowlick sticking up at the front, a yellow pencil tucked behind one ear. An oversized olive green puffer jacket three sizes too big on him, worn closed, sleeves rolled back at the wrists, and over it a bright orange reflective safety vest with silver stripes. Baggy grey sweatpants, bright new white sneakers. Bare small hands sticking out of the rolled cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1112
+[assets.Cody_ref_1113]
+prompt = "Cody, an 11 year old boy, a small skinny kid, clearly a young child, not a teenager or an adult: about 142 cm tall, child body proportions with a big head for his small body (about six heads tall), short thin arms and legs, narrow little shoulders, all elbows. A round young child's face with soft cheeks and no stubble, ears that stick out, two big front teeth, a big spray of freckles across the nose and cheeks, pale winter skin, lively brown eyes. Uneven grown-out buzz cut of auburn red-brown hair with a cowlick sticking up at the front, a yellow pencil tucked behind one ear. An oversized olive green puffer jacket three sizes too big on him, worn closed, sleeves rolled back at the wrists, and over it a bright orange reflective safety vest with silver stripes. Baggy grey sweatpants, bright new white sneakers. Bare small hands sticking out of the rolled cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1113
+
+# round 2b: text only, no style_ref
+[assets.Cody_ref_1121]
+prompt = "Cody, an 11 year old boy, a small skinny kid, clearly a young child, not a teenager or an adult: about 142 cm tall, child body proportions with a big head for his small body (about six heads tall), short thin arms and legs, narrow little shoulders, all elbows. A round young child's face with soft cheeks and no stubble, ears that stick out, two big front teeth, a big spray of freckles across the nose and cheeks, pale winter skin, lively brown eyes. Uneven grown-out buzz cut of auburn red-brown hair with a cowlick sticking up at the front, a yellow pencil tucked behind one ear. An oversized olive green puffer jacket three sizes too big on him, worn closed, sleeves rolled back at the wrists, and over it a bright orange reflective safety vest with silver stripes. Baggy grey sweatpants, bright new white sneakers. Bare small hands sticking out of the rolled cuffs. No hat, no scarf, no bag, nothing in the hands."
+seed = 1121
+[assets.Cody_ref_1122]
+prompt = "Cody, an 11 year old boy, a small skinny kid, clearly a young child, not a teenager or an adult: about 142 cm tall, child body proportions with a big head for his small body (about six heads tall), short thin arms and legs, narrow little shoulders, all elbows. A round young child's face with soft cheeks and no stubble, ears that stick out, two big front teeth, a big spray of freckles across the nose and cheeks, pale winter skin, lively brown eyes. Uneven grown-out buzz cut of auburn red-brown hair with a cowlick sticking up at the front, a yellow pencil tucked behind one ear. An oversized olive green puffer jacket three sizes too big on him, worn closed, sleeves rolled back at the wrists, and over it a bright orange reflective safety vest with silver stripes. Baggy grey sweatpants, bright new white sneakers. Bare small hands sticking out of the rolled cuffs. No hat, no scarf, no bag, nothing in the hands."
+seed = 1122
+[assets.Cody_ref_1123]
+prompt = "Cody, an 11 year old boy, a small skinny kid, clearly a young child, not a teenager or an adult: about 142 cm tall, child body proportions with a big head for his small body (about six heads tall), short thin arms and legs, narrow little shoulders, all elbows. A round young child's face with soft cheeks and no stubble, ears that stick out, two big front teeth, a big spray of freckles across the nose and cheeks, pale winter skin, lively brown eyes. Uneven grown-out buzz cut of auburn red-brown hair with a cowlick sticking up at the front, a yellow pencil tucked behind one ear. An oversized olive green puffer jacket three sizes too big on him, worn closed, sleeves rolled back at the wrists, and over it a bright orange reflective safety vest with silver stripes. Baggy grey sweatpants, bright new white sneakers. Bare small hands sticking out of the rolled cuffs. No hat, no scarf, no bag, nothing in the hands."
+seed = 1123
+
+# round 3: vest worn on top of the zipped jacket
+[assets.Cody_ref_1131]
+prompt = "Cody, an 11 year old boy, a small skinny kid, clearly a young child, not a teenager or an adult: about 142 cm tall, child body proportions with a big head for his small body (about six heads tall), short thin arms and legs, narrow little shoulders, all elbows. A round young child's face with soft cheeks and no stubble, ears that stick out, two big front teeth, a big spray of freckles across the nose and cheeks, pale winter skin, lively brown eyes. Uneven grown-out buzz cut of auburn red-brown hair with a cowlick sticking up at the front, a yellow pencil tucked behind one ear. An oversized olive green puffer jacket three sizes too big on him, zipped closed, sleeves rolled back at the wrists. A bright orange reflective safety vest with silver stripes is worn on the outside, on top of the zipped puffer jacket, covering its chest. Baggy grey sweatpants, bright new white sneakers. Bare small hands sticking out of the rolled cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1131
+[assets.Cody_ref_1132]
+prompt = "Cody, an 11 year old boy, a small skinny kid, clearly a young child, not a teenager or an adult: about 142 cm tall, child body proportions with a big head for his small body (about six heads tall), short thin arms and legs, narrow little shoulders, all elbows. A round young child's face with soft cheeks and no stubble, ears that stick out, two big front teeth, a big spray of freckles across the nose and cheeks, pale winter skin, lively brown eyes. Uneven grown-out buzz cut of auburn red-brown hair with a cowlick sticking up at the front, a yellow pencil tucked behind one ear. An oversized olive green puffer jacket three sizes too big on him, zipped closed, sleeves rolled back at the wrists. A bright orange reflective safety vest with silver stripes is worn on the outside, on top of the zipped puffer jacket, covering its chest. Baggy grey sweatpants, bright new white sneakers. Bare small hands sticking out of the rolled cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1132
+[assets.Cody_ref_1133]
+prompt = "Cody, an 11 year old boy, a small skinny kid, clearly a young child, not a teenager or an adult: about 142 cm tall, child body proportions with a big head for his small body (about six heads tall), short thin arms and legs, narrow little shoulders, all elbows. A round young child's face with soft cheeks and no stubble, ears that stick out, two big front teeth, a big spray of freckles across the nose and cheeks, pale winter skin, lively brown eyes. Uneven grown-out buzz cut of auburn red-brown hair with a cowlick sticking up at the front, a yellow pencil tucked behind one ear. An oversized olive green puffer jacket three sizes too big on him, zipped closed, sleeves rolled back at the wrists. A bright orange reflective safety vest with silver stripes is worn on the outside, on top of the zipped puffer jacket, covering its chest. Baggy grey sweatpants, bright new white sneakers. Bare small hands sticking out of the rolled cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1133
+[assets.Cody_ref_1134]
+prompt = "Cody, an 11 year old boy, a small skinny kid, clearly a young child, not a teenager or an adult: about 142 cm tall, child body proportions with a big head for his small body (about six heads tall), short thin arms and legs, narrow little shoulders, all elbows. A round young child's face with soft cheeks and no stubble, ears that stick out, two big front teeth, a big spray of freckles across the nose and cheeks, pale winter skin, lively brown eyes. Uneven grown-out buzz cut of auburn red-brown hair with a cowlick sticking up at the front, a yellow pencil tucked behind one ear. An oversized olive green puffer jacket three sizes too big on him, zipped closed, sleeves rolled back at the wrists. A bright orange reflective safety vest with silver stripes is worn on the outside, on top of the zipped puffer jacket, covering its chest. Baggy grey sweatpants, bright new white sneakers. Bare small hands sticking out of the rolled cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1134
