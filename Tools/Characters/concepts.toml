@@ -527,3 +527,47 @@ prompt = "Elena, a 27 year old woman, library assistant, quietly beautiful: slim
 style_ref = "concepts/Tyler.png"
 pose_ref = false
 seed = 2754
+
+# Chloe second pass: Vietnamese-American (look brief changed 2026-12-07)
+[assets.Chloe_ref_2761]
+prompt = "Chloe, a 27 year old Vietnamese-American woman, county clerk in a small American town, outright good-looking and well put together: tall, about 175 cm, slim with a confident upright stance, a pretty East Asian face with dark brown eyes, a small beauty mark under the left eye, a wide mouth with red lipstick, an open amused half-smile, long straight glossy black hair worn down well past the shoulders, neatly styled, no glasses, no bun. A fitted mid-thigh camel wool coat, belted at the waist and buttoned closed, a cream roll-neck sweater showing at the neck, slim dark charcoal trousers tucked into tall dark brown heeled leather boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2761
+[assets.Chloe_ref_2762]
+prompt = "Chloe, a 27 year old Vietnamese-American woman, county clerk in a small American town, outright good-looking and well put together: tall, about 175 cm, slim with a confident upright stance, a pretty East Asian face with dark brown eyes, a small beauty mark under the left eye, a wide mouth with red lipstick, an open amused half-smile, long straight glossy black hair worn down well past the shoulders, neatly styled, no glasses, no bun. A fitted mid-thigh camel wool coat, belted at the waist and buttoned closed, a cream roll-neck sweater showing at the neck, slim dark charcoal trousers tucked into tall dark brown heeled leather boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2762
+[assets.Chloe_ref_2763]
+prompt = "Chloe, a 27 year old Vietnamese-American woman, county clerk in a small American town, outright good-looking and well put together: tall, about 175 cm, slim with a confident upright stance, a pretty East Asian face with dark brown eyes, a small beauty mark under the left eye, a wide mouth with red lipstick, an open amused half-smile, long straight glossy black hair worn down well past the shoulders, neatly styled, no glasses, no bun. A fitted mid-thigh camel wool coat, belted at the waist and buttoned closed, a cream roll-neck sweater showing at the neck, slim dark charcoal trousers tucked into tall dark brown heeled leather boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2763
+[assets.Chloe_ref_2764]
+prompt = "Chloe, a 27 year old Vietnamese-American woman, county clerk in a small American town, outright good-looking and well put together: tall, about 175 cm, slim with a confident upright stance, a pretty East Asian face with dark brown eyes, a small beauty mark under the left eye, a wide mouth with red lipstick, an open amused half-smile, long straight glossy black hair worn down well past the shoulders, neatly styled, no glasses, no bun. A fitted mid-thigh camel wool coat, belted at the waist and buttoned closed, a cream roll-neck sweater showing at the neck, slim dark charcoal trousers tucked into tall dark brown heeled leather boots. Bare hands sticking out of the cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 2764
+
+# Cody Brandt, 11, Tyler's brother (look brief: Data/locals/cody.json). Child proportions; Elena as style_ref
+[assets.Cody_ref_1101]
+prompt = "Cody, an 11 year old boy, a small skinny kid in a small American town, clearly a child and not a teenager or an adult: about 142 cm tall, child body proportions with a big head for his small body, short thin arms and legs, narrow little shoulders, all elbows. A round young child's face with no stubble, ears that stick out, two big front teeth, a big spray of freckles across the nose and cheeks, pale winter skin, lively brown eyes. Uneven grown-out buzz cut of auburn red-brown hair with a cowlick sticking up at the front, a yellow pencil tucked behind one ear. An oversized olive green puffer jacket three sizes too big, worn closed, sleeves rolled back at the wrists, and over it a bright orange reflective safety vest with silver stripes. Baggy grey sweatpants, bright new white sneakers. Bare small hands sticking out of the rolled cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1101
+[assets.Cody_ref_1102]
+prompt = "Cody, an 11 year old boy, a small skinny kid in a small American town, clearly a child and not a teenager or an adult: about 142 cm tall, child body proportions with a big head for his small body, short thin arms and legs, narrow little shoulders, all elbows. A round young child's face with no stubble, ears that stick out, two big front teeth, a big spray of freckles across the nose and cheeks, pale winter skin, lively brown eyes. Uneven grown-out buzz cut of auburn red-brown hair with a cowlick sticking up at the front, a yellow pencil tucked behind one ear. An oversized olive green puffer jacket three sizes too big, worn closed, sleeves rolled back at the wrists, and over it a bright orange reflective safety vest with silver stripes. Baggy grey sweatpants, bright new white sneakers. Bare small hands sticking out of the rolled cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1102
+[assets.Cody_ref_1103]
+prompt = "Cody, an 11 year old boy, a small skinny kid in a small American town, clearly a child and not a teenager or an adult: about 142 cm tall, child body proportions with a big head for his small body, short thin arms and legs, narrow little shoulders, all elbows. A round young child's face with no stubble, ears that stick out, two big front teeth, a big spray of freckles across the nose and cheeks, pale winter skin, lively brown eyes. Uneven grown-out buzz cut of auburn red-brown hair with a cowlick sticking up at the front, a yellow pencil tucked behind one ear. An oversized olive green puffer jacket three sizes too big, worn closed, sleeves rolled back at the wrists, and over it a bright orange reflective safety vest with silver stripes. Baggy grey sweatpants, bright new white sneakers. Bare small hands sticking out of the rolled cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1103
+[assets.Cody_ref_1104]
+prompt = "Cody, an 11 year old boy, a small skinny kid in a small American town, clearly a child and not a teenager or an adult: about 142 cm tall, child body proportions with a big head for his small body, short thin arms and legs, narrow little shoulders, all elbows. A round young child's face with no stubble, ears that stick out, two big front teeth, a big spray of freckles across the nose and cheeks, pale winter skin, lively brown eyes. Uneven grown-out buzz cut of auburn red-brown hair with a cowlick sticking up at the front, a yellow pencil tucked behind one ear. An oversized olive green puffer jacket three sizes too big, worn closed, sleeves rolled back at the wrists, and over it a bright orange reflective safety vest with silver stripes. Baggy grey sweatpants, bright new white sneakers. Bare small hands sticking out of the rolled cuffs. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1104
