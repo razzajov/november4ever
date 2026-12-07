@@ -22,7 +22,7 @@ namespace NovemberForever.SimCli
         }
     }
 
-    static class Tests
+    static partial class Tests
     {
         static int failed, passed;
 
@@ -38,7 +38,7 @@ namespace NovemberForever.SimCli
         static GameSession New(ScriptedLlm llm, string save = null)
         {
             string root = Path.GetDirectoryName(EnvFile.FindUpwards(Directory.GetCurrentDirectory(), "CLAUDE.md", 6));
-            return GameSession.Load(Path.Combine(root, "Assets", "StreamingAssets", "Data"), null, save, llm);
+            return GameSession.Load(Path.Combine(root, "Assets", "StreamingAssets", "Data"), null, save, llm, GameSession.NoLife);
         }
 
         public static async Task<int> Run()
@@ -57,6 +57,7 @@ namespace NovemberForever.SimCli
             await MemoryAndGossip();
             await SaveRoundTrip();
             await PromptContents();
+            await Life();
             Console.WriteLine(passed + " checks passed, " + failed + " failed.");
             return failed == 0 ? 0 : 1;
         }
@@ -209,12 +210,12 @@ namespace NovemberForever.SimCli
             try
             {
                 var llm = new ScriptedLlm();
-                var g = GameSession.Load(data, null, null, llm);
+                var g = GameSession.Load(data, null, null, llm, GameSession.NoLife);
                 g.Clock.Set(1, 10 * 60 + 5);
                 string shipped = g.Conversation.BuildSystemPrompt("tyler");
 
                 Directory.Delete(prompts, true);
-                g = GameSession.Load(data, null, null, llm);
+                g = GameSession.Load(data, null, null, llm, GameSession.NoLife);
                 g.Clock.Set(1, 10 * 60 + 5);
                 Check(g.Conversation.BuildSystemPrompt("tyler") == shipped && g.Conversation.Templates.Problems.Count == 0, "with no prompt files the built-in text is used and it matches the shipped files");
 
@@ -320,17 +321,17 @@ namespace NovemberForever.SimCli
                 string tylerFile = Path.Combine(data, "locals", "tyler.json");
                 File.WriteAllText(tylerFile, File.ReadAllText(tylerFile).Replace("\"age\": 19", "\"age\": 12"));
                 bool mismatch = false;
-                try { GameSession.Load(data, null, null, new ScriptedLlm()); } catch (InvalidDataException) { mismatch = true; }
+                try { GameSession.Load(data, null, null, new ScriptedLlm(), GameSession.NoLife); } catch (InvalidDataException) { mismatch = true; }
                 Check(mismatch, "a local marked adult with a child's age does not load");
                 File.WriteAllText(tylerFile, File.ReadAllText(tylerFile).Replace("\"adult\": true", "\"adult\": false"));
-                var g2 = GameSession.Load(data, null, null, new ScriptedLlm());
+                var g2 = GameSession.Load(data, null, null, new ScriptedLlm(), GameSession.NoLife);
                 string child = g2.Conversation.BuildSystemPrompt("tyler");
                 Check(!child.Contains("Attraction and romance"), "a child local never gets romance notes");
                 Check(child.Contains("Nobody under 18") && child.Contains("You are 12, a child") && child.Contains("use move leave at once"), "a child local is told to leave, even when the prompt file has been rewritten");
 
                 File.WriteAllText(tylerFile, File.ReadAllText(tylerFile).Replace("\"age\": 12", "\"age\": 0"));
                 bool refused = false;
-                try { GameSession.Load(data, null, null, new ScriptedLlm()); }
+                try { GameSession.Load(data, null, null, new ScriptedLlm(), GameSession.NoLife); }
                 catch (InvalidDataException e) { refused = e.Message.Contains("age"); }
                 Check(refused, "a local with no age does not load");
             }

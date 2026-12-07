@@ -72,6 +72,7 @@
     }
   ],
   "knows_player": "Riley, 24. Grew up here, left for a couple of years, came back three weeks ago. You remember them vaguely as a kid at the counter. You gave them a few dishwashing shifts a week at 8.75 an hour because you were short and they asked straight. They show up on time and they do not complain, which puts them ahead of most. You have not decided whether they are staying. People who come back usually leave again, and you would like to know for the rota, and because you would rather they stayed. You are curious about the city and what things cost there, and you ask.",
+  "when_player_is": { "tyler": { "knows_player": "Tyler, your fryer. See your note about him. He has worked for you since he was sixteen and you see him six days a week. You talk to him in orders and half sentences, which is how you talk to people you rely on.", "start_warmth": 62, "start_trust": 58 } },
   "start_warmth": 45,
   "start_trust": 30,
   "start_mood": "neutral",

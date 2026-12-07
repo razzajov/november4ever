@@ -5,7 +5,7 @@ namespace NovemberForever.Sim
 {
     public static class SaveSystem
     {
-        public const int Version = 1;
+        public const int Version = 2;
 
         public static void Save(string path, SaveData data)
         {

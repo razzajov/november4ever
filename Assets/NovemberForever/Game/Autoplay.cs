@@ -7,8 +7,8 @@ namespace NovemberForever.Game
 {
     /// <summary>
     /// A scripted play-through for checking the build without a person at the keyboard.
-    /// Start the game with -nf-autoplay. It walks up to both locals over two in-game days,
-    /// types real lines to the real model, and writes screenshots and a log next to the game.
+    /// Start the game with -nf-autoplay. It plays Tyler's Monday: the flat, the phone, Cody, the
+    /// shift and Rick, with real lines to the real model, and writes screenshots and a log next to the game.
     /// </summary>
     public sealed class Autoplay : MonoBehaviour
     {
@@ -56,7 +56,7 @@ namespace NovemberForever.Game
         IEnumerator GoTo(string localId, int day, int minute)
         {
             game.Session.Clock.SkipTo(day, minute);
-            game.Session.Residents.Tick();
+            game.Session.Tick();
             LocalActor actor = null;
             foreach (var a in game.Locals) { a.Warp(); if (a.Id == localId) actor = a; }
             yield return null;
@@ -124,11 +124,37 @@ namespace NovemberForever.Game
             }
         }
 
+        /// <summary>Pick the first row of the open list whose label contains the text.</summary>
+        bool PickRow(string part)
+        {
+            var labels = game.ListLabels();
+            for (int i = 0; i < labels.Count; i++)
+                if (labels[i].Contains(part)) { Log("picked: " + labels[i].Trim()); game.PickList(i); return true; }
+            Log("FAILED no row with '" + part + "' in: " + string.Join(" | ", labels.ToArray()));
+            return false;
+        }
+
+        void Stand(string placeId, float yaw)
+        {
+            game.Player.Teleport(game.AnchorPosition(placeId) + Vector3.up * 0.2f, yaw);
+        }
+
+        void LogLife(string label)
+        {
+            var g = game.Session;
+            Log(label + ": " + Money.Format(g.Economy.Cents) + " in hand, " + Money.Format(g.Economy.TotalOwed()) + " owed, " + g.Phone.UnreadTotal() + " unread, at '" + g.PlayerPlace + "'");
+        }
+
+        void LogJournal()
+        {
+            foreach (var e in game.Session.Story.State.Journal) Log("   told " + TimeUtil.FormatHm(e.Minute) + " day " + e.Day + " [" + e.Kind + "] " + e.Text);
+        }
+
         IEnumerator Script()
         {
             yield return new WaitForSecondsRealtime(1.5f);
-            Log("Town anchors found: " + (GameObject.Find("TownAnchors") != null) + ". Model problem: " + (game.Session.Llm.Problem() ?? "none"));
-            yield return Shot("start");
+            var g = game.Session;
+            Log("Town anchors found: " + (GameObject.Find("TownAnchors") != null) + ". Model problem: " + (g.Llm.Problem() ?? "none"));
             // -nf-cart: only look at Walt and his cart, then stop.
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-nf-cart") >= 0)
             {
@@ -138,128 +164,146 @@ namespace NovemberForever.Game
                 Application.Quit();
                 yield break;
             }
-            // A clear stretch of pavement: check that the player's body really walks.
-            Vector3 before = game.Player.transform.position;
-            yield return Walk(1.5f);
-            LogAnimator("player", game.Player.Body);
-            Log("walked " + Vector3.Distance(before, game.Player.transform.position).ToString("0.0") + " m in 1.5 s");
-            yield return Shot("walk-test");
-            game.Player.ScriptedMove = null;
+            if (g.Life == null) { Log("FAILED no life is loaded"); log.Close(); Application.Quit(); yield break; }
+            Log("Playing " + g.Player.Name + ", " + g.Player.Age + ". " + g.Clock.Label);
+            LogLife("Waking up");
+            yield return Shot("wake");
 
-            // Day 1, Tyler's smoke break.
-            yield return GoTo("tyler", 1, 10 * 60 + 2);
-            yield return Shot("tyler-before");
-            game.Interact();
+            // The flat: look at his things.
+            game.OpenPlaceMenu();
             yield return null;
-            yield return WaitReply();
-            yield return Shot("tyler-greets");
-            yield return Pick(0);
-            yield return Shot("tyler-reply");
-            yield return Say("my brother was into trains at that age too. what's Cody into about them?");
-            yield return Shot("tyler-cody");
-            game.DebugOpen = true;
-            yield return Shot("debug-view");
-            game.DebugOpen = false;
-            yield return Say("want to hang out after your shift tomorrow? bench, quarter past two?");
-            yield return Shot("tyler-plan");
-            game.EndConversation("goodbye");
-            yield return new WaitForSecondsRealtime(6f);
-
-            // Day 1, Elena's lunch, then walk together.
-            yield return GoTo("elena", 1, 12 * 60 + 5);
-            game.Interact();
+            yield return Shot("home-menu");
+            PickRow("jacket");
+            yield return Shot("jacket");
+            PickRow("coffee can");
             yield return null;
-            yield return WaitReply();
-            yield return Shot("elena-greets");
-            yield return Pick(1);
-            yield return Shot("elena-reply");
-            game.Player.Teleport(game.Player.transform.position, 90f);
-            yield return Walk(1.0f);
-            yield return Say("walk with me a minute? I heard they might cut the library's days");
-            yield return Walk(4.0f);
-            LogAnimator("player", game.Player.Body);
-            if (game.Partner != null) LogAnimator(game.Partner.Id, game.Partner.GetComponentInChildren<Animator>());
-            yield return Shot("elena-walking");
-            game.Player.ScriptedMove = null;
-            yield return Say("I came back because my mum got sick. she's better now.");
-            yield return Shot("elena-mum");
-            // Stand still, let her stop, then walk off without a goodbye.
-            yield return Say("anyway. this is me");
-            if (game.Partner != null) game.Partner.MoveTag = "stop";
-            yield return Walk(7.0f);
-            game.Player.ScriptedMove = null;
-            if (game.Partner != null) game.EndConversation("goodbye");
-            Log("Walked off. Partner is now " + (game.Partner == null ? "none" : game.Partner.Id));
-            yield return new WaitForSecondsRealtime(6f);
+            yield return Shot("coffee-can");
+            PickRow("Take the fourteen");
+            PickRow("slip on the fridge");
+            PickRow("Sign it");
+            yield return null;
+            yield return Shot("after-things");
+            game.CloseList();
+            LogLife("After the flat" + (g.Economy.Cents == 9840 ? "" : "  FAILED the coffee can money did not arrive"));
 
-            // Sleep to day 2.
-            game.Session.Clock.SkipTo(1, 21 * 60);
-            game.SleepNow();
-            Log("Slept.");
-            foreach (var kv in game.Session.Residents.States)
+            // The phone: read the threads, answer Deb.
+            game.OpenPhone();
+            yield return null;
+            yield return Shot("phone-threads");
+            game.OpenThread("deb");
+            yield return null;
+            yield return Shot("phone-deb");
+            var deb = g.Phone.Thread("deb");
+            string answer = deb.Suggestions.Count > 0 ? deb.Suggestions[0] : "yeah. friday";
+            Log("texts Deb: " + answer);
+            game.SendTextNow("deb", answer);
+            float sendStart = Time.unscaledTime;
+            while (game.PhoneSending && Time.unscaledTime - sendStart < 60f) yield return null;
+            yield return Shot("phone-deb-sent");
+            Log("rent is now: " + (g.Story.Flag("rent") ?? "(open)") + ". Answers on their way: " + g.Phone.State.Pending.Count + (g.Phone.State.Pending.Count == 0 ? "  FAILED no answer was queued" : ""));
+            game.ClosePhone();
+
+            // 05:14, Cody in the doorway.
+            game.WaitNow(g.Player.Home, 1, 5 * 60 + 15);
+            Stand(g.Player.Home, 90f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            game.OpenPlaceMenu();
+            yield return null;
+            yield return Shot("home-cody-up");
+            if (PickRow("Talk to Cody"))
             {
-                Log(kv.Key + ": warmth " + kv.Value.Warmth + ", trust " + kv.Value.Trust + ". " + kv.Value.Summary);
-                foreach (var f in kv.Value.Facts) Log("   - (day " + f.Day + ", " + f.Kind + ") " + f.Text);
-                foreach (var p in kv.Value.Plans) Log("   plan: " + p.Place + " day " + p.Day + " minute " + p.Minute + " " + p.Status);
+                yield return null;
+                yield return WaitReply();
+                yield return Shot("cody");
+                yield return Say("it's sorted. you'll have the 25 by wednesday. I mean it");
+                yield return Shot("cody-promise");
+                Log("cody_money is now: " + (g.Story.Flag("cody_money") ?? "(open)"));
+                if (game.Partner != null) game.EndConversation("goodbye");
+                yield return new WaitForSecondsRealtime(6f);
             }
 
-            // Waiting at the bench skips time, in game minutes, and never past the time asked for.
-            var bench = game.Session.World.Place("bench");
-            double waitFrom = game.Session.Clock.AbsMinute;
-            game.OpenWait(bench);
-            Log("Wait chooser offers " + TimeUtil.FormatHm(GameClock.MinuteOf(game.WaitTarget)) + " at " + game.Session.Clock.Label);
+            // The walk to the Lamplight, and the shift.
+            g.Clock.SkipTo(1, 5 * 60 + 56);
+            g.Tick();
+            foreach (var a in game.Locals) a.Warp();
+            Stand("diner", 0f);
+            yield return new WaitForSecondsRealtime(1.0f);
+            Log("At '" + g.PlayerPlace + "'. Clock in: " + (g.Economy.CannotClockIn() ?? "allowed"));
+            yield return Shot("diner");
+            game.OpenPlaceMenu();
             yield return null;
-            yield return Shot("wait-chooser");
-            game.CloseWait();
-            var waited = game.WaitNow("bench", 2, 7 * 60 + 40);
-            double waitedFor = game.Session.Clock.AbsMinute - waitFrom;
-            Log("Waited at the bench: " + game.DescribeWait(waited) + " (" + waitedFor.ToString("0") + " game minutes, reason " + waited.Reason + ")"
-                + (waitedFor < 1 || waitedFor > 40.01 ? "  FAILED wait did not move the clock as asked" : ""));
-
-            // Elena calls out when the player comes near, with no conversation open; answering starts one.
-            yield return GoTo("elena", 2, 7 * 60 + 50);
+            yield return Shot("diner-menu");
+            PickRow("Clock in");
+            yield return null;
+            var worked = game.WorkNow();
+            Log("Worked until " + g.Clock.Label + ", stopped by " + worked.Reason + (worked.Entry != null ? ": " + worked.Entry.Text : ""));
             yield return new WaitForSecondsRealtime(0.5f);
-            Log("Hello: " + (game.Greeter == null ? "none  FAILED nobody called out" : game.OutLoudSpeaker(game.Greeter.Def.Name, game.GreetingLine) + ": " + game.GreetingLine) + ". In a conversation: " + (game.Partner != null));
-            yield return Shot("hello");
-            game.AnswerGreeting("Morning. That your bench, then?", false);
+            yield return Shot("rick-asks");
+
+            // Rick: Thursday, yes or no.
+            yield return GoTo("rick", g.Clock.Day, (int)g.Clock.MinuteOfDay);
+            game.Interact();
+            yield return null;
             yield return WaitReply();
-            Log("After answering: partner " + (game.Partner == null ? "none  FAILED answering did not start a conversation" : game.Partner.Id) + ", turns " + game.Session.Conversation.Turns.Count);
-            yield return Shot("hello-answered");
+            yield return Shot("rick");
+            yield return Say("yeah. I can stay till four thursday");
+            yield return Shot("rick-thursday");
+            Log("thursday is now: " + (g.Story.Flag("thursday") ?? "(open)"));
             if (game.Partner != null) game.EndConversation("goodbye");
             yield return new WaitForSecondsRealtime(6f);
 
-            // In a scene the clock crawls: about five game minutes to a real minute.
-            double sceneFrom = game.Session.Clock.AbsMinute;
-            yield return new WaitForSeconds(6f);
-            double scenePassed = game.Session.Clock.AbsMinute - sceneFrom;
-            Log("Six real seconds in a scene took " + scenePassed.ToString("0.00") + " game minutes" + (scenePassed < 0.3 || scenePassed > 0.8 ? "  FAILED scene clock rate is off" : ""));
-
-            // Day 2.
-            yield return GoTo("elena", 2, 8 * 60);
-            game.Interact();
+            // The rest of the shift, scene by scene.
+            Stand("diner", 0f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            int scenes = 0;
+            while (g.Economy.OnShift && scenes < 30)
+            {
+                worked = game.WorkNow();
+                scenes++;
+                Log("Worked until " + g.Clock.Label + ", stopped by " + worked.Reason + (worked.Entry != null ? ": " + worked.Entry.Text : ""));
+                if (g.Clock.MinuteOfDay > 7 * 60 + 19 && g.Clock.MinuteOfDay < 7 * 60 + 22) { yield return new WaitForSecondsRealtime(0.5f); yield return Shot("mum-at-counter"); }
+            }
+            var shift = g.Economy.Shift(1);
+            Log("Shift: " + (shift == null ? "none  FAILED" : shift.Status + ", " + g.Economy.State.UnpaidMinutes + " minutes banked") + ". Deb's answer: " + (g.Phone.Unread("deb") > 0 ? "arrived" : "not seen  FAILED"));
+            yield return new WaitForSecondsRealtime(0.5f);
+            game.OpenPlaceMenu();
             yield return null;
-            yield return WaitReply();
-            yield return Shot("day2-elena");
-            yield return Say("morning. sorry I wandered off yesterday");
-            yield return Shot("day2-elena-reply");
-            game.EndConversation("goodbye");
-            yield return new WaitForSecondsRealtime(5f);
+            yield return Shot("staff-meal");
+            PickRow("staff meal");
+            PickRow("carry it home");
+            game.CloseList();
 
-            yield return GoTo("tyler", 2, 14 * 60 + 15);
-            game.Interact();
+            // Four o'clock: the rota.
+            game.WaitNow("bench", 1, 16 * 60 + 2);
+            Stand("bench", 0f);
+            yield return new WaitForSecondsRealtime(0.8f);
+            yield return Shot("rota-text");
+            game.OpenPhone();
+            game.OpenThread("rick");
             yield return null;
-            yield return WaitReply();
-            yield return Shot("day2-tyler");
-            yield return Say("told you I'd be here. how's Cody?");
-            yield return Shot("day2-tyler-reply");
-            game.EndConversation("goodbye");
-            yield return new WaitForSecondsRealtime(6f);
+            yield return Shot("phone-rick-rota");
+            game.ClosePhone();
 
-            // Walt and his oxygen cart, out at the bus shelter.
-            yield return WaltShot();
-
-            foreach (var kv in game.Session.Residents.States)
-                Log(kv.Key + " end: warmth " + kv.Value.Warmth + ", trust " + kv.Value.Trust + ". " + kv.Value.Summary);
+            // Home, sleep, Tuesday.
+            Stand(g.Player.Home, 90f);
+            g.Clock.SkipTo(1, 21 * 60);
+            g.Tick();
+            game.SaveNow();
+            var remember = g.RememberTexts();
+            float rememberStart = Time.unscaledTime;
+            while (!remember.IsCompleted && Time.unscaledTime - rememberStart < 60f) yield return null;
+            game.SleepNow();
+            yield return new WaitForSecondsRealtime(0.8f);
+            yield return Shot("tuesday");
+            LogLife("Tuesday morning, " + g.Clock.Label);
+            LogJournal();
+            foreach (var id in new[] { "cody", "deb", "rick", "elena", "walt" })
+            {
+                var st = g.Residents.States[id];
+                Log(id + ": warmth " + st.Warmth + ", trust " + st.Trust + ". " + st.Summary);
+                foreach (var f in st.Facts) Log("   - (day " + f.Day + ", " + f.Kind + ") " + f.Text);
+            }
+            foreach (var kv in g.Story.State.Flags) Log("   flag " + kv.Key + " = " + kv.Value);
             Log("DONE");
             log.Close();
             Application.Quit();

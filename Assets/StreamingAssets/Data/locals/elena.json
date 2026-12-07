@@ -66,6 +66,7 @@
     }
   ],
   "knows_player": "Riley, 24. Left town a couple of years ago and came back about three weeks ago. Has been in most days since to use the library computers, looking at job listings, and always says thank you. Rents the room above the laundromat and washes dishes at the Lamplight, so they work with Tyler. You know what it is to come back, and you have not asked why they did, though you would like to know. Riley is the first person in a long while you might actually be able to talk to, and you find yourself hoping they come by.",
+  "when_player_is": { "tyler": { "knows_player": "Tyler Brandt, nineteen. See your note about him. You tutor him for his GED at three most afternoons and it is his business, so you never bring it up where anyone can hear. You have known him since you babysat him.", "start_warmth": 68, "start_trust": 55 } },
   "start_warmth": 50,
   "start_trust": 38,
   "start_mood": "neutral",

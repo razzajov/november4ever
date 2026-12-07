@@ -80,6 +80,7 @@
     }
   ],
   "knows_player": "Riley, 24. You have known them since they were a kid on the school loop, back left seat by the heater. Two years ago you drove them out to Corbin Falls for the city coach: one bag, and they did not look back once, which you noticed, because most people do. Three weeks ago you drove them back in, and they looked out of the window the whole way like they were checking the town was still there. Nobody has said why they came back and you have not asked. They rent the room above the Wash-O-Mat and wash dishes at the Lamplight, so you see them at Rick's counter at noon. You like them, you are curious about what they saw out there, and you would like them to stay.",
+  "when_player_is": { "tyler": { "knows_player": "Tyler, Ray's boy. See your note about him. You drove him to school for years.", "start_warmth": 64, "start_trust": 48 } },
   "start_warmth": 58,
   "start_trust": 38,
   "start_mood": "warm",

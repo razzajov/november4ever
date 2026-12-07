@@ -11,7 +11,8 @@ namespace NovemberForever.SimCli
     /// <summary>
     /// dotnet run -- test            offline checks with a scripted model
     /// dotnet run -- talk tyler      chat with a local in the terminal (real model)
-    /// dotnet run -- twoday          scripted two-day run against the real model
+    /// dotnet run -- twoday          scripted two-day run against the real model, as the placeholder player
+    /// dotnet run -- week            Tyler's week with no model: he works every shift and answers nobody
     /// </summary>
     static class Program
     {
@@ -23,9 +24,9 @@ namespace NovemberForever.SimCli
 
         static string DataDir() { return Path.Combine(Root(), "Assets", "StreamingAssets", "Data"); }
 
-        static GameSession NewSession(ILlmClient llm, string save)
+        static GameSession NewSession(ILlmClient llm, string save, string life = null)
         {
-            return GameSession.Load(DataDir(), Path.Combine(Root(), ".env.local"), save, llm);
+            return GameSession.Load(DataDir(), Path.Combine(Root(), ".env.local"), save, llm, life);
         }
 
         static async Task<int> Main(string[] args)
@@ -33,12 +34,30 @@ namespace NovemberForever.SimCli
             Console.OutputEncoding = System.Text.Encoding.UTF8;
             string mode = args.Length > 0 ? args[0] : "test";
             if (mode == "test") return await Tests.Run();
-            if (mode == "talk") return await Talk(args.Length > 1 ? args[1] : "tyler");
+            if (mode == "talk") return await Talk(args.Length > 1 ? args[1] : "deb");
+            if (mode == "week") return Week();
             if (mode == "twoday") return await TwoDay(args.Length > 1 ? args[1] : null);
-            if (mode == "prompt") { var g = NewSession(null, null); Console.WriteLine(g.Conversation.BuildSystemPrompt(args.Length > 1 ? args[1] : "tyler")); return 0; }
+            if (mode == "prompt") { var g = NewSession(null, null); Console.WriteLine(g.Conversation.BuildSystemPrompt(args.Length > 1 ? args[1] : "deb")); return 0; }
             if (mode == "write-prompts") { PromptTemplates.WriteDefaults(DataDir()); Console.WriteLine("Default prompt files written to " + Path.Combine(DataDir(), PromptTemplates.Folder)); return 0; }
-            Console.WriteLine("Modes: test, talk <local>, twoday, prompt <local>, write-prompts");
+            Console.WriteLine("Modes: test, talk <local>, twoday, week, prompt <local>, write-prompts");
             return 1;
+        }
+
+        /// <summary>The week as it goes if Tyler turns up to every shift and says nothing to anyone.</summary>
+        static int Week()
+        {
+            var g = GameSession.Load(DataDir(), null, null, new ScriptedLlm());
+            int shown = 0;
+            for (int day = 1; day <= 7; day++)
+            {
+                Tests.RunTo(g, day, 23 * 60 + 30, true);
+                Console.WriteLine("== Day " + day + ", " + g.Clock.Weekday + ". " + Money.Format(g.Economy.Cents) + " in hand, " + Money.Format(g.Economy.TotalOwed()) + " owed.");
+                foreach (var e in g.Story.Unseen(shown)) Console.WriteLine("  " + TimeUtil.FormatHm(e.Minute) + "  [" + e.Kind + "] " + e.Text);
+                shown = g.Story.State.JournalTotal;
+            }
+            foreach (var id in new[] { "cody", "deb", "rick", "elena", "walt", "dale" })
+                Console.WriteLine(id + ": warmth " + g.Residents.States[id].Warmth + ", trust " + g.Residents.States[id].Trust);
+            return 0;
         }
 
         public static void Show(GameSession g, Reply r)
@@ -111,7 +130,7 @@ namespace NovemberForever.SimCli
         static async Task<int> TwoDay(string only)
         {
             string save = Path.Combine(Path.GetTempPath(), "nf-twoday-" + Guid.NewGuid().ToString("N") + ".json");
-            var g = NewSession(null, save);
+            var g = NewSession(null, save, GameSession.NoLife);
             if (g.Llm.Problem() != null) { Console.WriteLine("Model not set up: " + g.Llm.Problem()); return 1; }
             int failures = 0, replies = 0;
             Action<GameSession> hook = s =>
@@ -163,7 +182,7 @@ namespace NovemberForever.SimCli
             // Save, throw the session away, load into a new one.
             g.Save();
             Console.WriteLine("\n--- saved; reloading into a fresh session, then sleeping to day 2 ---");
-            g = NewSession(null, save);
+            g = NewSession(null, save, GameSession.NoLife);
             hook(g);
             if (!g.TryLoadSave()) { Console.WriteLine("SAVE DID NOT LOAD"); return 1; }
             g.Clock.SkipTo(1, 17 * 60); g.Residents.Tick(); // 16:00 passes: word gets around

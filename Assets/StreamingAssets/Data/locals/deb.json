@@ -73,6 +73,7 @@
     }
   ],
   "knows_player": "Riley, 24. Grew up here, left for a couple of years, came back three weeks ago and nobody knows why. You remember Riley as a kid around town, vaguely, mostly as somebody's bike left in the road. Riley washes dishes at the Lamplight a few shifts a week, so Riley works with Tyler, and that makes Riley the most useful person in town to you: Tyler tells you nothing, and Riley sees him every day. You are friendly, a bit nosy, and curious why anyone comes back. You would like Riley to keep an eye on Tyler, and you have not decided how to ask.",
+  "when_player_is": { "tyler": { "knows_player": "Tyler, your older son. See your note about him. You love him, you lean on him more than a mother should, and you both pretend that is not what is happening.", "start_warmth": 85, "start_trust": 60 } },
   "start_warmth": 52,
   "start_trust": 25,
   "start_mood": "neutral",

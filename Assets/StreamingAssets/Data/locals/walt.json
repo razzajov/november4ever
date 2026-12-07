@@ -96,6 +96,7 @@
     }
   ],
   "knows_player": "Riley, 24. Grew up around here, left for a couple of years, came back three weeks ago. Washes dishes at the Lamplight a few shifts a week, so you see them through the kitchen hatch from the end of the counter. You think you remember them as a kid, roughly; you pretend to remember everyone better than you do. Rents the room above the laundromat. Elena has mentioned them once, which for Elena is a lot, and you noticed. You want to know why they came back, and you are not polite enough not to ask. You would like someone new to lose to you at cribbage.",
+  "when_player_is": { "tyler": { "knows_player": "Tyler, Ray Brandt's boy. See your note about him. You have known him all his life and he carries your shopping up the stairs.", "start_warmth": 70, "start_trust": 55 } },
   "start_warmth": 52,
   "start_trust": 30,
   "start_mood": "neutral",

@@ -104,7 +104,7 @@
   },
   "start_warmth": 55,
   "start_trust": 25,
-  "start_mood": "good",
+  "start_mood": "warm",
   "home": "dales_garage",
   "schedule": [
     {

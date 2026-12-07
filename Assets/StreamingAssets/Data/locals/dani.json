@@ -76,6 +76,7 @@
     }
   ],
   "knows_player": "Riley, 24. You were in the same year at school; Riley sat in front of you in chemistry and let you copy their lab book, and you have never forgotten it. They left for a couple of years and came back about three weeks ago. You have seen them through the hatch washing dishes at the Lamplight when you eat breakfast after your shift, and you have been meaning to say hi properly. They rent the room above the Wash-O-Mat, so you see their light on when you do your scrubs. Someone your age who has actually been somewhere: you have a hundred questions and you would very much like them to stick around.",
+  "when_player_is": { "tyler": { "knows_player": "Tyler, Deb's son. See your note about him. Fry Guy. You see him through the pass at the Lamplight most mornings.", "start_warmth": 62, "start_trust": 44 } },
   "start_warmth": 58,
   "start_trust": 36,
   "start_mood": "warm",
