@@ -909,6 +909,7 @@
    "enterable": true,
    "public": true,
    "interior": "empty",
+   "anchor": "breakroom",
    "doors": [],
    "style": "warehouse",
    "wall": "siding_grey",
@@ -1055,6 +1056,24 @@
    "sign": "ST. BRIGID'S",
    "feature": "steeple",
    "height": 9.0
+  },
+  {
+   "id": "ishida_house",
+   "name": "The Ishida house",
+   "district": "ridge",
+   "street": "ridge",
+   "at": 40,
+   "side": "north",
+   "kind": "building",
+   "frontage": 12,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "anchor": "ishida_house_door",
+   "doors": [],
+   "style": "house",
+   "wall": "siding_white"
   },
   {
    "id": "ridge_lookout",

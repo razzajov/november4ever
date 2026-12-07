@@ -673,3 +673,46 @@ prompt = "A completely different person, a young woman, not a man, no turban, no
 style_ref = "concepts/Elena.png"
 pose_ref = false
 seed = 1824
+
+# Ken Ishida, 52, Tri-County Freight night supervisor (look brief: Data/locals/ken.json)
+[assets.Ken_ref_5201]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie. Ken, a 52 year old Japanese-American warehouse night supervisor in a small American town, calm and quietly handsome: medium height, lean, very slightly stooped shoulders, standing very still. East Asian features, a long calm clean-shaven face, tired lines under dark eyes behind thin wire-rimmed glasses on his face, short neat black hair gone steel grey at the sides. A long charcoal grey wool overcoat hanging open over a navy fleece zip jacket, a plain grey knitted scarf hanging loose round his neck, dark grey work trousers, black leather safety boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Sam.png"
+pose_ref = false
+seed = 5201
+[assets.Ken_ref_5202]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie. Ken, a 52 year old Japanese-American warehouse night supervisor in a small American town, calm and quietly handsome: medium height, lean, very slightly stooped shoulders, standing very still. East Asian features, a long calm clean-shaven face, tired lines under dark eyes behind thin wire-rimmed glasses on his face, short neat black hair gone steel grey at the sides. A long charcoal grey wool overcoat hanging open over a navy fleece zip jacket, a plain grey knitted scarf hanging loose round his neck, dark grey work trousers, black leather safety boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Sam.png"
+pose_ref = false
+seed = 5202
+[assets.Ken_ref_5203]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie. Ken, a 52 year old Japanese-American warehouse night supervisor in a small American town, calm and quietly handsome: medium height, lean, very slightly stooped shoulders, standing very still. East Asian features, a long calm clean-shaven face, tired lines under dark eyes behind thin wire-rimmed glasses on his face, short neat black hair gone steel grey at the sides. A long charcoal grey wool overcoat hanging open over a navy fleece zip jacket, a plain grey knitted scarf hanging loose round his neck, dark grey work trousers, black leather safety boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 5203
+[assets.Ken_ref_5204]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie. Ken, a 52 year old Japanese-American warehouse night supervisor in a small American town, calm and quietly handsome: medium height, lean, very slightly stooped shoulders, standing very still. East Asian features, a long calm clean-shaven face, tired lines under dark eyes behind thin wire-rimmed glasses on his face, short neat black hair gone steel grey at the sides. A long charcoal grey wool overcoat hanging open over a navy fleece zip jacket, a plain grey knitted scarf hanging loose round his neck, dark grey work trousers, black leather safety boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 5204
+# Ken round 2: older, more clearly Japanese, grey sides
+[assets.Ken_ref_5211]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie, no oxygen tube. Ken Ishida, a Japanese-American man clearly in his early fifties, 52 years old, a night-shift warehouse supervisor, calm and quietly handsome: medium height, lean, very slightly stooped shoulders, standing very still. Japanese face with monolid dark eyes, a long calm clean-shaven face, deep tired lines under the eyes and around the mouth, thin gold wire-rimmed glasses, short neat black hair with clearly steel-grey sides and temples. A long charcoal grey wool overcoat hanging open over a navy blue fleece zip jacket, a thin plain grey knitted scarf hanging loose and flat, dark grey work trousers, black leather safety boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 5211
+[assets.Ken_ref_5212]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie, no oxygen tube. Ken Ishida, a Japanese-American man clearly in his early fifties, 52 years old, a night-shift warehouse supervisor, calm and quietly handsome: medium height, lean, very slightly stooped shoulders, standing very still. Japanese face with monolid dark eyes, a long calm clean-shaven face, deep tired lines under the eyes and around the mouth, thin gold wire-rimmed glasses, short neat black hair with clearly steel-grey sides and temples. A long charcoal grey wool overcoat hanging open over a navy blue fleece zip jacket, a thin plain grey knitted scarf hanging loose and flat, dark grey work trousers, black leather safety boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 5212
+[assets.Ken_ref_5213]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie, no oxygen tube. Ken Ishida, a Japanese-American man clearly in his early fifties, 52 years old, a night-shift warehouse supervisor, calm and quietly handsome: medium height, lean, very slightly stooped shoulders, standing very still. Japanese face with monolid dark eyes, a long calm clean-shaven face, deep tired lines under the eyes and around the mouth, thin gold wire-rimmed glasses, short neat black hair with clearly steel-grey sides and temples. A long charcoal grey wool overcoat hanging open over a navy blue fleece zip jacket, a thin plain grey knitted scarf hanging loose and flat, dark grey work trousers, black leather safety boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 5213
+[assets.Ken_ref_5214]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie, no oxygen tube. Ken Ishida, a Japanese-American man clearly in his early fifties, 52 years old, a night-shift warehouse supervisor, calm and quietly handsome: medium height, lean, very slightly stooped shoulders, standing very still. Japanese face with monolid dark eyes, a long calm clean-shaven face, deep tired lines under the eyes and around the mouth, thin gold wire-rimmed glasses, short neat black hair with clearly steel-grey sides and temples. A long charcoal grey wool overcoat hanging open over a navy blue fleece zip jacket, a thin plain grey knitted scarf hanging loose and flat, dark grey work trousers, black leather safety boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 5214
