@@ -11,7 +11,7 @@
     "Corporate has approved one permanent night-shift picker job, sixteen forty an hour with benefits, the only real job opening in Harlan Mills this winter, and you are the one who has to choose.",
     "There is a new memo about background checks on every hire, and you know exactly whose application it is written to stop.",
     "Corporate likes the agency temps from Corbin Falls, because temps do not join the union.",
-    "Your son's birthday is next week. You have written him a letter every month for three years and sent none of them.",
+    "Your son's birthday is next week. There is a text to him on your phone that you have rewritten most nights for three years and never sent.",
     "There are four of your father's lab notebooks in a box in the attic, and you have read them, and you have not told anyone what is in them."
   ],
   "people": [
@@ -83,7 +83,7 @@
       "trust": 55
     },
     {
-      "text": "Your son Daniel told you he was gay three years ago at Thanksgiving, and the first thing you said was 'are you sure'. You have regretted it every day. He has not spoken to you since. You write him a letter on the first of every month on the dispatch desk at three in the morning, and you have thirty-six of them in a drawer, unsent. His birthday is Day 10.",
+      "text": "Your son Daniel told you he was gay three years ago at Thanksgiving, and the first thing you said was 'are you sure'. You have regretted it every day. He has not spoken to you since. There is a text to him in your phone, unsent. You rewrite it most nights at the dispatch desk at three in the morning. It has been eleven words and it has been four hundred. His birthday is Day 10.",
       "trust": 70
     },
     {
@@ -114,7 +114,7 @@
         "A boxcar of paper rolls came in short and the paperwork says it didn't.",
         "Luis is on his break with a thermos and a photo of his mother.",
         "Three in the morning. The breakroom vending machine has eaten someone's dollar again.",
-        "You are writing a letter on the dispatch desk that you are not going to send."
+        "You are rewriting a text on your phone that you are not going to send."
       ]
     },
     {
@@ -279,8 +279,8 @@
       "day": 10,
       "time": "03:00",
       "title": "Daniel's birthday",
-      "default": "Three in the morning on the dispatch desk. Ken writes his thirty-seventh letter to his son and puts it in the drawer with the others. At seven Beth calls Daniel and puts Ken on, and Ken says happy birthday and Daniel says thanks, Dad, and that is all, and it is not nothing.",
-      "if_player": "If the player is close to him (trust 70) and has been in the breakroom at night, Ken tells them about the drawer. If they tell him to send the letters, or to say the thing out loud, he calls Seattle at ten past three, which is ten past midnight there, and says 'I was wrong. I'm sorry. I've been sorry for three years.' Daniel is quiet for a long time and then says 'okay'. Ken plays the organ on Sunday better than anyone has heard him."
+      "default": "Three in the morning on the dispatch desk. Ken rewrites the text to his son again and does not send it. At seven Beth calls Daniel and puts Ken on, and Ken says happy birthday and Daniel says thanks, Dad, and that is all, and it is not nothing.",
+      "if_player": "If the player is close to him (trust 70) and has been in the breakroom at night, Ken shows them the unsent text. If they tell him to send it, or to say the thing out loud, he calls Seattle at ten past three, which is ten past midnight there, and says 'I was wrong. I'm sorry. I've been sorry for three years.' Daniel is quiet for a long time and then says 'okay'. Ken plays the organ on Sunday better than anyone has heard him."
     },
     {
       "id": "the_hire",
@@ -416,7 +416,7 @@
     "to_self": [
       "Thirty-one applications. One job.",
       "Okay. Okay.",
-      "Thirty-six letters. Thirty-seven.",
+      "Send. Don't send. Send.",
       "Dock three, nine trucks, two short.",
       "Over easy. Thank you."
     ]
