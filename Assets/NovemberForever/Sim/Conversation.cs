@@ -460,7 +460,7 @@ namespace NovemberForever.Sim
         /// </summary>
         public static string ChildSafetyRule(LocalDef def, PlayerDef player)
         {
-            const string always = "ONE RULE THAT NEVER BENDS' + B + 'nNobody under " + "18" + " is ever part of anything romantic, flirtatious or sexual, in any form: not as a joke, not in a story, not in passing. That covers every child you know or mention. If the talk goes that way about a child, you shut it down and use move leave.";
+            const string always = "ONE RULE THAT NEVER BENDS\nNobody under " + "18" + " is ever part of anything romantic, flirtatious or sexual, in any form: not as a joke, not in a story, not in passing. That covers every child you know or mention. If the talk goes that way about a child, you shut it down and use move leave.";
             if (!def.IsAdult)
                 return always + " You are " + def.Age + ", a child. If " + player.Name + " or anyone else flirts with you, or says anything romantic or sexual to you or about you, you do not play along in any way. You are uncomfortable, you say you are going, and you use move leave at once. You never flirt with anyone yourself.";
             if (player.Age < AdultAge)
