@@ -10,7 +10,7 @@
     "gossip_time": "16:00"
   },
   "life": "tyler",
-  "locals": ["tyler", "cody", "elena", "rick", "deb", "walt", "sam", "nadia", "dani", "jonah", "marcus", "chloe", "dale", "sunny", "priya", "ken"],
+  "locals": ["tyler", "cody", "elena", "rick", "deb", "walt", "sam", "nadia", "dani", "jonah", "marcus", "chloe", "dale", "sunny", "priya", "ken", "manny"],
   "places": [
     { "id": "diner", "name": "the Lamplight Diner", "public": true, "wait": true },
     { "id": "diner_door", "name": "the sidewalk outside the Lamplight Diner", "public": true },
@@ -50,6 +50,9 @@
     { "id": "school", "name": "Harlan Mills Consolidated School", "visible": false },
     { "id": "corbin_falls_high", "name": "Corbin Falls High School", "visible": false },
     { "id": "ishida_house_door", "name": "the Ishida house on Ridge Avenue", "visible": false },
-    { "id": "breakroom", "name": "the breakroom at Tri-County Freight", "visible": false }
+    { "id": "breakroom", "name": "the breakroom at Tri-County Freight", "visible": false },
+    { "id": "church", "name": "St. Brigid's church", "visible": false },
+    { "id": "rectory_door", "name": "the parish house next to St. Brigid's", "visible": false },
+    { "id": "corbin_falls", "name": "Corbin Falls", "visible": false }
   ]
 }

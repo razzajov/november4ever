@@ -716,3 +716,35 @@ prompt = "A completely different man, not a woman, no cardigan, no hoodie, no ox
 style_ref = "concepts/Elena.png"
 pose_ref = false
 seed = 5214
+
+# Father Manny Santos, 39, parish priest at St. Brigid's (look brief: Data/locals/manny.json)
+[assets.Manny_ref_6301]
+prompt = "A completely different man, not a woman, no turban, no beard, no cardigan, no hoodie. Father Manny Santos, a 39 year old Filipino Catholic parish priest in a small American town, warm and boyishly likeable: short and compact, sturdy, a little shorter than average. Filipino Southeast Asian features, warm brown skin, a round friendly clean-shaven face with no moustache and no beard, dark eyes with tired shadows under them, a small scar through one eyebrow, black hair cut short and thinning a little at the crown. A black clerical shirt with a small white collar tab at the throat, under a plain black wool overcoat hanging open and a little too big in the shoulders, plain black trousers, black leather shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Sunny.png"
+pose_ref = false
+seed = 6301
+[assets.Manny_ref_6302]
+prompt = "A completely different man, not a woman, no turban, no beard, no cardigan, no hoodie. Father Manny Santos, a 39 year old Filipino Catholic parish priest in a small American town, warm and boyishly likeable: short and compact, sturdy, a little shorter than average. Filipino Southeast Asian features, warm brown skin, a round friendly clean-shaven face with no moustache and no beard, dark eyes with tired shadows under them, a small scar through one eyebrow, black hair cut short and thinning a little at the crown. A black clerical shirt with a small white collar tab at the throat, under a plain black wool overcoat hanging open and a little too big in the shoulders, plain black trousers, black leather shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Sunny.png"
+pose_ref = false
+seed = 6302
+[assets.Manny_ref_6303]
+prompt = "A completely different man, not a woman, no turban, no beard, no cardigan, no hoodie. Father Manny Santos, a 39 year old Filipino Catholic parish priest in a small American town, warm and boyishly likeable: short and compact, sturdy, a little shorter than average. Filipino Southeast Asian features, warm brown skin, a round friendly clean-shaven face with no moustache and no beard, dark eyes with tired shadows under them, a small scar through one eyebrow, black hair cut short and thinning a little at the crown. A black clerical shirt with a small white collar tab at the throat, under a plain black wool overcoat hanging open and a little too big in the shoulders, plain black trousers, black leather shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Ken.png"
+pose_ref = false
+seed = 6303
+[assets.Manny_ref_6304]
+prompt = "A completely different man, not a woman, no turban, no beard, no cardigan, no hoodie. Father Manny Santos, a 39 year old Filipino Catholic parish priest in a small American town, warm and boyishly likeable: short and compact, sturdy, a little shorter than average. Filipino Southeast Asian features, warm brown skin, a round friendly clean-shaven face with no moustache and no beard, dark eyes with tired shadows under them, a small scar through one eyebrow, black hair cut short and thinning a little at the crown. A black clerical shirt with a small white collar tab at the throat, under a plain black wool overcoat hanging open and a little too big in the shoulders, plain black trousers, black leather shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Ken.png"
+pose_ref = false
+seed = 6304
+[assets.Manny_ref_6305]
+prompt = "A completely different man, not a woman, no turban, no beard, no cardigan, no hoodie. Father Manny Santos, a 39 year old Filipino Catholic parish priest in a small American town, warm and boyishly likeable: short and compact, sturdy, a little shorter than average. Filipino Southeast Asian features, warm brown skin, a round friendly clean-shaven face with no moustache and no beard, dark eyes with tired shadows under them, a small scar through one eyebrow, black hair cut short and thinning a little at the crown. A black clerical shirt with a small white collar tab at the throat, under a plain black wool overcoat hanging open and a little too big in the shoulders, plain black trousers, black leather shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Marcus.png"
+pose_ref = false
+seed = 6305
+[assets.Manny_ref_6306]
+prompt = "A completely different man, not a woman, no turban, no beard, no cardigan, no hoodie. Father Manny Santos, a 39 year old Filipino Catholic parish priest in a small American town, warm and boyishly likeable: short and compact, sturdy, a little shorter than average. Filipino Southeast Asian features, warm brown skin, a round friendly clean-shaven face with no moustache and no beard, dark eyes with tired shadows under them, a small scar through one eyebrow, black hair cut short and thinning a little at the crown. A black clerical shirt with a small white collar tab at the throat, under a plain black wool overcoat hanging open and a little too big in the shoulders, plain black trousers, black leather shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 6306

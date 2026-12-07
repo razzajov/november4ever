@@ -1058,6 +1058,23 @@
    "height": 9.0
   },
   {
+   "id": "rectory",
+   "name": "St. Brigid's parish house",
+   "district": "ridge",
+   "street": "ridge",
+   "at": -42,
+   "side": "north",
+   "kind": "building",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "brick_red"
+  },
+  {
    "id": "ishida_house",
    "name": "The Ishida house",
    "district": "ridge",
@@ -1445,6 +1462,12 @@
   }
  ],
  "anchors": [
+  {
+   "id": "corbin_falls",
+   "x": 296,
+   "z": 0,
+   "facing": 90
+  },
   {
    "id": "player_spawn",
    "x": -9.8,
