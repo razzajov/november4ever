@@ -263,3 +263,17 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Sunny Gill, 46, corner market owner (concept Sunny_ref_4603)
+[assets.Sunny_st]
+prompt = "Sunny (SkinTokens rig)"
+height = 1.75
+seed = 4603
+image = "concepts/Sunny.png"
+rig = "skintokens"
+
+[assets.Sunny_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }

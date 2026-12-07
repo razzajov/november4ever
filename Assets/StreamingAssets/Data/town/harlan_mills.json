@@ -970,7 +970,7 @@
    "enterable": true,
    "public": true,
    "interior": "empty",
-   "doors": [],
+   "doors": [{"anchor": "gill_home_door", "offset": -4.5}],
    "style": "shop",
    "wall": "brick_tan",
    "sign": "SUNNY'S CORNER MARKET",

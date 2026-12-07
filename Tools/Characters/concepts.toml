@@ -571,3 +571,41 @@ prompt = "Cody, an 11 year old boy, a small skinny kid in a small American town,
 style_ref = "concepts/Elena.png"
 pose_ref = false
 seed = 1104
+
+# Sunny Gill, 46, corner market owner (look brief: Data/locals/sunny.json). Heavy build spelled out (style_ref keeps builds lean)
+[assets.Sunny_ref_4601]
+prompt = "A completely different man, not a woman, no glasses on the face. Sunny, a 46 year old Punjabi Sikh shopkeeper in a small American town, warm and easy to like: medium height, about 175 cm, solid and broad with a real round belly pushing out the cardigan, thick forearms. Brown skin, a friendly broad face, heavy dark eyebrows, warm brown eyes with deep laugh creases at the corners, a big open grin. A neatly tied navy blue Sikh turban, a full beard going salt-and-pepper grey, kept short and tidy. A steel bracelet on the right wrist. A maroon knitted cardigan, open, worn over a red and grey checked flannel shirt, sleeves pushed up to the forearms, dark grey work trousers, black leather shoes. Bare forearms and hands. No scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4601
+[assets.Sunny_ref_4602]
+prompt = "A completely different man, not a woman, no glasses on the face. Sunny, a 46 year old Punjabi Sikh shopkeeper in a small American town, warm and easy to like: medium height, about 175 cm, solid and broad with a real round belly pushing out the cardigan, thick forearms. Brown skin, a friendly broad face, heavy dark eyebrows, warm brown eyes with deep laugh creases at the corners, a big open grin. A neatly tied navy blue Sikh turban, a full beard going salt-and-pepper grey, kept short and tidy. A steel bracelet on the right wrist. A maroon knitted cardigan, open, worn over a red and grey checked flannel shirt, sleeves pushed up to the forearms, dark grey work trousers, black leather shoes. Bare forearms and hands. No scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4602
+[assets.Sunny_ref_4603]
+prompt = "A completely different man, not a woman, no glasses on the face. Sunny, a 46 year old Punjabi Sikh shopkeeper in a small American town, warm and easy to like: medium height, about 175 cm, solid and broad with a real round belly pushing out the cardigan, thick forearms. Brown skin, a friendly broad face, heavy dark eyebrows, warm brown eyes with deep laugh creases at the corners, a big open grin. A neatly tied navy blue Sikh turban, a full beard going salt-and-pepper grey, kept short and tidy. A steel bracelet on the right wrist. A maroon knitted cardigan, open, worn over a red and grey checked flannel shirt, sleeves pushed up to the forearms, dark grey work trousers, black leather shoes. Bare forearms and hands. No scarf, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 4603
+[assets.Sunny_ref_4604]
+prompt = "A completely different man, not a woman, no glasses on the face. Sunny, a 46 year old Punjabi Sikh shopkeeper in a small American town, warm and easy to like: medium height, about 175 cm, solid and broad with a real round belly pushing out the cardigan, thick forearms. Brown skin, a friendly broad face, heavy dark eyebrows, warm brown eyes with deep laugh creases at the corners, a big open grin. A neatly tied navy blue Sikh turban, a full beard going salt-and-pepper grey, kept short and tidy. A steel bracelet on the right wrist. A maroon knitted cardigan, open, worn over a red and grey checked flannel shirt, sleeves pushed up to the forearms, dark grey work trousers, black leather shoes. Bare forearms and hands. No scarf, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 4604
+# Sunny round 2: weight and paunch spelled out
+[assets.Sunny_ref_4605]
+prompt = "A completely different man, not a woman, no glasses on the face. Sunny, a 46 year old Punjabi Sikh shopkeeper in a small American town, warm and easy to like: medium height, about 175 cm and about 95 kg, a stocky thick-set middle-aged body with a clear round paunch of a belly pushing the shirt out over the belt, wide waist, thick neck, thick forearms. Brown skin, a friendly broad face with full cheeks, heavy dark eyebrows, warm brown eyes with deep laugh creases at the corners, a big open grin. A neatly tied navy blue Sikh turban, a full beard of black streaked with grey, salt-and-pepper, kept short and tidy. A steel bracelet on the right wrist. A maroon knitted cardigan hanging open, worn over a red and grey checked flannel shirt, sleeves pushed up to the forearms, dark grey work trousers, black leather shoes. Bare forearms and hands. No scarf, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 4605
+[assets.Sunny_ref_4606]
+prompt = "A completely different man, not a woman, no glasses on the face. Sunny, a 46 year old Punjabi Sikh shopkeeper in a small American town, warm and easy to like: medium height, about 175 cm and about 95 kg, a stocky thick-set middle-aged body with a clear round paunch of a belly pushing the shirt out over the belt, wide waist, thick neck, thick forearms. Brown skin, a friendly broad face with full cheeks, heavy dark eyebrows, warm brown eyes with deep laugh creases at the corners, a big open grin. A neatly tied navy blue Sikh turban, a full beard of black streaked with grey, salt-and-pepper, kept short and tidy. A steel bracelet on the right wrist. A maroon knitted cardigan hanging open, worn over a red and grey checked flannel shirt, sleeves pushed up to the forearms, dark grey work trousers, black leather shoes. Bare forearms and hands. No scarf, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 4606
+[assets.Sunny_ref_4607]
+prompt = "A completely different man, not a woman, no glasses on the face. Sunny, a 46 year old Punjabi Sikh shopkeeper in a small American town, warm and easy to like: medium height, about 175 cm and about 95 kg, a stocky thick-set middle-aged body with a clear round paunch of a belly pushing the shirt out over the belt, wide waist, thick neck, thick forearms. Brown skin, a friendly broad face with full cheeks, heavy dark eyebrows, warm brown eyes with deep laugh creases at the corners, a big open grin. A neatly tied navy blue Sikh turban, a full beard of black streaked with grey, salt-and-pepper, kept short and tidy. A steel bracelet on the right wrist. A maroon knitted cardigan hanging open, worn over a red and grey checked flannel shirt, sleeves pushed up to the forearms, dark grey work trousers, black leather shoes. Bare forearms and hands. No scarf, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 4607
