@@ -41,9 +41,35 @@ namespace NovemberForever.SimCli
             return GameSession.Load(Path.Combine(root, "Assets", "StreamingAssets", "Data"), null, save, llm, GameSession.NoLife);
         }
 
+        /// <summary>
+        /// Every file in locals/ is checked, not only the ones world.json lists, so a local written
+        /// ahead of being switched on cannot carry a value the game would refuse when it is.
+        /// Places are left to Validate, because new locals may name places not yet in world.json.
+        /// </summary>
+        static void LocalFiles()
+        {
+            string root = Path.GetDirectoryName(EnvFile.FindUpwards(Directory.GetCurrentDirectory(), "CLAUDE.md", 6));
+            string dir = Path.Combine(root, "Assets", "StreamingAssets", "Data", "locals");
+            var bad = new List<string>();
+            int count = 0;
+            foreach (var path in Directory.GetFiles(dir, "*.json"))
+            {
+                count++;
+                string name = Path.GetFileName(path);
+                LocalDef def;
+                try { def = GameSession.ReadLocal(path, ""); }
+                catch (Exception e) { bad.Add(name + " does not read: " + e.Message); continue; }
+                if (!Tags.Has(Tags.Moods, def.StartMood)) bad.Add(name + " start_mood '" + def.StartMood + "'");
+                if (def.Age < 1 || def.Age > 120) bad.Add(name + " age " + def.Age);
+                if (def.Adult == true && def.Age < 18) bad.Add(name + " adult but " + def.Age);
+            }
+            Check(count > 0 && bad.Count == 0, "every local file reads, with a real mood and age: " + string.Join("; ", bad));
+        }
+
         public static async Task<int> Run()
         {
             Clock();
+            LocalFiles();
             Waiting();
             await Greetings();
             Whereabouts();

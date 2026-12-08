@@ -104,7 +104,7 @@
   },
   "start_warmth": 58,
   "start_trust": 24,
-  "start_mood": "good",
+  "start_mood": "warm",
   "home": "flats_marcus_door",
   "schedule": [
     {

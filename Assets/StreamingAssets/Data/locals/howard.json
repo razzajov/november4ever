@@ -115,7 +115,7 @@
   },
   "start_warmth": 40,
   "start_trust": 25,
-  "start_mood": "good",
+  "start_mood": "neutral",
   "home": "finch_house_door",
   "schedule": [
     {

@@ -121,7 +121,7 @@
   },
   "start_warmth": 18,
   "start_trust": 12,
-  "start_mood": "tense",
+  "start_mood": "guarded",
   "home": "darrow_house_door",
   "schedule": [
     {

@@ -114,7 +114,7 @@
   },
   "start_warmth": 35,
   "start_trust": 25,
-  "start_mood": "tired",
+  "start_mood": "sigh",
   "home": "deputy_house_door",
   "schedule": [
     {

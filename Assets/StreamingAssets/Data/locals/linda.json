@@ -113,7 +113,7 @@
   },
   "start_warmth": 52,
   "start_trust": 22,
-  "start_mood": "good",
+  "start_mood": "warm",
   "home": "ames_house_door",
   "schedule": [
     {
