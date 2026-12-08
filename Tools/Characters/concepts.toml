@@ -941,3 +941,24 @@ prompt = "A completely different woman. Brooke, a 23 year old landlord's daughte
 style_ref = "concepts/Tess.png"
 pose_ref = false
 seed = 8214
+# Dale Kowalczyk, 43, Dale's Auto and Parts (look brief: locals/dale.md, everyday look)
+[assets.Dale_ref_9301]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube. Dale, a 43 year old garage owner and mechanic in a small American town, handsome in a rugged, friendly, lived-in way, a big warm grin: thick-set and solid, about 175 cm and about 100 kg, broad chest, a round beer belly that pushes the jacket out, thick arms. A broad Polish-American face, ruddy cheeks, pale blue eyes with laugh lines, thinning sandy hair combed straight back under a faded green trucker cap worn forwards, a full sandy moustache going grey at the ends, clean-shaven jaw, clearly in his early forties. A red-and-black buffalo-check wool jacket worn open over a grey hooded sweatshirt with the hood down flat, worn blue jeans, tan leather work boots. Bare hands with a gold ring on the right hand. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 9301
+[assets.Dale_ref_9302]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube. Dale, a 43 year old garage owner and mechanic in a small American town, handsome in a rugged, friendly, lived-in way, a big warm grin: thick-set and solid, about 175 cm and about 100 kg, broad chest, a round beer belly that pushes the jacket out, thick arms. A broad Polish-American face, ruddy cheeks, pale blue eyes with laugh lines, thinning sandy hair combed straight back under a faded green trucker cap worn forwards, a full sandy moustache going grey at the ends, clean-shaven jaw, clearly in his early forties. A red-and-black buffalo-check wool jacket worn open over a grey hooded sweatshirt with the hood down flat, worn blue jeans, tan leather work boots. Bare hands with a gold ring on the right hand. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Marcus.png"
+pose_ref = false
+seed = 9302
+[assets.Dale_ref_9303]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube. Dale, a 43 year old garage owner and mechanic in a small American town, handsome in a rugged, friendly, lived-in way, a big warm grin: thick-set and solid, about 175 cm and about 100 kg, broad chest, a round beer belly that pushes the jacket out, thick arms. A broad Polish-American face, ruddy cheeks, pale blue eyes with laugh lines, thinning sandy hair combed straight back under a faded green trucker cap worn forwards, a full sandy moustache going grey at the ends, clean-shaven jaw, clearly in his early forties. A red-and-black buffalo-check wool jacket worn open over a grey hooded sweatshirt with the hood down flat, worn blue jeans, tan leather work boots. Bare hands with a gold ring on the right hand. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Sunny.png"
+pose_ref = false
+seed = 9303
+[assets.Dale_ref_9304]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube. Dale, a 43 year old garage owner and mechanic in a small American town, handsome in a rugged, friendly, lived-in way, a big warm grin: thick-set and solid, about 175 cm and about 100 kg, broad chest, a round beer belly that pushes the jacket out, thick arms. A broad Polish-American face, ruddy cheeks, pale blue eyes with laugh lines, thinning sandy hair combed straight back under a faded green trucker cap worn forwards, a full sandy moustache going grey at the ends, clean-shaven jaw, clearly in his early forties. A red-and-black buffalo-check wool jacket worn open over a grey hooded sweatshirt with the hood down flat, worn blue jeans, tan leather work boots. Bare hands with a gold ring on the right hand. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Jonah.png"
+pose_ref = false
+seed = 9304

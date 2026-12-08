@@ -530,3 +530,23 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Dale Kowalczyk, 43, Dale's Auto and Parts (concept Dale_ref_9302)
+[assets.Dale_st]
+prompt = "Dale (SkinTokens rig)"
+height = 1.75
+seed = 9302
+image = "concepts/Dale.png"
+rig = "skintokens"
+
+[assets.Dale_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build (2026-12-08, from builds.toml): 43, "thick-set", "a belly he calls the warranty"
+[assets.Dale_st.build]
+width = 1.15
+belly = 0.22
+shoulders = 1.04
