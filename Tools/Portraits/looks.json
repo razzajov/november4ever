@@ -378,5 +378,149 @@
       818,
       700
     ]
+  },
+  "vic": {
+    "look": "Vic, a stiff severe 60 year old landlord, long narrow pale face, steel-rimmed glasses, grey hair combed back, dark green tie, charcoal overcoat",
+    "neutral": "calm and at rest: face relaxed, mouth closed, eyes attentive, looking at the viewer. Keep his steel-rimmed glasses.",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep his steel-rimmed glasses.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep his steel-rimmed glasses.",
+    "distracted": "the same calm neutral face as now, only his eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry. Keep his steel-rimmed glasses.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Not crying, just tired. Keep his steel-rimmed glasses.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Keep his steel-rimmed glasses.",
+    "smirk": "a thin cool closed-mouth half-smile, one corner of the mouth barely lifting, eyes unamused, keep his steel-rimmed glasses",
+    "warm": "a rare small genuine smile, lips closed, eyes softening, almost kind, eyes clear and dry, no tears, keep his steel-rimmed glasses",
+    "source": "AI-generated photo reference (no real person), repainted with Tools/Portraits/photo_ref.py",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
+  },
+  "linda": {
+    "look": "Linda, an elegant 72 year old Vietnamese-American hairdresser, fine-boned face, coral lipstick, short lifted black hair, gold earrings, burgundy coat with fur collar",
+    "neutral": "calm and at rest: face relaxed, mouth closed, eyes attentive, looking at the viewer. Keep her gold earrings.",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep her gold earrings.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep her gold earrings.",
+    "distracted": "the same calm neutral face as now, only her eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry. Keep her gold earrings.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Not crying, just tired. Keep her gold earrings.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Keep her gold earrings.",
+    "smirk": "a knowing closed-mouth half-smile, one brow a touch raised, eyes amused, elegant, keep her gold earrings",
+    "warm": "a warm delighted smile showing a little of her teeth, eyes creased and bright, still lovely, eyes clear and dry, no tears, keep her gold earrings",
+    "source": "AI-generated photo reference (no real person), repainted with Tools/Portraits/photo_ref.py",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
+  },
+  "ingrid": {
+    "look": "Ingrid, a calm strong 58 year old farm woman, broad weathered face, ice-blue eyes, wind-reddened cheeks, grey knit hat, navy quilted jacket",
+    "neutral": "calm and at rest: face relaxed, mouth closed, eyes attentive, looking at the viewer. Keep her grey knitted hat.",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep her grey knitted hat.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep her grey knitted hat.",
+    "distracted": "the same calm neutral face as now, only her eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry. Keep her grey knitted hat.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Not crying, just tired. Keep her grey knitted hat.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Keep her grey knitted hat.",
+    "smirk": "a slow dry closed-mouth half-smile, pale eyes amused, keep her grey knitted hat",
+    "warm": "a broad calm warm smile, eyes creased, kind and steady, eyes clear and dry, no tears, keep her grey knitted hat",
+    "source": "AI-generated photo reference (no real person), repainted with Tools/Portraits/photo_ref.py",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
+  },
+  "may": {
+    "look": "May, a strikingly beautiful 31 year old Hmong-American woman, soft oval face, large dark almond eyes, long black ponytail, green fleece under a black puffer vest",
+    "neutral": "the same calm face as now, unchanged, relaxed and at rest, mouth closed, eyes attentive, looking at the viewer. Keep her smooth unlined skin and her beauty exactly as now: a subtle, small change of expression only, no forehead lines, no new wrinkles, no lines around the eyes, inner brows not raised, she looks young and pretty.",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep her smooth unlined skin and her beauty exactly as now: a subtle, small change of expression only, no forehead lines, no new wrinkles, no lines around the eyes, inner brows not raised, she looks young and pretty.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep her smooth unlined skin and her beauty exactly as now: a subtle, small change of expression only, no forehead lines, no new wrinkles, no lines around the eyes, inner brows not raised, she looks young and pretty.",
+    "distracted": "the same calm neutral face as now, only her eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry. Keep her smooth unlined skin and her beauty exactly as now: a subtle, small change of expression only, no forehead lines, no new wrinkles, no lines around the eyes, inner brows not raised, she looks young and pretty.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Not crying, just tired. Keep her smooth unlined skin and her beauty exactly as now: a subtle, small change of expression only, no forehead lines, no new wrinkles, no lines around the eyes, inner brows not raised, she looks young and pretty.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Keep her smooth unlined skin and her beauty exactly as now: a subtle, small change of expression only, no forehead lines, no new wrinkles, no lines around the eyes, inner brows not raised, she looks young and pretty.",
+    "smirk": "a small playful closed-mouth half-smile, eyes amused, very pretty. Keep her smooth unlined skin and her beauty exactly as now: a subtle, small change of expression only, no forehead lines, no new wrinkles, no lines around the eyes, inner brows not raised, she looks young and pretty.",
+    "warm": "a bright open smile showing a little of her teeth, eyes shining, at her most beautiful, eyes clear and dry, no tears. Keep her smooth unlined skin and her beauty exactly as now: a subtle, small change of expression only, no forehead lines, no new wrinkles, no lines around the eyes, inner brows not raised, she looks young and pretty.",
+    "source": "AI-generated photo reference (no real person), repainted with Tools/Portraits/photo_ref.py",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
+  },
+  "luis": {
+    "look": "Luis, a strikingly handsome 34 year old Guatemalan man, square jaw, neat short black beard, dark eyes, black knit beanie, grey hoodie",
+    "neutral": "calm and at rest: face relaxed, mouth closed, eyes attentive, looking at the viewer. Keep his black beanie.",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep his black beanie.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep his black beanie.",
+    "distracted": "the same calm neutral face as now, only his eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry. Keep his black beanie.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Not crying, just tired. Keep his black beanie.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Keep his black beanie.",
+    "smirk": "his crooked closed-mouth half-smile, eyes amused, very attractive, keep his black beanie",
+    "warm": "a broad easy warm grin showing his teeth, eyes creased, at his most handsome, eyes clear and dry, no tears, keep his black beanie",
+    "source": "AI-generated photo reference (no real person), repainted with Tools/Portraits/photo_ref.py",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
+  },
+  "alicia": {
+    "look": "Alicia, a strikingly beautiful 38 year old Mexican-American sheriff's deputy off duty, strong elegant jaw, dark watchful almond eyes, long dark braid, grey t-shirt under a black wool coat",
+    "neutral": "the same calm face as now, unchanged, relaxed and at rest, mouth closed, eyes attentive, looking at the viewer. Keep her smooth unlined skin and her beauty exactly as now: a subtle, small change of expression only, no forehead lines, no new wrinkles, no lines around the eyes, inner brows not raised, she looks young and pretty.",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep her smooth unlined skin and her beauty exactly as now: a subtle, small change of expression only, no forehead lines, no new wrinkles, no lines around the eyes, inner brows not raised, she looks young and pretty.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep her smooth unlined skin and her beauty exactly as now: a subtle, small change of expression only, no forehead lines, no new wrinkles, no lines around the eyes, inner brows not raised, she looks young and pretty.",
+    "distracted": "the same calm neutral face as now, only her eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry. Keep her smooth unlined skin and her beauty exactly as now: a subtle, small change of expression only, no forehead lines, no new wrinkles, no lines around the eyes, inner brows not raised, she looks young and pretty.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Not crying, just tired. Keep her smooth unlined skin and her beauty exactly as now: a subtle, small change of expression only, no forehead lines, no new wrinkles, no lines around the eyes, inner brows not raised, she looks young and pretty.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Keep her smooth unlined skin and her beauty exactly as now: a subtle, small change of expression only, no forehead lines, no new wrinkles, no lines around the eyes, inner brows not raised, she looks young and pretty.",
+    "smirk": "a cool knowing closed-mouth half-smile, one brow a touch raised, eyes direct and amused, very attractive. Keep her smooth unlined skin and her beauty exactly as now: a subtle, small change of expression only, no forehead lines, no new wrinkles, no lines around the eyes, inner brows not raised, she looks young and pretty.",
+    "warm": "a rare real smile breaking through, lips parted showing a little of her teeth, eyes warm, at her most beautiful, eyes clear and dry, no tears. Keep her smooth unlined skin and her beauty exactly as now: a subtle, small change of expression only, no forehead lines, no new wrinkles, no lines around the eyes, inner brows not raised, she looks young and pretty.",
+    "source": "AI-generated photo reference (no real person), repainted with Tools/Portraits/photo_ref.py",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
+  },
+  "howard": {
+    "look": "Howard, a mild kind 61 year old bank manager, long gentle face pink from the cold, round tortoiseshell glasses, sandy-grey hair combed across, burgundy knitted tie, tweed jacket",
+    "neutral": "calm and at rest: face relaxed, mouth closed, eyes attentive, looking at the viewer. Keep his round tortoiseshell glasses.",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep his round tortoiseshell glasses.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep his round tortoiseshell glasses.",
+    "distracted": "the same calm neutral face as now, only his eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry. Keep his round tortoiseshell glasses.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Not crying, just tired. Keep his round tortoiseshell glasses.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Keep his round tortoiseshell glasses.",
+    "smirk": "a shy mild closed-mouth smile, eyes a little amused, keep his round tortoiseshell glasses",
+    "warm": "a gentle warm smile, lips parted, eyes creased kindly behind the glasses, eyes clear and dry, no tears, keep his round tortoiseshell glasses",
+    "source": "AI-generated photo reference (no real person), repainted with Tools/Portraits/photo_ref.py",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
+  },
+  "dot": {
+    "look": "Dot, a merry 71 year old Irish-American widow, round rosy lined face, mischievous pale blue eyes, plum lipstick, short white curls, red wool coat",
+    "neutral": "calm and at rest: face relaxed, mouth closed, eyes attentive, looking at the viewer.",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "distracted": "the same calm neutral face as now, only her eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Not crying, just tired.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks.",
+    "smirk": "a mischievous closed-mouth grin with her dimple showing, eyes twinkling",
+    "warm": "a merry open laugh, mouth open, eyes creased shut with delight, eyes clear and dry, no tears",
+    "source": "AI-generated photo reference (no real person), repainted with Tools/Portraits/photo_ref.py",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
   }
 }

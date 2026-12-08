@@ -752,3 +752,157 @@ sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", t
 width = 0.94
 shoulders = 1.06
 legs = 0.95
+
+# Vic Darrow, 60, landlord (concept Vic_ref_9601; batch 3/4)
+[assets.Vic_st]
+prompt = "Vic (SkinTokens rig)"
+height = 1.85
+seed = 9601
+image = "concepts/Vic.png"
+rig = "skintokens"
+
+[assets.Vic_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "tall, thin and very straight"
+[assets.Vic_st.build]
+width = 0.9
+shoulders = 0.97
+
+# Linda Ames, 72, hairdresser (concept Linda_ref_9612; batch 3/4)
+[assets.Linda_st]
+prompt = "Linda (SkinTokens rig)"
+height = 1.55
+seed = 9612
+image = "concepts/Linda.png"
+rig = "skintokens"
+
+[assets.Linda_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "five foot one, small and quick, fine-boned"
+[assets.Linda_st.build]
+width = 0.92
+arms = 0.94
+
+# Ingrid Lindqvist, 58, care home night supervisor (concept Ingrid_ref_9621; batch 3/4)
+[assets.Ingrid_st]
+prompt = "Ingrid (SkinTokens rig)"
+height = 1.78
+seed = 9621
+image = "concepts/Ingrid.png"
+rig = "skintokens"
+
+[assets.Ingrid_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "tall and big-framed, broad-shouldered from the farm"
+[assets.Ingrid_st.build]
+width = 1.08
+shoulders = 1.06
+arms = 1.06
+
+# May Vang, 31, county nurse (concept May_ref_9631; batch 3/4)
+[assets.May_st]
+prompt = "May (SkinTokens rig)"
+height = 1.6
+seed = 9637
+image = "concepts/May.png"
+rig = "skintokens"
+
+[assets.May_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "five foot three, slim, quick and strong"
+[assets.May_st.build]
+width = 0.92
+
+# Luis Ortega, 34, forklift driver (concept Luis_ref_9641; batch 3/4)
+[assets.Luis_st]
+prompt = "Luis (SkinTokens rig)"
+height = 1.75
+seed = 9641
+image = "concepts/Luis.png"
+rig = "skintokens"
+
+[assets.Luis_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "five foot nine, compact and powerfully built"
+[assets.Luis_st.build]
+width = 1.08
+shoulders = 1.08
+arms = 1.1
+
+# Alicia Moreno, 38, sheriff's deputy (concept Alicia_ref_9652; batch 3/4)
+[assets.Alicia_st]
+prompt = "Alicia (SkinTokens rig)"
+height = 1.7
+seed = 9656
+image = "concepts/Alicia.png"
+rig = "skintokens"
+
+[assets.Alicia_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "five foot seven, solid and strong"
+[assets.Alicia_st.build]
+width = 1.04
+shoulders = 1.03
+
+# Howard Finch, 61, Savings and Loan manager (concept Howard_ref_9662; batch 3/4)
+[assets.Howard_st]
+prompt = "Howard (SkinTokens rig)"
+height = 1.73
+seed = 9662
+image = "concepts/Howard.png"
+rig = "skintokens"
+
+[assets.Howard_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "slight, slightly stooped"
+[assets.Howard_st.build]
+width = 0.9
+shoulders = 0.95
+
+# Dot Hanrahan, 71, widow (concept Dot_ref_9671; batch 3/4)
+[assets.Dot_st]
+prompt = "Dot (SkinTokens rig)"
+height = 1.55
+seed = 9671
+image = "concepts/Dot.png"
+rig = "skintokens"
+
+[assets.Dot_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "small, round and quick"
+[assets.Dot_st.build]
+width = 1.12
+belly = 0.15
+hips = 1.06

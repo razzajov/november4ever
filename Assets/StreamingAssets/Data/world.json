@@ -10,7 +10,7 @@
     "gossip_time": "16:00"
   },
   "life": "tyler",
-  "locals": ["tyler", "cody", "elena", "rick", "deb", "walt", "sam", "nadia", "dani", "jonah", "marcus", "chloe", "dale", "sunny", "priya", "ken", "manny", "hank", "ruth", "arnie", "jo", "tess", "brooke", "hana", "gene", "hal", "evelyn", "wes", "brandon", "devon", "ed", "kyle", "tasha", "andre"],
+  "locals": ["tyler", "cody", "elena", "rick", "deb", "walt", "sam", "nadia", "dani", "jonah", "marcus", "chloe", "dale", "sunny", "priya", "ken", "manny", "hank", "ruth", "arnie", "jo", "tess", "brooke", "hana", "gene", "hal", "evelyn", "wes", "brandon", "devon", "ed", "kyle", "tasha", "andre", "vic", "linda", "ingrid", "may", "luis", "alicia", "howard", "dot"],
   "places": [
     { "id": "diner", "name": "the Lamplight Diner", "public": true, "wait": true },
     { "id": "diner_door", "name": "the sidewalk outside the Lamplight Diner", "public": true },
@@ -65,6 +65,15 @@
     { "id": "overpass", "name": "under the Route 9 overpass", "visible": false },
     { "id": "pike_house_door", "name": "the Pike house on Ash Street", "visible": false },
     { "id": "novak_house_door", "name": "the Novak house on Linden Street", "visible": false },
-    { "id": "greene_house_door", "name": "the Greene house on Tanner Street", "visible": false }
+    { "id": "greene_house_door", "name": "the Greene house on Tanner Street", "visible": false },
+    { "id": "halloran_door", "name": "Halloran's, the closed Five and Dime on Mill Street", "public": true },
+    { "id": "ames_house_door", "name": "Linda Ames's house on Pell Street", "visible": false },
+    { "id": "lindqvist_farm_door", "name": "the Lindqvist farm on County Road 6", "visible": false },
+    { "id": "vang_flat_door", "name": "the upstairs flat on Court Street", "visible": false },
+    { "id": "flats_luis_door", "name": "the walk-up on Pell Street", "visible": false },
+    { "id": "deputy_house_door", "name": "the county's house on Court Street", "visible": false },
+    { "id": "finch_house_door", "name": "the white house on Linden Street", "visible": false },
+    { "id": "savings_and_loan", "name": "the Savings and Loan on Mill Street", "public": true },
+    { "id": "hanrahan_house_door", "name": "the Hanrahan house on Ash Street", "visible": false }
   ]
 }
