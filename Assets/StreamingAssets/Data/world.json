@@ -10,7 +10,7 @@
     "gossip_time": "16:00"
   },
   "life": "tyler",
-  "locals": ["tyler", "cody", "elena", "rick", "deb", "walt", "sam", "nadia", "dani", "jonah", "marcus", "chloe", "dale", "sunny", "priya", "ken", "manny", "hank", "ruth", "arnie", "jo", "tess"],
+  "locals": ["tyler", "cody", "elena", "rick", "deb", "walt", "sam", "nadia", "dani", "jonah", "marcus", "chloe", "dale", "sunny", "priya", "ken", "manny", "hank", "ruth", "arnie", "jo", "tess", "brooke"],
   "places": [
     { "id": "diner", "name": "the Lamplight Diner", "public": true, "wait": true },
     { "id": "diner_door", "name": "the sidewalk outside the Lamplight Diner", "public": true },
@@ -55,6 +55,7 @@
     { "id": "rectory_door", "name": "the parish house next to St. Brigid's", "visible": false },
     { "id": "corbin_falls", "name": "Corbin Falls", "visible": false },
     { "id": "jo_home_door", "name": "the Petrakis house on Court Street", "visible": false },
-    { "id": "tran_house_door", "name": "the Tran house on Court Street", "visible": false }
+    { "id": "tran_house_door", "name": "the Tran house on Court Street", "visible": false },
+    { "id": "darrow_house_door", "name": "the Darrow house on Ridge Avenue", "visible": false }
   ]
 }

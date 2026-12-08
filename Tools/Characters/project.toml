@@ -385,3 +385,17 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Brooke Darrow, 23, the landlord's daughter from the Ridge (concept Brooke_ref_8214)
+[assets.Brooke_st]
+prompt = "Brooke (SkinTokens rig)"
+height = 1.75
+seed = 8214
+image = "concepts/Brooke.png"
+rig = "skintokens"
+
+[assets.Brooke_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }

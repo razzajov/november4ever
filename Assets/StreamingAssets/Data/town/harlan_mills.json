@@ -1127,6 +1127,23 @@
    "wall": "siding_white"
   },
   {
+   "id": "darrow_house",
+   "name": "The Darrow house",
+   "district": "ridge",
+   "street": "ridge",
+   "at": 150,
+   "side": "north",
+   "kind": "building",
+   "frontage": 16,
+   "depth": 12,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "brick_tan"
+  },
+  {
    "id": "ridge_lookout",
    "name": "Ridge lookout",
    "district": "ridge",

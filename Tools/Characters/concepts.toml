@@ -875,3 +875,69 @@ prompt = "A completely different woman. Tess, a 22 year old waitress in a small 
 style_ref = "concepts/Dani.png"
 pose_ref = false
 seed = 8104
+
+# Brooke Darrow, 23, the landlord's daughter from the Ridge (look brief: Data/locals/brooke.json)
+[assets.Brooke_ref_8201]
+prompt = "A completely different woman. Brooke, a 23 year old landlord's daughter in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: tall and long-limbed, about 175 cm, slim with a swimmer's broad straight shoulders. Pale fair skin with a hint of pink at the nose, grey-green eyes, defined high cheekbones, no make-up. Long straight ash-blonde hair worn down past the shoulders, coming out from under a plain grey knit beanie hat. A worn waxed olive-green field jacket, slightly too big, worn open, over a chunky cream cable-knit fisherman's sweater, faded blue jeans, tan lace-up leather work boots. A small black film camera hangs on a thin strap at her chest. Bare hands sticking out of the cuffs. No scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Tess.png"
+pose_ref = false
+seed = 8201
+[assets.Brooke_ref_8202]
+prompt = "A completely different woman. Brooke, a 23 year old landlord's daughter in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: tall and long-limbed, about 175 cm, slim with a swimmer's broad straight shoulders. Pale fair skin with a hint of pink at the nose, grey-green eyes, defined high cheekbones, no make-up. Long straight ash-blonde hair worn down past the shoulders, coming out from under a plain grey knit beanie hat. A worn waxed olive-green field jacket, slightly too big, worn open, over a chunky cream cable-knit fisherman's sweater, faded blue jeans, tan lace-up leather work boots. A small black film camera hangs on a thin strap at her chest. Bare hands sticking out of the cuffs. No scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Chloe.png"
+pose_ref = false
+seed = 8202
+[assets.Brooke_ref_8203]
+prompt = "A completely different woman. Brooke, a 23 year old landlord's daughter in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: tall and long-limbed, about 175 cm, slim with a swimmer's broad straight shoulders. Pale fair skin with a hint of pink at the nose, grey-green eyes, defined high cheekbones, no make-up. Long straight ash-blonde hair worn down past the shoulders, coming out from under a plain grey knit beanie hat. A worn waxed olive-green field jacket, slightly too big, worn open, over a chunky cream cable-knit fisherman's sweater, faded blue jeans, tan lace-up leather work boots. A small black film camera hangs on a thin strap at her chest. Bare hands sticking out of the cuffs. No scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Priya.png"
+pose_ref = false
+seed = 8203
+[assets.Brooke_ref_8204]
+prompt = "A completely different woman. Brooke, a 23 year old landlord's daughter in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: tall and long-limbed, about 175 cm, slim with a swimmer's broad straight shoulders. Pale fair skin with a hint of pink at the nose, grey-green eyes, defined high cheekbones, no make-up. Long straight ash-blonde hair worn down past the shoulders, coming out from under a plain grey knit beanie hat. A worn waxed olive-green field jacket, slightly too big, worn open, over a chunky cream cable-knit fisherman's sweater, faded blue jeans, tan lace-up leather work boots. A small black film camera hangs on a thin strap at her chest. Bare hands sticking out of the cuffs. No scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 8204
+
+# Hana Cho, 24, agency temp picker on Ken's night shift (look brief: Data/locals/hana.json)
+[assets.Hana_ref_9101]
+prompt = "A completely different woman. Hana, a 24 year old Korean-American night-shift warehouse worker in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: about 165 cm, slight, slim and straight-backed. Korean features: smooth light skin with a warm undertone, dark narrow very direct eyes, a straight nose, defined high cheekbones, a small chin, dark plum lip balm. A sharp glossy jet-black chin-length bob, tucked behind one ear on one side, the other side falling forward along the cheek. A black padded puffer coat reaching mid-thigh, worn open over a plain grey hoodie, slim black work trousers, very clean white trainers. Bare hands sticking out of the cuffs. No hat, no scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Tess.png"
+pose_ref = false
+seed = 9101
+[assets.Hana_ref_9102]
+prompt = "A completely different woman. Hana, a 24 year old Korean-American night-shift warehouse worker in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: about 165 cm, slight, slim and straight-backed. Korean features: smooth light skin with a warm undertone, dark narrow very direct eyes, a straight nose, defined high cheekbones, a small chin, dark plum lip balm. A sharp glossy jet-black chin-length bob, tucked behind one ear on one side, the other side falling forward along the cheek. A black padded puffer coat reaching mid-thigh, worn open over a plain grey hoodie, slim black work trousers, very clean white trainers. Bare hands sticking out of the cuffs. No hat, no scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Priya.png"
+pose_ref = false
+seed = 9102
+[assets.Hana_ref_9103]
+prompt = "A completely different woman. Hana, a 24 year old Korean-American night-shift warehouse worker in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: about 165 cm, slight, slim and straight-backed. Korean features: smooth light skin with a warm undertone, dark narrow very direct eyes, a straight nose, defined high cheekbones, a small chin, dark plum lip balm. A sharp glossy jet-black chin-length bob, tucked behind one ear on one side, the other side falling forward along the cheek. A black padded puffer coat reaching mid-thigh, worn open over a plain grey hoodie, slim black work trousers, very clean white trainers. Bare hands sticking out of the cuffs. No hat, no scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Tess.png"
+pose_ref = false
+seed = 9103
+[assets.Hana_ref_9104]
+prompt = "A completely different woman. Hana, a 24 year old Korean-American night-shift warehouse worker in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: about 165 cm, slight, slim and straight-backed. Korean features: smooth light skin with a warm undertone, dark narrow very direct eyes, a straight nose, defined high cheekbones, a small chin, dark plum lip balm. A sharp glossy jet-black chin-length bob, tucked behind one ear on one side, the other side falling forward along the cheek. A black padded puffer coat reaching mid-thigh, worn open over a plain grey hoodie, slim black work trousers, very clean white trainers. Bare hands sticking out of the cuffs. No hat, no scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 9104
+
+# Brooke round 2: round 1 hair came out silver-grey
+[assets.Brooke_ref_8211]
+prompt = "A completely different woman. Brooke, a 23 year old landlord's daughter in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: tall and long-limbed, about 175 cm, slim with a swimmer's broad straight shoulders. Pale fair skin with a hint of pink at the nose, grey-green eyes, defined high cheekbones, no make-up. Long straight dirty-blonde hair, a warm honey and ash blonde with darker roots, clearly blonde and youthful, not grey, not silver, not white, worn down past the shoulders, coming out from under a plain grey knit beanie hat. A worn waxed olive-green cotton field jacket with four flap pockets and a corduroy collar, slightly too big, worn open, not padded, not quilted, over a chunky cream cable-knit fisherman's sweater, faded blue jeans, tan lace-up leather work boots. A small black film camera hangs on a thin strap at her chest. Bare hands sticking out of the cuffs. No scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Tess.png"
+pose_ref = false
+seed = 8211
+[assets.Brooke_ref_8212]
+prompt = "A completely different woman. Brooke, a 23 year old landlord's daughter in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: tall and long-limbed, about 175 cm, slim with a swimmer's broad straight shoulders. Pale fair skin with a hint of pink at the nose, grey-green eyes, defined high cheekbones, no make-up. Long straight dirty-blonde hair, a warm honey and ash blonde with darker roots, clearly blonde and youthful, not grey, not silver, not white, worn down past the shoulders, coming out from under a plain grey knit beanie hat. A worn waxed olive-green cotton field jacket with four flap pockets and a corduroy collar, slightly too big, worn open, not padded, not quilted, over a chunky cream cable-knit fisherman's sweater, faded blue jeans, tan lace-up leather work boots. A small black film camera hangs on a thin strap at her chest. Bare hands sticking out of the cuffs. No scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Chloe.png"
+pose_ref = false
+seed = 8212
+[assets.Brooke_ref_8213]
+prompt = "A completely different woman. Brooke, a 23 year old landlord's daughter in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: tall and long-limbed, about 175 cm, slim with a swimmer's broad straight shoulders. Pale fair skin with a hint of pink at the nose, grey-green eyes, defined high cheekbones, no make-up. Long straight dirty-blonde hair, a warm honey and ash blonde with darker roots, clearly blonde and youthful, not grey, not silver, not white, worn down past the shoulders, coming out from under a plain grey knit beanie hat. A worn waxed olive-green cotton field jacket with four flap pockets and a corduroy collar, slightly too big, worn open, not padded, not quilted, over a chunky cream cable-knit fisherman's sweater, faded blue jeans, tan lace-up leather work boots. A small black film camera hangs on a thin strap at her chest. Bare hands sticking out of the cuffs. No scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Chloe.png"
+pose_ref = false
+seed = 8213
+[assets.Brooke_ref_8214]
+prompt = "A completely different woman. Brooke, a 23 year old landlord's daughter in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: tall and long-limbed, about 175 cm, slim with a swimmer's broad straight shoulders. Pale fair skin with a hint of pink at the nose, grey-green eyes, defined high cheekbones, no make-up. Long straight dirty-blonde hair, a warm honey and ash blonde with darker roots, clearly blonde and youthful, not grey, not silver, not white, worn down past the shoulders, coming out from under a plain grey knit beanie hat. A worn waxed olive-green cotton field jacket with four flap pockets and a corduroy collar, slightly too big, worn open, not padded, not quilted, over a chunky cream cable-knit fisherman's sweater, faded blue jeans, tan lace-up leather work boots. A small black film camera hangs on a thin strap at her chest. Bare hands sticking out of the cuffs. No scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Tess.png"
+pose_ref = false
+seed = 8214
