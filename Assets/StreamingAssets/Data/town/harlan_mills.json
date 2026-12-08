@@ -1110,6 +1110,23 @@
    "wall": "siding_cream"
   },
   {
+   "id": "tran_house",
+   "name": "The Tran house",
+   "district": "flats",
+   "street": "court",
+   "at": -40,
+   "side": "east",
+   "kind": "building",
+   "frontage": 9,
+   "depth": 10,
+   "storeys": 1,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "siding_white"
+  },
+  {
    "id": "ridge_lookout",
    "name": "Ridge lookout",
    "district": "ridge",

@@ -853,3 +853,25 @@ prompt = "A completely different woman. Jo Petrakis, a Greek-American diner wait
 style_ref = "concepts/Chloe.png"
 pose_ref = false
 seed = 7414
+
+# Tess Tran, 22, evening waitress at the Lamplight (look brief: Data/locals/tess.json)
+[assets.Tess_ref_8101]
+prompt = "A completely different woman. Tess, a 22 year old waitress in a small American town, young-adult and genuinely beautiful in a grounded real-world way: small and slim, about 160 cm, quick and light on her feet. Mixed Vietnamese and Polish (Eurasian) features: warm light olive skin, dark wide-set almond eyes, a soft oval face with high cheekbones, a long upper lip, a crooked half grin. Glossy black hair with a brown cast, cut straight at the jaw in a blunt bob with a thick blunt fringe across the forehead. A worn brown corduroy work jacket, slightly too big, with a grey sheepskin collar, worn open over a navy and cream horizontally striped long-sleeved top, slim black jeans rolled at the ankle, red canvas high-top sneakers. Bare hands sticking out of the cuffs. No hat, no scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Chloe.png"
+pose_ref = false
+seed = 8101
+[assets.Tess_ref_8102]
+prompt = "A completely different woman. Tess, a 22 year old waitress in a small American town, young-adult and genuinely beautiful in a grounded real-world way: small and slim, about 160 cm, quick and light on her feet. Mixed Vietnamese and Polish (Eurasian) features: warm light olive skin, dark wide-set almond eyes, a soft oval face with high cheekbones, a long upper lip, a crooked half grin. Glossy black hair with a brown cast, cut straight at the jaw in a blunt bob with a thick blunt fringe across the forehead. A worn brown corduroy work jacket, slightly too big, with a grey sheepskin collar, worn open over a navy and cream horizontally striped long-sleeved top, slim black jeans rolled at the ankle, red canvas high-top sneakers. Bare hands sticking out of the cuffs. No hat, no scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Priya.png"
+pose_ref = false
+seed = 8102
+[assets.Tess_ref_8103]
+prompt = "A completely different woman. Tess, a 22 year old waitress in a small American town, young-adult and genuinely beautiful in a grounded real-world way: small and slim, about 160 cm, quick and light on her feet. Mixed Vietnamese and Polish (Eurasian) features: warm light olive skin, dark wide-set almond eyes, a soft oval face with high cheekbones, a long upper lip, a crooked half grin. Glossy black hair with a brown cast, cut straight at the jaw in a blunt bob with a thick blunt fringe across the forehead. A worn brown corduroy work jacket, slightly too big, with a grey sheepskin collar, worn open over a navy and cream horizontally striped long-sleeved top, slim black jeans rolled at the ankle, red canvas high-top sneakers. Bare hands sticking out of the cuffs. No hat, no scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 8103
+[assets.Tess_ref_8104]
+prompt = "A completely different woman. Tess, a 22 year old waitress in a small American town, young-adult and genuinely beautiful in a grounded real-world way: small and slim, about 160 cm, quick and light on her feet. Mixed Vietnamese and Polish (Eurasian) features: warm light olive skin, dark wide-set almond eyes, a soft oval face with high cheekbones, a long upper lip, a crooked half grin. Glossy black hair with a brown cast, cut straight at the jaw in a blunt bob with a thick blunt fringe across the forehead. A worn brown corduroy work jacket, slightly too big, with a grey sheepskin collar, worn open over a navy and cream horizontally striped long-sleeved top, slim black jeans rolled at the ankle, red canvas high-top sneakers. Bare hands sticking out of the cuffs. No hat, no scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Dani.png"
+pose_ref = false
+seed = 8104

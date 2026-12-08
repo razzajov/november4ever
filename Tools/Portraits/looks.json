@@ -158,5 +158,16 @@
     "irritated": "mildly unimpressed: a flat, tired, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep her red lipstick.",
     "distracted": "distracted: only the pupils glancing away to the side past the viewer, face blank and at rest, mouth closed. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep her red lipstick.",
     "sigh": "a calm tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep her red lipstick."
+  },
+  "tess": {
+    "look": "Tess, a strikingly beautiful 22 year old young woman, the prettiest girl in town, like a young actress in an indie film, mixed Vietnamese and Polish, a grown woman with an adult face: smooth luminous warm light olive skin, a delicate heart-shaped face with high defined cheekbones and a neat small chin, large dark wide-set almond eyes with long dark lashes and a bright catchlight, softly arched dark brows, full soft pink lips with a defined cupid's bow, a small straight nose, a hint of natural rosy blush, glossy straight black hair with a brown cast in a sleek jaw-length blunt bob with a thick straight glossy fringe to the eyebrows, a worn brown corduroy work jacket with a grey sheepskin collar over a navy and cream striped long-sleeved top, flattering soft light on her face, painted from life in a bare studio against an empty smooth pale grey painted backdrop",
+    "neutral": "quick and watchful: face at rest, mouth closed, looking at the viewer",
+    "smirk": "a crooked closed-mouth half grin, one corner of the mouth higher, eyes amused and sizing the viewer up, charming",
+    "warm": "a wide crooked grin showing her teeth, eyes bright and creased, at her most likeable and beautiful. Eyes clear and dry, no tears.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still. Eyebrows level and almost at rest, not knitted together, a completely smooth young forehead, no new wrinkles, eyes clear and dry.",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, a completely smooth young forehead, no new wrinkles, eyes clear and dry.",
+    "irritated": "mildly unimpressed: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, a completely smooth young forehead, no new wrinkles, eyes clear and dry.",
+    "distracted": "distracted: only the pupils glancing up and away to the side past the viewer, as if reading a sign on a building, face blank and at rest, mouth closed. Eyebrows level and almost at rest, not knitted together, a completely smooth young forehead, no new wrinkles, eyes clear and dry.",
+    "sigh": "a calm tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, a completely smooth young forehead, no new wrinkles, eyes clear and dry."
   }
 }
