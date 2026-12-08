@@ -1093,6 +1093,23 @@
    "wall": "siding_white"
   },
   {
+   "id": "jo_home",
+   "name": "The Petrakis house",
+   "district": "flats",
+   "street": "court",
+   "at": -80,
+   "side": "east",
+   "kind": "building",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 1,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "siding_cream"
+  },
+  {
    "id": "ridge_lookout",
    "name": "Ridge lookout",
    "district": "ridge",

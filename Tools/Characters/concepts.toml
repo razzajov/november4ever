@@ -811,3 +811,45 @@ prompt = "A completely different man, not a woman, no oxygen tube, no hoodie. Ar
 style_ref = "concepts/Rick.png"
 pose_ref = false
 seed = 7304
+# Jo Petrakis, 52, day waitress at the Lamplight (look brief: Data/locals/jo.json)
+[assets.Jo_ref_7401]
+prompt = "A completely different woman. Jo, a 52 year old Greek-American diner waitress in a small American town, warm and handsome: small and sturdy, strong forearms. Olive skin, high colour in her cheeks, a strong nose, dark brown eyes with laugh lines, red lipstick, thick black hair with a wide streak of grey at the front twisted up at the back of the head, a small gold cross necklace, clearly in her early fifties. A pale blue short-sleeved waitress blouse with a white collar, a short black waist apron, black trousers, black flat work shoes. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Deb.png"
+pose_ref = false
+seed = 7401
+[assets.Jo_ref_7402]
+prompt = "A completely different woman. Jo, a 52 year old Greek-American diner waitress in a small American town, warm and handsome: small and sturdy, strong forearms. Olive skin, high colour in her cheeks, a strong nose, dark brown eyes with laugh lines, red lipstick, thick black hair with a wide streak of grey at the front twisted up at the back of the head, a small gold cross necklace, clearly in her early fifties. A pale blue short-sleeved waitress blouse with a white collar, a short black waist apron, black trousers, black flat work shoes. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Deb.png"
+pose_ref = false
+seed = 7402
+[assets.Jo_ref_7403]
+prompt = "A completely different woman. Jo, a 52 year old Greek-American diner waitress in a small American town, warm and handsome: small and sturdy, strong forearms. Olive skin, high colour in her cheeks, a strong nose, dark brown eyes with laugh lines, red lipstick, thick black hair with a wide streak of grey at the front twisted up at the back of the head, a small gold cross necklace, clearly in her early fifties. A pale blue short-sleeved waitress blouse with a white collar, a short black waist apron, black trousers, black flat work shoes. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 7403
+[assets.Jo_ref_7404]
+prompt = "A completely different woman. Jo, a 52 year old Greek-American diner waitress in a small American town, warm and handsome: small and sturdy, strong forearms. Olive skin, high colour in her cheeks, a strong nose, dark brown eyes with laugh lines, red lipstick, thick black hair with a wide streak of grey at the front twisted up at the back of the head, a small gold cross necklace, clearly in her early fifties. A pale blue short-sleeved waitress blouse with a white collar, a short black waist apron, black trousers, black flat work shoes. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 7404
+# Jo round 2: older, red lipstick, grey streak, short waist apron
+[assets.Jo_ref_7411]
+prompt = "A completely different woman. Jo Petrakis, a Greek-American diner waitress clearly in her early fifties, 52 years old, a handsome middle-aged woman with a lived-in face: small and sturdy, a little broad in the hips, strong forearms. Olive Mediterranean skin, rosy cheeks, a strong prominent nose, dark brown eyes with laugh lines, bright red lipstick, thick black hair with a broad white-grey streak at the front, pinned up at the back of the head, a small gold cross necklace. A pale blue short-sleeved waitress blouse with a white collar, a short black waist apron only from the waist to mid-thigh, black trousers, black flat work shoes. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Deb.png"
+pose_ref = false
+seed = 7411
+[assets.Jo_ref_7412]
+prompt = "A completely different woman. Jo Petrakis, a Greek-American diner waitress clearly in her early fifties, 52 years old, a handsome middle-aged woman with a lived-in face: small and sturdy, a little broad in the hips, strong forearms. Olive Mediterranean skin, rosy cheeks, a strong prominent nose, dark brown eyes with laugh lines, bright red lipstick, thick black hair with a broad white-grey streak at the front, pinned up at the back of the head, a small gold cross necklace. A pale blue short-sleeved waitress blouse with a white collar, a short black waist apron only from the waist to mid-thigh, black trousers, black flat work shoes. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Deb.png"
+pose_ref = false
+seed = 7412
+[assets.Jo_ref_7413]
+prompt = "A completely different woman. Jo Petrakis, a Greek-American diner waitress clearly in her early fifties, 52 years old, a handsome middle-aged woman with a lived-in face: small and sturdy, a little broad in the hips, strong forearms. Olive Mediterranean skin, rosy cheeks, a strong prominent nose, dark brown eyes with laugh lines, bright red lipstick, thick black hair with a broad white-grey streak at the front, pinned up at the back of the head, a small gold cross necklace. A pale blue short-sleeved waitress blouse with a white collar, a short black waist apron only from the waist to mid-thigh, black trousers, black flat work shoes. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 7413
+[assets.Jo_ref_7414]
+prompt = "A completely different woman. Jo Petrakis, a Greek-American diner waitress clearly in her early fifties, 52 years old, a handsome middle-aged woman with a lived-in face: small and sturdy, a little broad in the hips, strong forearms. Olive Mediterranean skin, rosy cheeks, a strong prominent nose, dark brown eyes with laugh lines, bright red lipstick, thick black hair with a broad white-grey streak at the front, pinned up at the back of the head, a small gold cross necklace. A pale blue short-sleeved waitress blouse with a white collar, a short black waist apron only from the waist to mid-thigh, black trousers, black flat work shoes. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Chloe.png"
+pose_ref = false
+seed = 7414
