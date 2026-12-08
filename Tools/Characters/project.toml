@@ -408,6 +408,10 @@ seed = 9103
 image = "concepts/Hana.png"
 rig = "skintokens"
 
+[assets.Hana_st.build]
+width = 0.88
+arms = 0.95
+
 [assets.Hana_st.motions]
 idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
