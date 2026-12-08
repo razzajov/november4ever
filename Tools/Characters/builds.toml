@@ -1,0 +1,120 @@
+# Proposed body builds, one per local, from their written looks (Assets/StreamingAssets/Data/locals/*.json).
+# NOT applied yet: each local gets its own rebuild thread. To apply one, copy its table into project.toml as
+#   [assets.<Name>_st.build]
+# and rerun from cleanup (python -m assetpipe run <project.toml> <Name>_st --from cleanup), then finish_anim.py
+# and the Unity rebuild as usual. Keys are documented in D:\Projects\Asset-Pipeline\README.md ("Body build").
+#
+# "now" = torso half-width at the waist / height, measured on the current raw mesh (2026-12-08). It includes
+# clothing, so a big coat reads wide: Deb, Hana and Priya look broad today only because of oversized coats.
+# Typical value 0.11-0.12. Values below lean on the written look more than on that number.
+#
+# Build mannequins for concept build_ref: skeleton/build_base_man.glb and build_base_woman.glb (Jonah's and Elena's
+# cleaned meshes, geometry only). Set [concept] build_template = "skeleton/build_base_man.glb" to use one.
+
+# ---- heavier
+[Rick]      # 56, "heavyset", gut, broad shoulders, thick forearms (~120 kg). now 0.120
+width = 1.18
+shoulders = 1.06
+belly = 0.30
+arms = 1.12
+
+[Sunny]     # 46, "medium height and solid, a belly" (~95 kg). now 0.120, came out lean
+width = 1.14
+belly = 0.25
+arms = 1.08
+
+[Dale]      # 43, "thick-set", "a belly he calls the warranty". No model yet: use when he is built
+width = 1.15
+belly = 0.22
+shoulders = 1.04
+
+[Jo]        # 52, "small and sturdy, strong forearms". now 0.098, reads slim
+width = 1.10
+hips = 1.08
+belly = 0.08
+arms = 1.10
+
+[Marcus]    # 41, "big through the shoulders and a little heavy through the middle", 6'1". now 0.125
+width = 1.08
+shoulders = 1.10
+belly = 0.10
+arms = 1.10
+
+[Sam]       # 48, "tall and broad through the shoulders, gone a little soft at the middle". now 0.107
+width = 1.06
+shoulders = 1.08
+belly = 0.08
+
+[Manny]     # 39, "short and compact". now 0.128
+width = 1.04
+shoulders = 1.03
+
+[Dani]      # 24, small, round-faced, puffy coat two sizes too big. now 0.109
+width = 1.05
+hips = 1.05
+
+# ---- built, not heavy
+[Jonah]     # 29, "tall and broad through the shoulders from ten years of lifting salt bags". now 0.112
+shoulders = 1.10
+width = 1.03
+arms = 1.08
+
+[Brooke]    # 23, tall, long-limbed, "a swimmer's shoulders". now 0.124 (oversized field jacket)
+shoulders = 1.08
+hips = 0.96
+
+[Arnie]     # 64, "lean gone a bit soft at the middle", very straight. now 0.120
+width = 0.98
+belly = 0.08
+
+# ---- slighter
+[Tyler]     # 19, "lanky", "a bit underfed"
+width = 0.92
+shoulders = 0.97
+arms = 0.92
+legs = 0.94
+
+[Walt]      # 63, "a big man once; the frame is still there with less in it" (COPD). now 0.128
+width = 0.95
+shoulders = 1.06
+arms = 0.92
+legs = 0.92
+
+[Hank]      # 68, "tall and once big, now stooped and lean", enormous hands. now 0.120
+width = 0.94
+shoulders = 1.04
+arms = 0.95
+legs = 0.92
+
+[Ken]       # 52, "lean and slightly stooped". now 0.122
+width = 0.94
+shoulders = 0.98
+
+[Nadia]     # 26, tall, long neck, runs. now 0.097
+width = 0.95
+legs = 0.95
+
+[Ruth]      # 64, "tall, straight-backed and slender". now 0.107
+width = 0.94
+legs = 0.95
+
+[Hana]      # 24, "slight and straight-backed", forearms from lifting boxes. now 0.133 (long padded coat)
+width = 0.92
+arms = 0.96
+
+[Priya]     # 18, "narrow shoulders". now 0.157 (long puffer)
+width = 0.92
+shoulders = 0.94
+
+[Deb]       # 44, "small and wiry", parka two sizes too big. now 0.130 (the parka)
+width = 0.94
+arms = 0.92
+legs = 0.90
+
+[Tess]      # 22, "small and quick". now 0.124
+width = 0.95
+
+# ---- leave as built (no table needed)
+# Elena (27, slim, now 0.092), Chloe (27, tall, fitted coat, now 0.089): already the narrowest; a fitted coat reads right.
+# Cody (11, "small for eleven and all elbows"): the size comes from height 1.42; his puffer is meant to be three sizes too big.
+# Riley: has a model but is not in world.json any more; skip.
