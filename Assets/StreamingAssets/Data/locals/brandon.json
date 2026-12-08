@@ -101,7 +101,7 @@
   "when_player_is": { "tyler": { "knows_player": "Tyler Brandt. You coached him at twelve. All elbows, good hands. Cooks your eggs at half five now. You worry about him and have never said so.", "start_warmth": 58, "start_trust": 30 } },
   "start_warmth": 52,
   "start_trust": 24,
-  "start_mood": "good",
+  "start_mood": "warm",
   "home": "pike_house_door",
   "schedule": [
     {

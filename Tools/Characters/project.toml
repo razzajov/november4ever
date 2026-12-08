@@ -550,3 +550,106 @@ sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", t
 width = 1.15
 belly = 0.22
 shoulders = 1.04
+
+# Gene Pruitt, 55, Pruitt Salvage (concept Gene_ref_9401; batch 1 thread)
+[assets.Gene_st]
+prompt = "Gene (SkinTokens rig)"
+height = 1.8
+seed = 9401
+image = "concepts/Gene.png"
+rig = "skintokens"
+
+[assets.Gene_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "square and heavy through the chest and forearms", "a working belly"
+[assets.Gene_st.build]
+width = 1.15
+shoulders = 1.05
+belly = 0.22
+arms = 1.12
+
+# Hal Pruitt, 88, Birchwood House (concept Hal_ref_9413; batch 1 thread)
+[assets.Hal_st]
+prompt = "Hal (SkinTokens rig)"
+height = 1.78
+seed = 9413
+image = "concepts/Hal.png"
+rig = "skintokens"
+
+[assets.Hal_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "still tall", "all long bones", stooped
+[assets.Hal_st.build]
+width = 0.88
+shoulders = 0.97
+arms = 0.92
+legs = 0.92
+
+# Evelyn Harlan, 79, Harlan House (concept Evelyn_ref_9424; batch 1 thread)
+[assets.Evelyn_st]
+prompt = "Evelyn (SkinTokens rig)"
+height = 1.73
+seed = 9424
+image = "concepts/Evelyn.png"
+rig = "skintokens"
+
+[assets.Evelyn_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "tall and very straight, thin as a coat hanger" (the mink adds bulk)
+[assets.Evelyn_st.build]
+width = 0.9
+arms = 0.92
+legs = 0.92
+
+# Wes Tully, 22, Pruitt Salvage yard hand (concept Wes_ref_9433; batch 1 thread)
+[assets.Wes_st]
+prompt = "Wes (SkinTokens rig)"
+height = 1.83
+seed = 9433
+image = "concepts/Wes.png"
+rig = "skintokens"
+
+[assets.Wes_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "six foot, lean and rangy, built by work"
+[assets.Wes_st.build]
+width = 0.95
+shoulders = 1.03
+legs = 0.95
+
+# Brandon Pike, 28, county road crew (concept Brandon_ref_9442; batch 1 thread)
+[assets.Brandon_st]
+prompt = "Brandon (SkinTokens rig)"
+height = 1.91
+seed = 9442
+image = "concepts/Brandon.png"
+rig = "skintokens"
+
+[assets.Brandon_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "six foot three and broad, a big man"
+[assets.Brandon_st.build]
+width = 1.12
+shoulders = 1.1
+arms = 1.12
+chest = 0.08

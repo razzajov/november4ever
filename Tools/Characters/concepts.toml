@@ -962,3 +962,113 @@ prompt = "A completely different man, not a woman, no apron, no oxygen tube. Dal
 style_ref = "concepts/Jonah.png"
 pose_ref = false
 seed = 9304
+
+# Gene Pruitt, 55, Pruitt Salvage (look: Docs/locals/gene.md, everyday look; batch 1 thread)
+[assets.Gene_ref_9401]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube. Gene, a 55 year old scrapyard owner in a small American town, solid and heavy, a plain working man: square and heavy through the chest and forearms, about 180 cm and about 105 kg, a working belly, thick neck. A square weathered face with ruddy cheeks, pale grey eyes, a short grey crew cut, a thick grey moustache, clean-shaven jaw, clearly in his mid fifties. A green-and-yellow farm-supply baseball cap worn forwards, a brown canvas work coat with a dark brown corduroy collar worn open over a grey hooded sweatshirt with the hood down flat, worn blue jeans shiny at the thighs, brown steel-toe work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 9401
+[assets.Gene_ref_9402]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube. Gene, a 55 year old scrapyard owner in a small American town, solid and heavy, a plain working man: square and heavy through the chest and forearms, about 180 cm and about 105 kg, a working belly, thick neck. A square weathered face with ruddy cheeks, pale grey eyes, a short grey crew cut, a thick grey moustache, clean-shaven jaw, clearly in his mid fifties. A green-and-yellow farm-supply baseball cap worn forwards, a brown canvas work coat with a dark brown corduroy collar worn open over a grey hooded sweatshirt with the hood down flat, worn blue jeans shiny at the thighs, brown steel-toe work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Hank.png"
+pose_ref = false
+seed = 9402
+[assets.Gene_ref_9403]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube. Gene, a 55 year old scrapyard owner in a small American town, solid and heavy, a plain working man: square and heavy through the chest and forearms, about 180 cm and about 105 kg, a working belly, thick neck. A square weathered face with ruddy cheeks, pale grey eyes, a short grey crew cut, a thick grey moustache, clean-shaven jaw, clearly in his mid fifties. A green-and-yellow farm-supply baseball cap worn forwards, a brown canvas work coat with a dark brown corduroy collar worn open over a grey hooded sweatshirt with the hood down flat, worn blue jeans shiny at the thighs, brown steel-toe work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Dale.png"
+pose_ref = false
+seed = 9403
+[assets.Gene_ref_9404]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube. Gene, a 55 year old scrapyard owner in a small American town, solid and heavy, a plain working man: square and heavy through the chest and forearms, about 180 cm and about 105 kg, a working belly, thick neck. A square weathered face with ruddy cheeks, pale grey eyes, a short grey crew cut, a thick grey moustache, clean-shaven jaw, clearly in his mid fifties. A green-and-yellow farm-supply baseball cap worn forwards, a brown canvas work coat with a dark brown corduroy collar worn open over a grey hooded sweatshirt with the hood down flat, worn blue jeans shiny at the thighs, brown steel-toe work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 9404
+
+# Hal Pruitt, 88, Birchwood House room 9 (look: Docs/locals/hal.md, everyday look; batch 1 thread)
+[assets.Hal_ref_9411]
+prompt = "A completely different man, not a woman, no oxygen tube, no jacket. Hal, a frail 88 year old retired mill foreman in a care home, very old: tall and bony, about 178 cm, all long bones, thin, shoulders a little stooped. A big bald head with liver spots and a fringe of white hair around the sides, very large ears, bright pale blue eyes, a long lined face, clean-shaven, deep wrinkles, clearly in his late eighties. A brown knitted cardigan with leather buttons over a red-and-grey checked flannel shirt buttoned to the neck, grey wool trousers held up by a belt and braces, brown felt slippers. Big knuckled hands. No glasses, no hat, no cane, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 9411
+[assets.Hal_ref_9412]
+prompt = "A completely different man, not a woman, no oxygen tube, no jacket. Hal, a frail 88 year old retired mill foreman in a care home, very old: tall and bony, about 178 cm, all long bones, thin, shoulders a little stooped. A big bald head with liver spots and a fringe of white hair around the sides, very large ears, bright pale blue eyes, a long lined face, clean-shaven, deep wrinkles, clearly in his late eighties. A brown knitted cardigan with leather buttons over a red-and-grey checked flannel shirt buttoned to the neck, grey wool trousers held up by a belt and braces, brown felt slippers. Big knuckled hands. No glasses, no hat, no cane, no bag, nothing in the hands."
+style_ref = "concepts/Arnie.png"
+pose_ref = false
+seed = 9412
+[assets.Hal_ref_9413]
+prompt = "A completely different man, not a woman, no oxygen tube, no jacket. Hal, a frail 88 year old retired mill foreman in a care home, very old: tall and bony, about 178 cm, all long bones, thin, shoulders a little stooped. A big bald head with liver spots and a fringe of white hair around the sides, very large ears, bright pale blue eyes, a long lined face, clean-shaven, deep wrinkles, clearly in his late eighties. A brown knitted cardigan with leather buttons over a red-and-grey checked flannel shirt buttoned to the neck, grey wool trousers held up by a belt and braces, brown felt slippers. Big knuckled hands. No glasses, no hat, no cane, no bag, nothing in the hands."
+style_ref = "concepts/Hank.png"
+pose_ref = false
+seed = 9413
+[assets.Hal_ref_9414]
+prompt = "A completely different man, not a woman, no oxygen tube, no jacket. Hal, a frail 88 year old retired mill foreman in a care home, very old: tall and bony, about 178 cm, all long bones, thin, shoulders a little stooped. A big bald head with liver spots and a fringe of white hair around the sides, very large ears, bright pale blue eyes, a long lined face, clean-shaven, deep wrinkles, clearly in his late eighties. A brown knitted cardigan with leather buttons over a red-and-grey checked flannel shirt buttoned to the neck, grey wool trousers held up by a belt and braces, brown felt slippers. Big knuckled hands. No glasses, no hat, no cane, no bag, nothing in the hands."
+style_ref = "concepts/Ken.png"
+pose_ref = false
+seed = 9414
+
+# Evelyn Harlan, 79, Harlan House (look: Docs/locals/evelyn.md, everyday look; batch 1 thread)
+[assets.Evelyn_ref_9421]
+prompt = "A completely different woman, not a man, no scarf. Evelyn, a 79 year old wealthy old lady in a small American town, the last of the old family, handsome rather than pretty: tall, very straight-backed and thin, about 173 cm. A long pale face with high cheekbones, a strong nose, clear grey eyes, fine wrinkles, white hair pulled back in a neat low knot at the nape, clearly in her late seventies, pale skin. A long dark brown mink fur coat to below the knee, worn open over a grey wool skirt suit and a cream silk blouse buttoned to the neck, thick dark stockings, polished black lace-up shoes, black leather gloves. No hat, no cane, no bag, nothing in the hands."
+style_ref = "concepts/Ruth.png"
+pose_ref = false
+seed = 9421
+[assets.Evelyn_ref_9422]
+prompt = "A completely different woman, not a man, no scarf. Evelyn, a 79 year old wealthy old lady in a small American town, the last of the old family, handsome rather than pretty: tall, very straight-backed and thin, about 173 cm. A long pale face with high cheekbones, a strong nose, clear grey eyes, fine wrinkles, white hair pulled back in a neat low knot at the nape, clearly in her late seventies, pale skin. A long dark brown mink fur coat to below the knee, worn open over a grey wool skirt suit and a cream silk blouse buttoned to the neck, thick dark stockings, polished black lace-up shoes, black leather gloves. No hat, no cane, no bag, nothing in the hands."
+style_ref = "concepts/Jo.png"
+pose_ref = false
+seed = 9422
+[assets.Evelyn_ref_9423]
+prompt = "A completely different woman, not a man, no scarf. Evelyn, a 79 year old wealthy old lady in a small American town, the last of the old family, handsome rather than pretty: tall, very straight-backed and thin, about 173 cm. A long pale face with high cheekbones, a strong nose, clear grey eyes, fine wrinkles, white hair pulled back in a neat low knot at the nape, clearly in her late seventies, pale skin. A long dark brown mink fur coat to below the knee, worn open over a grey wool skirt suit and a cream silk blouse buttoned to the neck, thick dark stockings, polished black lace-up shoes, black leather gloves. No hat, no cane, no bag, nothing in the hands."
+style_ref = "concepts/Ken.png"
+pose_ref = false
+seed = 9423
+[assets.Evelyn_ref_9424]
+prompt = "A completely different woman, not a man, no scarf. Evelyn, a 79 year old wealthy old lady in a small American town, the last of the old family, handsome rather than pretty: tall, very straight-backed and thin, about 173 cm. A long pale face with high cheekbones, a strong nose, clear grey eyes, fine wrinkles, white hair pulled back in a neat low knot at the nape, clearly in her late seventies, pale skin. A long dark brown mink fur coat to below the knee, worn open over a grey wool skirt suit and a cream silk blouse buttoned to the neck, thick dark stockings, polished black lace-up shoes, black leather gloves. No hat, no cane, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 9424
+
+# Wes Tully, 22, Pruitt Salvage yard hand (look: Docs/locals/wes.md, everyday look; batch 1 thread)
+[assets.Wes_ref_9431]
+prompt = "A completely different man, not a woman, no beard. Wes, a 22 year old yard hand at a scrapyard in a small American town, genuinely good-looking, like a young actor in an indie film: six foot, about 183 cm, lean and rangy, built by work. A lean handsome young face, a strong jaw with light stubble, straight dark brows, light grey-blue eyes, dark blond hair cut very short, pale windburned skin, a thin scar through the upper lip, clearly in his early twenties. A black knit beanie, a brown duck canvas work jacket with a blanket lining worn open, a grey hooded sweatshirt underneath with the hood down flat, faded blue jeans, scuffed brown work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Jonah.png"
+pose_ref = false
+seed = 9431
+[assets.Wes_ref_9432]
+prompt = "A completely different man, not a woman, no beard. Wes, a 22 year old yard hand at a scrapyard in a small American town, genuinely good-looking, like a young actor in an indie film: six foot, about 183 cm, lean and rangy, built by work. A lean handsome young face, a strong jaw with light stubble, straight dark brows, light grey-blue eyes, dark blond hair cut very short, pale windburned skin, a thin scar through the upper lip, clearly in his early twenties. A black knit beanie, a brown duck canvas work jacket with a blanket lining worn open, a grey hooded sweatshirt underneath with the hood down flat, faded blue jeans, scuffed brown work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Marcus.png"
+pose_ref = false
+seed = 9432
+[assets.Wes_ref_9433]
+prompt = "A completely different man, not a woman, no beard. Wes, a 22 year old yard hand at a scrapyard in a small American town, genuinely good-looking, like a young actor in an indie film: six foot, about 183 cm, lean and rangy, built by work. A lean handsome young face, a strong jaw with light stubble, straight dark brows, light grey-blue eyes, dark blond hair cut very short, pale windburned skin, a thin scar through the upper lip, clearly in his early twenties. A black knit beanie, a brown duck canvas work jacket with a blanket lining worn open, a grey hooded sweatshirt underneath with the hood down flat, faded blue jeans, scuffed brown work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Sam.png"
+pose_ref = false
+seed = 9433
+[assets.Wes_ref_9434]
+prompt = "A completely different man, not a woman, no beard. Wes, a 22 year old yard hand at a scrapyard in a small American town, genuinely good-looking, like a young actor in an indie film: six foot, about 183 cm, lean and rangy, built by work. A lean handsome young face, a strong jaw with light stubble, straight dark brows, light grey-blue eyes, dark blond hair cut very short, pale windburned skin, a thin scar through the upper lip, clearly in his early twenties. A black knit beanie, a brown duck canvas work jacket with a blanket lining worn open, a grey hooded sweatshirt underneath with the hood down flat, faded blue jeans, scuffed brown work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Brooke.png"
+pose_ref = false
+seed = 9434
+
+# Brandon Pike, 28, county road crew (look: Docs/locals/brandon.md, everyday look; batch 1 thread)
+[assets.Brandon_ref_9441]
+prompt = "A completely different man, not a woman, no long coat, no turban. Brandon, a 28 year old Black man who works on the county road crew in a small American town, genuinely handsome, warm and gentle: very tall and broad, about 191 cm and about 105 kg, big shoulders, a big man, not fat. Dark brown skin, close-cropped black hair with a sharp hairline, a short neat black beard, a wide open friendly face, warm dark brown eyes, clearly in his late twenties. A dark navy knit beanie, a heavy tan canvas work jacket with a brown corduroy collar worn open over a navy hooded sweatshirt with the hood down flat, dark blue jeans, clean tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 9441
+[assets.Brandon_ref_9442]
+prompt = "A completely different man, not a woman, no long coat, no turban. Brandon, a 28 year old Black man who works on the county road crew in a small American town, genuinely handsome, warm and gentle: very tall and broad, about 191 cm and about 105 kg, big shoulders, a big man, not fat. Dark brown skin, close-cropped black hair with a sharp hairline, a short neat black beard, a wide open friendly face, warm dark brown eyes, clearly in his late twenties. A dark navy knit beanie, a heavy tan canvas work jacket with a brown corduroy collar worn open over a navy hooded sweatshirt with the hood down flat, dark blue jeans, clean tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Ruth.png"
+pose_ref = false
+seed = 9442
+[assets.Brandon_ref_9443]
+prompt = "A completely different man, not a woman, no long coat, no turban. Brandon, a 28 year old Black man who works on the county road crew in a small American town, genuinely handsome, warm and gentle: very tall and broad, about 191 cm and about 105 kg, big shoulders, a big man, not fat. Dark brown skin, close-cropped black hair with a sharp hairline, a short neat black beard, a wide open friendly face, warm dark brown eyes, clearly in his late twenties. A dark navy knit beanie, a heavy tan canvas work jacket with a brown corduroy collar worn open over a navy hooded sweatshirt with the hood down flat, dark blue jeans, clean tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Marcus.png"
+pose_ref = false
+seed = 9443
+[assets.Brandon_ref_9444]
+prompt = "A completely different man, not a woman, no long coat, no turban. Brandon, a 28 year old Black man who works on the county road crew in a small American town, genuinely handsome, warm and gentle: very tall and broad, about 191 cm and about 105 kg, big shoulders, a big man, not fat. Dark brown skin, close-cropped black hair with a sharp hairline, a short neat black beard, a wide open friendly face, warm dark brown eyes, clearly in his late twenties. A dark navy knit beanie, a heavy tan canvas work jacket with a brown corduroy collar worn open over a navy hooded sweatshirt with the hood down flat, dark blue jeans, clean tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Sunny.png"
+pose_ref = false
+seed = 9444

@@ -971,7 +971,12 @@
    "enterable": true,
    "public": true,
    "interior": "empty",
-   "doors": [{"anchor": "gill_home_door", "offset": -4.5}],
+   "doors": [
+    {
+     "anchor": "gill_home_door",
+     "offset": -4.5
+    }
+   ],
    "style": "shop",
    "wall": "brick_tan",
    "sign": "SUNNY'S CORNER MARKET",
@@ -1187,6 +1192,69 @@
    "public": true,
    "doors": [],
    "prop": "streetlight"
+  },
+  {
+   "id": "pruitt_house",
+   "name": "The Pruitt bungalow",
+   "district": "rail",
+   "street": "depot",
+   "at": -266,
+   "side": "east",
+   "kind": "building",
+   "frontage": 10,
+   "depth": 9,
+   "storeys": 1,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "siding_cream"
+  },
+  {
+   "id": "harlan_house",
+   "name": "Harlan House",
+   "district": "ridge",
+   "street": "ridge",
+   "at": 74,
+   "side": "north",
+   "kind": "building",
+   "frontage": 20,
+   "depth": 16,
+   "storeys": 3,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "brick_red"
+  },
+  {
+   "id": "pike_house",
+   "name": "The Pike house",
+   "district": "flats",
+   "street": "ash",
+   "at": 170,
+   "side": "north",
+   "kind": "building",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 1,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "siding_white"
+  },
+  {
+   "id": "overpass",
+   "name": "Under the Route 9 overpass",
+   "district": "rail",
+   "street": "depot",
+   "at": 176,
+   "side": "east",
+   "kind": "spot",
+   "enterable": false,
+   "public": false,
+   "doors": []
   }
  ],
  "areas": [

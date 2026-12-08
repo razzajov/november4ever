@@ -202,5 +202,95 @@
     "irritated": "mildly put out: a flat, unamused look, mouth a straight line under the moustache. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
     "distracted": "the same calm neutral face, only his eyes turned to look up and away to the side past the viewer, as if listening to an engine, mouth closed, nothing held, nothing added. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
     "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted under the moustache breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry."
+  },
+  "gene": {
+    "look": "Gene, a 55 year old scrapyard owner, a solid plain likeable working man with a square weathered face, short grey crew cut and a thick grey moustache, grey hoodie under a brown canvas work coat with a corduroy collar",
+    "neutral": "calm and at rest: face relaxed, mouth closed under the moustache, eyes attentive, looking at the viewer",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together under the moustache, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line under the moustache. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "distracted": "the same calm neutral face as now, unchanged, only his eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted under the moustache breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still under the moustache, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "smirk": "a dry joke arriving with almost no change in his face: one corner of the mouth lifting a little under the moustache, eyes amused, deadpan",
+    "warm": "a rare real smile under the moustache, closed mouth, eyes creased and kind, at his most likeable, eyes clear and dry, no tears",
+    "source": "AI-generated photo reference (no real person), repainted; see Tools/Portraits/README or the batch 1 commit",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
+  },
+  "hal": {
+    "look": "Hal, an 88 year old retired mill foreman, bald with a white fringe, big ears and bright pale blue eyes, brown cardigan over a checked flannel shirt",
+    "neutral": "calm and at rest: face relaxed, mouth closed, eyes attentive, looking at the viewer",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "distracted": "the same calm neutral face as now, unchanged, only his eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "smirk": "a foreman's dead-straight joke landing a beat late: a small sly closed-mouth smile, bright blue eyes twinkling, one brow a touch raised",
+    "warm": "a warm toothless closed-mouth smile, bright blue eyes soft and delighted, at his most likeable, eyes clear and dry, no tears",
+    "source": "AI-generated photo reference (no real person), repainted; see Tools/Portraits/README or the batch 1 commit",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
+  },
+  "evelyn": {
+    "look": "Evelyn, a handsome 79 year old woman of an old wealthy family, long face, high cheekbones, strong nose, clear grey eyes, white hair in a low knot, pearl earrings, cream silk blouse under a dark mink coat",
+    "neutral": "calm and at rest: face relaxed, mouth closed, keep her muted rose lipstick and pearl earrings, eyes attentive, looking at the viewer",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, keep her muted rose lipstick and pearl earrings, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line, keep her muted rose lipstick and pearl earrings. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "distracted": "the same calm neutral face as now, unchanged, only her eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted, keep her muted rose lipstick and pearl earrings breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, keep her muted rose lipstick and pearl earrings, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "smirk": "a deadpan joke at her own expense: a faint dry closed-mouth smile at one corner, clear grey eyes amused and waiting, keep her muted rose lipstick and pearl earrings",
+    "warm": "a gracious warm closed-mouth smile, clear grey eyes softened, at her most likeable, keep her muted rose lipstick and pearl earrings, eyes clear and dry, no tears",
+    "source": "AI-generated photo reference (no real person), repainted; see Tools/Portraits/README or the batch 1 commit",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
+  },
+  "wes": {
+    "look": "Wes, a strikingly handsome 22 year old yard hand, lean angular face, light grey-blue eyes, light stubble, thin scar through the upper lip, black knit beanie, grey hoodie under a brown work jacket",
+    "neutral": "calm and at rest: face relaxed, mouth closed, eyes attentive, looking at the viewer",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "distracted": "the same calm neutral face as now, unchanged, only his eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "smirk": "a faint guarded half-smile, one corner of the closed mouth lifting a little, eyes amused, charming. Lips clean and unchanged, nothing on the lips, no blood, no marks.",
+    "warm": "the slow smile that changes his whole face: a real smile with lips parted showing a little of his upper teeth, eyes bright and warm, not surprised, mouth not wide open, at his most handsome, eyes clear and dry",
+    "source": "AI-generated photo reference (no real person), repainted; see Tools/Portraits/README or the batch 1 commit",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
+  },
+  "brandon": {
+    "look": "Brandon, a strikingly handsome 28 year old Black man, wide friendly face, warm dark brown eyes, short neat beard, close-cropped hair with a sharp line-up, navy hoodie under a tan canvas work jacket",
+    "neutral": "calm and at rest: face relaxed, mouth closed, eyes attentive, looking at the viewer",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "distracted": "the same calm neutral face as now, unchanged, only his eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and at rest, not knitted together, no new wrinkles. Completely dry face and dry eyes, no tears, no tear streaks, nothing on the cheeks, not crying, not sad, just tired.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "smirk": "a gentle teasing closed-mouth smile, one cheek dimpling, eyes warm and amused, charming",
+    "warm": "a big open warm smile showing his teeth, one dimple, eyes creased with delight, at his most handsome and likeable, eyes clear and dry, no tears",
+    "source": "AI-generated photo reference (no real person), repainted; see Tools/Portraits/README or the batch 1 commit",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
   }
 }
