@@ -1072,3 +1072,113 @@ prompt = "A completely different man, not a woman, no long coat, no turban. Bran
 style_ref = "concepts/Sunny.png"
 pose_ref = false
 seed = 9444
+
+# Devon Carter, 29, rail yard crew (look: Docs/locals/devon.md, everyday look; batch 2)
+[assets.Devon_ref_9501]
+prompt = "A completely different man, not a woman, no long coat, no turban, no beard. Devon, a 29 year old Black rail yard worker in a small American town, handsome and cheerful: six foot one, about 185 cm and about 98 kg, broad from heavy work, a little weight round the middle. Dark brown skin, a round open face, a big gap-toothed grin, warm brown eyes with laugh lines, short twisted hair faded at the sides, clean-shaven, a thin silver chain, clearly in his late twenties. A bright orange knit beanie, a red-and-black buffalo-check flannel jacket worn open over a grey hooded sweatshirt with the hood down flat, dark blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 9501
+[assets.Devon_ref_9502]
+prompt = "A completely different man, not a woman, no long coat, no turban, no beard. Devon, a 29 year old Black rail yard worker in a small American town, handsome and cheerful: six foot one, about 185 cm and about 98 kg, broad from heavy work, a little weight round the middle. Dark brown skin, a round open face, a big gap-toothed grin, warm brown eyes with laugh lines, short twisted hair faded at the sides, clean-shaven, a thin silver chain, clearly in his late twenties. A bright orange knit beanie, a red-and-black buffalo-check flannel jacket worn open over a grey hooded sweatshirt with the hood down flat, dark blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Marcus.png"
+pose_ref = false
+seed = 9502
+[assets.Devon_ref_9503]
+prompt = "A completely different man, not a woman, no long coat, no turban, no beard. Devon, a 29 year old Black rail yard worker in a small American town, handsome and cheerful: six foot one, about 185 cm and about 98 kg, broad from heavy work, a little weight round the middle. Dark brown skin, a round open face, a big gap-toothed grin, warm brown eyes with laugh lines, short twisted hair faded at the sides, clean-shaven, a thin silver chain, clearly in his late twenties. A bright orange knit beanie, a red-and-black buffalo-check flannel jacket worn open over a grey hooded sweatshirt with the hood down flat, dark blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Sunny.png"
+pose_ref = false
+seed = 9503
+[assets.Devon_ref_9504]
+prompt = "A completely different man, not a woman, no long coat, no turban, no beard. Devon, a 29 year old Black rail yard worker in a small American town, handsome and cheerful: six foot one, about 185 cm and about 98 kg, broad from heavy work, a little weight round the middle. Dark brown skin, a round open face, a big gap-toothed grin, warm brown eyes with laugh lines, short twisted hair faded at the sides, clean-shaven, a thin silver chain, clearly in his late twenties. A bright orange knit beanie, a red-and-black buffalo-check flannel jacket worn open over a grey hooded sweatshirt with the hood down flat, dark blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Brandon.png"
+pose_ref = false
+seed = 9504
+
+# Ed Novak, 58, rail yard foreman (look: Docs/locals/ed.md, everyday look; batch 2)
+[assets.Ed_ref_9511]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube, no baseball cap. Ed, a 58 year old rail yard foreman in a small American town, jolly and barrel-shaped: about 178 cm and about 115 kg, a big round belly over a wide belt, thick forearms. A broad red face, a big bushy white walrus moustache, bright blue eyes with enormous laugh lines, clean-shaven chin, clearly in his late fifties. A brown tweed flat cap, a navy quilted railroad work jacket with a fleece collar worn open over a grey quarter-zip pullover, khaki work trousers, brown leather boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 9511
+[assets.Ed_ref_9512]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube, no baseball cap. Ed, a 58 year old rail yard foreman in a small American town, jolly and barrel-shaped: about 178 cm and about 115 kg, a big round belly over a wide belt, thick forearms. A broad red face, a big bushy white walrus moustache, bright blue eyes with enormous laugh lines, clean-shaven chin, clearly in his late fifties. A brown tweed flat cap, a navy quilted railroad work jacket with a fleece collar worn open over a grey quarter-zip pullover, khaki work trousers, brown leather boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Dale.png"
+pose_ref = false
+seed = 9512
+[assets.Ed_ref_9513]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube, no baseball cap. Ed, a 58 year old rail yard foreman in a small American town, jolly and barrel-shaped: about 178 cm and about 115 kg, a big round belly over a wide belt, thick forearms. A broad red face, a big bushy white walrus moustache, bright blue eyes with enormous laugh lines, clean-shaven chin, clearly in his late fifties. A brown tweed flat cap, a navy quilted railroad work jacket with a fleece collar worn open over a grey quarter-zip pullover, khaki work trousers, brown leather boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Gene.png"
+pose_ref = false
+seed = 9513
+[assets.Ed_ref_9514]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube, no baseball cap. Ed, a 58 year old rail yard foreman in a small American town, jolly and barrel-shaped: about 178 cm and about 115 kg, a big round belly over a wide belt, thick forearms. A broad red face, a big bushy white walrus moustache, bright blue eyes with enormous laugh lines, clean-shaven chin, clearly in his late fifties. A brown tweed flat cap, a navy quilted railroad work jacket with a fleece collar worn open over a grey quarter-zip pullover, khaki work trousers, brown leather boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Hank.png"
+pose_ref = false
+seed = 9514
+
+# Kyle Novak, 24, rail yard crew (look: Docs/locals/kyle.md, everyday look; batch 2)
+[assets.Kyle_ref_9521]
+prompt = "A completely different man, not a woman, no beanie. Kyle, a 24 year old rail yard worker in a small American town, boy-next-door good-looking, like a young actor in an indie film: about 180 cm, lean and long-limbed, a slight slouch. Thick light brown hair a bit too long, pushed back, hazel eyes, a straight nose, a dimpled chin, clean-shaven, clearly in his mid twenties. A black knit watch cap worn on the back of the head, a tan corduroy jacket with a cream sherpa collar worn open over a faded green hooded sweatshirt with the hood down flat, blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Jonah.png"
+pose_ref = false
+seed = 9521
+[assets.Kyle_ref_9522]
+prompt = "A completely different man, not a woman, no beanie. Kyle, a 24 year old rail yard worker in a small American town, boy-next-door good-looking, like a young actor in an indie film: about 180 cm, lean and long-limbed, a slight slouch. Thick light brown hair a bit too long, pushed back, hazel eyes, a straight nose, a dimpled chin, clean-shaven, clearly in his mid twenties. A black knit watch cap worn on the back of the head, a tan corduroy jacket with a cream sherpa collar worn open over a faded green hooded sweatshirt with the hood down flat, blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Wes.png"
+pose_ref = false
+seed = 9522
+[assets.Kyle_ref_9523]
+prompt = "A completely different man, not a woman, no beanie. Kyle, a 24 year old rail yard worker in a small American town, boy-next-door good-looking, like a young actor in an indie film: about 180 cm, lean and long-limbed, a slight slouch. Thick light brown hair a bit too long, pushed back, hazel eyes, a straight nose, a dimpled chin, clean-shaven, clearly in his mid twenties. A black knit watch cap worn on the back of the head, a tan corduroy jacket with a cream sherpa collar worn open over a faded green hooded sweatshirt with the hood down flat, blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Brooke.png"
+pose_ref = false
+seed = 9523
+[assets.Kyle_ref_9524]
+prompt = "A completely different man, not a woman, no beanie. Kyle, a 24 year old rail yard worker in a small American town, boy-next-door good-looking, like a young actor in an indie film: about 180 cm, lean and long-limbed, a slight slouch. Thick light brown hair a bit too long, pushed back, hazel eyes, a straight nose, a dimpled chin, clean-shaven, clearly in his mid twenties. A black knit watch cap worn on the back of the head, a tan corduroy jacket with a cream sherpa collar worn open over a faded green hooded sweatshirt with the hood down flat, blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Sam.png"
+pose_ref = false
+seed = 9524
+
+# Tasha Greene, 30, Tri-County Freight dispatcher (look: Docs/locals/tasha.md, everyday look; batch 2)
+[assets.Tasha_ref_9531]
+prompt = "A completely different woman, not a man, no lipstick. Tasha, a 30 year old Black woman, a freight dispatcher and single mother in a small American town, striking and strong: about 168 cm, compact and athletic. Dark brown skin, high cheekbones, a sharp jaw, very direct dark eyes, natural black hair pulled up in a high puff, small gold hoop earrings, clearly about thirty. A long olive green parka with a fur-trimmed hood down, worn open over a black turtleneck sweater, dark blue jeans, black waterproof boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 9531
+[assets.Tasha_ref_9532]
+prompt = "A completely different woman, not a man, no lipstick. Tasha, a 30 year old Black woman, a freight dispatcher and single mother in a small American town, striking and strong: about 168 cm, compact and athletic. Dark brown skin, high cheekbones, a sharp jaw, very direct dark eyes, natural black hair pulled up in a high puff, small gold hoop earrings, clearly about thirty. A long olive green parka with a fur-trimmed hood down, worn open over a black turtleneck sweater, dark blue jeans, black waterproof boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Ruth.png"
+pose_ref = false
+seed = 9532
+[assets.Tasha_ref_9533]
+prompt = "A completely different woman, not a man, no lipstick. Tasha, a 30 year old Black woman, a freight dispatcher and single mother in a small American town, striking and strong: about 168 cm, compact and athletic. Dark brown skin, high cheekbones, a sharp jaw, very direct dark eyes, natural black hair pulled up in a high puff, small gold hoop earrings, clearly about thirty. A long olive green parka with a fur-trimmed hood down, worn open over a black turtleneck sweater, dark blue jeans, black waterproof boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Priya.png"
+pose_ref = false
+seed = 9533
+[assets.Tasha_ref_9534]
+prompt = "A completely different woman, not a man, no lipstick. Tasha, a 30 year old Black woman, a freight dispatcher and single mother in a small American town, striking and strong: about 168 cm, compact and athletic. Dark brown skin, high cheekbones, a sharp jaw, very direct dark eyes, natural black hair pulled up in a high puff, small gold hoop earrings, clearly about thirty. A long olive green parka with a fur-trimmed hood down, worn open over a black turtleneck sweater, dark blue jeans, black waterproof boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Hana.png"
+pose_ref = false
+seed = 9534
+
+# Andre Greene, 23, Lamplight grill cook (look: Docs/locals/andre.md, everyday look; batch 2)
+[assets.Andre_ref_9541]
+prompt = "A completely different man, not a woman, no long coat, no beard. Andre, a 23 year old Black cook and basketball player in a small American town, very handsome, like a young actor in an indie film: very tall and lean, about 193 cm, a basketball player's shoulders, long arms, big hands. Deep brown skin, a close fade haircut with a shaved part, a thin moustache, long-lashed dark eyes, a wide easy smile, clearly in his early twenties. A black knit beanie, a faded maroon varsity jacket with cream leather sleeves worn open over a grey hooded sweatshirt with the hood down flat, black jogger trousers, white high-top basketball shoes. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Ruth.png"
+pose_ref = false
+seed = 9541
+[assets.Andre_ref_9542]
+prompt = "A completely different man, not a woman, no long coat, no beard. Andre, a 23 year old Black cook and basketball player in a small American town, very handsome, like a young actor in an indie film: very tall and lean, about 193 cm, a basketball player's shoulders, long arms, big hands. Deep brown skin, a close fade haircut with a shaved part, a thin moustache, long-lashed dark eyes, a wide easy smile, clearly in his early twenties. A black knit beanie, a faded maroon varsity jacket with cream leather sleeves worn open over a grey hooded sweatshirt with the hood down flat, black jogger trousers, white high-top basketball shoes. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Brandon.png"
+pose_ref = false
+seed = 9542
+[assets.Andre_ref_9543]
+prompt = "A completely different man, not a woman, no long coat, no beard. Andre, a 23 year old Black cook and basketball player in a small American town, very handsome, like a young actor in an indie film: very tall and lean, about 193 cm, a basketball player's shoulders, long arms, big hands. Deep brown skin, a close fade haircut with a shaved part, a thin moustache, long-lashed dark eyes, a wide easy smile, clearly in his early twenties. A black knit beanie, a faded maroon varsity jacket with cream leather sleeves worn open over a grey hooded sweatshirt with the hood down flat, black jogger trousers, white high-top basketball shoes. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tess.png"
+pose_ref = false
+seed = 9543
+[assets.Andre_ref_9544]
+prompt = "A completely different man, not a woman, no long coat, no beard. Andre, a 23 year old Black cook and basketball player in a small American town, very handsome, like a young actor in an indie film: very tall and lean, about 193 cm, a basketball player's shoulders, long arms, big hands. Deep brown skin, a close fade haircut with a shaved part, a thin moustache, long-lashed dark eyes, a wide easy smile, clearly in his early twenties. A black knit beanie, a faded maroon varsity jacket with cream leather sleeves worn open over a grey hooded sweatshirt with the hood down flat, black jogger trousers, white high-top basketball shoes. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 9544

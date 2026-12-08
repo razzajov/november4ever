@@ -653,3 +653,102 @@ width = 1.12
 shoulders = 1.1
 arms = 1.12
 chest = 0.08
+
+# Devon Carter, 29, rail yard crew (concept Devon_ref_9501; batch 2)
+[assets.Devon_st]
+prompt = "Devon (SkinTokens rig)"
+height = 1.85
+seed = 9501
+image = "concepts/Devon.png"
+rig = "skintokens"
+
+[assets.Devon_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "six foot one and broad from the yard, a little weight round the middle"
+[assets.Devon_st.build]
+width = 1.12
+shoulders = 1.06
+belly = 0.12
+arms = 1.08
+
+# Ed Novak, 58, rail yard foreman (concept Ed_ref_9511; batch 2)
+[assets.Ed_st]
+prompt = "Ed (SkinTokens rig)"
+height = 1.78
+seed = 9511
+image = "concepts/Ed.png"
+rig = "skintokens"
+
+[assets.Ed_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "barrel-shaped, a big belly over a wide belt, thick forearms"
+[assets.Ed_st.build]
+width = 1.2
+belly = 0.32
+arms = 1.1
+
+# Kyle Novak, 24, rail yard crew (concept Kyle_ref_9524; batch 2)
+[assets.Kyle_st]
+prompt = "Kyle (SkinTokens rig)"
+height = 1.8
+seed = 9524
+image = "concepts/Kyle.png"
+rig = "skintokens"
+
+[assets.Kyle_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "lean and long-limbed"
+[assets.Kyle_st.build]
+width = 0.94
+legs = 0.95
+
+# Tasha Greene, 30, Tri-County Freight dispatcher (concept Tasha_ref_9531; batch 2)
+[assets.Tasha_st]
+prompt = "Tasha (SkinTokens rig)"
+height = 1.68
+seed = 9531
+image = "concepts/Tasha.png"
+rig = "skintokens"
+
+[assets.Tasha_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "strong and compact" (the parka adds bulk)
+[assets.Tasha_st.build]
+width = 0.97
+hips = 1.03
+
+# Andre Greene, 23, Lamplight grill cook (concept Andre_ref_9542; batch 2)
+[assets.Andre_st]
+prompt = "Andre (SkinTokens rig)"
+height = 1.93
+seed = 9542
+image = "concepts/Andre.png"
+rig = "skintokens"
+
+[assets.Andre_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build: "six foot four, long and lean, a basketball player's shoulders"
+[assets.Andre_st.build]
+width = 0.94
+shoulders = 1.06
+legs = 0.95

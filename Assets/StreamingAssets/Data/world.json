@@ -10,7 +10,7 @@
     "gossip_time": "16:00"
   },
   "life": "tyler",
-  "locals": ["tyler", "cody", "elena", "rick", "deb", "walt", "sam", "nadia", "dani", "jonah", "marcus", "chloe", "dale", "sunny", "priya", "ken", "manny", "hank", "ruth", "arnie", "jo", "tess", "brooke", "hana", "gene", "hal", "evelyn", "wes", "brandon"],
+  "locals": ["tyler", "cody", "elena", "rick", "deb", "walt", "sam", "nadia", "dani", "jonah", "marcus", "chloe", "dale", "sunny", "priya", "ken", "manny", "hank", "ruth", "arnie", "jo", "tess", "brooke", "hana", "gene", "hal", "evelyn", "wes", "brandon", "devon", "ed", "kyle", "tasha", "andre"],
   "places": [
     { "id": "diner", "name": "the Lamplight Diner", "public": true, "wait": true },
     { "id": "diner_door", "name": "the sidewalk outside the Lamplight Diner", "public": true },
@@ -63,6 +63,8 @@
     { "id": "harlan_house_door", "name": "Harlan House on Ridge Avenue", "visible": false },
     { "id": "ridge_lookout", "name": "the lookout bench at the end of Ridge Avenue", "public": true, "wait": true },
     { "id": "overpass", "name": "under the Route 9 overpass", "visible": false },
-    { "id": "pike_house_door", "name": "the Pike house on Ash Street", "visible": false }
+    { "id": "pike_house_door", "name": "the Pike house on Ash Street", "visible": false },
+    { "id": "novak_house_door", "name": "the Novak house on Linden Street", "visible": false },
+    { "id": "greene_house_door", "name": "the Greene house on Tanner Street", "visible": false }
   ]
 }

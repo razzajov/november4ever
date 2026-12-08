@@ -292,5 +292,91 @@
       818,
       700
     ]
+  },
+  "devon": {
+    "look": "Devon, a handsome cheerful heavy-set 29 year old Black rail yard worker, round open face, gap-toothed grin, orange beanie, grey hoodie under a buffalo-check flannel jacket",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "distracted": "the same calm neutral face as now, only his eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Not crying, just tired.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks.",
+    "smirk": "a cheeky closed-mouth grin, one brow a touch raised, eyes twinkling, charming",
+    "warm": "his big gap-toothed grin, wide and delighted, eyes creased with laugh lines, at his most likeable, eyes clear and dry, no tears",
+    "source": "AI-generated photo reference (no real person), repainted with Tools/Portraits/photo_ref.py",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ],
+    "neutral": "calm and friendly at rest: the grin gone, mouth closed and relaxed, a faint pleasant look, eyes attentive, looking at the viewer. Eyebrows level and at rest, no new wrinkles."
+  },
+  "ed": {
+    "look": "Ed, a jolly barrel-shaped 58 year old rail yard foreman, broad red face, white walrus moustache, bright blue eyes, tweed flat cap",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep the white moustache exactly as it is.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep the white moustache exactly as it is.",
+    "distracted": "the same calm neutral face as now, only his eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry. Keep the white moustache exactly as it is.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Not crying, just tired. Keep the white moustache exactly as it is.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Keep the white moustache exactly as it is.",
+    "smirk": "a sly closed-mouth grin under the moustache, bright blue eyes twinkling, cheeks lifted",
+    "warm": "a big booming laugh: mouth open in a broad smile under the moustache, eyes creased shut with delight, cheeks round, eyes clear and dry, no tears",
+    "source": "AI-generated photo reference (no real person), repainted with Tools/Portraits/photo_ref.py",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
+  },
+  "kyle": {
+    "look": "Kyle, a boy-next-door good-looking 24 year old, light brown hair under a black cap, hazel eyes, dimpled chin, green hoodie under a tan sherpa-collar jacket",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "distracted": "the same calm neutral face as now, only his eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Not crying, just tired.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks.",
+    "smirk": "a quick embarrassed half-grin, one corner of the closed mouth lifting, eyes glancing down then back, charming",
+    "warm": "a quick open grin showing a little of his upper teeth, eyes bright and warm, not surprised, mouth not wide open, at his most handsome, eyes clear and dry",
+    "source": "AI-generated photo reference (no real person), repainted with Tools/Portraits/photo_ref.py",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
+  },
+  "tasha": {
+    "look": "Tasha, a striking 30 year old Black woman, high cheekbones, sharp jaw, direct dark eyes, hair in a high puff, gold hoops, black turtleneck under an olive parka",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep her gold hoop earrings.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Keep her gold hoop earrings.",
+    "distracted": "the same calm neutral face as now, only her eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry. Keep her gold hoop earrings.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Not crying, just tired. Keep her gold hoop earrings.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Keep her gold hoop earrings.",
+    "smirk": "a knowing closed-mouth half-smile, one brow a touch raised, eyes direct and amused, keep her gold hoop earrings",
+    "warm": "a real laugh breaking through: a wide smile showing her teeth, eyes bright and creased, at her most beautiful, keep her gold hoop earrings, eyes clear and dry, no tears",
+    "source": "AI-generated photo reference (no real person), repainted with Tools/Portraits/photo_ref.py",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
+  },
+  "andre": {
+    "look": "Andre, a very handsome 23 year old Black man, long lean face, close fade with a shaved part, thin moustache, long-lashed dark eyes, grey hoodie under a maroon varsity jacket",
+    "guarded": "careful and reserved: a level look at the viewer, lips pressed together, chin a touch lower. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "irritated": "mildly put out: a flat, unamused look, mouth a straight line. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry.",
+    "distracted": "the same calm neutral face as now, only his eyes turned to look away to the side past the viewer, mouth closed, nothing held, nothing added. Eyebrows exactly as they are now, eyes clear and dry.",
+    "sigh": "a tired sigh: eyelids lowered and closed, face relaxed, lips slightly parted breathing out. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks. Not crying, just tired.",
+    "hurt": "quietly stung: eyes lowered, mouth closed and still, face quiet. Eyebrows level and almost at rest, not knitted together, no new wrinkles, eyes clear and dry. Completely dry face and dry eyes, no tears, no tear streaks.",
+    "smirk": "an easy closed-mouth smile at one corner, long-lashed eyes amused, charming",
+    "warm": "his wide instant smile showing his teeth, eyes bright and warm, at his most handsome, eyes clear and dry, no tears",
+    "source": "AI-generated photo reference (no real person), repainted with Tools/Portraits/photo_ref.py",
+    "box": [
+      118,
+      0,
+      818,
+      700
+    ]
   }
 }

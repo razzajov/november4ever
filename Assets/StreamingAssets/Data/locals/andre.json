@@ -98,7 +98,7 @@
   "when_player_is": { "tyler": { "knows_player": "Tyler Brandt. Hands you the grill at two. You leave him a plate of whatever you are testing on the back step and make him tell you what is wrong with it.", "start_warmth": 62, "start_trust": 32 } },
   "start_warmth": 60,
   "start_trust": 26,
-  "start_mood": "good",
+  "start_mood": "warm",
   "home": "greene_house_door",
   "schedule": [
     {

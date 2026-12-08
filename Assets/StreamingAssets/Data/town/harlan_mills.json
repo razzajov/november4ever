@@ -1255,6 +1255,40 @@
    "enterable": false,
    "public": false,
    "doors": []
+  },
+  {
+   "id": "novak_house",
+   "name": "The Novak house",
+   "district": "ridge",
+   "street": "linden",
+   "at": 60,
+   "side": "south",
+   "kind": "building",
+   "frontage": 14,
+   "depth": 11,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "siding_cream"
+  },
+  {
+   "id": "greene_house",
+   "name": "The Greene house",
+   "district": "flats",
+   "street": "tanner",
+   "at": 50,
+   "side": "south",
+   "kind": "building",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "brick_tan"
   }
  ],
  "areas": [
