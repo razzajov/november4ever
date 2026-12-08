@@ -285,6 +285,11 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
+[assets.Sunny_st.build]
+width = 1.14
+belly = 0.25
+arms = 1.08
+
 # Priya Gill, 18, high-school senior over the corner market (concept Priya_ref_1822)
 [assets.Priya_st]
 prompt = "Priya (SkinTokens rig)"
