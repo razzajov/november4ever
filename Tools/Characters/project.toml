@@ -400,7 +400,7 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
-# Hana Cho, 24, agency temp picker on Ken's night shift (concept Hana_ref_9103)
+# Hana Cho, 24, agency temp picker on Ken's night shift (concept Hana_ref_9103, long hair via edits.toml Hana_edit_9112)
 [assets.Hana_st]
 prompt = "Hana (SkinTokens rig)"
 height = 1.65

@@ -48,3 +48,19 @@ prompt = "add a pair of dark red framed glasses resting on top of her head, push
 style_ref = "concepts/Elena_base2.png"
 pose_ref = false
 seed = 2773
+
+[assets.Hana_edit_9111]
+prompt = "change her hair to long straight glossy jet-black hair falling well past the shoulders to the upper chest, with a side part, lying flat against the front of the coat on both sides, a few strands tucked behind one ear. Keep her face, her clothes and everything else exactly as they are."
+style_ref = "concepts/Hana_base1.png"
+pose_ref = false
+seed = 9111
+[assets.Hana_edit_9112]
+prompt = "change her hair to long straight glossy jet-black hair falling well past the shoulders to the upper chest, with a side part, lying flat against the front of the coat on both sides, a few strands tucked behind one ear. Keep her face, her clothes and everything else exactly as they are."
+style_ref = "concepts/Hana_base1.png"
+pose_ref = false
+seed = 9112
+[assets.Hana_edit_9113]
+prompt = "change her hair to long straight glossy jet-black hair falling well past the shoulders to the upper chest, with a side part, lying flat against the front of the coat on both sides, a few strands tucked behind one ear. Keep her face, her clothes and everything else exactly as they are."
+style_ref = "concepts/Hana_base1.png"
+pose_ref = false
+seed = 9113
