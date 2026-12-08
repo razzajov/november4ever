@@ -332,3 +332,16 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+# Ruth Okafor, 64, head librarian (concept Ruth_ref_7202)
+[assets.Ruth_st]
+prompt = "Ruth (SkinTokens rig)"
+height = 1.75
+seed = 7202
+image = "concepts/Ruth.png"
+rig = "skintokens"
+
+[assets.Ruth_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }

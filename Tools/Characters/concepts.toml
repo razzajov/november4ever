@@ -769,3 +769,24 @@ prompt = "A completely different man, not a woman, no cardigan colour from the r
 style_ref = "concepts/Sam.png"
 pose_ref = false
 seed = 7104
+# Ruth Okafor, 64, head librarian (look brief: Data/locals/ruth.json)
+[assets.Ruth_ref_7201]
+prompt = "A completely different woman. Ruth, a 64 year old Black American head librarian in a small American town, elegant and dignified: tall, straight-backed and slender. Dark brown skin, a long elegant face, high cheekbones, a precise mouth, large dark eyes behind gold-rimmed glasses, very short close-cropped natural grey hair, small gold earrings, clearly in her sixties. A long charcoal grey wool coat to mid-calf worn open, a plum purple scarf hanging loose and flat, a plum cardigan and cream blouse under it, grey wool trousers, flat black boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 7201
+[assets.Ruth_ref_7202]
+prompt = "A completely different woman. Ruth, a 64 year old Black American head librarian in a small American town, elegant and dignified: tall, straight-backed and slender. Dark brown skin, a long elegant face, high cheekbones, a precise mouth, large dark eyes behind gold-rimmed glasses, very short close-cropped natural grey hair, small gold earrings, clearly in her sixties. A long charcoal grey wool coat to mid-calf worn open, a plum purple scarf hanging loose and flat, a plum cardigan and cream blouse under it, grey wool trousers, flat black boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 7202
+[assets.Ruth_ref_7203]
+prompt = "A completely different woman. Ruth, a 64 year old Black American head librarian in a small American town, elegant and dignified: tall, straight-backed and slender. Dark brown skin, a long elegant face, high cheekbones, a precise mouth, large dark eyes behind gold-rimmed glasses, very short close-cropped natural grey hair, small gold earrings, clearly in her sixties. A long charcoal grey wool coat to mid-calf worn open, a plum purple scarf hanging loose and flat, a plum cardigan and cream blouse under it, grey wool trousers, flat black boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 7203
+[assets.Ruth_ref_7204]
+prompt = "A completely different woman. Ruth, a 64 year old Black American head librarian in a small American town, elegant and dignified: tall, straight-backed and slender. Dark brown skin, a long elegant face, high cheekbones, a precise mouth, large dark eyes behind gold-rimmed glasses, very short close-cropped natural grey hair, small gold earrings, clearly in her sixties. A long charcoal grey wool coat to mid-calf worn open, a plum purple scarf hanging loose and flat, a plum cardigan and cream blouse under it, grey wool trousers, flat black boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Deb.png"
+pose_ref = false
+seed = 7204
