@@ -1127,6 +1127,24 @@
    "wall": "siding_white"
   },
   {
+   "id": "darrow_rental",
+   "name": "Vic Darrow's rental on Garrow Street",
+   "district": "flats",
+   "street": "garrow",
+   "at": -170,
+   "side": "east",
+   "kind": "building",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "anchor": "flats_hana_door",
+   "doors": [],
+   "style": "house",
+   "wall": "siding_white"
+  },
+  {
    "id": "darrow_house",
    "name": "The Darrow house",
    "district": "ridge",
