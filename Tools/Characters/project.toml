@@ -319,3 +319,16 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+# Hank Sorensen, 68, owner of the Millrace (concept Hank_ref_7103)
+[assets.Hank_st]
+prompt = "Hank (SkinTokens rig)"
+height = 1.86
+seed = 7103
+image = "concepts/Hank.png"
+rig = "skintokens"
+
+[assets.Hank_st.motions]
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
+sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }

@@ -748,3 +748,24 @@ prompt = "A completely different man, not a woman, no turban, no beard, no cardi
 style_ref = "concepts/Elena.png"
 pose_ref = false
 seed = 6306
+# Hank Sorensen, 68, owner of the Millrace bar (look brief: Data/locals/hank.json)
+[assets.Hank_ref_7101]
+prompt = "A completely different man, not a woman, no cardigan colour from the reference, no oxygen tube, no hoodie. Hank, a 68 year old bar owner in a small American town, an old regular-guy charmer: tall and once big, now stooped and lean with long arms and very large hands. A long Scandinavian face, a big square jaw, pale blue eyes under heavy white eyebrows, thin white hair combed straight back, clean-shaven, clearly in his late sixties with deep lines. A grey wool cardigan with leather buttons, buttoned, over a faded blue flannel shirt, sleeves rolled to the elbow, dark work trousers, old black leather boots. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 7101
+[assets.Hank_ref_7102]
+prompt = "A completely different man, not a woman, no cardigan colour from the reference, no oxygen tube, no hoodie. Hank, a 68 year old bar owner in a small American town, an old regular-guy charmer: tall and once big, now stooped and lean with long arms and very large hands. A long Scandinavian face, a big square jaw, pale blue eyes under heavy white eyebrows, thin white hair combed straight back, clean-shaven, clearly in his late sixties with deep lines. A grey wool cardigan with leather buttons, buttoned, over a faded blue flannel shirt, sleeves rolled to the elbow, dark work trousers, old black leather boots. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 7102
+[assets.Hank_ref_7103]
+prompt = "A completely different man, not a woman, no cardigan colour from the reference, no oxygen tube, no hoodie. Hank, a 68 year old bar owner in a small American town, an old regular-guy charmer: tall and once big, now stooped and lean with long arms and very large hands. A long Scandinavian face, a big square jaw, pale blue eyes under heavy white eyebrows, thin white hair combed straight back, clean-shaven, clearly in his late sixties with deep lines. A grey wool cardigan with leather buttons, buttoned, over a faded blue flannel shirt, sleeves rolled to the elbow, dark work trousers, old black leather boots. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 7103
+[assets.Hank_ref_7104]
+prompt = "A completely different man, not a woman, no cardigan colour from the reference, no oxygen tube, no hoodie. Hank, a 68 year old bar owner in a small American town, an old regular-guy charmer: tall and once big, now stooped and lean with long arms and very large hands. A long Scandinavian face, a big square jaw, pale blue eyes under heavy white eyebrows, thin white hair combed straight back, clean-shaven, clearly in his late sixties with deep lines. A grey wool cardigan with leather buttons, buttoned, over a faded blue flannel shirt, sleeves rolled to the elbow, dark work trousers, old black leather boots. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Sam.png"
+pose_ref = false
+seed = 7104
