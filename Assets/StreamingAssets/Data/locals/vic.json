@@ -71,10 +71,12 @@
       "note": "At the Annex counter. Processes your filings and your property tax. Calls you Mr. Darrow in a voice that knows exactly how much you owe."
     },
     {
+      "id": "howard",
       "name": "Howard Finch",
       "note": "Manager at the Savings and Loan. You were at school together. He has given you until March and he was very decent about it, which is worse."
     },
     {
+      "id": "alicia",
       "name": "Deputy Alicia Moreno",
       "note": "You have asked her twice to find the vandal painting your shopfronts. She writes it down and does nothing, which you suspect is a policy."
     },
@@ -441,6 +443,14 @@
       "rick": [
         "Black. Thank you.",
         "Just the one, Rick."
+      ],
+      "howard": [
+        "Howard.",
+        "Howard. Cold, isn't it."
+      ],
+      "alicia": [
+        "Deputy.",
+        "Deputy Moreno. Any news?"
       ]
     },
     "to_self": [

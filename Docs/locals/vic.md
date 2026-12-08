@@ -155,6 +155,6 @@ Vic is sixty and an adult, divorced twelve years, and not looking. Nothing roman
 - **Luis Ortega** (this batch): the Day 7 yard and the boiler deal.
 - **Hal / Gene:** Hal shook his father's hand the day that list went up; Vic sits at the back of the funeral. New, light.
 - **Tyler:** fixed the second-floor drain without a bill. New, light.
-- **Howard Finch** (unwritten): Vic rings him at home on Day 14 if Brooke said yes. For Howard's writer.
-- **Deputy Alicia Moreno** (unwritten): the two complaints about the vandal.
+- **Howard Finch** (batch 4): Vic rings him at home on Day 14 if Brooke said yes; Day 10 lunch three stools apart is in Howard's file.
+- **Deputy Alicia Moreno** (batch 4): the two complaints about the vandal, and his call to the sheriff, which is in her file.
 - **New, off-screen:** the city property company (unnamed); Diane (already in Brooke's file).
