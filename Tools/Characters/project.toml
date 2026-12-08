@@ -159,6 +159,12 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
+# Body build (2026-12-08, from builds.toml): 44, "small and wiry", parka two sizes too big. now 0.130 (the parka)
+[assets.Deb_st.build]
+width = 0.94
+arms = 0.92
+legs = 0.9
+
 # Walt Marsh, 63, retired mill line lead, on oxygen. Cannula: add_cannula.py between cleanup and rig; the tank cart is a separate prop.
 # pick (2026-12-06): concepts.toml Walt_ref_6302 (style_ref = Elena's concept)
 [assets.Walt_st]
@@ -173,6 +179,13 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build (2026-12-08, from builds.toml): 63, "a big man once; the frame is still there with less in it" (COPD). now 0.128
+[assets.Walt_st.build]
+width = 0.95
+shoulders = 1.06
+arms = 0.92
+legs = 0.92
 
 # Sam Whitlow, 48, bus driver. pick (2026-12-06): concepts.toml Sam_ref_4805 (style_ref = Elena's concept)
 [assets.Sam_st]
@@ -227,6 +240,11 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build (2026-12-08, from builds.toml): 26, tall, long neck, runs. now 0.097
+[assets.Nadia_st.build]
+width = 0.95
+legs = 0.95
 
 # Marcus Bell, 41, rail yard labourer (Marcus thread).
 # pick (2026-12-06): concepts.toml Marcus_ref_4113 (style_ref = Elena's concept, reworded; text-only came out cartoony)
@@ -354,6 +372,11 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
+# Body build (2026-12-08, from builds.toml): 52, "lean and slightly stooped". now 0.122
+[assets.Ken_st.build]
+width = 0.94
+shoulders = 0.98
+
 # Father Manny Santos, 39, parish priest at St. Brigid's (concept Manny_ref_6301)
 [assets.Manny_st]
 prompt = "Manny (SkinTokens rig)"
@@ -387,6 +410,13 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
+# Body build (2026-12-08, from builds.toml): 68, "tall and once big, now stooped and lean", enormous hands. now 0.120
+[assets.Hank_st.build]
+width = 0.94
+shoulders = 1.04
+arms = 0.95
+legs = 0.92
+
 # Ruth Okafor, 64, head librarian (concept Ruth_ref_7202)
 [assets.Ruth_st]
 prompt = "Ruth (SkinTokens rig)"
@@ -401,6 +431,11 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
+# Body build (2026-12-08, from builds.toml): 64, "tall, straight-backed and slender". now 0.107
+[assets.Ruth_st.build]
+width = 0.94
+legs = 0.95
+
 # Arnie Kessler, 64, Kessler's Hardware (concept Arnie_ref_7301)
 [assets.Arnie_st]
 prompt = "Arnie (SkinTokens rig)"
@@ -414,6 +449,11 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build (2026-12-08, from builds.toml): 64, "lean gone a bit soft at the middle", very straight. now 0.120
+[assets.Arnie_st.build]
+width = 0.98
+belly = 0.08
 
 # Jo Petrakis, 52, day waitress at the Lamplight (concept Jo_ref_7411)
 [assets.Jo_st]
@@ -450,6 +490,10 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
+# Body build (2026-12-08, from builds.toml): 22, "small and quick". now 0.124
+[assets.Tess_st.build]
+width = 0.95
+
 # Brooke Darrow, 23, the landlord's daughter from the Ridge (concept Brooke_ref_8214)
 [assets.Brooke_st]
 prompt = "Brooke (SkinTokens rig)"
@@ -463,6 +507,11 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build (2026-12-08, from builds.toml): 23, tall, long-limbed, "a swimmer's shoulders". now 0.124 (oversized field jacket)
+[assets.Brooke_st.build]
+shoulders = 1.08
+hips = 0.96
 
 # Hana Cho, 24, agency temp picker on Ken's night shift (concept Hana_ref_9103, shoulder-length hair via edits.toml Hana_edit_9121)
 [assets.Hana_st]
