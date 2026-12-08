@@ -130,6 +130,13 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
+# Body build (2026-12-08, from builds.toml): heavyset, gut, broad shoulders, thick forearms.
+[assets.Rick_st.build]
+width = 1.18
+shoulders = 1.06
+belly = 0.30
+arms = 1.12
+
 # Deb Brandt, 44, night aide, Tyler's mother.
 # pick (2026-12-06): concepts.toml Deb_ref_4402 (style_ref = Elena's concept)
 [assets.Deb_st]
