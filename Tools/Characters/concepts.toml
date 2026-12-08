@@ -790,3 +790,24 @@ prompt = "A completely different woman. Ruth, a 64 year old Black American head 
 style_ref = "concepts/Deb.png"
 pose_ref = false
 seed = 7204
+# Arnie Kessler, 64, Kessler's Hardware (look brief: Data/locals/arnie.json)
+[assets.Arnie_ref_7301]
+prompt = "A completely different man, not a woman, no oxygen tube, no hoodie. Arnie, a 64 year old hardware store owner in a small American town, an upright ex-army man: medium height, lean, a little soft at the middle, standing very straight. A long clean-shaven face with deep lines from nose to mouth, big ears, a short white crew cut, heavy black-framed glasses, pale grey eyes, clearly in his sixties. A zipped tan windbreaker jacket over a brown cardigan and a checked shirt buttoned to the top, grey work trousers with a crease, polished black lace-up shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 7301
+[assets.Arnie_ref_7302]
+prompt = "A completely different man, not a woman, no oxygen tube, no hoodie. Arnie, a 64 year old hardware store owner in a small American town, an upright ex-army man: medium height, lean, a little soft at the middle, standing very straight. A long clean-shaven face with deep lines from nose to mouth, big ears, a short white crew cut, heavy black-framed glasses, pale grey eyes, clearly in his sixties. A zipped tan windbreaker jacket over a brown cardigan and a checked shirt buttoned to the top, grey work trousers with a crease, polished black lace-up shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 7302
+[assets.Arnie_ref_7303]
+prompt = "A completely different man, not a woman, no oxygen tube, no hoodie. Arnie, a 64 year old hardware store owner in a small American town, an upright ex-army man: medium height, lean, a little soft at the middle, standing very straight. A long clean-shaven face with deep lines from nose to mouth, big ears, a short white crew cut, heavy black-framed glasses, pale grey eyes, clearly in his sixties. A zipped tan windbreaker jacket over a brown cardigan and a checked shirt buttoned to the top, grey work trousers with a crease, polished black lace-up shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Ken.png"
+pose_ref = false
+seed = 7303
+[assets.Arnie_ref_7304]
+prompt = "A completely different man, not a woman, no oxygen tube, no hoodie. Arnie, a 64 year old hardware store owner in a small American town, an upright ex-army man: medium height, lean, a little soft at the middle, standing very straight. A long clean-shaven face with deep lines from nose to mouth, big ears, a short white crew cut, heavy black-framed glasses, pale grey eyes, clearly in his sixties. A zipped tan windbreaker jacket over a brown cardigan and a checked shirt buttoned to the top, grey work trousers with a crease, polished black lace-up shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 7304
