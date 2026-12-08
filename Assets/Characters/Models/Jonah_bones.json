@@ -16,9 +16,8 @@
  "RightLeg": "bone_6",
  "RightFoot": "bone_7",
  "RightToeBase": "bone_8",
- "neck": "bone_12",
  "Head": "bone_13",
  "Spine02": "bone_9",
- "Spine01": "bone_10",
- "Spine": "bone_11"
+ "Spine01": "bone_11",
+ "Spine": "bone_12"
 }

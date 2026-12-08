@@ -95,6 +95,13 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", upper_pitch = 15 }
 
+# Body build (2026-12-08, from builds.toml): 19, "lanky", "a bit underfed"
+[assets.Tyler_st.build]
+width = 0.92
+shoulders = 0.97
+arms = 0.92
+legs = 0.94
+
 [assets.Elena_st.motions]
 idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
@@ -181,6 +188,12 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
+# Body build (2026-12-08, from builds.toml): 48, "tall and broad through the shoulders, gone a little soft at the middle". now 0.107
+[assets.Sam_st.build]
+width = 1.06
+shoulders = 1.08
+belly = 0.08
+
 # Jonah Kessler, 29, hardware store. pick (2026-12-06, Jov "go"): concepts.toml Jonah_ref_2902 (style_ref = Elena's concept)
 [assets.Jonah_st]
 prompt = "Jonah (SkinTokens rig)"
@@ -194,6 +207,12 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build (2026-12-08, from builds.toml): 29, "tall and broad through the shoulders from ten years of lifting salt bags". now 0.112
+[assets.Jonah_st.build]
+shoulders = 1.1
+width = 1.03
+arms = 1.08
 
 # Nadia Okafor, 26, bartender at the Millrace. pick (2026-12-06): concepts.toml Nadia_ref_2603 (the only candidate that kept her dark skin)
 [assets.Nadia_st]
@@ -224,6 +243,13 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
+# Body build (2026-12-08, from builds.toml): 41, "big through the shoulders and a little heavy through the middle", 6'1". now 0.125
+[assets.Marcus_st.build]
+width = 1.08
+shoulders = 1.1
+belly = 0.1
+arms = 1.1
+
 # Chloe Ames, 27, county clerk at the Annex.
 # pick (2026-12-06): concepts.toml Chloe_ref_2754 (style_ref = Elena's concept): dark-blonde hair down, belted camel coat, tall brown boots
 [assets.Chloe_st]
@@ -253,6 +279,11 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", upper_pitch = 15 }
+
+# Body build (2026-12-08, from builds.toml): 24, small, round-faced, puffy coat two sizes too big. now 0.109
+[assets.Dani_st.build]
+width = 1.05
+hips = 1.05
 # Chloe re-pick (2026-12-07): look changed to Vietnamese-American; concept is now concepts.toml Chloe_ref_2761 (same file concepts/Chloe.png, rebuilt with --force)
 
 # Cody Brandt, 11, Tyler's brother (look brief: Data/locals/cody.json). A child: height 1.42 m, a head and more under Tyler.
@@ -304,6 +335,11 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
+# Body build (2026-12-08, from builds.toml): 18, "narrow shoulders". now 0.157 (long puffer)
+[assets.Priya_st.build]
+width = 0.92
+shoulders = 0.94
+
 # Ken Ishida, 52, Tri-County Freight night supervisor (concept Ken_ref_5212)
 [assets.Ken_st]
 prompt = "Ken (SkinTokens rig)"
@@ -331,6 +367,12 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build (2026-12-08, from builds.toml): 39, "short and compact". now 0.128
+[assets.Manny_st.build]
+width = 1.04
+shoulders = 1.03
+
 # Hank Sorensen, 68, owner of the Millrace (concept Hank_ref_7103)
 [assets.Hank_st]
 prompt = "Hank (SkinTokens rig)"
@@ -344,6 +386,7 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
 # Ruth Okafor, 64, head librarian (concept Ruth_ref_7202)
 [assets.Ruth_st]
 prompt = "Ruth (SkinTokens rig)"
@@ -357,6 +400,7 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
 # Arnie Kessler, 64, Kessler's Hardware (concept Arnie_ref_7301)
 [assets.Arnie_st]
 prompt = "Arnie (SkinTokens rig)"
@@ -370,6 +414,7 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
 # Jo Petrakis, 52, day waitress at the Lamplight (concept Jo_ref_7411)
 [assets.Jo_st]
 prompt = "Jo (SkinTokens rig)"
@@ -383,6 +428,13 @@ idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+
+# Body build (2026-12-08, from builds.toml): 52, "small and sturdy, strong forearms". now 0.098, reads slim
+[assets.Jo_st.build]
+width = 1.1
+hips = 1.08
+belly = 0.08
+arms = 1.1
 
 # Tess Tran, 22, evening waitress at the Lamplight (concept Tess_ref_8102)
 [assets.Tess_st]
