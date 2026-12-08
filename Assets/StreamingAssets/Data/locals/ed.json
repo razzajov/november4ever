@@ -92,7 +92,7 @@
   "when_player_is": { "tyler": { "knows_player": "Tyler Brandt. Ray Brandt's oldest. Cooks your eggs. You have told him twice he should have gone onto the yard, and he looked at you like you were mad, and maybe you are, this year.", "start_warmth": 40, "start_trust": 18 } },
   "start_warmth": 50,
   "start_trust": 18,
-  "start_mood": "warm",
+  "start_mood": "guarded",
   "home": "novak_house_door",
   "schedule": [
     {

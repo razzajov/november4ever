@@ -109,7 +109,7 @@
   },
   "start_warmth": 50,
   "start_trust": 25,
-  "start_mood": "good",
+  "start_mood": "warm",
   "home": "flats_luis_door",
   "schedule": [
     {

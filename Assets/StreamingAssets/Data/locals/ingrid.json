@@ -104,7 +104,7 @@
   },
   "start_warmth": 22,
   "start_trust": 18,
-  "start_mood": "tired",
+  "start_mood": "sigh",
   "home": "lindqvist_farm_door",
   "schedule": [
     {
