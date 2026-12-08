@@ -64,3 +64,43 @@ prompt = "change her hair to long straight glossy jet-black hair falling well pa
 style_ref = "concepts/Hana_base1.png"
 pose_ref = false
 seed = 9113
+[assets.Hana_edit_9121]
+prompt = "change her hair to straight glossy jet-black hair that ends just below the shoulders, collarbone length, no longer than the top of the chest, with a side part, a few strands tucked behind one ear. Keep her face, her clothes and everything else exactly as they are."
+style_ref = "concepts/Hana_base1.png"
+pose_ref = false
+seed = 9121
+[assets.Hana_edit_9122]
+prompt = "change her hair to straight glossy jet-black hair that ends just below the shoulders, collarbone length, no longer than the top of the chest, with a side part, a few strands tucked behind one ear. Keep her face, her clothes and everything else exactly as they are."
+style_ref = "concepts/Hana_base1.png"
+pose_ref = false
+seed = 9122
+[assets.Hana_edit_9123]
+prompt = "change her hair to straight glossy jet-black hair that ends just below the shoulders, collarbone length, no longer than the top of the chest, with a side part, a few strands tucked behind one ear. Keep her face, her clothes and everything else exactly as they are."
+style_ref = "concepts/Hana_base1.png"
+pose_ref = false
+seed = 9123
+[assets.Hana_edit_9124]
+prompt = "change her hair to straight glossy jet-black hair that ends just below the shoulders, collarbone length, no longer than the top of the chest, with a side part, a few strands tucked behind one ear. Keep her face, her clothes and everything else exactly as they are."
+style_ref = "concepts/Hana_base1.png"
+pose_ref = false
+seed = 9124
+[assets.Hana_edit_9131]
+prompt = "change her hair to long straight glossy jet-black hair that falls over the front of her shoulders and ends a hand's width below the shoulders, at the upper chest, above the chest pockets, with a side part, a few strands tucked behind one ear. Keep her face, her clothes and everything else exactly as they are."
+style_ref = "concepts/Hana_base1.png"
+pose_ref = false
+seed = 9131
+[assets.Hana_edit_9132]
+prompt = "change her hair to long straight glossy jet-black hair that falls over the front of her shoulders and ends a hand's width below the shoulders, at the upper chest, above the chest pockets, with a side part, a few strands tucked behind one ear. Keep her face, her clothes and everything else exactly as they are."
+style_ref = "concepts/Hana_base1.png"
+pose_ref = false
+seed = 9132
+[assets.Hana_edit_9133]
+prompt = "change her hair to long straight glossy jet-black hair that falls over the front of her shoulders and ends a hand's width below the shoulders, at the upper chest, above the chest pockets, with a side part, a few strands tucked behind one ear. Keep her face, her clothes and everything else exactly as they are."
+style_ref = "concepts/Hana_base1.png"
+pose_ref = false
+seed = 9133
+[assets.Hana_edit_9134]
+prompt = "change her hair to long straight glossy jet-black hair that falls over the front of her shoulders and ends a hand's width below the shoulders, at the upper chest, above the chest pockets, with a side part, a few strands tucked behind one ear. Keep her face, her clothes and everything else exactly as they are."
+style_ref = "concepts/Hana_base1.png"
+pose_ref = false
+seed = 9134
