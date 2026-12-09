@@ -29,6 +29,8 @@ namespace NovemberForever.Game
         float pathAge = 99f;
         int corner;
         float speedNow;
+        Vector3 lastPlayerPos;
+        float playerSpeed;
 
         public void Init(GameRoot root, LocalDef def, int index)
         {
@@ -109,6 +111,14 @@ namespace NovemberForever.Game
             float dt = Time.deltaTime;
             Vector3 before = transform.position;
             var player = game.Player.transform;
+            Vector3 playerStep = Flat(player.position - lastPlayerPos);
+            lastPlayerPos = player.position;
+            if (dt > 0)
+            {
+                float v = playerStep.magnitude / dt;
+                if (v > 8f) v = 0f;   // a warp or the first frame, not walking
+                playerSpeed = Mathf.Lerp(playerSpeed, v, 1f - Mathf.Exp(-8f * dt));
+            }
 
             if (InConversation)
             {
@@ -119,7 +129,9 @@ namespace NovemberForever.Game
                 {
                     Vector3 beside = player.position + player.right * 0.95f;
                     float gap = Vector3.Distance(transform.position, beside);
-                    if (gap > 0.35f) MoveToward(beside, Mathf.Min(5.6f, 1.6f + gap * 2f), dt);
+                    // Keep pace with the player, plus a little to close the gap, so they walk alongside
+                    // instead of trailing behind and rushing to catch up.
+                    if (gap > 0.35f) MoveToward(beside, Mathf.Min(5.6f, playerSpeed + 0.4f + gap * 1.5f), dt);
                     Face(game.Player.IsWalking ? player.forward : toPlayer, dt);
                 }
                 else if (MoveTag == "turn_away")
@@ -146,11 +158,7 @@ namespace NovemberForever.Game
 
             float moved = dt > 0 ? Vector3.Distance(before, transform.position) / dt : 0;
             speedNow = Mathf.Lerp(speedNow, moved, 1f - Mathf.Exp(-8f * dt));
-            if (animator != null && animator.runtimeAnimatorController != null)
-            {
-                animator.SetFloat("Speed", speedNow);
-                animator.SetBool("Talking", InConversation);
-            }
+            BodyAnimation.Drive(animator, speedNow, InConversation);
         }
 
         void Face(Vector3 direction, float dt)

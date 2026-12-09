@@ -32,6 +32,14 @@ namespace NovemberForever.Characters
             { "idle", true }, { "walk", true }, { "talk", true }, { "sit", true },
         };
 
+        // Generic (Kimodo) clips trimmed to one seamless cycle: clip name -> first and last frame at 30 fps.
+        // Every local shares Tyler_st's walk.bvh, so one window fits all. Measured with the pose difference
+        // between frames (Tools/Characters/out/Tyler_st/motion_src/walk.bvh): a gait cycle is 31 frames.
+        static readonly Dictionary<string, Vector2Int> WalkCycle = new Dictionary<string, Vector2Int>
+        {
+            { "walk", new Vector2Int(26, 57) },
+        };
+
         [MenuItem("November Forever/Characters/Rebuild All")]
         public static void RebuildAll()
         {
@@ -155,6 +163,13 @@ namespace NovemberForever.Characters
                 c.name = c.name.Contains("|") ? c.name.Substring(c.name.LastIndexOf('|') + 1) : c.name;
                 c.name = c.name.ToLowerInvariant();
                 c.loopTime = true;
+                // Play only one clean gait cycle of the walk: the full 72-frame take ends mid-stride and
+                // snapped back to frame 0 at every loop. Frames 26-57 meet within one frame's movement.
+                if (WalkCycle.TryGetValue(c.name, out var cycle) && c.lastFrame >= cycle.y)
+                {
+                    c.firstFrame = cycle.x;
+                    c.lastFrame = cycle.y;
+                }
             }
             imp.clipAnimations = defs;
             FinishImport(imp);
