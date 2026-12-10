@@ -77,6 +77,7 @@ namespace NovemberForever.SimCli
             await Suggestions();
             await TemplatesAndTraces();
             await Thinking();
+            await ThoughtsLog();
             ContentLines();
             await FailedCalls();
             await Plans();
@@ -325,6 +326,40 @@ namespace NovemberForever.SimCli
             await g.Conversation.End("goodbye");
             sent = llm.Calls[llm.Calls.Count - 1];
             Check(sent[sent.Count - 1].Content.Contains("(Tyler thought, without saying it: They asked about Cody"), "the memory call is given the thought");
+        }
+
+        /// <summary>The in-game thoughts view (T) reads this log; it must match what the game applied.</summary>
+        static async Task ThoughtsLog()
+        {
+            var llm = new ScriptedLlm();
+            var g = New(llm);
+            g.Clock.Set(1, 10 * 60 + 5);
+            llm.Replies.Enqueue(Ok);
+            await g.Conversation.Begin("tyler");
+            var log = g.Conversation.Thoughts;
+            Check(log.For("tyler").Count == 1 && log.Latest("tyler").After == "", "the opening line is logged, with no player line before it");
+            Check(log.For("elena").Count == 0 && log.Latest("elena") == null, "a local who has said nothing has no thoughts");
+            llm.Replies.Enqueue("{\"think\":\"That was kind of them.\",\"say\":\"Thanks.\",\"mood\":\"warm\",\"posture\":\"none\",\"move\":\"stop\",\"feel\":2}");
+            await g.Conversation.Say("you did good today", true);
+            var t = log.Latest("tyler");
+            Check(t.Think == "That was kind of them." && t.Say == "Thanks." && t.Mood == "warm", "the thought, line and mood are logged");
+            Check(t.After == "you did good today", "the player's own line is logged, without the walking note: " + t.After);
+            Check(t.Feel == 2 && t.FeelCounted == 2 && t.Warmth == g.Residents.States["tyler"].Warmth && t.Trust == g.Residents.States["tyler"].Trust, "feel, warmth and trust match what the game applied");
+            // One conversation moves warmth by 8 at most, so the fifth +2 counts for nothing.
+            for (int i = 0; i < 4; i++)
+            {
+                llm.Replies.Enqueue("{\"think\":\"Again.\",\"say\":\"Thanks.\",\"mood\":\"warm\",\"posture\":\"none\",\"move\":\"stop\",\"feel\":2}");
+                await g.Conversation.Say("you did good");
+            }
+            t = log.Latest("tyler");
+            Check(t.Feel == 2 && t.FeelCounted == 0, "feel the game did not count is logged as counted 0: " + t.FeelCounted);
+            await g.Conversation.Say("hi");
+            Check(log.Latest("tyler").Failed, "a failed call is logged as failed");
+            llm.Replies.Enqueue(Sum);
+            await g.Conversation.End("goodbye");
+            Check(log.For("tyler").Count == 7, "the log outlives the conversation");
+            for (int i = 0; i < ThoughtLog.PerLocal + 5; i++) log.Add(new ThoughtEntry { LocalId = "tyler" });
+            Check(log.For("tyler").Count == ThoughtLog.PerLocal, "the log keeps only the latest lines per local");
         }
 
         static void ContentLines()

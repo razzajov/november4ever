@@ -110,6 +110,8 @@ namespace NovemberForever.Sim
         public PromptTemplates Templates { get; private set; }
         /// <summary>The most recent line's prompt, raw reply and check notes.</summary>
         public Trace LastTrace { get; private set; }
+        /// <summary>Every local's recent lines and private thoughts, for the thoughts view. Not saved.</summary>
+        public readonly ThoughtLog Thoughts = new ThoughtLog();
         /// <summary>Raised after every model call, lines and memory updates alike.</summary>
         public event Action<Trace> Traced;
         /// <summary>The session this engine belongs to, for the played life: open questions, texts, the player's own voice. May be null.</summary>
@@ -185,7 +187,7 @@ namespace NovemberForever.Sim
             string opener = greeting != null && !where.ForPlan
                 ? PromptTemplates.Fill(Templates.Wording.OpenerGreeted, BaseValues(sim.Defs[localId]), "greeting", greeting)
                 : PromptTemplates.Fill(where.ForPlan ? Templates.Wording.OpenerPlan : Templates.Wording.Opener, BaseValues(sim.Defs[localId]));
-            return Exchange(opener, cancel);
+            return Exchange(opener, null, cancel);
         }
 
         /// <summary>
@@ -215,11 +217,13 @@ namespace NovemberForever.Sim
             if (!Active) throw new InvalidOperationException("Not in a conversation");
             sim.NotePlayerWith(LocalId);
             string text = CleanPlayerLine(playerLine);
+            string said = text;
             if (playerWalking) text += "\n" + PromptTemplates.Fill(Templates.Wording.WalkingNote, BaseValues(sim.Defs[LocalId]));
-            return Exchange(text, cancel);
+            return Exchange(text, said, cancel);
         }
 
-        async Task<Reply> Exchange(string playerText, CancellationToken cancel)
+        /// <summary>playerLine is what the player actually said, for the thoughts view; null when the local speaks first.</summary>
+        async Task<Reply> Exchange(string playerText, string playerLine, CancellationToken cancel)
         {
             string localId = LocalId;
             var state = sim.States[localId];
@@ -257,12 +261,13 @@ namespace NovemberForever.Sim
             trace.Notes.AddRange(reply.Notes);
 
             // The game decides: apply only what passed validation.
+            int counted = 0, warmthBefore = state.Warmth;
             if (!reply.Failed)
             {
                 state.Mood = reply.Mood;
                 state.Posture = reply.Posture;
                 int room = 8 - Math.Abs(feelTotal);
-                int feel = Math.Max(-room, Math.Min(room, reply.Feel));
+                int feel = counted = Math.Max(-room, Math.Min(room, reply.Feel));
                 if (feel != reply.Feel) trace.Notes.Add("feel " + reply.Feel + " counted as " + feel + ": one conversation can only move warmth so far.");
                 feelTotal += feel;
                 sim.ApplyFeel(localId, feel);
@@ -278,7 +283,22 @@ namespace NovemberForever.Sim
                 + "\ncould say: " + string.Join(" | ", reply.Replies.ToArray())
                 + "\nnow: warmth " + state.Warmth + ", trust " + state.Trust;
             Publish(trace);
+            RecordThought(localId, reply, playerLine, false, counted, warmthBefore, trace);
             return reply;
+        }
+
+        void RecordThought(string localId, Reply reply, string after, bool byText, int counted, int warmthBefore, Trace trace)
+        {
+            var state = sim.States[localId];
+            Thoughts.Add(new ThoughtEntry
+            {
+                LocalId = localId, When = trace.When, ByText = byText, After = after ?? "",
+                Say = reply.Say, Think = reply.Think ?? "", Mood = reply.Mood,
+                Feel = reply.Failed ? 0 : reply.Feel, FeelCounted = counted,
+                WarmthBefore = warmthBefore, Warmth = state.Warmth, Trust = state.Trust, Failed = reply.Failed,
+                Plan = reply.Plan != null ? sim.PlaceName(reply.Plan.Place) + ", day " + reply.Plan.Day + " at " + TimeUtil.FormatHm(reply.Plan.Minute) : null,
+                Notes = new List<string>(trace.Notes),
+            });
         }
 
         /// <summary>
@@ -373,12 +393,13 @@ namespace NovemberForever.Sim
             }
             trace.Notes.AddRange(reply.Notes);
 
+            int counted = 0, warmthBefore = state.Warmth;
             if (!reply.Failed)
             {
                 state.Mood = reply.Mood;
                 if (state.TextFeelDay != sim.Clock.Day) { state.TextFeelDay = sim.Clock.Day; state.TextFeelTotal = 0; }
                 int room = TextFeelPerDay - Math.Abs(state.TextFeelTotal);
-                int feel = Math.Max(-room, Math.Min(room, reply.Feel));
+                int feel = counted = Math.Max(-room, Math.Min(room, reply.Feel));
                 if (feel != reply.Feel) trace.Notes.Add("feel " + reply.Feel + " counted as " + feel + ": a day of texts can only move warmth so far.");
                 state.TextFeelTotal += feel;
                 sim.ApplyFeel(localId, feel);
@@ -387,6 +408,12 @@ namespace NovemberForever.Sim
                 + "\ncould say: " + string.Join(" | ", reply.Replies.ToArray())
                 + "\nnow: warmth " + state.Warmth + ", trust " + state.Trust;
             Publish(trace);
+            string lastText = null;
+            if (thread != null)
+                for (int i = thread.Messages.Count - 1; i >= 0; i--)
+                    if (thread.Messages[i].FromPlayer) { lastText = thread.Messages[i].Text; break; }
+            RecordThought(localId, reply, lastText, true, counted, warmthBefore, trace);
+            if (!reply.Failed) Thoughts.Latest(localId).Arrives = "day " + GameClock.DayOf(replyAt) + " at " + TimeUtil.FormatHm(GameClock.MinuteOf(replyAt));
             return reply;
         }
 
