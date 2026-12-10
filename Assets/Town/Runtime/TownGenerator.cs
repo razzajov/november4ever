@@ -1042,6 +1042,8 @@ namespace NovemberForever.Town
         void Wire(Vector3 a, Vector3 b, float sag)
         {
             const int steps = 6;
+            // Each end hangs from a pole that stands on the ground there.
+            a.y += TownTerrain.Height(a); b.y += TownTerrain.Height(b);
             var prev = a;
             var mb = Chunk(_propChunks, a);
             for (int i = 1; i <= steps; i++)
@@ -1080,7 +1082,11 @@ namespace NovemberForever.Town
                 var b = w.P(gu + 0.04f, n, w.Front + 0.6f);
                 _lots.Box("metal", new Vector3(a.x, 0, a.y), new Vector3(b.x, 2.4f, b.y));
                 for (float v = -w.Front; v <= w.Front + 0.01f; v += w.Front)
-                    Chunk(_propChunks, w.P3(gu, n, v, 0)).Prism("metal_dark", w.P3(gu, n, v, 0), 0.09f, 2.7f, 6);
+                {
+                    var post = w.P3(gu, n, v, 0);
+                    post.y += TownTerrain.Height(post);
+                    Chunk(_propChunks, post).Prism("metal_dark", post, 0.09f, 2.7f, 6);
+                }
             }
         }
 
