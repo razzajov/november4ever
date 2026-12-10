@@ -191,6 +191,8 @@ namespace NovemberForever.Game
                         Label = name + ", " + when + " " + TimeUtil.FormatHm(plan.Minute),
                     });
                 }
+            // Places that are not in the town at all (the care home, the inside of the bus) stay off the map.
+            list.RemoveAll(m => !townMap.World.Contains(new Vector2(m.At.x, m.At.z)));
             return list;
         }
 
