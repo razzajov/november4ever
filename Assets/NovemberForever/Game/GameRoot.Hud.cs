@@ -189,7 +189,9 @@ namespace NovemberForever.Game
                 Outlined(new Rect(0, H - 46f, W, 34f), (offering ? "1 2 3   Say one of these        Enter   Say something else        Esc   Leave it there" : "Enter   Say something        Esc   Leave it there") + give, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter }, new Color(1, 1, 1, 0.6f));
             }
 
+            DrawMinimap(W, H);
             DrawLife(W, H);
+            DrawMap(W, H);
 
             if (fade > 0f)
             {

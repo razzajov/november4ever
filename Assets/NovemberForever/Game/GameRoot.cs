@@ -93,6 +93,7 @@ namespace NovemberForever.Game
                 if (anchors != null) townAnchors = anchors.transform;
             }
             if (townAnchors == null) BuildFallbackGround();
+            else BuildTownMap();
 
             // A place the town does not have a spot for yet cannot be somewhere to meet: nobody could get there.
             var missing = new System.Collections.Generic.List<string>();
@@ -182,7 +183,7 @@ namespace NovemberForever.Game
 
             UpdateLife();
 
-            Player.InputEnabled = !Typing && !menuOpen && !sleeping && WaitPlace == null && !ListOpen && !PhoneOpen && payDue == null;
+            Player.InputEnabled = !Typing && !menuOpen && !sleeping && WaitPlace == null && !ListOpen && !PhoneOpen && !MapOpen && payDue == null;
             Player.Coast = Typing;
             if (GetComponent<Autoplay>() == null)
                 Cursor.lockState = Player.InputEnabled ? CursorLockMode.Locked : CursorLockMode.None;
@@ -197,6 +198,7 @@ namespace NovemberForever.Game
             if (keys != null) UpdateDebugKeys(keys);
             if (keys == null || sleeping) return;
             if (WaitPlace != null) { UpdateWaitChooser(keys); return; }
+            if (MapOpen) { UpdateMap(keys); return; }
             if (ListOpen) { UpdateList(keys); return; }
             if (PhoneOpen) { UpdatePhone(keys); return; }
             if (payDue != null) { UpdatePay(keys); return; }
@@ -216,6 +218,7 @@ namespace NovemberForever.Game
                 else if (keys.digit3Key.wasPressedThisFrame || keys.numpad3Key.wasPressedThisFrame) PickSuggestion(2);
             }
             if (keys.tabKey.wasPressedThisFrame && !Typing) OpenPhone();
+            if (keys.mKey.wasPressedThisFrame && !Typing) OpenMap();
             if (keys.gKey.wasPressedThisFrame && !Typing && !Waiting && OwedToPartner() != null) OpenPay(OwedToPartner());
             if (keys.f5Key.wasPressedThisFrame) { SaveNow(); Toast("Saved."); }
         }
@@ -269,7 +272,7 @@ namespace NovemberForever.Game
                 bool near = actor.Visible && Vector3.Distance(Player.transform.position, actor.transform.position) < GreetRange;
                 if (!near) { nearby.Remove(actor.Id); continue; }
                 if (!nearby.Add(actor.Id)) continue;
-                if (Partner != null || Waiting || Greeter != null || WaitPlace != null || ListOpen || PhoneOpen) continue;
+                if (Partner != null || Waiting || Greeter != null || WaitPlace != null || ListOpen || PhoneOpen || MapOpen) continue;
                 string line = Session.Residents.TryGreet(actor.Id);
                 if (line == null) continue;
                 Greeter = actor;
