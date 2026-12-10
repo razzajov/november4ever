@@ -124,9 +124,14 @@ namespace NovemberForever.Town
         void Place(bool snap)
         {
             // Steer by the axles: the body lies along the line from a point behind to a point ahead.
+            // The loop's corners are on the ground, but the road between them rises and falls: ride the terrain.
             Vector3 rear = PointAt(_dist - 3f), front = PointAt(_dist + 3f);
+            var up = transform.parent != null ? transform.parent : transform;
+            Vector3 lr = up.InverseTransformPoint(rear), lf = up.InverseTransformPoint(front);
+            rear.y += TownTerrain.Height(lr.x, lr.z) - lr.y;
+            front.y += TownTerrain.Height(lf.x, lf.z) - lf.y;
             transform.position = (rear + front) * 0.5f;
-            var dir = front - rear; dir.y = 0;
+            var dir = front - rear;
             if (dir.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(dir);
         }
     }

@@ -14,6 +14,7 @@ namespace NovemberForever.Town
         void Pockets()
         {
             if (_l.Pockets.Count == 0) return;
+            if (_measure) { foreach (var q in _l.Pockets) if (q.Kind == "care_home") TownTerrain.AddPad(new Rect(q.X - 80f, q.Z - 20f, 160f, 80f), 0f); return; }
             var walk = Container("Pockets", false);
             var solid = Container("PocketScenery", true);
             foreach (var p in _l.Pockets)
@@ -180,7 +181,7 @@ namespace NovemberForever.Town
                 Vector2 din = (centre[i] - centre[(i + n - 1) % n]).normalized, dout = (centre[(i + 1) % n] - centre[i]).normalized;
                 Vector2 rin = new Vector2(din.y, -din.x), rout = new Vector2(dout.y, -dout.x);
                 Vector2 off = Vector2.Dot(din, dout) > 0.9f ? rout * b.Lane : (rin + rout) * b.Lane;
-                path[i] = _root.TransformPoint(new Vector3(centre[i].x + off.x, 0, centre[i].y + off.y));
+                path[i] = _root.TransformPoint(new Vector3(centre[i].x + off.x, TownTerrain.Height(centre[i].x + off.x, centre[i].y + off.y), centre[i].y + off.y));
             }
             var cum = new float[n + 1];
             for (int i = 0; i < n; i++) cum[i + 1] = cum[i] + Vector3.Distance(path[i], path[(i + 1) % n]);

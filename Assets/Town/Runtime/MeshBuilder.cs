@@ -173,8 +173,55 @@ namespace NovemberForever.Town
             QuadFacing(mat, b0, b1, b2, b3, dir);
         }
 
+        /// <summary>World-space ground and what lies on it: at build time it is cut fine and laid over the terrain.</summary>
+        public bool Ground;
+        /// <summary>Longest edge left in ground meshes, so a slope bends smoothly under them.</summary>
+        const float GroundEdge = 14f;
+
+        /// <summary>Splits long triangles and lifts every corner to the terrain. Vertical faces shear, which suits fences and kerbs.</summary>
+        void LayOnTerrain()
+        {
+            if (TownTerrain.Flat) return;
+            float limit = GroundEdge * GroundEdge;
+            foreach (var key in _order)
+            {
+                var tris = _subs[key];
+                for (int t = 0; t < tris.Count; t += 3)
+                {
+                    // Split the longest edge (measured on the plan) until none is too long. The new triangle goes on the end.
+                    while (true)
+                    {
+                        int a = tris[t], b = tris[t + 1], c = tris[t + 2];
+                        Vector3 pa = _verts[a], pb = _verts[b], pc = _verts[c];
+                        float ab = Flat2(pa, pb), bc = Flat2(pb, pc), ca = Flat2(pc, pa);
+                        float longest = Mathf.Max(ab, Mathf.Max(bc, ca));
+                        if (longest <= limit) break;
+                        int i0, i1, i2;                 // the long edge is i0 to i1
+                        if (ab >= bc && ab >= ca) { i0 = a; i1 = b; i2 = c; }
+                        else if (bc >= ca) { i0 = b; i1 = c; i2 = a; }
+                        else { i0 = c; i1 = a; i2 = b; }
+                        int m = _verts.Count;
+                        _verts.Add((_verts[i0] + _verts[i1]) * 0.5f);
+                        _normals.Add(_normals[i0]);
+                        _uvs.Add((_uvs[i0] + _uvs[i1]) * 0.5f);
+                        tris[t] = i0; tris[t + 1] = m; tris[t + 2] = i2;
+                        tris.Add(m); tris.Add(i1); tris.Add(i2);
+                    }
+                }
+            }
+            for (int i = 0; i < _verts.Count; i++)
+            {
+                var v = _verts[i];
+                v.y += TownTerrain.Height(v.x, v.z);
+                _verts[i] = v;
+            }
+        }
+
+        static float Flat2(Vector3 a, Vector3 b) { float dx = a.x - b.x, dz = a.z - b.z; return dx * dx + dz * dz; }
+
         public Mesh Build(string name, out string[] materials)
         {
+            if (Ground) LayOnTerrain();
             var mesh = new Mesh { name = name };
             if (_verts.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
             mesh.SetVertices(_verts);

@@ -59,6 +59,9 @@ namespace NovemberForever.Town
         public const float DoorWidth = 1.4f;
         public const float DoorHeight = 2.3f;
 
+        /// <summary>How far walls run on below the floor, so a building on a slope never shows a gap on its downhill side.</summary>
+        const float Footing = 8f;
+
         enum Fill { Glass, Door, OpenDoor, OpenWindow, Shop }
         static readonly Dictionary<string, string> SignPictures = new Dictionary<string, string>();
 
@@ -113,7 +116,7 @@ namespace NovemberForever.Town
             if (p.Style == "warehouse") { Warehouse(mb, p, rng, anchors, signs); return; }
 
             // Foundation, so the building meets the lot ground whatever the curb height.
-            mb.Box("concrete", new Vector3(-hw, -p.Curb - 0.4f, -d), new Vector3(hw, 0, 0));
+            mb.Box("concrete", new Vector3(-hw, -p.Curb - Footing, -d), new Vector3(hw, 0, 0));
 
             // A painted advertisement, mostly worn away, high on a blank brick side wall.
             if (!house && storeys >= 2 && d >= 8f && p.Wall != null && p.Wall.StartsWith("brick"))
@@ -354,7 +357,7 @@ namespace NovemberForever.Town
         {
             float hw = p.Width * 0.5f, d = p.Depth, h = p.Height, dx = Mathf.Clamp(p.Doors[0], -hw + 1f, hw - 1f);
             p.Doors[0] = dx;
-            mb.Box(p.Wall, new Vector3(-hw, -p.Curb - 0.4f, -d), new Vector3(hw, h, 0));
+            mb.Box(p.Wall, new Vector3(-hw, -p.Curb - Footing, -d), new Vector3(hw, h, 0));
             mb.Box("metal_dark", new Vector3(-hw - 0.05f, h, -d - 0.05f), new Vector3(hw + 0.05f, h + 0.12f, 0.05f));
             mb.Box("trim_dark", new Vector3(dx - 0.5f, 0, 0), new Vector3(dx + 0.5f, 2.1f, 0.07f));
             mb.PanelFront("door_steel", dx - 0.5f, dx + 0.5f, 0, 2.1f, 0.075f);

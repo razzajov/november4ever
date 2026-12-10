@@ -7,7 +7,7 @@ namespace NovemberForever.Town
     public sealed partial class TownGenerator
     {
         readonly Dictionary<string, Rect> _areaRects = new Dictionary<string, Rect>();
-        readonly MeshBuilder _sceneryMb = new MeshBuilder();
+        readonly MeshBuilder _sceneryMb = new MeshBuilder { Ground = true };
 
         /// <summary>Claims the ground for every area before anything is built, so buildings keep off it.</summary>
         void AreaZones()
@@ -172,7 +172,7 @@ namespace NovemberForever.Town
             AddZone(Rect.MinMaxRect(gx - 1.2f, r.yMin, gx + 1.2f, r.yMax - 5f), Path);
             AddZone(Rect.MinMaxRect(gx, mz - 1.2f, r.xMax - 5f, mz + 1.2f), Path);
             FenceRect(r, 1.3f, "stone", new List<Rect> { Around(gx, r.yMin, 1.8f) });
-            var stones = new MeshBuilder();
+            var stones = new MeshBuilder { Ground = true };
             for (float z = r.yMin + 5f; z < r.yMax - 3f; z += 4f)
             {
                 for (float x = r.xMin + 3f; x < r.xMax - 3f; x += 2.2f)
@@ -292,7 +292,7 @@ namespace NovemberForever.Town
                 _sceneryMb.Box("concrete", new Vector3(pier.xMin, 0, pier.yMin), new Vector3(pier.xMax, 7f, pier.yMax));
                 var go = new GameObject("Pier");
                 go.transform.SetParent(_blockers, false);
-                go.transform.localPosition = new Vector3(pier.center.x, 3.5f, pier.center.y);
+                go.transform.localPosition = new Vector3(pier.center.x, 3.5f + TownTerrain.Height(pier.center.x, pier.center.y), pier.center.y);
                 go.AddComponent<BoxCollider>().size = new Vector3(pier.width, 7f, pier.height);
             }
             _sceneryMb.Box("concrete", new Vector3(r.xMax - 5f, 0, r.yMin), new Vector3(r.xMax, 7f, r.yMax));

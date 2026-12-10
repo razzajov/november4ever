@@ -210,6 +210,15 @@ namespace NovemberForever.Town.Editor
             Shot(cam, new Vector3(-190f, 1.7f, -4f), new Vector3(-197f, 3f, 8f), Path.Combine(outDir, "13_millrace.png"));
             Shot(cam, new Vector3(-20f, 1.7f, 276f), new Vector3(-60f, 8f, 300f), Path.Combine(outDir, "14_st_brigids.png"));
             Shot(cam, new Vector3(-40f, 70f, -110f), new Vector3(0f, 0f, 10f), Path.Combine(outDir, "15_core_from_above.png"));
+            // The lie of the land: up Court Street to the ridge, down Pell Street, along the hillside, and from the lookout.
+            Shot(cam, new Vector3(2f, 1.7f, -40f), new Vector3(2f, 6f, 160f), Path.Combine(outDir, "5_hill_up_court.png"));
+            Shot(cam, new Vector3(104f, 1.7f, 20f), new Vector3(104f, -1f, -200f), Path.Combine(outDir, "5_hill_down_pell.png"));
+            Shot(cam, new Vector3(104f, 1.8f, 276f), new Vector3(60f, -8f, 60f), Path.Combine(outDir, "5_hill_from_ridge.png"));
+            Shot(cam, new Vector3(-214f, 1.7f, 150f), new Vector3(-104f, 10f, 230f), Path.Combine(outDir, "5_hill_from_depot.png"));
+            Shot(cam, new Vector3(-150f, 1.7f, 0f), new Vector3(-60f, 4f, 0f), Path.Combine(outDir, "5_hill_mill_street_rise.png"));
+            Shot(cam, new Vector3(150f, 42f, 20f), new Vector3(0f, 22f, 170f), Path.Combine(outDir, "5_hill_overview.png"));
+            Shot(cam, new Vector3(-60f, 26f, 110f), new Vector3(2f, 28f, 200f), Path.Combine(outDir, "5_hill_court_from_side.png"));
+            Shot(cam, new Vector3(-190f, 1.7f, -8f), new Vector3(-100f, 12f, 2f), Path.Combine(outDir, "5_hill_up_from_depot.png"));
             Shot(cam, new Vector3(-170f, 1.7f, -3f), new Vector3(-190f, 2.2f, 6f), Path.Combine(outDir, "29_millrace_front.png"));
             Shot(cam, new Vector3(-186f, 1.7f, -2f), new Vector3(-192f, 1.9f, 6f), Path.Combine(outDir, "30_millrace_window.png"));
             Shot(cam, new Vector3(-160f, 1.7f, 2f), new Vector3(-183f, 5f, 12f), Path.Combine(outDir, "31_millrace_wall.png"));
@@ -287,6 +296,7 @@ namespace NovemberForever.Town.Editor
 
         static GameObject Person(Vector3 feet, Color color)
         {
+            feet.y += TownTerrain.Height(feet);
             var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             go.hideFlags = HideFlags.DontSave;
             go.transform.position = feet + Vector3.up * 0.89f;
@@ -300,6 +310,8 @@ namespace NovemberForever.Town.Editor
 
         static void Shot(Camera cam, Vector3 from, Vector3 lookAt, string file)
         {
+            // Views given as plain map positions were written for a flat town: stand them on the ground.
+            if (from.y - TownTerrain.Height(from) < 0.5f) { from.y += TownTerrain.Height(from); lookAt.y += TownTerrain.Height(lookAt); }
             cam.transform.position = from;
             cam.transform.LookAt(lookAt);
             Capture(cam, 1376, 768, file);

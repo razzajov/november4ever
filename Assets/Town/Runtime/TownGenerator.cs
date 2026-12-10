@@ -64,7 +64,9 @@ namespace NovemberForever.Town
         readonly List<Block> _blocks = new List<Block>();
         readonly List<Shelter> _shelters = new List<Shelter>();
         readonly List<Vector3> _curbUsed = new List<Vector3>();
-        readonly MeshBuilder _lots = new MeshBuilder();
+        readonly MeshBuilder _lots = new MeshBuilder { Ground = true };
+        /// <summary>A first, throwaway pass that only finds where the rooms are, so the ground can be levelled under them.</summary>
+        bool _measure;
         readonly Dictionary<long, MeshBuilder> _facadeChunks = new Dictionary<long, MeshBuilder>();
         readonly Dictionary<long, MeshBuilder> _propChunks = new Dictionary<long, MeshBuilder>();
         readonly Dictionary<long, MeshBuilder> _paintChunks = new Dictionary<long, MeshBuilder>();
@@ -86,6 +88,8 @@ namespace NovemberForever.Town
         /// <summary>Builds the town under root, replacing whatever was generated before. Returns the anchors root.</summary>
         public static TownAnchors Build(TownLayout layout, Transform root, TownKit kit, bool navMesh)
         {
+            TownTerrain.Configure(layout);
+            if (!TownTerrain.Flat) new TownGenerator(layout, root, kit) { _measure = true }.Run(false);
             return new TownGenerator(layout, root, kit).Run(navMesh);
         }
 
@@ -116,6 +120,7 @@ namespace NovemberForever.Town
             Ways();
             AreaZones();
             foreach (var p in _l.Places) if (p.Kind != "spot") Place(p);
+            if (_measure) { Pockets(); return null; }
             foreach (var p in _l.Places) if (p.Kind == "spot") Spot(p);
             Areas();
             foreach (var w in _ways)
@@ -133,6 +138,7 @@ namespace NovemberForever.Town
             _lots.ToObject("Fences", lots, _pal, true);
             Flush(_facadeChunks, "Facades", _facades);
             Flush(_propChunks, "Props", _props);
+            foreach (var mb in _paintChunks.Values) mb.Ground = true;
             Flush(_paintChunks, "Paint", ground);
 
             if (navMesh)
@@ -325,8 +331,8 @@ namespace NovemberForever.Town
                     cls[j, i] = best;
                 }
             }
-            var walk = new MeshBuilder();
-            var rest = new MeshBuilder();
+            var walk = new MeshBuilder { Ground = true };
+            var rest = new MeshBuilder { Ground = true };
             var done = new bool[nz, nx];
             for (int j = 0; j < nz; j++)
             {
@@ -474,9 +480,9 @@ namespace NovemberForever.Town
                 float rc = Mathf.Clamp(doorLocal, -hw + rw * 0.5f, hw - rw * 0.5f);
                 var shell = new MeshBuilder();
                 string wall = plan.Wall;
-                shell.Box(wall, new Vector3(-hw, -_curb - 0.4f, -p.Depth), new Vector3(rc - rw * 0.5f, height, 0));
-                shell.Box(wall, new Vector3(rc + rw * 0.5f, -_curb - 0.4f, -p.Depth), new Vector3(hw, height, 0));
-                shell.Box(wall, new Vector3(rc - rw * 0.5f, -_curb - 0.4f, -p.Depth), new Vector3(rc + rw * 0.5f, height, -rd));
+                shell.Box(wall, new Vector3(-hw, -_curb - 8f, -p.Depth), new Vector3(rc - rw * 0.5f, height, 0));
+                shell.Box(wall, new Vector3(rc + rw * 0.5f, -_curb - 8f, -p.Depth), new Vector3(hw, height, 0));
+                shell.Box(wall, new Vector3(rc - rw * 0.5f, -_curb - 8f, -p.Depth), new Vector3(rc + rw * 0.5f, height, -rd));
                 shell.Box(wall, new Vector3(rc - rw * 0.5f, rh, -rd), new Vector3(rc + rw * 0.5f, height, 0));
                 shell.Box("metal_dark", new Vector3(-hw - 0.05f, height, -p.Depth - 0.05f), new Vector3(hw + 0.05f, height + 0.12f, 0.05f));
                 for (float x = -hw + 5f; x + 3.6f < hw; x += 9f)
@@ -485,6 +491,7 @@ namespace NovemberForever.Town
                     shell.Box("metal_dark", new Vector3(x, 0, 0), new Vector3(x + 3.6f, 3.6f, 0.06f));
                 }
                 var pos = w.P3(u, n, w.Front, _curb);
+                pos.y += TownTerrain.Height(pos + rot * new Vector3(doorLocal, 0, 0.5f));
                 var shellGo = shell.ToObject("Place_" + p.Id + "_Shell", _facades, _pal, true);
                 shellGo.transform.localPosition = pos;
                 shellGo.transform.localRotation = rot;
@@ -503,7 +510,7 @@ namespace NovemberForever.Town
             Building(plan, w.P3(u, n, w.Front, _curb), rot, true);
 
             var door = _anchors.Find(p.Id + "_door");
-            if (door != null && !string.IsNullOrEmpty(p.Anchor)) Anchor(p.Anchor, door.localPosition, door.localRotation);
+            if (door != null && !string.IsNullOrEmpty(p.Anchor)) Anchor(p.Anchor, door.localPosition, door.localRotation, false, true);
             if (p.Feature == "bus") Prop("bus", w.P3(u + 9f * axis, n, w.Rh - 1.45f, 0), Yaw(n), null, true);
             string[] outside;
             if (_l.Fill.Clutter && w.Walk && Outside.TryGetValue(p.Id, out outside))
@@ -560,6 +567,17 @@ namespace NovemberForever.Town
             var props = new List<LocalProp>();
             string name = named ? "Place_" + plan.Id : "Lot";
 
+            // Set down level on the slope, at the height of the ground outside its door.
+            var ground = pos;
+            var doorAt = pos + rot * new Vector3(plan.Doors.Count > 0 ? plan.Doors[0] : 0, 0, 0.5f);
+            if (plan.Enterable && _measure)
+            {
+                Vector3 a = pos + rot * new Vector3(-plan.Width * 0.5f, 0, 0.3f), b = pos + rot * new Vector3(plan.Width * 0.5f, 0, -plan.Depth);
+                TownTerrain.AddPad(Rect.MinMaxRect(Mathf.Min(a.x, b.x) - 0.5f, Mathf.Min(a.z, b.z) - 0.5f, Mathf.Max(a.x, b.x) + 0.5f, Mathf.Max(a.z, b.z) + 0.5f), TownTerrain.Base(doorAt.x, doorAt.z));
+            }
+            if (_measure) return;
+            pos.y += TownTerrain.Height(doorAt);
+
             var prefab = named && _kit != null ? _kit.Piece("place:" + plan.Id) : null;
             if (prefab != null)
             {
@@ -569,8 +587,8 @@ namespace NovemberForever.Town
                 made.transform.localRotation = rot;
                 foreach (var t in made.GetComponentsInChildren<Transform>())
                 {
-                    if (t.name == "anchor") Anchor(plan.Id, _root.InverseTransformPoint(t.position), Quaternion.Inverse(_root.rotation) * t.rotation);
-                    else if (t.name.StartsWith("anchor_")) Anchor(plan.Id + "_" + t.name.Substring(7), _root.InverseTransformPoint(t.position), Quaternion.Inverse(_root.rotation) * t.rotation);
+                    if (t.name == "anchor") Anchor(plan.Id, _root.InverseTransformPoint(t.position), Quaternion.Inverse(_root.rotation) * t.rotation, false, true);
+                    else if (t.name.StartsWith("anchor_")) Anchor(plan.Id + "_" + t.name.Substring(7), _root.InverseTransformPoint(t.position), Quaternion.Inverse(_root.rotation) * t.rotation, false, true);
                 }
                 return;
             }
@@ -608,8 +626,9 @@ namespace NovemberForever.Town
             go.transform.localPosition = pos;
             go.transform.localRotation = rot;
             foreach (var s in signs) Sign(go.transform, s);
-            foreach (var a in anchors) Anchor(a.Name, pos + rot * a.Position, rot * Quaternion.Euler(0, a.Yaw, 0));
-            foreach (var f in props) Prop(f.Kind, pos + rot * f.Position, rot.eulerAngles.y + f.Yaw, null, true);
+            // Anchors and props find the ground themselves. Indoors that is the levelled pad, which is the floor.
+            foreach (var a in anchors) Anchor(a.Name, ground + rot * a.Position, rot * Quaternion.Euler(0, a.Yaw, 0));
+            foreach (var f in props) Prop(f.Kind, ground + rot * f.Position, rot.eulerAngles.y + f.Yaw, null, true);
         }
 
         void Sign(Transform parent, SignLabel label)
@@ -729,7 +748,8 @@ namespace NovemberForever.Town
             {
                 var wall = new GameObject("TrackWall");
                 wall.transform.SetParent(_blockers, false);
-                wall.transform.localPosition = w.P3((u0 + u1) * 0.5f, n, w.Front + 0.6f, 1.5f);
+                var wallAt = w.P3((u0 + u1) * 0.5f, n, w.Front + 0.6f, 1.5f);
+                wall.transform.localPosition = wallAt + Vector3.up * TownTerrain.Height(wallAt);
                 wall.AddComponent<BoxCollider>().size = w.EW ? new Vector3(u1 - u0, 4f, 0.3f) : new Vector3(0.3f, 4f, u1 - u0);
             }
         }
@@ -959,7 +979,16 @@ namespace NovemberForever.Town
 
         GameObject Prop(string kind, Vector3 pos, float yaw, string color, bool collide)
         {
+            if (_measure) return null;
+            pos.y += TownTerrain.Height(pos);
             var rot = Quaternion.Euler(0, yaw, 0);
+            // Things on wheels and things that sit flat lie on the slope. Everything else stands plumb.
+            if (kind == "car" || kind == "dumpster" || kind == "bench" || kind == "picnic_table")
+            {
+                float gx = TownTerrain.Height(pos.x + 1f, pos.z) - TownTerrain.Height(pos.x - 1f, pos.z);
+                float gz = TownTerrain.Height(pos.x, pos.z + 1f) - TownTerrain.Height(pos.x, pos.z - 1f);
+                rot = Quaternion.FromToRotation(Vector3.up, new Vector3(-gx * 0.5f, 1f, -gz * 0.5f).normalized) * rot;
+            }
             var prefab = _kit != null ? _kit.Piece(kind, Mathf.RoundToInt(pos.x * 7.3f) * 31 + Mathf.RoundToInt(pos.z * 3.7f)) : null;
             if (prefab != null)
             {
@@ -1039,7 +1068,8 @@ namespace NovemberForever.Town
                 float half = w.Front + 1.5f;
                 var wall = new GameObject("EndWall");
                 wall.transform.SetParent(_blockers, false);
-                wall.transform.localPosition = w.P3(u, n, 0, 2.5f);
+                var endAt = w.P3(u, n, 0, 2.5f);
+                wall.transform.localPosition = endAt + Vector3.up * TownTerrain.Height(endAt);
                 wall.AddComponent<BoxCollider>().size = w.EW ? new Vector3(0.5f, 6f, half * 2f) : new Vector3(half * 2f, 6f, 0.5f);
                 var facing = Quaternion.LookRotation(V3(end == 0 ? w.D : -w.D, 0));
                 Anchor((exit ? "exit_" : "end_") + w.S.Id, w.P3(end == 0 ? 2f : w.L - 2f, n, 0, 0), facing);
@@ -1063,9 +1093,10 @@ namespace NovemberForever.Town
             }
         }
 
-        void Anchor(string name, Vector3 localPos, Quaternion localRot, bool replace = false)
+        void Anchor(string name, Vector3 localPos, Quaternion localRot, bool replace = false, bool lifted = false)
         {
             if (string.IsNullOrEmpty(name)) return;
+            if (!lifted) localPos.y += TownTerrain.Height(localPos);        // lifted: taken from something already on the ground
             var existing = _anchors.Find(name);
             if (existing != null)
             {

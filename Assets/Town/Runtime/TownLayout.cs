@@ -28,6 +28,8 @@ namespace NovemberForever.Town
         /// <summary>Extra named points at world positions.</summary>
         public List<AnchorSpec> Anchors = new List<AnchorSpec>();
         public FillSpec Fill = new FillSpec();
+        /// <summary>Hills and slopes. Left out, the town is flat.</summary>
+        public TerrainSpec Terrain;
         /// <summary>The county bus and the loop it drives. Left out, no bus runs.</summary>
         public BusSpec Bus;
         /// <summary>Places that are not on the map: built far off in the fog, each on its own patch of ground.</summary>
@@ -186,6 +188,23 @@ namespace NovemberForever.Town
         /// <summary>Heading in degrees, 0 faces +Z (north), 90 faces east.</summary>
         public float Facing;
     }
+
+    /// <summary>Heights in metres above the river flats. See TownTerrain.</summary>
+    public class TerrainSpec
+    {
+        /// <summary>The climb from south to north: [z, height] points, south first.</summary>
+        public List<float[]> ProfileZ = new List<float[]>();
+        /// <summary>West of the first x the ground stays on the flats; east of the second it has all of the profile's height.</summary>
+        public float[] RiseX;
+        public TiltSpec TiltEast;
+        public List<HillSpec> Hills = new List<HillSpec>();
+        /// <summary>Gentle unevenness, metres either way.</summary>
+        public float Ripple;
+    }
+
+    public class TiltSpec { public float From; public float To; public float Drop; }
+
+    public class HillSpec { public float X; public float Z; public float Radius; public float Height; }
 
     public class BusSpec
     {

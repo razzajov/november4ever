@@ -12,6 +12,7 @@ The layout is `Assets/StreamingAssets/Data/town/harlan_mills.json`. Edit that fi
 - `areas`: the park, cemetery, rail yard, tracks, mill, river, overpass and yards.
 - `edges`: `exit` lets a road run on into the fog behind an unseen wall. Any other loose end gets a chained gate.
 - `anchors`: extra named points. `atmosphere`: fog, sky, ambient, sun.
+- `terrain`: the lie of the land, in metres above the river flats. `profile_z` is the climb from south to north as `[z, height]` points; `rise_x` is the strip over which the ground climbs from the flats in the west to that full height; `tilt_east` drops the east side; `hills` adds or digs round bumps; `ripple` is gentle unevenness. Leave `terrain` out and the town is flat. The plan stays a flat grid: streets, places and areas are still given in x and z only, and nothing else in this file changes with the heights.
 - `bus`: the county bus. `route` is the loop's corners along street centre lines in driving order, `stops` the shelters it pulls in at. Shelters must stand on the kerb the bus drives along (it keeps right).
 - `pockets`: places that are not on the map, built far off in the fog on their own ground: `care_home` (Birchwood House and a stretch of Corbin Road) and `bus_room` (the inside of the bus). Nobody can walk there; the game moves people in and out.
 
@@ -22,6 +23,10 @@ Adding a place is a data edit. A new interior template, building style or prop k
 Load `CoreStrip.unity` additively, then look up children of the `TownAnchors` object by name. Each place gives `<id>` (where its person stands: inside for a room, at the door for a facade) and `<id>_door` (the sidewalk outside), plus any anchor name the plan gives it (`sam_home_door`, `flats_chloe_door`, `hardware_back`, ...). Rooms add `<id>_inside` and template extras such as `diner_counter` or `library_desk_front`. Also: `park`, `park_gate`, `park_court`, `park_bandstand`, `park_bench`, `cemetery`, `back_lot`, `annex_car_park`, `rail_yard` (the apron inside the yard gate), `bus` (the kerb where the bus pulls in at the Mill Street shelter), and `exit_<street>` / `end_<street>` at the ends of the map. An anchor's forward is the way a person there faces.
 
 The NavMesh is built at the same moment, on the default Humanoid agent. Roads, sidewalks, rooms, the park, the cemetery and the small yards are walkable. Lots, the rail yard, the tracks and the mill are not.
+
+## Hills
+
+`TownTerrain.Height(x, z)` is the ground at any point once the town is built. Roads, sidewalks, lots, fences and the park are cut fine and laid over it. Buildings, props and anchors stay level and are set down on it, so **an anchor's y is no longer the curb height: use the anchor's own position, never a fixed y.** Cars, benches and dumpsters tilt to the slope. Under each building that can be entered the ground is levelled to the height outside its door, and blended back over 4 m, so floors meet the sidewalk. Building walls run 8 m below the floor to cover the downhill side. The generator runs a short first pass to find those rooms before it builds.
 
 ## The bus and the off-map places
 
