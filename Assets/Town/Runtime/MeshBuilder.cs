@@ -94,6 +94,43 @@ namespace NovemberForever.Town
             Quad(mat, new Vector3(x0, y0, z0), new Vector3(x0, y1, z0), new Vector3(x1, y1, z0), new Vector3(x1, y0, z0)); // -z
         }
 
+        /// <summary>
+        /// A quad that carries the whole of a texture once, for doors, windows and posters. Corners as the viewer
+        /// sees them: bottom left, bottom right, top right, top left. uMax and vMax above 1 repeat the picture.
+        /// </summary>
+        public void Panel(string mat, Vector3 bl, Vector3 br, Vector3 tr, Vector3 tl, float uMax = 1f, float vMax = 1f)
+        {
+            bl = Matrix.MultiplyPoint3x4(bl); br = Matrix.MultiplyPoint3x4(br);
+            tr = Matrix.MultiplyPoint3x4(tr); tl = Matrix.MultiplyPoint3x4(tl);
+            var n = Vector3.Cross(tl - bl, tr - bl).normalized;
+            int i = _verts.Count;
+            _verts.Add(bl); _verts.Add(tl); _verts.Add(tr); _verts.Add(br);
+            for (int k = 0; k < 4; k++) _normals.Add(n);
+            _uvs.Add(new Vector2(0, 0)); _uvs.Add(new Vector2(0, vMax)); _uvs.Add(new Vector2(uMax, vMax)); _uvs.Add(new Vector2(uMax, 0));
+            var t = Sub(mat);
+            t.Add(i); t.Add(i + 1); t.Add(i + 2);
+            t.Add(i); t.Add(i + 2); t.Add(i + 3);
+        }
+
+        /// <summary>A panel on a plane of constant z, facing +Z (toward the street in building space).</summary>
+        public void PanelFront(string mat, float x0, float x1, float y0, float y1, float z, float uMax = 1f, float vMax = 1f)
+        {
+            Panel(mat, new Vector3(x1, y0, z), new Vector3(x0, y0, z), new Vector3(x0, y1, z), new Vector3(x1, y1, z), uMax, vMax);
+        }
+
+        /// <summary>A panel on a plane of constant z, facing -Z (into a room from its front wall, or a back wall's outside).</summary>
+        public void PanelBack(string mat, float x0, float x1, float y0, float y1, float z, float uMax = 1f, float vMax = 1f)
+        {
+            Panel(mat, new Vector3(x0, y0, z), new Vector3(x1, y0, z), new Vector3(x1, y1, z), new Vector3(x0, y1, z), uMax, vMax);
+        }
+
+        /// <summary>A panel on a plane of constant x. facingPlusX picks which way it looks.</summary>
+        public void PanelSide(string mat, float x, float z0, float z1, float y0, float y1, bool facingPlusX, float uMax = 1f, float vMax = 1f)
+        {
+            if (facingPlusX) Panel(mat, new Vector3(x, y0, z0), new Vector3(x, y0, z1), new Vector3(x, y1, z1), new Vector3(x, y1, z0), uMax, vMax);
+            else Panel(mat, new Vector3(x, y0, z1), new Vector3(x, y0, z0), new Vector3(x, y1, z0), new Vector3(x, y1, z1), uMax, vMax);
+        }
+
         /// <summary>A box given by centre x, base y, centre z and its size.</summary>
         public void BoxAt(string mat, float cx, float baseY, float cz, float sx, float sy, float sz)
         {

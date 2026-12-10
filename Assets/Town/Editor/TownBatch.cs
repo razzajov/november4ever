@@ -51,6 +51,7 @@ namespace NovemberForever.Town.Editor
                 EditorUtility.SetDirty(baseMat);
                 var skyMat = LoadOrCreateMaterial("Assets/Town/Resources/TownSky.mat", "Town/Sky");
                 var signMat = LoadOrCreateMaterial("Assets/Town/Resources/TownSignText.mat", "Town/SignText");
+                LoadOrCreateMaterial("Assets/Town/Resources/TownDecal.mat", "Town/Decal");
 
                 var kit = AssetDatabase.LoadAssetAtPath<TownKit>(KitPath);
                 if (kit == null)
@@ -140,10 +141,20 @@ namespace NovemberForever.Town.Editor
                     NavMeshHit hit;
                     bool on = NavMesh.SamplePosition(t.position, out hit, 0.6f, NavMesh.AllAreas);
                     string line = string.Format("anchor {0,-22} at ({1,7:0.0},{2,5:0.00},{3,7:0.0})  ", id, t.position.x, t.position.y, t.position.z);
-                    if (!on) { report.AppendLine(line + "NOT ON NAVMESH"); ok = false; continue; }
-                    if (from == null || t == from) { report.AppendLine(line + "ok"); continue; }
+                    if (!on)
+                    {
+                        NavMeshHit near;
+                        bool any = NavMesh.SamplePosition(t.position, out near, 6f, NavMesh.AllAreas);
+                        report.AppendLine(line + "NOT ON NAVMESH" + (any ? ", nearest at " + near.position.ToString("0.00") : ""));
+                        ok = false; continue;
+                    }
+                    // A place off the map is reached from its own middle, not from the diner.
+                    var start = from;
+                    foreach (var pocket in root.Layout.Pockets)
+                        if (!string.IsNullOrEmpty(pocket.Id) && id.StartsWith(pocket.Id)) start = root.Anchors.Find(pocket.Id);
+                    if (start == null || t == start) { report.AppendLine(line + "ok"); continue; }
                     var path = new NavMeshPath();
-                    NavMesh.CalculatePath(from.position, hit.position, NavMesh.AllAreas, path);
+                    NavMesh.CalculatePath(start.position, hit.position, NavMesh.AllAreas, path);
                     float length = 0;
                     for (int i = 1; i < path.corners.Length; i++) length += Vector3.Distance(path.corners[i - 1], path.corners[i]);
                     bool complete = path.status == NavMeshPathStatus.PathComplete;
@@ -199,6 +210,64 @@ namespace NovemberForever.Town.Editor
             Shot(cam, new Vector3(-190f, 1.7f, -4f), new Vector3(-197f, 3f, 8f), Path.Combine(outDir, "13_millrace.png"));
             Shot(cam, new Vector3(-20f, 1.7f, 276f), new Vector3(-60f, 8f, 300f), Path.Combine(outDir, "14_st_brigids.png"));
             Shot(cam, new Vector3(-40f, 70f, -110f), new Vector3(0f, 0f, 10f), Path.Combine(outDir, "15_core_from_above.png"));
+            Shot(cam, new Vector3(-170f, 1.7f, -3f), new Vector3(-190f, 2.2f, 6f), Path.Combine(outDir, "29_millrace_front.png"));
+            Shot(cam, new Vector3(-186f, 1.7f, -2f), new Vector3(-192f, 1.9f, 6f), Path.Combine(outDir, "30_millrace_window.png"));
+            Shot(cam, new Vector3(-160f, 1.7f, 2f), new Vector3(-183f, 5f, 12f), Path.Combine(outDir, "31_millrace_wall.png"));
+            var ld = root.Anchors.Find("laundromat_door");
+            if (ld != null)
+            {
+                Shot(cam, ld.position + new Vector3(-7f, 4.4f, -0.4f), ld.position + new Vector3(14f, 4.6f, 0.2f), Path.Combine(outDir, "32_blade_from_west.png"));
+                Shot(cam, ld.position + new Vector3(16f, 4.4f, -0.4f), ld.position + new Vector3(-14f, 4.6f, 0.2f), Path.Combine(outDir, "33_blade_from_east.png"));
+            }
+            foreach (string id in new[] { "hardware", "diner", "bodega", "dales_garage" })
+            {
+                var d2 = root.Anchors.Find(id + "_door");
+                if (d2 != null) Shot(cam, d2.position + d2.forward * 9f + d2.right * 5f + Vector3.up * 1.8f, d2.position + Vector3.up * 3.2f, Path.Combine(outDir, "4_front_" + id + ".png"));
+            }
+            // The kit's pieces in rows, each at yaw 0 and seen from in front (+Z), to check which way they face.
+            if (root.Kit != null)
+            {
+                var line = new StringBuilder();
+                int n = 0;
+                var made = new System.Collections.Generic.List<GameObject>();
+                foreach (var piece in root.Kit.Pieces)
+                {
+                    if (piece.Prefab == null || piece.Id == "car" || piece.Id == "bus" || piece.Id == "boxcar" || piece.Id.StartsWith("tree")) continue;
+                    int row = n / 8, col = n % 8;
+                    var go = UnityEngine.Object.Instantiate(piece.Prefab);
+                    go.hideFlags = HideFlags.DontSave;
+                    go.transform.position = new Vector3(col * 3f, 300f, row * 40f);
+                    made.Add(go);
+                    line.Append(col == 0 ? "\nrow " + row + ": " : ", ").Append(piece.Prefab.name);
+                    n++;
+                }
+                for (int row = 0; row * 8 < n; row++)
+                    Shot(cam, new Vector3(10.5f, 301.6f, row * 40f + 13f), new Vector3(10.5f, 300.9f, row * 40f), Path.Combine(outDir, "9_kit_row_" + row + ".png"));
+                File.WriteAllText(Path.Combine(outDir, "kit_rows.txt"), line.ToString());
+                foreach (var go in made) UnityEngine.Object.DestroyImmediate(go);
+            }
+
+            // Every room, seen from just inside its door, then the places off the map.
+            int shot = 17;
+            foreach (string id in new[] { "laundromat", "hardware", "annex", "bodega", "bar", "dales_garage", "warehouse", "birchwood" })
+            {
+                Transform door = root.Anchors.Find(id + "_inside"), main = root.Anchors.Find(id);
+                if (door == null || main == null) continue;
+                Vector3 look = main.position - door.position; look.y = 0;
+                Vector3 eye = door.position - look.normalized * 0.3f + Vector3.up * 1.75f;
+                Shot(cam, eye, main.position + Vector3.up * 1.0f, Path.Combine(outDir, (shot++) + "_" + id + "_inside.png"));
+            }
+            var day = root.Anchors.Find("birchwood_dayroom");
+            var tv = root.Anchors.Find("birchwood_tv");
+            if (day != null && tv != null) Shot(cam, day.position + new Vector3(0, 1.7f, 0) - (tv.position - day.position).normalized * 3f, tv.position + Vector3.up, Path.Combine(outDir, (shot++) + "_birchwood_dayroom.png"));
+            var bw = root.Anchors.Find("birchwood_stop");
+            var bwDoor = root.Anchors.Find("birchwood_door");
+            if (bw != null && bwDoor != null) Shot(cam, bw.position + new Vector3(-6f, 1.7f, -5f), bwDoor.position + Vector3.up * 2f, Path.Combine(outDir, (shot++) + "_birchwood_outside.png"));
+            var seat = root.Anchors.Find("busroom_seat_2");
+            var driver = root.Anchors.Find("busroom_driver");
+            if (seat != null && driver != null) Shot(cam, seat.position + new Vector3(-0.3f, 1.25f, 0.3f), driver.position + Vector3.up * 1.1f, Path.Combine(outDir, (shot++) + "_bus_inside.png"));
+            var busGo = root.GetComponentInChildren<TownBus>(true);
+            if (busGo != null) Shot(cam, busGo.transform.position + busGo.transform.forward * 14f + busGo.transform.right * 7f + Vector3.up * 2.2f, busGo.transform.position + Vector3.up * 1.5f, Path.Combine(outDir, (shot++) + "_bus_at_stop.png"));
 
             // The whole town from straight above, without the fog, to hold against the plan's map.
             bool fog = RenderSettings.fog;

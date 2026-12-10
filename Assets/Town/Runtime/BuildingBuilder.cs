@@ -34,9 +34,18 @@ namespace NovemberForever.Town
         public LocalAnchor(string name, Vector3 position, float yaw) { Name = name; Position = position; Yaw = yaw; }
     }
 
+    /// <summary>A piece of furniture or equipment to stand in or by a building, in the building's own space.</summary>
+    public struct LocalProp
+    {
+        public string Kind; public Vector3 Position; public float Yaw;
+        public LocalProp(string kind, Vector3 position, float yaw) { Kind = kind; Position = position; Yaw = yaw; }
+    }
+
     public struct SignLabel
     {
         public string Text; public Vector3 Position; public float Height; public float MaxWidth; public Color Color;
+        /// <summary>Turn about the vertical. 0 reads from the street in front, 90 from the +X side, -90 from the -X side.</summary>
+        public float Yaw;
     }
 
     /// <summary>
@@ -44,16 +53,57 @@ namespace NovemberForever.Town
     /// x runs along the frontage, y = 0 is sidewalk level. A bay is the kit unit: a slice of wall
     /// with one opening. Finished art replaces whole buildings through the TownKit, and later bays.
     /// </summary>
-    public static class BuildingBuilder
+    public static partial class BuildingBuilder
     {
         public const float Wall = 0.25f;
         public const float DoorWidth = 1.4f;
         public const float DoorHeight = 2.3f;
 
-        enum Fill { Glass, Door, OpenDoor, OpenWindow }
+        enum Fill { Glass, Door, OpenDoor, OpenWindow, Shop }
+        static readonly Dictionary<string, string> SignPictures = new Dictionary<string, string>();
 
-        public static void Build(MeshBuilder mb, BuildingPlan p, System.Random rng, List<LocalAnchor> anchors, List<SignLabel> signs)
+        /// <summary>The picture made for a sign's words (Tools/Town/gen_shop_signs.py), or null when there is none.</summary>
+        static string SignPicture(string text, string kind = "signpic_")
         {
+            if (string.IsNullOrEmpty(text)) return null;
+            string key;
+            if (SignPictures.TryGetValue(kind + text, out key)) return key;
+            var sb = new System.Text.StringBuilder(kind);
+            bool gap = false;
+            foreach (char ch in text.ToLowerInvariant())
+            {
+                if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')) { if (gap && sb.Length > kind.Length) sb.Append('_'); sb.Append(ch); gap = false; }
+                else gap = true;
+            }
+            key = TownTextures.Has(sb.ToString()) ? sb.ToString() : null;
+            SignPictures[kind + text] = key;
+            return key;
+        }
+
+        static bool _neonHung;
+        /// <summary>Lit signs hung in the front window of a named place.</summary>
+        static readonly Dictionary<string, string> Neon = new Dictionary<string, string>
+        {
+            { "diner", "neon_eat" }, { "bar", "neon_beer" }, { "bodega", "neon_lotto" }, { "laundromat", "neon_wash" }, { "hardware", "neon_open" },
+        };
+        static float _seedA, _seedB;
+
+        /// <summary>Which picture a window, door or shop front gets. Worked out from where it is, so it never disturbs the town's seed.</summary>
+        static int Pick(float a, float b, float c, int count)
+        {
+            unchecked
+            {
+                int h = Mathf.RoundToInt(a * 13.7f) * 73856093 ^ Mathf.RoundToInt(b * 9.1f) * 19349663 ^ Mathf.RoundToInt(c * 5.3f) * 83492791;
+                h ^= h >> 13; h *= 1274126177; h ^= h >> 16;
+                return (h & 0x7fffffff) % count;
+            }
+        }
+
+        public static void Build(MeshBuilder mb, BuildingPlan p, System.Random rng, List<LocalAnchor> anchors, List<SignLabel> signs, List<LocalProp> props = null)
+        {
+            if (props == null) props = new List<LocalProp>();
+            _seedA = p.Width; _seedB = p.Depth + p.Height;
+            _neonHung = false;
             float hw = p.Width * 0.5f, d = p.Depth, h = p.Height;
             int storeys = Mathf.Max(1, Mathf.RoundToInt(h / 3.1f));
             float unit = h / (1.13f + (storeys - 1));
@@ -64,6 +114,19 @@ namespace NovemberForever.Town
 
             // Foundation, so the building meets the lot ground whatever the curb height.
             mb.Box("concrete", new Vector3(-hw, -p.Curb - 0.4f, -d), new Vector3(hw, 0, 0));
+
+            // A painted advertisement, mostly worn away, high on a blank brick side wall.
+            if (!house && storeys >= 2 && d >= 8f && p.Wall != null && p.Wall.StartsWith("brick"))
+            {
+                int roll = Pick(hw, d, h, 5);
+                if (p.Id == "bar") roll = 1;            // the Millrace's wall over the empty lot
+                if (roll < 2)
+                {
+                    float len = Mathf.Min(d - 2.5f, 8f), tall = len * 0.5f;
+                    float top = Mathf.Min(h - 0.7f, groundH + 0.6f + tall), zc = -d * 0.5f;
+                    mb.PanelSide("ghost_" + (1 + Pick(d, h, hw, 6)), roll == 0 ? hw + 0.02f : -hw - 0.02f, zc - len * 0.5f, zc + len * 0.5f, top - tall, top, roll == 0);
+                }
+            }
 
             // ---- Ground floor bays ----
             int bays = Mathf.Max(2, Mathf.RoundToInt(p.Width / 3.4f));
@@ -86,8 +149,19 @@ namespace NovemberForever.Town
                     float cx = Mathf.Clamp(p.Doors[door], x0 + DoorWidth * 0.5f + 0.2f, x1 - DoorWidth * 0.5f - 0.2f);
                     p.Doors[door] = cx;
                     bool open = p.Enterable && door == 0;
-                    Bay(mb, p.Wall, x0, x1, 0, groundH, cx - DoorWidth * 0.5f, cx + DoorWidth * 0.5f, 0, DoorHeight, open ? Fill.OpenDoor : Fill.Door, door == 0 ? "door" : "door_green");
-                    if (house) mb.Box("roof", new Vector3(cx - 1.1f, 2.55f, 0), new Vector3(cx + 1.1f, 2.67f, 0.9f));
+                    string doorMat = house ? "door_house_" + (1 + Pick(cx, p.Width, p.Depth, 2)) : door > 0 ? "door_flat" : civic ? "door_civic" : "door_shop";
+                    Bay(mb, p.Wall, x0, x1, 0, groundH, cx - DoorWidth * 0.5f, cx + DoorWidth * 0.5f, 0, DoorHeight, open ? Fill.OpenDoor : Fill.Door, doorMat);
+                    if (house) Porch(mb, cx, p.Curb);
+                    else if (door == 0 && !civic) mb.Box("concrete", new Vector3(cx - 0.9f, -p.Curb, 0), new Vector3(cx + 0.9f, 0.03f, 0.25f));
+                }
+                else if (p.Interior == "garage")
+                {
+                    // Closed bay doors, seen from both sides.
+                    float top = Mathf.Min(3.3f, groundH - 0.6f);
+                    mb.Box(p.Wall, new Vector3(x0, 0, -Wall), new Vector3(x1, groundH, 0));
+                    mb.PanelFront("rollup", x0 + 0.3f, x1 - 0.3f, 0, top, 0.02f);
+                    mb.PanelBack("rollup", x0 + 0.3f, x1 - 0.3f, 0, top, -Wall - 0.02f);
+                    mb.Box("trim_dark", new Vector3(x0 + 0.2f, top, 0), new Vector3(x1 - 0.2f, top + 0.15f, 0.06f));
                 }
                 else if (house)
                 {
@@ -99,7 +173,16 @@ namespace NovemberForever.Town
                     if (civic) mb.Box("stone", new Vector3(x0, 0, 0), new Vector3(x1, 0.5f, 0.08f));
                     float inset = civic ? Mathf.Max(0.5f, bw * 0.5f - 0.75f) : 0.35f;
                     float sill = civic ? 0.9f : 0.7f;
-                    Bay(mb, p.Wall, x0, x1, 0, groundH, x0 + inset, x1 - inset, sill, windowTop, p.Enterable ? Fill.OpenWindow : Fill.Glass, null, p.Vacant && rng.NextDouble() < 0.5 ? "plywood" : "glass");
+                    Bay(mb, p.Wall, x0, x1, 0, groundH, x0 + inset, x1 - inset, sill, windowTop, p.Enterable ? Fill.OpenWindow : civic ? Fill.Glass : Fill.Shop, null, p.Vacant && rng.NextDouble() < 0.5 ? "plywood" : p.Vacant ? "vacant" : "glass");
+                    string neon;
+                    if (!_neonHung && p.Id != null && Neon.TryGetValue(p.Id, out neon))
+                    {
+                        _neonHung = true;
+                        float nx = (x0 + x1) * 0.5f, ny = Mathf.Min(windowTop - 0.75f, 1.75f);
+                        mb.PanelFront(neon, nx - 0.55f, nx + 0.55f, ny, ny + 0.55f, -0.05f);
+                        mb.PanelBack(neon, nx - 0.55f, nx + 0.55f, ny, ny + 0.55f, -0.07f);
+                    }
+                    if (!civic) mb.Box("bulkhead", new Vector3(x0 + inset - 0.05f, 0, 0), new Vector3(x1 - inset + 0.05f, sill - 0.08f, 0.05f));
                 }
             }
 
@@ -132,6 +215,7 @@ namespace NovemberForever.Town
                 mb.QuadFacing("roof", new Vector3(hw + o, ye, o), new Vector3(0, yr, o), new Vector3(0, yr, -d - o), new Vector3(hw + o, ye, -d - o), new Vector3(1, 1, 0));
                 mb.QuadFacing("trim_dark", new Vector3(-hw - o, ye - 0.01f, o), new Vector3(0, yr - 0.01f, o), new Vector3(0, yr - 0.01f, -d - o), new Vector3(-hw - o, ye - 0.01f, -d - o), new Vector3(1, -1, 0));
                 mb.QuadFacing("trim_dark", new Vector3(hw + o, ye - 0.01f, o), new Vector3(0, yr - 0.01f, o), new Vector3(0, yr - 0.01f, -d - o), new Vector3(hw + o, ye - 0.01f, -d - o), new Vector3(-1, -1, 0));
+                Chimney(mb, p, h, rise);
                 if (rise > 1.7f)
                 {
                     mb.Box("glass", new Vector3(-0.45f, h + 0.25f, -0.02f), new Vector3(0.45f, h + 1.05f, 0.02f));
@@ -142,6 +226,12 @@ namespace NovemberForever.Town
             {
                 mb.Box("roof_flat", new Vector3(-hw + Wall, h - 0.5f, -d + Wall), new Vector3(hw - Wall, h - 0.38f, -Wall));
                 mb.Box(civic ? "stone" : "trim", new Vector3(-hw - 0.06f, h - 0.14f, -0.04f), new Vector3(hw + 0.06f, h + 0.06f, 0.14f));
+                mb.Box(civic ? "stone" : "trim_dark", new Vector3(-hw - 0.03f, h - 0.42f, -0.02f), new Vector3(hw + 0.03f, h - 0.14f, 0.08f));
+                if (storeys > 1) mb.Box(civic ? "stone" : "trim", new Vector3(-hw, groundH - 0.12f, 0), new Vector3(hw, groundH + 0.04f, 0.07f));
+                // A downpipe at one corner, and a fire escape on the taller walk-ups.
+                float pipeX = Pick(p.Width, p.Depth, h, 2) == 0 ? -hw + 0.18f : hw - 0.18f;
+                mb.Box("metal_dark", new Vector3(pipeX - 0.05f, 0, 0), new Vector3(pipeX + 0.05f, h - 0.4f, 0.1f));
+                if (civic && storeys >= 3 && string.IsNullOrEmpty(p.Sign) && p.Feature == null) FireEscape(mb, hw, groundH, upperH, storeys, bw, bays);
                 if (p.Feature == "steeple")
                 {
                     mb.Box(p.Wall, new Vector3(-2.2f, h, -4.6f), new Vector3(2.2f, h + 9f, -0.2f));
@@ -163,13 +253,74 @@ namespace NovemberForever.Town
                 if (house) y0 = Mathf.Min(y0, 2.75f);
                 float y1 = y0 + 0.7f;
                 float sw = Mathf.Min(p.Width - 0.8f, Mathf.Max(3f, p.Sign.Length * 0.42f + 1.2f));
-                mb.Box(p.SignMat, new Vector3(-sw * 0.5f, y0, 0), new Vector3(sw * 0.5f, y1, 0.12f));
                 bool light = p.SignMat == "sign_white";
-                signs.Add(new SignLabel
+                string picture = SignPicture(p.Sign);
+                string shaped = SignPicture(p.Sign, "signcut_");
+                if (shaped != null)
                 {
-                    Text = p.Sign, Position = new Vector3(0, (y0 + y1) * 0.5f, 0.135f), Height = 0.42f, MaxWidth = sw - 0.5f,
-                    Color = light ? new Color(0.16f, 0.15f, 0.15f) : new Color(0.88f, 0.86f, 0.78f),
-                });
+                    // The business's own shaped sign, cut out, twice as wide as tall, standing a little off the wall.
+                    // On one floor it rises above the roof line; on more it sits across the band above the shop.
+                    float tall = Mathf.Clamp(p.Width * 0.2f, 1.4f, 2.4f), wide = Mathf.Min(p.Width - 0.4f, tall * 2f);
+                    tall = wide * 0.5f;
+                    float base0 = storeys == 1 ? h - tall * 0.4f : groundH + 0.02f;
+                    mb.Box("trim_dark", new Vector3(-wide * 0.3f, base0 + tall * 0.45f, 0), new Vector3(-wide * 0.3f + 0.05f, base0 + tall * 0.55f, 0.16f));
+                    mb.Box("trim_dark", new Vector3(wide * 0.3f - 0.05f, base0 + tall * 0.45f, 0), new Vector3(wide * 0.3f, base0 + tall * 0.55f, 0.16f));
+                    mb.PanelFront(shaped, -wide * 0.5f, wide * 0.5f, base0, base0 + tall, 0.17f);
+                }
+                else if (picture != null)
+                {
+                    // The business's own sign: a picture four times as wide as it is tall, on a dark backing board.
+                    float tall = Mathf.Clamp(p.Width * 0.085f, 0.8f, 1.25f), wide = Mathf.Min(p.Width - 0.5f, tall * 4f);
+                    tall = wide / 4f;
+                    mb.Box("trim_dark", new Vector3(-wide * 0.5f - 0.05f, y0 - 0.05f, 0), new Vector3(wide * 0.5f + 0.05f, y0 + tall + 0.05f, 0.1f));
+                    mb.PanelFront(picture, -wide * 0.5f, wide * 0.5f, y0, y0 + tall, 0.105f);
+                }
+                else
+                {
+                    mb.Box(p.SignMat, new Vector3(-sw * 0.5f, y0, 0), new Vector3(sw * 0.5f, y1, 0.12f));
+                    signs.Add(new SignLabel
+                    {
+                        Text = p.Sign, Position = new Vector3(0, (y0 + y1) * 0.5f, 0.135f), Height = 0.42f, MaxWidth = sw - 0.5f,
+                        Color = light ? new Color(0.16f, 0.15f, 0.15f) : new Color(0.88f, 0.86f, 0.78f),
+                    });
+                }
+                // A sign hung out over the sidewalk, read as you walk along it.
+                bool dead = p.Sign == "FOR LEASE" || p.Sign == "CLOSED" || p.Sign == "FOR SALE" || p.Sign == "NO TRESPASSING";
+                if (!house && !civic && !dead && storeys >= 2 && (p.Id != null || Pick(p.Width, h, d, 2) == 0))
+                {
+                    string word = p.Sign.Length <= 10 ? p.Sign : p.Sign.Split(' ')[p.Sign.StartsWith("THE ") ? 1 : 0];
+                    float bx = (Pick(d, p.Width, h, 2) == 0 ? 1f : -1f) * (hw - 0.45f), by = groundH + 0.95f;
+                    string blade = SignPicture(p.Sign, "signblade_");
+                    if (blade == null)
+                    {
+                        mb.Box("trim_dark", new Vector3(bx - 0.025f, by + 0.66f, 0), new Vector3(bx + 0.025f, by + 0.71f, 1.4f));
+                        mb.Box("trim_dark", new Vector3(bx - 0.02f, by + 0.6f, 0.3f), new Vector3(bx + 0.02f, by + 0.66f, 0.34f));
+                        mb.Box("trim_dark", new Vector3(bx - 0.02f, by + 0.6f, 1.26f), new Vector3(bx + 0.02f, by + 0.66f, 1.3f));
+                    }
+                    if (blade != null)
+                    {
+                        // A tall blade with its letters stacked, 3 wide to 8 tall, on two arms.
+                        float bh = Mathf.Min(2.4f, h - groundH - 0.3f), bwid = bh * 0.375f, b0 = groundH + 0.25f;
+                        mb.Box("trim_dark", new Vector3(bx - 0.025f, b0 + bh * 0.8f, 0), new Vector3(bx + 0.025f, b0 + bh * 0.8f + 0.05f, 0.3f));
+                        mb.Box("trim_dark", new Vector3(bx - 0.025f, b0 + bh * 0.2f, 0), new Vector3(bx + 0.025f, b0 + bh * 0.2f + 0.05f, 0.3f));
+                        mb.PanelSide(blade, bx + 0.03f, 0.25f, 0.25f + bwid, b0, b0 + bh, true);
+                        mb.PanelSide(blade, bx - 0.03f, 0.25f, 0.25f + bwid, b0, b0 + bh, false);
+                    }
+                    else if (picture != null)
+                    {
+                        mb.Box("trim_dark", new Vector3(bx - 0.05f, by + 0.1f, 0.2f), new Vector3(bx + 0.05f, by + 0.6f, 1.9f));
+                        mb.Box("trim_dark", new Vector3(bx - 0.025f, by + 0.66f, 1.4f), new Vector3(bx + 0.025f, by + 0.71f, 1.9f));
+                        mb.PanelSide(picture, bx + 0.055f, 0.25f, 1.85f, by + 0.15f, by + 0.55f, true);
+                        mb.PanelSide(picture, bx - 0.055f, 0.25f, 1.85f, by + 0.15f, by + 0.55f, false);
+                    }
+                    else
+                    {
+                        mb.Box(p.SignMat, new Vector3(bx - 0.05f, by, 0.2f), new Vector3(bx + 0.05f, by + 0.6f, 1.4f));
+                        var ink = light ? new Color(0.16f, 0.15f, 0.15f) : new Color(0.88f, 0.86f, 0.78f);
+                        signs.Add(new SignLabel { Text = word, Position = new Vector3(bx + 0.06f, by + 0.3f, 0.8f), Height = 0.3f, MaxWidth = 1.05f, Color = ink, Yaw = 90 });
+                        signs.Add(new SignLabel { Text = word, Position = new Vector3(bx - 0.06f, by + 0.3f, 0.8f), Height = 0.3f, MaxWidth = 1.05f, Color = ink, Yaw = -90 });
+                    }
+                }
             }
 
             // ---- Door anchors ----
@@ -187,18 +338,13 @@ namespace NovemberForever.Town
                 return;
             }
             float xi0 = -hw + Wall, xi1 = hw - Wall, zi0 = -d + Wall, zi1 = -Wall, ceil = Mathf.Min(groundH - 0.2f, h - 0.75f);
-            string floor = p.Interior == "library" ? "carpet" : "lino";
-            mb.Quad(floor, new Vector3(xi0, 0.004f, zi0), new Vector3(xi0, 0.004f, zi1), new Vector3(xi1, 0.004f, zi1), new Vector3(xi1, 0.004f, zi0));
-            mb.Box("wall_inside", new Vector3(xi0, ceil, zi0), new Vector3(xi1, ceil + 0.2f, zi1));
-            mb.QuadFacing("wall_inside", new Vector3(xi0 + 0.01f, 0, zi0), new Vector3(xi0 + 0.01f, ceil, zi0), new Vector3(xi0 + 0.01f, ceil, zi1), new Vector3(xi0 + 0.01f, 0, zi1), Vector3.right);
-            mb.QuadFacing("wall_inside", new Vector3(xi1 - 0.01f, 0, zi0), new Vector3(xi1 - 0.01f, ceil, zi0), new Vector3(xi1 - 0.01f, ceil, zi1), new Vector3(xi1 - 0.01f, 0, zi1), Vector3.left);
-            mb.QuadFacing("wall_inside", new Vector3(xi0, 0, zi0 + 0.01f), new Vector3(xi0, ceil, zi0 + 0.01f), new Vector3(xi1, ceil, zi0 + 0.01f), new Vector3(xi1, 0, zi0 + 0.01f), Vector3.forward);
-
             float dx = p.Doors[0];
+            var room = new Room { Mb = mb, P = p, Anchors = anchors, Props = props, X0 = xi0, X1 = xi1, Z0 = zi0, Z1 = zi1, Ceil = ceil, Door = dx };
+            Shell(room, FloorOf(p.Interior), WallOf(p.Interior));
             anchors.Add(new LocalAnchor(p.Id + "_inside", new Vector3(dx, 0, zi1 - 1.3f), 180));
-            if (p.Interior == "diner") Diner(mb, p, anchors, xi0, xi1, zi0, zi1, ceil, dx);
-            else if (p.Interior == "library") Library(mb, p, anchors, xi0, xi1, zi0, zi1, ceil, dx);
-            else anchors.Add(new LocalAnchor(p.Id, new Vector3(dx, 0, (zi0 + zi1) * 0.5f), 0));
+            if (p.Interior == "diner") Diner(mb, p, anchors, xi0, xi1, zi0, zi1, ceil, dx, props);
+            else if (p.Interior == "library") Library(mb, p, anchors, xi0, xi1, zi0, zi1, ceil, dx, props);
+            else if (!Furnish(room)) anchors.Add(new LocalAnchor(p.Id, new Vector3(dx, 0, (zi0 + zi1) * 0.5f), 0));
             for (int k = 0; k < p.ExtraAnchors.Count; k++)
                 anchors.Add(new LocalAnchor(p.ExtraAnchors[k], new Vector3(Mathf.Clamp(dx + (k + 1) * 1.5f, xi0 + 1f, xi1 - 1f), 0, zi0 + 1.4f), 0));
         }
@@ -210,21 +356,39 @@ namespace NovemberForever.Town
             p.Doors[0] = dx;
             mb.Box(p.Wall, new Vector3(-hw, -p.Curb - 0.4f, -d), new Vector3(hw, h, 0));
             mb.Box("metal_dark", new Vector3(-hw - 0.05f, h, -d - 0.05f), new Vector3(hw + 0.05f, h + 0.12f, 0.05f));
-            mb.Box("door", new Vector3(dx - 0.5f, 0, 0), new Vector3(dx + 0.5f, 2.1f, 0.07f));
+            mb.Box("trim_dark", new Vector3(dx - 0.5f, 0, 0), new Vector3(dx + 0.5f, 2.1f, 0.07f));
+            mb.PanelFront("door_steel", dx - 0.5f, dx + 0.5f, 0, 2.1f, 0.075f);
             int docks = Mathf.Max(1, Mathf.RoundToInt(p.Width / 9f));
             for (int i = 0; i < docks; i++)
             {
                 float cx = -hw + (i + 0.5f) * p.Width / docks;
                 if (Mathf.Abs(cx - dx) < 2.6f) continue;
                 mb.Box("metal_dark", new Vector3(cx - 1.7f, 0, 0), new Vector3(cx + 1.7f, Mathf.Min(3.4f, h - 1.2f), 0.06f));
+                mb.PanelFront("rollup", cx - 1.7f, cx + 1.7f, 0, Mathf.Min(3.4f, h - 1.2f), 0.065f);
                 if (h > 5.6f) mb.Box(rng.NextDouble() < 0.3 ? "plywood" : "glass_blind", new Vector3(cx - 1.5f, h - 1.7f, 0), new Vector3(cx + 1.5f, h - 0.9f, 0.04f));
             }
             if (!string.IsNullOrEmpty(p.Sign))
             {
                 float sw = Mathf.Min(p.Width - 0.8f, Mathf.Max(3f, p.Sign.Length * 0.42f + 1.2f)), y0 = Mathf.Min(h - 1.0f, 3.7f);
-                mb.Box(p.SignMat, new Vector3(dx - sw * 0.5f, y0, 0), new Vector3(dx + sw * 0.5f, y0 + 0.7f, 0.12f));
-                bool light = p.SignMat == "sign_white";
-                signs.Add(new SignLabel { Text = p.Sign, Position = new Vector3(dx, y0 + 0.35f, 0.135f), Height = 0.42f, MaxWidth = sw - 0.5f, Color = light ? new Color(0.16f, 0.15f, 0.15f) : new Color(0.88f, 0.86f, 0.78f) });
+                string picture = SignPicture(p.Sign);
+                string shaped = SignPicture(p.Sign, "signcut_");
+                if (shaped != null)
+                {
+                    float wide = Mathf.Min(p.Width - 0.8f, 4.6f), tall = wide * 0.5f;
+                    mb.PanelFront(shaped, dx - wide * 0.5f, dx + wide * 0.5f, y0 - 0.3f, y0 - 0.3f + tall, 0.14f);
+                }
+                else if (picture != null)
+                {
+                    float wide = Mathf.Min(p.Width - 0.8f, 4.4f), tall = wide / 4f;
+                    mb.Box("trim_dark", new Vector3(dx - wide * 0.5f - 0.05f, y0 - 0.05f, 0), new Vector3(dx + wide * 0.5f + 0.05f, y0 + tall + 0.05f, 0.1f));
+                    mb.PanelFront(picture, dx - wide * 0.5f, dx + wide * 0.5f, y0, y0 + tall, 0.105f);
+                }
+                else
+                {
+                    mb.Box(p.SignMat, new Vector3(dx - sw * 0.5f, y0, 0), new Vector3(dx + sw * 0.5f, y0 + 0.7f, 0.12f));
+                    bool light = p.SignMat == "sign_white";
+                    signs.Add(new SignLabel { Text = p.Sign, Position = new Vector3(dx, y0 + 0.35f, 0.135f), Height = 0.42f, MaxWidth = sw - 0.5f, Color = light ? new Color(0.16f, 0.15f, 0.15f) : new Color(0.88f, 0.86f, 0.78f) });
+                }
             }
             for (int k = 0; k < p.Doors.Count; k++)
             {
@@ -258,13 +422,27 @@ namespace NovemberForever.Town
             switch (fill)
             {
                 case Fill.Glass:
-                    mb.Box(glass, new Vector3(ox0, oy0, -0.16f), new Vector3(ox1, oy1, -0.10f));
-                    if (glass != "plywood") Mullions(mb, ox0, ox1, oy0, oy1, -0.17f, -0.08f);
+                    mb.Box("trim_dark", new Vector3(ox0, oy0, -0.16f), new Vector3(ox1, oy1, -0.10f));
+                    if (glass == "plywood") mb.PanelFront("win_board", ox0, ox1, oy0, oy1, -0.095f);
+                    else if (glass == "glass_blind") mb.PanelFront("win_blind_" + (1 + Pick(ox0 + _seedA, oy0, _seedB, 2)), ox0, ox1, oy0, oy1, -0.095f);
+                    else mb.PanelFront("win_" + (1 + Pick(ox0 + _seedA, oy0, _seedB, 5)), ox0, ox1, oy0, oy1, -0.095f);
+                    break;
+                case Fill.Shop:
+                    mb.Box("trim_dark", new Vector3(ox0, oy0, -0.16f), new Vector3(ox1, oy1, -0.10f));
+                    if (glass == "plywood") mb.PanelFront("win_board", ox0, ox1, oy0, oy1, -0.095f, Mathf.Max(1f, Mathf.Round((ox1 - ox0) / 1.4f)));
+                    else if (glass == "vacant") mb.PanelFront("shop_vacant_" + (1 + Pick(ox0 + _seedA, oy0, _seedB, 2)), ox0, ox1, oy0, oy1, -0.095f);
+                    else mb.PanelFront("shop_" + (1 + Pick(ox0 + _seedA, oy0, _seedB, 4)), ox0, ox1, oy0, oy1, -0.095f);
+                    mb.Box("trim_dark", new Vector3(ox0, oy0, -0.11f), new Vector3(ox0 + 0.05f, oy1, -0.06f));
+                    mb.Box("trim_dark", new Vector3(ox1 - 0.05f, oy0, -0.11f), new Vector3(ox1, oy1, -0.06f));
                     break;
                 case Fill.Door:
-                    mb.Box(doorMat ?? "door", new Vector3(ox0, oy0, -0.20f), new Vector3(ox1, oy1, -0.12f));
-                    mb.Box("glass", new Vector3(ox0 + 0.3f, oy0 + 1.25f, -0.125f), new Vector3(ox1 - 0.3f, oy0 + 2.0f, -0.105f));
-                    mb.Box("metal", new Vector3(ox1 - 0.2f, oy0 + 1.0f, -0.12f), new Vector3(ox1 - 0.12f, oy0 + 1.1f, -0.06f));
+                    mb.Box("trim_dark", new Vector3(ox0, oy0, -0.20f), new Vector3(ox1, oy1, -0.12f));
+                    mb.PanelFront(doorMat ?? "door_flat", ox0, ox1, oy0, oy1, -0.115f);
+                    break;
+                case Fill.OpenDoor:
+                    // The door stands open against the inside wall, so the room can be walked into.
+                    mb.Box("trim_dark", new Vector3(ox0 - 0.02f, oy0, -0.26f - (ox1 - ox0)), new Vector3(ox0 + 0.04f, oy1, -0.26f));
+                    mb.PanelSide(doorMat ?? "door_shop", ox0 + 0.045f, -0.26f - (ox1 - ox0), -0.26f, oy0, oy1, true);
                     break;
                 case Fill.OpenWindow:
                     Mullions(mb, ox0, ox1, oy0, oy1, -0.16f, -0.09f);
@@ -286,10 +464,10 @@ namespace NovemberForever.Town
 
         // ---- Interior templates. Everything is under 0.9 m wide on top so nothing bakes as walkable. ----
 
-        static void Diner(MeshBuilder mb, BuildingPlan p, List<LocalAnchor> anchors, float xi0, float xi1, float zi0, float zi1, float ceil, float dx)
+        static void Diner(MeshBuilder mb, BuildingPlan p, List<LocalAnchor> anchors, float xi0, float xi1, float zi0, float zi1, float ceil, float dx, List<LocalProp> props)
         {
             float depth = zi1 - zi0;
-            float zc = zi0 + depth * 0.44f;                 // counter line
+            float zc = zi0 + depth * 0.48f;                 // counter line
             float zk = zc - 1.9f;                           // kitchen partition
             bool kitchen = zk - zi0 > 2.0f;
             float cx0 = xi0 + 1.3f, cx1 = xi1 - 3.0f;
@@ -312,20 +490,28 @@ namespace NovemberForever.Town
                 mb.Box("steel", new Vector3(xi0, 1.1f, zk - 0.16f), new Vector3(px1, 1.14f, zk + 0.16f));
                 mb.Box("wall_inside", new Vector3(px1 - 0.14f, 0, zk - 0.07f), new Vector3(px1, ceil, zk + 0.07f));
                 // Fryer against the back wall, with a hood. This is where Tyler works.
-                mb.Box("steel", new Vector3(xi0 + 0.5f, 0, zi0), new Vector3(xi0 + 2.1f, 0.92f, zi0 + 0.8f));
-                mb.Box("metal_dark", new Vector3(xi0 + 0.62f, 0.92f, zi0 + 0.12f), new Vector3(xi0 + 1.25f, 0.96f, zi0 + 0.7f));
-                mb.Box("metal_dark", new Vector3(xi0 + 1.35f, 0.92f, zi0 + 0.12f), new Vector3(xi0 + 1.98f, 0.96f, zi0 + 0.7f));
-                mb.Box("metal", new Vector3(xi0 + 0.4f, 1.95f, zi0), new Vector3(xi0 + 2.2f, 2.4f, zi0 + 0.9f));
-                // Griddle and prep run along the rest of the back wall.
-                mb.Box("steel", new Vector3(xi0 + 2.6f, 0, zi0), new Vector3(px1 - 0.6f, 0.9f, zi0 + 0.75f));
-                mb.Box("metal", new Vector3(xi0 + 2.6f, 1.5f, zi0), new Vector3(px1 - 0.6f, 1.55f, zi0 + 0.4f));
-                anchors.Add(new LocalAnchor(p.Id, new Vector3(xi0 + 1.3f, 0, zi0 + 1.45f), 180));
-                anchors.Add(new LocalAnchor(p.Id + "_kitchen", new Vector3(xi0 + 1.3f, 0, zi0 + 1.45f), 180));
+                props.Add(new LocalProp("fryer", new Vector3(xi0 + 0.95f, 0, zi0 + 0.42f), 0));
+                props.Add(new LocalProp("fryer", new Vector3(xi0 + 1.75f, 0, zi0 + 0.42f), 0));
+                mb.Box("metal", new Vector3(xi0 + 0.4f, 1.95f, zi0), new Vector3(xi0 + 4.4f, 2.4f, zi0 + 0.9f));
+                // Griddle, prep table and the fridge along the rest of the back wall.
+                props.Add(new LocalProp("stove", new Vector3(xi0 + 3.2f, 0, zi0 + 0.44f), 0));
+                mb.Box("steel", new Vector3(xi0 + 4.6f, 0.86f, zi0), new Vector3(px1 - 2.0f, 0.9f, zi0 + 0.75f));
+                mb.Box("steel", new Vector3(xi0 + 4.65f, 0, zi0 + 0.05f), new Vector3(xi0 + 4.71f, 0.86f, zi0 + 0.7f));
+                mb.Box("steel", new Vector3(px1 - 2.11f, 0, zi0 + 0.05f), new Vector3(px1 - 2.05f, 0.86f, zi0 + 0.7f));
+                mb.Box("metal", new Vector3(xi0 + 4.6f, 1.5f, zi0), new Vector3(px1 - 2.0f, 1.55f, zi0 + 0.4f));
+                props.Add(new LocalProp("fridge", new Vector3(px1 - 1.1f, 0, zi0 + 0.42f), 0));
+                anchors.Add(new LocalAnchor(p.Id, new Vector3(xi0 + 1.3f, 0, zi0 + 1.78f), 180));
+                anchors.Add(new LocalAnchor(p.Id + "_kitchen", new Vector3(xi0 + 1.3f, 0, zi0 + 1.78f), 180));
             }
             else
             {
                 anchors.Add(new LocalAnchor(p.Id, new Vector3((cx0 + cx1) * 0.5f, 0, zc - 0.9f), 0));
             }
+            props.Add(new LocalProp("register", new Vector3(cx1 - 0.5f, 1.05f, zc), 0));
+            props.Add(new LocalProp("coffee_machine", new Vector3(cx0 + 0.5f, 1.05f, zc - 0.05f), 180));
+            props.Add(new LocalProp("jukebox", new Vector3(xi1 - 0.6f, 0, zc + 0.2f), 270));
+            mb.PanelSide("poster_menu", xi1 - 0.02f, zc + 1.4f, zc + 2.6f, 1.3f, 2.2f, false);
+            CeilingLights(mb, xi0, xi1, zc + 0.3f, zi1, ceil);
             anchors.Add(new LocalAnchor(p.Id + "_counter", new Vector3((cx0 + cx1) * 0.5f, 0, zc + 1.5f), 180));
             anchors.Add(new LocalAnchor(p.Id + "_behind_counter", new Vector3((cx0 + cx1) * 0.5f, 0, zc - 0.8f), 0));
 
@@ -351,7 +537,7 @@ namespace NovemberForever.Town
             mb.Box("wall_inside", new Vector3(x + 0.6f, 0.72f, z0 + 0.05f), new Vector3(x + 1.3f, 0.76f, z1));
         }
 
-        static void Library(MeshBuilder mb, BuildingPlan p, List<LocalAnchor> anchors, float xi0, float xi1, float zi0, float zi1, float ceil, float dx)
+        static void Library(MeshBuilder mb, BuildingPlan p, List<LocalAnchor> anchors, float xi0, float xi1, float zi0, float zi1, float ceil, float dx, List<LocalProp> props)
         {
             // Front desk to one side of the door, facing it. This is where Elena works.
             float side = dx > (xi0 + xi1) * 0.5f ? -1f : 1f;
@@ -377,6 +563,11 @@ namespace NovemberForever.Town
             // Shelving along the side walls and one reading table.
             mb.Box("books", new Vector3(xi0 + 0.02f, 0.1f, zi0 + 0.6f), new Vector3(xi0 + 0.4f, 2.1f, dz - 2.6f));
             mb.Box("books", new Vector3(xi1 - 0.4f, 0.1f, zi0 + 0.6f), new Vector3(xi1 - 0.02f, 2.1f, dz - 2.6f));
+            props.Add(new LocalProp("card_catalog", new Vector3(dx - side * 2.4f, 0, zi1 - 0.45f), 180));
+            props.Add(new LocalProp("plant", new Vector3(dx - side * 4.2f, 0, zi1 - 0.6f), 0));
+            props.Add(new LocalProp("armchair", new Vector3(dx - side * 6.0f, 0, zi1 - 0.8f), 180));
+            mb.PanelBack("poster_notice", dx - side * 1.0f - 0.5f, dx - side * 1.0f + 0.5f, 1.2f, 2.0f, zi1 - 0.02f);
+            CeilingLights(mb, xi0, xi1, zi0, zi1, ceil);
             // The back table, where the tutoring hour happens.
             float tx = tableLeft ? (xi0 + 1.1f + mid - 0.9f) * 0.5f : (mid + 0.9f + xi1 - 1.1f) * 0.5f;
             float tz = zi0 + 1.5f;

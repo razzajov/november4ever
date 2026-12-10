@@ -11,6 +11,9 @@ namespace NovemberForever.Town
     {
         const int S = 256;
 
+        /// <summary>True when a finished picture of this name exists, as opposed to one this file would make up.</summary>
+        public static bool Has(string kind) { return Resources.Load<Texture2D>("TownTextures/" + kind) != null; }
+
         public static Texture2D Generate(string kind)
         {
             // A finished texture file wins. Tools/Town/gen_textures.py makes these with ComfyUI.

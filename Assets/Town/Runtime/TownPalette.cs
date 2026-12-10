@@ -23,21 +23,21 @@ namespace NovemberForever.Town
             { "concrete", new Def("slab", 3f, 0.62f, 0.62f, 0.60f) },
             { "curb", new Def("stucco", 3f, 0.68f, 0.68f, 0.66f) },
             { "ground", new Def("grass", 4f, 0.40f, 0.41f, 0.33f) },
-            { "dirt", new Def("grass", 4f, 0.42f, 0.38f, 0.32f) },
-            { "gravel", new Def("asphalt", 3f, 0.50f, 0.47f, 0.43f) },
-            { "water", new Def("plain", 4f, 0.25f, 0.30f, 0.32f) },
+            { "dirt", new Def("dirt", 4f, 0.44f, 0.39f, 0.33f) },
+            { "gravel", new Def("gravel", 3f, 0.52f, 0.49f, 0.45f) },
+            { "water", new Def("water", 8f, 0.25f, 0.30f, 0.32f) },
 
-            { "brick_red", new Def("brick", 1.5f, 0.56f, 0.36f, 0.31f) },
-            { "brick_brown", new Def("brick", 1.5f, 0.47f, 0.38f, 0.32f) },
-            { "brick_tan", new Def("brick", 1.5f, 0.66f, 0.58f, 0.47f) },
-            { "brick_grey", new Def("brick", 1.5f, 0.54f, 0.52f, 0.50f) },
+            { "brick_red", new Def("brick", 2.4f, 0.56f, 0.36f, 0.31f) },
+            { "brick_brown", new Def("brick", 2.4f, 0.47f, 0.38f, 0.32f) },
+            { "brick_tan", new Def("brick", 2.4f, 0.66f, 0.58f, 0.47f) },
+            { "brick_grey", new Def("brick", 2.4f, 0.54f, 0.52f, 0.50f) },
             { "siding_cream", new Def("siding", 1.8f, 0.76f, 0.74f, 0.65f) },
             { "siding_grey", new Def("siding", 1.8f, 0.62f, 0.64f, 0.64f) },
             { "siding_green", new Def("siding", 1.8f, 0.53f, 0.58f, 0.51f) },
             { "siding_blue", new Def("siding", 1.8f, 0.53f, 0.60f, 0.66f) },
             { "siding_white", new Def("siding", 1.8f, 0.82f, 0.82f, 0.80f) },
             { "stucco", new Def("stucco", 3f, 0.70f, 0.66f, 0.58f) },
-            { "stone", new Def("slab", 1.6f, 0.60f, 0.59f, 0.56f) },
+            { "stone", new Def("ashlar", 2.4f, 0.62f, 0.61f, 0.58f) },
 
             { "trim", new Def("plain", 2f, 0.80f, 0.80f, 0.77f) },
             { "trim_dark", new Def("plain", 2f, 0.24f, 0.24f, 0.25f) },
@@ -66,7 +66,7 @@ namespace NovemberForever.Town
             { "wood_pole", new Def("wood", 1.4f, 0.36f, 0.30f, 0.25f) },
             { "wood", new Def("wood", 1.4f, 0.46f, 0.36f, 0.27f) },
             { "wire", new Def("plain", 2f, 0.07f, 0.07f, 0.08f) },
-            { "bark", new Def("plain", 2f, 0.25f, 0.22f, 0.20f) },
+            { "bark", new Def("bark", 1.5f, 0.36f, 0.32f, 0.29f) },
             { "hydrant", new Def("plain", 2f, 0.58f, 0.25f, 0.20f) },
             { "mailbox", new Def("plain", 2f, 0.24f, 0.32f, 0.46f) },
             { "tyre", new Def("plain", 2f, 0.10f, 0.10f, 0.10f) },
@@ -77,13 +77,41 @@ namespace NovemberForever.Town
             { "car_grey", new Def("plain", 2f, 0.52f, 0.53f, 0.54f) },
             { "car_white", new Def("plain", 2f, 0.80f, 0.80f, 0.78f) },
 
-            { "lino", new Def("checker", 1.2f, 0.78f, 0.75f, 0.69f) },
-            { "carpet", new Def("asphalt", 4f, 0.42f, 0.40f, 0.50f) },
+            { "lino", new Def("lino", 1.2f, 0.80f, 0.78f, 0.72f) },
+            { "carpet", new Def("carpet", 2f, 0.44f, 0.43f, 0.52f) },
             { "wall_inside", new Def("plain", 2f, 0.74f, 0.72f, 0.64f) },
             { "counter", new Def("plain", 2f, 0.55f, 0.30f, 0.26f) },
             { "seat", new Def("plain", 2f, 0.50f, 0.22f, 0.21f) },
-            { "books", new Def("books", 1.0f, 0.62f, 0.52f, 0.45f) },
+            { "books", new Def("books", 2.0f, 0.90f, 0.88f, 0.85f) },
+
+            { "block", new Def("block", 1.6f, 0.60f, 0.60f, 0.58f) },
+            { "block_inside", new Def("block", 1.6f, 0.74f, 0.74f, 0.69f) },
+            { "corrugated_grey", new Def("corrugated", 2.4f, 0.52f, 0.54f, 0.55f) },
+            { "corrugated_rust", new Def("corrugated", 2.4f, 0.50f, 0.40f, 0.34f) },
+            { "floorboards", new Def("floorboards", 2.0f, 0.55f, 0.43f, 0.31f) },
+            { "panelling", new Def("panelling", 2.0f, 0.42f, 0.31f, 0.23f) },
+            { "concrete_floor", new Def("slab", 3f, 0.50f, 0.50f, 0.49f) },
+            { "wall_green", new Def("plain", 2f, 0.63f, 0.69f, 0.61f) },
+            { "ceiling", new Def("ceiling", 1.2f, 0.80f, 0.80f, 0.76f) },
+            { "light", new Def("plain", 2f, 1.00f, 1.00f, 0.94f) },
+            { "counter_top", new Def("plain", 2f, 0.40f, 0.38f, 0.36f) },
+            { "glass_screen", new Def("plain", 2f, 0.24f, 0.26f, 0.27f) },
+            { "bulkhead", new Def("wood", 1.4f, 0.30f, 0.28f, 0.27f) },
+            { "plain_dark", new Def("plain", 2f, 0.36f, 0.36f, 0.37f) },
+            { "bus_floor", new Def("plain", 2f, 0.30f, 0.30f, 0.31f) },
+            { "bus_wall", new Def("plain", 2f, 0.72f, 0.73f, 0.70f) },
+            { "bus_window", new Def("plain", 3f, 0.74f, 0.76f, 0.75f) },
+            { "upholstery", new Def("carpet", 1.5f, 0.30f, 0.34f, 0.46f) },
         };
+
+        /// <summary>Pictures used whole, once, on a panel: windows, doors, shop fronts, posters, stocked shelves.</summary>
+        static bool IsPicture(string key)
+        {
+            return key == "rollup" || key.StartsWith("signpic_") || key.StartsWith("win_") || key.StartsWith("shop_") || key.StartsWith("door_") || key.StartsWith("poster_") || key.StartsWith("shelf_");
+        }
+
+        /// <summary>Pictures with see-through parts: painted advertisements worn off a wall, lit signs in a window.</summary>
+        static bool IsDecal(string key) { return key == "chainlink" || key.StartsWith("ghost_") || key.StartsWith("neon_") || key.StartsWith("signcut_") || key.StartsWith("signblade_"); }
 
         public static readonly string[] BrickWalls = { "brick_red", "brick_brown", "brick_tan", "brick_grey", "stucco" };
         public static readonly string[] SidingWalls = { "siding_cream", "siding_grey", "siding_green", "siding_blue", "siding_white" };
@@ -110,8 +138,19 @@ namespace NovemberForever.Town
         Material Make(string key)
         {
             Def def;
-            if (!Defs.TryGetValue(key, out def)) def = new Def("plain", 2f, 0.55f, 0.55f, 0.55f);
+            if (!Defs.TryGetValue(key, out def)) def = IsPicture(key) ? new Def(key, 1f, 0.90f, 0.90f, 0.90f) : new Def("plain", 2f, 0.55f, 0.55f, 0.55f);
             Material m;
+            if (IsDecal(key))
+            {
+                // The material asset keeps the shader in a built game; Shader.Find alone would not.
+                var decal = Resources.Load<Material>("TownDecal");
+                m = decal != null ? new Material(decal) : new Material(Shader.Find("Town/Decal"));
+                m.name = "Town_" + key;
+                m.hideFlags = HideFlags.DontSave;
+                m.SetTexture("_MainTex", Texture(key));
+                m.SetColor("_Color", key.StartsWith("neon_") ? Color.white : key.StartsWith("sign") ? new Color(0.84f, 0.84f, 0.82f, 1f) : new Color(0.80f, 0.80f, 0.78f, 0.9f));
+                return m;
+            }
             if (_kit != null && _kit.BaseMaterial != null) m = new Material(_kit.BaseMaterial);
             else
             {

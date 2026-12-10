@@ -1,0 +1,485 @@
+# Written by props.py. Do not edit by hand.
+[project]
+name = "november_town"
+output = "out"
+
+[tools]
+blender = "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"
+
+[comfy]
+url = "http://127.0.0.1:8188"
+output_dir = "C:/New-Comfy-UI/output"
+
+[concept]
+workflow = "D:/Projects/Asset-Pipeline/workflows/zimage_concept.api.json"
+style = "A single object alone, seen in three-quarter view from slightly above. A prop model from a 2008 open-world video game set in a run-down American small town in late autumn: realistic proportions, low-polygon 3D model with slightly angular edges, simple low-resolution photo-sourced textures, muted desaturated colours, worn, weathered and a little grimy, flat overcast lighting with no strong highlights, no cast shadow, no ground, the whole object in frame with space around it, plain flat light grey background, no text, no logos, no people."
+
+[mesh]
+workflow = "D:/Projects/Asset-Pipeline/workflows/trellis2_pixal3d.api.json"
+model = "pixal3d"
+
+[defaults]
+type = "prop"
+rig = "none"
+
+[assets.car_1]
+prompt = "An early 1990s American four-door family sedan with plain faded dark blue paint. Clean and intact with even paint, no rust, no dirt, no dents, no damage. Every window is flat opaque black glass that hides the inside. Plain grey steel wheels with black tyres, all doors closed."
+height = 1.42
+tris = 1800
+texture_size = 512
+seed = 111
+
+[assets.car_2]
+prompt = "A 1980s American station wagon, boxy, with plain faded beige paint. Clean and intact with even paint, no rust, no dirt, no dents, no damage. Every window is flat opaque black glass that hides the inside. Plain grey steel wheels with black tyres, all doors closed."
+height = 1.46
+tris = 1800
+texture_size = 512
+seed = 112
+
+[assets.car_3]
+prompt = "An old 1980s American pickup truck, single cab, long empty bed, plain faded dark red paint. Clean and intact with even paint, no rust, no dirt, no dents, no damage. Every window is flat opaque black glass that hides the inside. Plain grey steel wheels with black tyres, all doors closed."
+height = 1.78
+tris = 1800
+texture_size = 512
+seed = 113
+
+[assets.car_4]
+prompt = "A small cheap 1990s three-door hatchback car with plain faded silver-grey paint. Clean and intact with even paint, no rust, no dirt, no dents, no damage. Every window is flat opaque black glass that hides the inside. Plain grey steel wheels with black tyres, all doors closed."
+height = 1.4
+tris = 1800
+texture_size = 512
+seed = 114
+
+[assets.car_5]
+prompt = "A boxy 1990s work van with no side windows behind the front doors, plain off-white paint, a ladder rack on the roof. Clean and intact with even paint, no rust, no dirt, no dents, no damage. Every window is flat opaque black glass that hides the inside. Plain grey steel wheels with black tyres, all doors closed."
+height = 1.95
+tris = 1800
+texture_size = 512
+seed = 115
+
+[assets.car_6]
+prompt = "A late 1990s American four-door sedan with plain faded dark green paint. Clean and intact with even paint, no rust, no dirt, no dents, no damage. Every window is flat opaque black glass that hides the inside. Plain grey steel wheels with black tyres, all doors closed."
+height = 1.44
+tris = 1800
+texture_size = 512
+seed = 116
+
+[assets.bus]
+prompt = "A small-town county transit bus from the 1990s, boxy, white with one wide dark green stripe along the side, dirty, large dark side windows, one folding front door, black wheels."
+height = 3.1
+tris = 3000
+texture_size = 512
+seed = 21
+
+[assets.boxcar]
+prompt = "A railway freight boxcar on its wheel trucks, rusty brown-red corrugated steel sides, sliding door closed, faded and streaked with rust, seen from the side at a three-quarter angle."
+height = 4.3
+tris = 1500
+texture_size = 512
+seed = 22
+
+[assets.bench]
+prompt = "A public park bench with worn wooden slats and black cast iron ends."
+height = 0.88
+tris = 500
+texture_size = 256
+seed = 31
+
+[assets.bin]
+prompt = "A municipal street litter bin, round dark green steel with a domed lid and a side opening, dented and dirty."
+height = 0.95
+tris = 900
+texture_size = 256
+seed = 32
+
+[assets.hydrant]
+prompt = "A fire hydrant, faded chipped red paint with rust."
+height = 0.72
+tris = 1000
+texture_size = 256
+seed = 33
+
+[assets.mailbox]
+prompt = "A street mail collection box, dark blue painted steel with a rounded top and a pull-down door, on four short legs, scratched and faded, no lettering."
+height = 1.25
+tris = 400
+texture_size = 256
+seed = 34
+
+[assets.dumpster]
+prompt = "A large steel dumpster, dark green chipped paint, rust streaks, two black plastic lids closed, on small wheels."
+height = 1.45
+tris = 600
+texture_size = 256
+seed = 35
+
+[assets.newspaper_box]
+prompt = "A coin-operated newspaper vending box on a pedestal, faded yellow steel with a glass front window, scratched."
+height = 1.15
+tris = 400
+texture_size = 256
+seed = 36
+
+[assets.payphone]
+prompt = "A street pay telephone on a steel pedestal with a small half-open aluminium enclosure around the phone, scratched and dirty."
+height = 2.05
+tris = 600
+texture_size = 256
+seed = 37
+
+[assets.tree]
+prompt = "A bare leafless deciduous street tree in November, thick grey-brown trunk and a few heavy bare branches, no leaves at all, no twigs thinner than a finger, simple and chunky."
+height = 7.5
+tris = 800
+texture_size = 512
+seed = 38
+
+[assets.tree_2]
+prompt = "A bare leafless old maple tree in November, short thick dark trunk that forks low into several heavy bare limbs, no leaves at all, simple and chunky."
+height = 6.2
+tris = 800
+texture_size = 512
+seed = 39
+
+[assets.shrub]
+prompt = "A scruffy half-dead evergreen hedge bush, dull dark green and brown, roughly box shaped."
+height = 1.1
+tris = 500
+texture_size = 256
+seed = 40
+
+[assets.trash_bags]
+prompt = "A small heap of three full black plastic rubbish bags and one squashed cardboard box."
+height = 0.65
+tris = 400
+texture_size = 256
+seed = 41
+
+[assets.gravestone]
+prompt = "An old weathered grey granite gravestone with a rounded top, patches of lichen, blank face with no inscription."
+height = 0.95
+tris = 300
+texture_size = 256
+seed = 42
+
+[assets.picnic_table]
+prompt = "A wooden park picnic table with attached bench seats, grey weathered planks."
+height = 0.76
+tris = 1500
+texture_size = 256
+seed = 43
+
+[assets.ac_unit]
+prompt = "An outdoor air conditioning condenser unit, a beige steel box with a round fan grille on top and louvred sides, rusty at the base."
+height = 0.85
+tris = 1200
+texture_size = 256
+seed = 44
+
+[assets.vending]
+prompt = "A soft drink vending machine, tall steel box, faded red front panel with a column of buttons and a delivery slot, scratched, no brand name."
+height = 1.83
+tris = 400
+texture_size = 256
+seed = 45
+
+[assets.ice_machine]
+prompt = "An outdoor bagged-ice freezer chest as found outside a convenience store, a tall white steel box with two insulated doors, dirty, no lettering."
+height = 0.95
+tris = 400
+texture_size = 256
+seed = 46
+
+[assets.gas_pump]
+prompt = "An old 1980s petrol station fuel pump, a tall white and red steel cabinet with a mechanical number display and a black hose and nozzle on the side, faded and rusty."
+height = 1.9
+tris = 500
+texture_size = 256
+seed = 47
+
+[assets.tyre_stack]
+prompt = "A stack of four old worn black car tyres."
+height = 0.9
+tris = 400
+texture_size = 256
+seed = 48
+
+[assets.oil_drum]
+prompt = "A dented 55 gallon steel oil drum, faded blue paint with rust."
+height = 0.9
+tris = 300
+texture_size = 256
+seed = 49
+
+[assets.pallets]
+prompt = "A stack of six weathered wooden shipping pallets."
+height = 1.0
+tris = 1500
+texture_size = 256
+seed = 50
+
+[assets.crates]
+prompt = "A neat stack of plain brown cardboard shipping boxes on a wooden pallet, wrapped in clear plastic film."
+height = 1.1
+tris = 1200
+texture_size = 256
+seed = 51
+
+[assets.washer]
+prompt = "A coin-operated commercial front-loading washing machine from a laundromat, steel and off-white panels, a round glass door, a coin slot on top panel, scuffed."
+height = 1.1
+tris = 400
+texture_size = 256
+seed = 61
+
+[assets.dryer]
+prompt = "A commercial double-stack tumble dryer from a laundromat, a tall off-white steel cabinet with two large round glass doors one above the other, scuffed."
+height = 1.95
+tris = 500
+texture_size = 256
+seed = 62
+
+[assets.laundry_cart]
+prompt = "A laundromat rolling laundry cart, a white canvas basket on a chrome frame with four small wheels."
+height = 0.95
+tris = 1500
+texture_size = 256
+seed = 63
+
+[assets.jukebox]
+prompt = "A 1980s diner jukebox, a wood-effect and chrome cabinet with a curved glass top, lights off, worn."
+height = 1.5
+tris = 1500
+texture_size = 256
+seed = 64
+
+[assets.register]
+prompt = "An old beige electronic cash register with a keypad and a small raised display."
+height = 0.45
+tris = 300
+texture_size = 256
+seed = 65
+
+[assets.coffee_machine]
+prompt = "A diner drip coffee maker in stainless steel with two glass coffee pots on its warming plates."
+height = 0.55
+tris = 1200
+texture_size = 256
+seed = 66
+
+[assets.fryer]
+prompt = "A commercial restaurant deep fat fryer, a stainless steel floor cabinet with two oil wells and two wire baskets, greasy."
+height = 1.15
+tris = 1500
+texture_size = 256
+seed = 67
+
+[assets.stove]
+prompt = "A commercial restaurant flat-top griddle range in stainless steel with an oven door below and a steel backsplash shelf above, greasy and well used."
+height = 1.5
+tris = 500
+texture_size = 256
+seed = 68
+
+[assets.fridge]
+prompt = "A commercial upright stainless steel kitchen refrigerator with two solid doors, dented."
+height = 2.0
+tris = 400
+texture_size = 256
+seed = 69
+
+[assets.grocery_shelf]
+prompt = "One straight free-standing supermarket gondola shelf unit, long and narrow, about two metres long, shelves on both long sides fully stocked with rows of tins, boxes and packets in dull colours, white steel frame."
+height = 1.6
+tris = 3000
+texture_size = 256
+seed = 171
+
+[assets.cooler]
+prompt = "A convenience store upright drinks cooler with two glass doors, shelves inside filled with rows of bottles and cans, black frame."
+height = 2.0
+tris = 500
+texture_size = 256
+seed = 72
+
+[assets.hardware_shelf]
+prompt = "A double-sided hardware store shelving unit, grey steel shelves stocked with paint tins, boxes of nails, coiled rope and hand tools."
+height = 2.0
+tris = 3000
+texture_size = 256
+seed = 73
+
+[assets.magazine_rack]
+prompt = "A shop magazine and newspaper rack, tiered steel wire shelves full of faded magazines."
+height = 1.5
+tris = 2500
+texture_size = 256
+seed = 74
+
+[assets.atm]
+prompt = "A small free-standing cash machine kiosk as found in a corner shop, a grey steel cabinet with a small dark screen and a keypad."
+height = 1.5
+tris = 2000
+texture_size = 256
+seed = 75
+
+[assets.bar_stool]
+prompt = "A bar stool with a round worn red vinyl seat on four dark wooden legs with a foot ring."
+height = 0.78
+tris = 300
+texture_size = 256
+seed = 81
+
+[assets.pool_table]
+prompt = "A worn pub pool table with faded green cloth, dark wood sides and thick legs, no balls and no cues."
+height = 0.82
+tris = 600
+texture_size = 256
+seed = 82
+
+[assets.back_bar]
+prompt = "A dark wooden back-bar shelving unit from an old tavern, three shelves crowded with liquor bottles, a cloudy mirror behind them."
+height = 2.2
+tris = 2500
+texture_size = 256
+seed = 83
+
+[assets.tv]
+prompt = "An old 1990s cathode-ray tube television with a dark grey plastic case and a dark screen, sitting on a small cheap wooden stand."
+height = 1.15
+tris = 400
+texture_size = 256
+seed = 84
+
+[assets.arcade]
+prompt = "An old upright arcade game cabinet with a dark screen, black sides and a worn control panel, no artwork."
+height = 1.75
+tris = 400
+texture_size = 256
+seed = 85
+
+[assets.office_desk]
+prompt = "A grey steel office desk from the 1980s with a beige cathode-ray computer monitor, a keyboard and a stack of paper folders on top."
+height = 1.15
+tris = 3000
+texture_size = 256
+seed = 91
+
+[assets.waiting_chairs]
+prompt = "A row of four joined waiting room chairs, moulded dull orange plastic seats on a single black steel beam frame."
+height = 0.82
+tris = 500
+texture_size = 256
+seed = 92
+
+[assets.filing_cabinet]
+prompt = "A four-drawer steel office filing cabinet, beige, scratched."
+height = 1.32
+tris = 300
+texture_size = 256
+seed = 93
+
+[assets.exam_table]
+prompt = "A doctor's examination table, a padded dull green vinyl top with a raised head end on a beige steel cabinet base, a strip of white paper along it."
+height = 0.95
+tris = 500
+texture_size = 256
+seed = 94
+
+[assets.water_cooler]
+prompt = "An office water cooler, a white plastic stand with a large upturned clear blue water bottle on top."
+height = 1.4
+tris = 300
+texture_size = 256
+seed = 95
+
+[assets.plant]
+prompt = "A tired indoor rubber plant with a few big dull green leaves in a plain brown plastic pot."
+height = 1.3
+tris = 500
+texture_size = 256
+seed = 96
+
+[assets.lockers]
+prompt = "A bank of four tall narrow steel staff lockers, dull grey-green, dented, with vents and small handles."
+height = 1.8
+tris = 1000
+texture_size = 256
+seed = 97
+
+[assets.lunch_table]
+prompt = "A cheap breakroom table with a grey laminate top and steel legs with four mismatched plastic stacking chairs pushed in around it."
+height = 0.86
+tris = 600
+texture_size = 256
+seed = 98
+
+[assets.tool_chest]
+prompt = "A mechanic's rolling tool chest, a tall red steel cabinet of many drawers on castor wheels, oily and scratched."
+height = 1.3
+tris = 1200
+texture_size = 256
+seed = 101
+
+[assets.workbench]
+prompt = "A garage workbench, a heavy wooden top on a steel frame with a bench vice, a few tools and oil cans on it, and a pegboard of tools standing at the back."
+height = 1.35
+tris = 1800
+texture_size = 256
+seed = 102
+
+[assets.car_lift]
+prompt = "An old dark green 1990s sedan car raised about one metre off the ground on a two-post hydraulic garage lift with two thick blue steel posts."
+height = 1.9
+tris = 1800
+texture_size = 512
+seed = 103
+
+[assets.armchair]
+prompt = "A worn old high-backed armchair, faded floral brown fabric, wooden feet."
+height = 0.98
+tris = 400
+texture_size = 256
+seed = 111
+
+[assets.sofa]
+prompt = "A worn three-seat sofa, faded mustard-brown fabric with a sagging middle cushion."
+height = 0.85
+tris = 500
+texture_size = 256
+seed = 112
+
+[assets.hospital_bed]
+prompt = "A nursing home bed, a single mattress with a pale blue blanket and one white pillow on a beige steel frame with side rails and small wheels, head end slightly raised."
+height = 0.85
+tris = 600
+texture_size = 256
+seed = 113
+
+[assets.wheelchair]
+prompt = "A plain folding hospital wheelchair with a black vinyl seat and back, chrome frame, large solid grey wheels."
+height = 0.93
+tris = 2500
+texture_size = 256
+seed = 114
+
+[assets.bus_seat]
+prompt = "A transit bus double passenger seat, two joined seats with a worn dark blue patterned fabric and a grey steel grab handle on the top corner, on a steel leg."
+height = 1.05
+tris = 300
+texture_size = 256
+seed = 115
+
+[assets.card_catalog]
+prompt = "An old library card catalogue cabinet, dark oak with many small drawers with brass pulls, on short legs."
+height = 1.3
+tris = 300
+texture_size = 256
+seed = 116
+
+[assets.piano]
+prompt = "An old upright piano in scuffed dark brown wood with the keyboard lid closed, and a matching wooden piano stool pushed up to it."
+height = 1.25
+tris = 1800
+texture_size = 256
+seed = 117
