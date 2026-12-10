@@ -141,9 +141,8 @@ namespace NovemberForever.Game
             Vector3 spawn = AnchorPosition(startPlace != null && HasAnchor(startPlace) ? startPlace : "player_spawn");
             if (loaded && Session.HasPlayerPosition)
             {
-                var saved = new Vector3(Session.PlayerX, spawn.y + 3f, Session.PlayerZ);
-                RaycastHit ground;
-                spawn = Physics.Raycast(saved, Vector3.down, out ground, 20f) ? ground.point : spawn;
+                Vector3 ground;
+                if (GroundAt(Session.PlayerX, Session.PlayerZ, out ground)) spawn = ground;
             }
             Player.Teleport(spawn + Vector3.up * 0.1f, 90f);
 
@@ -221,6 +220,30 @@ namespace NovemberForever.Game
             if (keys.mKey.wasPressedThisFrame && !Typing) OpenMap();
             if (keys.gKey.wasPressedThisFrame && !Typing && !Waiting && OwedToPartner() != null) OpenPay(OwedToPartner());
             if (keys.f5Key.wasPressedThisFrame) { SaveNow(); Toast("Saved."); }
+        }
+
+        /// <summary>
+        /// Where a person could stand at x, z. The town has hills, so look down from high above, and
+        /// take the lowest surface with room to stand on it: a floor rather than the roof over it.
+        /// </summary>
+        bool GroundAt(float x, float z, out Vector3 point)
+        {
+            point = Vector3.zero;
+            var hits = Physics.RaycastAll(new Vector3(x, 500f, z), Vector3.down, 1000f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            System.Array.Sort(hits, (a, b) => a.point.y.CompareTo(b.point.y));
+            foreach (var hit in hits)
+            {
+                if (Player != null && hit.collider.transform.IsChildOf(Player.transform)) continue;
+                if (hit.normal.y < 0.5f) continue;   // a wall or a steep face, not somewhere to stand
+                Vector3 feet = hit.point + Vector3.up * 0.4f, head = hit.point + Vector3.up * 1.5f;
+                bool blocked = false;
+                foreach (var c in Physics.OverlapCapsule(feet, head, 0.3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                    if (Player == null || !c.transform.IsChildOf(Player.transform)) { blocked = true; break; }
+                if (blocked) continue;
+                point = hit.point;
+                return true;
+            }
+            return false;
         }
 
         // ---- What the player can do ----
