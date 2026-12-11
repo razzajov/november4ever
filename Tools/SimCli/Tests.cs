@@ -83,6 +83,7 @@ namespace NovemberForever.SimCli
             await FailedCalls();
             await Plans();
             await MemoryAndGossip();
+            await Overhearing();
             await SaveRoundTrip();
             await PromptContents();
             await Life();
