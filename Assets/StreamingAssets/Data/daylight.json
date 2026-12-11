@@ -31,7 +31,7 @@
   },
   "rooms": {
     "color": [1.0, 0.93, 0.80],
-    "intensity": 16,
+    "intensity": 24,
     "range": 11,
     "height": 2.4,
     "hours": {

@@ -40,6 +40,9 @@ namespace NovemberForever.Game
         sealed class Glass
         {
             public Material Material;
+            public Texture EmissionMap;
+            public Color Emission;
+            public bool HadEmission;
             public float Threshold;
             public bool Fitting;
         }
@@ -329,9 +332,9 @@ namespace NovemberForever.Game
                 {
                     if (m == null || !seen.Add(m)) continue;
                     string n = m.name;
-                    // Unlit pictures on walls (painted ads, chain-link, cut-out signs) would glow in the dark:
-                    // they are dimmed with the light instead. Lit window signs (neon_) keep glowing.
-                    if (m.shader != null && (m.shader.name == "Town/Decal" || m.shader.name == "Town/SignText") && n.IndexOf("neon_", System.StringComparison.Ordinal) < 0 && m.HasProperty(ColorId))
+                    // Unlit pictures that are not lights (faded painted ads, chain-link) would glow in the dark:
+                    // they are dimmed with the light instead. Shop signs and neon keep glowing like lit signs.
+                    if (m.shader != null && m.shader.name == "Town/Decal" && (n.Contains("ghost_") || n.Contains("chainlink")) && m.HasProperty(ColorId))
                     {
                         decals.Add(new Decal { Material = m, Day = m.GetColor(ColorId) });
                         continue;
@@ -339,12 +342,23 @@ namespace NovemberForever.Game
                     if (!m.HasProperty(EmissionId)) continue;
                     bool fitting = n == "Town_light";
                     if (!fitting && n.IndexOf("win_", System.StringComparison.Ordinal) < 0 && n.IndexOf("shop_", System.StringComparison.Ordinal) < 0) continue;
+                    // Empty shops and boarded windows stay dark.
+                    if (n.Contains("vacant") || n.Contains("board") || n.Contains("plywood")) continue;
+                    var kept = new Glass
+                    {
+                        HadEmission = m.IsKeywordEnabled("_EMISSION"),
+                        Emission = m.GetColor(EmissionId),
+                        EmissionMap = m.HasProperty("_EmissionMap") ? m.GetTexture("_EmissionMap") : null,
+                    };
                     m.EnableKeyword("_EMISSION");
                     m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
                     if (m.HasProperty("_EmissionMap") && m.HasProperty("_BaseMap")) m.SetTexture("_EmissionMap", m.GetTexture("_BaseMap"));
                     if (m.HasProperty("_EmissionMap") && m.HasProperty("_BaseMap")) m.SetTextureScale("_EmissionMap", m.GetTextureScale("_BaseMap"));
                     m.SetColor(EmissionId, Color.black);
-                    glass.Add(new Glass { Material = m, Fitting = fitting, Threshold = fitting ? 0f : 0.05f + 0.9f * (float)Daylight.Jitter(StableHash(n)) });
+                    kept.Material = m;
+                    kept.Fitting = fitting;
+                    kept.Threshold = fitting ? 0f : 0.05f + 0.9f * (float)Daylight.Jitter(StableHash(n));
+                    glass.Add(kept);
                 }
             }
         }
@@ -359,7 +373,7 @@ namespace NovemberForever.Game
                 {
                     // Lit once the evening passes this window's own point, with a short fade.
                     float on = Mathf.Clamp01((windows - g.Threshold) / 0.12f + 0.5f) * Mathf.Clamp01(windows * 4f);
-                    c = WindowWarm * (0.85f * on);
+                    c = WindowWarm * (0.6f * on);
                 }
                 g.Material.SetColor(EmissionId, c);
             }
@@ -381,11 +395,20 @@ namespace NovemberForever.Game
 
         void OnDisable() { RestoreGlass(); }
 
-        void RestoreGlass()
+        /// <summary>
+        /// Puts every shared material back as it was found. Some are saved assets, so the editor must
+        /// call this before it exits or the night's colours would be written into them.
+        /// </summary>
+        public void RestoreGlass()
         {
             // Window materials are shared with the town: leave them as they were found.
             foreach (var g in glass)
-                if (g.Material != null) { g.Material.SetColor(EmissionId, Color.black); g.Material.DisableKeyword("_EMISSION"); }
+            {
+                if (g.Material == null) continue;
+                g.Material.SetColor(EmissionId, g.Emission);
+                if (g.Material.HasProperty("_EmissionMap")) g.Material.SetTexture("_EmissionMap", g.EmissionMap);
+                if (!g.HadEmission) g.Material.DisableKeyword("_EMISSION");
+            }
             foreach (var d in decals)
                 if (d.Material != null) d.Material.SetColor(ColorId, d.Day);
         }

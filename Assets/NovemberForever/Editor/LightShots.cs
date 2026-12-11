@@ -90,7 +90,8 @@ namespace NovemberForever.EditorTools
             {
                 Debug.LogError("[light] Shots failed. " + e);
             }
-            if (driver != null) UnityEngine.Object.DestroyImmediate(driver);
+            // OnDisable does not run for this component in the editor, so put the shared materials back by hand.
+            if (driver != null) { var dn = driver.GetComponent<DayNight>(); if (dn != null) dn.RestoreGlass(); UnityEngine.Object.DestroyImmediate(driver); }
             if (camGo != null) UnityEngine.Object.DestroyImmediate(camGo);
             var lights = GameObject.Find("NightLights");
             if (lights != null) UnityEngine.Object.DestroyImmediate(lights);
