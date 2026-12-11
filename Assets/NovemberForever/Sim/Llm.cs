@@ -107,6 +107,40 @@ namespace NovemberForever.Sim
         Task<string> Complete(IList<ChatMessage> messages, CancellationToken cancel);
     }
 
+    /// <summary>
+    /// Counts what goes to the model and what comes back, around whichever client is in use, so
+    /// the cost of a play session can be seen. Tokens are an estimate: about four characters each.
+    /// </summary>
+    public sealed class LlmMeter : ILlmClient
+    {
+        readonly ILlmClient inner;
+        public int Calls, Failed;
+        public long CharsIn, CharsOut;
+
+        public LlmMeter(ILlmClient inner) { this.inner = inner; }
+
+        public long TokensIn { get { return CharsIn / 4; } }
+        public long TokensOut { get { return CharsOut / 4; } }
+
+        public async Task<string> Complete(IList<ChatMessage> messages, CancellationToken cancel)
+        {
+            Calls++;
+            foreach (var m in messages) CharsIn += (m.Content ?? "").Length;
+            try
+            {
+                string reply = await inner.Complete(messages, cancel).ConfigureAwait(true);
+                CharsOut += (reply ?? "").Length;
+                return reply;
+            }
+            catch (LlmException) { Failed++; throw; }
+        }
+
+        public string Summary()
+        {
+            return Calls + " model calls this session (" + Failed + " failed), about " + TokensIn + " tokens sent and " + TokensOut + " received.";
+        }
+    }
+
     public sealed class OpenAiCompatClient : ILlmClient
     {
         static readonly HttpClient Http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };

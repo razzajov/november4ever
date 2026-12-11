@@ -38,6 +38,8 @@ namespace NovemberForever.Sim
         public string RecentTexts;
         public string Lately;
         public string OverheardLately;
+        public string AroundLately;
+        public string Standings;
         public string Absent;
         public string OpenQuestions;
         public string PlayerSelf;
@@ -183,6 +185,8 @@ Reply with one JSON object and nothing else:
                 RecentTexts = "The latest texts between the two of you, oldest first:",
                 Lately = "Lately, in your own life:",
                 OverheardLately = "Things you overheard lately:",
+                AroundLately = "Lately, between you and other people in town:",
+                Standings = "Where you stand with people you know, right now. It colours how you talk about them:",
                 Absent = "{absent} is not around and has nothing to do with any of this. Do not bring {absent} up.",
                 OpenQuestions = "LEFT OPEN BETWEEN YOU\nThere are things {player_name} has not given you an answer on. Bring one up yourself if it is weighing on you. If what {player_name} has just said clearly settles one, add \"settled\": {\"its id\": \"the answer\"} to your reply, using the ids and answers below exactly. Only when it is clear from their own words. Leave settled out otherwise.",
                 PlayerSelf = "FOR THE REPLIES FIELD ONLY\nThe replies are {player_name}'s own words, so they are written from inside {player_name}'s life. What follows is for writing them and nothing else. You, {name}, do not know any of it unless it is also written above, and it must never show in what you think or say.",
