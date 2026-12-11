@@ -1,0 +1,26 @@
+West to east edge: mill gates to the last streetlight          622 m   7.4 min
+South to north: Furnace and Garrow to Ridge and Alder          818 m   9.7 min
+Corner to corner: salvage gate to the ridge lookout            974 m  11.6 min
+Corner to corner: school to the church                         606 m   7.2 min
+Core to Flats: shelter to Sunny's                              224 m   2.7 min
+Core to Flats: shelter to the Ash and Pell stop                336 m   4.0 min
+Core to Rail: shelter to the Millrace                          211 m   2.5 min
+Core to Rail: shelter to the yard gate                         340 m   4.0 min
+Core to Ridge: shelter to the park gate                        182 m   2.2 min
+Core to Ridge: shelter to St. Brigid's                         442 m   5.3 min
+Flats to Rail: Sunny's to the footbridge                       124 m   1.5 min
+Rail to Ridge: the Millrace to the park gate                   369 m   4.4 min
+Tyler: flats to the diner                                       44 m   0.5 min
+Tyler: diner to Dale's                                         284 m   3.4 min
+Tyler: flats to Sunny's                                        152 m   1.8 min
+Cody: school to the library                                    326 m   3.9 min
+Elena: flats to the library                                     40 m   0.5 min
+Marcus: duplex to the yard gate                                134 m   1.6 min
+Marcus: duplex to the Lamplight                                194 m   2.3 min
+Nadia: top of Pell to the Millrace                             323 m   3.8 min
+Nadia: her run, top of Pell to the mill gates                  452 m   5.4 min
+Chloe: over Kessler's to the Annex                              72 m   0.9 min
+Dani: her flat to the shelter                                  116 m   1.4 min
+Sam: home to the depot                                         336 m   4.0 min
+Bus loop: 2048 m
+Problems: none

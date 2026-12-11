@@ -11,8 +11,9 @@ using UnityEngine.SceneManagement;
 namespace NovemberForever.Game
 {
     /// <summary>
-    /// Milestone 1 scene: loads the simulation and the town, spawns the player and the locals,
+    /// The game scene: loads the simulation and the town, spawns the player and the locals,
     /// and runs the walk-and-talk. All game state lives in the simulation; this is presentation.
+    /// The parts that belong to a played life (phone, money, the place menu) are in GameRoot.Life.cs.
     /// </summary>
     public sealed partial class GameRoot : MonoBehaviour
     {
@@ -75,6 +76,7 @@ namespace NovemberForever.Game
             }
             if (autoplay || Arg("-nf-newgame")) { if (File.Exists(savePath)) File.Delete(savePath); }
             bool loaded = Session.TryLoadSave();
+            StartLife(loaded);
             Session.Residents.Noted += Toast;
             StartDebugLog();
             Debug.Log("[data] " + dataDir);
@@ -133,7 +135,9 @@ namespace NovemberForever.Game
                 var patch = Box(PrimitiveType.Cylinder, body.transform, new Vector3(0, 0.012f, 0), new Vector3(0.78f, 0.004f, 0.78f), new Color(0.07f, 0.07f, 0.08f));
                 Destroy(patch.GetComponent<Collider>());
             }
-            Vector3 spawn = AnchorPosition("player_spawn");
+            // A played life starts where its file says, which is at home; the placeholder at the town's spawn point.
+            string startPlace = Session.Life == null ? null : (string.IsNullOrEmpty(Session.Life.StartPlace) ? Session.Life.Home : Session.Life.StartPlace);
+            Vector3 spawn = AnchorPosition(startPlace != null && HasAnchor(startPlace) ? startPlace : "player_spawn");
             if (loaded && Session.HasPlayerPosition)
             {
                 var saved = new Vector3(Session.PlayerX, spawn.y + 3f, Session.PlayerZ);
@@ -156,6 +160,7 @@ namespace NovemberForever.Game
             int index = 0;
             foreach (var id in Session.World.Locals)
             {
+                if (!Session.Residents.Defs.ContainsKey(id)) continue;   // The local being played is the player.
                 var actor = new GameObject().AddComponent<LocalActor>();
                 actor.Init(this, Session.Residents.Defs[id], index++);
                 actor.Warp();
@@ -175,7 +180,9 @@ namespace NovemberForever.Game
             Time.timeScale = wantPause ? 0f : (Typing ? (float)Session.World.Clock.TypingTimeScale : 1f);
             Session.Advance(Time.deltaTime);
 
-            Player.InputEnabled = !Typing && !menuOpen && !sleeping && WaitPlace == null;
+            UpdateLife();
+
+            Player.InputEnabled = !Typing && !menuOpen && !sleeping && WaitPlace == null && !ListOpen && !PhoneOpen && payDue == null;
             Player.Coast = Typing;
             if (GetComponent<Autoplay>() == null)
                 Cursor.lockState = Player.InputEnabled ? CursorLockMode.Locked : CursorLockMode.None;
@@ -190,6 +197,9 @@ namespace NovemberForever.Game
             if (keys != null) UpdateDebugKeys(keys);
             if (keys == null || sleeping) return;
             if (WaitPlace != null) { UpdateWaitChooser(keys); return; }
+            if (ListOpen) { UpdateList(keys); return; }
+            if (PhoneOpen) { UpdatePhone(keys); return; }
+            if (payDue != null) { UpdatePay(keys); return; }
             if (keys.escapeKey.wasPressedThisFrame)
             {
                 if (Typing) CloseInput();
@@ -205,6 +215,8 @@ namespace NovemberForever.Game
                 else if (keys.digit2Key.wasPressedThisFrame || keys.numpad2Key.wasPressedThisFrame) PickSuggestion(1);
                 else if (keys.digit3Key.wasPressedThisFrame || keys.numpad3Key.wasPressedThisFrame) PickSuggestion(2);
             }
+            if (keys.tabKey.wasPressedThisFrame && !Typing) OpenPhone();
+            if (keys.gKey.wasPressedThisFrame && !Typing && !Waiting && OwedToPartner() != null) OpenPay(OwedToPartner());
             if (keys.f5Key.wasPressedThisFrame) { SaveNow(); Toast("Saved."); }
         }
 
@@ -234,6 +246,7 @@ namespace NovemberForever.Game
             if (Partner != null || Waiting || sleeping) return;
             var near = NearestLocal();
             if (near != null) { BeginConversation(near); return; }
+            if (HasPlaceMenu()) { OpenPlaceMenu(); return; }
             if (NearHome()) { StartCoroutine(SleepRoutine()); return; }
             var spot = NearWaitSpot();
             if (spot != null) OpenWait(spot);
@@ -256,7 +269,7 @@ namespace NovemberForever.Game
                 bool near = actor.Visible && Vector3.Distance(Player.transform.position, actor.transform.position) < GreetRange;
                 if (!near) { nearby.Remove(actor.Id); continue; }
                 if (!nearby.Add(actor.Id)) continue;
-                if (Partner != null || Waiting || Greeter != null || WaitPlace != null) continue;
+                if (Partner != null || Waiting || Greeter != null || WaitPlace != null || ListOpen || PhoneOpen) continue;
                 string line = Session.Residents.TryGreet(actor.Id);
                 if (line == null) continue;
                 Greeter = actor;
@@ -354,17 +367,7 @@ namespace NovemberForever.Game
         IEnumerator WaitRoutine(PlaceDef place, double target)
         {
             WaitPlace = null;
-            sleeping = true;
-            fadeText = "";
-            for (float t = 0; t < 1f; t += Time.unscaledDeltaTime * 2f) { fade = t; yield return null; }
-            fade = 1f;
-            var result = WaitNow(place.Id, GameClock.DayOf(target), GameClock.MinuteOf(target));
-            fadeText = TimeUtil.FormatHm(Session.Clock.MinuteOfDay);
-            yield return new WaitForSecondsRealtime(1.2f);
-            for (float t = 1f; t > 0f; t -= Time.unscaledDeltaTime * 2f) { fade = t; yield return null; }
-            fade = 0f;
-            sleeping = false;
-            Toast(DescribeWait(result));
+            return SkipRoutine(() => Session.WaitUntil(GameClock.DayOf(target), GameClock.MinuteOf(target), place.Id));
         }
 
         /// <summary>Wait with no fade. Used by the fade above and by the scripted play-through.</summary>
@@ -385,7 +388,9 @@ namespace NovemberForever.Game
                 var place = Session.World.Place(result.Plan.Place);
                 return "It is " + now + ". You said you would meet " + Session.Residents.Defs[result.LocalId].Name + " at " + (place != null ? place.Name : result.Plan.Place) + " at " + TimeUtil.FormatHm(result.Plan.Minute) + ".";
             }
-            return "You waited until " + now + ".";
+            // A text or something on the calendar: what it was is told separately.
+            if (result.Reason == "text" || result.Reason == "event") return "It is " + now + ".";
+            return "It is " + now + ".";
         }
 
         bool HasAnchor(string id)
@@ -417,7 +422,8 @@ namespace NovemberForever.Game
 
         public void OpenInput()
         {
-            if ((Partner == null && Greeter == null) || Waiting || Typing || sleeping) return;
+            bool texting = PhoneOpen && PhoneThread != null && !PhoneSending;
+            if ((Partner == null && Greeter == null && !texting) || Waiting || Typing || sleeping) return;
             Typing = true;
             Typed = "";
             typingOpenedFrame = Time.frameCount;
@@ -428,11 +434,13 @@ namespace NovemberForever.Game
 
         public async void SubmitInput()
         {
-            if (!Typing || (Partner == null && Greeter == null)) return;
+            bool texting = PhoneOpen && PhoneThread != null;
+            if (!Typing || (Partner == null && Greeter == null && !texting)) return;
             string line = Typed;
             bool walking = typedWhileWalking;
             CloseInput();
-            if (Partner == null) AnswerGreeting(line, walking);
+            if (texting) SendTextNow(PhoneThread, line);
+            else if (Partner == null) AnswerGreeting(line, walking);
             else SayLine(line, walking);
         }
 
@@ -483,6 +491,7 @@ namespace NovemberForever.Game
             actor.InConversation = false;
             Typing = false;
             Waiting = false;
+            payDue = null;
             portraitHold = Time.unscaledTime + 3f;
             RememberAndSave(reason);
         }
@@ -500,6 +509,11 @@ namespace NovemberForever.Game
             fadeText = "";
             for (float t = 0; t < 1f; t += Time.unscaledDeltaTime * 1.5f) { fade = t; yield return null; }
             fade = 1f;
+            // The day's texts become what people remember, before the night.
+            var remember = Session.RememberTexts();
+            float waited = 0f;
+            while (!remember.IsCompleted && waited < 40f) { waited += Time.unscaledDeltaTime; yield return null; }
+            if (remember.IsFaulted) Debug.LogWarning("[texts] " + remember.Exception.GetBaseException().Message);
             Session.SleepUntilMorning();
             foreach (var actor in Locals) actor.Warp();
             fadeText = "Day " + Session.Clock.Day + "\n" + Session.Clock.Weekday + ", still November";

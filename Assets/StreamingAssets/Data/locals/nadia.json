@@ -71,6 +71,7 @@
     }
   ],
   "knows_player": "Riley, 24. Two years behind you at school; you half remember a quiet kid. Left town, came back three weeks ago, nobody has said why. Washes dishes at the Lamplight and rents the room above the Wash-O-Mat. Has been into the Millrace twice: once ordered a bourbon and left half, once sat with a Coke for an hour by the window. You know exactly what it is to come back and have everyone wonder, so you have not asked, and you would very much like to. Riley is the only person in town who has also lived in the city lately, and you catch yourself saving up things to say to them.",
+  "when_player_is": { "tyler": { "knows_player": "Tyler from the Lamplight. See your note about him. He fixed your ice machine in October.", "start_warmth": 56, "start_trust": 36 } },
   "start_warmth": 55,
   "start_trust": 30,
   "start_mood": "neutral",

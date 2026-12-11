@@ -7,7 +7,7 @@ namespace NovemberForever.Town
     public sealed partial class TownGenerator
     {
         readonly Dictionary<string, Rect> _areaRects = new Dictionary<string, Rect>();
-        readonly MeshBuilder _sceneryMb = new MeshBuilder();
+        readonly MeshBuilder _sceneryMb = new MeshBuilder { Ground = true };
 
         /// <summary>Claims the ground for every area before anything is built, so buildings keep off it.</summary>
         void AreaZones()
@@ -144,6 +144,13 @@ namespace NovemberForever.Town
             Prop("bench", new Vector3(gx - 2.2f, _curb, gz + 30f), 90f, null, true);
             Prop("bench", new Vector3(gx - 40f, _curb, gz + 2.2f), 180f, null, true);
             Prop("bench", new Vector3(gx + 45f, _curb, gz + 2.2f), 180f, null, true);
+            Prop("picnic_table", new Vector3(gx + 12f, _curb, gz + 9f), 15f, null, true);
+            Prop("picnic_table", new Vector3(gx + 17f, _curb, gz + 13f), 80f, null, true);
+            Prop("picnic_table", new Vector3(gx - 16f, _curb, gz - 9f), 40f, null, true);
+            Prop("bin", new Vector3(gx + 2.0f, _curb, gz + 2.0f), 0f, null, true);
+            Prop("bin", new Vector3(gx + 14f, _curb, gz + 6.5f), 0f, null, true);
+            for (float x = r.xMin + 6f; x < r.xMax - 6f; x += 9f)
+                if (Mathf.Abs(x - gx) > 6f && Hash01(x, r.yMax) < 0.6f) Prop("shrub", new Vector3(x, _curb, r.yMax - 1.2f), 0f, null, true);
             var courtKeep = Grow(court, 2f);
             for (int i = 0; i < 46; i++)
             {
@@ -165,13 +172,15 @@ namespace NovemberForever.Town
             AddZone(Rect.MinMaxRect(gx - 1.2f, r.yMin, gx + 1.2f, r.yMax - 5f), Path);
             AddZone(Rect.MinMaxRect(gx, mz - 1.2f, r.xMax - 5f, mz + 1.2f), Path);
             FenceRect(r, 1.3f, "stone", new List<Rect> { Around(gx, r.yMin, 1.8f) });
-            var stones = new MeshBuilder();
+            var stones = new MeshBuilder { Ground = true };
             for (float z = r.yMin + 5f; z < r.yMax - 3f; z += 4f)
             {
                 for (float x = r.xMin + 3f; x < r.xMax - 3f; x += 2.2f)
                 {
                     if (Mathf.Abs(x - gx) < 2.2f || Mathf.Abs(z - mz) < 2.6f || _rng.NextDouble() < 0.3) continue;
-                    stones.Box("stone", new Vector3(x - 0.3f, _curb, z - 0.08f), new Vector3(x + 0.3f, _curb + 0.6f + Rnd() * 0.4f, z + 0.08f));
+                    float tall = 0.6f + Rnd() * 0.4f;
+                    if (Hash01(x, z) < 0.45f) Prop("gravestone", new Vector3(x, _curb, z), 180f + (Hash01(z, x) - 0.5f) * 14f, null, true);
+                    else stones.Box("stone", new Vector3(x - 0.3f, _curb, z - 0.08f), new Vector3(x + 0.3f, _curb + tall, z + 0.08f));
                 }
             }
             stones.ToObject("Headstones", _props, _pal, true);
@@ -228,7 +237,13 @@ namespace NovemberForever.Town
             foreach (float fx in new[] { r.xMin + 5f, r.xMax - 5f })
                 foreach (float fz in new[] { r.yMin + 5f, r.yMax - 5f })
                     Prop("floodlight", new Vector3(fx, 0.05f, fz), 0f, null, false);
-            if (hasApron) Prop("shed", new Vector3(apron.xMin + 3.5f, 0.05f, apron.yMax + 3.2f), 180f, null, false);
+            if (hasApron)
+            {
+                Prop("shed", new Vector3(apron.xMin + 3.5f, 0.05f, apron.yMax + 3.2f), 180f, null, false);
+                Prop("pallets", new Vector3(apron.xMin + 8.5f, 0.05f, apron.yMax + 2.0f), 10f, null, false);
+                Prop("oil_drum", new Vector3(apron.xMin + 10.2f, 0.05f, apron.yMax + 1.6f), 0f, null, false);
+                Prop("oil_drum", new Vector3(apron.xMin + 10.9f, 0.05f, apron.yMax + 2.1f), 0f, null, false);
+            }
         }
 
         void Solid(string mat, Rect r, float height)
@@ -258,6 +273,11 @@ namespace NovemberForever.Town
                 Prop("car", p, yaw, null, false);
                 if (_rng.NextDouble() < 0.4) Prop("car", p + Vector3.up * 1.42f, yaw + 8f, null, false);
             }
+            for (int i = 0; i < 14; i++)
+            {
+                float fx = Hash01(i * 3.1f, r.xMin), fz = Hash01(r.yMin, i * 5.7f);
+                Prop(i % 3 == 0 ? "oil_drum" : "tyre_stack", new Vector3(Mathf.Lerp(r.xMin + 3f, r.xMax - 3f, fx), 0.05f, Mathf.Lerp(r.yMin + 3f, r.yMax - 3f, fz)), fx * 360f, null, false);
+            }
         }
 
         void Overpass(Rect r)
@@ -272,7 +292,7 @@ namespace NovemberForever.Town
                 _sceneryMb.Box("concrete", new Vector3(pier.xMin, 0, pier.yMin), new Vector3(pier.xMax, 7f, pier.yMax));
                 var go = new GameObject("Pier");
                 go.transform.SetParent(_blockers, false);
-                go.transform.localPosition = new Vector3(pier.center.x, 3.5f, pier.center.y);
+                go.transform.localPosition = new Vector3(pier.center.x, 3.5f + TownTerrain.Height(pier.center.x, pier.center.y), pier.center.y);
                 go.AddComponent<BoxCollider>().size = new Vector3(pier.width, 7f, pier.height);
             }
             _sceneryMb.Box("concrete", new Vector3(r.xMax - 5f, 0, r.yMin), new Vector3(r.xMax, 7f, r.yMax));
@@ -295,6 +315,8 @@ namespace NovemberForever.Town
             FenceRect(r, 1.8f, "fence", new List<Rect> { Rect.MinMaxRect(r.xMin - 0.5f, r.yMin, r.xMin + 0.5f, r.yMax) });
             Prop("car", new Vector3(r.center.x + 3f, _curb, r.center.y + 1.5f), 20f, "car_beige", true);
             for (int i = 0; i < 3; i++) Prop("bin", new Vector3(r.xMax - 1f, _curb, r.yMin + 1.5f + i * 0.9f), 0f, null, true);
+            Prop("dumpster", new Vector3(r.xMax - 1.3f, _curb, r.yMax - 1.8f), 270f, null, true);
+            Prop("trash_bags", new Vector3(r.xMax - 2.8f, _curb, r.yMax - 1.0f), 30f, null, true);
             Anchor(a.Id, new Vector3(r.xMin + 4f, _curb, r.center.y - 1f), Quaternion.Euler(0, 90f, 0));
         }
 

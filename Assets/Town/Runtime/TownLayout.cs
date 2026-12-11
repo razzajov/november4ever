@@ -28,6 +28,12 @@ namespace NovemberForever.Town
         /// <summary>Extra named points at world positions.</summary>
         public List<AnchorSpec> Anchors = new List<AnchorSpec>();
         public FillSpec Fill = new FillSpec();
+        /// <summary>Hills and slopes. Left out, the town is flat.</summary>
+        public TerrainSpec Terrain;
+        /// <summary>The county bus and the loop it drives. Left out, no bus runs.</summary>
+        public BusSpec Bus;
+        /// <summary>Places that are not on the map: built far off in the fog, each on its own patch of ground.</summary>
+        public List<PocketSpec> Pockets = new List<PocketSpec>();
         public AtmosphereSpec Atmosphere = new AtmosphereSpec();
 
         static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
@@ -69,6 +75,7 @@ namespace NovemberForever.Town
             }
             foreach (var a in Areas) if (!string.IsNullOrEmpty(a.Anchor)) list.Add(a.Anchor);
             foreach (var a in Anchors) if (!string.IsNullOrEmpty(a.Id)) list.Add(a.Id);
+            foreach (var p in Pockets) if (!string.IsNullOrEmpty(p.Id)) list.Add(p.Id);
             return list;
         }
     }
@@ -180,6 +187,46 @@ namespace NovemberForever.Town
         public float Y = -1;
         /// <summary>Heading in degrees, 0 faces +Z (north), 90 faces east.</summary>
         public float Facing;
+    }
+
+    /// <summary>Heights in metres above the river flats. See TownTerrain.</summary>
+    public class TerrainSpec
+    {
+        /// <summary>The climb from south to north: [z, height] points, south first.</summary>
+        public List<float[]> ProfileZ = new List<float[]>();
+        /// <summary>West of the first x the ground stays on the flats; east of the second it has all of the profile's height.</summary>
+        public float[] RiseX;
+        public TiltSpec TiltEast;
+        public List<HillSpec> Hills = new List<HillSpec>();
+        /// <summary>Gentle unevenness, metres either way.</summary>
+        public float Ripple;
+    }
+
+    public class TiltSpec { public float From; public float To; public float Drop; }
+
+    public class HillSpec { public float X; public float Z; public float Radius; public float Height; }
+
+    public class BusSpec
+    {
+        /// <summary>Corners of the loop along street centre lines, [x, z], in driving order. The bus closes the loop itself.</summary>
+        public List<float[]> Route = new List<float[]>();
+        /// <summary>Ids of the sidewalk spots it stops at.</summary>
+        public List<string> Stops = new List<string>();
+        /// <summary>Metres a second on a straight.</summary>
+        public float Speed = 9f;
+        public float StopSeconds = 18f;
+        /// <summary>How far right of the centre line it drives.</summary>
+        public float Lane = 1.7f;
+    }
+
+    public class PocketSpec
+    {
+        public string Id;
+        /// <summary>"care_home" or "bus_room".</summary>
+        public string Kind;
+        public float X;
+        public float Z;
+        public string Sign;
     }
 
     public class FillSpec

@@ -12,6 +12,8 @@ namespace NovemberForever.Sim
         public ClockDef Clock = new ClockDef();
         public List<PlaceDef> Places = new List<PlaceDef>();
         public List<string> Locals = new List<string>();
+        /// <summary>The life being played, by the name of its file under Data/lives. Empty for the placeholder player in player.json.</summary>
+        public string Life = "";
 
         public PlaceDef Place(string id)
         {
@@ -111,6 +113,12 @@ namespace NovemberForever.Sim
         /// "low", "mid" and "high" lists, picked by warmth. The game decides when one is said.
         /// </summary>
         public JObject Barks;
+        /// <summary>
+        /// Changes to this record when the player is living a particular life, by life id. Any
+        /// field of the record can be given again here, and it replaces the usual one: most often
+        /// knows_player, start_warmth and start_trust, since these people already know the character.
+        /// </summary>
+        public JObject WhenPlayerIs;
         /// <summary>Something they always have with them, by the name of a prop under Resources/Props. Empty for nothing.</summary>
         public string Prop = "";
         public string Job;
@@ -188,6 +196,13 @@ namespace NovemberForever.Sim
         public double LastBarkAbs = -1;
         /// <summary>The day they last said hello and got nothing back. 0 for never.</summary>
         public int GreetingIgnoredDay;
+        /// <summary>What has happened lately in their own story, newest last. Shown to them in the prompt.</summary>
+        public List<string> Lately = new List<string>();
+        /// <summary>Times they are somewhere other than their routine, for part of one day.</summary>
+        public List<AppointmentDef> Appointments = new List<AppointmentDef>();
+        /// <summary>How far texts have moved their warmth today, so a long thread cannot run it up.</summary>
+        public int TextFeelDay;
+        public int TextFeelTotal;
     }
 
     public class Fact
@@ -213,7 +228,12 @@ namespace NovemberForever.Sim
 
     public class SaveData
     {
-        public int Version = 1;
+        public int Version = 2;
+        /// <summary>The life this save belongs to. A save from another life is not loaded.</summary>
+        public string Life = "";
+        public StoryState Story;
+        public EconomyState Economy;
+        public PhoneState Phone;
         public int Day;
         public double MinuteOfDay;
         public float PlayerX;

@@ -32,6 +32,14 @@ namespace NovemberForever.Sim
         public string PlanCorrection;
         public string NothingYet;
         public string SummarySystem;
+        public string TextingNow;
+        public string TextEarlier;
+        public string TextSent;
+        public string RecentTexts;
+        public string Lately;
+        public string Absent;
+        public string OpenQuestions;
+        public string PlayerSelf;
         public List<WordBand> Warmth;
         public List<WordBand> Trust;
 
@@ -55,6 +63,8 @@ namespace NovemberForever.Sim
         public const string WordingFile = "wording.json";
 
         public static readonly string[] ConversationRequired = { "who_you_are", "secrets", "right_now", "about_player", "moods", "postures", "free_windows", "places" };
+        /// <summary>Everything the conversation template may use. The two that are not required are added at the end when the file leaves them out.</summary>
+        public static readonly string[] ConversationKnown = { "who_you_are", "secrets", "right_now", "about_player", "moods", "postures", "free_windows", "places", "open_questions", "player_self" };
         public static readonly string[] SummaryRequired = { "remembered", "transcript" };
         public static readonly string[] SimpleNames = { "town_name", "full_name", "name", "age", "job", "player_name", "player_name_upper", "player_pronouns", "player_age" };
 
@@ -128,6 +138,14 @@ Reply with one JSON object and nothing else: {""summary"": ""..."", ""facts"": [
                 PlanCorrection = "You realise you cannot actually make the plan you just agreed to ({reason}). Say so and suggest something that works.",
                 NothingYet = "(nothing yet beyond: {knows_player})",
                 SummarySystem = "You turn conversations into short, accurate memories. You never invent things that were not said.",
+                TextingNow = "You are not with {player_name}. This is a text thread on your phones, and you have just read their latest message. In your reply, say is the text you send back: one message, 25 words at most, written the way you really text. Your earlier messages in the thread show how. Use posture looking_at_phone and move stop. You can only make a plan for a time you could really get there.",
+                TextEarlier = "[Earlier, by text.]",
+                TextSent = "[Sent to you as a text.]",
+                RecentTexts = "The latest texts between the two of you, oldest first:",
+                Lately = "Lately, in your own life:",
+                Absent = "{absent} is not around and has nothing to do with any of this. Do not bring {absent} up.",
+                OpenQuestions = "LEFT OPEN BETWEEN YOU\nThere are things {player_name} has not given you an answer on. Bring one up yourself if it is weighing on you. If what {player_name} has just said clearly settles one, add \"settled\": {\"its id\": \"the answer\"} to your reply, using the ids and answers below exactly. Only when it is clear from their own words. Leave settled out otherwise.",
+                PlayerSelf = "FOR THE REPLIES FIELD ONLY\nThe replies are {player_name}'s own words, so they are written from inside {player_name}'s life. What follows is for writing them and nothing else. You, {name}, do not know any of it unless it is also written above, and it must never show in what you think or say.",
                 Warmth = new List<WordBand>
                 {
                     new WordBand { Below = 20, Text = "you do not like them" },
@@ -166,7 +184,7 @@ Reply with one JSON object and nothing else: {""summary"": ""..."", ""facts"": [
             string dir = Path.Combine(dataDir, Folder);
 
             string text = ReadOrNull(Path.Combine(dir, ConversationFile), t.Problems);
-            if (text != null && t.Usable(ConversationFile, text, ConversationRequired, ConversationRequired)) t.Conversation = text;
+            if (text != null && t.Usable(ConversationFile, text, ConversationRequired, ConversationKnown)) t.Conversation = text;
 
             text = ReadOrNull(Path.Combine(dir, SummaryFile), t.Problems);
             if (text != null && t.Usable(SummaryFile, text, SummaryRequired, new[] { "remembered", "when", "where", "transcript" })) t.Summary = text;

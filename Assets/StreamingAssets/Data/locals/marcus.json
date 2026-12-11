@@ -80,6 +80,7 @@
     }
   ],
   "knows_player": "Riley, 24. You knew them as a skinny kid who put pennies on the rails behind the yard; you chased them off once, and then showed them where it was safe to do it. They left, and came back three weeks ago, and nobody has said why. They rent the room above the Wash-O-Mat and wash dishes at the Lamplight, so you see them at the counter. You are glad they came back and you have told them so. You would like to feed them, find out what they actually want, and put them to work on something heavy, roughly in that order. You have not asked why they came back, and you will not, but you are listening.",
+  "when_player_is": { "tyler": { "knows_player": "Tyler Brandt, Deb's eldest. See your note about him. You have known him since he was a baby and you see him outside the Lamplight every morning.", "start_warmth": 66, "start_trust": 50 } },
   "start_warmth": 62,
   "start_trust": 30,
   "start_mood": "neutral",

@@ -519,7 +519,7 @@
    "storeys": 2,
    "enterable": true,
    "public": true,
-   "interior": "empty",
+   "interior": "laundromat",
    "doors": [
     {
      "anchor": "player_home_door",
@@ -560,7 +560,7 @@
    "storeys": 2,
    "enterable": true,
    "public": true,
-   "interior": "empty",
+   "interior": "hardware",
    "doors": [
     {
      "anchor": "flats_chloe_door",
@@ -607,7 +607,7 @@
    "storeys": 2,
    "enterable": true,
    "public": true,
-   "interior": "empty",
+   "interior": "annex",
    "anchor": "annex_door",
    "doors": [],
    "style": "civic",
@@ -630,7 +630,8 @@
    "doors": [],
    "style": "civic",
    "wall": "stone",
-   "sign": "SAVINGS AND LOAN"
+   "sign": "SAVINGS AND LOAN",
+   "anchor": "savings_and_loan"
   },
   {
    "id": "library",
@@ -702,7 +703,7 @@
    "doors": [],
    "style": "shop",
    "wall": "stucco",
-   "sign": "R  A L T O",
+   "sign": "RIALTO",
    "vacant": true,
    "height": 9.5
   },
@@ -791,7 +792,7 @@
    "storeys": 2,
    "enterable": true,
    "public": true,
-   "interior": "empty",
+   "interior": "bar",
    "anchor": "bar_door",
    "doors": [],
    "style": "shop",
@@ -888,7 +889,7 @@
    "storeys": 1,
    "enterable": true,
    "public": true,
-   "interior": "empty",
+   "interior": "garage",
    "doors": [],
    "style": "shop",
    "wall": "stucco",
@@ -908,7 +909,8 @@
    "storeys": 2,
    "enterable": true,
    "public": true,
-   "interior": "empty",
+   "interior": "breakroom",
+   "anchor": "breakroom",
    "doors": [],
    "style": "warehouse",
    "wall": "siding_grey",
@@ -948,7 +950,7 @@
    "district": "rail",
    "street": "depot",
    "at": -15,
-   "side": "west",
+   "side": "east",
    "kind": "spot",
    "enterable": false,
    "public": true,
@@ -969,8 +971,13 @@
    "storeys": 2,
    "enterable": true,
    "public": true,
-   "interior": "empty",
-   "doors": [],
+   "interior": "bodega",
+   "doors": [
+    {
+     "anchor": "gill_home_door",
+     "offset": -4.5
+    }
+   ],
    "style": "shop",
    "wall": "brick_tan",
    "sign": "SUNNY'S CORNER MARKET",
@@ -1000,7 +1007,7 @@
    "district": "flats",
    "street": "ash",
    "at": -80,
-   "side": "south",
+   "side": "north",
    "kind": "spot",
    "enterable": false,
    "public": true,
@@ -1013,8 +1020,8 @@
    "name": "Ash and Pell stop",
    "district": "flats",
    "street": "ash",
-   "at": 120,
-   "side": "south",
+   "at": 84,
+   "side": "north",
    "kind": "spot",
    "enterable": false,
    "public": true,
@@ -1027,7 +1034,7 @@
    "name": "Park gate stop",
    "district": "ridge",
    "street": "linden",
-   "at": 20,
+   "at": -20,
    "side": "north",
    "kind": "spot",
    "enterable": false,
@@ -1057,6 +1064,110 @@
    "height": 9.0
   },
   {
+   "id": "rectory",
+   "name": "St. Brigid's parish house",
+   "district": "ridge",
+   "street": "ridge",
+   "at": -42,
+   "side": "north",
+   "kind": "building",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "brick_red"
+  },
+  {
+   "id": "ishida_house",
+   "name": "The Ishida house",
+   "district": "ridge",
+   "street": "ridge",
+   "at": 40,
+   "side": "north",
+   "kind": "building",
+   "frontage": 12,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "anchor": "ishida_house_door",
+   "doors": [],
+   "style": "house",
+   "wall": "siding_white"
+  },
+  {
+   "id": "jo_home",
+   "name": "The Petrakis house",
+   "district": "flats",
+   "street": "court",
+   "at": -80,
+   "side": "east",
+   "kind": "building",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 1,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "siding_cream"
+  },
+  {
+   "id": "tran_house",
+   "name": "The Tran house",
+   "district": "flats",
+   "street": "court",
+   "at": -40,
+   "side": "east",
+   "kind": "building",
+   "frontage": 9,
+   "depth": 10,
+   "storeys": 1,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "siding_white"
+  },
+  {
+   "id": "darrow_rental",
+   "name": "Vic Darrow's rental on Garrow Street",
+   "district": "flats",
+   "street": "garrow",
+   "at": -170,
+   "side": "east",
+   "kind": "building",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "anchor": "flats_hana_door",
+   "doors": [],
+   "style": "house",
+   "wall": "siding_white"
+  },
+  {
+   "id": "darrow_house",
+   "name": "The Darrow house",
+   "district": "ridge",
+   "street": "ridge",
+   "at": 150,
+   "side": "north",
+   "kind": "building",
+   "frontage": 16,
+   "depth": 12,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "brick_tan"
+  },
+  {
    "id": "ridge_lookout",
    "name": "Ridge lookout",
    "district": "ridge",
@@ -1082,6 +1193,207 @@
    "public": true,
    "doors": [],
    "prop": "streetlight"
+  },
+  {
+   "id": "pruitt_house",
+   "name": "The Pruitt bungalow",
+   "district": "rail",
+   "street": "depot",
+   "at": -266,
+   "side": "east",
+   "kind": "building",
+   "frontage": 10,
+   "depth": 9,
+   "storeys": 1,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "siding_cream"
+  },
+  {
+   "id": "harlan_house",
+   "name": "Harlan House",
+   "district": "ridge",
+   "street": "ridge",
+   "at": 74,
+   "side": "north",
+   "kind": "building",
+   "frontage": 20,
+   "depth": 16,
+   "storeys": 3,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "brick_red"
+  },
+  {
+   "id": "pike_house",
+   "name": "The Pike house",
+   "district": "flats",
+   "street": "ash",
+   "at": 170,
+   "side": "north",
+   "kind": "building",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 1,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "siding_white"
+  },
+  {
+   "id": "overpass",
+   "name": "Under the Route 9 overpass",
+   "district": "rail",
+   "street": "depot",
+   "at": 176,
+   "side": "east",
+   "kind": "spot",
+   "enterable": false,
+   "public": false,
+   "doors": []
+  },
+  {
+   "id": "novak_house",
+   "name": "The Novak house",
+   "district": "ridge",
+   "street": "linden",
+   "at": 60,
+   "side": "south",
+   "kind": "building",
+   "frontage": 14,
+   "depth": 11,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "siding_cream"
+  },
+  {
+   "id": "greene_house",
+   "name": "The Greene house",
+   "district": "flats",
+   "street": "tanner",
+   "at": 50,
+   "side": "south",
+   "kind": "building",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house",
+   "wall": "brick_tan"
+  },
+  {
+   "id": "halloran",
+   "name": "Halloran's Five and Dime (closed)",
+   "district": "core",
+   "street": "mill_east",
+   "at": 143,
+   "side": "north",
+   "kind": "building",
+   "frontage": 12,
+   "depth": 12,
+   "storeys": 2,
+   "enterable": false,
+   "public": true,
+   "doors": [],
+   "style": "shop",
+   "wall": "brick_red",
+   "sign": "HALLORAN'S"
+  },
+  {
+   "id": "vang_flat",
+   "name": "The house on Court Street (May Vang upstairs)",
+   "district": "flats",
+   "street": "court",
+   "at": -145,
+   "side": "east",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 2,
+   "wall": "siding_white",
+   "kind": "building",
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house"
+  },
+  {
+   "id": "deputy_house",
+   "name": "The county's house on Court Street",
+   "district": "flats",
+   "street": "court",
+   "at": -185,
+   "side": "east",
+   "frontage": 9,
+   "depth": 10,
+   "storeys": 1,
+   "wall": "siding_cream",
+   "kind": "building",
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house"
+  },
+  {
+   "id": "pell_walkup",
+   "name": "Vic Darrow's walk-up on Pell Street",
+   "district": "flats",
+   "street": "pell",
+   "at": -90,
+   "side": "west",
+   "frontage": 12,
+   "depth": 12,
+   "storeys": 3,
+   "anchor": "flats_luis_door",
+   "wall": "brick_red",
+   "kind": "building",
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house"
+  },
+  {
+   "id": "finch_house",
+   "name": "The Finch house",
+   "district": "ridge",
+   "street": "linden",
+   "at": -50,
+   "side": "south",
+   "frontage": 11,
+   "depth": 10,
+   "storeys": 2,
+   "wall": "siding_white",
+   "kind": "building",
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house"
+  },
+  {
+   "id": "hanrahan_house",
+   "name": "The Hanrahan house",
+   "district": "flats",
+   "street": "ash",
+   "at": 140,
+   "side": "north",
+   "frontage": 9,
+   "depth": 9,
+   "storeys": 1,
+   "wall": "siding_cream",
+   "kind": "building",
+   "enterable": false,
+   "public": false,
+   "doors": [],
+   "style": "house"
   }
  ],
  "areas": [
@@ -1427,6 +1739,12 @@
  ],
  "anchors": [
   {
+   "id": "corbin_falls",
+   "x": 296,
+   "z": 0,
+   "facing": 90
+  },
+  {
    "id": "player_spawn",
    "x": -9.8,
    "z": 6.2,
@@ -1465,5 +1783,154 @@
   ],
   "fog_density": 0.011,
   "sun_intensity": 0.55
+ },
+ "bus": {
+  "route": [
+   [
+    2,
+    0
+   ],
+   [
+    2,
+    -120
+   ],
+   [
+    104,
+    -120
+   ],
+   [
+    104,
+    -230
+   ],
+   [
+    -214,
+    -230
+   ],
+   [
+    -214,
+    0
+   ],
+   [
+    2,
+    0
+   ],
+   [
+    2,
+    170
+   ],
+   [
+    -104,
+    170
+   ],
+   [
+    -104,
+    280
+   ],
+   [
+    104,
+    280
+   ],
+   [
+    104,
+    0
+   ]
+  ],
+  "stops": [
+   "bus_stop",
+   "stop_pell",
+   "stop_school",
+   "stop_depot",
+   "stop_park"
+  ],
+  "speed": 9,
+  "stop_seconds": 18,
+  "lane": 1.7
+ },
+ "pockets": [
+  {
+   "id": "birchwood",
+   "kind": "care_home",
+   "x": 900,
+   "z": 0,
+   "sign": "BIRCHWOOD HOUSE"
+  },
+  {
+   "id": "busroom",
+   "kind": "bus_room",
+   "x": 900,
+   "z": -400
+  }
+ ],
+ "terrain": {
+  "profile_z": [
+   [
+    -345,
+    0.0
+   ],
+   [
+    -230,
+    2.0
+   ],
+   [
+    -120,
+    6.0
+   ],
+   [
+    0,
+    12.0
+   ],
+   [
+    60,
+    15.0
+   ],
+   [
+    170,
+    30.0
+   ],
+   [
+    280,
+    44.0
+   ],
+   [
+    350,
+    47.0
+   ]
+  ],
+  "rise_x": [
+   -200,
+   -100
+  ],
+  "tilt_east": {
+   "from": 110,
+   "to": 250,
+   "drop": 6.0
+  },
+  "hills": [
+   {
+    "x": 10,
+    "z": 232,
+    "radius": 45,
+    "height": 3.0
+   },
+   {
+    "x": 236,
+    "z": 329,
+    "radius": 40,
+    "height": 4.0
+   },
+   {
+    "x": 160,
+    "z": -170,
+    "radius": 70,
+    "height": -2.0
+   },
+   {
+    "x": -40,
+    "z": -290,
+    "radius": 60,
+    "height": -1.5
+   }
+  ],
+  "ripple": 0.8
  }
 }

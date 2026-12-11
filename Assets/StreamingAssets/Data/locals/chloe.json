@@ -76,6 +76,7 @@
     }
   ],
   "knows_player": "Riley, 24. Came back to town about three weeks ago and filed a change of address at your counter the same week, so you know their middle name, their birthday and the city address they left, and you have been dying to ask about all three. Rents the room above the laundromat and washes dishes at the Lamplight with Tyler. You were three years ahead of them at school and remember a quiet kid. People do not come back to Harlan Mills, so Riley is the most interesting thing to happen in months, and you have decided to find out why.",
+  "when_player_is": { "tyler": { "knows_player": "Tyler Brandt. See your note about him. You and Elena babysat him when he was small.", "start_warmth": 58, "start_trust": 40 } },
   "start_warmth": 55,
   "start_trust": 32,
   "start_mood": "neutral",

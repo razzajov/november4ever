@@ -174,6 +174,7 @@ async function api(path, body) {
 // ---- Documents ----
 
 function takeState(state) {
+  S.lives = state.lives || [];
   S.tags = state.tags; S.key = state.key; S.defaults = state.prompt_defaults || {}; S.required = state.prompt_required || {};
   S.envOverride = [state.env_base_url && "NF_LLM_BASE_URL", state.env_model && "NF_LLM_MODEL"].filter(Boolean);
   for (const [key, doc] of Object.entries(state.docs)) {
@@ -582,12 +583,18 @@ function pointTryAt(id) {
   const T = S.try;
   if (T.id === id) return;
   const d = S.docs["local:" + id].draft, c = world().clock || {};
-  Object.assign(T, { id, trust: d.start_trust ?? 35, warmth: d.start_warmth ?? 45, day: c.start_day || 1, time: T.time || c.start_time || "10:00", turns: [], preview: null, memory: null, error: null, note: null });
+  Object.assign(T, { id, life: lifeFor(id), trust: d.start_trust ?? 35, warmth: d.start_warmth ?? 45, day: c.start_day || 1, time: T.time || c.start_time || "10:00", turns: [], preview: null, memory: null, error: null, note: null });
 }
 
 function tryPayload(extra) {
   const T = S.try;
-  return Object.assign({ id: T.id, drafts: drafts(), trust: T.trust, warmth: T.warmth, day: T.day, time: T.time }, extra);
+  return Object.assign({ id: T.id, drafts: drafts(), trust: T.trust, warmth: T.warmth, day: T.day, time: T.time, life: T.life }, extra);
+}
+
+/** Who the player is for a preview or test: the life the game runs, unless this local is that life. */
+function lifeFor(id) {
+  const life = S.lives.find(l => l.id === world().life);
+  return life && life.local !== id ? life.id : "none";
 }
 
 function renderTry() {
@@ -598,12 +605,16 @@ function renderTry() {
   const d = S.docs["local:" + T.id].draft;
   const who = h("select", { onchange: () => { pointTryAt(who.value); renderTry(); } }, usable.map(k => h("option", { value: k.slice(6) }, S.docs[k].draft.name || k.slice(6))));
   who.value = T.id;
+  const playingAs = h("select", { onchange: () => { T.life = playingAs.value; T.preview = null; renderTry(); } },
+    S.lives.filter(l => l.local !== T.id).map(l => h("option", { value: l.id }, l.name + (l.id === world().life ? " (the life the game runs)" : "'s life"))),
+    h("option", { value: "none" }, ((S.docs.player && S.docs.player.saved && S.docs.player.saved.name) || "The stand-in") + " (stand-in player, no life)"));
+  playingAs.value = T.life || "none";
   const body = h("div");
   el.replaceChildren(
     h("h2", null, "Try it"),
     h("p", { class: "hint" }, "Runs the game's own conversation code on what is on screen now, saved or not."),
     h("div", { class: "grid", style: "grid-template-columns:1fr 1fr" },
-      f("Local", who), f("Day and time", h("div", { class: "range", style: "grid-template-columns:60px 1fr" }, inp(T, "day", { num: true, min: 1, title: "Day" }), inp(T, "time", { ph: "10:05", title: "Time, 24-hour" }))),
+      f("Local", who), f("Playing as", playingAs, "Who walks up to them. It changes what they know and how they talk to you."), f("Day and time", h("div", { class: "range", style: "grid-template-columns:60px 1fr" }, inp(T, "day", { num: true, min: 1, title: "Day" }), inp(T, "time", { ph: "10:05", title: "Time, 24-hour" }))),
       f("Starting trust", range(T, "trust")), f("Starting warmth", range(T, "warmth"))),
     h("p", { class: "hint", style: "margin:6px 0 0" }, "Where the test begins. Each line then moves warmth and trust from here, shown under the line. Changing these, the time or the form starts a fresh conversation."),
     T.turns.length > 0 && (() => {
@@ -663,7 +674,7 @@ function testTab() {
     const before = i > 0 ? T.turns[i - 1].situation : (T.from || t.situation);
     const moved = (now, was) => now + (now === was ? "" : " (" + (now > was ? "+" : "") + (now - was) + ")");
     const dw = t.situation.warmth - before.warmth, dt = t.situation.trust - before.trust;
-    if (t.player) talk.append(h("div", { class: "you" }, name + ": " + t.player));
+    if (t.player) talk.append(h("div", { class: "you" }, (t.situation.player || name) + ": " + t.player));
     if (t.think) talk.append(h("div", { class: "think", title: "What they privately made of your line. Never shown to the player. The feel score follows from it, and it feeds their memory." }, "thinks: " + t.think));
     talk.append(h("div", { class: "them" }, t.speaker + ": " + t.say),
       h("div", { class: "tags" }, h("span", { class: "pill" }, "mood " + t.mood), h("span", { class: "pill" }, "posture " + t.posture), h("span", { class: "pill" + (t.move === "leave" || t.move === "turn_away" ? " neg" : "") }, "move " + t.move),

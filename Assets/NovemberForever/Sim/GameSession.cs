@@ -11,8 +11,13 @@ namespace NovemberForever.Sim
     /// <summary>How a wait ended.</summary>
     public sealed class WaitResult
     {
-        /// <summary>"time" when the wait ran its course, "local" when someone turned up, "plan" when a plan is nearly due.</summary>
+        /// <summary>
+        /// "time" when the wait ran its course, "local" when someone turned up, "plan" when a plan
+        /// is nearly due, "text" when a text arrived, "event" when something on the calendar happened.
+        /// </summary>
         public string Reason;
+        /// <summary>What the player was told, for "text" and "event".</summary>
+        public JournalEntry Entry;
         public string LocalId;
         public Commitment Plan;
         /// <summary>Game minutes that passed.</summary>
@@ -31,29 +36,77 @@ namespace NovemberForever.Sim
         public float PlayerX, PlayerZ;
         public bool HasPlayerPosition;
 
-        /// <summary>Loads every data file under dataDir. llm may be null to build the real client from llm.json.</summary>
-        public static GameSession Load(string dataDir, string envFilePath, string savePath, ILlmClient llm = null)
+        /// <summary>The life being played, or null for the placeholder player.</summary>
+        public LifeDef Life;
+        /// <summary>The played character's own record as a local: their notes on people, their troubles. Null with no life.</summary>
+        public LocalDef Self;
+        public Story Story;
+        public Economy Economy;
+        public Phone Phone;
+        /// <summary>
+        /// The place the player is at, by id, or null when they are between places. The game layer
+        /// keeps it up to date; waiting and working set it themselves.
+        /// </summary>
+        public string PlayerPlace;
+
+        /// <summary>The life name that means "no life: play the placeholder in player.json".</summary>
+        public const string NoLife = "none";
+
+        /// <summary>
+        /// Loads every data file under dataDir. llm may be null to build the real client from llm.json.
+        /// life names a file under Data/lives; null takes the one world.json names, and "none" plays the placeholder.
+        /// </summary>
+        public static GameSession Load(string dataDir, string envFilePath, string savePath, ILlmClient llm = null, string life = null)
         {
             var g = new GameSession();
             g.World = Json.Parse<WorldDef>(File.ReadAllText(Path.Combine(dataDir, "world.json")));
             g.Player = Json.Parse<PlayerDef>(File.ReadAllText(Path.Combine(dataDir, "player.json")));
-
             if (g.Player == null || g.Player.Age < 1 || g.Player.Age > 120) throw new InvalidDataException("player.json: needs an age (a whole number of years). The game has to know who is an adult");
+
+            string lifeId = life ?? g.World.Life ?? "";
+            if (lifeId == NoLife) lifeId = "";
+            string absent = "";
+            if (lifeId.Length > 0)
+            {
+                string lifePath = Path.Combine(dataDir, "lives", lifeId + ".json");
+                if (!File.Exists(lifePath)) throw new InvalidDataException("lives/" + lifeId + ".json is missing. world.json names it as the life to play");
+                g.Life = Json.Parse<LifeDef>(File.ReadAllText(lifePath));
+                string lifeProblem = ValidateLife(g.Life, g.World);
+                if (lifeProblem != null) throw new InvalidDataException("lives/" + lifeId + ".json: " + lifeProblem);
+                g.Life.Id = lifeId;
+                absent = string.IsNullOrEmpty(g.Life.Absent) ? "" : g.Life.Absent;
+                g.Player = new PlayerDef { Name = g.Life.Name, Age = g.Life.Age, About = g.Life.About, Pronouns = g.Life.Pronouns, Home = g.Life.Home };
+            }
+
             var locals = new List<LocalDef>();
             foreach (var id in g.World.Locals)
             {
-                var def = Json.Parse<LocalDef>(File.ReadAllText(Path.Combine(dataDir, "locals", id + ".json")));
+                var def = ReadLocal(Path.Combine(dataDir, "locals", id + ".json"), lifeId);
                 string problem = Validate(def, g.World);
                 if (problem != null) throw new InvalidDataException("locals/" + id + ".json: " + problem);
+                // Nobody meets themselves: the played local is kept aside as the player's own record.
+                if (g.Life != null && id == g.Life.Local) { g.Self = def; continue; }
                 locals.Add(def);
             }
+            if (g.Life != null && g.Self == null && !string.IsNullOrEmpty(g.Life.Local))
+            {
+                string selfPath = Path.Combine(dataDir, "locals", g.Life.Local + ".json");
+                if (File.Exists(selfPath)) g.Self = ReadLocal(selfPath, "");
+            }
 
-            int startMinute = Math.Max(0, TimeUtil.ParseHm(g.World.Clock.StartTime));
-            g.Clock = new GameClock(g.World.Clock.StartDay, startMinute);
+            bool lifeClock = g.Life != null;
+            int startMinute = Math.Max(0, TimeUtil.ParseHm(lifeClock ? g.Life.StartTime : g.World.Clock.StartTime));
+            g.Clock = new GameClock(lifeClock ? g.Life.StartDay : g.World.Clock.StartDay, startMinute);
             g.Clock.RealSecondsPerDay = GameClock.MinutesPerDay * 60.0 / g.World.Clock.SceneRate;
             g.Clock.AddDaily(g.World.Clock.GossipTime, "gossip");
 
             g.Residents = new ResidentSim(g.World, g.Player, locals, g.Clock);
+            g.Residents.LifeId = lifeId;
+            g.Residents.AbsentName = absent;
+            g.Story = new Story(g);
+            g.Economy = new Economy(g);
+            g.Phone = new Phone(g);
+            if (g.Life != null) g.StartLife();
 
             if (llm == null)
             {
@@ -61,8 +114,65 @@ namespace NovemberForever.Sim
                 llm = new OpenAiCompatClient(g.Llm);
             }
             g.Conversation = new ConversationEngine(g.Residents, llm, dataDir);
+            g.Conversation.Game = g;
             g.SavePath = savePath;
+            g.Tick();
             return g;
+        }
+
+        /// <summary>Day 1 seeding: money, what is owed, phone threads, and where people are that first week.</summary>
+        void StartLife()
+        {
+            Economy.State = new EconomyState { Cents = Money.Cents(Life.Money) };
+            Story.State = new StoryState();
+            Phone.State = new PhoneState();
+            Phone.Seed(Life);
+            foreach (var a in Life.Appointments) Residents.AddAppointment(a);
+            PlayerPlace = string.IsNullOrEmpty(Life.StartPlace) ? Life.Home : Life.StartPlace;
+        }
+
+        /// <summary>
+        /// Reads one local's file. When a life is being played, whatever the file gives under
+        /// when_player_is for that life replaces the usual fields.
+        /// </summary>
+        public static LocalDef ReadLocal(string path, string lifeId)
+        {
+            var o = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(path));
+            if (!string.IsNullOrEmpty(lifeId))
+            {
+                var all = o["when_player_is"] as Newtonsoft.Json.Linq.JObject;
+                var mine = all == null ? null : all[lifeId] as Newtonsoft.Json.Linq.JObject;
+                if (mine != null) foreach (var p in mine.Properties()) o[p.Name] = p.Value.DeepClone();
+            }
+            return Json.Parse<LocalDef>(o.ToString());
+        }
+
+        /// <summary>Returns what is wrong with a life file, or null when it is usable.</summary>
+        public static string ValidateLife(LifeDef life, WorldDef world)
+        {
+            if (life == null || string.IsNullOrEmpty(life.Name)) return "needs a name";
+            if (life.Age < 1 || life.Age > 120) return "needs an age (a whole number of years)";
+            if (world.Place(life.Home ?? "") == null) return "home '" + life.Home + "' is not a place in world.json";
+            if (!string.IsNullOrEmpty(life.StartPlace) && world.Place(life.StartPlace) == null) return "start_place '" + life.StartPlace + "' is not a place in world.json";
+            if (TimeUtil.ParseHm(life.StartTime) < 0 || TimeUtil.ParseHm(life.WakeTime) < 0) return "start_time and wake_time must be times like 05:02";
+            if (life.Job != null)
+            {
+                if (world.Place(life.Job.Place ?? "") == null) return "job place '" + life.Job.Place + "' is not a place in world.json";
+                if (TimeUtil.ParseHm(life.Job.From) < 0 || TimeUtil.ParseHm(life.Job.To) <= TimeUtil.ParseHm(life.Job.From)) return "job hours " + life.Job.From + "-" + life.Job.To + " are not a valid time range";
+            }
+            var ids = new HashSet<string>();
+            foreach (var d in life.Owed) { if (string.IsNullOrEmpty(d.Id) || !ids.Add("owed." + d.Id)) return "everything under owed needs its own id"; if (TimeUtil.ParseHm(d.Time) < 0) return "owed '" + d.Id + "' has a bad time"; }
+            foreach (var e in life.Calendar) { if (string.IsNullOrEmpty(e.Id) || !ids.Add("event." + e.Id)) return "every calendar event needs its own id (" + e.Id + ")"; if (TimeUtil.ParseHm(e.Time) < 0 || e.Day < 1) return "calendar event '" + e.Id + "' needs a day and a time"; }
+            foreach (var t in life.Texts) { if (string.IsNullOrEmpty(t.Id) || !ids.Add("text." + t.Id)) return "every text needs its own id (" + t.Id + ")"; if (TimeUtil.ParseHm(t.Time) < 0 || t.Day < 1) return "text '" + t.Id + "' needs a day and a time"; }
+            foreach (var c in life.Choices)
+            {
+                if (string.IsNullOrEmpty(c.Id) || !ids.Add("choice." + c.Id)) return "every choice needs its own id (" + c.Id + ")";
+                if (c.Options.Count < 2) return "choice '" + c.Id + "' needs at least two options";
+                if (!string.IsNullOrEmpty(c.Default) && !c.Options.Exists(o => o.Id == c.Default)) return "choice '" + c.Id + "' has a default that is not one of its options";
+            }
+            foreach (var t in life.Things) if (string.IsNullOrEmpty(t.Id) || !ids.Add("thing." + t.Id)) return "every thing needs its own id (" + t.Id + ")";
+            foreach (var a in life.Appointments) if (world.Place(a.Place ?? "") == null) return "appointment place '" + a.Place + "' is not a place in world.json";
+            return null;
         }
 
         /// <summary>Returns what is wrong with a local's data, or null when it is usable.</summary>
@@ -87,16 +197,49 @@ namespace NovemberForever.Sim
         public void Advance(double realSeconds, double scale = 1.0)
         {
             Clock.Advance(realSeconds, scale);
-            Residents.Tick();
+            Tick();
         }
+
+        readonly List<Pending> pending = new List<Pending>();
+        double lifeTickedAt = -1;
+
+        /// <summary>
+        /// Call after the clock moves. Residents react, and everything that has come due since the
+        /// last call happens in the order of its own time: calendar events, texts, replies, shift
+        /// ends, payday, money owed, and the locals' own stories.
+        /// </summary>
+        public void Tick()
+        {
+            Residents.Tick();
+            if (Story == null) return;
+            // Nothing on the calendar is finer than a minute, so there is no need to look every frame.
+            double now = Clock.AbsMinute;
+            if (lifeTickedAt >= 0 && Math.Floor(now) == Math.Floor(lifeTickedAt)) return;
+            lifeTickedAt = now;
+            for (int pass = 0; pass < 6; pass++)
+            {
+                pending.Clear();
+                Story.Collect(now, pending);
+                Economy.Collect(now, pending);
+                Phone.Collect(now, pending);
+                if (pending.Count == 0) break;
+                pending.Sort((a, b) => a.Abs.CompareTo(b.Abs));
+                var run = pending.ToArray();
+                foreach (var p in run) p.Run();
+            }
+        }
+
+        /// <summary>Makes the next Tick look at the calendar even within the same minute. For after state is replaced.</summary>
+        void ForceTick() { lifeTickedAt = -1; Tick(); }
 
         /// <summary>Sleep until the wake time on the next morning.</summary>
         public void SleepUntilMorning()
         {
-            int wake = Math.Max(0, TimeUtil.ParseHm(World.Clock.WakeTime));
+            int wake = Math.Max(0, TimeUtil.ParseHm(Life != null ? Life.WakeTime : World.Clock.WakeTime));
             int day = Clock.MinuteOfDay < wake ? Clock.Day : Clock.Day + 1;
+            if (Life != null) PlayerPlace = Life.Home;
             Clock.SkipTo(day, wake);
-            Residents.Tick();
+            Tick();
         }
 
         /// <summary>How long before a plan the player is pulled out of a wait, so they can still get there.</summary>
@@ -107,10 +250,12 @@ namespace NovemberForever.Sim
         /// or a plan with the player is about to come due. Story calendar events will stop it too
         /// once they exist. Sleep is not interrupted; this is.
         /// </summary>
-        public WaitResult WaitUntil(int day, int minute, string placeId)
+        public WaitResult WaitUntil(int day, int minute, string placeId, bool stopForLocals = true)
         {
             double start = Clock.AbsMinute, target = GameClock.Abs(day, minute);
             var result = new WaitResult { Reason = "time" };
+            PlayerPlace = placeId;
+            int interrupts = Story.Interrupts;
             var here = new HashSet<string>();
             foreach (var id in Residents.Defs.Keys) if (Residents.WhereIs(id).Place == placeId) here.Add(id);
 
@@ -130,18 +275,99 @@ namespace NovemberForever.Sim
                     }
                     if (result.Reason != "time") break;
                 }
-                Residents.Tick();
+                Tick();
                 if (result.Reason != "time") break;
+                if (Story.Interrupts != interrupts)
+                {
+                    result.Entry = Story.LastInterrupt;
+                    result.Reason = result.Entry != null && result.Entry.Kind == "text" ? "text" : "event";
+                    break;
+                }
 
                 foreach (var id in Residents.Defs.Keys)
                 {
                     bool at = Residents.WhereIs(id).Place == placeId;
-                    if (at && !here.Contains(id)) { result.Reason = "local"; result.LocalId = id; break; }
+                    if (at && !here.Contains(id) && stopForLocals) { result.Reason = "local"; result.LocalId = id; break; }
                     if (!at) here.Remove(id);
+                    else here.Add(id);
                 }
             }
             result.Minutes = Clock.AbsMinute - start;
             return result;
+        }
+
+        /// <summary>
+        /// Work the shift until the given minute of today, or its end. Stops early for a text or
+        /// something on the calendar. The player has to be clocked in.
+        /// </summary>
+        public WaitResult Work(int untilMinute)
+        {
+            int from, to;
+            if (Life == null || Life.Job == null || !Economy.OnShift || !Economy.ShiftOn(Clock.Day, out from, out to))
+                return new WaitResult { Reason = "time" };
+            var result = WaitUntil(Clock.Day, Math.Min(untilMinute, to), Life.Job.Place, false);
+            return result;
+        }
+
+        /// <summary>
+        /// Send a text. The local's answer is written now and arrives later, when they would have
+        /// seen it. A failed call leaves the player's message on the thread with no answer.
+        /// </summary>
+        public async System.Threading.Tasks.Task<Reply> SendText(string with, string text, System.Threading.CancellationToken cancel = default(System.Threading.CancellationToken))
+        {
+            if (!Phone.CanText(with)) throw new InvalidOperationException("No number for " + with);
+            string line = ConversationEngine.CleanPlayerLine(text);
+            if (line.Length == 0) return null;
+            Phone.AddFromPlayer(with, line);
+            double deliver = Clock.AbsMinute + Phone.ReplyDelay(with);
+            var reply = await Conversation.Text(with, Phone.Thread(with), deliver, cancel).ConfigureAwait(true);
+            if (!reply.Failed) Phone.Queue(with, Math.Max(deliver, Clock.AbsMinute + 1), reply.Say, reply.Replies);
+            return reply;
+        }
+
+        /// <summary>
+        /// Fold the day's texts into each local's memory, so the thread itself can stay short.
+        /// One model call per thread that moved. Meant for the end of the day.
+        /// </summary>
+        public async System.Threading.Tasks.Task RememberTexts(System.Threading.CancellationToken cancel = default(System.Threading.CancellationToken))
+        {
+            foreach (var thread in new List<PhoneThread>(Phone.State.Threads))
+            {
+                if (thread.Messages.Count <= thread.Remembered || !Residents.Defs.ContainsKey(thread.With)) continue;
+                var fresh = thread.Messages.GetRange(thread.Remembered, thread.Messages.Count - thread.Remembered);
+                bool playerSpoke = fresh.Exists(m => m.FromPlayer);
+                thread.Remembered = thread.Messages.Count;
+                if (playerSpoke) await Conversation.RememberTexts(thread.With, fresh, cancel).ConfigureAwait(true);
+            }
+        }
+
+        /// <summary>
+        /// What the played character has on their mind about this local, for writing the suggested
+        /// replies in their voice. Empty with no life.
+        /// </summary>
+        public string PlayerSelf(string localId)
+        {
+            if (Life == null) return "";
+            var sb = new System.Text.StringBuilder();
+            if (!string.IsNullOrEmpty(Life.Voice)) sb.Append("How ").Append(Player.Name).Append(" talks: ").Append(Life.Voice).Append("\n");
+            sb.Append("What ").Append(Player.Name).Append(" has on their mind:\n");
+            if (Self != null)
+                foreach (var p in Self.People)
+                    if (p.Id == localId) sb.Append("- Their own note on you, written to them, so \"you\" in it means ").Append(Player.Name).Append(": ").Append(p.Note).Append("\n");
+            sb.Append("- Has ").Append(Money.Format(Economy.Cents)).Append(".");
+            foreach (var due in Life.Owed)
+            {
+                long left = Economy.Remaining(due.Id);
+                if (left <= 0) continue;
+                sb.Append(" Owes ").Append(Money.Format(left)).Append(" for ").Append(due.Label);
+                int dueDay = GameClock.DayOf(Economy.DueAbs(due));
+                sb.Append(dueDay >= Clock.Day ? (dueDay == Clock.Day ? ", due today" : ", due day " + dueDay) : ", overdue").Append(".");
+            }
+            sb.Append("\n");
+            int from, to;
+            if (Economy.ShiftOn(Clock.Day, out from, out to))
+                sb.Append("- Works ").Append(TimeUtil.FormatHm(from)).Append(" to ").Append(TimeUtil.FormatHm(to)).Append(" today at ").Append(Residents.PlaceName(Life.Job.Place)).Append(".\n");
+            return sb.ToString().TrimEnd('\n');
         }
 
         public void Save()
@@ -149,6 +375,10 @@ namespace NovemberForever.Sim
             if (string.IsNullOrEmpty(SavePath)) return;
             var data = new SaveData();
             Residents.WriteTo(data);
+            data.Life = Life == null ? "" : Life.Id;
+            data.Story = Story.State;
+            data.Economy = Economy.State;
+            data.Phone = Phone.State;
             data.PlayerX = PlayerX; data.PlayerZ = PlayerZ; data.HasPlayerPosition = HasPlayerPosition;
             SaveSystem.Save(SavePath, data);
         }
@@ -158,7 +388,18 @@ namespace NovemberForever.Sim
         {
             var data = SaveSystem.Load(SavePath);
             if (data == null) return false;
+            if ((data.Life ?? "") != (Life == null ? "" : Life.Id)) return false;   // A save from another life.
             Residents.ReadFrom(data);
+            if (Life != null)
+            {
+                Story.State = data.Story ?? new StoryState();
+                Economy.State = data.Economy ?? new EconomyState { Cents = Money.Cents(Life.Money) };
+                Phone.State = data.Phone ?? new PhoneState();
+                if (Story.State.Flags == null) Story.State.Flags = new Dictionary<string, string>();
+                if (Story.State.Fired == null) Story.State.Fired = new List<string>();
+                if (Story.State.Journal == null) Story.State.Journal = new List<JournalEntry>();
+                lifeTickedAt = Clock.AbsMinute;
+            }
             PlayerX = data.PlayerX; PlayerZ = data.PlayerZ; HasPlayerPosition = data.HasPlayerPosition;
             return true;
         }

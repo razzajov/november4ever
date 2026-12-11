@@ -57,7 +57,7 @@ namespace NovemberForever.EditorTools
         {
             Setup();
             // -nfOut <folder> builds somewhere else, for when the usual build is open and cannot be replaced.
-            string folder = "Builds/M1";
+            string folder = "Builds/M2";
             var args = System.Environment.GetCommandLineArgs();
             for (int i = 0; i + 1 < args.Length; i++) if (args[i] == "-nfOut") folder = args[i + 1];
             var options = new BuildPlayerOptions

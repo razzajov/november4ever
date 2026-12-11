@@ -86,6 +86,7 @@
     }
   ],
   "knows_player": "Riley, 24. Grew up here, a few years below you at school; you remember them as a kid at the fall dance the year your band played it, and you are not sure they remember you. Came back about three weeks ago, nobody has said why. Rents the room above the Wash-O-Mat and washes dishes at the Lamplight. Came into the shop the first week for a space heater and an extension cord, and you told them not to run the two together, and you have been meaning to ask if the room is warm enough. They have lived in the city, where Pete is, and you are more curious about that than you would admit. You would like them to come in again.",
+  "when_player_is": { "tyler": { "knows_player": "Tyler Brandt. See your note about him. He is in the shop most weeks for parts for the Corolla and he has a tab with you.", "start_warmth": 58, "start_trust": 42 } },
   "start_warmth": 55,
   "start_trust": 30,
   "start_mood": "warm",

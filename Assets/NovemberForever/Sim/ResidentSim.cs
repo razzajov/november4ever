@@ -44,6 +44,10 @@ namespace NovemberForever.Sim
         public readonly Dictionary<string, LocalDef> Defs = new Dictionary<string, LocalDef>();
         public readonly Dictionary<string, LocalState> States = new Dictionary<string, LocalState>();
         public double LastGossipAbs = -1;
+        /// <summary>The id of the life being played, or empty. Decides which when_player_is entry applies.</summary>
+        public string LifeId = "";
+        /// <summary>A name the written lines may use for someone who is not in this life. Lines that use it are not said.</summary>
+        public string AbsentName = "";
 
         /// <summary>Plain-language notes for the on-screen log and for tests.</summary>
         public event Action<string> Noted;
@@ -74,9 +78,35 @@ namespace NovemberForever.Sim
             if (plan != null)
                 return new Whereabouts { Place = plan.Place, Activity = "waiting for " + Player.Name + (string.IsNullOrEmpty(plan.Note) ? "" : " (" + plan.Note + ")"), ForPlan = true };
 
+            int day = GameClock.DayOf(abs), minuteNow = GameClock.MinuteOf(abs);
+            foreach (var a in States[localId].Appointments)
+            {
+                if (a.Day != day) continue;
+                int from = TimeUtil.ParseHm(a.From), to = TimeUtil.ParseHm(a.To);
+                if (from >= 0 && to >= 0 && minuteNow >= from && minuteNow < to)
+                    return new Whereabouts { Place = a.Place, Activity = a.Activity ?? "", Happening = a.Happening };
+            }
+
             var block = BlockAt(def, GameClock.MinuteOf(abs));
             if (block != null) return new Whereabouts { Place = block.Place, Activity = block.Activity, Fixed = block.Fixed, Happening = block.Happening };
             return new Whereabouts { Place = def.Home, Activity = "at home" };
+        }
+
+        /// <summary>Asleep people do not answer texts or come to the door.</summary>
+        public bool IsAsleep(string localId, double abs)
+        {
+            string activity = WhereIs(localId, abs).Activity ?? "";
+            return activity.IndexOf("asleep", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        /// <summary>Put a local somewhere for part of one day, over their routine.</summary>
+        public void AddAppointment(AppointmentDef a)
+        {
+            if (a == null || !States.ContainsKey(a.Local ?? "") || World.Place(a.Place ?? "") == null) return;
+            if (TimeUtil.ParseHm(a.From) < 0 || TimeUtil.ParseHm(a.To) <= TimeUtil.ParseHm(a.From)) return;
+            var list = States[a.Local].Appointments;
+            list.RemoveAll(x => x.Day == a.Day && x.From == a.From);
+            list.Add(a);
         }
 
         static BlockDef BlockAt(LocalDef def, int minute)
@@ -210,6 +240,7 @@ namespace NovemberForever.Sim
                     Note(Defs[kv.Key].Name + " waited at " + PlaceName(p.Place) + " and you did not come.");
                 }
                 kv.Value.Plans.RemoveAll(x => x.Status != "pending" && now > GameClock.Abs(x.Day, x.Minute) + 2 * GameClock.MinutesPerDay);
+                if (kv.Value.Appointments.Count > 0) kv.Value.Appointments.RemoveAll(x => x.Day < Clock.Day - 1);
             }
         }
 
@@ -244,6 +275,9 @@ namespace NovemberForever.Sim
                 lines = BarkLines(entered[b]);
                 if (lines.Count > 0) break;
             }
+            // A line written for somebody who is not in this life is not said.
+            if (lines != null && !string.IsNullOrEmpty(AbsentName))
+                lines.RemoveAll(l => l.IndexOf(AbsentName, StringComparison.OrdinalIgnoreCase) >= 0);
             if (lines == null || lines.Count == 0) return null;
             if (lines.Count > 1) lines.Remove(state.LastBarkLine);
 
@@ -303,6 +337,22 @@ namespace NovemberForever.Sim
             AddFactAt(localId, Clock.Day, GameClock.MinuteOf(Clock.AbsMinute), text, kind, pinned);
         }
 
+        /// <summary>A fact dated when it happened, for things that resolve while time is skipped.</summary>
+        public void AddFact(string localId, string text, string kind, bool pinned, int day, int minute)
+        {
+            AddFactAt(localId, day, minute, text, kind, pinned);
+        }
+
+        /// <summary>Move a local's feelings by a set amount. For things that happen, not things that are said.</summary>
+        public void Adjust(string localId, int warmth, int trust, string mood)
+        {
+            LocalState s;
+            if (!States.TryGetValue(localId, out s)) return;
+            s.Warmth = Clamp(s.Warmth + warmth);
+            s.Trust = Clamp(s.Trust + trust);
+            if (Tags.Has(Tags.Moods, mood)) s.Mood = mood;
+        }
+
         void AddFactAt(string localId, int day, int minute, string text, string kind, bool pinned)
         {
             text = Clip(text, 220);
@@ -331,7 +381,7 @@ namespace NovemberForever.Sim
                 Fact newest = null;
                 foreach (var f in States[def.Id].Facts)
                 {
-                    if (f.Kind == "gossip") continue;
+                    if (f.Kind == "gossip" || f.Kind == "life") continue;   // Life facts are written in their own words, to themselves.
                     if (GameClock.Abs(f.Day, f.Minute) <= since) continue;
                     newest = f;
                 }
@@ -378,6 +428,8 @@ namespace NovemberForever.Sim
                 if (s.Facts == null) s.Facts = new List<Fact>();
                 if (s.Plans == null) s.Plans = new List<Commitment>();
                 if (s.Summary == null) s.Summary = "";
+                if (s.Lately == null) s.Lately = new List<string>();
+                if (s.Appointments == null) s.Appointments = new List<AppointmentDef>();
                 States[s.Id] = s;
             }
         }

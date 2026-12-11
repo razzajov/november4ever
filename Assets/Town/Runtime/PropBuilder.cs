@@ -17,6 +17,44 @@ namespace NovemberForever.Town
                 case "bin": mb.Prism("metal_dark", Vector3.zero, 0.26f, 0.9f, 8, 0.3f); return true;
                 case "hydrant": Hydrant(mb); return true;
                 case "mailbox": Mailbox(mb); return true;
+                // Pieces the model generator makes badly: plain enough to build from boxes.
+                case "fryer":
+                    mb.Box("metal", new Vector3(-0.38f, 0, -0.38f), new Vector3(0.38f, 0.9f, 0.38f));
+                    mb.Box("metal", new Vector3(-0.38f, 0.9f, -0.38f), new Vector3(0.38f, 1.25f, -0.3f));
+                    mb.Box("metal_dark", new Vector3(-0.32f, 0.9f, -0.26f), new Vector3(-0.03f, 0.92f, 0.3f));
+                    mb.Box("metal_dark", new Vector3(0.03f, 0.9f, -0.26f), new Vector3(0.32f, 0.92f, 0.3f));
+                    mb.Box("trim_dark", new Vector3(-0.34f, 0.45f, 0.38f), new Vector3(0.34f, 0.8f, 0.4f));
+                    return true;
+                case "pallets":
+                    for (int layer = 0; layer < 5; layer++)
+                    {
+                        float y = layer * 0.15f;
+                        for (int k = 0; k < 3; k++) mb.Box("wood", new Vector3(-0.6f + k * 0.55f, y, -0.5f), new Vector3(-0.5f + k * 0.55f, y + 0.1f, 0.5f));
+                        mb.Box("wood", new Vector3(-0.6f, y + 0.1f, -0.5f), new Vector3(0.6f, y + 0.13f, 0.5f));
+                    }
+                    return true;
+                case "ac_unit":
+                    mb.Box("metal", new Vector3(-0.45f, 0.08f, -0.4f), new Vector3(0.45f, 0.85f, 0.4f));
+                    mb.Box("concrete", new Vector3(-0.55f, 0, -0.5f), new Vector3(0.55f, 0.08f, 0.5f));
+                    mb.Prism("metal_dark", new Vector3(0, 0.85f, 0), 0.32f, 0.03f, 10);
+                    mb.Box("metal_dark", new Vector3(-0.4f, 0.2f, 0.4f), new Vector3(0.4f, 0.7f, 0.41f));
+                    return true;
+                case "shrub":
+                    mb.Prism("leaf_dark", Vector3.zero, 0.55f, 0.9f, 7, 0.3f);
+                    mb.Prism("leaf", new Vector3(0.3f, 0, 0.15f), 0.4f, 0.65f, 6, 0.2f);
+                    mb.Prism("leaf_dark", new Vector3(-0.3f, 0, -0.1f), 0.38f, 0.75f, 6, 0.18f);
+                    return true;
+                case "car_lift":
+                    foreach (float side in new[] { -1.45f, 1.45f })
+                    {
+                        mb.Box("sign_orange", new Vector3(side - 0.12f, 0, -0.15f), new Vector3(side + 0.12f, 2.9f, 0.15f));
+                        mb.Box("metal_dark", new Vector3(side - 0.3f, 0, -0.3f), new Vector3(side + 0.3f, 0.04f, 0.3f));
+                        float inner = side > 0 ? side - 1.2f : side + 0.12f;
+                        mb.Box("metal_dark", new Vector3(inner, 0.25f, -0.9f), new Vector3(inner + 1.08f, 0.33f, -0.8f));
+                        mb.Box("metal_dark", new Vector3(inner, 0.25f, 0.8f), new Vector3(inner + 1.08f, 0.33f, 0.9f));
+                    }
+                    mb.Box("metal_dark", new Vector3(-1.45f, 2.9f, -0.08f), new Vector3(1.45f, 3.0f, 0.08f));
+                    return true;
                 case "sign_post": SignPost(mb); return true;
                 case "tree": Tree(mb, rng); return true;
                 case "bus_shelter": BusShelter(mb); return true;
@@ -34,8 +72,38 @@ namespace NovemberForever.Town
                 case "boxcar": Boxcar(mb, rng); return true;
                 case "bus": Bus(mb); return true;
             }
-            return false;
+            // A piece that normally comes from the town kit as a model: a plain box of the right size stands in.
+            Vector3 size;
+            if (!StandIns.TryGetValue(kind, out size)) return false;
+            mb.Box("plain_dark", new Vector3(-size.x * 0.5f, 0, -size.z * 0.5f), new Vector3(size.x * 0.5f, size.y, size.z * 0.5f));
+            return true;
         }
+
+        /// <summary>Width, height and depth of the pieces that have no hand-built version.</summary>
+        static readonly System.Collections.Generic.Dictionary<string, Vector3> StandIns = new System.Collections.Generic.Dictionary<string, Vector3>
+        {
+            { "dumpster", new Vector3(1.9f, 1.45f, 1.1f) }, { "newspaper_box", new Vector3(0.5f, 1.15f, 0.45f) }, { "payphone", new Vector3(0.6f, 2.05f, 0.5f) },
+            { "shrub", new Vector3(1.4f, 1.1f, 1.0f) }, { "trash_bags", new Vector3(1.1f, 0.65f, 0.9f) }, { "gravestone", new Vector3(0.6f, 0.95f, 0.16f) },
+            { "picnic_table", new Vector3(1.8f, 0.76f, 1.5f) }, { "ac_unit", new Vector3(0.9f, 0.85f, 0.9f) }, { "vending", new Vector3(0.9f, 1.83f, 0.8f) },
+            { "ice_machine", new Vector3(1.6f, 0.95f, 0.8f) }, { "gas_pump", new Vector3(0.8f, 1.9f, 0.5f) }, { "tyre_stack", new Vector3(0.65f, 0.9f, 0.65f) },
+            { "oil_drum", new Vector3(0.6f, 0.9f, 0.6f) }, { "pallets", new Vector3(1.2f, 1.0f, 1.0f) }, { "crates", new Vector3(1.2f, 1.1f, 1.0f) },
+            { "washer", new Vector3(0.7f, 1.1f, 0.75f) }, { "dryer", new Vector3(0.9f, 1.95f, 0.8f) }, { "laundry_cart", new Vector3(0.9f, 0.95f, 0.6f) },
+            { "jukebox", new Vector3(0.9f, 1.5f, 0.6f) }, { "register", new Vector3(0.4f, 0.45f, 0.4f) }, { "coffee_machine", new Vector3(0.5f, 0.55f, 0.4f) },
+            { "fryer", new Vector3(0.75f, 1.15f, 0.8f) }, { "stove", new Vector3(1.5f, 1.5f, 0.85f) }, { "fridge", new Vector3(1.3f, 2.0f, 0.8f) },
+            { "grocery_shelf", new Vector3(1.9f, 1.75f, 0.7f) }, { "cooler", new Vector3(1.3f, 2.0f, 0.75f) }, { "hardware_shelf", new Vector3(1.9f, 2.0f, 0.7f) },
+            { "magazine_rack", new Vector3(0.9f, 1.5f, 0.45f) }, { "atm", new Vector3(0.5f, 1.5f, 0.55f) }, { "bar_stool", new Vector3(0.38f, 0.78f, 0.38f) },
+            { "pool_table", new Vector3(2.6f, 0.82f, 1.45f) }, { "back_bar", new Vector3(2.2f, 2.2f, 0.45f) }, { "tv", new Vector3(0.7f, 1.15f, 0.55f) },
+            { "arcade", new Vector3(0.7f, 1.75f, 0.8f) }, { "office_desk", new Vector3(1.5f, 1.15f, 0.75f) }, { "waiting_chairs", new Vector3(2.2f, 0.82f, 0.6f) },
+            { "filing_cabinet", new Vector3(0.46f, 1.32f, 0.62f) }, { "exam_table", new Vector3(1.9f, 0.95f, 0.7f) }, { "water_cooler", new Vector3(0.35f, 1.4f, 0.35f) },
+            { "plant", new Vector3(0.6f, 1.3f, 0.6f) }, { "lockers", new Vector3(1.2f, 1.8f, 0.45f) }, { "lunch_table", new Vector3(1.9f, 0.86f, 1.6f) },
+            { "tool_chest", new Vector3(0.9f, 1.3f, 0.5f) }, { "workbench", new Vector3(1.8f, 1.35f, 0.7f) }, { "car_lift", new Vector3(4.6f, 2.6f, 3.2f) },
+            { "armchair", new Vector3(0.85f, 0.98f, 0.85f) }, { "sofa", new Vector3(2.0f, 0.85f, 0.9f) }, { "hospital_bed", new Vector3(1.0f, 1.05f, 2.1f) },
+            { "wheelchair", new Vector3(0.65f, 0.93f, 1.0f) }, { "bus_seat", new Vector3(0.95f, 1.05f, 0.55f) }, { "card_catalog", new Vector3(1.0f, 1.3f, 0.5f) },
+            { "piano", new Vector3(1.5f, 1.25f, 1.1f) },
+        };
+
+        /// <summary>How big a stand-in piece is, for the tools that fit generated models to the same footprint.</summary>
+        public static bool StandInSize(string kind, out Vector3 size) { return StandIns.TryGetValue(kind, out size); }
 
         /// <summary>Thin things get a capsule collider, the rest a box.</summary>
         public static bool IsThin(string kind)

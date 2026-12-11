@@ -31,8 +31,8 @@ namespace NovemberForever.Game
 
         void Toast(string text)
         {
-            toasts.Add(new KeyValuePair<float, string>(Time.unscaledTime + 7f, text));
-            if (toasts.Count > 5) toasts.RemoveAt(0);
+            toasts.Add(new KeyValuePair<float, string>(Time.unscaledTime + Mathf.Max(7f, 4f + text.Length * 0.07f), text));
+            if (toasts.Count > 6) toasts.RemoveAt(0);
         }
 
         void ShowSubtitle(string speaker, string line, bool fromPlayer)
@@ -175,7 +175,9 @@ namespace NovemberForever.Game
             {
                 string hint = null;
                 var near = NearestLocal();
-                if (Greeter != null && !Typing) hint = "Enter   Answer " + Greeter.Def.Name + (near == Greeter ? "        E   Go over and talk" : "");
+                string life = ListOpen || PhoneOpen ? "" : LifeHint(near);
+                if (life != null) hint = life.Length == 0 ? null : life;
+                else if (Greeter != null && !Typing) hint = "Enter   Answer " + Greeter.Def.Name + (near == Greeter ? "        E   Go over and talk" : "");
                 else if (near != null) hint = "E   Talk to " + near.Def.Name;
                 else if (NearHome()) hint = "E   Go up to your room and sleep";
                 else if (NearWaitSpot() != null) hint = "E   Wait here a while";
@@ -183,8 +185,11 @@ namespace NovemberForever.Game
             }
             else if (Partner != null && !Typing && !Waiting)
             {
-                Outlined(new Rect(0, H - 46f, W, 34f), offering ? "1 2 3   Say one of these        Enter   Say something else        Esc   Leave it there" : "Enter   Say something        Esc   Leave it there", new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter }, new Color(1, 1, 1, 0.6f));
+                string give = OwedToPartner() != null && payDue == null ? "        G   Give money" : "";
+                Outlined(new Rect(0, H - 46f, W, 34f), (offering ? "1 2 3   Say one of these        Enter   Say something else        Esc   Leave it there" : "Enter   Say something        Esc   Leave it there") + give, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter }, new Color(1, 1, 1, 0.6f));
             }
+
+            DrawLife(W, H);
 
             if (fade > 0f)
             {
@@ -202,7 +207,8 @@ namespace NovemberForever.Game
             Outlined(new Rect(W - 520, 24, 496, 36), clock.Weekday + "  " + TimeUtil.FormatHm(clock.MinuteOfDay), clockStyle, Color.white);
             Outlined(new Rect(W - 520, 58, 496, 30), "Day " + clock.Day + " of November", new GUIStyle(clockStyle) { fontSize = 18, fontStyle = FontStyle.Normal }, new Color(1, 1, 1, 0.75f));
 
-            float y = 96;
+            float y = 92;
+            DrawMoney(W, ref y);
             foreach (var kv in Session.Residents.States)
                 foreach (var plan in kv.Value.Plans)
                 {

@@ -571,3 +571,834 @@ prompt = "Cody, an 11 year old boy, a small skinny kid in a small American town,
 style_ref = "concepts/Elena.png"
 pose_ref = false
 seed = 1104
+
+# Sunny Gill, 46, corner market owner (look brief: Data/locals/sunny.json). Heavy build spelled out (style_ref keeps builds lean)
+[assets.Sunny_ref_4601]
+prompt = "A completely different man, not a woman, no glasses on the face. Sunny, a 46 year old Punjabi Sikh shopkeeper in a small American town, warm and easy to like: medium height, about 175 cm, solid and broad with a real round belly pushing out the cardigan, thick forearms. Brown skin, a friendly broad face, heavy dark eyebrows, warm brown eyes with deep laugh creases at the corners, a big open grin. A neatly tied navy blue Sikh turban, a full beard going salt-and-pepper grey, kept short and tidy. A steel bracelet on the right wrist. A maroon knitted cardigan, open, worn over a red and grey checked flannel shirt, sleeves pushed up to the forearms, dark grey work trousers, black leather shoes. Bare forearms and hands. No scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4601
+[assets.Sunny_ref_4602]
+prompt = "A completely different man, not a woman, no glasses on the face. Sunny, a 46 year old Punjabi Sikh shopkeeper in a small American town, warm and easy to like: medium height, about 175 cm, solid and broad with a real round belly pushing out the cardigan, thick forearms. Brown skin, a friendly broad face, heavy dark eyebrows, warm brown eyes with deep laugh creases at the corners, a big open grin. A neatly tied navy blue Sikh turban, a full beard going salt-and-pepper grey, kept short and tidy. A steel bracelet on the right wrist. A maroon knitted cardigan, open, worn over a red and grey checked flannel shirt, sleeves pushed up to the forearms, dark grey work trousers, black leather shoes. Bare forearms and hands. No scarf, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 4602
+[assets.Sunny_ref_4603]
+prompt = "A completely different man, not a woman, no glasses on the face. Sunny, a 46 year old Punjabi Sikh shopkeeper in a small American town, warm and easy to like: medium height, about 175 cm, solid and broad with a real round belly pushing out the cardigan, thick forearms. Brown skin, a friendly broad face, heavy dark eyebrows, warm brown eyes with deep laugh creases at the corners, a big open grin. A neatly tied navy blue Sikh turban, a full beard going salt-and-pepper grey, kept short and tidy. A steel bracelet on the right wrist. A maroon knitted cardigan, open, worn over a red and grey checked flannel shirt, sleeves pushed up to the forearms, dark grey work trousers, black leather shoes. Bare forearms and hands. No scarf, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 4603
+[assets.Sunny_ref_4604]
+prompt = "A completely different man, not a woman, no glasses on the face. Sunny, a 46 year old Punjabi Sikh shopkeeper in a small American town, warm and easy to like: medium height, about 175 cm, solid and broad with a real round belly pushing out the cardigan, thick forearms. Brown skin, a friendly broad face, heavy dark eyebrows, warm brown eyes with deep laugh creases at the corners, a big open grin. A neatly tied navy blue Sikh turban, a full beard going salt-and-pepper grey, kept short and tidy. A steel bracelet on the right wrist. A maroon knitted cardigan, open, worn over a red and grey checked flannel shirt, sleeves pushed up to the forearms, dark grey work trousers, black leather shoes. Bare forearms and hands. No scarf, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 4604
+# Sunny round 2: weight and paunch spelled out
+[assets.Sunny_ref_4605]
+prompt = "A completely different man, not a woman, no glasses on the face. Sunny, a 46 year old Punjabi Sikh shopkeeper in a small American town, warm and easy to like: medium height, about 175 cm and about 95 kg, a stocky thick-set middle-aged body with a clear round paunch of a belly pushing the shirt out over the belt, wide waist, thick neck, thick forearms. Brown skin, a friendly broad face with full cheeks, heavy dark eyebrows, warm brown eyes with deep laugh creases at the corners, a big open grin. A neatly tied navy blue Sikh turban, a full beard of black streaked with grey, salt-and-pepper, kept short and tidy. A steel bracelet on the right wrist. A maroon knitted cardigan hanging open, worn over a red and grey checked flannel shirt, sleeves pushed up to the forearms, dark grey work trousers, black leather shoes. Bare forearms and hands. No scarf, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 4605
+[assets.Sunny_ref_4606]
+prompt = "A completely different man, not a woman, no glasses on the face. Sunny, a 46 year old Punjabi Sikh shopkeeper in a small American town, warm and easy to like: medium height, about 175 cm and about 95 kg, a stocky thick-set middle-aged body with a clear round paunch of a belly pushing the shirt out over the belt, wide waist, thick neck, thick forearms. Brown skin, a friendly broad face with full cheeks, heavy dark eyebrows, warm brown eyes with deep laugh creases at the corners, a big open grin. A neatly tied navy blue Sikh turban, a full beard of black streaked with grey, salt-and-pepper, kept short and tidy. A steel bracelet on the right wrist. A maroon knitted cardigan hanging open, worn over a red and grey checked flannel shirt, sleeves pushed up to the forearms, dark grey work trousers, black leather shoes. Bare forearms and hands. No scarf, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 4606
+[assets.Sunny_ref_4607]
+prompt = "A completely different man, not a woman, no glasses on the face. Sunny, a 46 year old Punjabi Sikh shopkeeper in a small American town, warm and easy to like: medium height, about 175 cm and about 95 kg, a stocky thick-set middle-aged body with a clear round paunch of a belly pushing the shirt out over the belt, wide waist, thick neck, thick forearms. Brown skin, a friendly broad face with full cheeks, heavy dark eyebrows, warm brown eyes with deep laugh creases at the corners, a big open grin. A neatly tied navy blue Sikh turban, a full beard of black streaked with grey, salt-and-pepper, kept short and tidy. A steel bracelet on the right wrist. A maroon knitted cardigan hanging open, worn over a red and grey checked flannel shirt, sleeves pushed up to the forearms, dark grey work trousers, black leather shoes. Bare forearms and hands. No scarf, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 4607
+
+# Priya Gill, 18, high-school senior over the corner market (look brief: Data/locals/priya.json)
+[assets.Priya_ref_1801]
+prompt = "A completely different person, a young woman. Priya, an 18 year old Punjabi Sikh girl, a high-school senior in a small American town, quick and clever and very likeable: medium height, slim with narrow shoulders, standing very upright. Brown skin, a sharp clever face with a small dry half-smile, heavy dark eyebrows, dark brown eyes behind thin black rectangular glasses on her face. Long black hair in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1801
+[assets.Priya_ref_1802]
+prompt = "A completely different person, a young woman. Priya, an 18 year old Punjabi Sikh girl, a high-school senior in a small American town, quick and clever and very likeable: medium height, slim with narrow shoulders, standing very upright. Brown skin, a sharp clever face with a small dry half-smile, heavy dark eyebrows, dark brown eyes behind thin black rectangular glasses on her face. Long black hair in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1802
+[assets.Priya_ref_1803]
+prompt = "A completely different person, a young woman. Priya, an 18 year old Punjabi Sikh girl, a high-school senior in a small American town, quick and clever and very likeable: medium height, slim with narrow shoulders, standing very upright. Brown skin, a sharp clever face with a small dry half-smile, heavy dark eyebrows, dark brown eyes behind thin black rectangular glasses on her face. Long black hair in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Dani.png"
+pose_ref = false
+seed = 1803
+[assets.Priya_ref_1804]
+prompt = "A completely different person, a young woman. Priya, an 18 year old Punjabi Sikh girl, a high-school senior in a small American town, quick and clever and very likeable: medium height, slim with narrow shoulders, standing very upright. Brown skin, a sharp clever face with a small dry half-smile, heavy dark eyebrows, dark brown eyes behind thin black rectangular glasses on her face. Long black hair in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Dani.png"
+pose_ref = false
+seed = 1804
+# Priya round 2: browner skin, black hair, thin glasses, softer face
+[assets.Priya_ref_1811]
+prompt = "A completely different person, a young woman. Priya, an 18 year old Punjabi Indian-American girl, a high-school senior, pretty and very likeable in an ordinary way: medium height, slim with narrow shoulders, standing very upright. Warm medium-brown South Asian skin, a soft oval young face with a small dry amused smile, heavy straight black eyebrows, large dark brown eyes behind thin black wire-rimmed rectangular glasses on her face. Jet black hair, long, in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1811
+[assets.Priya_ref_1812]
+prompt = "A completely different person, a young woman. Priya, an 18 year old Punjabi Indian-American girl, a high-school senior, pretty and very likeable in an ordinary way: medium height, slim with narrow shoulders, standing very upright. Warm medium-brown South Asian skin, a soft oval young face with a small dry amused smile, heavy straight black eyebrows, large dark brown eyes behind thin black wire-rimmed rectangular glasses on her face. Jet black hair, long, in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1812
+[assets.Priya_ref_1813]
+prompt = "A completely different person, a young woman. Priya, an 18 year old Punjabi Indian-American girl, a high-school senior, pretty and very likeable in an ordinary way: medium height, slim with narrow shoulders, standing very upright. Warm medium-brown South Asian skin, a soft oval young face with a small dry amused smile, heavy straight black eyebrows, large dark brown eyes behind thin black wire-rimmed rectangular glasses on her face. Jet black hair, long, in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 1813
+[assets.Priya_ref_1814]
+prompt = "A completely different person, a young woman. Priya, an 18 year old Punjabi Indian-American girl, a high-school senior, pretty and very likeable in an ordinary way: medium height, slim with narrow shoulders, standing very upright. Warm medium-brown South Asian skin, a soft oval young face with a small dry amused smile, heavy straight black eyebrows, large dark brown eyes behind thin black wire-rimmed rectangular glasses on her face. Jet black hair, long, in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 1814
+# Priya round 3: skin between the Elena and Nadia refs
+[assets.Priya_ref_1821]
+prompt = "A completely different person, a young woman, not a man, no turban, no beard, no cardigan. Priya, an 18 year old Punjabi Indian-American girl, a high-school senior, pretty and very likeable in an ordinary way: medium height, slim with narrow shoulders, standing very upright. Light brown South Asian skin the colour of caramel, a soft oval young face with a small dry amused smile, heavy straight black eyebrows, large dark brown eyes behind thin black wire-rimmed rectangular glasses on her face, no lipstick. Jet black hair, long, in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Sunny.png"
+pose_ref = false
+seed = 1821
+[assets.Priya_ref_1822]
+prompt = "A completely different person, a young woman, not a man, no turban, no beard, no cardigan. Priya, an 18 year old Punjabi Indian-American girl, a high-school senior, pretty and very likeable in an ordinary way: medium height, slim with narrow shoulders, standing very upright. Light brown South Asian skin the colour of caramel, a soft oval young face with a small dry amused smile, heavy straight black eyebrows, large dark brown eyes behind thin black wire-rimmed rectangular glasses on her face, no lipstick. Jet black hair, long, in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Sunny.png"
+pose_ref = false
+seed = 1822
+[assets.Priya_ref_1823]
+prompt = "A completely different person, a young woman, not a man, no turban, no beard, no cardigan. Priya, an 18 year old Punjabi Indian-American girl, a high-school senior, pretty and very likeable in an ordinary way: medium height, slim with narrow shoulders, standing very upright. Light brown South Asian skin the colour of caramel, a soft oval young face with a small dry amused smile, heavy straight black eyebrows, large dark brown eyes behind thin black wire-rimmed rectangular glasses on her face, no lipstick. Jet black hair, long, in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1823
+[assets.Priya_ref_1824]
+prompt = "A completely different person, a young woman, not a man, no turban, no beard, no cardigan. Priya, an 18 year old Punjabi Indian-American girl, a high-school senior, pretty and very likeable in an ordinary way: medium height, slim with narrow shoulders, standing very upright. Light brown South Asian skin the colour of caramel, a soft oval young face with a small dry amused smile, heavy straight black eyebrows, large dark brown eyes behind thin black wire-rimmed rectangular glasses on her face, no lipstick. Jet black hair, long, in one thick braid hanging over her shoulder down to her waist. Small gold stud earrings, a plain steel bracelet on the right wrist. A long black puffer coat hanging open over a plain heather-grey hooded sweatshirt, slim black jeans, white canvas high-top sneakers. Bare hands. No hat, no scarf, no bag, no backpack, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 1824
+
+# Ken Ishida, 52, Tri-County Freight night supervisor (look brief: Data/locals/ken.json)
+[assets.Ken_ref_5201]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie. Ken, a 52 year old Japanese-American warehouse night supervisor in a small American town, calm and quietly handsome: medium height, lean, very slightly stooped shoulders, standing very still. East Asian features, a long calm clean-shaven face, tired lines under dark eyes behind thin wire-rimmed glasses on his face, short neat black hair gone steel grey at the sides. A long charcoal grey wool overcoat hanging open over a navy fleece zip jacket, a plain grey knitted scarf hanging loose round his neck, dark grey work trousers, black leather safety boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Sam.png"
+pose_ref = false
+seed = 5201
+[assets.Ken_ref_5202]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie. Ken, a 52 year old Japanese-American warehouse night supervisor in a small American town, calm and quietly handsome: medium height, lean, very slightly stooped shoulders, standing very still. East Asian features, a long calm clean-shaven face, tired lines under dark eyes behind thin wire-rimmed glasses on his face, short neat black hair gone steel grey at the sides. A long charcoal grey wool overcoat hanging open over a navy fleece zip jacket, a plain grey knitted scarf hanging loose round his neck, dark grey work trousers, black leather safety boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Sam.png"
+pose_ref = false
+seed = 5202
+[assets.Ken_ref_5203]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie. Ken, a 52 year old Japanese-American warehouse night supervisor in a small American town, calm and quietly handsome: medium height, lean, very slightly stooped shoulders, standing very still. East Asian features, a long calm clean-shaven face, tired lines under dark eyes behind thin wire-rimmed glasses on his face, short neat black hair gone steel grey at the sides. A long charcoal grey wool overcoat hanging open over a navy fleece zip jacket, a plain grey knitted scarf hanging loose round his neck, dark grey work trousers, black leather safety boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 5203
+[assets.Ken_ref_5204]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie. Ken, a 52 year old Japanese-American warehouse night supervisor in a small American town, calm and quietly handsome: medium height, lean, very slightly stooped shoulders, standing very still. East Asian features, a long calm clean-shaven face, tired lines under dark eyes behind thin wire-rimmed glasses on his face, short neat black hair gone steel grey at the sides. A long charcoal grey wool overcoat hanging open over a navy fleece zip jacket, a plain grey knitted scarf hanging loose round his neck, dark grey work trousers, black leather safety boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 5204
+# Ken round 2: older, more clearly Japanese, grey sides
+[assets.Ken_ref_5211]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie, no oxygen tube. Ken Ishida, a Japanese-American man clearly in his early fifties, 52 years old, a night-shift warehouse supervisor, calm and quietly handsome: medium height, lean, very slightly stooped shoulders, standing very still. Japanese face with monolid dark eyes, a long calm clean-shaven face, deep tired lines under the eyes and around the mouth, thin gold wire-rimmed glasses, short neat black hair with clearly steel-grey sides and temples. A long charcoal grey wool overcoat hanging open over a navy blue fleece zip jacket, a thin plain grey knitted scarf hanging loose and flat, dark grey work trousers, black leather safety boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 5211
+[assets.Ken_ref_5212]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie, no oxygen tube. Ken Ishida, a Japanese-American man clearly in his early fifties, 52 years old, a night-shift warehouse supervisor, calm and quietly handsome: medium height, lean, very slightly stooped shoulders, standing very still. Japanese face with monolid dark eyes, a long calm clean-shaven face, deep tired lines under the eyes and around the mouth, thin gold wire-rimmed glasses, short neat black hair with clearly steel-grey sides and temples. A long charcoal grey wool overcoat hanging open over a navy blue fleece zip jacket, a thin plain grey knitted scarf hanging loose and flat, dark grey work trousers, black leather safety boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 5212
+[assets.Ken_ref_5213]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie, no oxygen tube. Ken Ishida, a Japanese-American man clearly in his early fifties, 52 years old, a night-shift warehouse supervisor, calm and quietly handsome: medium height, lean, very slightly stooped shoulders, standing very still. Japanese face with monolid dark eyes, a long calm clean-shaven face, deep tired lines under the eyes and around the mouth, thin gold wire-rimmed glasses, short neat black hair with clearly steel-grey sides and temples. A long charcoal grey wool overcoat hanging open over a navy blue fleece zip jacket, a thin plain grey knitted scarf hanging loose and flat, dark grey work trousers, black leather safety boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 5213
+[assets.Ken_ref_5214]
+prompt = "A completely different man, not a woman, no cardigan, no hoodie, no oxygen tube. Ken Ishida, a Japanese-American man clearly in his early fifties, 52 years old, a night-shift warehouse supervisor, calm and quietly handsome: medium height, lean, very slightly stooped shoulders, standing very still. Japanese face with monolid dark eyes, a long calm clean-shaven face, deep tired lines under the eyes and around the mouth, thin gold wire-rimmed glasses, short neat black hair with clearly steel-grey sides and temples. A long charcoal grey wool overcoat hanging open over a navy blue fleece zip jacket, a thin plain grey knitted scarf hanging loose and flat, dark grey work trousers, black leather safety boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 5214
+
+# Father Manny Santos, 39, parish priest at St. Brigid's (look brief: Data/locals/manny.json)
+[assets.Manny_ref_6301]
+prompt = "A completely different man, not a woman, no turban, no beard, no cardigan, no hoodie. Father Manny Santos, a 39 year old Filipino Catholic parish priest in a small American town, warm and boyishly likeable: short and compact, sturdy, a little shorter than average. Filipino Southeast Asian features, warm brown skin, a round friendly clean-shaven face with no moustache and no beard, dark eyes with tired shadows under them, a small scar through one eyebrow, black hair cut short and thinning a little at the crown. A black clerical shirt with a small white collar tab at the throat, under a plain black wool overcoat hanging open and a little too big in the shoulders, plain black trousers, black leather shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Sunny.png"
+pose_ref = false
+seed = 6301
+[assets.Manny_ref_6302]
+prompt = "A completely different man, not a woman, no turban, no beard, no cardigan, no hoodie. Father Manny Santos, a 39 year old Filipino Catholic parish priest in a small American town, warm and boyishly likeable: short and compact, sturdy, a little shorter than average. Filipino Southeast Asian features, warm brown skin, a round friendly clean-shaven face with no moustache and no beard, dark eyes with tired shadows under them, a small scar through one eyebrow, black hair cut short and thinning a little at the crown. A black clerical shirt with a small white collar tab at the throat, under a plain black wool overcoat hanging open and a little too big in the shoulders, plain black trousers, black leather shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Sunny.png"
+pose_ref = false
+seed = 6302
+[assets.Manny_ref_6303]
+prompt = "A completely different man, not a woman, no turban, no beard, no cardigan, no hoodie. Father Manny Santos, a 39 year old Filipino Catholic parish priest in a small American town, warm and boyishly likeable: short and compact, sturdy, a little shorter than average. Filipino Southeast Asian features, warm brown skin, a round friendly clean-shaven face with no moustache and no beard, dark eyes with tired shadows under them, a small scar through one eyebrow, black hair cut short and thinning a little at the crown. A black clerical shirt with a small white collar tab at the throat, under a plain black wool overcoat hanging open and a little too big in the shoulders, plain black trousers, black leather shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Ken.png"
+pose_ref = false
+seed = 6303
+[assets.Manny_ref_6304]
+prompt = "A completely different man, not a woman, no turban, no beard, no cardigan, no hoodie. Father Manny Santos, a 39 year old Filipino Catholic parish priest in a small American town, warm and boyishly likeable: short and compact, sturdy, a little shorter than average. Filipino Southeast Asian features, warm brown skin, a round friendly clean-shaven face with no moustache and no beard, dark eyes with tired shadows under them, a small scar through one eyebrow, black hair cut short and thinning a little at the crown. A black clerical shirt with a small white collar tab at the throat, under a plain black wool overcoat hanging open and a little too big in the shoulders, plain black trousers, black leather shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Ken.png"
+pose_ref = false
+seed = 6304
+[assets.Manny_ref_6305]
+prompt = "A completely different man, not a woman, no turban, no beard, no cardigan, no hoodie. Father Manny Santos, a 39 year old Filipino Catholic parish priest in a small American town, warm and boyishly likeable: short and compact, sturdy, a little shorter than average. Filipino Southeast Asian features, warm brown skin, a round friendly clean-shaven face with no moustache and no beard, dark eyes with tired shadows under them, a small scar through one eyebrow, black hair cut short and thinning a little at the crown. A black clerical shirt with a small white collar tab at the throat, under a plain black wool overcoat hanging open and a little too big in the shoulders, plain black trousers, black leather shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Marcus.png"
+pose_ref = false
+seed = 6305
+[assets.Manny_ref_6306]
+prompt = "A completely different man, not a woman, no turban, no beard, no cardigan, no hoodie. Father Manny Santos, a 39 year old Filipino Catholic parish priest in a small American town, warm and boyishly likeable: short and compact, sturdy, a little shorter than average. Filipino Southeast Asian features, warm brown skin, a round friendly clean-shaven face with no moustache and no beard, dark eyes with tired shadows under them, a small scar through one eyebrow, black hair cut short and thinning a little at the crown. A black clerical shirt with a small white collar tab at the throat, under a plain black wool overcoat hanging open and a little too big in the shoulders, plain black trousers, black leather shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 6306
+# Hank Sorensen, 68, owner of the Millrace bar (look brief: Data/locals/hank.json)
+[assets.Hank_ref_7101]
+prompt = "A completely different man, not a woman, no cardigan colour from the reference, no oxygen tube, no hoodie. Hank, a 68 year old bar owner in a small American town, an old regular-guy charmer: tall and once big, now stooped and lean with long arms and very large hands. A long Scandinavian face, a big square jaw, pale blue eyes under heavy white eyebrows, thin white hair combed straight back, clean-shaven, clearly in his late sixties with deep lines. A grey wool cardigan with leather buttons, buttoned, over a faded blue flannel shirt, sleeves rolled to the elbow, dark work trousers, old black leather boots. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 7101
+[assets.Hank_ref_7102]
+prompt = "A completely different man, not a woman, no cardigan colour from the reference, no oxygen tube, no hoodie. Hank, a 68 year old bar owner in a small American town, an old regular-guy charmer: tall and once big, now stooped and lean with long arms and very large hands. A long Scandinavian face, a big square jaw, pale blue eyes under heavy white eyebrows, thin white hair combed straight back, clean-shaven, clearly in his late sixties with deep lines. A grey wool cardigan with leather buttons, buttoned, over a faded blue flannel shirt, sleeves rolled to the elbow, dark work trousers, old black leather boots. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 7102
+[assets.Hank_ref_7103]
+prompt = "A completely different man, not a woman, no cardigan colour from the reference, no oxygen tube, no hoodie. Hank, a 68 year old bar owner in a small American town, an old regular-guy charmer: tall and once big, now stooped and lean with long arms and very large hands. A long Scandinavian face, a big square jaw, pale blue eyes under heavy white eyebrows, thin white hair combed straight back, clean-shaven, clearly in his late sixties with deep lines. A grey wool cardigan with leather buttons, buttoned, over a faded blue flannel shirt, sleeves rolled to the elbow, dark work trousers, old black leather boots. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 7103
+[assets.Hank_ref_7104]
+prompt = "A completely different man, not a woman, no cardigan colour from the reference, no oxygen tube, no hoodie. Hank, a 68 year old bar owner in a small American town, an old regular-guy charmer: tall and once big, now stooped and lean with long arms and very large hands. A long Scandinavian face, a big square jaw, pale blue eyes under heavy white eyebrows, thin white hair combed straight back, clean-shaven, clearly in his late sixties with deep lines. A grey wool cardigan with leather buttons, buttoned, over a faded blue flannel shirt, sleeves rolled to the elbow, dark work trousers, old black leather boots. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Sam.png"
+pose_ref = false
+seed = 7104
+# Ruth Okafor, 64, head librarian (look brief: Data/locals/ruth.json)
+[assets.Ruth_ref_7201]
+prompt = "A completely different woman. Ruth, a 64 year old Black American head librarian in a small American town, elegant and dignified: tall, straight-backed and slender. Dark brown skin, a long elegant face, high cheekbones, a precise mouth, large dark eyes behind gold-rimmed glasses, very short close-cropped natural grey hair, small gold earrings, clearly in her sixties. A long charcoal grey wool coat to mid-calf worn open, a plum purple scarf hanging loose and flat, a plum cardigan and cream blouse under it, grey wool trousers, flat black boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 7201
+[assets.Ruth_ref_7202]
+prompt = "A completely different woman. Ruth, a 64 year old Black American head librarian in a small American town, elegant and dignified: tall, straight-backed and slender. Dark brown skin, a long elegant face, high cheekbones, a precise mouth, large dark eyes behind gold-rimmed glasses, very short close-cropped natural grey hair, small gold earrings, clearly in her sixties. A long charcoal grey wool coat to mid-calf worn open, a plum purple scarf hanging loose and flat, a plum cardigan and cream blouse under it, grey wool trousers, flat black boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 7202
+[assets.Ruth_ref_7203]
+prompt = "A completely different woman. Ruth, a 64 year old Black American head librarian in a small American town, elegant and dignified: tall, straight-backed and slender. Dark brown skin, a long elegant face, high cheekbones, a precise mouth, large dark eyes behind gold-rimmed glasses, very short close-cropped natural grey hair, small gold earrings, clearly in her sixties. A long charcoal grey wool coat to mid-calf worn open, a plum purple scarf hanging loose and flat, a plum cardigan and cream blouse under it, grey wool trousers, flat black boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 7203
+[assets.Ruth_ref_7204]
+prompt = "A completely different woman. Ruth, a 64 year old Black American head librarian in a small American town, elegant and dignified: tall, straight-backed and slender. Dark brown skin, a long elegant face, high cheekbones, a precise mouth, large dark eyes behind gold-rimmed glasses, very short close-cropped natural grey hair, small gold earrings, clearly in her sixties. A long charcoal grey wool coat to mid-calf worn open, a plum purple scarf hanging loose and flat, a plum cardigan and cream blouse under it, grey wool trousers, flat black boots. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Deb.png"
+pose_ref = false
+seed = 7204
+# Arnie Kessler, 64, Kessler's Hardware (look brief: Data/locals/arnie.json)
+[assets.Arnie_ref_7301]
+prompt = "A completely different man, not a woman, no oxygen tube, no hoodie. Arnie, a 64 year old hardware store owner in a small American town, an upright ex-army man: medium height, lean, a little soft at the middle, standing very straight. A long clean-shaven face with deep lines from nose to mouth, big ears, a short white crew cut, heavy black-framed glasses, pale grey eyes, clearly in his sixties. A zipped tan windbreaker jacket over a brown cardigan and a checked shirt buttoned to the top, grey work trousers with a crease, polished black lace-up shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 7301
+[assets.Arnie_ref_7302]
+prompt = "A completely different man, not a woman, no oxygen tube, no hoodie. Arnie, a 64 year old hardware store owner in a small American town, an upright ex-army man: medium height, lean, a little soft at the middle, standing very straight. A long clean-shaven face with deep lines from nose to mouth, big ears, a short white crew cut, heavy black-framed glasses, pale grey eyes, clearly in his sixties. A zipped tan windbreaker jacket over a brown cardigan and a checked shirt buttoned to the top, grey work trousers with a crease, polished black lace-up shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 7302
+[assets.Arnie_ref_7303]
+prompt = "A completely different man, not a woman, no oxygen tube, no hoodie. Arnie, a 64 year old hardware store owner in a small American town, an upright ex-army man: medium height, lean, a little soft at the middle, standing very straight. A long clean-shaven face with deep lines from nose to mouth, big ears, a short white crew cut, heavy black-framed glasses, pale grey eyes, clearly in his sixties. A zipped tan windbreaker jacket over a brown cardigan and a checked shirt buttoned to the top, grey work trousers with a crease, polished black lace-up shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Ken.png"
+pose_ref = false
+seed = 7303
+[assets.Arnie_ref_7304]
+prompt = "A completely different man, not a woman, no oxygen tube, no hoodie. Arnie, a 64 year old hardware store owner in a small American town, an upright ex-army man: medium height, lean, a little soft at the middle, standing very straight. A long clean-shaven face with deep lines from nose to mouth, big ears, a short white crew cut, heavy black-framed glasses, pale grey eyes, clearly in his sixties. A zipped tan windbreaker jacket over a brown cardigan and a checked shirt buttoned to the top, grey work trousers with a crease, polished black lace-up shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 7304
+# Jo Petrakis, 52, day waitress at the Lamplight (look brief: Data/locals/jo.json)
+[assets.Jo_ref_7401]
+prompt = "A completely different woman. Jo, a 52 year old Greek-American diner waitress in a small American town, warm and handsome: small and sturdy, strong forearms. Olive skin, high colour in her cheeks, a strong nose, dark brown eyes with laugh lines, red lipstick, thick black hair with a wide streak of grey at the front twisted up at the back of the head, a small gold cross necklace, clearly in her early fifties. A pale blue short-sleeved waitress blouse with a white collar, a short black waist apron, black trousers, black flat work shoes. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Deb.png"
+pose_ref = false
+seed = 7401
+[assets.Jo_ref_7402]
+prompt = "A completely different woman. Jo, a 52 year old Greek-American diner waitress in a small American town, warm and handsome: small and sturdy, strong forearms. Olive skin, high colour in her cheeks, a strong nose, dark brown eyes with laugh lines, red lipstick, thick black hair with a wide streak of grey at the front twisted up at the back of the head, a small gold cross necklace, clearly in her early fifties. A pale blue short-sleeved waitress blouse with a white collar, a short black waist apron, black trousers, black flat work shoes. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Deb.png"
+pose_ref = false
+seed = 7402
+[assets.Jo_ref_7403]
+prompt = "A completely different woman. Jo, a 52 year old Greek-American diner waitress in a small American town, warm and handsome: small and sturdy, strong forearms. Olive skin, high colour in her cheeks, a strong nose, dark brown eyes with laugh lines, red lipstick, thick black hair with a wide streak of grey at the front twisted up at the back of the head, a small gold cross necklace, clearly in her early fifties. A pale blue short-sleeved waitress blouse with a white collar, a short black waist apron, black trousers, black flat work shoes. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 7403
+[assets.Jo_ref_7404]
+prompt = "A completely different woman. Jo, a 52 year old Greek-American diner waitress in a small American town, warm and handsome: small and sturdy, strong forearms. Olive skin, high colour in her cheeks, a strong nose, dark brown eyes with laugh lines, red lipstick, thick black hair with a wide streak of grey at the front twisted up at the back of the head, a small gold cross necklace, clearly in her early fifties. A pale blue short-sleeved waitress blouse with a white collar, a short black waist apron, black trousers, black flat work shoes. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 7404
+# Jo round 2: older, red lipstick, grey streak, short waist apron
+[assets.Jo_ref_7411]
+prompt = "A completely different woman. Jo Petrakis, a Greek-American diner waitress clearly in her early fifties, 52 years old, a handsome middle-aged woman with a lived-in face: small and sturdy, a little broad in the hips, strong forearms. Olive Mediterranean skin, rosy cheeks, a strong prominent nose, dark brown eyes with laugh lines, bright red lipstick, thick black hair with a broad white-grey streak at the front, pinned up at the back of the head, a small gold cross necklace. A pale blue short-sleeved waitress blouse with a white collar, a short black waist apron only from the waist to mid-thigh, black trousers, black flat work shoes. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Deb.png"
+pose_ref = false
+seed = 7411
+[assets.Jo_ref_7412]
+prompt = "A completely different woman. Jo Petrakis, a Greek-American diner waitress clearly in her early fifties, 52 years old, a handsome middle-aged woman with a lived-in face: small and sturdy, a little broad in the hips, strong forearms. Olive Mediterranean skin, rosy cheeks, a strong prominent nose, dark brown eyes with laugh lines, bright red lipstick, thick black hair with a broad white-grey streak at the front, pinned up at the back of the head, a small gold cross necklace. A pale blue short-sleeved waitress blouse with a white collar, a short black waist apron only from the waist to mid-thigh, black trousers, black flat work shoes. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Deb.png"
+pose_ref = false
+seed = 7412
+[assets.Jo_ref_7413]
+prompt = "A completely different woman. Jo Petrakis, a Greek-American diner waitress clearly in her early fifties, 52 years old, a handsome middle-aged woman with a lived-in face: small and sturdy, a little broad in the hips, strong forearms. Olive Mediterranean skin, rosy cheeks, a strong prominent nose, dark brown eyes with laugh lines, bright red lipstick, thick black hair with a broad white-grey streak at the front, pinned up at the back of the head, a small gold cross necklace. A pale blue short-sleeved waitress blouse with a white collar, a short black waist apron only from the waist to mid-thigh, black trousers, black flat work shoes. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 7413
+[assets.Jo_ref_7414]
+prompt = "A completely different woman. Jo Petrakis, a Greek-American diner waitress clearly in her early fifties, 52 years old, a handsome middle-aged woman with a lived-in face: small and sturdy, a little broad in the hips, strong forearms. Olive Mediterranean skin, rosy cheeks, a strong prominent nose, dark brown eyes with laugh lines, bright red lipstick, thick black hair with a broad white-grey streak at the front, pinned up at the back of the head, a small gold cross necklace. A pale blue short-sleeved waitress blouse with a white collar, a short black waist apron only from the waist to mid-thigh, black trousers, black flat work shoes. Bare forearms and hands. No hat, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Chloe.png"
+pose_ref = false
+seed = 7414
+
+# Tess Tran, 22, evening waitress at the Lamplight (look brief: Data/locals/tess.json)
+[assets.Tess_ref_8101]
+prompt = "A completely different woman. Tess, a 22 year old waitress in a small American town, young-adult and genuinely beautiful in a grounded real-world way: small and slim, about 160 cm, quick and light on her feet. Mixed Vietnamese and Polish (Eurasian) features: warm light olive skin, dark wide-set almond eyes, a soft oval face with high cheekbones, a long upper lip, a crooked half grin. Glossy black hair with a brown cast, cut straight at the jaw in a blunt bob with a thick blunt fringe across the forehead. A worn brown corduroy work jacket, slightly too big, with a grey sheepskin collar, worn open over a navy and cream horizontally striped long-sleeved top, slim black jeans rolled at the ankle, red canvas high-top sneakers. Bare hands sticking out of the cuffs. No hat, no scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Chloe.png"
+pose_ref = false
+seed = 8101
+[assets.Tess_ref_8102]
+prompt = "A completely different woman. Tess, a 22 year old waitress in a small American town, young-adult and genuinely beautiful in a grounded real-world way: small and slim, about 160 cm, quick and light on her feet. Mixed Vietnamese and Polish (Eurasian) features: warm light olive skin, dark wide-set almond eyes, a soft oval face with high cheekbones, a long upper lip, a crooked half grin. Glossy black hair with a brown cast, cut straight at the jaw in a blunt bob with a thick blunt fringe across the forehead. A worn brown corduroy work jacket, slightly too big, with a grey sheepskin collar, worn open over a navy and cream horizontally striped long-sleeved top, slim black jeans rolled at the ankle, red canvas high-top sneakers. Bare hands sticking out of the cuffs. No hat, no scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Priya.png"
+pose_ref = false
+seed = 8102
+[assets.Tess_ref_8103]
+prompt = "A completely different woman. Tess, a 22 year old waitress in a small American town, young-adult and genuinely beautiful in a grounded real-world way: small and slim, about 160 cm, quick and light on her feet. Mixed Vietnamese and Polish (Eurasian) features: warm light olive skin, dark wide-set almond eyes, a soft oval face with high cheekbones, a long upper lip, a crooked half grin. Glossy black hair with a brown cast, cut straight at the jaw in a blunt bob with a thick blunt fringe across the forehead. A worn brown corduroy work jacket, slightly too big, with a grey sheepskin collar, worn open over a navy and cream horizontally striped long-sleeved top, slim black jeans rolled at the ankle, red canvas high-top sneakers. Bare hands sticking out of the cuffs. No hat, no scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 8103
+[assets.Tess_ref_8104]
+prompt = "A completely different woman. Tess, a 22 year old waitress in a small American town, young-adult and genuinely beautiful in a grounded real-world way: small and slim, about 160 cm, quick and light on her feet. Mixed Vietnamese and Polish (Eurasian) features: warm light olive skin, dark wide-set almond eyes, a soft oval face with high cheekbones, a long upper lip, a crooked half grin. Glossy black hair with a brown cast, cut straight at the jaw in a blunt bob with a thick blunt fringe across the forehead. A worn brown corduroy work jacket, slightly too big, with a grey sheepskin collar, worn open over a navy and cream horizontally striped long-sleeved top, slim black jeans rolled at the ankle, red canvas high-top sneakers. Bare hands sticking out of the cuffs. No hat, no scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Dani.png"
+pose_ref = false
+seed = 8104
+
+# Brooke Darrow, 23, the landlord's daughter from the Ridge (look brief: Data/locals/brooke.json)
+[assets.Brooke_ref_8201]
+prompt = "A completely different woman. Brooke, a 23 year old landlord's daughter in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: tall and long-limbed, about 175 cm, slim with a swimmer's broad straight shoulders. Pale fair skin with a hint of pink at the nose, grey-green eyes, defined high cheekbones, no make-up. Long straight ash-blonde hair worn down past the shoulders, coming out from under a plain grey knit beanie hat. A worn waxed olive-green field jacket, slightly too big, worn open, over a chunky cream cable-knit fisherman's sweater, faded blue jeans, tan lace-up leather work boots. A small black film camera hangs on a thin strap at her chest. Bare hands sticking out of the cuffs. No scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Tess.png"
+pose_ref = false
+seed = 8201
+[assets.Brooke_ref_8202]
+prompt = "A completely different woman. Brooke, a 23 year old landlord's daughter in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: tall and long-limbed, about 175 cm, slim with a swimmer's broad straight shoulders. Pale fair skin with a hint of pink at the nose, grey-green eyes, defined high cheekbones, no make-up. Long straight ash-blonde hair worn down past the shoulders, coming out from under a plain grey knit beanie hat. A worn waxed olive-green field jacket, slightly too big, worn open, over a chunky cream cable-knit fisherman's sweater, faded blue jeans, tan lace-up leather work boots. A small black film camera hangs on a thin strap at her chest. Bare hands sticking out of the cuffs. No scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Chloe.png"
+pose_ref = false
+seed = 8202
+[assets.Brooke_ref_8203]
+prompt = "A completely different woman. Brooke, a 23 year old landlord's daughter in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: tall and long-limbed, about 175 cm, slim with a swimmer's broad straight shoulders. Pale fair skin with a hint of pink at the nose, grey-green eyes, defined high cheekbones, no make-up. Long straight ash-blonde hair worn down past the shoulders, coming out from under a plain grey knit beanie hat. A worn waxed olive-green field jacket, slightly too big, worn open, over a chunky cream cable-knit fisherman's sweater, faded blue jeans, tan lace-up leather work boots. A small black film camera hangs on a thin strap at her chest. Bare hands sticking out of the cuffs. No scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Priya.png"
+pose_ref = false
+seed = 8203
+[assets.Brooke_ref_8204]
+prompt = "A completely different woman. Brooke, a 23 year old landlord's daughter in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: tall and long-limbed, about 175 cm, slim with a swimmer's broad straight shoulders. Pale fair skin with a hint of pink at the nose, grey-green eyes, defined high cheekbones, no make-up. Long straight ash-blonde hair worn down past the shoulders, coming out from under a plain grey knit beanie hat. A worn waxed olive-green field jacket, slightly too big, worn open, over a chunky cream cable-knit fisherman's sweater, faded blue jeans, tan lace-up leather work boots. A small black film camera hangs on a thin strap at her chest. Bare hands sticking out of the cuffs. No scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 8204
+
+# Hana Cho, 24, agency temp picker on Ken's night shift (look brief: Data/locals/hana.json)
+[assets.Hana_ref_9101]
+prompt = "A completely different woman. Hana, a 24 year old Korean-American night-shift warehouse worker in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: about 165 cm, slight, slim and straight-backed. Korean features: smooth light skin with a warm undertone, dark narrow very direct eyes, a straight nose, defined high cheekbones, a small chin, dark plum lip balm. A sharp glossy jet-black chin-length bob, tucked behind one ear on one side, the other side falling forward along the cheek. A black padded puffer coat reaching mid-thigh, worn open over a plain grey hoodie, slim black work trousers, very clean white trainers. Bare hands sticking out of the cuffs. No hat, no scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Tess.png"
+pose_ref = false
+seed = 9101
+[assets.Hana_ref_9102]
+prompt = "A completely different woman. Hana, a 24 year old Korean-American night-shift warehouse worker in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: about 165 cm, slight, slim and straight-backed. Korean features: smooth light skin with a warm undertone, dark narrow very direct eyes, a straight nose, defined high cheekbones, a small chin, dark plum lip balm. A sharp glossy jet-black chin-length bob, tucked behind one ear on one side, the other side falling forward along the cheek. A black padded puffer coat reaching mid-thigh, worn open over a plain grey hoodie, slim black work trousers, very clean white trainers. Bare hands sticking out of the cuffs. No hat, no scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Priya.png"
+pose_ref = false
+seed = 9102
+[assets.Hana_ref_9103]
+prompt = "A completely different woman. Hana, a 24 year old Korean-American night-shift warehouse worker in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: about 165 cm, slight, slim and straight-backed. Korean features: smooth light skin with a warm undertone, dark narrow very direct eyes, a straight nose, defined high cheekbones, a small chin, dark plum lip balm. A sharp glossy jet-black chin-length bob, tucked behind one ear on one side, the other side falling forward along the cheek. A black padded puffer coat reaching mid-thigh, worn open over a plain grey hoodie, slim black work trousers, very clean white trainers. Bare hands sticking out of the cuffs. No hat, no scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Tess.png"
+pose_ref = false
+seed = 9103
+[assets.Hana_ref_9104]
+prompt = "A completely different woman. Hana, a 24 year old Korean-American night-shift warehouse worker in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: about 165 cm, slight, slim and straight-backed. Korean features: smooth light skin with a warm undertone, dark narrow very direct eyes, a straight nose, defined high cheekbones, a small chin, dark plum lip balm. A sharp glossy jet-black chin-length bob, tucked behind one ear on one side, the other side falling forward along the cheek. A black padded puffer coat reaching mid-thigh, worn open over a plain grey hoodie, slim black work trousers, very clean white trainers. Bare hands sticking out of the cuffs. No hat, no scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Elena.png"
+pose_ref = false
+seed = 9104
+
+# Brooke round 2: round 1 hair came out silver-grey
+[assets.Brooke_ref_8211]
+prompt = "A completely different woman. Brooke, a 23 year old landlord's daughter in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: tall and long-limbed, about 175 cm, slim with a swimmer's broad straight shoulders. Pale fair skin with a hint of pink at the nose, grey-green eyes, defined high cheekbones, no make-up. Long straight dirty-blonde hair, a warm honey and ash blonde with darker roots, clearly blonde and youthful, not grey, not silver, not white, worn down past the shoulders, coming out from under a plain grey knit beanie hat. A worn waxed olive-green cotton field jacket with four flap pockets and a corduroy collar, slightly too big, worn open, not padded, not quilted, over a chunky cream cable-knit fisherman's sweater, faded blue jeans, tan lace-up leather work boots. A small black film camera hangs on a thin strap at her chest. Bare hands sticking out of the cuffs. No scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Tess.png"
+pose_ref = false
+seed = 8211
+[assets.Brooke_ref_8212]
+prompt = "A completely different woman. Brooke, a 23 year old landlord's daughter in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: tall and long-limbed, about 175 cm, slim with a swimmer's broad straight shoulders. Pale fair skin with a hint of pink at the nose, grey-green eyes, defined high cheekbones, no make-up. Long straight dirty-blonde hair, a warm honey and ash blonde with darker roots, clearly blonde and youthful, not grey, not silver, not white, worn down past the shoulders, coming out from under a plain grey knit beanie hat. A worn waxed olive-green cotton field jacket with four flap pockets and a corduroy collar, slightly too big, worn open, not padded, not quilted, over a chunky cream cable-knit fisherman's sweater, faded blue jeans, tan lace-up leather work boots. A small black film camera hangs on a thin strap at her chest. Bare hands sticking out of the cuffs. No scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Chloe.png"
+pose_ref = false
+seed = 8212
+[assets.Brooke_ref_8213]
+prompt = "A completely different woman. Brooke, a 23 year old landlord's daughter in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: tall and long-limbed, about 175 cm, slim with a swimmer's broad straight shoulders. Pale fair skin with a hint of pink at the nose, grey-green eyes, defined high cheekbones, no make-up. Long straight dirty-blonde hair, a warm honey and ash blonde with darker roots, clearly blonde and youthful, not grey, not silver, not white, worn down past the shoulders, coming out from under a plain grey knit beanie hat. A worn waxed olive-green cotton field jacket with four flap pockets and a corduroy collar, slightly too big, worn open, not padded, not quilted, over a chunky cream cable-knit fisherman's sweater, faded blue jeans, tan lace-up leather work boots. A small black film camera hangs on a thin strap at her chest. Bare hands sticking out of the cuffs. No scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Chloe.png"
+pose_ref = false
+seed = 8213
+[assets.Brooke_ref_8214]
+prompt = "A completely different woman. Brooke, a 23 year old landlord's daughter in a small American town, strikingly beautiful in a grounded real-world way, like a young actress in an indie film, a grown woman with an adult face: tall and long-limbed, about 175 cm, slim with a swimmer's broad straight shoulders. Pale fair skin with a hint of pink at the nose, grey-green eyes, defined high cheekbones, no make-up. Long straight dirty-blonde hair, a warm honey and ash blonde with darker roots, clearly blonde and youthful, not grey, not silver, not white, worn down past the shoulders, coming out from under a plain grey knit beanie hat. A worn waxed olive-green cotton field jacket with four flap pockets and a corduroy collar, slightly too big, worn open, not padded, not quilted, over a chunky cream cable-knit fisherman's sweater, faded blue jeans, tan lace-up leather work boots. A small black film camera hangs on a thin strap at her chest. Bare hands sticking out of the cuffs. No scarf, no glasses, no bag, nothing in the hands."
+style_ref = "concepts/Tess.png"
+pose_ref = false
+seed = 8214
+# Dale Kowalczyk, 43, Dale's Auto and Parts (look brief: locals/dale.md, everyday look)
+[assets.Dale_ref_9301]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube. Dale, a 43 year old garage owner and mechanic in a small American town, handsome in a rugged, friendly, lived-in way, a big warm grin: thick-set and solid, about 175 cm and about 100 kg, broad chest, a round beer belly that pushes the jacket out, thick arms. A broad Polish-American face, ruddy cheeks, pale blue eyes with laugh lines, thinning sandy hair combed straight back under a faded green trucker cap worn forwards, a full sandy moustache going grey at the ends, clean-shaven jaw, clearly in his early forties. A red-and-black buffalo-check wool jacket worn open over a grey hooded sweatshirt with the hood down flat, worn blue jeans, tan leather work boots. Bare hands with a gold ring on the right hand. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 9301
+[assets.Dale_ref_9302]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube. Dale, a 43 year old garage owner and mechanic in a small American town, handsome in a rugged, friendly, lived-in way, a big warm grin: thick-set and solid, about 175 cm and about 100 kg, broad chest, a round beer belly that pushes the jacket out, thick arms. A broad Polish-American face, ruddy cheeks, pale blue eyes with laugh lines, thinning sandy hair combed straight back under a faded green trucker cap worn forwards, a full sandy moustache going grey at the ends, clean-shaven jaw, clearly in his early forties. A red-and-black buffalo-check wool jacket worn open over a grey hooded sweatshirt with the hood down flat, worn blue jeans, tan leather work boots. Bare hands with a gold ring on the right hand. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Marcus.png"
+pose_ref = false
+seed = 9302
+[assets.Dale_ref_9303]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube. Dale, a 43 year old garage owner and mechanic in a small American town, handsome in a rugged, friendly, lived-in way, a big warm grin: thick-set and solid, about 175 cm and about 100 kg, broad chest, a round beer belly that pushes the jacket out, thick arms. A broad Polish-American face, ruddy cheeks, pale blue eyes with laugh lines, thinning sandy hair combed straight back under a faded green trucker cap worn forwards, a full sandy moustache going grey at the ends, clean-shaven jaw, clearly in his early forties. A red-and-black buffalo-check wool jacket worn open over a grey hooded sweatshirt with the hood down flat, worn blue jeans, tan leather work boots. Bare hands with a gold ring on the right hand. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Sunny.png"
+pose_ref = false
+seed = 9303
+[assets.Dale_ref_9304]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube. Dale, a 43 year old garage owner and mechanic in a small American town, handsome in a rugged, friendly, lived-in way, a big warm grin: thick-set and solid, about 175 cm and about 100 kg, broad chest, a round beer belly that pushes the jacket out, thick arms. A broad Polish-American face, ruddy cheeks, pale blue eyes with laugh lines, thinning sandy hair combed straight back under a faded green trucker cap worn forwards, a full sandy moustache going grey at the ends, clean-shaven jaw, clearly in his early forties. A red-and-black buffalo-check wool jacket worn open over a grey hooded sweatshirt with the hood down flat, worn blue jeans, tan leather work boots. Bare hands with a gold ring on the right hand. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Jonah.png"
+pose_ref = false
+seed = 9304
+
+# Gene Pruitt, 55, Pruitt Salvage (look: Docs/locals/gene.md, everyday look; batch 1 thread)
+[assets.Gene_ref_9401]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube. Gene, a 55 year old scrapyard owner in a small American town, solid and heavy, a plain working man: square and heavy through the chest and forearms, about 180 cm and about 105 kg, a working belly, thick neck. A square weathered face with ruddy cheeks, pale grey eyes, a short grey crew cut, a thick grey moustache, clean-shaven jaw, clearly in his mid fifties. A green-and-yellow farm-supply baseball cap worn forwards, a brown canvas work coat with a dark brown corduroy collar worn open over a grey hooded sweatshirt with the hood down flat, worn blue jeans shiny at the thighs, brown steel-toe work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 9401
+[assets.Gene_ref_9402]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube. Gene, a 55 year old scrapyard owner in a small American town, solid and heavy, a plain working man: square and heavy through the chest and forearms, about 180 cm and about 105 kg, a working belly, thick neck. A square weathered face with ruddy cheeks, pale grey eyes, a short grey crew cut, a thick grey moustache, clean-shaven jaw, clearly in his mid fifties. A green-and-yellow farm-supply baseball cap worn forwards, a brown canvas work coat with a dark brown corduroy collar worn open over a grey hooded sweatshirt with the hood down flat, worn blue jeans shiny at the thighs, brown steel-toe work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Hank.png"
+pose_ref = false
+seed = 9402
+[assets.Gene_ref_9403]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube. Gene, a 55 year old scrapyard owner in a small American town, solid and heavy, a plain working man: square and heavy through the chest and forearms, about 180 cm and about 105 kg, a working belly, thick neck. A square weathered face with ruddy cheeks, pale grey eyes, a short grey crew cut, a thick grey moustache, clean-shaven jaw, clearly in his mid fifties. A green-and-yellow farm-supply baseball cap worn forwards, a brown canvas work coat with a dark brown corduroy collar worn open over a grey hooded sweatshirt with the hood down flat, worn blue jeans shiny at the thighs, brown steel-toe work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Dale.png"
+pose_ref = false
+seed = 9403
+[assets.Gene_ref_9404]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube. Gene, a 55 year old scrapyard owner in a small American town, solid and heavy, a plain working man: square and heavy through the chest and forearms, about 180 cm and about 105 kg, a working belly, thick neck. A square weathered face with ruddy cheeks, pale grey eyes, a short grey crew cut, a thick grey moustache, clean-shaven jaw, clearly in his mid fifties. A green-and-yellow farm-supply baseball cap worn forwards, a brown canvas work coat with a dark brown corduroy collar worn open over a grey hooded sweatshirt with the hood down flat, worn blue jeans shiny at the thighs, brown steel-toe work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 9404
+
+# Hal Pruitt, 88, Birchwood House room 9 (look: Docs/locals/hal.md, everyday look; batch 1 thread)
+[assets.Hal_ref_9411]
+prompt = "A completely different man, not a woman, no oxygen tube, no jacket. Hal, a frail 88 year old retired mill foreman in a care home, very old: tall and bony, about 178 cm, all long bones, thin, shoulders a little stooped. A big bald head with liver spots and a fringe of white hair around the sides, very large ears, bright pale blue eyes, a long lined face, clean-shaven, deep wrinkles, clearly in his late eighties. A brown knitted cardigan with leather buttons over a red-and-grey checked flannel shirt buttoned to the neck, grey wool trousers held up by a belt and braces, brown felt slippers. Big knuckled hands. No glasses, no hat, no cane, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 9411
+[assets.Hal_ref_9412]
+prompt = "A completely different man, not a woman, no oxygen tube, no jacket. Hal, a frail 88 year old retired mill foreman in a care home, very old: tall and bony, about 178 cm, all long bones, thin, shoulders a little stooped. A big bald head with liver spots and a fringe of white hair around the sides, very large ears, bright pale blue eyes, a long lined face, clean-shaven, deep wrinkles, clearly in his late eighties. A brown knitted cardigan with leather buttons over a red-and-grey checked flannel shirt buttoned to the neck, grey wool trousers held up by a belt and braces, brown felt slippers. Big knuckled hands. No glasses, no hat, no cane, no bag, nothing in the hands."
+style_ref = "concepts/Arnie.png"
+pose_ref = false
+seed = 9412
+[assets.Hal_ref_9413]
+prompt = "A completely different man, not a woman, no oxygen tube, no jacket. Hal, a frail 88 year old retired mill foreman in a care home, very old: tall and bony, about 178 cm, all long bones, thin, shoulders a little stooped. A big bald head with liver spots and a fringe of white hair around the sides, very large ears, bright pale blue eyes, a long lined face, clean-shaven, deep wrinkles, clearly in his late eighties. A brown knitted cardigan with leather buttons over a red-and-grey checked flannel shirt buttoned to the neck, grey wool trousers held up by a belt and braces, brown felt slippers. Big knuckled hands. No glasses, no hat, no cane, no bag, nothing in the hands."
+style_ref = "concepts/Hank.png"
+pose_ref = false
+seed = 9413
+[assets.Hal_ref_9414]
+prompt = "A completely different man, not a woman, no oxygen tube, no jacket. Hal, a frail 88 year old retired mill foreman in a care home, very old: tall and bony, about 178 cm, all long bones, thin, shoulders a little stooped. A big bald head with liver spots and a fringe of white hair around the sides, very large ears, bright pale blue eyes, a long lined face, clean-shaven, deep wrinkles, clearly in his late eighties. A brown knitted cardigan with leather buttons over a red-and-grey checked flannel shirt buttoned to the neck, grey wool trousers held up by a belt and braces, brown felt slippers. Big knuckled hands. No glasses, no hat, no cane, no bag, nothing in the hands."
+style_ref = "concepts/Ken.png"
+pose_ref = false
+seed = 9414
+
+# Evelyn Harlan, 79, Harlan House (look: Docs/locals/evelyn.md, everyday look; batch 1 thread)
+[assets.Evelyn_ref_9421]
+prompt = "A completely different woman, not a man, no scarf. Evelyn, a 79 year old wealthy old lady in a small American town, the last of the old family, handsome rather than pretty: tall, very straight-backed and thin, about 173 cm. A long pale face with high cheekbones, a strong nose, clear grey eyes, fine wrinkles, white hair pulled back in a neat low knot at the nape, clearly in her late seventies, pale skin. A long dark brown mink fur coat to below the knee, worn open over a grey wool skirt suit and a cream silk blouse buttoned to the neck, thick dark stockings, polished black lace-up shoes, black leather gloves. No hat, no cane, no bag, nothing in the hands."
+style_ref = "concepts/Ruth.png"
+pose_ref = false
+seed = 9421
+[assets.Evelyn_ref_9422]
+prompt = "A completely different woman, not a man, no scarf. Evelyn, a 79 year old wealthy old lady in a small American town, the last of the old family, handsome rather than pretty: tall, very straight-backed and thin, about 173 cm. A long pale face with high cheekbones, a strong nose, clear grey eyes, fine wrinkles, white hair pulled back in a neat low knot at the nape, clearly in her late seventies, pale skin. A long dark brown mink fur coat to below the knee, worn open over a grey wool skirt suit and a cream silk blouse buttoned to the neck, thick dark stockings, polished black lace-up shoes, black leather gloves. No hat, no cane, no bag, nothing in the hands."
+style_ref = "concepts/Jo.png"
+pose_ref = false
+seed = 9422
+[assets.Evelyn_ref_9423]
+prompt = "A completely different woman, not a man, no scarf. Evelyn, a 79 year old wealthy old lady in a small American town, the last of the old family, handsome rather than pretty: tall, very straight-backed and thin, about 173 cm. A long pale face with high cheekbones, a strong nose, clear grey eyes, fine wrinkles, white hair pulled back in a neat low knot at the nape, clearly in her late seventies, pale skin. A long dark brown mink fur coat to below the knee, worn open over a grey wool skirt suit and a cream silk blouse buttoned to the neck, thick dark stockings, polished black lace-up shoes, black leather gloves. No hat, no cane, no bag, nothing in the hands."
+style_ref = "concepts/Ken.png"
+pose_ref = false
+seed = 9423
+[assets.Evelyn_ref_9424]
+prompt = "A completely different woman, not a man, no scarf. Evelyn, a 79 year old wealthy old lady in a small American town, the last of the old family, handsome rather than pretty: tall, very straight-backed and thin, about 173 cm. A long pale face with high cheekbones, a strong nose, clear grey eyes, fine wrinkles, white hair pulled back in a neat low knot at the nape, clearly in her late seventies, pale skin. A long dark brown mink fur coat to below the knee, worn open over a grey wool skirt suit and a cream silk blouse buttoned to the neck, thick dark stockings, polished black lace-up shoes, black leather gloves. No hat, no cane, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 9424
+
+# Wes Tully, 22, Pruitt Salvage yard hand (look: Docs/locals/wes.md, everyday look; batch 1 thread)
+[assets.Wes_ref_9431]
+prompt = "A completely different man, not a woman, no beard. Wes, a 22 year old yard hand at a scrapyard in a small American town, genuinely good-looking, like a young actor in an indie film: six foot, about 183 cm, lean and rangy, built by work. A lean handsome young face, a strong jaw with light stubble, straight dark brows, light grey-blue eyes, dark blond hair cut very short, pale windburned skin, a thin scar through the upper lip, clearly in his early twenties. A black knit beanie, a brown duck canvas work jacket with a blanket lining worn open, a grey hooded sweatshirt underneath with the hood down flat, faded blue jeans, scuffed brown work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Jonah.png"
+pose_ref = false
+seed = 9431
+[assets.Wes_ref_9432]
+prompt = "A completely different man, not a woman, no beard. Wes, a 22 year old yard hand at a scrapyard in a small American town, genuinely good-looking, like a young actor in an indie film: six foot, about 183 cm, lean and rangy, built by work. A lean handsome young face, a strong jaw with light stubble, straight dark brows, light grey-blue eyes, dark blond hair cut very short, pale windburned skin, a thin scar through the upper lip, clearly in his early twenties. A black knit beanie, a brown duck canvas work jacket with a blanket lining worn open, a grey hooded sweatshirt underneath with the hood down flat, faded blue jeans, scuffed brown work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Marcus.png"
+pose_ref = false
+seed = 9432
+[assets.Wes_ref_9433]
+prompt = "A completely different man, not a woman, no beard. Wes, a 22 year old yard hand at a scrapyard in a small American town, genuinely good-looking, like a young actor in an indie film: six foot, about 183 cm, lean and rangy, built by work. A lean handsome young face, a strong jaw with light stubble, straight dark brows, light grey-blue eyes, dark blond hair cut very short, pale windburned skin, a thin scar through the upper lip, clearly in his early twenties. A black knit beanie, a brown duck canvas work jacket with a blanket lining worn open, a grey hooded sweatshirt underneath with the hood down flat, faded blue jeans, scuffed brown work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Sam.png"
+pose_ref = false
+seed = 9433
+[assets.Wes_ref_9434]
+prompt = "A completely different man, not a woman, no beard. Wes, a 22 year old yard hand at a scrapyard in a small American town, genuinely good-looking, like a young actor in an indie film: six foot, about 183 cm, lean and rangy, built by work. A lean handsome young face, a strong jaw with light stubble, straight dark brows, light grey-blue eyes, dark blond hair cut very short, pale windburned skin, a thin scar through the upper lip, clearly in his early twenties. A black knit beanie, a brown duck canvas work jacket with a blanket lining worn open, a grey hooded sweatshirt underneath with the hood down flat, faded blue jeans, scuffed brown work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Brooke.png"
+pose_ref = false
+seed = 9434
+
+# Brandon Pike, 28, county road crew (look: Docs/locals/brandon.md, everyday look; batch 1 thread)
+[assets.Brandon_ref_9441]
+prompt = "A completely different man, not a woman, no long coat, no turban. Brandon, a 28 year old Black man who works on the county road crew in a small American town, genuinely handsome, warm and gentle: very tall and broad, about 191 cm and about 105 kg, big shoulders, a big man, not fat. Dark brown skin, close-cropped black hair with a sharp hairline, a short neat black beard, a wide open friendly face, warm dark brown eyes, clearly in his late twenties. A dark navy knit beanie, a heavy tan canvas work jacket with a brown corduroy collar worn open over a navy hooded sweatshirt with the hood down flat, dark blue jeans, clean tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 9441
+[assets.Brandon_ref_9442]
+prompt = "A completely different man, not a woman, no long coat, no turban. Brandon, a 28 year old Black man who works on the county road crew in a small American town, genuinely handsome, warm and gentle: very tall and broad, about 191 cm and about 105 kg, big shoulders, a big man, not fat. Dark brown skin, close-cropped black hair with a sharp hairline, a short neat black beard, a wide open friendly face, warm dark brown eyes, clearly in his late twenties. A dark navy knit beanie, a heavy tan canvas work jacket with a brown corduroy collar worn open over a navy hooded sweatshirt with the hood down flat, dark blue jeans, clean tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Ruth.png"
+pose_ref = false
+seed = 9442
+[assets.Brandon_ref_9443]
+prompt = "A completely different man, not a woman, no long coat, no turban. Brandon, a 28 year old Black man who works on the county road crew in a small American town, genuinely handsome, warm and gentle: very tall and broad, about 191 cm and about 105 kg, big shoulders, a big man, not fat. Dark brown skin, close-cropped black hair with a sharp hairline, a short neat black beard, a wide open friendly face, warm dark brown eyes, clearly in his late twenties. A dark navy knit beanie, a heavy tan canvas work jacket with a brown corduroy collar worn open over a navy hooded sweatshirt with the hood down flat, dark blue jeans, clean tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Marcus.png"
+pose_ref = false
+seed = 9443
+[assets.Brandon_ref_9444]
+prompt = "A completely different man, not a woman, no long coat, no turban. Brandon, a 28 year old Black man who works on the county road crew in a small American town, genuinely handsome, warm and gentle: very tall and broad, about 191 cm and about 105 kg, big shoulders, a big man, not fat. Dark brown skin, close-cropped black hair with a sharp hairline, a short neat black beard, a wide open friendly face, warm dark brown eyes, clearly in his late twenties. A dark navy knit beanie, a heavy tan canvas work jacket with a brown corduroy collar worn open over a navy hooded sweatshirt with the hood down flat, dark blue jeans, clean tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Sunny.png"
+pose_ref = false
+seed = 9444
+
+# Devon Carter, 29, rail yard crew (look: Docs/locals/devon.md, everyday look; batch 2)
+[assets.Devon_ref_9501]
+prompt = "A completely different man, not a woman, no long coat, no turban, no beard. Devon, a 29 year old Black rail yard worker in a small American town, handsome and cheerful: six foot one, about 185 cm and about 98 kg, broad from heavy work, a little weight round the middle. Dark brown skin, a round open face, a big gap-toothed grin, warm brown eyes with laugh lines, short twisted hair faded at the sides, clean-shaven, a thin silver chain, clearly in his late twenties. A bright orange knit beanie, a red-and-black buffalo-check flannel jacket worn open over a grey hooded sweatshirt with the hood down flat, dark blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 9501
+[assets.Devon_ref_9502]
+prompt = "A completely different man, not a woman, no long coat, no turban, no beard. Devon, a 29 year old Black rail yard worker in a small American town, handsome and cheerful: six foot one, about 185 cm and about 98 kg, broad from heavy work, a little weight round the middle. Dark brown skin, a round open face, a big gap-toothed grin, warm brown eyes with laugh lines, short twisted hair faded at the sides, clean-shaven, a thin silver chain, clearly in his late twenties. A bright orange knit beanie, a red-and-black buffalo-check flannel jacket worn open over a grey hooded sweatshirt with the hood down flat, dark blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Marcus.png"
+pose_ref = false
+seed = 9502
+[assets.Devon_ref_9503]
+prompt = "A completely different man, not a woman, no long coat, no turban, no beard. Devon, a 29 year old Black rail yard worker in a small American town, handsome and cheerful: six foot one, about 185 cm and about 98 kg, broad from heavy work, a little weight round the middle. Dark brown skin, a round open face, a big gap-toothed grin, warm brown eyes with laugh lines, short twisted hair faded at the sides, clean-shaven, a thin silver chain, clearly in his late twenties. A bright orange knit beanie, a red-and-black buffalo-check flannel jacket worn open over a grey hooded sweatshirt with the hood down flat, dark blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Sunny.png"
+pose_ref = false
+seed = 9503
+[assets.Devon_ref_9504]
+prompt = "A completely different man, not a woman, no long coat, no turban, no beard. Devon, a 29 year old Black rail yard worker in a small American town, handsome and cheerful: six foot one, about 185 cm and about 98 kg, broad from heavy work, a little weight round the middle. Dark brown skin, a round open face, a big gap-toothed grin, warm brown eyes with laugh lines, short twisted hair faded at the sides, clean-shaven, a thin silver chain, clearly in his late twenties. A bright orange knit beanie, a red-and-black buffalo-check flannel jacket worn open over a grey hooded sweatshirt with the hood down flat, dark blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Brandon.png"
+pose_ref = false
+seed = 9504
+
+# Ed Novak, 58, rail yard foreman (look: Docs/locals/ed.md, everyday look; batch 2)
+[assets.Ed_ref_9511]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube, no baseball cap. Ed, a 58 year old rail yard foreman in a small American town, jolly and barrel-shaped: about 178 cm and about 115 kg, a big round belly over a wide belt, thick forearms. A broad red face, a big bushy white walrus moustache, bright blue eyes with enormous laugh lines, clean-shaven chin, clearly in his late fifties. A brown tweed flat cap, a navy quilted railroad work jacket with a fleece collar worn open over a grey quarter-zip pullover, khaki work trousers, brown leather boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Rick.png"
+pose_ref = false
+seed = 9511
+[assets.Ed_ref_9512]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube, no baseball cap. Ed, a 58 year old rail yard foreman in a small American town, jolly and barrel-shaped: about 178 cm and about 115 kg, a big round belly over a wide belt, thick forearms. A broad red face, a big bushy white walrus moustache, bright blue eyes with enormous laugh lines, clean-shaven chin, clearly in his late fifties. A brown tweed flat cap, a navy quilted railroad work jacket with a fleece collar worn open over a grey quarter-zip pullover, khaki work trousers, brown leather boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Dale.png"
+pose_ref = false
+seed = 9512
+[assets.Ed_ref_9513]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube, no baseball cap. Ed, a 58 year old rail yard foreman in a small American town, jolly and barrel-shaped: about 178 cm and about 115 kg, a big round belly over a wide belt, thick forearms. A broad red face, a big bushy white walrus moustache, bright blue eyes with enormous laugh lines, clean-shaven chin, clearly in his late fifties. A brown tweed flat cap, a navy quilted railroad work jacket with a fleece collar worn open over a grey quarter-zip pullover, khaki work trousers, brown leather boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Gene.png"
+pose_ref = false
+seed = 9513
+[assets.Ed_ref_9514]
+prompt = "A completely different man, not a woman, no apron, no oxygen tube, no baseball cap. Ed, a 58 year old rail yard foreman in a small American town, jolly and barrel-shaped: about 178 cm and about 115 kg, a big round belly over a wide belt, thick forearms. A broad red face, a big bushy white walrus moustache, bright blue eyes with enormous laugh lines, clean-shaven chin, clearly in his late fifties. A brown tweed flat cap, a navy quilted railroad work jacket with a fleece collar worn open over a grey quarter-zip pullover, khaki work trousers, brown leather boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Hank.png"
+pose_ref = false
+seed = 9514
+
+# Kyle Novak, 24, rail yard crew (look: Docs/locals/kyle.md, everyday look; batch 2)
+[assets.Kyle_ref_9521]
+prompt = "A completely different man, not a woman, no beanie. Kyle, a 24 year old rail yard worker in a small American town, boy-next-door good-looking, like a young actor in an indie film: about 180 cm, lean and long-limbed, a slight slouch. Thick light brown hair a bit too long, pushed back, hazel eyes, a straight nose, a dimpled chin, clean-shaven, clearly in his mid twenties. A black knit watch cap worn on the back of the head, a tan corduroy jacket with a cream sherpa collar worn open over a faded green hooded sweatshirt with the hood down flat, blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Jonah.png"
+pose_ref = false
+seed = 9521
+[assets.Kyle_ref_9522]
+prompt = "A completely different man, not a woman, no beanie. Kyle, a 24 year old rail yard worker in a small American town, boy-next-door good-looking, like a young actor in an indie film: about 180 cm, lean and long-limbed, a slight slouch. Thick light brown hair a bit too long, pushed back, hazel eyes, a straight nose, a dimpled chin, clean-shaven, clearly in his mid twenties. A black knit watch cap worn on the back of the head, a tan corduroy jacket with a cream sherpa collar worn open over a faded green hooded sweatshirt with the hood down flat, blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Wes.png"
+pose_ref = false
+seed = 9522
+[assets.Kyle_ref_9523]
+prompt = "A completely different man, not a woman, no beanie. Kyle, a 24 year old rail yard worker in a small American town, boy-next-door good-looking, like a young actor in an indie film: about 180 cm, lean and long-limbed, a slight slouch. Thick light brown hair a bit too long, pushed back, hazel eyes, a straight nose, a dimpled chin, clean-shaven, clearly in his mid twenties. A black knit watch cap worn on the back of the head, a tan corduroy jacket with a cream sherpa collar worn open over a faded green hooded sweatshirt with the hood down flat, blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Brooke.png"
+pose_ref = false
+seed = 9523
+[assets.Kyle_ref_9524]
+prompt = "A completely different man, not a woman, no beanie. Kyle, a 24 year old rail yard worker in a small American town, boy-next-door good-looking, like a young actor in an indie film: about 180 cm, lean and long-limbed, a slight slouch. Thick light brown hair a bit too long, pushed back, hazel eyes, a straight nose, a dimpled chin, clean-shaven, clearly in his mid twenties. A black knit watch cap worn on the back of the head, a tan corduroy jacket with a cream sherpa collar worn open over a faded green hooded sweatshirt with the hood down flat, blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Sam.png"
+pose_ref = false
+seed = 9524
+
+# Tasha Greene, 30, Tri-County Freight dispatcher (look: Docs/locals/tasha.md, everyday look; batch 2)
+[assets.Tasha_ref_9531]
+prompt = "A completely different woman, not a man, no lipstick. Tasha, a 30 year old Black woman, a freight dispatcher and single mother in a small American town, striking and strong: about 168 cm, compact and athletic. Dark brown skin, high cheekbones, a sharp jaw, very direct dark eyes, natural black hair pulled up in a high puff, small gold hoop earrings, clearly about thirty. A long olive green parka with a fur-trimmed hood down, worn open over a black turtleneck sweater, dark blue jeans, black waterproof boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 9531
+[assets.Tasha_ref_9532]
+prompt = "A completely different woman, not a man, no lipstick. Tasha, a 30 year old Black woman, a freight dispatcher and single mother in a small American town, striking and strong: about 168 cm, compact and athletic. Dark brown skin, high cheekbones, a sharp jaw, very direct dark eyes, natural black hair pulled up in a high puff, small gold hoop earrings, clearly about thirty. A long olive green parka with a fur-trimmed hood down, worn open over a black turtleneck sweater, dark blue jeans, black waterproof boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Ruth.png"
+pose_ref = false
+seed = 9532
+[assets.Tasha_ref_9533]
+prompt = "A completely different woman, not a man, no lipstick. Tasha, a 30 year old Black woman, a freight dispatcher and single mother in a small American town, striking and strong: about 168 cm, compact and athletic. Dark brown skin, high cheekbones, a sharp jaw, very direct dark eyes, natural black hair pulled up in a high puff, small gold hoop earrings, clearly about thirty. A long olive green parka with a fur-trimmed hood down, worn open over a black turtleneck sweater, dark blue jeans, black waterproof boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Priya.png"
+pose_ref = false
+seed = 9533
+[assets.Tasha_ref_9534]
+prompt = "A completely different woman, not a man, no lipstick. Tasha, a 30 year old Black woman, a freight dispatcher and single mother in a small American town, striking and strong: about 168 cm, compact and athletic. Dark brown skin, high cheekbones, a sharp jaw, very direct dark eyes, natural black hair pulled up in a high puff, small gold hoop earrings, clearly about thirty. A long olive green parka with a fur-trimmed hood down, worn open over a black turtleneck sweater, dark blue jeans, black waterproof boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Hana.png"
+pose_ref = false
+seed = 9534
+
+# Andre Greene, 23, Lamplight grill cook (look: Docs/locals/andre.md, everyday look; batch 2)
+[assets.Andre_ref_9541]
+prompt = "A completely different man, not a woman, no long coat, no beard. Andre, a 23 year old Black cook and basketball player in a small American town, very handsome, like a young actor in an indie film: very tall and lean, about 193 cm, a basketball player's shoulders, long arms, big hands. Deep brown skin, a close fade haircut with a shaved part, a thin moustache, long-lashed dark eyes, a wide easy smile, clearly in his early twenties. A black knit beanie, a faded maroon varsity jacket with cream leather sleeves worn open over a grey hooded sweatshirt with the hood down flat, black jogger trousers, white high-top basketball shoes. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Ruth.png"
+pose_ref = false
+seed = 9541
+[assets.Andre_ref_9542]
+prompt = "A completely different man, not a woman, no long coat, no beard. Andre, a 23 year old Black cook and basketball player in a small American town, very handsome, like a young actor in an indie film: very tall and lean, about 193 cm, a basketball player's shoulders, long arms, big hands. Deep brown skin, a close fade haircut with a shaved part, a thin moustache, long-lashed dark eyes, a wide easy smile, clearly in his early twenties. A black knit beanie, a faded maroon varsity jacket with cream leather sleeves worn open over a grey hooded sweatshirt with the hood down flat, black jogger trousers, white high-top basketball shoes. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Brandon.png"
+pose_ref = false
+seed = 9542
+[assets.Andre_ref_9543]
+prompt = "A completely different man, not a woman, no long coat, no beard. Andre, a 23 year old Black cook and basketball player in a small American town, very handsome, like a young actor in an indie film: very tall and lean, about 193 cm, a basketball player's shoulders, long arms, big hands. Deep brown skin, a close fade haircut with a shaved part, a thin moustache, long-lashed dark eyes, a wide easy smile, clearly in his early twenties. A black knit beanie, a faded maroon varsity jacket with cream leather sleeves worn open over a grey hooded sweatshirt with the hood down flat, black jogger trousers, white high-top basketball shoes. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tess.png"
+pose_ref = false
+seed = 9543
+[assets.Andre_ref_9544]
+prompt = "A completely different man, not a woman, no long coat, no beard. Andre, a 23 year old Black cook and basketball player in a small American town, very handsome, like a young actor in an indie film: very tall and lean, about 193 cm, a basketball player's shoulders, long arms, big hands. Deep brown skin, a close fade haircut with a shaved part, a thin moustache, long-lashed dark eyes, a wide easy smile, clearly in his early twenties. A black knit beanie, a faded maroon varsity jacket with cream leather sleeves worn open over a grey hooded sweatshirt with the hood down flat, black jogger trousers, white high-top basketball shoes. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 9544
+
+# Vic Darrow, 60, landlord (look: Docs/locals/vic.md, everyday look; batch 3/4)
+[assets.Vic_ref_9601]
+prompt = "A completely different man, not a woman, no scarf, no oxygen tube. Vic, a 60 year old landlord in a small American town, stiff and formal: tall, thin and very straight, about 185 cm, narrow shoulders. A long pale clean-shaven face, thin lips, steel-rimmed glasses, grey hair combed straight back, clearly about sixty. A long charcoal grey wool overcoat worn open over a buttoned grey suit, a white shirt and a dark green tie, polished black shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Ken.png"
+pose_ref = false
+seed = 9601
+[assets.Vic_ref_9602]
+prompt = "A completely different man, not a woman, no scarf, no oxygen tube. Vic, a 60 year old landlord in a small American town, stiff and formal: tall, thin and very straight, about 185 cm, narrow shoulders. A long pale clean-shaven face, thin lips, steel-rimmed glasses, grey hair combed straight back, clearly about sixty. A long charcoal grey wool overcoat worn open over a buttoned grey suit, a white shirt and a dark green tie, polished black shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Arnie.png"
+pose_ref = false
+seed = 9602
+[assets.Vic_ref_9603]
+prompt = "A completely different man, not a woman, no scarf, no oxygen tube. Vic, a 60 year old landlord in a small American town, stiff and formal: tall, thin and very straight, about 185 cm, narrow shoulders. A long pale clean-shaven face, thin lips, steel-rimmed glasses, grey hair combed straight back, clearly about sixty. A long charcoal grey wool overcoat worn open over a buttoned grey suit, a white shirt and a dark green tie, polished black shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 9603
+[assets.Vic_ref_9604]
+prompt = "A completely different man, not a woman, no scarf, no oxygen tube. Vic, a 60 year old landlord in a small American town, stiff and formal: tall, thin and very straight, about 185 cm, narrow shoulders. A long pale clean-shaven face, thin lips, steel-rimmed glasses, grey hair combed straight back, clearly about sixty. A long charcoal grey wool overcoat worn open over a buttoned grey suit, a white shirt and a dark green tie, polished black shoes. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Hank.png"
+pose_ref = false
+seed = 9604
+
+# Linda Ames, 72, hairdresser (look: Docs/locals/linda.md, everyday look; batch 3/4)
+[assets.Linda_ref_9611]
+prompt = "A completely different woman, not a man, no glasses. Linda, a 72 year old Vietnamese-American hairdresser in a small American town, elegant and quick: small and fine-boned, about 155 cm. A fine-boned face with high cheekbones, neat eyeliner, coral lipstick, jet black hair set in a short lifted 1970s style, small gold earrings, light lines on her face, clearly in her early seventies. A fitted burgundy wool coat with a dark fur collar, buttoned, over a cream turtleneck, creased black slacks, low-heeled black ankle boots, a jade bangle. Bare hands. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tess.png"
+pose_ref = false
+seed = 9611
+[assets.Linda_ref_9612]
+prompt = "A completely different woman, not a man, no glasses. Linda, a 72 year old Vietnamese-American hairdresser in a small American town, elegant and quick: small and fine-boned, about 155 cm. A fine-boned face with high cheekbones, neat eyeliner, coral lipstick, jet black hair set in a short lifted 1970s style, small gold earrings, light lines on her face, clearly in her early seventies. A fitted burgundy wool coat with a dark fur collar, buttoned, over a cream turtleneck, creased black slacks, low-heeled black ankle boots, a jade bangle. Bare hands. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Hana.png"
+pose_ref = false
+seed = 9612
+[assets.Linda_ref_9613]
+prompt = "A completely different woman, not a man, no glasses. Linda, a 72 year old Vietnamese-American hairdresser in a small American town, elegant and quick: small and fine-boned, about 155 cm. A fine-boned face with high cheekbones, neat eyeliner, coral lipstick, jet black hair set in a short lifted 1970s style, small gold earrings, light lines on her face, clearly in her early seventies. A fitted burgundy wool coat with a dark fur collar, buttoned, over a cream turtleneck, creased black slacks, low-heeled black ankle boots, a jade bangle. Bare hands. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Jo.png"
+pose_ref = false
+seed = 9613
+[assets.Linda_ref_9614]
+prompt = "A completely different woman, not a man, no glasses. Linda, a 72 year old Vietnamese-American hairdresser in a small American town, elegant and quick: small and fine-boned, about 155 cm. A fine-boned face with high cheekbones, neat eyeliner, coral lipstick, jet black hair set in a short lifted 1970s style, small gold earrings, light lines on her face, clearly in her early seventies. A fitted burgundy wool coat with a dark fur collar, buttoned, over a cream turtleneck, creased black slacks, low-heeled black ankle boots, a jade bangle. Bare hands. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Evelyn.png"
+pose_ref = false
+seed = 9614
+
+# Ingrid Lindqvist, 58, care home night supervisor (look: Docs/locals/ingrid.md, everyday look; batch 3/4)
+[assets.Ingrid_ref_9621]
+prompt = "A completely different woman, not a man, no lipstick, no long coat. Ingrid, a 58 year old Scandinavian-American farm woman and care home night supervisor, calm and unhurried: tall and big-framed, about 178 cm, broad shoulders, sturdy. A broad weathered face, very light blue eyes, short ash-blonde hair gone mostly white, no makeup, clearly in her late fifties. A grey knitted wool hat, a short navy quilted farm jacket worn open over a grey Norwegian-pattern knitted sweater, brown corduroy trousers, brown lace-up boots, a steel watch. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Jo.png"
+pose_ref = false
+seed = 9621
+[assets.Ingrid_ref_9622]
+prompt = "A completely different woman, not a man, no lipstick, no long coat. Ingrid, a 58 year old Scandinavian-American farm woman and care home night supervisor, calm and unhurried: tall and big-framed, about 178 cm, broad shoulders, sturdy. A broad weathered face, very light blue eyes, short ash-blonde hair gone mostly white, no makeup, clearly in her late fifties. A grey knitted wool hat, a short navy quilted farm jacket worn open over a grey Norwegian-pattern knitted sweater, brown corduroy trousers, brown lace-up boots, a steel watch. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Ruth.png"
+pose_ref = false
+seed = 9622
+[assets.Ingrid_ref_9623]
+prompt = "A completely different woman, not a man, no lipstick, no long coat. Ingrid, a 58 year old Scandinavian-American farm woman and care home night supervisor, calm and unhurried: tall and big-framed, about 178 cm, broad shoulders, sturdy. A broad weathered face, very light blue eyes, short ash-blonde hair gone mostly white, no makeup, clearly in her late fifties. A grey knitted wool hat, a short navy quilted farm jacket worn open over a grey Norwegian-pattern knitted sweater, brown corduroy trousers, brown lace-up boots, a steel watch. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Brooke.png"
+pose_ref = false
+seed = 9623
+[assets.Ingrid_ref_9624]
+prompt = "A completely different woman, not a man, no lipstick, no long coat. Ingrid, a 58 year old Scandinavian-American farm woman and care home night supervisor, calm and unhurried: tall and big-framed, about 178 cm, broad shoulders, sturdy. A broad weathered face, very light blue eyes, short ash-blonde hair gone mostly white, no makeup, clearly in her late fifties. A grey knitted wool hat, a short navy quilted farm jacket worn open over a grey Norwegian-pattern knitted sweater, brown corduroy trousers, brown lace-up boots, a steel watch. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Evelyn.png"
+pose_ref = false
+seed = 9624
+
+# May Vang, 31, county public health nurse (look: Docs/locals/may.md, everyday look; batch 3/4)
+[assets.May_ref_9631]
+prompt = "A completely different woman, not a man, no lipstick, no long coat. May, a 31 year old Hmong-American public health nurse in a small American town, pretty in a bright open way: about 160 cm, slim and quick. A round face with high cheekbones, warm golden-brown skin, direct smiling dark eyes, dimples, long straight black hair in a high ponytail, clearly about thirty. A black puffer gilet over a dark green zip fleece, slim dark jeans, grey and pink running shoes, a thin red string on one wrist. Bare hands. No glasses, no hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Hana.png"
+pose_ref = false
+seed = 9631
+[assets.May_ref_9632]
+prompt = "A completely different woman, not a man, no lipstick, no long coat. May, a 31 year old Hmong-American public health nurse in a small American town, pretty in a bright open way: about 160 cm, slim and quick. A round face with high cheekbones, warm golden-brown skin, direct smiling dark eyes, dimples, long straight black hair in a high ponytail, clearly about thirty. A black puffer gilet over a dark green zip fleece, slim dark jeans, grey and pink running shoes, a thin red string on one wrist. Bare hands. No glasses, no hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Priya.png"
+pose_ref = false
+seed = 9632
+[assets.May_ref_9633]
+prompt = "A completely different woman, not a man, no lipstick, no long coat. May, a 31 year old Hmong-American public health nurse in a small American town, pretty in a bright open way: about 160 cm, slim and quick. A round face with high cheekbones, warm golden-brown skin, direct smiling dark eyes, dimples, long straight black hair in a high ponytail, clearly about thirty. A black puffer gilet over a dark green zip fleece, slim dark jeans, grey and pink running shoes, a thin red string on one wrist. Bare hands. No glasses, no hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tess.png"
+pose_ref = false
+seed = 9633
+[assets.May_ref_9634]
+prompt = "A completely different woman, not a man, no lipstick, no long coat. May, a 31 year old Hmong-American public health nurse in a small American town, pretty in a bright open way: about 160 cm, slim and quick. A round face with high cheekbones, warm golden-brown skin, direct smiling dark eyes, dimples, long straight black hair in a high ponytail, clearly about thirty. A black puffer gilet over a dark green zip fleece, slim dark jeans, grey and pink running shoes, a thin red string on one wrist. Bare hands. No glasses, no hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tasha.png"
+pose_ref = false
+seed = 9634
+
+# Luis Ortega, 34, forklift driver (look: Docs/locals/luis.md, everyday look; batch 3/4)
+[assets.Luis_ref_9641]
+prompt = "A completely different man, not a woman, no turban, no clerical collar. Luis, a 34 year old Guatemalan forklift driver in a small American town, strikingly handsome, like a leading man in an indie film: about 175 cm, compact and powerfully built, broad chest. Golden-brown skin, a square jaw, high cheekbones, a crooked grin, a neat short black beard, thick black hair under the cap, clearly in his mid thirties. A black knit beanie, a brown canvas work jacket with a cream sheepskin collar worn open over a grey hooded sweatshirt with the hood down flat, dark blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Manny.png"
+pose_ref = false
+seed = 9641
+[assets.Luis_ref_9642]
+prompt = "A completely different man, not a woman, no turban, no clerical collar. Luis, a 34 year old Guatemalan forklift driver in a small American town, strikingly handsome, like a leading man in an indie film: about 175 cm, compact and powerfully built, broad chest. Golden-brown skin, a square jaw, high cheekbones, a crooked grin, a neat short black beard, thick black hair under the cap, clearly in his mid thirties. A black knit beanie, a brown canvas work jacket with a cream sheepskin collar worn open over a grey hooded sweatshirt with the hood down flat, dark blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Sunny.png"
+pose_ref = false
+seed = 9642
+[assets.Luis_ref_9643]
+prompt = "A completely different man, not a woman, no turban, no clerical collar. Luis, a 34 year old Guatemalan forklift driver in a small American town, strikingly handsome, like a leading man in an indie film: about 175 cm, compact and powerfully built, broad chest. Golden-brown skin, a square jaw, high cheekbones, a crooked grin, a neat short black beard, thick black hair under the cap, clearly in his mid thirties. A black knit beanie, a brown canvas work jacket with a cream sheepskin collar worn open over a grey hooded sweatshirt with the hood down flat, dark blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Wes.png"
+pose_ref = false
+seed = 9643
+[assets.Luis_ref_9644]
+prompt = "A completely different man, not a woman, no turban, no clerical collar. Luis, a 34 year old Guatemalan forklift driver in a small American town, strikingly handsome, like a leading man in an indie film: about 175 cm, compact and powerfully built, broad chest. Golden-brown skin, a square jaw, high cheekbones, a crooked grin, a neat short black beard, thick black hair under the cap, clearly in his mid thirties. A black knit beanie, a brown canvas work jacket with a cream sheepskin collar worn open over a grey hooded sweatshirt with the hood down flat, dark blue jeans, tan work boots. Bare hands. No glasses, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Kyle.png"
+pose_ref = false
+seed = 9644
+
+# Alicia Moreno, 38, sheriff's deputy (off duty) (look: Docs/locals/alicia.md, everyday look; batch 3/4)
+[assets.Alicia_ref_9651]
+prompt = "A completely different woman, not a man, no lipstick, no fur. Alicia, a 38 year old Mexican-American sheriff's deputy, off duty, in a small American town, handsome and steady: about 170 cm, solid and strong. Warm light-brown skin, a strong jaw, a nose with a small bump, dark watchful heavy-lidded eyes, dark brown hair in a loose plait over one shoulder, clearly in her late thirties. A black wool peacoat worn open over a grey school wrestling sweatshirt, dark blue jeans, brown leather boots. Bare hands. No glasses, no hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Priya.png"
+pose_ref = false
+seed = 9651
+[assets.Alicia_ref_9652]
+prompt = "A completely different woman, not a man, no lipstick, no fur. Alicia, a 38 year old Mexican-American sheriff's deputy, off duty, in a small American town, handsome and steady: about 170 cm, solid and strong. Warm light-brown skin, a strong jaw, a nose with a small bump, dark watchful heavy-lidded eyes, dark brown hair in a loose plait over one shoulder, clearly in her late thirties. A black wool peacoat worn open over a grey school wrestling sweatshirt, dark blue jeans, brown leather boots. Bare hands. No glasses, no hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 9652
+[assets.Alicia_ref_9653]
+prompt = "A completely different woman, not a man, no lipstick, no fur. Alicia, a 38 year old Mexican-American sheriff's deputy, off duty, in a small American town, handsome and steady: about 170 cm, solid and strong. Warm light-brown skin, a strong jaw, a nose with a small bump, dark watchful heavy-lidded eyes, dark brown hair in a loose plait over one shoulder, clearly in her late thirties. A black wool peacoat worn open over a grey school wrestling sweatshirt, dark blue jeans, brown leather boots. Bare hands. No glasses, no hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tasha.png"
+pose_ref = false
+seed = 9653
+[assets.Alicia_ref_9654]
+prompt = "A completely different woman, not a man, no lipstick, no fur. Alicia, a 38 year old Mexican-American sheriff's deputy, off duty, in a small American town, handsome and steady: about 170 cm, solid and strong. Warm light-brown skin, a strong jaw, a nose with a small bump, dark watchful heavy-lidded eyes, dark brown hair in a loose plait over one shoulder, clearly in her late thirties. A black wool peacoat worn open over a grey school wrestling sweatshirt, dark blue jeans, brown leather boots. Bare hands. No glasses, no hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Dani.png"
+pose_ref = false
+seed = 9654
+
+# Howard Finch, 61, Savings and Loan manager (look: Docs/locals/howard.md, everyday look; batch 3/4)
+[assets.Howard_ref_9661]
+prompt = "A completely different man, not a woman, no oxygen tube, no scarf. Howard, a 61 year old bank branch manager in a small American town, mild and kind and neat: slight and a little stooped, about 173 cm, thin. A long mild kind face, pink in the cold, pale grey-blue eyes behind round tortoiseshell glasses, thin sandy-grey hair combed across, clean-shaven, clearly in his early sixties. A camel wool overcoat worn open over a brown tweed jacket, a pale blue shirt and a burgundy knitted tie, grey flannel trousers, brown brogues, a wedding ring. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Arnie.png"
+pose_ref = false
+seed = 9661
+[assets.Howard_ref_9662]
+prompt = "A completely different man, not a woman, no oxygen tube, no scarf. Howard, a 61 year old bank branch manager in a small American town, mild and kind and neat: slight and a little stooped, about 173 cm, thin. A long mild kind face, pink in the cold, pale grey-blue eyes behind round tortoiseshell glasses, thin sandy-grey hair combed across, clean-shaven, clearly in his early sixties. A camel wool overcoat worn open over a brown tweed jacket, a pale blue shirt and a burgundy knitted tie, grey flannel trousers, brown brogues, a wedding ring. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Ken.png"
+pose_ref = false
+seed = 9662
+[assets.Howard_ref_9663]
+prompt = "A completely different man, not a woman, no oxygen tube, no scarf. Howard, a 61 year old bank branch manager in a small American town, mild and kind and neat: slight and a little stooped, about 173 cm, thin. A long mild kind face, pink in the cold, pale grey-blue eyes behind round tortoiseshell glasses, thin sandy-grey hair combed across, clean-shaven, clearly in his early sixties. A camel wool overcoat worn open over a brown tweed jacket, a pale blue shirt and a burgundy knitted tie, grey flannel trousers, brown brogues, a wedding ring. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Walt.png"
+pose_ref = false
+seed = 9663
+[assets.Howard_ref_9664]
+prompt = "A completely different man, not a woman, no oxygen tube, no scarf. Howard, a 61 year old bank branch manager in a small American town, mild and kind and neat: slight and a little stooped, about 173 cm, thin. A long mild kind face, pink in the cold, pale grey-blue eyes behind round tortoiseshell glasses, thin sandy-grey hair combed across, clean-shaven, clearly in his early sixties. A camel wool overcoat worn open over a brown tweed jacket, a pale blue shirt and a burgundy knitted tie, grey flannel trousers, brown brogues, a wedding ring. Bare hands. No hat, no bag, nothing in the hands."
+style_ref = "concepts/Hank.png"
+pose_ref = false
+seed = 9664
+
+# Dot Hanrahan, 71, widow (look: Docs/locals/dot.md, everyday look; batch 3/4)
+[assets.Dot_ref_9671]
+prompt = "A completely different woman, not a man, no glasses, no fur. Dot, a 71 year old Irish-American widow in a small American town, merry and quick: small and round, about 155 cm, plump, straight-backed. A round rosy lined face, bright pale blue eyes, plum lipstick, a dimple, short soft white curls, clearly in her early seventies. A red wool car coat with big black buttons, buttoned, over a lilac mohair sweater, grey slacks, black ankle boots. Bare hands. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Jo.png"
+pose_ref = false
+seed = 9671
+[assets.Dot_ref_9672]
+prompt = "A completely different woman, not a man, no glasses, no fur. Dot, a 71 year old Irish-American widow in a small American town, merry and quick: small and round, about 155 cm, plump, straight-backed. A round rosy lined face, bright pale blue eyes, plum lipstick, a dimple, short soft white curls, clearly in her early seventies. A red wool car coat with big black buttons, buttoned, over a lilac mohair sweater, grey slacks, black ankle boots. Bare hands. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Ruth.png"
+pose_ref = false
+seed = 9672
+[assets.Dot_ref_9673]
+prompt = "A completely different woman, not a man, no glasses, no fur. Dot, a 71 year old Irish-American widow in a small American town, merry and quick: small and round, about 155 cm, plump, straight-backed. A round rosy lined face, bright pale blue eyes, plum lipstick, a dimple, short soft white curls, clearly in her early seventies. A red wool car coat with big black buttons, buttoned, over a lilac mohair sweater, grey slacks, black ankle boots. Bare hands. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Evelyn.png"
+pose_ref = false
+seed = 9673
+[assets.Dot_ref_9674]
+prompt = "A completely different woman, not a man, no glasses, no fur. Dot, a 71 year old Irish-American widow in a small American town, merry and quick: small and round, about 155 cm, plump, straight-backed. A round rosy lined face, bright pale blue eyes, plum lipstick, a dimple, short soft white curls, clearly in her early seventies. A red wool car coat with big black buttons, buttoned, over a lilac mohair sweater, grey slacks, black ankle boots. Bare hands. No hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Brooke.png"
+pose_ref = false
+seed = 9674
+
+# May, prettier round (Jov 2026-12-08: "may and alicia are not pretty. improve")
+[assets.May_ref_9635]
+prompt = "A completely different woman, not a man, no lipstick, no long coat. May, a strikingly pretty 31 year old Hmong-American nurse, like a young actress in an indie film: about 160 cm, slim and quick. A soft oval face with high cheekbones and a small chin, smooth warm golden-brown skin, large bright dark almond eyes with long lashes, a warm smile with dimples, full lips, glossy long straight black hair in a high ponytail, clearly about thirty. A black puffer gilet over a dark green zip fleece, slim dark jeans, grey and pink running shoes. Bare hands. No glasses, no hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Hana.png"
+pose_ref = false
+seed = 9635
+[assets.May_ref_9636]
+prompt = "A completely different woman, not a man, no lipstick, no long coat. May, a strikingly pretty 31 year old Hmong-American nurse, like a young actress in an indie film: about 160 cm, slim and quick. A soft oval face with high cheekbones and a small chin, smooth warm golden-brown skin, large bright dark almond eyes with long lashes, a warm smile with dimples, full lips, glossy long straight black hair in a high ponytail, clearly about thirty. A black puffer gilet over a dark green zip fleece, slim dark jeans, grey and pink running shoes. Bare hands. No glasses, no hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Priya.png"
+pose_ref = false
+seed = 9636
+[assets.May_ref_9637]
+prompt = "A completely different woman, not a man, no lipstick, no long coat. May, a strikingly pretty 31 year old Hmong-American nurse, like a young actress in an indie film: about 160 cm, slim and quick. A soft oval face with high cheekbones and a small chin, smooth warm golden-brown skin, large bright dark almond eyes with long lashes, a warm smile with dimples, full lips, glossy long straight black hair in a high ponytail, clearly about thirty. A black puffer gilet over a dark green zip fleece, slim dark jeans, grey and pink running shoes. Bare hands. No glasses, no hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tess.png"
+pose_ref = false
+seed = 9637
+[assets.May_ref_9638]
+prompt = "A completely different woman, not a man, no lipstick, no long coat. May, a strikingly pretty 31 year old Hmong-American nurse, like a young actress in an indie film: about 160 cm, slim and quick. A soft oval face with high cheekbones and a small chin, smooth warm golden-brown skin, large bright dark almond eyes with long lashes, a warm smile with dimples, full lips, glossy long straight black hair in a high ponytail, clearly about thirty. A black puffer gilet over a dark green zip fleece, slim dark jeans, grey and pink running shoes. Bare hands. No glasses, no hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Brooke.png"
+pose_ref = false
+seed = 9638
+
+# Alicia, prettier round (Jov 2026-12-08: "may and alicia are not pretty. improve")
+[assets.Alicia_ref_9655]
+prompt = "A completely different woman, not a man, no lipstick, no fur. Alicia, a strikingly beautiful 38 year old Mexican-American sheriff's deputy, off duty, like an actress in a crime drama: about 170 cm, strong and athletic. Smooth warm light-brown skin, a strong elegant jaw, high cheekbones, large dark almond eyes with long lashes, thick shaped brows, full lips, glossy dark brown hair in a loose plait over one shoulder, clearly in her late thirties. A black wool peacoat worn open over a grey sweatshirt, dark blue jeans, brown leather boots. Bare hands. No glasses, no hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Priya.png"
+pose_ref = false
+seed = 9655
+[assets.Alicia_ref_9656]
+prompt = "A completely different woman, not a man, no lipstick, no fur. Alicia, a strikingly beautiful 38 year old Mexican-American sheriff's deputy, off duty, like an actress in a crime drama: about 170 cm, strong and athletic. Smooth warm light-brown skin, a strong elegant jaw, high cheekbones, large dark almond eyes with long lashes, thick shaped brows, full lips, glossy dark brown hair in a loose plait over one shoulder, clearly in her late thirties. A black wool peacoat worn open over a grey sweatshirt, dark blue jeans, brown leather boots. Bare hands. No glasses, no hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Tess.png"
+pose_ref = false
+seed = 9656
+[assets.Alicia_ref_9657]
+prompt = "A completely different woman, not a man, no lipstick, no fur. Alicia, a strikingly beautiful 38 year old Mexican-American sheriff's deputy, off duty, like an actress in a crime drama: about 170 cm, strong and athletic. Smooth warm light-brown skin, a strong elegant jaw, high cheekbones, large dark almond eyes with long lashes, thick shaped brows, full lips, glossy dark brown hair in a loose plait over one shoulder, clearly in her late thirties. A black wool peacoat worn open over a grey sweatshirt, dark blue jeans, brown leather boots. Bare hands. No glasses, no hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Nadia.png"
+pose_ref = false
+seed = 9657
+[assets.Alicia_ref_9658]
+prompt = "A completely different woman, not a man, no lipstick, no fur. Alicia, a strikingly beautiful 38 year old Mexican-American sheriff's deputy, off duty, like an actress in a crime drama: about 170 cm, strong and athletic. Smooth warm light-brown skin, a strong elegant jaw, high cheekbones, large dark almond eyes with long lashes, thick shaped brows, full lips, glossy dark brown hair in a loose plait over one shoulder, clearly in her late thirties. A black wool peacoat worn open over a grey sweatshirt, dark blue jeans, brown leather boots. Bare hands. No glasses, no hat, no scarf, no bag, nothing in the hands."
+style_ref = "concepts/Hana.png"
+pose_ref = false
+seed = 9658

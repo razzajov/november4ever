@@ -98,7 +98,7 @@ namespace NovemberForever.Game
             {
                 Vector3 flat = body.velocity; flat.y = 0;
                 speedShown = Mathf.Lerp(speedShown, flat.magnitude, 1f - Mathf.Exp(-8f * Time.deltaTime));
-                Body.SetFloat("Speed", speedShown);
+                BodyAnimation.Drive(Body, speedShown, false);
             }
         }
     }

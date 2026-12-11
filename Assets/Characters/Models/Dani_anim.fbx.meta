@@ -122,8 +122,8 @@ ModelImporter:
       name: walk
       takeName: Armature|walk
       internalID: -4799524434163024911
-      firstFrame: 0
-      lastFrame: 71
+      firstFrame: 26
+      lastFrame: 57
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
