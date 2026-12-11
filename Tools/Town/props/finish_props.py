@@ -29,7 +29,7 @@ LONG = {"car_1": 4.5, "car_2": 4.6, "car_3": 5.2, "car_4": 4.3, "car_5": 4.6, "c
 # Models that came out worse than a hand-built piece (trees are also far too heavy for how many the town plants): left out, the town keeps the built one.
 SKIP = {"shrub", "car_lift", "fryer", "ac_unit", "pallets", "tree", "tree_2"}
 # Boxy furniture the generator crumpled: built by hand in furniture.py instead. Left as they are, not deleted.
-HANDMADE = {"register", "washer", "dryer", "fridge", "filing_cabinet", "lockers", "lunch_table", "bus_seat", "cooler",
+HANDMADE = {"grocery_shelf", "laundry_cart", "register", "washer", "dryer", "fridge", "filing_cabinet", "lockers", "lunch_table", "bus_seat", "cooler",
             "vending", "water_cooler", "arcade", "crates", "oil_drum"}
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
