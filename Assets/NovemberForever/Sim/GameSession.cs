@@ -29,6 +29,8 @@ namespace NovemberForever.Sim
         public WorldDef World;
         public PlayerDef Player;
         public GameClock Clock;
+        /// <summary>How the light goes through the day, from daylight.json. Null when the file is missing.</summary>
+        public Daylight Daylight;
         public ResidentSim Residents;
         public ConversationEngine Conversation;
         public LlmSettings Llm;
@@ -99,6 +101,7 @@ namespace NovemberForever.Sim
             g.Clock = new GameClock(lifeClock ? g.Life.StartDay : g.World.Clock.StartDay, startMinute);
             g.Clock.RealSecondsPerDay = GameClock.MinutesPerDay * 60.0 / g.World.Clock.SceneRate;
             g.Clock.AddDaily(g.World.Clock.GossipTime, "gossip");
+            g.Daylight = Daylight.Load(dataDir);
 
             g.Residents = new ResidentSim(g.World, g.Player, locals, g.Clock);
             g.Residents.LifeId = lifeId;
@@ -115,6 +118,7 @@ namespace NovemberForever.Sim
             }
             g.Conversation = new ConversationEngine(g.Residents, llm, dataDir);
             g.Conversation.Game = g;
+            g.Conversation.SetIntent = (id, kind, reason) => g.Residents.SetIntent(id, kind, reason, "overheard");
             g.SavePath = savePath;
             g.Tick();
             return g;
@@ -318,6 +322,7 @@ namespace NovemberForever.Sim
             if (!Phone.CanText(with)) throw new InvalidOperationException("No number for " + with);
             string line = ConversationEngine.CleanPlayerLine(text);
             if (line.Length == 0) return null;
+            Phone.CancelReachOut(with);   // The player got there first.
             Phone.AddFromPlayer(with, line);
             double deliver = Clock.AbsMinute + Phone.ReplyDelay(with);
             var reply = await Conversation.Text(with, Phone.Thread(with), deliver, cancel).ConfigureAwait(true);

@@ -32,7 +32,7 @@ namespace NovemberForever.Sim
     /// Every local's record: where they are, how they feel about the player, what they remember,
     /// and what they have arranged. The only place local state changes.
     /// </summary>
-    public sealed class ResidentSim
+    public sealed partial class ResidentSim
     {
         public const int MaxFacts = 14;
         public const int PlanEarlyMinutes = 20;
@@ -238,6 +238,8 @@ namespace NovemberForever.Sim
                     kv.Value.Mood = "hurt";
                     AddFactAt(kv.Key, p.Day, p.Minute, Player.Name + " said they would meet me at " + PlaceName(p.Place) + " at " + TimeUtil.FormatHm(p.Minute) + " on day " + p.Day + ". I waited an hour and they never showed.", "plan", true);
                     Note(Defs[kv.Key].Name + " waited at " + PlaceName(p.Place) + " and you did not come.");
+                    // Stood up and sore about it: they keep out of the player's way for a while. The game decides this one.
+                    SetIntent(kv.Key, Intents.Avoid, "I waited at " + PlaceName(p.Place) + " and " + Player.Name + " never came.", "plan");
                 }
                 kv.Value.Plans.RemoveAll(x => x.Status != "pending" && now > GameClock.Abs(x.Day, x.Minute) + 2 * GameClock.MinutesPerDay);
                 if (kv.Value.Appointments.Count > 0) kv.Value.Appointments.RemoveAll(x => x.Day < Clock.Day - 1);
@@ -263,6 +265,7 @@ namespace NovemberForever.Sim
             if (!States.TryGetValue(localId, out state)) return null;
             if (state.LastBarkAbs >= 0 && GameClock.DayOf(state.LastBarkAbs) == Clock.Day) return null;
             if (state.LastTalkAbs >= 0 && GameClock.DayOf(state.LastTalkAbs) == Clock.Day) return null;
+            if (Stance(localId) == "avoid") return null;   // Keeping away: they act as if they did not see the player.
 
             var barks = Defs[localId].Barks;
             var entered = barks == null ? null : barks["entered"] as Newtonsoft.Json.Linq.JObject;
@@ -287,7 +290,7 @@ namespace NovemberForever.Sim
             return line;
         }
 
-        static List<string> BarkLines(Newtonsoft.Json.Linq.JToken token)
+        internal static List<string> BarkLines(Newtonsoft.Json.Linq.JToken token)
         {
             var list = new List<string>();
             var array = token as Newtonsoft.Json.Linq.JArray;
@@ -429,7 +432,9 @@ namespace NovemberForever.Sim
                 if (s.Plans == null) s.Plans = new List<Commitment>();
                 if (s.Summary == null) s.Summary = "";
                 if (s.Lately == null) s.Lately = new List<string>();
+                if (s.Overheard == null) s.Overheard = new List<string>();
                 if (s.Appointments == null) s.Appointments = new List<AppointmentDef>();
+                if (s.Intent == null || !Tags.Has(Intents.Kinds, s.Intent.Kind)) s.Intent = new Intent();
                 States[s.Id] = s;
             }
         }

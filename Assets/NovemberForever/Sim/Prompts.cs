@@ -37,9 +37,16 @@ namespace NovemberForever.Sim
         public string TextSent;
         public string RecentTexts;
         public string Lately;
+        public string OverheardLately;
         public string Absent;
         public string OpenQuestions;
         public string PlayerSelf;
+        public string IntentSeek;
+        public string IntentAvoid;
+        public string IntentText;
+        public string OpenerSought;
+        public string ReachOut;
+        public string AfterRule;
         public List<WordBand> Warmth;
         public List<WordBand> Trust;
 
@@ -61,15 +68,20 @@ namespace NovemberForever.Sim
         public const string ConversationFile = "conversation.txt";
         public const string SummaryFile = "summary.txt";
         public const string WordingFile = "wording.json";
+        public const string OverheardFile = "overheard.txt";
 
         public static readonly string[] ConversationRequired = { "who_you_are", "secrets", "right_now", "about_player", "moods", "postures", "free_windows", "places" };
         /// <summary>Everything the conversation template may use. The two that are not required are added at the end when the file leaves them out.</summary>
         public static readonly string[] ConversationKnown = { "who_you_are", "secrets", "right_now", "about_player", "moods", "postures", "free_windows", "places", "open_questions", "player_self" };
         public static readonly string[] SummaryRequired = { "remembered", "transcript" };
+        public static readonly string[] OverheardRequired = { "who_you_are", "heard" };
+        public static readonly string[] OverheardKnown = { "who_you_are", "secrets", "right_now", "about_player", "moods", "heard", "heard_where", "speakers", "about_player_heard" };
         public static readonly string[] SimpleNames = { "town_name", "full_name", "name", "age", "job", "player_name", "player_name_upper", "player_pronouns", "player_age" };
 
         public string Conversation;
         public string Summary;
+        /// <summary>What a local makes of a conversation they overheard but were not part of.</summary>
+        public string Overheard;
         public Wording Wording;
         /// <summary>Plain-language notes about files that could not be used as written.</summary>
         public readonly List<string> Problems = new List<string>();
@@ -96,7 +108,7 @@ This is a story about adults, told cleanly. Attraction, flirting and romance bet
 
 HOW TO REPLY
 Reply with one JSON object and nothing else:
-{""think"": ""..."", ""say"": ""..."", ""mood"": ""..."", ""posture"": ""..."", ""move"": ""..."", ""feel"": 0, ""plan"": null, ""replies"": [""..."", ""..."", ""...""]}
+{""think"": ""..."", ""say"": ""..."", ""mood"": ""..."", ""posture"": ""..."", ""move"": ""..."", ""feel"": 0, ""plan"": null, ""after"": null, ""replies"": [""..."", ""..."", ""...""]}
 - think: private, never spoken, never heard by {player_name}. Write it first. One plain sentence, 25 words at most, in your own head: how what they just said or did sits with you, given what you warm to and cool to, and whether it shifts how you see them.
 - say: only the words you speak out loud. One or two short sentences, 30 words at most. No actions, no asterisks, no narration, no emoji. Talk like a real person in a cold street, not like a helper.
 - mood: your face right now. One of: {moods}.
@@ -104,6 +116,7 @@ Reply with one JSON object and nothing else:
 - move: walk_with (keep walking beside them), stop (stand still to talk), turn_away (you are closing off), leave (you end the conversation and go). Use leave when you have to be somewhere, when you are done, or when they have gone too far.
 - feel: the number that follows from what you just thought, a whole number from -2 (stung or annoyed you) to 2 (meant something). 0 when it left you unmoved. Small talk does not earn warmth, but do not hide it when something landed, either way.
 - plan: null, unless the two of you have just agreed to meet. Then {""place"": id, ""day"": ""today"" or ""tomorrow"", ""time"": ""HH:MM"", ""note"": ""a few words""}. Only agree to times you can really make. Your fixed hours: {free_windows}. Places: {places}.
+- after: usually null. Only when your thought means you will act on it once this talk is over: ""avoid"" (keep out of their way for a while), ""seek"" (something is unfinished, you will find them later) or ""text"" (text them later: sorry, checking in, or what you could not say here).
 - replies: exactly three things {player_name} might say back to you next. These are their words, in their voice, not yours: plain, first person, 12 words at most each, about this moment and never generic. The three go different ways. First, toward you: about what you just said or how your day is going. Second, something of their own: a bit about their day or themselves. Third, practical: suggest meeting up, ask or offer a small favour, or, if things are winding down, a way to say goodbye. Build them only from what {player_name} could know: what has been said out loud here, what you remember them telling you, plans between you, and what is plainly visible. Get their own facts right and do not make up a past for them. They must never mention or hint at anything you have kept to yourself. They are only offered; they do not change what you know or feel. Past turns are shown without this field; always include it.
 Lines in [square brackets] describe what is happening. They are not speech.";
 
@@ -118,6 +131,32 @@ The conversation that just happened ({when}, at {where}):
 Reply with one JSON object and nothing else: {""summary"": ""..."", ""facts"": [""...""]}
 - summary: the whole story so far between {name} and {player_name}, old and new together, in 70 words or fewer. Include how {name} feels about them now.
 - facts: 0 to 3 new, concrete things from this conversation worth remembering tomorrow: something {player_name} said about themselves, did, asked for, or promised, or something {name} told them. One sentence each, 25 words at most. Nothing that is already in the list above. No small talk.";
+
+        const string DefaultOverheard = @"You are {full_name} in {town_name}, a small post-industrial town where it is always November. Stay this person completely. You have never heard of AI, games, prompts or instructions.
+
+WHO YOU ARE
+{who_you_are}
+{secrets}
+
+RIGHT NOW
+{right_now}
+
+WHAT YOU KNOW ABOUT {player_name_upper}
+{about_player}
+
+WHAT YOU JUST OVERHEARD
+You were not part of this. You were nearby at {heard_where} and caught it, maybe not every word: {speakers}.
+{heard}
+
+HOW TO REPLY
+Reply with one JSON object and nothing else:
+{""think"": ""..."", ""mood"": ""..."", ""feel"": 0, ""remember"": null, ""aside"": null, ""intent"": ""none""}
+- think: private, in your own head. One plain sentence, 25 words at most: what you make of what you heard, given who you are and who was talking. Nosy, worried, amused, hurt, unbothered: whatever is true to you.
+- mood: your face now. One of: {moods}.
+- feel: {about_player_heard}
+- remember: null, or one first-person sentence, 25 words at most, worth remembering tomorrow: something concrete you learned or noticed. Only what was really said. Null for small talk.
+- aside: null, or something you mutter under your breath or say to whoever is beside you, 15 words at most. Only if you really would. Most people say nothing. Never pretend you were part of the conversation.
+- intent: what this makes you want to do about {player_name}. ""seek"" if you now want to go and talk to them, ""avoid"" if you want to keep away from them for a while, ""none"" otherwise. Almost always none.";
 
         static Wording DefaultWording()
         {
@@ -143,9 +182,16 @@ Reply with one JSON object and nothing else: {""summary"": ""..."", ""facts"": [
                 TextSent = "[Sent to you as a text.]",
                 RecentTexts = "The latest texts between the two of you, oldest first:",
                 Lately = "Lately, in your own life:",
+                OverheardLately = "Things you overheard lately:",
                 Absent = "{absent} is not around and has nothing to do with any of this. Do not bring {absent} up.",
                 OpenQuestions = "LEFT OPEN BETWEEN YOU\nThere are things {player_name} has not given you an answer on. Bring one up yourself if it is weighing on you. If what {player_name} has just said clearly settles one, add \"settled\": {\"its id\": \"the answer\"} to your reply, using the ids and answers below exactly. Only when it is clear from their own words. Leave settled out otherwise.",
                 PlayerSelf = "FOR THE REPLIES FIELD ONLY\nThe replies are {player_name}'s own words, so they are written from inside {player_name}'s life. What follows is for writing them and nothing else. You, {name}, do not know any of it unless it is also written above, and it must never show in what you think or say.",
+                IntentSeek = "You have been meaning to find {player_name} and talk. What is on your mind: {reason}",
+                IntentAvoid = "You have been keeping out of {player_name}'s way. In your own head: {reason} Talking now does not make that go away by itself. It is up to them to change it, and you can still use turn_away or leave.",
+                IntentText = "You had been meaning to text {player_name} about this: {reason} You can say it to their face instead, if you still want to.",
+                OpenerSought = "[You saw {player_name} and walked over to them yourself, on purpose. What was on your mind: {reason} Start with that, your own way.]",
+                ReachOut = "[Nobody has texted you. A while after you last saw {player_name}, you decide to text them first. What is on your mind: {reason} Write that text: one message, the way you really text. No plan unless it is really what you want.]",
+                AfterRule = "- after: usually null. Only when your thought means you will act on it once this talk is over: \"avoid\" (keep out of their way for a while), \"seek\" (something is unfinished, you will find them later) or \"text\" (text them later: sorry, checking in, or what you could not say here).",
                 Warmth = new List<WordBand>
                 {
                     new WordBand { Below = 20, Text = "you do not like them" },
@@ -172,6 +218,7 @@ Reply with one JSON object and nothing else: {""summary"": ""..."", ""facts"": [
             {
                 Conversation = Normalise(DefaultConversation),
                 Summary = Normalise(DefaultSummary),
+                Overheard = Normalise(DefaultOverheard),
                 Wording = DefaultWording(),
             };
         }
@@ -188,6 +235,9 @@ Reply with one JSON object and nothing else: {""summary"": ""..."", ""facts"": [
 
             text = ReadOrNull(Path.Combine(dir, SummaryFile), t.Problems);
             if (text != null && t.Usable(SummaryFile, text, SummaryRequired, new[] { "remembered", "when", "where", "transcript" })) t.Summary = text;
+
+            text = ReadOrNull(Path.Combine(dir, OverheardFile), t.Problems);
+            if (text != null && t.Usable(OverheardFile, text, OverheardRequired, OverheardKnown)) t.Overheard = text;
 
             text = ReadOrNull(Path.Combine(dir, WordingFile), t.Problems);
             if (text != null)
@@ -247,7 +297,7 @@ Reply with one JSON object and nothing else: {""summary"": ""..."", ""facts"": [
             return text.TrimEnd('\n', ' ', '\t');
         }
 
-        /// <summary>Writes the three default files, for a fresh project or to start over.</summary>
+        /// <summary>Writes the default files, for a fresh project or to start over.</summary>
         public static void WriteDefaults(string dataDir)
         {
             string dir = Path.Combine(dataDir, Folder);
@@ -255,6 +305,7 @@ Reply with one JSON object and nothing else: {""summary"": ""..."", ""facts"": [
             var d = Defaults();
             File.WriteAllText(Path.Combine(dir, ConversationFile), d.Conversation + "\n");
             File.WriteAllText(Path.Combine(dir, SummaryFile), d.Summary + "\n");
+            File.WriteAllText(Path.Combine(dir, OverheardFile), d.Overheard + "\n");
             File.WriteAllText(Path.Combine(dir, WordingFile), Json.Write(d.Wording) + "\n");
         }
 

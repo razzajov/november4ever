@@ -21,7 +21,11 @@ namespace NovemberForever.Sim
         public int Warmth, Trust;
         public int WarmthBefore;
         public string Plan;
+        /// <summary>What this line said they meant to do about the player afterwards (Intents.Kinds), or null.</summary>
+        public string Means;
         public bool Failed;
+        /// <summary>Set when this was not said to the player but overheard: who they heard, and where. Say is then what they muttered, if anything.</summary>
+        public string Overheard;
         public List<string> Notes = new List<string>();
     }
 
