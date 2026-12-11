@@ -7,6 +7,7 @@ while ((Test-Path $lock) -and ((Get-Content $lock -TotalCount 1) -ne $me)) { Sta
 Set-Content $lock $me
 try {
   New-Item -ItemType Directory -Force "$repo\Logs" | Out-Null
+  if ($null -eq $More) { $More = @() }
   $a = @("-batchmode", "-projectPath", "`"$repo`"", "-executeMethod", "NovemberForever.Town.Editor.$Method", "-logFile", "`"$repo\Logs\$Log.log`"") + $More
   $p = Start-Process "C:\Program Files\Unity\Hub\Editor\6000.5.9f1\Editor\Unity.exe" -ArgumentList $a -WorkingDirectory $repo -PassThru -Wait
   "$Method exit $($p.ExitCode)"
