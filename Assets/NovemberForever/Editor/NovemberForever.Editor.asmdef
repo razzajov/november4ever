@@ -1,7 +1,7 @@
 {
   "name": "NovemberForever.Editor",
   "rootNamespace": "NovemberForever.EditorTools",
-  "references": ["NovemberForever.Game", "NovemberForever.Sim"],
+  "references": ["NovemberForever.Game", "NovemberForever.Sim", "NovemberForever.Town"],
   "includePlatforms": ["Editor"],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

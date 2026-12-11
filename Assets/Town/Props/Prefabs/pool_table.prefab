@@ -52,8 +52,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.6715244, y: 0.82, z: 1.1009674}
-  m_Center: {x: 0, y: 0.41, z: 0}
+  m_Size: {x: 1.7393405, y: 0.82000005, z: 1.1358556}
+  m_Center: {x: 0, y: 0.41000003, z: 0}
 --- !u!1001 &1369230175607035154
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -64,7 +64,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: ba37dc1e52ecc614eb2f58f82a614667, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 0.000000029802322
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ba37dc1e52ecc614eb2f58f82a614667, type: 3}
       propertyPath: m_LocalPosition.y
@@ -72,7 +72,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ba37dc1e52ecc614eb2f58f82a614667, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -0.000000029802322
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: ba37dc1e52ecc614eb2f58f82a614667, type: 3}
       propertyPath: m_LocalRotation.w

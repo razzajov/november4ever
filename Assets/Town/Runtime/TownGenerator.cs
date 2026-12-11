@@ -74,7 +74,7 @@ namespace NovemberForever.Town
         readonly Dictionary<Color, Material> _signMats = new Dictionary<Color, Material>();
         /// <summary>How long the last NavMesh bake took, for the verify report.</summary>
         public static long LastNavMeshMs;
-        Transform _hubs, _facades, _props, _anchors, _blockers, _scenery;
+        Transform _hubs, _facades, _props, _anchors, _blockers, _scenery, _lamps;
         Font _font;
 
         TownGenerator(TownLayout layout, Transform root, TownKit kit)
@@ -115,6 +115,7 @@ namespace NovemberForever.Town
             _props = Container("Props", true);
             _scenery = Container("Scenery", true);
             _anchors = Container("TownAnchors", false);
+            _lamps = Container("Streetlights", false);   // one empty marker per street light, for the night lighting
             var anchors = _anchors.gameObject.AddComponent<TownAnchors>();
 
             Ways();
@@ -684,9 +685,11 @@ namespace NovemberForever.Town
             }
             else if (p.Prop == "bus_shelter" && w.Walk)
             {
-                float v = w.Rh + 0.2f + 0.85f;
-                Prop("bus_shelter", w.P3(u, n, v, y), Yaw(n) + 180f, null, true);
-                stand = w.Sw >= 3.4f ? w.P3(u, n, v + 1.5f, y) : w.P3(u + 2.7f, n, w.Rh + w.Sw * 0.55f, y);
+                // Set back a little from the kerb, open side and bench facing the road the bus comes along.
+                float v = w.Rh + (w.Sw >= 3.4f ? 0.45f : 0.2f) + 0.85f;
+                Prop("bus_shelter", w.P3(u, n, v, y), Yaw(n), null, true);
+                // Whoever waits stands just beside it at the kerb, watching for the bus.
+                stand = w.P3(u + 2.6f, n, w.Rh + 0.7f, y);
                 _shelters.Add(new Shelter { W = w, N = n, U = u });
                 foreach (float du in new[] { -1.5f, 0f, 1.5f }) _curbUsed.Add(w.P3(u + du, n, w.Rh + 0.5f, 0));
             }
@@ -988,6 +991,13 @@ namespace NovemberForever.Town
                 float gx = TownTerrain.Height(pos.x + 1f, pos.z) - TownTerrain.Height(pos.x - 1f, pos.z);
                 float gz = TownTerrain.Height(pos.x, pos.z + 1f) - TownTerrain.Height(pos.x, pos.z - 1f);
                 rot = Quaternion.FromToRotation(Vector3.up, new Vector3(-gx * 0.5f, 1f, -gz * 0.5f).normalized) * rot;
+            }
+            if (kind == "streetlight")
+            {
+                var marker = new GameObject("streetlight").transform;
+                marker.SetParent(_lamps, false);
+                marker.localPosition = pos;
+                marker.localRotation = rot;
             }
             var prefab = _kit != null ? _kit.Piece(kind, Mathf.RoundToInt(pos.x * 7.3f) * 31 + Mathf.RoundToInt(pos.z * 3.7f)) : null;
             if (prefab != null)

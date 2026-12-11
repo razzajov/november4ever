@@ -1,5 +1,5 @@
 # Proposed body builds, one per local, from their written looks (Assets/StreamingAssets/Data/locals/*.json).
-# NOT applied yet: each local gets its own rebuild thread. To apply one, copy its table into project.toml as
+# Applied 2026-12-08: project.toml carries these tables (see its "from builds.toml" comments). For a new local, copy its table into project.toml as
 #   [assets.<Name>_st.build]
 # and rerun from cleanup (python -m assetpipe run <project.toml> <Name>_st --from cleanup), then finish_anim.py
 # and the Unity rebuild as usual. Keys are documented in D:\Projects\Asset-Pipeline\README.md ("Body build").

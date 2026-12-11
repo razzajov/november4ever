@@ -82,7 +82,7 @@ namespace NovemberForever.Town
             Building(plan, at(0, c, front), Quaternion.LookRotation(Vector3.back), true);
 
             // The stop, somewhere to sit, cars belonging to the staff, bare trees on the lawn.
-            Prop("bus_shelter", at(-9f, c, roadH + 1.05f), 0f, null, true);
+            Prop("bus_shelter", at(-9f, c, roadH + 1.05f), 180f, null, true); // open side to the road
             Prop("sign_post", at(-5.5f, c, roadH + 0.5f), 180f, null, true);
             Prop("bench", at(3.2f, c, front - 0.5f), 180f, null, true);
             Prop("bin", at(4.6f, c, front - 0.5f), 0f, null, true);

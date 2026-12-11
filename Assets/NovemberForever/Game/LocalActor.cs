@@ -19,6 +19,19 @@ namespace NovemberForever.Game
 
         public bool InConversation;
         public string MoveTag = "stop";
+
+        // How what they think of the player shows in the body. Set by GameRoot from the simulation.
+        /// <summary>ResidentSim.Stance: "seek", "avoid", "cold", "warm" or "neutral".</summary>
+        public string Stance = "neutral";
+        /// <summary>Walking over to the player on purpose, to talk.</summary>
+        public bool Approaching;
+        /// <summary>How close they stand to talk, in metres. Nearer when warm, further when guarded or hurt.</summary>
+        public float TalkGap = 1.45f;
+        /// <summary>Walking pace from their mood: slower when low, brisker when irritated.</summary>
+        public float MoodPace = 1f;
+        const float GlanceRange = 7f, KeepAwayRange = 9f, KeepAwayStep = 4.5f, StopShort = 1.6f;
+        Vector3 awaySpot, awayFrom;
+        bool hasAwaySpot;
         public bool Visible { get; private set; } = true;
 
         GameRoot game;
@@ -140,25 +153,72 @@ namespace NovemberForever.Game
                 }
                 else
                 {
+                    // Too close for how they feel about the player: they take a step back.
+                    float apart = toPlayer.magnitude;
+                    if (apart > 0.01f && apart < TalkGap - 0.3f) MoveToward(transform.position - toPlayer / apart * 0.6f, 0.7f, dt);
                     Face(toPlayer, dt);
                 }
+            }
+            else if (Approaching)
+            {
+                // Going over to the player on purpose: stop a little short, facing them. GameRoot starts the talk.
+                SetVisible(true);
+                Vector3 fromPlayer = Flat(transform.position - player.position);
+                float apart = fromPlayer.magnitude;
+                Vector3 stopAt = player.position + (apart > 0.01f ? fromPlayer / apart : player.forward) * StopShort;
+                if (apart > StopShort + 0.25f) MoveToward(stopAt, WalkSpeed * 1.2f * MoodPace, dt);
+                else Face(player.position - transform.position, dt);
             }
             else
             {
                 bool placeVisible;
                 Vector3 target = ScheduleTarget(out placeVisible);
+                if (Stance == "avoid" && placeVisible) target = KeepAway(target, player.position);
+                else hasAwaySpot = false;
                 float gap = Vector3.Distance(transform.position, target);
                 if (gap > 0.3f)
                 {
                     SetVisible(true);
-                    MoveToward(target, WalkSpeed, dt);
+                    MoveToward(target, WalkSpeed * MoodPace, dt);
                 }
                 else if (!placeVisible) SetVisible(false);
+                else Glance(player.position, dt);
             }
 
             float moved = dt > 0 ? Vector3.Distance(before, transform.position) / dt : 0;
             speedNow = Mathf.Lerp(speedNow, moved, 1f - Mathf.Exp(-8f * dt));
             BodyAnimation.Drive(animator, speedNow, InConversation);
+        }
+
+        /// <summary>
+        /// Standing at their spot with the player near: someone who likes them looks over, someone
+        /// keeping away turns their back. Everyone else gets on with what they are doing.
+        /// </summary>
+        void Glance(Vector3 playerPos, float dt)
+        {
+            Vector3 toPlayer = Flat(playerPos - transform.position);
+            float apart = toPlayer.magnitude;
+            if (apart > KeepAwayRange || apart < 0.01f) return;
+            if (Stance == "avoid") Face(-toPlayer, dt * 0.6f);
+            else if ((Stance == "warm" || Stance == "seek") && apart < GlanceRange) Face(toPlayer, dt * 0.5f);
+        }
+
+        /// <summary>
+        /// Where someone keeping away from the player stands instead of their usual spot: a few
+        /// steps further off, on the far side, while the player is close. Kept steady so they do not jitter.
+        /// </summary>
+        Vector3 KeepAway(Vector3 spot, Vector3 playerPos)
+        {
+            Vector3 fromPlayer = Flat(spot - playerPos);
+            if (fromPlayer.magnitude > KeepAwayRange) { hasAwaySpot = false; return spot; }
+            if (hasAwaySpot && Flat(playerPos - awayFrom).magnitude < 1.5f) return awaySpot;
+            Vector3 dir = fromPlayer.sqrMagnitude > 0.01f ? fromPlayer.normalized : Flat(transform.forward).normalized;
+            Vector3 want = spot + dir * KeepAwayStep;
+            NavMeshHit hit;
+            awaySpot = NavMesh.SamplePosition(want, out hit, 2f, NavMesh.AllAreas) ? new Vector3(hit.position.x, spot.y, hit.position.z) : spot;
+            awayFrom = playerPos;
+            hasAwaySpot = true;
+            return awaySpot;
         }
 
         void Face(Vector3 direction, float dt)

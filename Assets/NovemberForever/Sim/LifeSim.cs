@@ -687,13 +687,21 @@ namespace NovemberForever.Sim
                     if (!g.Residents.IsAsleep(localId, t)) return t - now + 4 + vary % 7;
                 return 8 * 60;
             }
-            if (g.Residents.WhereIs(localId, now).Fixed) return 18 + (vary * 7) % 25;
-            return 2 + (vary * 3) % 5;
+            // Someone keeping away from the player leaves them on read for a while.
+            double cold = g.Residents.Stance(localId) == "avoid" ? Intents.AvoidTextDelay : 0;
+            if (g.Residents.WhereIs(localId, now).Fixed) return cold + 18 + (vary * 7) % 25;
+            return cold + 2 + (vary * 3) % 5;
         }
 
-        public void Queue(string with, double deliverAbs, string text, List<string> suggestions)
+        public void Queue(string with, double deliverAbs, string text, List<string> suggestions, bool reachOut = false)
         {
-            State.Pending.Add(new PendingText { With = with, DeliverAbs = deliverAbs, Text = text, Suggestions = suggestions ?? new List<string>() });
+            State.Pending.Add(new PendingText { With = with, DeliverAbs = deliverAbs, Text = text, Suggestions = suggestions ?? new List<string>(), ReachOut = reachOut });
+        }
+
+        /// <summary>Drops a text this local was going to send first, because it no longer fits. True when one was dropped.</summary>
+        public bool CancelReachOut(string with)
+        {
+            return State.Pending.RemoveAll(p => p.With == with && p.ReachOut) > 0;
         }
 
         /// <summary>The last few messages of a thread, for a prompt. "me" is the local the prompt is written to.</summary>
@@ -720,6 +728,9 @@ namespace NovemberForever.Sim
                 {
                     State.Pending.Remove(p);
                     Receive(p.With, p.Text, GameClock.DayOf(p.DeliverAbs), GameClock.MinuteOf(p.DeliverAbs), p.Suggestions, true);
+                    // Sent: the text they meant to send is no longer on their mind.
+                    var meant = p.ReachOut ? g.Residents.ActiveIntent(p.With) : null;
+                    if (meant != null && meant.Kind == Intents.Text) g.Residents.SetIntent(p.With, Intents.None, null, null);
                 }));
             }
         }

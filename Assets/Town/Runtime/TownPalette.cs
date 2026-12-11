@@ -50,6 +50,13 @@ namespace NovemberForever.Town
             { "door", new Def("wood", 1.4f, 0.33f, 0.26f, 0.21f) },
             { "door_green", new Def("plain", 2f, 0.24f, 0.33f, 0.28f) },
             { "roof", new Def("shingle", 1.6f, 0.30f, 0.29f, 0.29f) },
+            { "roof_brown", new Def("shingle", 1.6f, 0.34f, 0.30f, 0.27f) },
+            { "roof_green", new Def("shingle", 1.6f, 0.29f, 0.31f, 0.28f) },
+            { "roof_patch", new Def("shingle", 1.4f, 0.21f, 0.21f, 0.22f) },
+            { "siding_asbestos", new Def("asbestos", 1.2f, 0.70f, 0.69f, 0.64f) },
+            { "tarpaper", new Def("tar", 2f, 0.25f, 0.25f, 0.26f) },
+            { "wood_grey", new Def("wood", 1.4f, 0.47f, 0.45f, 0.42f) },
+            { "lattice", new Def("lattice", 1.2f, 0.42f, 0.40f, 0.36f) },
             { "roof_flat", new Def("tar", 4f, 0.31f, 0.31f, 0.32f) },
             { "sign_white", new Def("plain", 2f, 0.86f, 0.85f, 0.79f) },
             { "sign_red", new Def("plain", 2f, 0.55f, 0.22f, 0.19f) },
@@ -111,7 +118,7 @@ namespace NovemberForever.Town
         }
 
         /// <summary>Pictures with see-through parts: painted advertisements worn off a wall, lit signs in a window.</summary>
-        static bool IsDecal(string key) { return key == "chainlink" || key.StartsWith("ghost_") || key.StartsWith("neon_") || key.StartsWith("signcut_") || key.StartsWith("signblade_"); }
+        static bool IsDecal(string key) { return key == "chainlink" || key.StartsWith("wear_") || key.StartsWith("moss_") || key.StartsWith("ghost_") || key.StartsWith("neon_") || key.StartsWith("signcut_") || key.StartsWith("signblade_"); }
 
         public static readonly string[] BrickWalls = { "brick_red", "brick_brown", "brick_tan", "brick_grey", "stucco" };
         public static readonly string[] SidingWalls = { "siding_cream", "siding_grey", "siding_green", "siding_blue", "siding_white" };

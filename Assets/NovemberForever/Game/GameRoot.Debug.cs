@@ -43,6 +43,8 @@ namespace NovemberForever.Game
         void UpdateDebugKeys(Keyboard keys)
         {
             if (keys.f3Key.wasPressedThisFrame) { DebugOpen = !DebugOpen; debugScroll = 0; }
+            if (keys.f6Key.wasPressedThisFrame && dayNight != null && dayNight.enabled) Toast(dayNight.CyclePreview());
+            UpdateThoughtsKeys(keys);
             if (!DebugOpen) return;
             float step = 0;
             if (keys.pageDownKey.isPressed) step += 1400f * Time.unscaledDeltaTime;
