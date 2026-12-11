@@ -93,6 +93,7 @@ namespace NovemberForever.Game
                 if (anchors != null) townAnchors = anchors.transform;
             }
             if (townAnchors == null) BuildFallbackGround();
+            else BuildTownMap();
 
             // A place the town does not have a spot for yet cannot be somewhere to meet: nobody could get there.
             var missing = new System.Collections.Generic.List<string>();
@@ -140,9 +141,8 @@ namespace NovemberForever.Game
             Vector3 spawn = AnchorPosition(startPlace != null && HasAnchor(startPlace) ? startPlace : "player_spawn");
             if (loaded && Session.HasPlayerPosition)
             {
-                var saved = new Vector3(Session.PlayerX, spawn.y + 3f, Session.PlayerZ);
-                RaycastHit ground;
-                spawn = Physics.Raycast(saved, Vector3.down, out ground, 20f) ? ground.point : spawn;
+                Vector3 ground;
+                if (GroundAt(Session.PlayerX, Session.PlayerZ, out ground)) spawn = ground;
             }
             Player.Teleport(spawn + Vector3.up * 0.1f, 90f);
 
@@ -182,7 +182,7 @@ namespace NovemberForever.Game
 
             UpdateLife();
 
-            Player.InputEnabled = !Typing && !menuOpen && !sleeping && WaitPlace == null && !ListOpen && !PhoneOpen && payDue == null;
+            Player.InputEnabled = !Typing && !menuOpen && !sleeping && WaitPlace == null && !ListOpen && !PhoneOpen && !MapOpen && payDue == null;
             Player.Coast = Typing;
             if (GetComponent<Autoplay>() == null)
                 Cursor.lockState = Player.InputEnabled ? CursorLockMode.Locked : CursorLockMode.None;
@@ -197,6 +197,7 @@ namespace NovemberForever.Game
             if (keys != null) UpdateDebugKeys(keys);
             if (keys == null || sleeping) return;
             if (WaitPlace != null) { UpdateWaitChooser(keys); return; }
+            if (MapOpen) { UpdateMap(keys); return; }
             if (ListOpen) { UpdateList(keys); return; }
             if (PhoneOpen) { UpdatePhone(keys); return; }
             if (payDue != null) { UpdatePay(keys); return; }
@@ -216,8 +217,33 @@ namespace NovemberForever.Game
                 else if (keys.digit3Key.wasPressedThisFrame || keys.numpad3Key.wasPressedThisFrame) PickSuggestion(2);
             }
             if (keys.tabKey.wasPressedThisFrame && !Typing) OpenPhone();
+            if (keys.mKey.wasPressedThisFrame && !Typing) OpenMap();
             if (keys.gKey.wasPressedThisFrame && !Typing && !Waiting && OwedToPartner() != null) OpenPay(OwedToPartner());
             if (keys.f5Key.wasPressedThisFrame) { SaveNow(); Toast("Saved."); }
+        }
+
+        /// <summary>
+        /// Where a person could stand at x, z. The town has hills, so look down from high above, and
+        /// take the lowest surface with room to stand on it: a floor rather than the roof over it.
+        /// </summary>
+        bool GroundAt(float x, float z, out Vector3 point)
+        {
+            point = Vector3.zero;
+            var hits = Physics.RaycastAll(new Vector3(x, 500f, z), Vector3.down, 1000f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            System.Array.Sort(hits, (a, b) => a.point.y.CompareTo(b.point.y));
+            foreach (var hit in hits)
+            {
+                if (Player != null && hit.collider.transform.IsChildOf(Player.transform)) continue;
+                if (hit.normal.y < 0.5f) continue;   // a wall or a steep face, not somewhere to stand
+                Vector3 feet = hit.point + Vector3.up * 0.4f, head = hit.point + Vector3.up * 1.5f;
+                bool blocked = false;
+                foreach (var c in Physics.OverlapCapsule(feet, head, 0.3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                    if (Player == null || !c.transform.IsChildOf(Player.transform)) { blocked = true; break; }
+                if (blocked) continue;
+                point = hit.point;
+                return true;
+            }
+            return false;
         }
 
         // ---- What the player can do ----
@@ -269,7 +295,7 @@ namespace NovemberForever.Game
                 bool near = actor.Visible && Vector3.Distance(Player.transform.position, actor.transform.position) < GreetRange;
                 if (!near) { nearby.Remove(actor.Id); continue; }
                 if (!nearby.Add(actor.Id)) continue;
-                if (Partner != null || Waiting || Greeter != null || WaitPlace != null || ListOpen || PhoneOpen) continue;
+                if (Partner != null || Waiting || Greeter != null || WaitPlace != null || ListOpen || PhoneOpen || MapOpen) continue;
                 string line = Session.Residents.TryGreet(actor.Id);
                 if (line == null) continue;
                 Greeter = actor;

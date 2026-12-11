@@ -1,7 +1,7 @@
 {
   "name": "NovemberForever.Game",
   "rootNamespace": "NovemberForever.Game",
-  "references": ["NovemberForever.Sim", "Unity.InputSystem"],
+  "references": ["NovemberForever.Sim", "NovemberForever.Town", "Unity.InputSystem"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
