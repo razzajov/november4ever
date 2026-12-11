@@ -28,6 +28,9 @@ LONG = {"car_1": 4.5, "car_2": 4.6, "car_3": 5.2, "car_4": 4.3, "car_5": 4.6, "c
 
 # Models that came out worse than a hand-built piece (trees are also far too heavy for how many the town plants): left out, the town keeps the built one.
 SKIP = {"shrub", "car_lift", "fryer", "ac_unit", "pallets", "tree", "tree_2"}
+# Boxy furniture the generator crumpled: built by hand in furniture.py instead. Left as they are, not deleted.
+HANDMADE = {"register", "washer", "dryer", "fridge", "filing_cabinet", "lockers", "lunch_table", "bus_seat", "cooler",
+            "vending", "water_cooler", "arcade"}
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 out_dir = Path(argv[0]) if argv else HERE.parents[2] / "Assets" / "Town" / "Props"
@@ -202,6 +205,8 @@ def render_check(obj, path):
 
 report = []
 for name in names:
+    if name in HANDMADE:
+        continue
     if name in SKIP:
         for ext in (".fbx", ".png"):
             (out_dir / (name + ext)).unlink(missing_ok=True)
