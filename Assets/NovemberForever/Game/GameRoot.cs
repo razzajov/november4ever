@@ -194,6 +194,7 @@ namespace NovemberForever.Game
             }
 
             if (!sleeping) UpdateGreetings();
+            if (!sleeping) UpdateLocalChatter();
             if (keys != null) UpdateDebugKeys(keys);
             if (keys == null || sleeping) return;
             if (WaitPlace != null) { UpdateWaitChooser(keys); return; }
@@ -519,6 +520,7 @@ namespace NovemberForever.Game
             Waiting = false;
             payDue = null;
             portraitHold = Time.unscaledTime + 3f;
+            OverhearConversation(actor, new List<Turn>(Session.Conversation.Turns));
             RememberAndSave(reason);
         }
 

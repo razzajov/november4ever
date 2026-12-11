@@ -116,6 +116,18 @@ namespace NovemberForever.Game
             {
                 var t = log[i];
                 ThoughtsLine(t.When + (t.ByText ? ", by text" + (t.Arrives != null ? " (reaches you " + t.Arrives + ")" : "") : ""), thoughtsFaint, ThoughtsDim, shown == 0 ? 4f : 12f);
+                if (t.Overheard != null)
+                {
+                    // Not said to the player: something they caught while others talked.
+                    ThoughtsLine("Overheard " + t.Overheard + ", last heard:", thoughtsFaint, ThoughtsDim, 2f);
+                    ThoughtsLine(t.After, thoughtsText, new Color(0.93f, 0.93f, 0.9f, 0.8f));
+                    if (t.Failed) { ThoughtsLine("(The model's reply could not be used, so they made nothing of it.)", thoughtsText, ThoughtsRed); continue; }
+                    ThoughtsLine("thinks: " + t.Think, thoughtsThink, ThoughtsBlue);
+                    if (t.Say.Length > 0) ThoughtsLine(def.Name + " (under their breath): " + t.Say, thoughtsText, SubtitleYellow);
+                    ThoughtsLine("mood " + t.Mood + (t.FeelCounted != 0 ? "      feel " + ThoughtsSigned(t.FeelCounted) : "") + "      warmth " + t.Warmth + ", trust " + t.Trust,
+                        thoughtsPill, t.FeelCounted > 0 ? ThoughtsGreen : t.FeelCounted < 0 ? ThoughtsRed : ThoughtsDim);
+                    continue;
+                }
                 if (!string.IsNullOrEmpty(t.After)) ThoughtsLine("You: " + t.After, thoughtsText, new Color(0.93f, 0.93f, 0.9f, 0.8f));
                 if (t.Failed) { ThoughtsLine("(The model's reply could not be used, so a stock line was said and nothing changed.)", thoughtsText, ThoughtsRed); continue; }
                 ThoughtsLine(t.Think.Length > 0 ? "thinks: " + t.Think : "thinks: (no thought came back)", thoughtsThink, ThoughtsBlue);
@@ -147,6 +159,12 @@ namespace NovemberForever.Game
                 ThoughtsLine("Lately in " + def.Name + "'s life", thoughtsHead, SubtitleYellow, 16f);
                 for (int i = state.Lately.Count - 1; i >= Mathf.Max(0, state.Lately.Count - 3); i--)
                     ThoughtsLine("- " + state.Lately[i], thoughtsText, ThoughtsBody, 1f);
+            }
+            if (state.Overheard.Count > 0)
+            {
+                ThoughtsLine("What " + def.Name + " overheard lately", thoughtsHead, SubtitleYellow, 16f);
+                for (int i = state.Overheard.Count - 1; i >= 0; i--)
+                    ThoughtsLine("- " + state.Overheard[i], thoughtsText, ThoughtsBody, 1f);
             }
 
             if (def.Private.Count > 0)
