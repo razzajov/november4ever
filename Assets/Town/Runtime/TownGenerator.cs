@@ -74,7 +74,7 @@ namespace NovemberForever.Town
         readonly Dictionary<Color, Material> _signMats = new Dictionary<Color, Material>();
         /// <summary>How long the last NavMesh bake took, for the verify report.</summary>
         public static long LastNavMeshMs;
-        Transform _hubs, _facades, _props, _anchors, _blockers, _scenery;
+        Transform _hubs, _facades, _props, _anchors, _blockers, _scenery, _lamps;
         Font _font;
 
         TownGenerator(TownLayout layout, Transform root, TownKit kit)
@@ -115,6 +115,7 @@ namespace NovemberForever.Town
             _props = Container("Props", true);
             _scenery = Container("Scenery", true);
             _anchors = Container("TownAnchors", false);
+            _lamps = Container("Streetlights", false);   // one empty marker per street light, for the night lighting
             var anchors = _anchors.gameObject.AddComponent<TownAnchors>();
 
             Ways();
@@ -988,6 +989,13 @@ namespace NovemberForever.Town
                 float gx = TownTerrain.Height(pos.x + 1f, pos.z) - TownTerrain.Height(pos.x - 1f, pos.z);
                 float gz = TownTerrain.Height(pos.x, pos.z + 1f) - TownTerrain.Height(pos.x, pos.z - 1f);
                 rot = Quaternion.FromToRotation(Vector3.up, new Vector3(-gx * 0.5f, 1f, -gz * 0.5f).normalized) * rot;
+            }
+            if (kind == "streetlight")
+            {
+                var marker = new GameObject("streetlight").transform;
+                marker.SetParent(_lamps, false);
+                marker.localPosition = pos;
+                marker.localRotation = rot;
             }
             var prefab = _kit != null ? _kit.Piece(kind, Mathf.RoundToInt(pos.x * 7.3f) * 31 + Mathf.RoundToInt(pos.z * 3.7f)) : null;
             if (prefab != null)
