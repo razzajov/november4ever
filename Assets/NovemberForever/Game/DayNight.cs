@@ -1,0 +1,356 @@
+using System.Collections.Generic;
+using NovemberForever.Sim;
+using UnityEngine;
+
+namespace NovemberForever.Game
+{
+    /// <summary>
+    /// Turns the clock into light. Fog, sky, ambient and the overcast sun follow daylight.json; at
+    /// dusk the sodium street lamps strike one by one, windows glow, and rooms keep their lights on
+    /// while they are open. Only the nearest lamps cast real light; every lamp gets a haze in the
+    /// fog and a pool on the pavement, which costs next to nothing. All numbers come from the data.
+    /// </summary>
+    public sealed class DayNight : MonoBehaviour
+    {
+        /// <summary>Times F6 steps through, to look at the town at another hour without moving the clock.</summary>
+        static readonly string[] PreviewTimes = { "07:15", "12:00", "16:50", "17:30", "20:00", "02:00" };
+
+        GameRoot root;
+        Daylight daylight;
+        Camera cam;
+        Light sun;
+        Material sky;
+        int preview = -1;
+
+        sealed class Lamp
+        {
+            public Vector3 Head;
+            public int Seed;
+            public float Level;
+            public Renderer Haze, Core, Pool;
+        }
+
+        sealed class Room
+        {
+            public string Id;
+            public Light Light;
+            public float Level;
+        }
+
+        sealed class Glass
+        {
+            public Material Material;
+            public float Threshold;
+            public bool Fitting;
+        }
+
+        readonly List<Lamp> lamps = new List<Lamp>();
+        readonly List<Light> lampLights = new List<Light>();
+        readonly List<Room> rooms = new List<Room>();
+        readonly List<Glass> glass = new List<Glass>();
+        MaterialPropertyBlock block;
+        Transform holder;
+        float nextPick;
+
+        static readonly int ColorId = Shader.PropertyToID("_Color");
+        static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+        static readonly Color WindowWarm = new Color(1.0f, 0.74f, 0.45f);
+
+        public void Init(GameRoot game, Camera camera, Transform anchors)
+        {
+            root = game;
+            cam = camera;
+            daylight = game.Session.Daylight;
+            if (daylight == null) { Debug.Log("[light] No daylight.json: the town stays at its fixed overcast light."); enabled = false; return; }
+            block = new MaterialPropertyBlock();
+            holder = new GameObject("NightLights").transform;
+
+            sun = RenderSettings.sun;
+            if (sun == null)
+            {
+                foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+                    if (l.type == LightType.Directional) { sun = l; break; }
+            }
+            if (sun == null)
+            {
+                sun = new GameObject("Sun").AddComponent<Light>();
+                sun.type = LightType.Directional;
+                sun.shadows = LightShadows.None;
+                RenderSettings.sun = sun;
+            }
+            sky = RenderSettings.skybox;
+            if (sky != null && !sky.HasProperty("_Horizon")) sky = null;
+
+            BuildLamps();
+            if (anchors != null) BuildRooms(anchors);
+            FindGlass();
+            Debug.Log("[light] " + lamps.Count + " street lamps, " + rooms.Count + " lit rooms, " + glass.Count + " window materials.");
+            Apply(true);
+        }
+
+        /// <summary>Steps the preview to the next hour, or back to the clock. Returns what to tell the player.</summary>
+        public string CyclePreview()
+        {
+            preview++;
+            if (preview >= PreviewTimes.Length) { preview = -1; return "Light follows the clock again"; }
+            return "Light preview: " + PreviewTimes[preview] + " (F6 for the next, the clock is not moved)";
+        }
+
+        double Minute()
+        {
+            if (preview >= 0) return TimeUtil.ParseHm(PreviewTimes[preview]);
+            return root.Session.Clock.MinuteOfDay;
+        }
+
+        void LateUpdate() { Apply(false); }
+
+        void Apply(bool first)
+        {
+            double minute = Minute();
+            var s = daylight.At(minute);
+
+            Color fog = Rgb(s.Fog), skyTop = Rgb(s.Sky), ambient = Rgb(s.Ambient);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = fog;
+            RenderSettings.fogDensity = s.FogDensity;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = ambient;
+            if (sky != null) { sky.SetColor("_Horizon", fog); sky.SetColor("_Zenith", skyTop); }
+            if (cam != null) cam.backgroundColor = fog;
+
+            sun.color = Rgb(s.Sun);
+            sun.intensity = s.SunIntensity;
+            sun.shadows = LightShadows.None;
+            sun.transform.rotation = Quaternion.Euler(s.SunHeight, s.SunHeading + 180f, 0f);
+
+            UpdateLamps(minute, first);
+            UpdateRooms(minute, s.Rooms, first);
+            UpdateGlass(s.Windows, s.Rooms);
+        }
+
+        // ---- Street lamps --------------------------------------------------------------------
+
+        void BuildLamps()
+        {
+            var markers = GameObject.Find("Streetlights");
+            if (markers == null) return;
+            var head = new Vector3(daylight.Lamps.Head[0], daylight.Lamps.Head[1], daylight.Lamps.Head[2]);
+            var glowMat = Resources.Load<Material>("NightGlow");
+            Material haze = GlowMaterial(glowMat, 2.6f, 1f, 0.65f);
+            Material core = GlowMaterial(glowMat, 1.4f, 1f, 0.85f);
+            Material pool = GlowMaterial(glowMat, 1.7f, 0f, 0f);
+
+            foreach (Transform m in markers.transform)
+            {
+                var lamp = new Lamp { Head = m.TransformPoint(head) };
+                lamp.Seed = Mathf.RoundToInt(lamp.Head.x * 13.1f) * 7919 + Mathf.RoundToInt(lamp.Head.z * 7.7f);
+                lamp.Haze = Quad("Haze", haze, lamp.Head + Vector3.down * 0.25f, Quaternion.identity, 4.2f);
+                lamp.Core = Quad("Core", core, lamp.Head + Vector3.down * 0.1f, Quaternion.identity, 0.9f);
+                RaycastHit hit;
+                float groundY = m.position.y;
+                if (Physics.Raycast(lamp.Head + Vector3.down * 0.5f, Vector3.down, out hit, 12f, ~0, QueryTriggerInteraction.Ignore)) groundY = hit.point.y;
+                lamp.Pool = Quad("Pool", pool, new Vector3(lamp.Head.x, groundY + 0.05f, lamp.Head.z), Quaternion.Euler(90f, 0f, 0f), 11f);
+                lamps.Add(lamp);
+            }
+
+            for (int i = 0; i < Mathf.Max(0, daylight.Lamps.Nearest); i++)
+            {
+                var l = new GameObject("LampLight").AddComponent<Light>();
+                l.transform.SetParent(holder, false);
+                l.type = LightType.Point;
+                l.shadows = LightShadows.None;
+                l.range = daylight.Lamps.Range;
+                l.enabled = false;
+                lampLights.Add(l);
+            }
+        }
+
+        static Material GlowMaterial(Material template, float falloff, float billboard, float fogKeep)
+        {
+            Material m;
+            if (template != null) m = new Material(template);
+            else
+            {
+                var shader = Shader.Find("NovemberForever/NightGlow");
+                if (shader == null) return null;
+                m = new Material(shader);
+            }
+            m.SetFloat("_Falloff", falloff);
+            m.SetFloat("_Billboard", billboard);
+            m.SetFloat("_FogKeep", fogKeep);
+            m.hideFlags = HideFlags.DontSave;
+            return m;
+        }
+
+        Renderer Quad(string name, Material material, Vector3 at, Quaternion rotation, float size)
+        {
+            if (material == null) return null;
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            DestroyImmediate(q.GetComponent<Collider>());
+            q.name = name;
+            q.transform.SetParent(holder, false);
+            q.transform.position = at;
+            q.transform.rotation = rotation;
+            q.transform.localScale = Vector3.one * size;
+            var r = q.GetComponent<Renderer>();
+            r.sharedMaterial = material;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.enabled = false;
+            return r;
+        }
+
+        void UpdateLamps(double minute, bool first)
+        {
+            if (lamps.Count == 0) return;
+            foreach (var lamp in lamps)
+            {
+                float level = daylight.LampLevel(minute, lamp.Seed);
+                bool changed = first || Mathf.Abs(level - lamp.Level) > 0.002f;
+                lamp.Level = level;
+                if (!changed) continue;
+                var c = Rgb(daylight.LampColor(level));
+                SetGlow(lamp.Haze, c * (0.55f * level));
+                SetGlow(lamp.Core, c * (1.6f * level));
+                SetGlow(lamp.Pool, c * (0.32f * level));
+            }
+
+            // The nearest lit lamps get the real lights. Re-picked a few times a second, not every frame.
+            if (Time.unscaledTime < nextPick && !first) { RefreshLampLights(); return; }
+            nextPick = Time.unscaledTime + 0.3f;
+            Vector3 from = cam != null ? cam.transform.position : Vector3.zero;
+            lamps.Sort((a, b) => (a.Head - from).sqrMagnitude.CompareTo((b.Head - from).sqrMagnitude));
+            for (int i = 0; i < lampLights.Count; i++)
+            {
+                var l = lampLights[i];
+                if (i >= lamps.Count || lamps[i].Level <= 0f) { l.enabled = false; continue; }
+                l.transform.position = lamps[i].Head + Vector3.down * 0.35f;
+            }
+            RefreshLampLights();
+        }
+
+        void RefreshLampLights()
+        {
+            for (int i = 0; i < lampLights.Count; i++)
+            {
+                var l = lampLights[i];
+                if (i >= lamps.Count || lamps[i].Level <= 0f) { l.enabled = false; continue; }
+                l.enabled = true;
+                l.color = Rgb(daylight.LampColor(lamps[i].Level));
+                l.intensity = daylight.Lamps.Intensity * lamps[i].Level;
+            }
+        }
+
+        void SetGlow(Renderer r, Color c)
+        {
+            if (r == null) return;
+            bool on = c.maxColorComponent > 0.001f;
+            r.enabled = on;
+            if (!on) return;
+            block.SetColor(ColorId, c);
+            r.SetPropertyBlock(block);
+        }
+
+        // ---- Rooms ---------------------------------------------------------------------------
+
+        void BuildRooms(Transform anchors)
+        {
+            foreach (Transform a in anchors)
+            {
+                if (!a.name.EndsWith("_inside")) continue;
+                string id = a.name.Substring(0, a.name.Length - "_inside".Length);
+                var door = anchors.Find(id + "_door");
+                // The inside anchor stands near the back wall and the door anchor on the pavement, so halfway is mid-room.
+                Vector3 at = door != null ? Vector3.Lerp(a.position, new Vector3(door.position.x, a.position.y, door.position.z), 0.45f) : a.position;
+                var l = new GameObject("RoomLight_" + id).AddComponent<Light>();
+                l.transform.SetParent(holder, false);
+                l.transform.position = at + Vector3.up * daylight.Rooms.Height;
+                l.type = LightType.Point;
+                l.shadows = LightShadows.None;
+                l.range = daylight.Rooms.Range;
+                l.color = Rgb(daylight.Rooms.Color);
+                l.enabled = false;
+                rooms.Add(new Room { Id = id, Light = l });
+            }
+        }
+
+        void UpdateRooms(double minute, float strength, bool first)
+        {
+            float step = first ? 1f : Mathf.Clamp01(Time.unscaledDeltaTime * 3f);
+            foreach (var r in rooms)
+            {
+                float target = daylight.RoomOpen(r.Id, minute) ? 1f : 0f;
+                r.Level = Mathf.MoveTowards(r.Level, target, step);
+                float intensity = daylight.Rooms.Intensity * strength * r.Level;
+                r.Light.enabled = intensity > 0.01f;
+                r.Light.intensity = intensity;
+            }
+        }
+
+        // ---- Windows -------------------------------------------------------------------------
+
+        /// <summary>
+        /// Window and shop-front pictures, and the light fittings inside rooms. Each window picture is
+        /// one shared material, so each gets its own point in the evening at which it lights: as the
+        /// night goes on the town's windows go dark a few kinds at a time rather than all at once.
+        /// </summary>
+        void FindGlass()
+        {
+            var seen = new HashSet<Material>();
+            foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (r.transform.IsChildOf(holder)) continue;
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (m == null || !seen.Add(m) || !m.HasProperty(EmissionId)) continue;
+                    string n = m.name;
+                    bool fitting = n == "Town_light";
+                    if (!fitting && n.IndexOf("win_", System.StringComparison.Ordinal) < 0 && n.IndexOf("shop_", System.StringComparison.Ordinal) < 0) continue;
+                    m.EnableKeyword("_EMISSION");
+                    m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                    if (m.HasProperty("_EmissionMap") && m.HasProperty("_BaseMap")) m.SetTexture("_EmissionMap", m.GetTexture("_BaseMap"));
+                    if (m.HasProperty("_EmissionMap") && m.HasProperty("_BaseMap")) m.SetTextureScale("_EmissionMap", m.GetTextureScale("_BaseMap"));
+                    m.SetColor(EmissionId, Color.black);
+                    glass.Add(new Glass { Material = m, Fitting = fitting, Threshold = fitting ? 0f : 0.05f + 0.9f * (float)Daylight.Jitter(StableHash(n)) });
+                }
+            }
+        }
+
+        void UpdateGlass(float windows, float rooms)
+        {
+            foreach (var g in glass)
+            {
+                Color c;
+                if (g.Fitting) c = Color.white * (0.9f * rooms);
+                else
+                {
+                    // Lit once the evening passes this window's own point, with a short fade.
+                    float on = Mathf.Clamp01((windows - g.Threshold) / 0.12f + 0.5f) * Mathf.Clamp01(windows * 4f);
+                    c = WindowWarm * (0.85f * on);
+                }
+                g.Material.SetColor(EmissionId, c);
+            }
+        }
+
+        void OnDestroy()
+        {
+            // Window materials are shared with the town: leave them as they were found.
+            foreach (var g in glass)
+                if (g.Material != null) { g.Material.SetColor(EmissionId, Color.black); g.Material.DisableKeyword("_EMISSION"); }
+        }
+
+        /// <summary>The same number for the same name on every run, unlike string.GetHashCode.</summary>
+        static int StableHash(string s)
+        {
+            unchecked
+            {
+                int h = (int)2166136261;
+                foreach (char ch in s) h = (h ^ ch) * 16777619;
+                return h;
+            }
+        }
+
+        static Color Rgb(float[] c) { return new Color(c[0], c[1], c[2], 1f); }
+    }
+}

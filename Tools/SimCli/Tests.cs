@@ -69,6 +69,7 @@ namespace NovemberForever.SimCli
         public static async Task<int> Run()
         {
             Clock();
+            DaylightCycle();
             LocalFiles();
             Waiting();
             await Greetings();
@@ -87,6 +88,50 @@ namespace NovemberForever.SimCli
             await Life();
             Console.WriteLine(passed + " checks passed, " + failed + " failed.");
             return failed == 0 ? 0 : 1;
+        }
+
+        /// <summary>The day's light, read from daylight.json, with no graphics.</summary>
+        static void DaylightCycle()
+        {
+            string root = Path.GetDirectoryName(EnvFile.FindUpwards(Directory.GetCurrentDirectory(), "CLAUDE.md", 6));
+            var d = Daylight.Load(Path.Combine(root, "Assets", "StreamingAssets", "Data"));
+            Check(d != null, "daylight.json loads");
+            if (d == null) return;
+            Func<Daylight.Sample, float> bright = s => s.Ambient[0] + s.Ambient[1] + s.Ambient[2];
+            var noon = d.At(12 * 60);
+            var midnight = d.At(0);
+            var dusk = d.At(17 * 60 + 10);
+            Check(bright(noon) > bright(dusk) && bright(dusk) > bright(midnight), "noon is brighter than dusk, dusk brighter than midnight");
+            Check(noon.Day > 0.9f && midnight.Day == 0f, "day factor is full at noon and nothing at midnight");
+            Check(noon.Windows == 0f && d.At(20 * 60).Windows > 0.9f, "windows are dark at noon and lit in the evening");
+            var late = d.At(1439.9);
+            Check(Math.Abs(late.Fog[0] - midnight.Fog[0]) < 0.01f, "the light wraps smoothly past midnight");
+            Check(d.At(-60).Fog[0] == d.At(23 * 60).Fog[0], "a time before midnight wraps to the night before");
+
+            int lit = 0, dark = 0;
+            for (int seed = 0; seed < 50; seed++)
+            {
+                if (d.LampLevel(21 * 60, seed) >= 1f) lit++;
+                if (d.LampLevel(12 * 60, seed) == 0f) dark++;
+            }
+            Check(lit == 50 && dark == 50, "every lamp is on at nine at night and off at noon");
+            int on = TimeUtil.ParseHm(d.Lamps.On);
+            var levels = new HashSet<float>();
+            for (int seed = 0; seed < 20; seed++) levels.Add(d.LampLevel(on + 4, seed));
+            Check(levels.Count > 3, "lamps strike one by one, not all together");
+            Check(d.LampLevel(on + 1, 7) <= d.LampLevel(on + 6, 7), "a lamp only gets brighter as it warms up");
+            var cold = d.LampColor(0.05f); var warm = d.LampColor(1f);
+            Check(cold[1] < warm[1], "a striking sodium lamp is redder than a warm one");
+            Check(d.LampLevel(7 * 60 + 40, 3) == 0f && d.LampLevel(7 * 60, 3) > 0f, "lamps go off after the morning switch time");
+
+            Check(d.RoomOpen("bodega", 23 * 60 + 50) && d.RoomOpen("bodega", 10) && !d.RoomOpen("bodega", 3 * 60), "Sunny's stays lit past midnight and is dark at three");
+            Check(!d.RoomOpen("library", 22 * 60) && d.RoomOpen("library", 12 * 60), "the library is dark at ten at night");
+            Check(d.RoomOpen("somewhere_unlisted", 3 * 60), "a room with no hours keeps its lights on");
+
+            var bad = Json.Parse<Daylight>("{\"keys\":[{\"at\":\"25:00\",\"fog\":[0,0,0],\"sky\":[0,0,0],\"ambient\":[0,0,0],\"sun\":[0,0,0]},{\"at\":\"01:00\",\"fog\":[0,0,0],\"sky\":[0,0,0],\"ambient\":[0,0,0],\"sun\":[0,0,0]}]}");
+            Check(bad.Prepare() != null, "a key at a time that does not exist is refused");
+            var bright2 = Json.Parse<Daylight>("{\"keys\":[{\"at\":\"00:00\",\"fog\":[2,0,0],\"sky\":[0,0,0],\"ambient\":[0,0,0],\"sun\":[0,0,0]},{\"at\":\"01:00\",\"fog\":[0,0,0],\"sky\":[0,0,0],\"ambient\":[0,0,0],\"sun\":[0,0,0]}]}");
+            Check(bright2.Prepare() != null, "a colour above 1 is refused");
         }
 
         static void Clock()

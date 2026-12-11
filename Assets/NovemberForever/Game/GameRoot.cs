@@ -36,6 +36,7 @@ namespace NovemberForever.Game
         readonly Dictionary<string, Vector3> fallbackAnchors = new Dictionary<string, Vector3>();
         Transform townAnchors;
         Camera cam;
+        DayNight dayNight;
         bool menuOpen;
         bool sleeping;
         bool typedWhileWalking;
@@ -155,6 +156,10 @@ namespace NovemberForever.Game
             cam.farClipPlane = 400f;
             camObject.AddComponent<AudioListener>();
             camObject.AddComponent<FollowCamera>().Target = Player;
+
+            // Light follows the clock: day, dusk, sodium lamps at night.
+            dayNight = gameObject.AddComponent<DayNight>();
+            dayNight.Init(this, cam, townAnchors);
 
             // Locals.
             int index = 0;
