@@ -118,6 +118,7 @@ namespace NovemberForever.Sim
             }
             g.Conversation = new ConversationEngine(g.Residents, llm, dataDir);
             g.Conversation.Game = g;
+            g.Conversation.SetIntent = (id, kind, reason) => g.Residents.SetIntent(id, kind, reason, "overheard");
             g.SavePath = savePath;
             g.Tick();
             return g;
@@ -321,6 +322,7 @@ namespace NovemberForever.Sim
             if (!Phone.CanText(with)) throw new InvalidOperationException("No number for " + with);
             string line = ConversationEngine.CleanPlayerLine(text);
             if (line.Length == 0) return null;
+            Phone.CancelReachOut(with);   // The player got there first.
             Phone.AddFromPlayer(with, line);
             double deliver = Clock.AbsMinute + Phone.ReplyDelay(with);
             var reply = await Conversation.Text(with, Phone.Thread(with), deliver, cancel).ConfigureAwait(true);

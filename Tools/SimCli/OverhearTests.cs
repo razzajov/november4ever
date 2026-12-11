@@ -68,6 +68,15 @@ namespace NovemberForever.SimCli
             Check(junk.Aside == null && junk.Remember == null && junk.Intent == "none", "a long mutter, a junk memory and an unknown intent are dropped");
 
             // Wanting to do something about it goes to whoever owns intentions, when anyone does.
+            var wired = g.Conversation.SetIntent;
+            Check(wired != null, "the session wires overheard intents to the residents");
+            if (wired != null)
+            {
+                e.Warmth = Math.Max(e.Warmth, 50);
+                Check(wired("elena", "seek", "I should talk to Riley.") == null && g.Residents.ActiveIntent("elena").Source == "overheard", "an overheard intent reaches the residents, marked overheard");
+                g.Residents.SetIntent("elena", "none", null, null);
+            }
+            g.Conversation.SetIntent = null;
             llm.Replies.Enqueue(Heard("I should talk to Riley.", "neutral", 0, null, null, "seek"));
             var noHook = await g.Conversation.Overhear("elena", "diner", heard, true, new[] { "tyler" });
             Check(noHook.Intent == "seek" && noHook.Notes.Exists(n => n.Contains("nothing acts on that yet")), "with nothing to act on it, the intent is only noted");

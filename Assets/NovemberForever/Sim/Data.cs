@@ -203,6 +203,12 @@ namespace NovemberForever.Sim
         /// <summary>How far texts have moved their warmth today, so a long thread cannot run it up.</summary>
         public int TextFeelDay;
         public int TextFeelTotal;
+        /// <summary>What they mean to do about the player because of what they thought. Kind "none" when nothing.</summary>
+        public Intent Intent = new Intent();
+        /// <summary>The day they last walked over to the player on purpose. 0 for never.</summary>
+        public int SoughtDay;
+        /// <summary>The day they last left somewhere to get away from the player. 0 for never.</summary>
+        public int LeftDay;
         /// <summary>What they overheard lately that was not about the player, in their own words, newest last.</summary>
         public List<string> Overheard = new List<string>();
         /// <summary>How far overhearing the player has moved their warmth today, so eavesdropping cannot run it up.</summary>

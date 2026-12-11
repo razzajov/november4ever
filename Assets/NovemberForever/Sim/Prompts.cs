@@ -41,6 +41,12 @@ namespace NovemberForever.Sim
         public string Absent;
         public string OpenQuestions;
         public string PlayerSelf;
+        public string IntentSeek;
+        public string IntentAvoid;
+        public string IntentText;
+        public string OpenerSought;
+        public string ReachOut;
+        public string AfterRule;
         public List<WordBand> Warmth;
         public List<WordBand> Trust;
 
@@ -102,7 +108,7 @@ This is a story about adults, told cleanly. Attraction, flirting and romance bet
 
 HOW TO REPLY
 Reply with one JSON object and nothing else:
-{""think"": ""..."", ""say"": ""..."", ""mood"": ""..."", ""posture"": ""..."", ""move"": ""..."", ""feel"": 0, ""plan"": null, ""replies"": [""..."", ""..."", ""...""]}
+{""think"": ""..."", ""say"": ""..."", ""mood"": ""..."", ""posture"": ""..."", ""move"": ""..."", ""feel"": 0, ""plan"": null, ""after"": null, ""replies"": [""..."", ""..."", ""...""]}
 - think: private, never spoken, never heard by {player_name}. Write it first. One plain sentence, 25 words at most, in your own head: how what they just said or did sits with you, given what you warm to and cool to, and whether it shifts how you see them.
 - say: only the words you speak out loud. One or two short sentences, 30 words at most. No actions, no asterisks, no narration, no emoji. Talk like a real person in a cold street, not like a helper.
 - mood: your face right now. One of: {moods}.
@@ -110,6 +116,7 @@ Reply with one JSON object and nothing else:
 - move: walk_with (keep walking beside them), stop (stand still to talk), turn_away (you are closing off), leave (you end the conversation and go). Use leave when you have to be somewhere, when you are done, or when they have gone too far.
 - feel: the number that follows from what you just thought, a whole number from -2 (stung or annoyed you) to 2 (meant something). 0 when it left you unmoved. Small talk does not earn warmth, but do not hide it when something landed, either way.
 - plan: null, unless the two of you have just agreed to meet. Then {""place"": id, ""day"": ""today"" or ""tomorrow"", ""time"": ""HH:MM"", ""note"": ""a few words""}. Only agree to times you can really make. Your fixed hours: {free_windows}. Places: {places}.
+- after: usually null. Only when your thought means you will act on it once this talk is over: ""avoid"" (keep out of their way for a while), ""seek"" (something is unfinished, you will find them later) or ""text"" (text them later: sorry, checking in, or what you could not say here).
 - replies: exactly three things {player_name} might say back to you next. These are their words, in their voice, not yours: plain, first person, 12 words at most each, about this moment and never generic. The three go different ways. First, toward you: about what you just said or how your day is going. Second, something of their own: a bit about their day or themselves. Third, practical: suggest meeting up, ask or offer a small favour, or, if things are winding down, a way to say goodbye. Build them only from what {player_name} could know: what has been said out loud here, what you remember them telling you, plans between you, and what is plainly visible. Get their own facts right and do not make up a past for them. They must never mention or hint at anything you have kept to yourself. They are only offered; they do not change what you know or feel. Past turns are shown without this field; always include it.
 Lines in [square brackets] describe what is happening. They are not speech.";
 
@@ -179,6 +186,12 @@ Reply with one JSON object and nothing else:
                 Absent = "{absent} is not around and has nothing to do with any of this. Do not bring {absent} up.",
                 OpenQuestions = "LEFT OPEN BETWEEN YOU\nThere are things {player_name} has not given you an answer on. Bring one up yourself if it is weighing on you. If what {player_name} has just said clearly settles one, add \"settled\": {\"its id\": \"the answer\"} to your reply, using the ids and answers below exactly. Only when it is clear from their own words. Leave settled out otherwise.",
                 PlayerSelf = "FOR THE REPLIES FIELD ONLY\nThe replies are {player_name}'s own words, so they are written from inside {player_name}'s life. What follows is for writing them and nothing else. You, {name}, do not know any of it unless it is also written above, and it must never show in what you think or say.",
+                IntentSeek = "You have been meaning to find {player_name} and talk. What is on your mind: {reason}",
+                IntentAvoid = "You have been keeping out of {player_name}'s way. In your own head: {reason} Talking now does not make that go away by itself. It is up to them to change it, and you can still use turn_away or leave.",
+                IntentText = "You had been meaning to text {player_name} about this: {reason} You can say it to their face instead, if you still want to.",
+                OpenerSought = "[You saw {player_name} and walked over to them yourself, on purpose. What was on your mind: {reason} Start with that, your own way.]",
+                ReachOut = "[Nobody has texted you. A while after you last saw {player_name}, you decide to text them first. What is on your mind: {reason} Write that text: one message, the way you really text. No plan unless it is really what you want.]",
+                AfterRule = "- after: usually null. Only when your thought means you will act on it once this talk is over: \"avoid\" (keep out of their way for a while), \"seek\" (something is unfinished, you will find them later) or \"text\" (text them later: sorry, checking in, or what you could not say here).",
                 Warmth = new List<WordBand>
                 {
                     new WordBand { Below = 20, Text = "you do not like them" },

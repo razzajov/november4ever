@@ -681,6 +681,7 @@ function testTab() {
         h("span", { class: "pill" + (t.feel > 0 ? " share" : t.feel < 0 ? " neg" : "") }, "feel " + (t.feel > 0 ? "+" : "") + t.feel),
         h("span", { class: "pill" + (dw > 0 || dt > 0 ? " share" : dw < 0 || dt < 0 ? " neg" : "") }, "warmth " + moved(t.situation.warmth, before.warmth) + " · trust " + moved(t.situation.trust, before.trust)), h("span", { class: "pill" }, (t.ms / 1000).toFixed(1) + " s")));
     if (t.plan) talk.append(h("div", { class: "note", style: "color:#9fcea7" }, "Plan made: " + t.plan.place + ", day " + t.plan.day + " at " + t.plan.time + (t.plan.note ? " (" + t.plan.note + ")" : "")));
+    if (t.after) talk.append(h("div", { class: "note", style: "color:" + (t.after === "avoid" ? "#e98b80" : "#9fcea7") }, "Afterwards means to " + ({ avoid: "keep out of your way", seek: "come and find you", text: "text you", none: "drop what they meant to do" }[t.after] || t.after) + ". In the game this starts when the conversation ends."));
     if (t.failed) talk.append(h("div", { class: "note" }, "The model's reply could not be used, so a fallback line was said. " + (t.fail_reason || "")));
     for (const p of t.problems || []) if (!t.failed) talk.append(h("div", { class: "note" }, "First try failed and was retried: " + p));
     for (const n of t.notes || []) talk.append(h("div", { class: "note", style: "color:#c9b96a" }, "Game: " + n));

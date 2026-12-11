@@ -321,6 +321,8 @@ namespace NovemberForever.Sim
         public double DeliverAbs;
         public string Text;
         public List<string> Suggestions = new List<string>();
+        /// <summary>A text they decided to send first, not an answer. Dropped if the two meet before it arrives.</summary>
+        public bool ReachOut;
     }
 
     public class PhoneState

@@ -905,7 +905,7 @@ namespace NovemberForever.BrainEditor
         {
             var o = new JObject();
             o["player"] = playerLine;
-            o["speaker"] = r.Speaker; o["say"] = r.Say; o["mood"] = r.Mood; o["posture"] = r.Posture; o["move"] = r.Move; o["feel"] = r.Feel;
+            o["speaker"] = r.Speaker; o["say"] = r.Say; o["mood"] = r.Mood; o["posture"] = r.Posture; o["move"] = r.Move; o["feel"] = r.Feel; o["after"] = r.After;
             if (r.Plan != null)
             {
                 var p = new JObject();
