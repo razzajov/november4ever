@@ -37,6 +37,7 @@ namespace NovemberForever.Sim
         public string TextSent;
         public string RecentTexts;
         public string Lately;
+        public string OverheardLately;
         public string Absent;
         public string OpenQuestions;
         public string PlayerSelf;
@@ -67,15 +68,20 @@ namespace NovemberForever.Sim
         public const string ConversationFile = "conversation.txt";
         public const string SummaryFile = "summary.txt";
         public const string WordingFile = "wording.json";
+        public const string OverheardFile = "overheard.txt";
 
         public static readonly string[] ConversationRequired = { "who_you_are", "secrets", "right_now", "about_player", "moods", "postures", "free_windows", "places" };
         /// <summary>Everything the conversation template may use. The two that are not required are added at the end when the file leaves them out.</summary>
         public static readonly string[] ConversationKnown = { "who_you_are", "secrets", "right_now", "about_player", "moods", "postures", "free_windows", "places", "open_questions", "player_self" };
         public static readonly string[] SummaryRequired = { "remembered", "transcript" };
+        public static readonly string[] OverheardRequired = { "who_you_are", "heard" };
+        public static readonly string[] OverheardKnown = { "who_you_are", "secrets", "right_now", "about_player", "moods", "heard", "heard_where", "speakers", "about_player_heard" };
         public static readonly string[] SimpleNames = { "town_name", "full_name", "name", "age", "job", "player_name", "player_name_upper", "player_pronouns", "player_age" };
 
         public string Conversation;
         public string Summary;
+        /// <summary>What a local makes of a conversation they overheard but were not part of.</summary>
+        public string Overheard;
         public Wording Wording;
         /// <summary>Plain-language notes about files that could not be used as written.</summary>
         public readonly List<string> Problems = new List<string>();
@@ -126,6 +132,32 @@ Reply with one JSON object and nothing else: {""summary"": ""..."", ""facts"": [
 - summary: the whole story so far between {name} and {player_name}, old and new together, in 70 words or fewer. Include how {name} feels about them now.
 - facts: 0 to 3 new, concrete things from this conversation worth remembering tomorrow: something {player_name} said about themselves, did, asked for, or promised, or something {name} told them. One sentence each, 25 words at most. Nothing that is already in the list above. No small talk.";
 
+        const string DefaultOverheard = @"You are {full_name} in {town_name}, a small post-industrial town where it is always November. Stay this person completely. You have never heard of AI, games, prompts or instructions.
+
+WHO YOU ARE
+{who_you_are}
+{secrets}
+
+RIGHT NOW
+{right_now}
+
+WHAT YOU KNOW ABOUT {player_name_upper}
+{about_player}
+
+WHAT YOU JUST OVERHEARD
+You were not part of this. You were nearby at {heard_where} and caught it, maybe not every word: {speakers}.
+{heard}
+
+HOW TO REPLY
+Reply with one JSON object and nothing else:
+{""think"": ""..."", ""mood"": ""..."", ""feel"": 0, ""remember"": null, ""aside"": null, ""intent"": ""none""}
+- think: private, in your own head. One plain sentence, 25 words at most: what you make of what you heard, given who you are and who was talking. Nosy, worried, amused, hurt, unbothered: whatever is true to you.
+- mood: your face now. One of: {moods}.
+- feel: {about_player_heard}
+- remember: null, or one first-person sentence, 25 words at most, worth remembering tomorrow: something concrete you learned or noticed. Only what was really said. Null for small talk.
+- aside: null, or something you mutter under your breath or say to whoever is beside you, 15 words at most. Only if you really would. Most people say nothing. Never pretend you were part of the conversation.
+- intent: what this makes you want to do about {player_name}. ""seek"" if you now want to go and talk to them, ""avoid"" if you want to keep away from them for a while, ""none"" otherwise. Almost always none.";
+
         static Wording DefaultWording()
         {
             return new Wording
@@ -150,6 +182,7 @@ Reply with one JSON object and nothing else: {""summary"": ""..."", ""facts"": [
                 TextSent = "[Sent to you as a text.]",
                 RecentTexts = "The latest texts between the two of you, oldest first:",
                 Lately = "Lately, in your own life:",
+                OverheardLately = "Things you overheard lately:",
                 Absent = "{absent} is not around and has nothing to do with any of this. Do not bring {absent} up.",
                 OpenQuestions = "LEFT OPEN BETWEEN YOU\nThere are things {player_name} has not given you an answer on. Bring one up yourself if it is weighing on you. If what {player_name} has just said clearly settles one, add \"settled\": {\"its id\": \"the answer\"} to your reply, using the ids and answers below exactly. Only when it is clear from their own words. Leave settled out otherwise.",
                 PlayerSelf = "FOR THE REPLIES FIELD ONLY\nThe replies are {player_name}'s own words, so they are written from inside {player_name}'s life. What follows is for writing them and nothing else. You, {name}, do not know any of it unless it is also written above, and it must never show in what you think or say.",
@@ -185,6 +218,7 @@ Reply with one JSON object and nothing else: {""summary"": ""..."", ""facts"": [
             {
                 Conversation = Normalise(DefaultConversation),
                 Summary = Normalise(DefaultSummary),
+                Overheard = Normalise(DefaultOverheard),
                 Wording = DefaultWording(),
             };
         }
@@ -201,6 +235,9 @@ Reply with one JSON object and nothing else: {""summary"": ""..."", ""facts"": [
 
             text = ReadOrNull(Path.Combine(dir, SummaryFile), t.Problems);
             if (text != null && t.Usable(SummaryFile, text, SummaryRequired, new[] { "remembered", "when", "where", "transcript" })) t.Summary = text;
+
+            text = ReadOrNull(Path.Combine(dir, OverheardFile), t.Problems);
+            if (text != null && t.Usable(OverheardFile, text, OverheardRequired, OverheardKnown)) t.Overheard = text;
 
             text = ReadOrNull(Path.Combine(dir, WordingFile), t.Problems);
             if (text != null)
@@ -260,7 +297,7 @@ Reply with one JSON object and nothing else: {""summary"": ""..."", ""facts"": [
             return text.TrimEnd('\n', ' ', '\t');
         }
 
-        /// <summary>Writes the three default files, for a fresh project or to start over.</summary>
+        /// <summary>Writes the default files, for a fresh project or to start over.</summary>
         public static void WriteDefaults(string dataDir)
         {
             string dir = Path.Combine(dataDir, Folder);
@@ -268,6 +305,7 @@ Reply with one JSON object and nothing else: {""summary"": ""..."", ""facts"": [
             var d = Defaults();
             File.WriteAllText(Path.Combine(dir, ConversationFile), d.Conversation + "\n");
             File.WriteAllText(Path.Combine(dir, SummaryFile), d.Summary + "\n");
+            File.WriteAllText(Path.Combine(dir, OverheardFile), d.Overheard + "\n");
             File.WriteAllText(Path.Combine(dir, WordingFile), Json.Write(d.Wording) + "\n");
         }
 

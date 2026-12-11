@@ -36,6 +36,7 @@ namespace NovemberForever.Game
         readonly Dictionary<string, Vector3> fallbackAnchors = new Dictionary<string, Vector3>();
         Transform townAnchors;
         Camera cam;
+        DayNight dayNight;
         bool menuOpen;
         bool sleeping;
         bool typedWhileWalking;
@@ -156,6 +157,10 @@ namespace NovemberForever.Game
             camObject.AddComponent<AudioListener>();
             camObject.AddComponent<FollowCamera>().Target = Player;
 
+            // Light follows the clock: day, dusk, sodium lamps at night.
+            dayNight = gameObject.AddComponent<DayNight>();
+            dayNight.Init(Session.Daylight, () => Session.Clock.MinuteOfDay, cam, townAnchors);
+
             // Locals.
             int index = 0;
             foreach (var id in Session.World.Locals)
@@ -195,6 +200,7 @@ namespace NovemberForever.Game
 
             if (!sleeping) UpdateGreetings();
             if (!sleeping) UpdateIntentions();
+            if (!sleeping) UpdateLocalChatter();
             if (keys != null) UpdateDebugKeys(keys);
             if (keys == null || sleeping) return;
             if (WaitPlace != null) { UpdateWaitChooser(keys); return; }
@@ -522,6 +528,7 @@ namespace NovemberForever.Game
             Waiting = false;
             payDue = null;
             portraitHold = Time.unscaledTime + 3f;
+            OverhearConversation(actor, new List<Turn>(Session.Conversation.Turns));
             RememberAndSave(reason);
         }
 

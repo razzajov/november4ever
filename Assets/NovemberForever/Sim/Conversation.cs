@@ -52,7 +52,7 @@ namespace NovemberForever.Sim
         public string ToText()
         {
             var sb = new StringBuilder();
-            sb.Append("==== ").Append(Kind == "memory" ? "MEMORY" : "LINE").Append(" | ").Append(LocalId).Append(" | ").Append(When).Append(" ====\n");
+            sb.Append("==== ").Append(Kind == "memory" ? "MEMORY" : Kind == "overheard" ? "OVERHEARD" : "LINE").Append(" | ").Append(LocalId).Append(" | ").Append(When).Append(" ====\n");
             if (!string.IsNullOrEmpty(PlayerText)) sb.Append("---- sent as the latest turn ----\n").Append(PlayerText).Append("\n");
             sb.Append("---- result ----\n").Append(Result).Append("\n");
             sb.Append("---- what the checks changed ----\n");
@@ -116,6 +116,11 @@ namespace NovemberForever.Sim
         public readonly ThoughtLog Thoughts = new ThoughtLog();
         /// <summary>Raised after every model call, lines and memory updates alike.</summary>
         public event Action<Trace> Traced;
+        /// <summary>
+        /// Raised as a conversation with the player ends, before the memory call, with the local's
+        /// id, a copy of what was said and the reason. Who else heard it is the game's business.
+        /// </summary>
+        public event Action<string, List<Turn>, string> Finished;
         /// <summary>The session this engine belongs to, for the played life: open questions, texts, the player's own voice. May be null.</summary>
         public GameSession Game;
         /// <summary>When set, every trace is also appended to this file.</summary>
@@ -322,6 +327,7 @@ namespace NovemberForever.Sim
             int feel = feelTotal;
             LocalId = null;
             Turns.Clear();
+            if (Finished != null) Finished(localId, turns, reason);
 
             var state = sim.States[localId];
             state.Conversations++;
@@ -551,6 +557,23 @@ namespace NovemberForever.Sim
         /// </summary>
         public string BuildSystemPrompt(string localId, double textAt)
         {
+            var v = PromptValues(localId, textAt);
+            // A template written before these two blocks existed still gets them, at the end.
+            string template = Templates.Conversation;
+            foreach (var extra in new[] { "open_questions", "player_self" })
+                if (template.IndexOf("{" + extra + "}", StringComparison.Ordinal) < 0 && v[extra].Length > 0) template += "\n\n{" + extra + "}";
+            string filled = PromptTemplates.Fill(template, v);
+            // A template written before "after" existed still offers it.
+            if (template.IndexOf("- after:", StringComparison.Ordinal) < 0) filled += "\n" + PromptTemplates.Fill(Templates.Wording.AfterRule, v);
+            return filled + "\n\n" + ChildSafetyRule(sim.Defs[localId], sim.Player);
+        }
+
+        /// <summary>
+        /// Every value the conversation template can use, built for this local right now (or, with
+        /// textAt at or above zero, for answering a text). Other prompts reuse the same blocks.
+        /// </summary>
+        Dictionary<string, string> PromptValues(string localId, double textAt)
+        {
             var def = sim.Defs[localId];
             var state = sim.States[localId];
             var player = sim.Player;
@@ -605,7 +628,7 @@ namespace NovemberForever.Sim
                   .Append("You are at ").Append(sim.PlaceName(where.Place)).Append(": ").Append(where.Activity).Append(".\n");
                 string what;
                 int mins = sim.MinutesToObligation(localId, out what);
-                if (happening != null && Active) sb.Append(PromptTemplates.Fill(w.JustNow, v, "happening", happening)).Append("\n");
+                if (happening != null && Active && localId == LocalId) sb.Append(PromptTemplates.Fill(w.JustNow, v, "happening", happening)).Append("\n");
                 if (state.GreetingIgnoredDay == sim.Clock.Day && sim.FreshGreeting(localId) == null) sb.Append(PromptTemplates.Fill(w.GreetingIgnored, v)).Append("\n");
                 if (mins == 0) sb.Append(PromptTemplates.Fill(w.WorkingNow, v)).Append("\n");
                 else if (mins > 0 && mins <= 45) sb.Append(PromptTemplates.Fill(w.LeavingSoon, v, "minutes", mins.ToString(), "what", what)).Append("\n");
@@ -615,6 +638,11 @@ namespace NovemberForever.Sim
             {
                 sb.Append(w.Lately).Append("\n");
                 foreach (var line in state.Lately) sb.Append("- ").Append(line).Append("\n");
+            }
+            if (state.Overheard != null && state.Overheard.Count > 0)
+            {
+                sb.Append(w.OverheardLately).Append("\n");
+                foreach (var line in state.Overheard) sb.Append("- ").Append(line).Append("\n");
             }
             v["right_now"] = Block(sb);
 
@@ -675,15 +703,7 @@ namespace NovemberForever.Sim
                 first = false;
             }
             v["places"] = Block(sb);
-
-            // A template written before these two blocks existed still gets them, at the end.
-            string template = Templates.Conversation;
-            foreach (var extra in new[] { "open_questions", "player_self" })
-                if (template.IndexOf("{" + extra + "}", StringComparison.Ordinal) < 0 && v[extra].Length > 0) template += "\n\n{" + extra + "}";
-            string filled = PromptTemplates.Fill(template, v);
-            // A template written before "after" existed still offers it.
-            if (template.IndexOf("- after:", StringComparison.Ordinal) < 0) filled += "\n" + PromptTemplates.Fill(w.AfterRule, v);
-            return filled + "\n\n" + ChildSafetyRule(def, player);
+            return v;
         }
 
         public const int AdultAge = 18;

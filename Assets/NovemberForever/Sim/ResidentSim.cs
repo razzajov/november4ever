@@ -290,7 +290,7 @@ namespace NovemberForever.Sim
             return line;
         }
 
-        static List<string> BarkLines(Newtonsoft.Json.Linq.JToken token)
+        internal static List<string> BarkLines(Newtonsoft.Json.Linq.JToken token)
         {
             var list = new List<string>();
             var array = token as Newtonsoft.Json.Linq.JArray;
@@ -432,6 +432,7 @@ namespace NovemberForever.Sim
                 if (s.Plans == null) s.Plans = new List<Commitment>();
                 if (s.Summary == null) s.Summary = "";
                 if (s.Lately == null) s.Lately = new List<string>();
+                if (s.Overheard == null) s.Overheard = new List<string>();
                 if (s.Appointments == null) s.Appointments = new List<AppointmentDef>();
                 if (s.Intent == null || !Tags.Has(Intents.Kinds, s.Intent.Kind)) s.Intent = new Intent();
                 States[s.Id] = s;

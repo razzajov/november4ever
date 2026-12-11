@@ -209,6 +209,11 @@ namespace NovemberForever.Sim
         public int SoughtDay;
         /// <summary>The day they last left somewhere to get away from the player. 0 for never.</summary>
         public int LeftDay;
+        /// <summary>What they overheard lately that was not about the player, in their own words, newest last.</summary>
+        public List<string> Overheard = new List<string>();
+        /// <summary>How far overhearing the player has moved their warmth today, so eavesdropping cannot run it up.</summary>
+        public int OverheardFeelDay;
+        public int OverheardFeelTotal;
     }
 
     public class Fact
@@ -216,7 +221,7 @@ namespace NovemberForever.Sim
         public int Day;
         public int Minute;
         public string Text;
-        /// <summary>"direct", "gossip" or "plan".</summary>
+        /// <summary>"direct", "gossip", "plan", "life" or "overheard".</summary>
         public string Kind = "direct";
         public bool Pinned;
     }
