@@ -20,6 +20,8 @@ namespace NovemberForever.Sim
         public int Feel;
         public Commitment Plan;
         public string PlanRejected;
+        /// <summary>What they mean to do about the player once this is over, from Intents.Kinds, or null. Proposed only.</summary>
+        public string After;
         /// <summary>Three things the player might say next. Offered, never applied to any state.</summary>
         public List<string> Replies = new List<string>();
         /// <summary>What the checks changed or threw out, in plain words. For the debug view.</summary>
@@ -50,7 +52,7 @@ namespace NovemberForever.Sim
         public string ToText()
         {
             var sb = new StringBuilder();
-            sb.Append("==== ").Append(Kind == "memory" ? "MEMORY" : "LINE").Append(" | ").Append(LocalId).Append(" | ").Append(When).Append(" ====\n");
+            sb.Append("==== ").Append(Kind == "memory" ? "MEMORY" : Kind == "overheard" ? "OVERHEARD" : "LINE").Append(" | ").Append(LocalId).Append(" | ").Append(When).Append(" ====\n");
             if (!string.IsNullOrEmpty(PlayerText)) sb.Append("---- sent as the latest turn ----\n").Append(PlayerText).Append("\n");
             sb.Append("---- result ----\n").Append(Result).Append("\n");
             sb.Append("---- what the checks changed ----\n");
@@ -79,7 +81,7 @@ namespace NovemberForever.Sim
     /// The language model call, prompt assembly, reply parsing and the tags.
     /// The model proposes; everything it returns is checked before any state changes.
     /// </summary>
-    public sealed class ConversationEngine
+    public sealed partial class ConversationEngine
     {
         public const int MaxPlayerChars = 300;
         public const int MaxSayChars = 280;
@@ -114,6 +116,11 @@ namespace NovemberForever.Sim
         public readonly ThoughtLog Thoughts = new ThoughtLog();
         /// <summary>Raised after every model call, lines and memory updates alike.</summary>
         public event Action<Trace> Traced;
+        /// <summary>
+        /// Raised as a conversation with the player ends, before the memory call, with the local's
+        /// id, a copy of what was said and the reason. Who else heard it is the game's business.
+        /// </summary>
+        public event Action<string, List<Turn>, string> Finished;
         /// <summary>The session this engine belongs to, for the played life: open questions, texts, the player's own voice. May be null.</summary>
         public GameSession Game;
         /// <summary>When set, every trace is also appended to this file.</summary>
@@ -177,16 +184,18 @@ namespace NovemberForever.Sim
             Turns.Clear();
             feelTotal = 0;
             correction = null;
+            afterKind = afterWhy = null;
             ReloadTemplates();
             ReloadLocal(localId);
+            if (Game != null) Game.Phone.CancelReachOut(localId);   // Said in person instead.
 
             var where = sim.WhereIs(localId);
             happening = where.Happening != null && where.Happening.Count > 0 ? where.Happening[random.Next(where.Happening.Count)] : null;
             sim.NotePlayerWith(localId);
             string greeting = sim.FreshGreeting(localId);
-            string opener = greeting != null && !where.ForPlan
+            string opener = SoughtOpener(localId) ?? (greeting != null && !where.ForPlan
                 ? PromptTemplates.Fill(Templates.Wording.OpenerGreeted, BaseValues(sim.Defs[localId]), "greeting", greeting)
-                : PromptTemplates.Fill(where.ForPlan ? Templates.Wording.OpenerPlan : Templates.Wording.Opener, BaseValues(sim.Defs[localId]));
+                : PromptTemplates.Fill(where.ForPlan ? Templates.Wording.OpenerPlan : Templates.Wording.Opener, BaseValues(sim.Defs[localId])));
             return Exchange(opener, null, cancel);
         }
 
@@ -201,8 +210,10 @@ namespace NovemberForever.Sim
             Turns.Clear();
             feelTotal = 0;
             correction = null;
+            afterKind = afterWhy = null;
             ReloadTemplates();
             ReloadLocal(localId);
+            if (Game != null) Game.Phone.CancelReachOut(localId);
             happening = null;
             sim.NotePlayerWith(localId);
 
@@ -271,6 +282,7 @@ namespace NovemberForever.Sim
                 if (feel != reply.Feel) trace.Notes.Add("feel " + reply.Feel + " counted as " + feel + ": one conversation can only move warmth so far.");
                 feelTotal += feel;
                 sim.ApplyFeel(localId, feel);
+                if (LocalId == localId) NoteAfter(reply);
             }
             state.LastTalkAbs = sim.Clock.AbsMinute;
 
@@ -279,7 +291,8 @@ namespace NovemberForever.Sim
                 Turns.Add(new Turn { FromPlayer = false, Text = reply.Say, Think = reply.Think, Raw = RawFor(reply) });
 
             trace.Result = (string.IsNullOrEmpty(reply.Think) ? "" : "thought: " + reply.Think + "\n") + reply.Speaker + ": " + reply.Say + "\n[mood " + reply.Mood + ", posture " + reply.Posture + ", move " + reply.Move + ", feel " + reply.Feel
-                + (reply.Plan != null ? ", plan " + reply.Plan.Place + " day " + reply.Plan.Day + " " + TimeUtil.FormatHm(reply.Plan.Minute) : "") + "]"
+                + (reply.Plan != null ? ", plan " + reply.Plan.Place + " day " + reply.Plan.Day + " " + TimeUtil.FormatHm(reply.Plan.Minute) : "")
+                + (reply.After != null ? ", after " + reply.After : "") + "]"
                 + "\ncould say: " + string.Join(" | ", reply.Replies.ToArray())
                 + "\nnow: warmth " + state.Warmth + ", trust " + state.Trust;
             Publish(trace);
@@ -296,6 +309,7 @@ namespace NovemberForever.Sim
                 Say = reply.Say, Think = reply.Think ?? "", Mood = reply.Mood,
                 Feel = reply.Failed ? 0 : reply.Feel, FeelCounted = counted,
                 WarmthBefore = warmthBefore, Warmth = state.Warmth, Trust = state.Trust, Failed = reply.Failed,
+                Means = reply.Failed ? null : reply.After,
                 Plan = reply.Plan != null ? sim.PlaceName(reply.Plan.Place) + ", day " + reply.Plan.Day + " at " + TimeUtil.FormatHm(reply.Plan.Minute) : null,
                 Notes = new List<string>(trace.Notes),
             });
@@ -313,6 +327,7 @@ namespace NovemberForever.Sim
             int feel = feelTotal;
             LocalId = null;
             Turns.Clear();
+            if (Finished != null) Finished(localId, turns, reason);
 
             var state = sim.States[localId];
             state.Conversations++;
@@ -320,9 +335,13 @@ namespace NovemberForever.Sim
             if (feel <= -3) sim.AdjustTrust(localId, -2);
             if (reason == "player_walked_off") sim.ApplyFeel(localId, -1);
 
+            // Having talked settles wanting to find them or text them; what this talk left behind comes after.
+            var held = sim.ActiveIntent(localId);
+            if (held != null && (held.Kind == Intents.Seek || held.Kind == Intents.Text)) sim.SetIntent(localId, Intents.None, null, null);
+
             int playerLines = 0;
             foreach (var t in turns) if (t.FromPlayer && !t.Text.StartsWith("[")) playerLines++;
-            if (playerLines == 0) return; // Nothing was said worth remembering.
+            if (playerLines == 0) { await ActOnAfter(localId, new List<string>(), cancel).ConfigureAwait(true); return; } // Nothing was said worth remembering.
 
             var trace = new Trace { Kind = "memory", LocalId = localId, When = sim.Clock.Label };
             try
@@ -343,6 +362,13 @@ namespace NovemberForever.Sim
                 trace.Notes.Add("Memory update failed (" + e.Message + "), so only a bare note that you talked was kept.");
                 trace.Result = "summary unchanged: " + state.Summary;
             }
+            // After the memory, so a text they write about it knows what was said.
+            try { await ActOnAfter(localId, trace.Notes, cancel).ConfigureAwait(true); }
+            catch (Exception e)
+            {
+                if (e is OperationCanceledException) throw;
+                trace.Notes.Add("Acting on what they meant to do failed: " + e.Message);
+            }
             Publish(trace);
         }
 
@@ -357,7 +383,7 @@ namespace NovemberForever.Sim
         /// is when they will read it and answer, in minutes since the start of day 1. Checked like
         /// any other line; a failed call comes back with Failed set and changes nothing.
         /// </summary>
-        public async Task<Reply> Text(string localId, PhoneThread thread, double replyAt, CancellationToken cancel = default(CancellationToken))
+        public async Task<Reply> Text(string localId, PhoneThread thread, double replyAt, CancellationToken cancel = default(CancellationToken), string reachOut = null)
         {
             var state = sim.States[localId];
             ReloadTemplates();
@@ -370,7 +396,7 @@ namespace NovemberForever.Sim
             {
                 try
                 {
-                    var messages = BuildTextMessages(localId, thread, replyAt);
+                    var messages = BuildTextMessages(localId, thread, replyAt, reachOut);
                     trace.SystemPrompt = messages[0].Content;
                     trace.PlayerText = messages[messages.Count - 1].Content;
                     string raw = await llm.Complete(messages, cancel).ConfigureAwait(true);
@@ -399,17 +425,23 @@ namespace NovemberForever.Sim
                 state.Mood = reply.Mood;
                 if (state.TextFeelDay != sim.Clock.Day) { state.TextFeelDay = sim.Clock.Day; state.TextFeelTotal = 0; }
                 int room = TextFeelPerDay - Math.Abs(state.TextFeelTotal);
-                int feel = counted = Math.Max(-room, Math.Min(room, reply.Feel));
-                if (feel != reply.Feel) trace.Notes.Add("feel " + reply.Feel + " counted as " + feel + ": a day of texts can only move warmth so far.");
+                int feel = counted = reachOut != null ? 0 : Math.Max(-room, Math.Min(room, reply.Feel));
+                if (feel != reply.Feel) trace.Notes.Add(reachOut != null ? "feel counted as 0: nobody said anything to them, they are reaching out." : "feel " + reply.Feel + " counted as " + feel + ": a day of texts can only move warmth so far.");
                 state.TextFeelTotal += feel;
                 sim.ApplyFeel(localId, feel);
+                if (reachOut == null && reply.After != null)
+                {
+                    // By text there is no end of a conversation to wait for: what they mean to do starts now.
+                    string refused = reply.After == Intents.Text ? "they are already texting" : sim.SetIntent(localId, reply.After, reply.Think, "text");
+                    trace.Notes.Add(refused == null ? "after: " + reply.After + "." : "after " + reply.After + " not taken up: " + refused + ".");
+                }
             }
             trace.Result = (string.IsNullOrEmpty(reply.Think) ? "" : "thought: " + reply.Think + "\n") + reply.Speaker + " (text): " + reply.Say + "\n[mood " + reply.Mood + ", feel " + reply.Feel + "]"
                 + "\ncould say: " + string.Join(" | ", reply.Replies.ToArray())
                 + "\nnow: warmth " + state.Warmth + ", trust " + state.Trust;
             Publish(trace);
             string lastText = null;
-            if (thread != null)
+            if (thread != null && reachOut == null)
                 for (int i = thread.Messages.Count - 1; i >= 0; i--)
                     if (thread.Messages[i].FromPlayer) { lastText = thread.Messages[i].Text; break; }
             RecordThought(localId, reply, lastText, true, counted, warmthBefore, trace);
@@ -417,7 +449,7 @@ namespace NovemberForever.Sim
             return reply;
         }
 
-        List<ChatMessage> BuildTextMessages(string localId, PhoneThread thread, double replyAt)
+        List<ChatMessage> BuildTextMessages(string localId, PhoneThread thread, double replyAt, string reachOut = null)
         {
             var state = sim.States[localId];
             var messages = new List<ChatMessage>();
@@ -445,7 +477,9 @@ namespace NovemberForever.Sim
             }
             var last = messages[messages.Count - 1];
             if (last.Role != "user") { last = new ChatMessage("user", ""); messages.Add(last); }
-            last.Content = (last.Content + "\n" + PromptTemplates.Fill(Templates.Wording.TextSent, BaseValues(sim.Defs[localId]))).Trim();
+            last.Content = (last.Content + "\n" + (reachOut != null
+                ? PromptTemplates.Fill(Templates.Wording.ReachOut, BaseValues(sim.Defs[localId]), "reason", reachOut)
+                : PromptTemplates.Fill(Templates.Wording.TextSent, BaseValues(sim.Defs[localId])))).Trim();
             if (correction != null) { last.Content += "\n[" + correction + "]"; correction = null; }
             return messages;
         }
@@ -523,6 +557,23 @@ namespace NovemberForever.Sim
         /// </summary>
         public string BuildSystemPrompt(string localId, double textAt)
         {
+            var v = PromptValues(localId, textAt);
+            // A template written before these two blocks existed still gets them, at the end.
+            string template = Templates.Conversation;
+            foreach (var extra in new[] { "open_questions", "player_self" })
+                if (template.IndexOf("{" + extra + "}", StringComparison.Ordinal) < 0 && v[extra].Length > 0) template += "\n\n{" + extra + "}";
+            string filled = PromptTemplates.Fill(template, v);
+            // A template written before "after" existed still offers it.
+            if (template.IndexOf("- after:", StringComparison.Ordinal) < 0) filled += "\n" + PromptTemplates.Fill(Templates.Wording.AfterRule, v);
+            return filled + "\n\n" + ChildSafetyRule(sim.Defs[localId], sim.Player);
+        }
+
+        /// <summary>
+        /// Every value the conversation template can use, built for this local right now (or, with
+        /// textAt at or above zero, for answering a text). Other prompts reuse the same blocks.
+        /// </summary>
+        Dictionary<string, string> PromptValues(string localId, double textAt)
+        {
             var def = sim.Defs[localId];
             var state = sim.States[localId];
             var player = sim.Player;
@@ -577,7 +628,7 @@ namespace NovemberForever.Sim
                   .Append("You are at ").Append(sim.PlaceName(where.Place)).Append(": ").Append(where.Activity).Append(".\n");
                 string what;
                 int mins = sim.MinutesToObligation(localId, out what);
-                if (happening != null && Active) sb.Append(PromptTemplates.Fill(w.JustNow, v, "happening", happening)).Append("\n");
+                if (happening != null && Active && localId == LocalId) sb.Append(PromptTemplates.Fill(w.JustNow, v, "happening", happening)).Append("\n");
                 if (state.GreetingIgnoredDay == sim.Clock.Day && sim.FreshGreeting(localId) == null) sb.Append(PromptTemplates.Fill(w.GreetingIgnored, v)).Append("\n");
                 if (mins == 0) sb.Append(PromptTemplates.Fill(w.WorkingNow, v)).Append("\n");
                 else if (mins > 0 && mins <= 45) sb.Append(PromptTemplates.Fill(w.LeavingSoon, v, "minutes", mins.ToString(), "what", what)).Append("\n");
@@ -587,6 +638,11 @@ namespace NovemberForever.Sim
             {
                 sb.Append(w.Lately).Append("\n");
                 foreach (var line in state.Lately) sb.Append("- ").Append(line).Append("\n");
+            }
+            if (state.Overheard != null && state.Overheard.Count > 0)
+            {
+                sb.Append(w.OverheardLately).Append("\n");
+                foreach (var line in state.Overheard) sb.Append("- ").Append(line).Append("\n");
             }
             v["right_now"] = Block(sb);
 
@@ -611,6 +667,7 @@ namespace NovemberForever.Sim
                 sb.Append("- ").Append(p.Day == sim.Clock.Day ? "today" : "day " + p.Day).Append(" at ").Append(TimeUtil.FormatHm(p.Minute))
                   .Append(", ").Append(sim.PlaceName(p.Place)).Append(string.IsNullOrEmpty(p.Note) ? "" : " (" + p.Note + ")").Append("\n");
             }
+            sb.Append(IntentLine(localId));
             if (!string.IsNullOrEmpty(sim.AbsentName)) sb.Append(PromptTemplates.Fill(w.Absent, v, "absent", sim.AbsentName)).Append("\n");
             string texts = Game == null || texting ? "" : Game.Phone.RecentLines(localId, 6);
             if (texts.Length > 0) sb.Append(PromptTemplates.Fill(w.RecentTexts, v)).Append("\n").Append(texts).Append("\n");
@@ -646,12 +703,7 @@ namespace NovemberForever.Sim
                 first = false;
             }
             v["places"] = Block(sb);
-
-            // A template written before these two blocks existed still gets them, at the end.
-            string template = Templates.Conversation;
-            foreach (var extra in new[] { "open_questions", "player_self" })
-                if (template.IndexOf("{" + extra + "}", StringComparison.Ordinal) < 0 && v[extra].Length > 0) template += "\n\n{" + extra + "}";
-            return PromptTemplates.Fill(template, v) + "\n\n" + ChildSafetyRule(def, player);
+            return v;
         }
 
         public const int AdultAge = 18;
@@ -757,6 +809,7 @@ namespace NovemberForever.Sim
                     if (done != null) { reply.Settled.Add(id + "=" + option); reply.Notes.Add(done + "."); }
                     else reply.Notes.Add("settled ignored: " + rejected + ".");
                 }
+            ParseAfter(o, reply);
             reply.Replies = CleanSuggestions(o["replies"] as JArray, def, reply.Notes);
             return reply;
         }
