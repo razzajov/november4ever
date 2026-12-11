@@ -313,6 +313,7 @@ namespace NovemberForever.Town.Editor
             if (seat != null && driver != null) Shot(cam, seat.position + new Vector3(-0.3f, 1.25f, 0.3f), driver.position + Vector3.up * 1.1f, Path.Combine(outDir, (shot++) + "_bus_inside.png"));
             var busGo = root.GetComponentInChildren<TownBus>(true);
             if (busGo != null) Shot(cam, busGo.transform.position + busGo.transform.forward * 14f + busGo.transform.right * 7f + Vector3.up * 2.2f, busGo.transform.position + Vector3.up * 1.5f, Path.Combine(outDir, (shot++) + "_bus_at_stop.png"));
+            if (busGo != null) Shot(cam, busGo.transform.position - busGo.transform.forward * 13f - busGo.transform.right * 8f + Vector3.up * 3f, busGo.transform.position + Vector3.up * 1.5f, Path.Combine(outDir, (shot++) + "_bus_behind.png"));
 
             // The whole town from straight above, without the fog, to hold against the plan's map.
             bool fog = RenderSettings.fog;

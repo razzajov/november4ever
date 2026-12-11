@@ -52,10 +52,25 @@ KIND = {
     "car_3": "The vehicle is an old pickup truck in plain dark red paint.",
     "car_4": "The vehicle is a small plain 1990s four-door car in light silver-grey paint with black rubber bumpers.",
     "car_5": "The vehicle is a boxy old van in plain cream white paint with a black roof rack.",
+    "bus": "The vehicle is a small-town county transit bus in plain off-white paint with one dark green stripe under the windows and a dark"
+           " green lower skirt, black bumpers.",
     "car_6": "The vehicle is a late 1990s four-door sedan in plain dark green paint with black rubber bumpers.",
 }
 BACK = ("Exact rear view, symmetrical. A smooth closed boot lid or tail door, plain red tail lights at the outer corners, a straight"
         " black bumper, one blank light grey number plate, one dark rear window. No tow hitch, no machinery below the bumper.")
+
+
+# The bus is not the same on both sides (the door), so it gets its own right side instead of a mirrored left.
+BUS = {
+    "front": "Exact front view, symmetrical. A large black windscreen, an empty black destination board above it, rectangular headlights with"
+             " amber indicators, a straight black bumper with a blank number plate. No machinery below the bumper.",
+    "left": "Exact side view of the driver's side, no door. Five large passenger windows of opaque black glass with thin frames. Round black tyres with"
+            " plain steel wheels. Nothing hangs below the body.",
+    "right": "Exact side view of the door side: a narrow folding two-leaf door with black glass at the front, right at the nose, then five large passenger windows"
+             " of opaque black glass with thin frames. Round black tyres with plain steel wheels. Nothing hangs below the body.",
+    "back": "Exact rear view, symmetrical. One black rear window, a plain closed engine cover, a red tail light at each lower corner, a straight black"
+            " bumper with a blank light grey number plate. No machinery below the bumper.",
+}
 
 
 def clean(car, seeds, views, denoise=0.8):
@@ -68,7 +83,7 @@ def clean(car, seeds, views, denoise=0.8):
             t = cf.load_template(PIPE / "workflows/qwen_edit_style_ref.api.json")
             cf.set_inputs(t, "LoadImage", image=up); t["12"]["inputs"]["steps"] = 8
             t["12"]["inputs"]["denoise"] = denoise          # below 1 it cannot wander off the guide's outline
-            cf.set_positive_prompt(t, CLEAN + KIND[car] + " " + (BACK if v == "back" and car != "car_3" else PART[v])); cf.set_seed(t, s)
+            cf.set_positive_prompt(t, CLEAN + KIND[car] + " " + (BUS[v] if car == "bus" else BACK if v == "back" and car != "car_3" else PART[v])); cf.set_seed(t, s)
             cf.set_inputs(t, "SaveImage", filename_prefix=f"assetpipe/november_town/{car}_clean_{v}")
             jobs.append((f"{v}_{s}_{int(denoise * 100)}", cl.queue(t)))
     for name, pid in jobs:
@@ -137,7 +152,7 @@ def pick(car, chosen, size=1024):
 
 
 def save(folder, done, size):
-    done["right"] = ImageOps.mirror(done["left"])
+    if "right" not in done: done["right"] = ImageOps.mirror(done["left"])
     for v, c in done.items():
         c.save(folder / f"view_{v}.png")
     sheet = Image.new("RGB", (size * 2, size // 2))

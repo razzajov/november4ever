@@ -26,9 +26,11 @@ CARS = {
     "car_3": dict(wheels=((176, 594, 74), (743, 609, 75)), sill=0.27, hang=0.03, bed=(0.52, 0.97), flat_back=(0.46, 0.70), paint=(0.56, 0.19, 0.19)),
     "car_4": dict(wheels=((207, 597, 70), (770, 597, 70)), sill=0.20, hang=-0.02, paint=(0.62, 0.64, 0.66)),
     "car_5": dict(wheels=((205, 666, 80), (785, 666, 82)), sill=0.195, paint=(0.80, 0.78, 0.70)),
+    # full: the two sides differ (the bus door), so the whole body is kept instead of one mirrored half
+    "bus": dict(wheels=((245, 632, 56), (720, 633, 56)), sill=0.157, paint=(0.76, 0.75, 0.69), full=True),
     "car_6": dict(wheels=((212, 593, 67), (749, 594, 68)), sill=0.195, paint=(0.15, 0.26, 0.20)),
 }
-C = dict(CARS[car])
+C = dict(CARS[car]); FULL = C.get("full", False); PART = 1 if FULL else 2
 if tag != "raw": C.pop("flat_back", None)                        # only the single-picture mesh had the lumpy tailgate
 
 
@@ -68,7 +70,7 @@ cen = co[tv].mean(1); nrm = np.cross(co[tv[:, 1]] - co[tv[:, 0]], co[tv[:, 2]] -
 dirs = [Vector((math.cos(math.radians(az)) * math.cos(math.radians(el)), math.sin(math.radians(az)) * math.cos(math.radians(el)), math.sin(math.radians(el))))
         for el in (-4, 12, 40, 75) for az in range(0, 360, 30)]
 seen = np.zeros(len(tv), bool)
-keep_half = cen[:, 0] > mid[0] - 0.01 * L
+keep_half = (cen[:, 0] > mid[0] - 0.01 * L) | FULL
 for i in np.nonzero(keep_half)[0]:
     c = Vector(cen[i]); n = Vector(nrm[i])
     for d in dirs:
@@ -86,9 +88,10 @@ kd = KDTree(len(vi))
 for i in vi: kd.insert(pc[i], int(i))
 kd.balance(); grow = vis.copy()
 H = up[2] - lo[2]; W = up[0] - mid[0]; sill = lo[2] + C["sill"] * H; dist = 1.1 * L / 2 / math.tan(math.radians(10))
-for i in np.nonzero(~vis & (pc[:, 0] > mid[0] - 0.01 * L))[0]: grow[i] = kd.find(pc[i])[2] < 0.035 * L
+for i in np.nonzero(~vis & ((pc[:, 0] > mid[0] - 0.01 * L) | FULL))[0]: grow[i] = kd.find(pc[i])[2] < 0.035 * L
 # wheels and everything under the floor go: replaced below by round wheels and one dark panel
 WH = []
+if FULL: pc[:, 0] = mid[0] + np.abs(pc[:, 0] - mid[0])            # the cuts below are written for the left side: do both alike
 for (px, py, pr) in C["wheels"]:
     x = mid[0] + W * 0.9
     for _ in range(3):                                           # the picture's scale depends on how near the tyre's face is
@@ -105,7 +108,7 @@ grow &= pc[:, 2] > lo[2] + (C["sill"] - C.get("hang", 0.0)) * H                #
 print("wheels", [[round(float(v / L), 3) for v in w] for w in WH])
 bmesh.ops.delete(bm, geom=[f for f in bm.faces if not grow[f.index]], context="FACES")
 bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=3e-4 * L)
-bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=Vector(mid), plane_no=(1, 0, 0), clear_inner=True, dist=1e-5)
+if not FULL: bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=Vector(mid), plane_no=(1, 0, 0), clear_inner=True, dist=1e-5)
 seenv, drop = set(), []                                         # loose crumbs
 for v in bm.verts:
     if v in seenv: continue
@@ -119,7 +122,7 @@ for v in bm.verts:
     if len(isl) < 400 or small < 0.03 * L or (c[:, 2].max() < sill + 0.04 * H and small < 0.3 * L): drop += isl
 bmesh.ops.delete(bm, geom=drop, context="VERTS")
 for v in bm.verts:
-    if abs(v.co.x - mid[0]) < 1e-4 * L: v.co.x = mid[0]
+    if abs(v.co.x - mid[0]) < 1e-4 * L and not FULL: v.co.x = mid[0]
 if "flat_back" in C:                                             # press a lumpy tailgate flat, between these shares of the height
     z0, z1 = (lo[2] + k * H for k in C["flat_back"])
     g = [v for v in bm.verts if z0 < v.co.z < z1 and v.co.x < mid[0] + 0.80 * W and v.co.y > up[1] - 0.10 * L]
@@ -132,25 +135,26 @@ low = bpy.data.objects.new(car, low_me); bpy.context.scene.collection.objects.li
 low_me.materials.clear()
 for u in list(low_me.uv_layers): low_me.uv_layers.remove(u)
 sm = low.modifiers.new("s", "SMOOTH"); sm.factor = 0.5; sm.iterations = 6
-pin = low.vertex_groups.new(name="p"); pin.add([v.index for v in low_me.vertices if v.co.x > mid[0] + 1e-6], 1, "REPLACE"); sm.vertex_group = "p"
+pin = low.vertex_groups.new(name="p"); pin.add([v.index for v in low_me.vertices if v.co.x > mid[0] + 1e-6 or FULL], 1, "REPLACE"); sm.vertex_group = "p"
 bpy.ops.object.modifier_apply(modifier="s")
 for _ in range(6):
     n = sum(len(p.vertices) - 2 for p in low.data.polygons)
-    if n <= (tris / 2 - 320) * 1.01: break
-    d = low.modifiers.new("d", "DECIMATE"); d.ratio = max((tris / 2 - 320) / n, 0.0005); d.use_collapse_triangulate = True
+    if n <= (tris / PART - 640 / PART) * 1.01: break
+    d = low.modifiers.new("d", "DECIMATE"); d.ratio = max((tris / PART - 640 / PART) / n, 0.0005); d.use_collapse_triangulate = True
     bpy.ops.object.modifier_apply(modifier="d")
 for v in low.data.vertices:
-    if abs(v.co.x - mid[0]) < 2e-3 * L: v.co.x = mid[0]
+    if abs(v.co.x - mid[0]) < 2e-3 * L and not FULL: v.co.x = mid[0]
 bm = bmesh.new(); bm.from_mesh(low.data)
-for x, cy, cz, r in WH:                                          # tyre, shoulder, rim lip, dish, hub; open at the back
+for side, (x, cy, cz, r) in [(sd, w) for sd in ((1, -1) if FULL else (1,)) for w in WH]:                                          # tyre, shoulder, rim lip, dish, hub; open at the back
     n, rings = 20, []
     for rad, dx in ((0.96, -0.62), (1.0, -0.56), (1.0, -0.10), (0.93, 0.0), (0.62, 0.0), (0.54, -0.07), (0.22, -0.10), (0.18, -0.02)):
-        rings.append([bm.verts.new((x + dx * r, cy + rad * r * math.cos(2 * math.pi * k / n), cz + rad * r * math.sin(2 * math.pi * k / n))) for k in range(n)])
+        rings.append([bm.verts.new((mid[0] + side * (x + dx * r - mid[0]), cy + rad * r * math.cos(2 * math.pi * k / n), cz + rad * r * math.sin(2 * math.pi * k / n))) for k in range(n)])
     for q0, q1 in zip(rings, rings[1:]):
-        for k in range(n): bm.faces.new((q0[k], q0[(k + 1) % n], q1[(k + 1) % n], q1[k]))
-    bm.faces.new(rings[-1])
+        for k in range(n): bm.faces.new((q0[k], q0[(k + 1) % n], q1[(k + 1) % n], q1[k])[::side])
+    bm.faces.new(rings[-1][::side])
+xc = mid[0] - W * 0.66 if FULL else mid[0]
 y0, y1 = lo[1] + 0.14 * L, up[1] - 0.14 * L                        # the underside
-bm.faces.new([bm.verts.new((px, py, sill)) for px, py in ((mid[0], y0), (mid[0], y1), (mid[0] + W * 0.66, y1), (mid[0] + W * 0.66, y0))])
+bm.faces.new([bm.verts.new((px, py, sill)) for px, py in ((xc, y0), (xc, y1), (mid[0] + W * 0.66, y1), (mid[0] + W * 0.66, y0))])
 bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.to_mesh(low.data); bm.free()
 low.data.update()
 print("half tris", len(low.data.polygons))
@@ -230,7 +234,7 @@ def toned(c, g):
     return np.where(c > 0.7, 0.7 + 0.3 * np.tanh((c - 0.7) / 0.3), c)
 
 
-for v, d, right in (("left", (1, 0, 0), (0, 1, 0)), ("front", (0, -1, 0), (1, 0, 0)), ("back", (0, 1, 0), (-1, 0, 0))):
+for v, d, right in (("left", (1, 0, 0), (0, 1, 0)), ("front", (0, -1, 0), (1, 0, 0)), ("back", (0, 1, 0), (-1, 0, 0))) + ((("right", (-1, 0, 0), (0, -1, 0)),) if FULL else ()):
     im = bpy.data.images.load(str(views / f"view_{v}.png")); w, h = im.size
     px = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4)[..., :3]
     d = np.array(d, float); r = np.array(right, float); cam = mid + d * dist
@@ -254,6 +258,7 @@ og = red(own); mx = own.max(1)
 pw = (step(mx, .3 * og.max(), .5 * og.max()) * (step(unit(own) @ unit(ref), *HUE) if COLOURED else 1))[:, None]
 if car != "car_5":                                              # roof, bonnet and boot lid are always paint (the van has its rack there)
     flatv = (N[:, 2] > 0.93) & (Q[:, 2] > sill + 0.3 * H); pw[flatv] = 1
+    if FULL: pw[(Q[:, 2] > lo[2] + 0.94 * H) & (N[:, 2] > 0.5)] = 1           # the bus roof and what stands on it
 grey = own.mean(1); grey = np.where(grey < 0.3, np.minimum(grey, 0.07), grey)          # unseen glass and rubber: one dark tone
 own = ref * pw + np.repeat(grey[:, None], 3, 1) * (1 - pw)
 if "bed" in C:                                                  # inside the truck bed: plain paint, no smudges
@@ -262,9 +267,10 @@ if "bed" in C:                                                  # inside the tru
 k = np.clip(wsum / 0.04, 0, 1)[:, None]
 under = (Q[:, 2] <= sill + 1e-5 * L) & (np.abs(N[:, 2]) > 0.99) & (np.abs(Q[:, 2] - sill) < 1e-4 * L)
 own[under] = 0.03; k[under] = 0
+Qx = mid[0] + np.abs(Q[:, 0] - mid[0]) if FULL else Q[:, 0]
 for x, cy, cz, r in WH:                                          # tread and the wheel's back edge: plain rubber
-    rr = np.hypot(Q[:, 1] - cy, Q[:, 2] - cz); t = (Q[:, 0] < x - 0.02 * r) & (Q[:, 0] > x - 0.63 * r) & (rr > 0.9 * r) & (rr < 1.01 * r) & (np.abs(N[:, 0]) < 0.8)
-    rim = (Q[:, 0] > x - 0.3 * r) & (Q[:, 0] < x + 0.02 * r) & (rr > 0.9 * r) & (rr < 1.02 * r)
+    rr = np.hypot(Q[:, 1] - cy, Q[:, 2] - cz); t = (Qx < x - 0.02 * r) & (Qx > x - 0.63 * r) & (rr > 0.9 * r) & (rr < 1.01 * r) & (np.abs(N[:, 0]) < 0.8)
+    rim = (Qx > x - 0.3 * r) & (Qx < x + 0.02 * r) & (rr > 0.9 * r) & (rr < 1.02 * r)
     own[t | rim] = 0.085; k[t | rim] = 0
 final = own * (1 - k) + acc / np.maximum(wsum, 1e-6)[:, None] * k
 tex = np.zeros((size, size, 3), np.float32); tex[ys, xs] = final; known = best > -5
@@ -285,12 +291,12 @@ bm = bmesh.new(); bm.from_mesh(far.data); bmesh.ops.remove_doubles(bm, verts=bm.
 bm.to_mesh(far.data); bm.free()
 for _ in range(5):
     n = len(far.data.polygons)
-    if n <= FAR / 2 * 1.03: break
-    d = far.modifiers.new("d", "DECIMATE"); d.ratio = FAR / 2 / n; d.use_collapse_triangulate = True; bpy.ops.object.modifier_apply(modifier="d")
+    if n <= FAR / PART * 1.03: break
+    d = far.modifiers.new("d", "DECIMATE"); d.ratio = FAR / PART / n; d.use_collapse_triangulate = True; bpy.ops.object.modifier_apply(modifier="d")
 for v in far.data.vertices:
-    if abs(v.co.x - mid[0]) < 4e-3 * L: v.co.x = mid[0]
+    if abs(v.co.x - mid[0]) < 4e-3 * L and not FULL: v.co.x = mid[0]
 e = bpy.data.objects.new("e", None); bpy.context.scene.collection.objects.link(e); e.location = Vector(mid)
-for o in (low, far):
+for o in (low, far) if not FULL else ():
     mr = o.modifiers.new("m", "MIRROR"); mr.use_axis = (True, False, False); mr.mirror_object = e
     mr.use_clip = True; mr.merge_threshold = 1e-3 * L; only(o); bpy.ops.object.modifier_apply(modifier="m")
 f0, r0 = WH                                                       # stand it on its wheels

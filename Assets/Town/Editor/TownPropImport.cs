@@ -64,6 +64,9 @@ namespace NovemberForever.Town.Editor
             r.receiveShadows = false;
         }
 
+        /// <summary>The models built by Tools/Town/props/car_lowpoly.py: finer, with a far-away version and a ground shadow.</summary>
+        static bool Vehicle(string name) { return PieceOf(name) == "car" || name == "bus"; }
+
         static string PieceOf(string name)
         {
             int cut = name.LastIndexOf('_');
@@ -102,7 +105,7 @@ namespace NovemberForever.Town.Editor
                 var tex = AssetImporter.GetAtPath(Folder + "/" + name + ".png") as TextureImporter;
                 if (tex != null)
                 {
-                    tex.maxTextureSize = PieceOf(name) == "car" ? 1024 : 512;
+                    tex.maxTextureSize = Vehicle(name) ? 1024 : 512;
                     tex.wrapMode = TextureWrapMode.Clamp;
                     tex.filterMode = FilterMode.Bilinear;
                     tex.mipmapEnabled = true;
@@ -143,7 +146,7 @@ namespace NovemberForever.Town.Editor
                     r.receiveShadows = false;
                     if (any) bounds.Encapsulate(r.bounds); else { bounds = r.bounds; any = true; }
                 }
-                if (any && PieceOf(name) == "car") GroundShadow(root.transform, bounds.size);
+                if (any && Vehicle(name)) GroundShadow(root.transform, bounds.size);
                 // Cars carry a far-away version (name_LOD0 and name_LOD1 in the file): about 330 stand in town.
                 var lods = root.GetComponentInChildren<LODGroup>();
                 if (lods != null)
