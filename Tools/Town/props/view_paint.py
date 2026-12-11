@@ -21,6 +21,7 @@ PIPE = Path("D:/Projects/Asset-Pipeline")
 LOCK = Path("D:/Projects/November-Forever/.gpu-busy")
 ME = "look pass thread"
 VIEWS = ("front", "left", "back", "right", "top")
+KEEP_SAT = {"register", "washer", "dryer", "fridge", "filing_cabinet", "lockers", "lunch_table", "bus_seat", "cooler", "vending", "water_cooler", "arcade"}
 WHERE = {"front": "the exact front view", "left": "the exact side view", "back": "the exact rear view", "right": "the exact side view",
          "top": "the exact view from straight above"}
 HOLD = (" Keep the outline, camera, position, size and every part exactly where they are in the picture: nothing moves, nothing is added outside the"
@@ -83,6 +84,17 @@ def paint(names, seeds, views, tag, denoise):
             shutil.copy2(got, f); print("made", f.parent.parent.name, f.name, flush=True)
 
 
+def main_parts(alpha):
+    """The prop's outline without the stray crumbs the first mesh left floating beside it."""
+    from scipy import ndimage
+    m = np.asarray(alpha) > 20
+    lab, n = ndimage.label(m)
+    if n > 1:
+        sizes = ndimage.sum(m, lab, range(1, n + 1)); keep = np.isin(lab, 1 + np.nonzero(sizes >= sizes.max() * 0.03)[0])
+        m &= keep
+    return Image.fromarray(np.where(m, np.asarray(alpha), 0).astype(np.uint8))
+
+
 def pick(names, tag, choose, size=1024):
     """Back into the guide's frame, cut by the guide's own outline, on black."""
     for n in names:
@@ -92,11 +104,22 @@ def pick(names, tag, choose, size=1024):
             guide = Image.open(folder / f"guide_{v}.png").convert("RGBA"); x, y, s = frame(guide)
             f = folder / f"{tag}_{v}_{choose.get(v, conf.get('seed', {}).get(v, 1))}.png"
             im = Image.open(f).convert("RGB").resize((s, s), Image.LANCZOS)
+            if n not in KEEP_SAT:                                      # the painter's colours run a little hot for the fog
+                g = im.convert("L").convert("RGB"); im = Image.blend(im, g, 0.18)
+                # Where the painter's outline came out a little inside the guide's, its grey backdrop shows: black it out,
+                # so the bake takes those texels from a neighbouring view instead.
+                px = np.asarray(im).astype(np.int16); edge = np.concatenate([px[:8].reshape(-1, 3), px[-8:].reshape(-1, 3), px[:, :8].reshape(-1, 3), px[:, -8:].reshape(-1, 3)])
+                bg = np.median(edge, 0); near = np.abs(px - bg).max(2) < 14
+                from scipy import ndimage                              # only along the outline: a white panel inside stays
+                ga = np.asarray(guide.getchannel("A").crop((x, y, x + s, y + s)).resize((s, s))) > 20
+                near &= ~ndimage.binary_erosion(ga, iterations=max(4, s // 60))
+                im = Image.fromarray(np.where(near[..., None], 0, px).astype(np.uint8))
             full = Image.new("RGB", guide.size); full.paste(im, (x, y))
-            a = guide.getchannel("A")
+            a = main_parts(guide.getchannel("A")); a.save(folder / f"mask_{v}.png")
             out = Image.new("RGB", guide.size); out.paste(full, (0, 0), a); done[v] = out
         for v, other in conf.get("same", {}).items():
             done[v] = ImageOps.mirror(done[other]) if {v, other} == {"left", "right"} else done[other].copy()
+            m = Image.open(folder / f"mask_{other}.png"); (ImageOps.mirror(m) if {v, other} == {"left", "right"} else m).save(folder / f"mask_{v}.png")
         for v, im in done.items(): im.save(folder / f"view_{v}.png")
         print("picked", n)
 

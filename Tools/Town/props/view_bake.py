@@ -25,8 +25,10 @@ a = sys.argv[sys.argv.index("--") + 1:]
 mode, name = a[0], a[1]
 if mode == "game":
     tris, size, tag = 0, int(a[2]) if len(a) > 2 else 512, ""
+    OWN = False
 else:
     tris, size, tag = int(a[2]), int(a[3]) if len(a) > 3 else 512, a[4] if len(a) > 4 else "mv1"
+OWN = "own" in a[5:]                                               # keep the four-view mesh's own colours: for views that came out of line
 views_dir = P.OUT / name / "views"
 FAR_OVER, FAR = 2500, 700
 # view: (camera direction from the middle, picture right, picture up), front toward -Y as in view_guides.py
@@ -103,7 +105,7 @@ if mode == "gen":
 if mode == "gen":
     only(low)
     bm = bmesh.new(); bm.from_mesh(low.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-4 * L)
-    seen, drop = set(), []
+    seen, islands = set(), []
     for v in bm.verts:
         if v in seen: continue
         isl, st = [], [v]; seen.add(v)
@@ -112,9 +114,32 @@ if mode == "gen":
             for e in x.link_edges:
                 w = e.other_vert(x)
                 if w not in seen: seen.add(w); st.append(w)
-        c = np.array([x.co for x in isl])
-        if len(isl) < 60 or np.ptp(c, axis=0).max() < 0.02 * L: drop += isl
+        c = np.array([x.co for x in isl]); islands.append((isl, c.min(0), c.max(0)))
+    # Crumbs, and small pieces standing off on their own (stray bits the views carried over), go.
+    big = max(islands, key=lambda t: len(t[0])); keep = [big]
+    drop = []
+    for isl, lo_, hi_ in islands:
+        if isl is big[0]: continue
+        ext = float((hi_ - lo_).max())
+        gap = float(np.maximum(0, np.maximum(big[1] - hi_, lo_ - big[2])).max())
+        if len(isl) < 60 or ext < 0.02 * L or (gap > 0.03 * L and ext < 0.5 * L): drop += isl
+    print("dropped pieces", len(drop))
     bmesh.ops.delete(bm, geom=drop, context="VERTS"); bm.to_mesh(low.data); bm.free()
+    # Anything outside the prop's own outline in the front or side picture is a stray bit: cut it away.
+    bm = bmesh.new(); bm.from_mesh(low.data); bm.faces.ensure_lookup_table(); cut = []
+    for v, (d, r, upv) in CAMS.items():
+        if v not in ("front", "left") or OWN or not (views_dir / f"mask_{v}.png").exists(): continue
+        m = image(views_dir / f"mask_{v}.png")[..., 0] > 0.5
+        for _ in range(5): m = m | np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)
+        d, r, upv = np.array(d, float), np.array(r, float), np.array(upv, float); cam = mid + d * dist
+        C = np.array([f.calc_center_median() for f in bm.faces]); rel = C - cam; z = -(rel @ d)
+        u = 0.5 + 0.5 * f * (rel @ r) / z; w = 0.5 + 0.5 * f * (rel @ upv) / z
+        h_, w_ = m.shape; inside = m[np.clip((w * h_).astype(int), 0, h_ - 1), np.clip((u * w_).astype(int), 0, w_ - 1)]
+        cut += [bm.faces[i] for i in np.nonzero(~inside)[0]]
+    cut = list(set(cut)); print("cut outside the outline", len(cut))
+    if len(cut) > 0.12 * len(bm.faces):                             # the mesh and the pictures do not line up well enough to trust it
+        print("too much to cut, left whole"); cut = []
+    bmesh.ops.delete(bm, geom=cut, context="FACES"); bm.to_mesh(low.data); bm.free()
     for u in list(low.data.uv_layers): low.data.uv_layers.remove(u)
     low.data.materials.clear()
     sm = low.modifiers.new("s", "SMOOTH"); sm.factor = 0.5; sm.iterations = 3; bpy.ops.object.modifier_apply(modifier="s")
@@ -192,11 +217,11 @@ else:
 acc = np.zeros_like(own); wsum = np.zeros(len(Q)); seen_any = np.zeros(len(Q), bool)
 for v, (d, r, upv) in CAMS.items():
     fp = views_dir / f"view_{v}.png"
-    if not fp.exists(): continue
+    if not fp.exists() or (mode == "gen" and OWN): continue
     px = image(fp)
-    g = views_dir / f"guide_{v}.png"
-    mask = image(g, alpha=True) if g.exists() else (px.max(2) > 0.02).astype(np.float32)
-    mask = erode(mask > 0.5, 3).astype(np.float32)[..., None]
+    g = views_dir / f"mask_{v}.png"
+    mask = image(g)[..., 0] if g.exists() else image(views_dir / f"guide_{v}.png", alpha=True)
+    mask = erode(mask > 0.5, 3 if mode == "game" else 5).astype(np.float32)[..., None]
     d, r, upv = np.array(d, float), np.array(r, float), np.array(upv, float); cam = mid + d * dist
     rel = Q - cam; z = -(rel @ d); u = 0.5 + 0.5 * f * (rel @ r) / z; vv = 0.5 + 0.5 * f * (rel @ upv) / z
     face = N @ d; ok = face > 0.25
@@ -205,6 +230,7 @@ for v, (d, r, upv) in CAMS.items():
         if bvh.ray_cast(Vector(Q[i]) + to * 0.004 * L + Vector(N[i]) * 0.001 * L, to, ln)[0] is not None: ok[i] = False
     ok &= sample(mask, u, vv)[:, 0] > 0.5
     col = sample(px, u, vv)
+    if mode == "gen": ok &= col.max(1) > 0.02                         # blacked-out backdrop (view_paint.py pick)
     wt = np.where(ok, np.clip((face - 0.25) / 0.75, 0, 1) ** 4 + 1e-4, 0)
     acc += col * wt[:, None]; wsum += wt; seen_any |= ok
     print(v, "paints", int(ok.sum()))
@@ -213,6 +239,7 @@ painted = acc / np.maximum(wsum, 1e-9)[:, None]
 sel = seen_any
 if sel.sum() > 50:                                                 # the old colours, brought to the painted tone
     gain = np.clip(np.median(painted[sel], 0) / np.maximum(np.median(own[sel], 0), 0.02), 0.6, 1.6)
+    if mode == "gen": gain = np.full(3, float(np.clip(np.median(painted[sel].mean(1)) / max(np.median(own[sel].mean(1)), 0.02), 0.6, 1.6)))   # brightness only: the generator's own hues are not the paint's
     own = np.clip(own * gain, 0, 1)
 final = own * (1 - k) + painted * k
 print("unseen texels", int((~seen_any).sum()))

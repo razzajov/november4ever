@@ -61,6 +61,10 @@ def load(kind, name, extra):
         mat.node_tree.links.new(t.outputs[0], mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
         mat.node_tree.nodes.active = t
         o.data.materials.clear(); o.data.materials.append(mat)
+    elif kind.startswith("glb"):                                   # glb:<tag> - a mesh as it came, for checking
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.import_scene.gltf(filepath=str(P.OUT / name / (name + "_" + kind[4:] + ".glb")))
+        o = joined()
     else:
         m = standing(name)
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -91,4 +95,4 @@ if __name__ == "__main__":
     for n in a[1:]:
         n, _, extra = n.partition(":")
         folder = P.OUT / n / "views"; folder.mkdir(parents=True, exist_ok=True)
-        render(load(a[0], n, float(extra or 0)), folder)
+        render(load(a[0], n, float(extra or 0)), folder, "check_" if a[0].startswith("glb") else "guide_")
