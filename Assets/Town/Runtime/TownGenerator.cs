@@ -684,9 +684,11 @@ namespace NovemberForever.Town
             }
             else if (p.Prop == "bus_shelter" && w.Walk)
             {
-                float v = w.Rh + 0.2f + 0.85f;
-                Prop("bus_shelter", w.P3(u, n, v, y), Yaw(n) + 180f, null, true);
-                stand = w.Sw >= 3.4f ? w.P3(u, n, v + 1.5f, y) : w.P3(u + 2.7f, n, w.Rh + w.Sw * 0.55f, y);
+                // Set back a little from the kerb, open side and bench facing the road the bus comes along.
+                float v = w.Rh + (w.Sw >= 3.4f ? 0.45f : 0.2f) + 0.85f;
+                Prop("bus_shelter", w.P3(u, n, v, y), Yaw(n), null, true);
+                // Whoever waits stands just beside it at the kerb, watching for the bus.
+                stand = w.P3(u + 2.6f, n, w.Rh + 0.7f, y);
                 _shelters.Add(new Shelter { W = w, N = n, U = u });
                 foreach (float du in new[] { -1.5f, 0f, 1.5f }) _curbUsed.Add(w.P3(u + du, n, w.Rh + 0.5f, 0));
             }
