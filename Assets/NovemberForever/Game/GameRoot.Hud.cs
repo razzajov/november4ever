@@ -189,7 +189,9 @@ namespace NovemberForever.Game
                 Outlined(new Rect(0, H - 46f, W, 34f), (offering ? "1 2 3   Say one of these        Enter   Say something else        Esc   Leave it there" : "Enter   Say something        Esc   Leave it there") + give, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter }, new Color(1, 1, 1, 0.6f));
             }
 
+            DrawMinimap(W, H);
             DrawLife(W, H);
+            DrawMap(W, H);
 
             if (fade > 0f)
             {
@@ -197,6 +199,7 @@ namespace NovemberForever.Game
                 if (fade > 0.95f) Outlined(new Rect(0, 0, W, H), fadeText, bigStyle, Color.white);
             }
 
+            if (ThoughtsOpen && !menuOpen) DrawThoughts(W, H);
             if (DebugOpen) DrawDebug(W, H);
             if (menuOpen) DrawMenu(W, H);
         }
@@ -284,7 +287,7 @@ namespace NovemberForever.Game
             var button = new GUIStyle(GUI.skin.button) { fontSize = 26 };
             float x = W / 2 - 180, y = H / 2 - 130;
             Outlined(new Rect(0, y - 110, W, 70), "November Forever", bigStyle, Color.white);
-            Outlined(new Rect(0, y + 240, W, 30), "F3 shows what the model was sent and what it sent back.", new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter }, new Color(1, 1, 1, 0.6f));
+            Outlined(new Rect(0, y + 240, W, 30), "T shows what people are thinking.  F3 shows what the model was sent and what it sent back.", new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter }, new Color(1, 1, 1, 0.6f));
             if (GUI.Button(new Rect(x, y, 360, 60), "Keep going", button)) menuOpen = false;
             if (GUI.Button(new Rect(x, y + 80, 360, 60), "Start over", button)) { menuOpen = false; NewGame(); }
             if (GUI.Button(new Rect(x, y + 160, 360, 60), "Save and quit", button)) { SaveNow(); Application.Quit(); }

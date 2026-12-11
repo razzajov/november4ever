@@ -29,10 +29,16 @@ namespace NovemberForever.Town
         [Serializable] public class MaterialEntry { public string Key; public Material Material; }
         [Serializable] public class PieceEntry { public string Id; public GameObject Prefab; }
 
-        public GameObject Piece(string id)
+        /// <summary>The prefab for a piece. Several entries may share an id (six cars, two trees): pick chooses between them.</summary>
+        public GameObject Piece(string id, int pick = 0)
         {
-            foreach (var p in Pieces) if (p.Id == id && p.Prefab != null) return p.Prefab;
-            return null;
+            GameObject first = null;
+            int count = 0;
+            foreach (var p in Pieces) if (p.Id == id && p.Prefab != null) { if (first == null) first = p.Prefab; count++; }
+            if (count <= 1) return first;
+            int want = ((pick % count) + count) % count;
+            foreach (var p in Pieces) if (p.Id == id && p.Prefab != null && want-- == 0) return p.Prefab;
+            return first;
         }
 
         public Material MaterialFor(string key)

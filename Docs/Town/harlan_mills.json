@@ -1,0 +1,2545 @@
+{
+ "id": "harlan_mills",
+ "name": "Harlan Mills",
+ "version": 1,
+ "grid": "Metres. x east, z north. Mill Street's current centre is 0,0 and it runs along x. `at` is the world coordinate along the place's street (x on an east-west street, z on a north-south one).",
+ "bounds": {
+  "x": [
+   -400,
+   300
+  ],
+  "z": [
+   -450,
+   350
+  ],
+  "walkable_x": [
+   -330,
+   300
+  ],
+  "walkable_z": [
+   -335,
+   345
+  ]
+ },
+ "keep_anchors": [
+  "diner",
+  "diner_door",
+  "library",
+  "library_door",
+  "library_table",
+  "laundromat_door",
+  "player_home_door",
+  "player_spawn",
+  "bus_stop",
+  "bench",
+  "flats_tyler_door",
+  "flats_elena_door"
+ ],
+ "districts": [
+  {
+   "id": "core",
+   "name": "Core Strip",
+   "outline": [
+    [
+     -110,
+     -25
+    ],
+    [
+     110,
+     -25
+    ],
+    [
+     110,
+     140
+    ],
+    [
+     -110,
+     140
+    ]
+   ],
+   "look": "Two- and three-storey brick shopfronts with flats above, half of them dark. Awnings, painted signs, the bus shelter.",
+   "filler": {
+    "shops": 0.45,
+    "vacant_shops": 0.25,
+    "tenements": 0.15,
+    "houses": 0.05,
+    "vacant_lots": 0.1
+   }
+  },
+  {
+   "id": "flats",
+   "name": "Low-Rent Flats",
+   "outline": [
+    [
+     -110,
+     -25
+    ],
+    [
+     110,
+     -25
+    ],
+    [
+     110,
+     0
+    ],
+    [
+     240,
+     0
+    ],
+    [
+     240,
+     -345
+    ],
+    [
+     -110,
+     -345
+    ]
+   ],
+   "look": "Three-storey brick walk-ups, basement windows at the sidewalk, chain-link, a corner market on every other block.",
+   "filler": {
+    "tenements": 0.55,
+    "houses": 0.15,
+    "shops": 0.1,
+    "vacant_shops": 0.05,
+    "vacant_lots": 0.15
+   }
+  },
+  {
+   "id": "rail",
+   "name": "Rail and Industrial Edge",
+   "outline": [
+    [
+     -400,
+     -345
+    ],
+    [
+     -110,
+     -345
+    ],
+    [
+     -110,
+     250
+    ],
+    [
+     -400,
+     250
+    ]
+   ],
+   "look": "Corrugated sheds, loading docks, razor wire, the rail yard, the overpass and the mill's stack over everything.",
+   "filler": {
+    "warehouses": 0.5,
+    "vacant_lots": 0.3,
+    "shops": 0.1,
+    "houses": 0.1
+   }
+  },
+  {
+   "id": "ridge",
+   "name": "North Ridge and Park",
+   "outline": [
+    [
+     -110,
+     140
+    ],
+    [
+     110,
+     140
+    ],
+    [
+     110,
+     0
+    ],
+    [
+     240,
+     0
+    ],
+    [
+     270,
+     350
+    ],
+    [
+     -110,
+     350
+    ]
+   ],
+   "look": "Older timber Victorians with porches, bare maples, the park, the church and the care home at the top.",
+   "filler": {
+    "houses": 0.85,
+    "vacant_lots": 0.05,
+    "shops": 0.05,
+    "tenements": 0.05
+   }
+  }
+ ],
+ "streets": [
+  {
+   "id": "mill_west",
+   "name": "Mill Street",
+   "district": "rail",
+   "start": [
+    -330,
+    0
+   ],
+   "end": [
+    -104,
+    0
+   ],
+   "road_width": 8,
+   "sidewalk_width": 2.5
+  },
+  {
+   "id": "mill",
+   "name": "Mill Street",
+   "district": "core",
+   "start": [
+    -104,
+    0
+   ],
+   "end": [
+    104,
+    0
+   ],
+   "road_width": 8,
+   "sidewalk_width": 3.5,
+   "note": "The existing Core Strip street. Positions on it are unchanged."
+  },
+  {
+   "id": "mill_east",
+   "name": "Mill Street",
+   "district": "flats",
+   "start": [
+    104,
+    0
+   ],
+   "end": [
+    230,
+    0
+   ],
+   "road_width": 8,
+   "sidewalk_width": 2.5
+  },
+  {
+   "id": "corbin_road",
+   "name": "Corbin Road",
+   "district": "flats",
+   "start": [
+    230,
+    0
+   ],
+   "end": [
+    300,
+    0
+   ],
+   "road_width": 7,
+   "sidewalk_width": 0,
+   "note": "Gravel shoulders, no sidewalk. The built map ends at x 300 by the last streetlight. The county road runs on: Birchwood House at about 3.8 km, the town line just past it, Corbin Falls 40 minutes by bus."
+  },
+  {
+   "id": "garrow",
+   "name": "Garrow Street",
+   "district": "flats",
+   "start": [
+    -104,
+    280
+   ],
+   "end": [
+    -104,
+    -330
+   ],
+   "road_width": 7,
+   "sidewalk_width": 2.5
+  },
+  {
+   "id": "court",
+   "name": "Court Street",
+   "district": "core",
+   "start": [
+    2,
+    170
+   ],
+   "end": [
+    2,
+    -330
+   ],
+   "road_width": 7,
+   "sidewalk_width": 3
+  },
+  {
+   "id": "pell",
+   "name": "Pell Street",
+   "district": "flats",
+   "start": [
+    104,
+    0
+   ],
+   "end": [
+    104,
+    -330
+   ],
+   "road_width": 7,
+   "sidewalk_width": 2.5,
+   "note": "Runs downhill south from Mill Street. Its top, by Mill, is where the Marshes, the Kesslers, the Ameses and Ruth Okafor live."
+  },
+  {
+   "id": "alder",
+   "name": "Alder Road",
+   "district": "ridge",
+   "start": [
+    104,
+    280
+   ],
+   "end": [
+    104,
+    0
+   ],
+   "road_width": 7,
+   "sidewalk_width": 2.5,
+   "note": "Pell Street's line carried north up the ridge. Rick sold his house on it after the divorce."
+  },
+  {
+   "id": "lowell",
+   "name": "Lowell Street",
+   "district": "flats",
+   "start": [
+    230,
+    0
+   ],
+   "end": [
+    230,
+    -330
+   ],
+   "road_width": 7,
+   "sidewalk_width": 2
+  },
+  {
+   "id": "depot",
+   "name": "Depot Road",
+   "district": "rail",
+   "start": [
+    -214,
+    240
+   ],
+   "end": [
+    -214,
+    -300
+   ],
+   "road_width": 7,
+   "sidewalk_width": 1.5
+  },
+  {
+   "id": "ridge",
+   "name": "Ridge Avenue",
+   "district": "ridge",
+   "start": [
+    -104,
+    280
+   ],
+   "end": [
+    230,
+    280
+   ],
+   "road_width": 7,
+   "sidewalk_width": 3
+  },
+  {
+   "id": "linden",
+   "name": "Linden Street",
+   "district": "ridge",
+   "start": [
+    -104,
+    170
+   ],
+   "end": [
+    104,
+    170
+   ],
+   "road_width": 7,
+   "sidewalk_width": 3
+  },
+  {
+   "id": "tanner",
+   "name": "Tanner Street",
+   "district": "flats",
+   "start": [
+    -214,
+    -120
+   ],
+   "end": [
+    230,
+    -120
+   ],
+   "road_width": 7,
+   "sidewalk_width": 2.5
+  },
+  {
+   "id": "ash",
+   "name": "Ash Street",
+   "district": "flats",
+   "start": [
+    -214,
+    -230
+   ],
+   "end": [
+    230,
+    -230
+   ],
+   "road_width": 7,
+   "sidewalk_width": 2.5
+  },
+  {
+   "id": "furnace",
+   "name": "Furnace Street",
+   "district": "flats",
+   "start": [
+    -104,
+    -330
+   ],
+   "end": [
+    230,
+    -330
+   ],
+   "road_width": 6,
+   "sidewalk_width": 2
+  },
+  {
+   "id": "tower_lane",
+   "name": "Tower Lane",
+   "district": "ridge",
+   "start": [
+    230,
+    280
+   ],
+   "end": [
+    230,
+    318
+   ],
+   "road_width": 4,
+   "sidewalk_width": 0,
+   "note": "Gravel lane up to the water tower."
+  }
+ ],
+ "intersections": [
+  {
+   "at": [
+    -214,
+    -230
+   ],
+   "streets": [
+    "ash",
+    "depot"
+   ],
+   "names": [
+    "Ash Street",
+    "Depot Road"
+   ],
+   "kind": "tee"
+  },
+  {
+   "at": [
+    -214,
+    -120
+   ],
+   "streets": [
+    "depot",
+    "tanner"
+   ],
+   "names": [
+    "Depot Road",
+    "Tanner Street"
+   ],
+   "kind": "tee"
+  },
+  {
+   "at": [
+    -214,
+    0
+   ],
+   "streets": [
+    "depot",
+    "mill_west"
+   ],
+   "names": [
+    "Depot Road",
+    "Mill Street"
+   ],
+   "kind": "crossroads"
+  },
+  {
+   "at": [
+    -104,
+    -330
+   ],
+   "streets": [
+    "furnace",
+    "garrow"
+   ],
+   "names": [
+    "Furnace Street",
+    "Garrow Street"
+   ],
+   "kind": "corner"
+  },
+  {
+   "at": [
+    -104,
+    -230
+   ],
+   "streets": [
+    "ash",
+    "garrow"
+   ],
+   "names": [
+    "Ash Street",
+    "Garrow Street"
+   ],
+   "kind": "crossroads"
+  },
+  {
+   "at": [
+    -104,
+    -120
+   ],
+   "streets": [
+    "garrow",
+    "tanner"
+   ],
+   "names": [
+    "Garrow Street",
+    "Tanner Street"
+   ],
+   "kind": "crossroads"
+  },
+  {
+   "at": [
+    -104,
+    0
+   ],
+   "streets": [
+    "garrow",
+    "mill",
+    "mill_west"
+   ],
+   "names": [
+    "Garrow Street",
+    "Mill Street"
+   ],
+   "kind": "crossroads"
+  },
+  {
+   "at": [
+    -104,
+    170
+   ],
+   "streets": [
+    "garrow",
+    "linden"
+   ],
+   "names": [
+    "Garrow Street",
+    "Linden Street"
+   ],
+   "kind": "tee"
+  },
+  {
+   "at": [
+    -104,
+    280
+   ],
+   "streets": [
+    "garrow",
+    "ridge"
+   ],
+   "names": [
+    "Garrow Street",
+    "Ridge Avenue"
+   ],
+   "kind": "corner"
+  },
+  {
+   "at": [
+    2,
+    -330
+   ],
+   "streets": [
+    "court",
+    "furnace"
+   ],
+   "names": [
+    "Court Street",
+    "Furnace Street"
+   ],
+   "kind": "tee"
+  },
+  {
+   "at": [
+    2,
+    -230
+   ],
+   "streets": [
+    "ash",
+    "court"
+   ],
+   "names": [
+    "Ash Street",
+    "Court Street"
+   ],
+   "kind": "crossroads"
+  },
+  {
+   "at": [
+    2,
+    -120
+   ],
+   "streets": [
+    "court",
+    "tanner"
+   ],
+   "names": [
+    "Court Street",
+    "Tanner Street"
+   ],
+   "kind": "crossroads"
+  },
+  {
+   "at": [
+    2,
+    0
+   ],
+   "streets": [
+    "court",
+    "mill"
+   ],
+   "names": [
+    "Court Street",
+    "Mill Street"
+   ],
+   "kind": "crossroads"
+  },
+  {
+   "at": [
+    2,
+    170
+   ],
+   "streets": [
+    "court",
+    "linden"
+   ],
+   "names": [
+    "Court Street",
+    "Linden Street"
+   ],
+   "kind": "tee"
+  },
+  {
+   "at": [
+    104,
+    -330
+   ],
+   "streets": [
+    "furnace",
+    "pell"
+   ],
+   "names": [
+    "Furnace Street",
+    "Pell Street"
+   ],
+   "kind": "tee"
+  },
+  {
+   "at": [
+    104,
+    -230
+   ],
+   "streets": [
+    "ash",
+    "pell"
+   ],
+   "names": [
+    "Ash Street",
+    "Pell Street"
+   ],
+   "kind": "crossroads"
+  },
+  {
+   "at": [
+    104,
+    -120
+   ],
+   "streets": [
+    "pell",
+    "tanner"
+   ],
+   "names": [
+    "Pell Street",
+    "Tanner Street"
+   ],
+   "kind": "crossroads"
+  },
+  {
+   "at": [
+    104,
+    0
+   ],
+   "streets": [
+    "alder",
+    "mill",
+    "mill_east",
+    "pell"
+   ],
+   "names": [
+    "Alder Road",
+    "Mill Street",
+    "Pell Street"
+   ],
+   "kind": "crossroads"
+  },
+  {
+   "at": [
+    104,
+    170
+   ],
+   "streets": [
+    "alder",
+    "linden"
+   ],
+   "names": [
+    "Alder Road",
+    "Linden Street"
+   ],
+   "kind": "tee"
+  },
+  {
+   "at": [
+    104,
+    280
+   ],
+   "streets": [
+    "alder",
+    "ridge"
+   ],
+   "names": [
+    "Alder Road",
+    "Ridge Avenue"
+   ],
+   "kind": "tee"
+  },
+  {
+   "at": [
+    230,
+    -330
+   ],
+   "streets": [
+    "furnace",
+    "lowell"
+   ],
+   "names": [
+    "Furnace Street",
+    "Lowell Street"
+   ],
+   "kind": "corner"
+  },
+  {
+   "at": [
+    230,
+    -230
+   ],
+   "streets": [
+    "ash",
+    "lowell"
+   ],
+   "names": [
+    "Ash Street",
+    "Lowell Street"
+   ],
+   "kind": "tee"
+  },
+  {
+   "at": [
+    230,
+    -120
+   ],
+   "streets": [
+    "lowell",
+    "tanner"
+   ],
+   "names": [
+    "Lowell Street",
+    "Tanner Street"
+   ],
+   "kind": "tee"
+  },
+  {
+   "at": [
+    230,
+    0
+   ],
+   "streets": [
+    "corbin_road",
+    "lowell",
+    "mill_east"
+   ],
+   "names": [
+    "Corbin Road",
+    "Lowell Street",
+    "Mill Street"
+   ],
+   "kind": "tee"
+  },
+  {
+   "at": [
+    230,
+    280
+   ],
+   "streets": [
+    "ridge",
+    "tower_lane"
+   ],
+   "names": [
+    "Ridge Avenue",
+    "Tower Lane"
+   ],
+   "kind": "corner"
+  }
+ ],
+ "edges": [
+  {
+   "street": "corbin_road",
+   "at": [
+    300,
+    0
+   ],
+   "kind": "exit",
+   "what": "The last streetlight. Walking on goes out the county road: Birchwood House, then the town line sign (leaving), then Corbin Falls. Handle the walk as a fade with time passing, with a choice of where to stop."
+  },
+  {
+   "street": "depot",
+   "at": [
+    -214,
+    240
+   ],
+   "kind": "exit",
+   "what": "The Route 9 on-ramp up to the bypass. On foot it is the hard shoulder and a thumb out: leaving."
+  },
+  {
+   "street": "mill_west",
+   "at": [
+    -330,
+    0
+   ],
+   "kind": "dead_end",
+   "what": "The chained gates of the paper mill. Chain-link along the river beyond."
+  },
+  {
+   "street": "depot",
+   "at": [
+    -214,
+    -300
+   ],
+   "kind": "dead_end",
+   "what": "Pruitt Salvage's gate and fence."
+  },
+  {
+   "street": "furnace",
+   "at": [
+    -104,
+    -330
+   ],
+   "kind": "edge",
+   "what": "Furnace Street is the south edge: scrub, a drainage creek and fog beyond a low fence."
+  },
+  {
+   "street": "lowell",
+   "at": [
+    230,
+    -330
+   ],
+   "kind": "edge",
+   "what": "South-east corner. An empty field east of Lowell Street, fenced."
+  },
+  {
+   "street": "ridge",
+   "at": [
+    -104,
+    280
+   ],
+   "kind": "edge",
+   "what": "North-west corner. The cemetery wall and the ridge dropping away behind."
+  },
+  {
+   "street": "tower_lane",
+   "at": [
+    230,
+    318
+   ],
+   "kind": "dead_end",
+   "what": "The water tower's fence."
+  },
+  {
+   "area": "mainline",
+   "at": [
+    -258,
+    350
+   ],
+   "kind": "exit_hidden",
+   "what": "The tracks north and south out of town. Walking them, or a freight out of the yard, is a dangerous way out (design question)."
+  }
+ ],
+ "places": [
+  {
+   "id": "flats_tyler",
+   "name": "Garrow Street flats",
+   "district": "core",
+   "street": "mill",
+   "at": -86,
+   "side": "north",
+   "frontage": 16,
+   "depth": 12,
+   "storeys": 3,
+   "home": "tenement_two_bed",
+   "residents": [
+    "Tyler Brandt",
+    "Deb Brandt",
+    "Cody Brandt"
+   ],
+   "anchor": "flats_tyler_door",
+   "note": "Brick walk-up on the corner of Garrow and Mill. The Corolla sits dead in the back lot. Hallway light out since September.",
+   "kind": "building",
+   "public": false,
+   "enterable": false,
+   "center": [
+    -86,
+    13.5
+   ],
+   "door": [
+    -86,
+    6.5
+   ]
+  },
+  {
+   "id": "diner",
+   "name": "Lamplight Diner",
+   "district": "core",
+   "street": "mill",
+   "at": -42,
+   "side": "north",
+   "frontage": 16,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": true,
+   "public": true,
+   "interior": "diner",
+   "hours": "05:30-21:00, shut Mondays. Rick unlocks at 04:45 for the rail yard men.",
+   "staff": [
+    "Rick Kowalczyk (manager)",
+    "Tyler (fryer, 06:00-14:00)",
+    "Riley (dishwasher)"
+   ],
+   "doors": [
+    {
+     "anchor": "rick_home_door",
+     "offset": 6.5,
+     "what": "Street door and stair to Rick's one-bedroom over the diner"
+    }
+   ],
+   "home": "tenement_one_bed",
+   "residents": [
+    "Rick Kowalczyk (upstairs)"
+   ],
+   "note": "Owned by Glen Lowry in the city. Needs a second storey for Rick's flat (built today as one storey). An alley behind it.",
+   "kind": "building",
+   "center": [
+    -42,
+    12.5
+   ],
+   "door": [
+    -42,
+    6.5
+   ]
+  },
+  {
+   "id": "laundromat",
+   "name": "Wash-O-Mat",
+   "district": "core",
+   "street": "mill",
+   "at": -14,
+   "side": "north",
+   "frontage": 12,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": true,
+   "public": true,
+   "interior": "laundromat",
+   "hours": "06:00-23:00 daily, unattended",
+   "anchor": "laundromat_door",
+   "doors": [
+    {
+     "anchor": "player_home_door",
+     "offset": 4.2,
+     "what": "Stair door to the room above (Riley)"
+    }
+   ],
+   "home": "room_above_shop",
+   "residents": [
+    "Riley (upstairs)"
+   ],
+   "note": "Change machine Marcus fixes with a butter knife. One washer eats quarters.",
+   "kind": "building",
+   "center": [
+    -14,
+    12.5
+   ],
+   "door": [
+    -14,
+    6.5
+   ]
+  },
+  {
+   "id": "bus_stop",
+   "name": "Mill Street bus shelter",
+   "district": "core",
+   "street": "mill",
+   "at": 14,
+   "side": "north",
+   "kind": "spot",
+   "prop": "bus_shelter",
+   "public": true,
+   "note": "Across from the library, so people also call it the library shelter. Main stop of the loop, Sam's layover, and where the Corbin Falls runs and the 21:40 leave.",
+   "enterable": false,
+   "center": [
+    14,
+    6.1
+   ],
+   "door": [
+    14,
+    6.1
+   ]
+  },
+  {
+   "id": "hardware",
+   "name": "Kessler's Hardware",
+   "district": "core",
+   "street": "mill",
+   "at": 42,
+   "side": "north",
+   "frontage": 14,
+   "depth": 12,
+   "storeys": 2,
+   "enterable": true,
+   "public": true,
+   "interior": "hardware",
+   "hours": "Mon-Sat 08:00-17:30",
+   "staff": [
+    "Jonah Kessler",
+    "Arnie Kessler (counts the drawer at 08:30)"
+   ],
+   "anchor": "hardware_door",
+   "extra_anchors": [
+    "hardware_back (back room, Jonah's guitar 19:00-22:30, not public)"
+   ],
+   "doors": [
+    {
+     "anchor": "flats_chloe_door",
+     "offset": -6.0,
+     "what": "Stairs round the back to Chloe's one-bedroom over the shop"
+    }
+   ],
+   "home": "tenement_one_bed",
+   "residents": [
+    "Chloe Ames (upstairs, rents from the Kesslers)"
+   ],
+   "kind": "building",
+   "center": [
+    42,
+    13.5
+   ],
+   "door": [
+    42,
+    6.5
+   ]
+  },
+  {
+   "id": "sam_house",
+   "name": "Whitlow's (downstairs)",
+   "district": "core",
+   "street": "mill",
+   "at": 62,
+   "side": "north",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 2,
+   "home": "small_house",
+   "residents": [
+    "Sam Whitlow (downstairs half)"
+   ],
+   "anchor": "sam_home_door",
+   "note": "Two-family frame house past Kessler's. Radio always on.",
+   "kind": "building",
+   "public": false,
+   "enterable": false,
+   "center": [
+    62,
+    12.5
+   ],
+   "door": [
+    62,
+    6.5
+   ]
+  },
+  {
+   "id": "annex",
+   "name": "Corbin County Annex",
+   "district": "core",
+   "street": "mill",
+   "at": -30,
+   "side": "south",
+   "frontage": 18,
+   "depth": 12,
+   "storeys": 2,
+   "enterable": true,
+   "public": true,
+   "interior": "annex",
+   "hours": "Counter Mon-Fri 08:30-16:30 (Chloe 08:15-17:00). Clinic room two afternoons a week.",
+   "staff": [
+    "Chloe Ames (clerk)",
+    "a county nurse on clinic days",
+    "the probation officer every other Thursday 08:30"
+   ],
+   "anchor": "annex_door",
+   "note": "Car park on its west side (annex_door). Registration, tax, permits, filings, assistance forms; the clinic room (Walt, Deb); probation (Nadia); the county board meets upstairs (day 9). Folds into Corbin Falls at the end of February.",
+   "kind": "building",
+   "center": [
+    -30,
+    -13.5
+   ],
+   "door": [
+    -30,
+    -6.5
+   ]
+  },
+  {
+   "id": "savings_loan",
+   "name": "Harlan Mills Savings and Loan",
+   "district": "core",
+   "street": "mill",
+   "at": 20,
+   "side": "south",
+   "frontage": 14,
+   "depth": 12,
+   "storeys": 2,
+   "public": true,
+   "hours": "Mon-Fri 09:00-16:00",
+   "note": "Stone front, brass doors. Rick's bank meeting on day 5. Facade unless a scene needs the lobby.",
+   "kind": "building",
+   "enterable": false,
+   "center": [
+    20,
+    -13.5
+   ],
+   "door": [
+    20,
+    -6.5
+   ]
+  },
+  {
+   "id": "library",
+   "name": "Harlan Mills Public Library",
+   "district": "core",
+   "street": "mill",
+   "at": 44,
+   "side": "south",
+   "frontage": 18,
+   "depth": 12,
+   "storeys": 1,
+   "enterable": true,
+   "public": true,
+   "interior": "library",
+   "hours": "Mon-Sat 09:00-17:00 (three days a week from January, per the county letter)",
+   "staff": [
+    "Elena Marsh (assistant, in practice runs it)",
+    "Ruth Okafor (head librarian, two days)"
+   ],
+   "anchor": "library_door",
+   "kind": "building",
+   "center": [
+    44,
+    -13.5
+   ],
+   "door": [
+    44,
+    -6.5
+   ]
+  },
+  {
+   "id": "bench",
+   "name": "Bench by the library",
+   "district": "core",
+   "street": "mill",
+   "at": 57,
+   "side": "south",
+   "kind": "spot",
+   "prop": "bench",
+   "public": true,
+   "note": "Elena's tea at 07:45, Tyler after his shift, Deb's menthol at 16:00, Chloe and Elena's lunch.",
+   "enterable": false,
+   "center": [
+    57,
+    -6.1
+   ],
+   "door": [
+    57,
+    -6.1
+   ]
+  },
+  {
+   "id": "flats_elena",
+   "name": "Pell Street flats",
+   "district": "core",
+   "street": "mill",
+   "at": 84,
+   "side": "south",
+   "frontage": 16,
+   "depth": 12,
+   "storeys": 3,
+   "home": "tenement_two_bed",
+   "residents": [
+    "Elena Marsh",
+    "Walt Marsh (second floor, on oxygen)"
+   ],
+   "anchor": "flats_elena_door",
+   "note": "Corner of Pell and Mill, the top of Pell Street. Walt's window looks down Pell.",
+   "kind": "building",
+   "public": false,
+   "enterable": false,
+   "center": [
+    84,
+    -13.5
+   ],
+   "door": [
+    84,
+    -6.5
+   ]
+  },
+  {
+   "id": "rialto",
+   "name": "The Rialto",
+   "district": "core",
+   "street": "mill_west",
+   "at": -130,
+   "side": "south",
+   "frontage": 20,
+   "depth": 24,
+   "storeys": 2,
+   "note": "Shut cinema. Marquee with letters missing. Facade.",
+   "kind": "building",
+   "public": false,
+   "enterable": false,
+   "center": [
+    -130,
+    -18.5
+   ],
+   "door": [
+    -130,
+    -5.5
+   ]
+  },
+  {
+   "id": "ames_house",
+   "name": "Linda Ames's house",
+   "district": "flats",
+   "street": "pell",
+   "at": -28,
+   "side": "west",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 2,
+   "home": "small_house",
+   "residents": [
+    "Linda Ames (hair out of the kitchen)"
+   ],
+   "note": "Next door to the Marshes' corner. Chloe grew up here.",
+   "kind": "building",
+   "public": false,
+   "enterable": false,
+   "center": [
+    93.0,
+    -28
+   ],
+   "door": [
+    99.0,
+    -28
+   ]
+  },
+  {
+   "id": "kessler_house",
+   "name": "The Kessler house",
+   "district": "flats",
+   "street": "pell",
+   "at": -52,
+   "side": "west",
+   "frontage": 11,
+   "depth": 11,
+   "storeys": 2,
+   "home": "victorian",
+   "residents": [
+    "Arnie Kessler",
+    "Jonah Kessler"
+   ],
+   "anchor": "kessler_house_door",
+   "note": "Three doors down from the Marshes.",
+   "kind": "building",
+   "public": false,
+   "enterable": false,
+   "center": [
+    92.5,
+    -52
+   ],
+   "door": [
+    99.0,
+    -52
+   ]
+  },
+  {
+   "id": "okafor_house",
+   "name": "Ruth Okafor's house",
+   "district": "flats",
+   "street": "pell",
+   "at": -22,
+   "side": "east",
+   "frontage": 8,
+   "depth": 12,
+   "storeys": 2,
+   "home": "victorian",
+   "residents": [
+    "Ruth Okafor",
+    "Nadia Okafor (back bedroom)"
+   ],
+   "anchor": "okafor_house_door",
+   "note": "Narrow house at the top of Pell, across from the Marshes. Ruth's Buick at the kerb.",
+   "kind": "building",
+   "public": false,
+   "enterable": false,
+   "center": [
+    116.0,
+    -22
+   ],
+   "door": [
+    109.0,
+    -22
+   ]
+  },
+  {
+   "id": "dani_flat",
+   "name": "Mill Street flat over the old shoe shop",
+   "district": "flats",
+   "street": "mill_east",
+   "at": 130,
+   "side": "north",
+   "frontage": 10,
+   "depth": 10,
+   "storeys": 2,
+   "home": "room_above_shop",
+   "residents": [
+    "Dani Reyes"
+   ],
+   "anchor": "flats_dani_door",
+   "note": "Shopfront closed since Dani was in high school, papered windows. Narrow stair to her studio.",
+   "kind": "building",
+   "public": false,
+   "enterable": false,
+   "center": [
+    130,
+    11.5
+   ],
+   "door": [
+    130,
+    5.5
+   ]
+  },
+  {
+   "id": "bar",
+   "name": "The Millrace",
+   "district": "rail",
+   "street": "mill_west",
+   "at": -197,
+   "side": "north",
+   "frontage": 16,
+   "depth": 12,
+   "storeys": 2,
+   "enterable": true,
+   "public": true,
+   "interior": "bar",
+   "hours": "16:00 until about 01:45",
+   "staff": [
+    "Hank (owner)",
+    "Nadia Okafor (bar)"
+   ],
+   "anchor": "bar_door",
+   "note": "Dive bar at Mill and Depot, named for the old mill channel. Pool table, jukebox, ticking heater. Fills when the yard shift ends.",
+   "kind": "building",
+   "center": [
+    -197,
+    12.5
+   ],
+   "door": [
+    -197,
+    5.5
+   ]
+  },
+  {
+   "id": "marcus_duplex",
+   "name": "Duplex by the crossing",
+   "district": "rail",
+   "street": "mill_west",
+   "at": -236,
+   "side": "south",
+   "frontage": 14,
+   "depth": 11,
+   "storeys": 2,
+   "home": "small_house",
+   "residents": [
+    "Marcus Bell (downstairs)",
+    "Devon (downstairs)"
+   ],
+   "anchor": "flats_marcus_door",
+   "note": "The freights shake the cups. Twenty metres from the tracks.",
+   "kind": "building",
+   "public": false,
+   "enterable": false,
+   "center": [
+    -236,
+    -12.0
+   ],
+   "door": [
+    -236,
+    -5.5
+   ]
+  },
+  {
+   "id": "level_crossing",
+   "name": "Mill Street crossing",
+   "district": "rail",
+   "street": "mill_west",
+   "at": -258,
+   "side": "north",
+   "kind": "spot",
+   "public": true,
+   "note": "Two mainline tracks cross Mill Street. Bells and barriers when a freight comes through.",
+   "enterable": false,
+   "center": [
+    -258,
+    5.5
+   ],
+   "door": [
+    -258,
+    5.5
+   ]
+  },
+  {
+   "id": "mill_gate",
+   "name": "Harlan Paper Company gates",
+   "district": "rail",
+   "street": "mill_west",
+   "at": -326,
+   "side": "north",
+   "kind": "spot",
+   "public": true,
+   "note": "Chained gates at the west end of Mill Street. The end of Nadia's daily run.",
+   "enterable": false,
+   "center": [
+    -326,
+    5.5
+   ],
+   "door": [
+    -326,
+    5.5
+   ]
+  },
+  {
+   "id": "bus_depot",
+   "name": "County bus yard",
+   "district": "rail",
+   "street": "depot",
+   "at": 60,
+   "side": "east",
+   "frontage": 30,
+   "depth": 24,
+   "storeys": 1,
+   "public": false,
+   "anchor": "bus_depot",
+   "note": "Corrugated shed and a fenced yard. Sam signs on at 05:45. The memo board.",
+   "kind": "building",
+   "enterable": false,
+   "center": [
+    -197.0,
+    60
+   ],
+   "door": [
+    -210.0,
+    60
+   ]
+  },
+  {
+   "id": "rail_yard_gate",
+   "name": "Rail yard gate",
+   "district": "rail",
+   "street": "depot",
+   "at": 112,
+   "side": "west",
+   "kind": "spot",
+   "public": true,
+   "note": "Corbin and Northern yard office and gate. Marcus 05:40-14:00. He shouts across the road to Dale.",
+   "enterable": false,
+   "center": [
+    -218.4,
+    112
+   ],
+   "door": [
+    -218.4,
+    112
+   ]
+  },
+  {
+   "id": "dales_garage",
+   "name": "Dale's Auto and Parts",
+   "district": "rail",
+   "street": "depot",
+   "at": 112,
+   "side": "east",
+   "frontage": 22,
+   "depth": 16,
+   "storeys": 1,
+   "enterable": true,
+   "public": true,
+   "interior": "garage",
+   "hours": "Mon-Sat 08:00-18:00",
+   "staff": [
+    "Dale"
+   ],
+   "home": "small_house",
+   "residents": [
+    "Dale (back room)"
+   ],
+   "note": "Across the road from the yard gate. Parts, one lift, and a tab on half the town.",
+   "kind": "building",
+   "center": [
+    -201.0,
+    112
+   ],
+   "door": [
+    -210.0,
+    112
+   ]
+  },
+  {
+   "id": "warehouse",
+   "name": "Tri-County Freight",
+   "district": "rail",
+   "street": "depot",
+   "at": -70,
+   "side": "east",
+   "frontage": 44,
+   "depth": 30,
+   "storeys": 2,
+   "enterable": true,
+   "public": true,
+   "interior": "breakroom",
+   "hours": "Shifts 06:00-14:00, 14:00-22:00, 22:00-06:00",
+   "note": "Rail-to-truck warehouse, the biggest employer left. Only the breakroom is a room.",
+   "kind": "building",
+   "center": [
+    -194.0,
+    -70
+   ],
+   "door": [
+    -210.0,
+    -70
+   ]
+  },
+  {
+   "id": "footbridge",
+   "name": "Tanner Street footbridge",
+   "district": "rail",
+   "street": "depot",
+   "at": -120,
+   "side": "west",
+   "kind": "spot",
+   "public": true,
+   "note": "Steel footbridge over the mainline to the old mill siding. Goes nowhere now. A good place to watch a freight go under.",
+   "enterable": false,
+   "center": [
+    -218.4,
+    -120
+   ],
+   "door": [
+    -218.4,
+    -120
+   ]
+  },
+  {
+   "id": "salvage_gate",
+   "name": "Pruitt Salvage",
+   "district": "rail",
+   "street": "depot",
+   "at": -280,
+   "side": "west",
+   "kind": "spot",
+   "public": true,
+   "hours": "Mon-Fri 09:00-16:00",
+   "note": "Scrap and wrecks behind a fence. Used parts, at a price.",
+   "enterable": false,
+   "center": [
+    -218.4,
+    -280
+   ],
+   "door": [
+    -218.4,
+    -280
+   ]
+  },
+  {
+   "id": "stop_depot",
+   "name": "Depot Road stop",
+   "district": "rail",
+   "street": "depot",
+   "at": -15,
+   "side": "west",
+   "kind": "spot",
+   "prop": "bus_shelter",
+   "public": true,
+   "enterable": false,
+   "center": [
+    -218.4,
+    -15
+   ],
+   "door": [
+    -218.4,
+    -15
+   ]
+  },
+  {
+   "id": "bodega",
+   "name": "Sunny's Corner Market",
+   "district": "flats",
+   "street": "tanner",
+   "at": -90,
+   "side": "south",
+   "frontage": 12,
+   "depth": 10,
+   "storeys": 2,
+   "enterable": true,
+   "public": true,
+   "interior": "bodega",
+   "hours": "06:00-midnight daily",
+   "staff": [
+    "Sunny (owner)"
+   ],
+   "note": "Corner of Garrow and Tanner, two minutes from Tyler's door. Loosies under the counter, lottery, milk at a mark-up.",
+   "kind": "building",
+   "center": [
+    -90,
+    -131.0
+   ],
+   "door": [
+    -90,
+    -125.0
+   ]
+  },
+  {
+   "id": "school",
+   "name": "Harlan Mills Consolidated School",
+   "district": "flats",
+   "street": "ash",
+   "at": -52,
+   "side": "south",
+   "frontage": 56,
+   "depth": 24,
+   "storeys": 2,
+   "public": true,
+   "hours": "Mon-Fri 08:00-15:00",
+   "note": "Kindergarten to eighth grade. Cody, 11. Yard backs onto Furnace Street. Facade.",
+   "kind": "building",
+   "enterable": false,
+   "center": [
+    -52,
+    -248.0
+   ],
+   "door": [
+    -52,
+    -235.0
+   ]
+  },
+  {
+   "id": "stop_school",
+   "name": "Ash and Garrow stop",
+   "district": "flats",
+   "street": "ash",
+   "at": -80,
+   "side": "south",
+   "kind": "spot",
+   "prop": "bus_shelter",
+   "public": true,
+   "enterable": false,
+   "center": [
+    -80,
+    -235.0
+   ],
+   "door": [
+    -80,
+    -235.0
+   ]
+  },
+  {
+   "id": "stop_pell",
+   "name": "Ash and Pell stop",
+   "district": "flats",
+   "street": "ash",
+   "at": 120,
+   "side": "south",
+   "kind": "spot",
+   "prop": "bus_shelter",
+   "public": true,
+   "enterable": false,
+   "center": [
+    120,
+    -235.0
+   ],
+   "door": [
+    120,
+    -235.0
+   ]
+  },
+  {
+   "id": "stop_park",
+   "name": "Park gate stop",
+   "district": "ridge",
+   "street": "linden",
+   "at": 20,
+   "side": "north",
+   "kind": "spot",
+   "prop": "bus_shelter",
+   "public": true,
+   "note": "By the war memorial at the park's south gate.",
+   "enterable": false,
+   "center": [
+    20,
+    175.3
+   ],
+   "door": [
+    20,
+    175.3
+   ]
+  },
+  {
+   "id": "church",
+   "name": "St. Brigid's",
+   "district": "ridge",
+   "street": "ridge",
+   "at": -60,
+   "side": "north",
+   "frontage": 18,
+   "depth": 30,
+   "storeys": 2,
+   "public": true,
+   "hours": "Mass Sunday 10:00, open for funerals",
+   "note": "Steeple visible from most of town. Cemetery beside it.",
+   "kind": "building",
+   "enterable": false,
+   "center": [
+    -60,
+    301.5
+   ],
+   "door": [
+    -60,
+    285.5
+   ]
+  },
+  {
+   "id": "ridge_lookout",
+   "name": "Ridge lookout",
+   "district": "ridge",
+   "street": "ridge",
+   "at": 200,
+   "side": "south",
+   "kind": "spot",
+   "prop": "bench",
+   "public": true,
+   "note": "Bench at the east end of Ridge Avenue looking down over the whole town: the stack, the yard floodlights, the Lamplight sign.",
+   "enterable": false,
+   "center": [
+    200,
+    274.7
+   ],
+   "door": [
+    200,
+    274.7
+   ]
+  },
+  {
+   "id": "last_streetlight",
+   "name": "The last streetlight",
+   "district": "flats",
+   "street": "corbin_road",
+   "at": 296,
+   "side": "south",
+   "kind": "spot",
+   "public": true,
+   "note": "Edge of the built town. Past it Corbin Road runs on into fields and fog: Birchwood House, then the town line, then Corbin Falls.",
+   "enterable": false,
+   "center": [
+    296,
+    -3.5
+   ],
+   "door": [
+    296,
+    -3.5
+   ]
+  }
+ ],
+ "areas": [
+  {
+   "id": "park",
+   "name": "Memorial Park",
+   "district": "ridge",
+   "kind": "park",
+   "outline": [
+    [
+     -70,
+     184
+    ],
+    [
+     70,
+     184
+    ],
+    [
+     70,
+     266
+    ],
+    [
+     -70,
+     266
+    ]
+   ],
+   "contents": [
+    "basketball court with chain nets (south-west corner)",
+    "bandstand (centre)",
+    "war memorial at the south gate, at the head of Court Street",
+    "six benches on the paths",
+    "bare maples",
+    "a drinking fountain shut off for winter"
+   ],
+   "walkable": true,
+   "gates": [
+    [
+     2,
+     184
+    ],
+    [
+     0,
+     266
+    ],
+    [
+     -70,
+     225
+    ],
+    [
+     70,
+     225
+    ]
+   ]
+  },
+  {
+   "id": "cemetery",
+   "name": "St. Brigid's cemetery",
+   "district": "ridge",
+   "kind": "cemetery",
+   "outline": [
+    [
+     -40,
+     290
+    ],
+    [
+     60,
+     290
+    ],
+    [
+     60,
+     345
+    ],
+    [
+     -40,
+     345
+    ]
+   ],
+   "walkable": true,
+   "gates": [
+    [
+     -35,
+     290
+    ]
+   ],
+   "contents": [
+    "rows of headstones under the ridge",
+    "a memorial to the mill's dead"
+   ]
+  },
+  {
+   "id": "rail_yard",
+   "name": "Corbin and Northern rail yard",
+   "district": "rail",
+   "kind": "rail_yard",
+   "outline": [
+    [
+     -300,
+     62
+    ],
+    [
+     -226,
+     62
+    ],
+    [
+     -226,
+     175
+    ],
+    [
+     -300,
+     175
+    ]
+   ],
+   "walkable": false,
+   "anchor": "rail_yard",
+   "contents": [
+    "six sidings",
+    "boxcars and hoppers",
+    "the yard office by the gate",
+    "floodlight masts",
+    "the yard engine"
+   ]
+  },
+  {
+   "id": "mainline",
+   "name": "Mainline tracks",
+   "district": "rail",
+   "kind": "tracks",
+   "outline": [
+    [
+     -268,
+     -450
+    ],
+    [
+     -248,
+     -450
+    ],
+    [
+     -248,
+     350
+    ],
+    [
+     -268,
+     350
+    ]
+   ],
+   "walkable": false,
+   "contents": [
+    "two tracks north-south through town, freights at about 05:10, 11:15, 16:50 and 23:30"
+   ]
+  },
+  {
+   "id": "papermill",
+   "name": "Harlan Paper Company mill (closed)",
+   "district": "rail",
+   "kind": "industrial",
+   "outline": [
+    [
+     -400,
+     -90
+    ],
+    [
+     -338,
+     -90
+    ],
+    [
+     -338,
+     70
+    ],
+    [
+     -400,
+     70
+    ]
+   ],
+   "walkable": false,
+   "contents": [
+    "the long machine hall",
+    "the brick stack, 45 m, the tallest thing in town",
+    "the dry millrace channel",
+    "loading docks"
+   ]
+  },
+  {
+   "id": "river",
+   "name": "Corbin River",
+   "district": "rail",
+   "kind": "water",
+   "outline": [
+    [
+     -440,
+     -450
+    ],
+    [
+     -405,
+     -450
+    ],
+    [
+     -405,
+     350
+    ],
+    [
+     -440,
+     350
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "salvage",
+   "name": "Pruitt Salvage yard",
+   "district": "rail",
+   "kind": "yard",
+   "outline": [
+    [
+     -300,
+     -320
+    ],
+    [
+     -222,
+     -320
+    ],
+    [
+     -222,
+     -245
+    ],
+    [
+     -300,
+     -245
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "overpass",
+   "name": "Route 9 bypass overpass",
+   "district": "rail",
+   "kind": "overpass",
+   "outline": [
+    [
+     -420,
+     184
+    ],
+    [
+     -130,
+     184
+    ],
+    [
+     -130,
+     196
+    ],
+    [
+     -420,
+     196
+    ]
+   ],
+   "walkable": false,
+   "contents": [
+    "concrete deck 7 m up on piers either side of Depot Road",
+    "trucks heard more than seen"
+   ]
+  },
+  {
+   "id": "schoolyard",
+   "name": "School yard",
+   "district": "flats",
+   "kind": "yard",
+   "outline": [
+    [
+     -78,
+     -322
+    ],
+    [
+     -26,
+     -322
+    ],
+    [
+     -26,
+     -262
+    ],
+    [
+     -78,
+     -262
+    ]
+   ],
+   "walkable": false,
+   "contents": [
+    "blacktop, a hoop, a fence"
+   ]
+  },
+  {
+   "id": "water_tower",
+   "name": "Water tower",
+   "district": "ridge",
+   "kind": "landmark",
+   "outline": [
+    [
+     222,
+     318
+    ],
+    [
+     250,
+     318
+    ],
+    [
+     250,
+     340
+    ],
+    [
+     222,
+     340
+    ]
+   ],
+   "walkable": false,
+   "contents": [
+    "HARLAN MILLS in faded letters",
+    "a locked ladder"
+   ]
+  },
+  {
+   "id": "back_lot",
+   "name": "Back lot behind the Garrow Street flats",
+   "district": "core",
+   "kind": "lot",
+   "outline": [
+    [
+     -94,
+     20.5
+    ],
+    [
+     -78,
+     20.5
+    ],
+    [
+     -78,
+     34
+    ],
+    [
+     -94,
+     34
+    ]
+   ],
+   "walkable": true,
+   "contents": [
+    "the dead '97 Corolla",
+    "bins",
+    "a washing line"
+   ],
+   "note": "Reached from Garrow Street."
+  }
+ ],
+ "off_map": [
+  {
+   "id": "care_home",
+   "name": "Birchwood House",
+   "where": "Corbin Road, about 3.8 km east of the Mill Street shelter: fifty minutes on foot, ten by bus",
+   "kind": "enterable",
+   "interior": "care_home (day room, east wing corridor, break room)",
+   "public": false,
+   "hours": "Staffed around the clock. Nights 22:00-07:00, one aide per wing. Visitors 10:00-20:00.",
+   "staff": [
+    "Deb Brandt (nights, east wing)",
+    "Dani Reyes (nights, east wing)",
+    "Mrs. Lindqvist (night supervisor)"
+   ],
+   "note": "Old county farmhouse with a 1970s wing, alone on the county road. Inside the town line, which is just past it. Hal Pruitt in room 9."
+  },
+  {
+   "id": "corbin_falls",
+   "name": "Corbin Falls",
+   "where": "40 minutes east by bus",
+   "kind": "elsewhere",
+   "note": "County seat: hospital, the main county office, the GED test centre, the coach to the city, Ray Brandt. Never built; reached by bus and returned from."
+  },
+  {
+   "id": "city",
+   "name": "The city",
+   "where": "about three hours by coach from Corbin Falls",
+   "kind": "elsewhere",
+   "note": "Never built. Going there is leaving."
+  }
+ ],
+ "bus": {
+  "fare": 2.5,
+  "driver": "Sam Whitlow",
+  "vehicle_place_id": "bus",
+  "depot": "bus_depot",
+  "loop": [
+   "bus_stop",
+   "stop_pell",
+   "stop_school",
+   "stop_depot",
+   "stop_park",
+   "bus_stop"
+  ],
+  "loop_route": [
+   "Mill Street east",
+   "Pell Street south",
+   "Ash Street west",
+   "Depot Road north",
+   "Mill Street east",
+   "Court Street north",
+   "Linden Street west",
+   "Garrow Street north",
+   "Ridge Avenue east",
+   "Alder Road south",
+   "Mill Street west"
+  ],
+  "loop_minutes": 12,
+  "timetable": [
+   "05:45 Sam signs on at the depot.",
+   "06:30 first bus out Corbin Road to Birchwood House, back to the Mill Street shelter at about 07:00 with the night shift.",
+   "07:00 loop.",
+   "07:30 Corbin Falls run (back about 08:50).",
+   "09:10 Corbin Falls run (back about 10:30).",
+   "10:35 late-morning loop (Walt and Ruth Okafor aboard).",
+   "11:00 to 15:00 loops on the hour; lunch at the Lamplight counter at 12:00; layover at the Mill Street shelter.",
+   "15:05 school loop.",
+   "16:15 Corbin Falls run (back about 17:35, the return completes a loop).",
+   "18:00, 19:00, 20:00 loops.",
+   "21:40 last bus, out to Birchwood House, then the depot."
+  ],
+  "corbin_falls_runs": {
+   "departs": [
+    "07:30",
+    "09:10",
+    "16:15"
+   ],
+   "fare": 2.5,
+   "minutes": 40,
+   "from": "bus_stop",
+   "note": "Same county bus, same fare per ride (per Sam's file). In Corbin Falls you change to the city coach."
+  },
+  "note": "The county is reviewing the loop (Sam's story): from January it may run mornings and evenings only."
+ },
+ "home_shells": {
+  "room_above_shop": "A room or studio up a narrow stair over a shop: Riley, Dani.",
+  "tenement_one_bed": "Walk-up one-bedroom: Rick over the diner, Chloe over Kessler's.",
+  "tenement_two_bed": "Walk-up two-bedroom: the Brandts on Garrow, the Marshes on Pell.",
+  "small_house": "Frame house or half of a two-family: Sam, Marcus and Devon, Linda Ames, Dale's back room.",
+  "victorian": "Narrow timber house with a front parlour: the Kesslers, Ruth Okafor.",
+  "basement_studio": "One room half below the sidewalk, for later locals in the Flats."
+ },
+ "interiors": [
+  {
+   "id": "diner",
+   "name": "Lamplight Diner",
+   "state": "built"
+  },
+  {
+   "id": "library",
+   "name": "Harlan Mills Public Library",
+   "state": "built"
+  },
+  {
+   "id": "laundromat",
+   "name": "Wash-O-Mat",
+   "state": "to build"
+  },
+  {
+   "id": "hardware",
+   "name": "Kessler's Hardware, shop and back room",
+   "state": "to build"
+  },
+  {
+   "id": "annex",
+   "name": "Corbin County Annex: counter, clinic waiting room, meeting room upstairs",
+   "state": "to build"
+  },
+  {
+   "id": "bodega",
+   "name": "Sunny's Corner Market",
+   "state": "to build"
+  },
+  {
+   "id": "bar",
+   "name": "The Millrace",
+   "state": "to build"
+  },
+  {
+   "id": "garage",
+   "name": "Dale's Auto and Parts",
+   "state": "to build"
+  },
+  {
+   "id": "breakroom",
+   "name": "Tri-County Freight breakroom",
+   "state": "to build"
+  },
+  {
+   "id": "care_home",
+   "name": "Birchwood House day room and east wing",
+   "state": "to build (off the built map)"
+  },
+  {
+   "id": "bus",
+   "name": "Sam's bus, a moving room",
+   "state": "to build"
+  }
+ ],
+ "world_places": [
+  {
+   "id": "rick_home_door",
+   "name": "the flat over the Lamplight",
+   "public": false,
+   "visible": false
+  },
+  {
+   "id": "hardware",
+   "name": "Kessler's Hardware",
+   "public": true
+  },
+  {
+   "id": "hardware_door",
+   "name": "the step outside Kessler's Hardware",
+   "public": true
+  },
+  {
+   "id": "hardware_back",
+   "name": "the back room at Kessler's",
+   "public": false
+  },
+  {
+   "id": "flats_chloe_door",
+   "name": "the flat above Kessler's Hardware",
+   "public": false,
+   "visible": false
+  },
+  {
+   "id": "sam_home_door",
+   "name": "the house on Mill Street past Kessler's",
+   "public": false,
+   "visible": false
+  },
+  {
+   "id": "annex",
+   "name": "the Corbin County Annex",
+   "public": true
+  },
+  {
+   "id": "annex_door",
+   "name": "the car park outside the Annex",
+   "public": true
+  },
+  {
+   "id": "kessler_house_door",
+   "name": "the Kessler house on Pell Street",
+   "public": false,
+   "visible": false
+  },
+  {
+   "id": "okafor_house_door",
+   "name": "Ruth Okafor's house at the top of Pell Street",
+   "public": false,
+   "visible": false
+  },
+  {
+   "id": "flats_dani_door",
+   "name": "the flat over the closed shop on Mill Street",
+   "public": false,
+   "visible": false
+  },
+  {
+   "id": "bar",
+   "name": "the Millrace",
+   "public": true
+  },
+  {
+   "id": "bar_door",
+   "name": "the sidewalk outside the Millrace",
+   "public": true
+  },
+  {
+   "id": "flats_marcus_door",
+   "name": "the duplex by the Mill Street crossing",
+   "public": false,
+   "visible": false
+  },
+  {
+   "id": "rail_yard",
+   "name": "the rail yard",
+   "public": false
+  },
+  {
+   "id": "rail_yard_gate",
+   "name": "the rail yard gate",
+   "public": true
+  },
+  {
+   "id": "dales_garage",
+   "name": "Dale's garage",
+   "public": true
+  },
+  {
+   "id": "bus_depot",
+   "name": "the county bus yard",
+   "public": false
+  },
+  {
+   "id": "bus",
+   "name": "Sam's bus",
+   "public": true
+  },
+  {
+   "id": "care_home",
+   "name": "Birchwood House",
+   "public": false,
+   "visible": false
+  },
+  {
+   "id": "bodega",
+   "name": "Sunny's Corner Market",
+   "public": true
+  },
+  {
+   "id": "mill_gate",
+   "name": "the old mill gates",
+   "public": true
+  },
+  {
+   "id": "park",
+   "name": "Memorial Park",
+   "public": true
+  }
+ ],
+ "walk_times": {
+  "speed_m_per_s": 1.4,
+  "routes": [
+   {
+    "walk": "West to east edge: mill gates to the last streetlight",
+    "metres": 622,
+    "minutes": 7.4
+   },
+   {
+    "walk": "South to north: Furnace and Garrow to Ridge and Alder",
+    "metres": 818,
+    "minutes": 9.7
+   },
+   {
+    "walk": "Corner to corner: salvage gate to the ridge lookout",
+    "metres": 974,
+    "minutes": 11.6
+   },
+   {
+    "walk": "Corner to corner: school to the church",
+    "metres": 606,
+    "minutes": 7.2
+   },
+   {
+    "walk": "Core to Flats: shelter to Sunny's",
+    "metres": 224,
+    "minutes": 2.7
+   },
+   {
+    "walk": "Core to Flats: shelter to the Ash and Pell stop",
+    "metres": 336,
+    "minutes": 4.0
+   },
+   {
+    "walk": "Core to Rail: shelter to the Millrace",
+    "metres": 211,
+    "minutes": 2.5
+   },
+   {
+    "walk": "Core to Rail: shelter to the yard gate",
+    "metres": 340,
+    "minutes": 4.0
+   },
+   {
+    "walk": "Core to Ridge: shelter to the park gate",
+    "metres": 182,
+    "minutes": 2.2
+   },
+   {
+    "walk": "Core to Ridge: shelter to St. Brigid's",
+    "metres": 442,
+    "minutes": 5.3
+   },
+   {
+    "walk": "Flats to Rail: Sunny's to the footbridge",
+    "metres": 124,
+    "minutes": 1.5
+   },
+   {
+    "walk": "Rail to Ridge: the Millrace to the park gate",
+    "metres": 369,
+    "minutes": 4.4
+   },
+   {
+    "walk": "Tyler: flats to the diner",
+    "metres": 44,
+    "minutes": 0.5
+   },
+   {
+    "walk": "Tyler: diner to Dale's",
+    "metres": 284,
+    "minutes": 3.4
+   },
+   {
+    "walk": "Tyler: flats to Sunny's",
+    "metres": 152,
+    "minutes": 1.8
+   },
+   {
+    "walk": "Cody: school to the library",
+    "metres": 326,
+    "minutes": 3.9
+   },
+   {
+    "walk": "Elena: flats to the library",
+    "metres": 40,
+    "minutes": 0.5
+   },
+   {
+    "walk": "Marcus: duplex to the yard gate",
+    "metres": 134,
+    "minutes": 1.6
+   },
+   {
+    "walk": "Marcus: duplex to the Lamplight",
+    "metres": 194,
+    "minutes": 2.3
+   },
+   {
+    "walk": "Nadia: top of Pell to the Millrace",
+    "metres": 323,
+    "minutes": 3.8
+   },
+   {
+    "walk": "Nadia: her run, top of Pell to the mill gates",
+    "metres": 452,
+    "minutes": 5.4
+   },
+   {
+    "walk": "Chloe: over Kessler's to the Annex",
+    "metres": 72,
+    "minutes": 0.9
+   },
+   {
+    "walk": "Dani: her flat to the shelter",
+    "metres": 116,
+    "minutes": 1.4
+   },
+   {
+    "walk": "Sam: home to the depot",
+    "metres": 336,
+    "minutes": 4.0
+   }
+  ],
+  "bus_loop_metres": 2048
+ }
+}

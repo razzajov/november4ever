@@ -519,7 +519,7 @@
    "storeys": 2,
    "enterable": true,
    "public": true,
-   "interior": "empty",
+   "interior": "laundromat",
    "doors": [
     {
      "anchor": "player_home_door",
@@ -560,7 +560,7 @@
    "storeys": 2,
    "enterable": true,
    "public": true,
-   "interior": "empty",
+   "interior": "hardware",
    "doors": [
     {
      "anchor": "flats_chloe_door",
@@ -607,7 +607,7 @@
    "storeys": 2,
    "enterable": true,
    "public": true,
-   "interior": "empty",
+   "interior": "annex",
    "anchor": "annex_door",
    "doors": [],
    "style": "civic",
@@ -703,7 +703,7 @@
    "doors": [],
    "style": "shop",
    "wall": "stucco",
-   "sign": "R  A L T O",
+   "sign": "RIALTO",
    "vacant": true,
    "height": 9.5
   },
@@ -792,7 +792,7 @@
    "storeys": 2,
    "enterable": true,
    "public": true,
-   "interior": "empty",
+   "interior": "bar",
    "anchor": "bar_door",
    "doors": [],
    "style": "shop",
@@ -889,7 +889,7 @@
    "storeys": 1,
    "enterable": true,
    "public": true,
-   "interior": "empty",
+   "interior": "garage",
    "doors": [],
    "style": "shop",
    "wall": "stucco",
@@ -909,7 +909,7 @@
    "storeys": 2,
    "enterable": true,
    "public": true,
-   "interior": "empty",
+   "interior": "breakroom",
    "anchor": "breakroom",
    "doors": [],
    "style": "warehouse",
@@ -950,7 +950,7 @@
    "district": "rail",
    "street": "depot",
    "at": -15,
-   "side": "west",
+   "side": "east",
    "kind": "spot",
    "enterable": false,
    "public": true,
@@ -971,7 +971,7 @@
    "storeys": 2,
    "enterable": true,
    "public": true,
-   "interior": "empty",
+   "interior": "bodega",
    "doors": [
     {
      "anchor": "gill_home_door",
@@ -1007,7 +1007,7 @@
    "district": "flats",
    "street": "ash",
    "at": -80,
-   "side": "south",
+   "side": "north",
    "kind": "spot",
    "enterable": false,
    "public": true,
@@ -1020,8 +1020,8 @@
    "name": "Ash and Pell stop",
    "district": "flats",
    "street": "ash",
-   "at": 120,
-   "side": "south",
+   "at": 84,
+   "side": "north",
    "kind": "spot",
    "enterable": false,
    "public": true,
@@ -1034,7 +1034,7 @@
    "name": "Park gate stop",
    "district": "ridge",
    "street": "linden",
-   "at": 20,
+   "at": -20,
    "side": "north",
    "kind": "spot",
    "enterable": false,
@@ -1783,5 +1783,154 @@
   ],
   "fog_density": 0.011,
   "sun_intensity": 0.55
+ },
+ "bus": {
+  "route": [
+   [
+    2,
+    0
+   ],
+   [
+    2,
+    -120
+   ],
+   [
+    104,
+    -120
+   ],
+   [
+    104,
+    -230
+   ],
+   [
+    -214,
+    -230
+   ],
+   [
+    -214,
+    0
+   ],
+   [
+    2,
+    0
+   ],
+   [
+    2,
+    170
+   ],
+   [
+    -104,
+    170
+   ],
+   [
+    -104,
+    280
+   ],
+   [
+    104,
+    280
+   ],
+   [
+    104,
+    0
+   ]
+  ],
+  "stops": [
+   "bus_stop",
+   "stop_pell",
+   "stop_school",
+   "stop_depot",
+   "stop_park"
+  ],
+  "speed": 9,
+  "stop_seconds": 18,
+  "lane": 1.7
+ },
+ "pockets": [
+  {
+   "id": "birchwood",
+   "kind": "care_home",
+   "x": 900,
+   "z": 0,
+   "sign": "BIRCHWOOD HOUSE"
+  },
+  {
+   "id": "busroom",
+   "kind": "bus_room",
+   "x": 900,
+   "z": -400
+  }
+ ],
+ "terrain": {
+  "profile_z": [
+   [
+    -345,
+    0.0
+   ],
+   [
+    -230,
+    2.0
+   ],
+   [
+    -120,
+    6.0
+   ],
+   [
+    0,
+    12.0
+   ],
+   [
+    60,
+    15.0
+   ],
+   [
+    170,
+    30.0
+   ],
+   [
+    280,
+    44.0
+   ],
+   [
+    350,
+    47.0
+   ]
+  ],
+  "rise_x": [
+   -200,
+   -100
+  ],
+  "tilt_east": {
+   "from": 110,
+   "to": 250,
+   "drop": 6.0
+  },
+  "hills": [
+   {
+    "x": 10,
+    "z": 232,
+    "radius": 45,
+    "height": 3.0
+   },
+   {
+    "x": 236,
+    "z": 329,
+    "radius": 40,
+    "height": 4.0
+   },
+   {
+    "x": 160,
+    "z": -170,
+    "radius": 70,
+    "height": -2.0
+   },
+   {
+    "x": -40,
+    "z": -290,
+    "radius": 60,
+    "height": -1.5
+   }
+  ],
+  "ripple": 0.8
  }
 }

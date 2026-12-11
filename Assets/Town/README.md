@@ -4,14 +4,17 @@ All of Harlan Mills is generated from data when the scene starts. The scene `Sce
 
 ## Change the town
 
-The layout is `Assets/StreamingAssets/Data/town/harlan_mills.json`. It is written by `python Tools/Town/build_layout.py` from the town plan in `Docs/Town/harlan_mills.json`: positions, sizes, ids and anchors come from the plan, and the script adds how each named building looks. Change the plan or the script, run the script, press play. Same file and seed always give the same town.
+The layout is `Assets/StreamingAssets/Data/town/harlan_mills.json`. Edit that file directly and press play. It was first written by `Tools/Town/build_layout.py` from the town plan, but it has since gained things the plan does not have (the locals' houses, the room templates, the bus, the off-map places), so **do not run `build_layout.py` again: it would wipe them.** Same file and seed always give the same town.
 
 - `streets`: straight streets on a grid, each with a road and sidewalk width. Where streets meet, the junction builds itself.
-- `places`: named buildings and sidewalk spots, by street, position along it (`at`) and `side`. `enterable` gives a real room; `interior` picks its template (`diner`, `library`, `empty`). `doors` adds extra doors with their own anchor names. `room_width` makes only a small room enterable inside a big shell.
+- `places`: named buildings and sidewalk spots, by street, position along it (`at`) and `side`. `enterable` gives a real room; `interior` picks its template (`diner`, `library`, `laundromat`, `hardware`, `annex`, `bodega`, `bar`, `garage`, `breakroom`, `care_home`, `empty`). `doors` adds extra doors with their own anchor names. `room_width` makes only a small room enterable inside a big shell.
 - `districts`: outlines with a filler mix. Frontage with no named place is filled with seeded shops, walk-ups, houses, warehouses and vacant lots in that mix. Anything left over is fenced.
 - `areas`: the park, cemetery, rail yard, tracks, mill, river, overpass and yards.
 - `edges`: `exit` lets a road run on into the fog behind an unseen wall. Any other loose end gets a chained gate.
 - `anchors`: extra named points. `atmosphere`: fog, sky, ambient, sun.
+- `terrain`: the lie of the land, in metres above the river flats. `profile_z` is the climb from south to north as `[z, height]` points; `rise_x` is the strip over which the ground climbs from the flats in the west to that full height; `tilt_east` drops the east side; `hills` adds or digs round bumps; `ripple` is gentle unevenness. Leave `terrain` out and the town is flat. The plan stays a flat grid: streets, places and areas are still given in x and z only, and nothing else in this file changes with the heights.
+- `bus`: the county bus. `route` is the loop's corners along street centre lines in driving order, `stops` the shelters it pulls in at. Shelters must stand on the kerb the bus drives along (it keeps right).
+- `pockets`: places that are not on the map, built far off in the fog on their own ground: `care_home` (Birchwood House and a stretch of Corbin Road) and `bus_room` (the inside of the bus). Nobody can walk there; the game moves people in and out.
 
 Adding a place is a data edit. A new interior template, building style or prop kind is one function in `BuildingBuilder` or `PropBuilder`; a new kind of area is one in `TownAreas`.
 
@@ -20,6 +23,16 @@ Adding a place is a data edit. A new interior template, building style or prop k
 Load `CoreStrip.unity` additively, then look up children of the `TownAnchors` object by name. Each place gives `<id>` (where its person stands: inside for a room, at the door for a facade) and `<id>_door` (the sidewalk outside), plus any anchor name the plan gives it (`sam_home_door`, `flats_chloe_door`, `hardware_back`, ...). Rooms add `<id>_inside` and template extras such as `diner_counter` or `library_desk_front`. Also: `park`, `park_gate`, `park_court`, `park_bandstand`, `park_bench`, `cemetery`, `back_lot`, `annex_car_park`, `rail_yard` (the apron inside the yard gate), `bus` (the kerb where the bus pulls in at the Mill Street shelter), and `exit_<street>` / `end_<street>` at the ends of the map. An anchor's forward is the way a person there faces.
 
 The NavMesh is built at the same moment, on the default Humanoid agent. Roads, sidewalks, rooms, the park, the cemetery and the small yards are walkable. Lots, the rail yard, the tracks and the mill are not.
+
+## Hills
+
+`TownTerrain.Height(x, z)` is the ground at any point once the town is built. Roads, sidewalks, lots, fences and the park are cut fine and laid over it. Buildings, props and anchors stay level and are set down on it, so **an anchor's y is no longer the curb height: use the anchor's own position, never a fixed y.** Cars, benches and dumpsters tilt to the slope. Under each building that can be entered the ground is levelled to the height outside its door, and blended back over 4 m, so floors meet the sidewalk. Building walls run 8 m below the floor to cover the downhill side. The generator runs a short first pass to find those rooms before it builds.
+
+## The bus and the off-map places
+
+`TownBus.Current` is the bus in the street. It drives the loop by itself and waits `stop_seconds` at each shelter. The simulation owns who rides, what it costs and when it runs: read `AtStop` and `NextStop`, listen to `Arrived` and `Departed`, set `Hold` to keep it at a stop, `Running` to park it, call `JumpTo(stopId)` when loading a save.
+
+Off-map anchors start with the pocket's id and are never used by the walking code: `birchwood` (the front desk), `birchwood_door`, `_inside`, `_desk_front`, `_dayroom`, `_tv`, `_piano`, `_table`, `_window`, `_east_wing`, `_room_1` to `_room_3` (each with `_door`), `_stop`, `_bench`, `_car_park`, `_bus`; and `busroom`, `busroom_door`, `_driver`, `_fare_box`, `_seat_1` to `_seat_15`. To ride, put the player on a `busroom_seat_N` while the street bus drives, then at the far stop's door.
 
 ## Replace grey boxes with art
 
@@ -33,6 +46,13 @@ Unity -batchmode -projectPath . -executeMethod NovemberForever.Town.Editor.TownB
 
 Builds the town, checks every anchor the layout promises is on the NavMesh and reachable from the diner, and writes screenshots, a top-down map and `verify.txt`. Exit code 0 means pass.
 
-## Textures
+## Textures, signs and models
 
-Surfaces are 256 px tiles in `Resources/TownTextures/<kind>.png`, generated with ComfyUI by `python Tools/Town/gen_textures.py` (ComfyUI must be running; `--force <kind>` regenerates one, `--process` only refits the raws). Each is a light, colour-neutral tile; the palette tint in `TownPalette` sets the colour, so one brick image serves every brick wall. A kind with no file falls back to the texture drawn in code by `TownTextures`.
+Everything here is made by scripts in `Tools/Town` and saved into `Resources/TownTextures` or `Props`. Set `NF_TOWN_TEX_OUT` to send textures to another folder, such as a scratch project.
+
+- **Surfaces and openings** are drawn, not generated: `python Tools/Town/gen_tiles.py` writes the brick, block, asphalt, sidewalk, siding, shingle, wood and floor tiles, and every window, door and shop front. Generated photographs were tried first and looked wrong: speckled brick, cracked roads, windows that looked pasted on. Tiles are pale and colour-neutral; `TownPalette` tints them and sets their size in metres. `gen_textures.py` (ComfyUI) still makes the few organic tiles (grass, bark, gravel, dirt) and the stocked-shelf and notice-board pictures.
+- **Lettering drawn by hand** (`gen_signs.py`): worn painted advertisements for blank brick walls (`ghost_N`), lit window signs (`neon_*`), chain-link, and the posters with words on them.
+- **Shop signs** are generated per business, by the sign's own words. `gen_sign_art.py` makes the shaped, pictorial sign (`signcut_<slug>`, cut out of its background) and the tall blade that hangs over the sidewalk (`signblade_<slug>`); `gen_shop_signs.py` makes a flat board (`signpic_<slug>`) as the fallback; with none of these a building gets plain lettering. A new business: add its words to those tables, generate, and look at the sheet in `Tools/Town/raw` to check the spelling.
+- **Models** (`Tools/Town/props`): `props.py` lists each prop with its size, triangle budget and description and writes the asset pipeline's project file; the pipeline makes a concept picture and a mesh; `finish_props.py` (Blender) stands the mesh up, squares it, turns its front forward, pads its texture and writes `Props/<name>.fbx` and `.png`; the menu **November Forever / Town / Import Props** (`TownPropImport.ImportAll`) turns those into prefabs listed in the kit. `car_1` to `car_6` are six variants of the piece `car`. Budgets under about 1000 triangles crumple anything with legs, shelves or openings. Props the generator makes badly (trees, shrubs, pallets, the fryer, the car lift) are built from boxes in `PropBuilder` instead. Boxy furniture it crumpled into lumps (register, washer, dryer, fridge, filing cabinet, lockers, breakroom table, bus seat, drinks cooler, vending machine, water cooler, arcade cabinet) is modelled by hand in `Tools/Town/props/furniture.py`, which writes the same `Props/<name>.fbx` and `.png`; `finish_props.py` leaves those names alone.
+
+Transparent pictures (`ghost_`, `neon_`, `signcut_`, `signblade_`, `chainlink`) use the `Town/Decal` shader through `Resources/TownDecal.mat`.
