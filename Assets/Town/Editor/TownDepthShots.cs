@@ -31,10 +31,10 @@ namespace NovemberForever.Town.Editor
                 string outDir = TownBatch.Arg("-depthOut") ?? "Logs/depth";
                 Directory.CreateDirectory(outDir);
                 EditorSceneManager.OpenScene("Assets/Town/Scenes/CoreStrip.unity", OpenSceneMode.Single);
-                var root = UnityEngine.Object.FindFirstObjectByType<TownRoot>();
+                var root = UnityEngine.Object.FindAnyObjectByType<TownRoot>();
                 root.Build();
                 Physics.SyncTransforms();
-                var anchors = UnityEngine.Object.FindFirstObjectByType<TownAnchors>();
+                var anchors = root.Anchors;   // built DontSave, which FindAnyObjectByType does not see
                 var cam = new GameObject("DepthCamera") { hideFlags = HideFlags.DontSave }.AddComponent<Camera>();
                 cam.nearClipPlane = 0.05f;
                 cam.farClipPlane = 900f;
