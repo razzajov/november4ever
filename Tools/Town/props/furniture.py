@@ -619,10 +619,50 @@ def arcade(A):
     return m
 
 
+def _painted(name, view, box, size):
+    """A piece of a painted view (view_paint.py), for the props the four-view mesh could not hold together."""
+    sys.path.insert(0, str(HERE)); import props as P
+    im = Image.open(P.OUT / name / "views" / ("g2_%s_1.png" % view)).convert("RGB").crop(box).resize(size, Image.LANCZOS)
+    g = im.convert("L").convert("RGB")
+    return Image.blend(im, g, 0.15)
+
+
+def crates(A):
+    """Cardboard boxes wrapped on a pallet, from the painted front view. Built by hand: the generated meshes came out torn twice."""
+    A.add("stack", _painted("crates", "front", (84, 56, 952, 832), (256, 224)))
+    A.add("stack_top", _painted("crates", "front", (100, 70, 520, 400), (128, 128)))
+    A.add("pallet", _painted("crates", "front", (60, 820, 960, 900), (256, 48)))
+    A.plain("wood", (120, 92, 66))
+    m = Mesh(A)
+    m.box(-0.55, -0.55, 0, 0.55, 0.55, 0.14, "wood", front="pallet", back="pallet", left="pallet", right="pallet")
+    m.box(-0.52, -0.52, 0.14, 0.52, 0.52, 1.1, "stack", top="stack_top", front="stack", back="stack", left="stack", right="stack")
+    return m
+
+
+def oil_drum(A):
+    """A 55 gallon drum from the painted views: the front wrapped round twice, the painted lid on top, two rolling rings."""
+    A.add("drum", _painted("oil_drum", "front", (310, 90, 740, 930), (256, 256)))
+    A.add("lid", _painted("oil_drum", "top", (212, 212, 812, 812), (128, 128)))
+    A.plain("ring", (40, 52, 70))
+    m = Mesh(A)
+    r, h, seg = 0.295, 0.9, 16
+    c = (0, 0, 0)
+    for i in range(seg):
+        a0, a1 = 2 * math.pi * i / seg, 2 * math.pi * (i + 1) / seg
+        u0, u1 = (i % (seg // 2)) / (seg // 2), (i % (seg // 2) + 1) / (seg // 2)
+        p0 = (r * math.sin(a0), r * math.cos(a0)); p1 = (r * math.sin(a1), r * math.cos(a1))
+        m.quad((p1[0], p1[1], 0), (p0[0], p0[1], 0), (p0[0], p0[1], h), (p1[0], p1[1], h), "drum", smooth=True, uv=((1 - u1, 0), (1 - u0, 0), (1 - u0, 1), (1 - u1, 1)))
+    m.cyl("z", c, r, h, h, seg, "drum", cap="lid", caps=(False, True))
+    for z in (0.3, 0.6):
+        m.cyl("z", c, r + 0.012, z - 0.012, z + 0.012, seg, "ring", caps=(False, False))
+    m.cyl("z", c, r + 0.006, h - 0.02, h, seg, "ring", caps=(False, False))
+    return m
+
+
 PIECES = {
     "register": register, "washer": washer, "dryer": dryer, "fridge": fridge, "filing_cabinet": filing_cabinet,
     "lockers": lockers, "lunch_table": lunch_table, "bus_seat": bus_seat, "cooler": cooler, "vending": vending,
-    "water_cooler": water_cooler, "arcade": arcade,
+    "water_cooler": water_cooler, "arcade": arcade, "crates": crates, "oil_drum": oil_drum,
 }
 
 

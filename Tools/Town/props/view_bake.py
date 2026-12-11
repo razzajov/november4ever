@@ -142,14 +142,22 @@ if mode == "gen":
     bmesh.ops.delete(bm, geom=cut, context="FACES"); bm.to_mesh(low.data); bm.free()
     for u in list(low.data.uv_layers): low.data.uv_layers.remove(u)
     low.data.materials.clear()
+    if "outward" in a[5:]:                                          # a double skin (inside and out): keep the faces that look outward
+        bm = bmesh.new(); bm.from_mesh(low.data); bm.faces.ensure_lookup_table(); ctr = Vector(mid)
+        inner = [f for f in bm.faces if f.normal.dot(f.calc_center_median() - Vector((ctr.x, ctr.y, f.calc_center_median().z))) < 0 and abs(f.normal.z) < 0.7]
+        top_in = [f for f in bm.faces if abs(f.normal.z) >= 0.7 and f.normal.z * (f.calc_center_median().z - ctr.z) < 0]
+        print("inward faces", len(inner) + len(top_in)); bmesh.ops.delete(bm, geom=inner + top_in, context="FACES"); bm.to_mesh(low.data); bm.free()
+    if "remesh" in a[5:]:                                           # torn or doubled shells the decimator cannot cope with: one clean skin first
+        rm = low.modifiers.new("r", "REMESH"); rm.mode = "VOXEL"; rm.voxel_size = L / 160; bpy.ops.object.modifier_apply(modifier="r")
     sm = low.modifiers.new("s", "SMOOTH"); sm.factor = 0.5; sm.iterations = 3; bpy.ops.object.modifier_apply(modifier="s")
     for _ in range(6):
         n = len(low.data.polygons) if all(len(p.vertices) == 3 for p in low.data.polygons) else sum(len(p.vertices) - 2 for p in low.data.polygons)
         if n <= tris * 1.02: break
         d = low.modifiers.new("d", "DECIMATE"); d.ratio = max(tris / n, 0.0005); d.use_collapse_triangulate = True
         bpy.ops.object.modifier_apply(modifier="d")
-    # flat areas the decimator leaves wavy: a light planar pass
-    d = low.modifiers.new("p", "DECIMATE"); d.decimate_type = "DISSOLVE"; d.angle_limit = math.radians(1.0); bpy.ops.object.modifier_apply(modifier="p")
+    # flat areas the decimator leaves wavy: a light planar pass, asked for with 'flat'
+    if "flat" in a[5:]:                                             # only where it holds up: on some meshes it tears holes
+        d = low.modifiers.new("p", "DECIMATE"); d.decimate_type = "DISSOLVE"; d.angle_limit = math.radians(1.0); bpy.ops.object.modifier_apply(modifier="p")
     bm = bmesh.new(); bm.from_mesh(low.data); bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.to_mesh(low.data); bm.free()
 
 # ---- texture layout: faces by the side they face, each side laid flat from there
@@ -276,6 +284,7 @@ for o in objs:
 if mode == "gen":
     c2 = arr(low.data.vertices, "co", 3); b0, b1 = c2.min(0), c2.max(0)
     sc = P.PROPS[name][0] / (b1[2] - b0[2])
+    if name == "boxcar": sc = 12.5 / (b1[0] - b0[0])                  # sized by length, as finish_props.py did
     for o in objs: o.data.transform(Matrix.Scale(sc, 4) @ Matrix.Translation(-Vector(((b0[0] + b1[0]) / 2, (b0[1] + b1[1]) / 2, b0[2]))))
     for o in objs:
         only(o); bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35))

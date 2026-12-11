@@ -52,7 +52,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.5492526, y: 0.9, z: 0.557993}
+  m_Size: {x: 0.56488, y: 0.9, z: 0.56488}
   m_Center: {x: 0, y: 0.45, z: 0}
 --- !u!1001 &7747501199785978800
 PrefabInstance:

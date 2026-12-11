@@ -19,7 +19,8 @@ if __name__ == "__main__":
     with Gpu():
         for n in a.names:
             t0 = time.time()
-            pid = cl.queue(car_mesh.workflow(cl, n, a.seed or P.PROPS[n][3]))
+            # Ahead of any painting already waiting in ComfyUI's queue.
+            pid = cl._post_json("/prompt", {"prompt": car_mesh.workflow(cl, n, a.seed or P.PROPS[n][3]), "client_id": cl.client_id, "front": True})["prompt_id"]
             e = cl.wait(pid, log=lambda *x: None); g = [f for f in cl.output_files(e) if f.suffix == ".glb"]
             src = g[-1] if g else cl.find_by_prefix(f"assetpipe/november_town/{n}_raw4", {".glb"})
             dst = P.OUT / n / f"{n}_{a.tag}.glb"; shutil.copy2(src, dst)

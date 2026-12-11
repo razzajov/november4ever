@@ -102,8 +102,12 @@ def pick(names, tag, choose, size=1024):
         for v in VIEWS:
             if v in conf.get("same", {}): continue
             guide = Image.open(folder / f"guide_{v}.png").convert("RGBA"); x, y, s = frame(guide)
-            f = folder / f"{tag}_{v}_{choose.get(v, conf.get('seed', {}).get(v, 1))}.png"
-            im = Image.open(f).convert("RGB").resize((s, s), Image.LANCZOS)
+            want = choose.get(v, conf.get('seed', {}).get(v, 1))
+            if str(want) == "guide":                                      # the painter drifted off the straight view: keep the plain render
+                im = cropped(guide, (x, y, s), size=s, bg=(0, 0, 0))
+            else:
+                f = folder / f"{tag}_{v}_{want}.png"
+                im = Image.open(f).convert("RGB").resize((s, s), Image.LANCZOS)
             if n not in KEEP_SAT:                                      # the painter's colours run a little hot for the fog
                 g = im.convert("L").convert("RGB"); im = Image.blend(im, g, 0.18)
                 # Where the painter's outline came out a little inside the guide's, its grey backdrop shows: black it out,
