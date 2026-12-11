@@ -26,6 +26,8 @@ namespace NovemberForever.Town
         public List<string> ExtraAnchors = new List<string>();
         /// <summary>"steeple" adds a tower and spire.</summary>
         public string Feature;
+        /// <summary>How far the floor stands above the walk, up front steps. The door anchors stay down on the walk.</summary>
+        public float Plinth;
     }
 
     public struct LocalAnchor
@@ -114,7 +116,25 @@ namespace NovemberForever.Town
             bool house = p.Style == "house", civic = p.Style == "civic";
             if (p.Doors.Count == 0) p.Doors.Add(0);
             if (p.Style == "warehouse") { Warehouse(mb, p, rng, anchors, signs); return; }
+            if (LivedIn(p))
+            {
+                // The plain house is still worked out and thrown away, so it takes its usual turns at the town's dice.
+                _plainPass = true;
+                try { Build(new MeshBuilder(), p, rng, new List<LocalAnchor>(), new List<SignLabel>(), new List<LocalProp>()); }
+                finally { _plainPass = false; }
+                House(mb, p, anchors);
+                return;
+            }
 
+            bool carnegie = p.Id == "library" && p.Enterable && !_plainPass;
+            int anchorsBefore = anchors.Count, propsBefore = props.Count;
+            var matrixBefore = mb.Matrix;
+            if (carnegie)
+            {
+                p.Plinth = 0.45f;
+                mb.Matrix = mb.Matrix * Matrix4x4.Translate(new Vector3(0, p.Plinth, 0));
+                p.Doors[0] = Mathf.Clamp(p.Doors[0], -2.2f, 2.2f);
+            }
             // Foundation, so the building meets the lot ground whatever the curb height.
             mb.Box("concrete", new Vector3(-hw, -p.Curb - Footing, -d), new Vector3(hw, 0, 0));
 
@@ -132,6 +152,7 @@ namespace NovemberForever.Town
             }
 
             // ---- Ground floor bays ----
+            if (carnegie) CarnegieFront(mb, p, storeys == 1 ? h : groundH);
             int bays = Mathf.Max(2, Mathf.RoundToInt(p.Width / 3.4f));
             float bw = p.Width / bays;
             float headroom = storeys == 1 ? 1.0f : 0.5f;
@@ -143,7 +164,7 @@ namespace NovemberForever.Town
                 int bay = Mathf.Clamp(Mathf.FloorToInt((p.Doors[k] + hw) / bw), 0, bays - 1);
                 if (doorOfBay[bay] < 0) doorOfBay[bay] = k;
             }
-            for (int i = 0; i < bays; i++)
+            for (int i = 0; i < bays && !carnegie; i++)
             {
                 float x0 = -hw + i * bw, x1 = x0 + bw;
                 int door = doorOfBay[i];
@@ -208,7 +229,8 @@ namespace NovemberForever.Town
             mb.Box(p.Wall, new Vector3(-hw + Wall, 0, -d), new Vector3(hw - Wall, h, -d + Wall));
 
             // ---- Roof ----
-            if (house)
+            if (carnegie) { }
+            else if (house)
             {
                 float rise = p.Width * 0.30f, o = 0.35f, slope = rise / hw;
                 mb.TriFacing(p.Wall, new Vector3(-hw, h, 0), new Vector3(hw, h, 0), new Vector3(0, h + rise, 0), Vector3.forward);
@@ -243,14 +265,14 @@ namespace NovemberForever.Town
             }
 
             // ---- Awning and sign ----
-            if (!string.IsNullOrEmpty(p.Awning) && !house)
+            if (!string.IsNullOrEmpty(p.Awning) && !house && !carnegie)
             {
                 float yt = windowTop + 0.28f, yb = yt - 0.42f, ax = hw - 0.2f;
                 mb.QuadFacing(p.Awning, new Vector3(-ax, yt, 0), new Vector3(ax, yt, 0), new Vector3(ax, yb, 1.0f), new Vector3(-ax, yb, 1.0f), new Vector3(0, 1, 1));
                 mb.QuadFacing(p.Awning, new Vector3(-ax, yt - 0.01f, 0), new Vector3(ax, yt - 0.01f, 0), new Vector3(ax, yb - 0.01f, 1.0f), new Vector3(-ax, yb - 0.01f, 1.0f), new Vector3(0, -1, -1));
                 mb.Box(p.Awning, new Vector3(-ax, yb - 0.2f, 0.98f), new Vector3(ax, yb, 1.01f));
             }
-            if (!string.IsNullOrEmpty(p.Sign))
+            if (!string.IsNullOrEmpty(p.Sign) && !carnegie)
             {
                 float y0 = storeys == 1 ? h - 0.82f : groundH + 0.08f;
                 if (house) y0 = Mathf.Min(y0, 2.75f);
@@ -346,10 +368,21 @@ namespace NovemberForever.Town
             Shell(room, FloorOf(p.Interior), WallOf(p.Interior));
             anchors.Add(new LocalAnchor(p.Id + "_inside", new Vector3(dx, 0, zi1 - 1.3f), 180));
             if (p.Interior == "diner") Diner(mb, p, anchors, xi0, xi1, zi0, zi1, ceil, dx, props);
-            else if (p.Interior == "library") Library(mb, p, anchors, xi0, xi1, zi0, zi1, ceil, dx, props);
+            else if (p.Interior == "library") Library(mb, p, anchors, xi0, xi1, zi0, carnegie ? zi1 - Recess : zi1, ceil, dx, props);      // the Carnegie front sets its doorway back
             else if (!Furnish(room)) anchors.Add(new LocalAnchor(p.Id, new Vector3(dx, 0, (zi0 + zi1) * 0.5f), 0));
             for (int k = 0; k < p.ExtraAnchors.Count; k++)
                 anchors.Add(new LocalAnchor(p.ExtraAnchors[k], new Vector3(Mathf.Clamp(dx + (k + 1) * 1.5f, xi0 + 1f, xi1 - 1f), 0, zi0 + 1.4f), 0));
+            if (carnegie)
+            {
+                // Everything inside stands on the raised floor; the door anchors stay down on the walk.
+                mb.Matrix = matrixBefore;
+                for (int i = anchorsBefore; i < anchors.Count; i++)
+                {
+                    var a = anchors[i];
+                    if (!p.DoorAnchors.Contains(a.Name)) { a.Position.y += p.Plinth; anchors[i] = a; }
+                }
+                for (int i = propsBefore; i < props.Count; i++) { var f = props[i]; f.Position.y += p.Plinth; props[i] = f; }
+            }
         }
 
         /// <summary>A plain shed: blank walls, roll-up doors, a strip of high windows.</summary>
