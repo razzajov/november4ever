@@ -103,7 +103,7 @@ namespace NovemberForever.Town.Editor
             Take(cam, Ground(d.position + d.forward * 13.5f, 1.75f), mid, dir, "library_front", 1376, 768);
             var inside = root.Anchors.Find("library_inside");
             var desk = root.Anchors.Find("library");
-            if (inside != null && desk != null) Take(cam, inside.position + new Vector3(-3.5f, 1.7f, 0.5f), desk.position + Vector3.up, dir, "library_inside", 1376, 768);
+            if (inside != null && desk != null) Take(cam, inside.position + Vector3.up * 1.7f - inside.forward * 0.2f, desk.position + Vector3.up, dir, "library_inside", 1376, 768);
         }
 
         static void HomesShots(TownRoot root, Camera cam, string dir)

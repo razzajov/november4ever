@@ -19,6 +19,11 @@ namespace NovemberForever.Town
         /// <summary>Applied to every point added after it is set.</summary>
         public Matrix4x4 Matrix = Matrix4x4.identity;
 
+        /// <summary>Bends every point before Matrix: a sagging ridge, a leaning wall. Null for none.</summary>
+        public System.Func<Vector3, Vector3> Warp;
+
+        Vector3 T(Vector3 p) { return Matrix.MultiplyPoint3x4(Warp != null ? Warp(p) : p); }
+
         public int VertexCount { get { return _verts.Count; } }
         public bool IsEmpty { get { return _verts.Count == 0; } }
 
@@ -45,8 +50,7 @@ namespace NovemberForever.Town
         /// <summary>Corners clockwise as seen from the front.</summary>
         public void Quad(string mat, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
         {
-            a = Matrix.MultiplyPoint3x4(a); b = Matrix.MultiplyPoint3x4(b);
-            c = Matrix.MultiplyPoint3x4(c); d = Matrix.MultiplyPoint3x4(d);
+            a = T(a); b = T(b); c = T(c); d = T(d);
             var n = Vector3.Cross(b - a, c - a);
             if (n.sqrMagnitude < 1e-12f) n = Vector3.Cross(c - a, d - a);
             n.Normalize();
@@ -69,7 +73,7 @@ namespace NovemberForever.Town
         public void TriFacing(string mat, Vector3 a, Vector3 b, Vector3 c, Vector3 outward)
         {
             if (Vector3.Dot(Vector3.Cross(b - a, c - a), outward) < 0) { var s = b; b = c; c = s; }
-            a = Matrix.MultiplyPoint3x4(a); b = Matrix.MultiplyPoint3x4(b); c = Matrix.MultiplyPoint3x4(c);
+            a = T(a); b = T(b); c = T(c);
             var n = Vector3.Cross(b - a, c - a).normalized;
             int i = _verts.Count;
             _verts.Add(a); _verts.Add(b); _verts.Add(c);
@@ -100,8 +104,7 @@ namespace NovemberForever.Town
         /// </summary>
         public void Panel(string mat, Vector3 bl, Vector3 br, Vector3 tr, Vector3 tl, float uMax = 1f, float vMax = 1f)
         {
-            bl = Matrix.MultiplyPoint3x4(bl); br = Matrix.MultiplyPoint3x4(br);
-            tr = Matrix.MultiplyPoint3x4(tr); tl = Matrix.MultiplyPoint3x4(tl);
+            bl = T(bl); br = T(br); tr = T(tr); tl = T(tl);
             var n = Vector3.Cross(tl - bl, tr - bl).normalized;
             int i = _verts.Count;
             _verts.Add(bl); _verts.Add(tl); _verts.Add(tr); _verts.Add(br);
