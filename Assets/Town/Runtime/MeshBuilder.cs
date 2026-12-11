@@ -222,6 +222,28 @@ namespace NovemberForever.Town
 
         static float Flat2(Vector3 a, Vector3 b) { float dx = a.x - b.x, dz = a.z - b.z; return dx * dx + dz * dz; }
 
+        /// <summary>
+        /// Tangents that follow the planar UVs, for the normal and height maps of Town/Surface: U runs along the
+        /// tangent and V along the bitangent, on whichever plane PlanarUv picked for the face.
+        /// </summary>
+        List<Vector4> Tangents()
+        {
+            var tangents = new List<Vector4>(_normals.Count);
+            for (int i = 0; i < _normals.Count; i++)
+            {
+                var n = _normals[i];
+                float ax = Mathf.Abs(n.x), ay = Mathf.Abs(n.y), az = Mathf.Abs(n.z);
+                Vector3 u, v;
+                if (ay >= ax && ay >= az) { u = Vector3.right; v = Vector3.forward; }
+                else if (ax >= az) { u = Vector3.forward; v = Vector3.up; }
+                else { u = Vector3.right; v = Vector3.up; }
+                var t = (u - n * Vector3.Dot(n, u)).normalized;
+                float w = Vector3.Dot(Vector3.Cross(n, t), v) < 0f ? -1f : 1f;
+                tangents.Add(new Vector4(t.x, t.y, t.z, w));
+            }
+            return tangents;
+        }
+
         public Mesh Build(string name, out string[] materials)
         {
             if (Ground) LayOnTerrain();
@@ -230,6 +252,7 @@ namespace NovemberForever.Town
             mesh.SetVertices(_verts);
             mesh.SetNormals(_normals);
             mesh.SetUVs(0, _uvs);
+            mesh.SetTangents(Tangents());
             mesh.subMeshCount = _order.Count;
             for (int i = 0; i < _order.Count; i++) mesh.SetTriangles(_subs[_order[i]], i, false);
             mesh.RecalculateBounds();

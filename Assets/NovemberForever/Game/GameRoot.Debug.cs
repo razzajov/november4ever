@@ -44,6 +44,15 @@ namespace NovemberForever.Game
         {
             if (keys.f3Key.wasPressedThisFrame) { DebugOpen = !DebugOpen; debugScroll = 0; }
             if (keys.f6Key.wasPressedThisFrame && dayNight != null && dayNight.enabled) Toast(dayNight.CyclePreview());
+            if (keys.f7Key.wasPressedThisFrame)
+            {
+                var next = (NovemberForever.Town.TownPalette.DepthMode)(((int)NovemberForever.Town.TownPalette.Depth + 1) % 4);
+                NovemberForever.Town.TownPalette.Depth = next;
+                Toast(next == NovemberForever.Town.TownPalette.DepthMode.Off ? "Surface depth off: flat textures"
+                    : next == NovemberForever.Town.TownPalette.DepthMode.Normals ? "Surface depth: normal maps only"
+                    : next == NovemberForever.Town.TownPalette.DepthMode.Offset ? "Surface depth: normal maps and one-step parallax"
+                    : "Surface depth: normal maps and parallax occlusion");
+            }
             UpdateThoughtsKeys(keys);
             if (!DebugOpen) return;
             float step = 0;
