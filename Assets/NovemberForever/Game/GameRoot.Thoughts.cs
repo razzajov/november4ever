@@ -105,6 +105,11 @@ namespace NovemberForever.Game
             ThoughtsLine(sim.PlaceName(where.Place) + (string.IsNullOrEmpty(doing) ? "" : ": " + doing), thoughtsFaint, ThoughtsDim, 0f);
             ThoughtsLine("Mood " + state.Mood + (state.Posture != "none" ? ", " + state.Posture.Replace('_', ' ') : "") + "      Warmth " + state.Warmth + "      Trust " + state.Trust
                 + (state.Conversations > 0 ? "      Talks " + state.Conversations : ""), thoughtsPill, SubtitleYellow, 4f);
+            var intent = sim.ActiveIntent(id);
+            if (intent != null)
+                ThoughtsLine("Means to " + IntentWords(intent.Kind) + " (until day " + GameClock.DayOf(intent.UntilAbs) + " " + TimeUtil.FormatHm(GameClock.MinuteOf(intent.UntilAbs)) + ")"
+                    + (intent.Reason.Length > 0 ? ": " + intent.Reason : ""), thoughtsText, intent.Kind == Intents.Avoid ? ThoughtsRed : ThoughtsGreen, 6f);
+            ThoughtsLine("Toward you: " + StanceWords(sim.Stance(id)), thoughtsFaint, ThoughtsDim, 2f);
 
             // Their thoughts, newest first: the line, the private thought behind it, what it did.
             var log = Session.Conversation.Thoughts.For(id);
@@ -125,6 +130,7 @@ namespace NovemberForever.Game
                 ThoughtsLine("mood " + t.Mood + "      " + feel + "      warmth " + t.Warmth + (dw != 0 ? " (" + ThoughtsSigned(dw) + ")" : "") + ", trust " + t.Trust,
                     thoughtsPill, t.FeelCounted > 0 ? ThoughtsGreen : t.FeelCounted < 0 ? ThoughtsRed : ThoughtsDim);
                 if (t.Plan != null) ThoughtsLine("Plan made: " + t.Plan, thoughtsText, ThoughtsGreen);
+                if (t.Means != null) ThoughtsLine("Afterwards means to " + IntentWords(t.Means), thoughtsText, t.Means == Intents.Avoid ? ThoughtsRed : ThoughtsGreen);
             }
             if (log.Count > shown) ThoughtsLine((log.Count - shown) + " older lines not shown.", thoughtsFaint, ThoughtsDim, 6f);
 

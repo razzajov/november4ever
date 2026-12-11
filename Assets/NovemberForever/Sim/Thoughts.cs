@@ -21,6 +21,8 @@ namespace NovemberForever.Sim
         public int Warmth, Trust;
         public int WarmthBefore;
         public string Plan;
+        /// <summary>What this line said they meant to do about the player afterwards (Intents.Kinds), or null.</summary>
+        public string Means;
         public bool Failed;
         public List<string> Notes = new List<string>();
     }

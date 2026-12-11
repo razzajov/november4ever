@@ -194,6 +194,7 @@ namespace NovemberForever.Game
             }
 
             if (!sleeping) UpdateGreetings();
+            if (!sleeping) UpdateIntentions();
             if (keys != null) UpdateDebugKeys(keys);
             if (keys == null || sleeping) return;
             if (WaitPlace != null) { UpdateWaitChooser(keys); return; }
@@ -296,6 +297,7 @@ namespace NovemberForever.Game
                 if (!near) { nearby.Remove(actor.Id); continue; }
                 if (!nearby.Add(actor.Id)) continue;
                 if (Partner != null || Waiting || Greeter != null || WaitPlace != null || ListOpen || PhoneOpen || MapOpen) continue;
+                if (actor.Approaching) continue;   // Coming over to talk: they say it when they get there.
                 string line = Session.Residents.TryGreet(actor.Id);
                 if (line == null) continue;
                 Greeter = actor;
@@ -424,7 +426,8 @@ namespace NovemberForever.Game
             return townAnchors != null ? townAnchors.Find(id) != null : fallbackAnchors.ContainsKey(id);
         }
 
-        async void BeginConversation(LocalActor actor)
+        /// <summary>sought: the local walked over on purpose and opens with what was on their mind.</summary>
+        async void BeginConversation(LocalActor actor, bool sought = false)
         {
             Partner = actor;
             actor.InConversation = true;
@@ -435,7 +438,7 @@ namespace NovemberForever.Game
             portraitShown = null;
             try
             {
-                var reply = await Session.Conversation.Begin(actor.Id);
+                var reply = sought ? await Session.Conversation.BeginSought(actor.Id) : await Session.Conversation.Begin(actor.Id);
                 Hear(actor, reply);
             }
             catch (Exception e)
