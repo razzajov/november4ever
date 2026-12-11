@@ -16,6 +16,9 @@ from car_views import OUT, PIPE, client
 import props as P
 
 
+MODEL = "pixal3d_multiview_int8_convrot.safetensors"     # huggingface.co/Comfy-Org/Pixal3D, diffusion_models, 5.2 GB
+
+
 def lifted(path, k):
     """Near-black tyres and glass vanish against the black canvas: lift the car's shadows, leave the canvas black."""
     im = Image.open(path).convert("RGB")
@@ -38,6 +41,11 @@ def workflow(cl, car, seed, swap=False, fov=20.0, views=("front", "left", "back"
     t["910"] = {"class_type": "Pixal3DMultiViewConditioning", "inputs": node}
     t["314"]["inputs"]["on_false"] = ["910", 0]; t["315"]["inputs"]["on_false"] = ["910", 1]
     t["314"]["inputs"]["on_true"] = ["910", 0]; t["315"]["inputs"]["on_true"] = ["910", 1]
+    # The four-view input has its own model. The single-picture one runs without an error but mixes up front and back.
+    have = cl._get("/object_info/UNETLoader")["UNETLoader"]["input"]["required"]["unet_name"][0]
+    if MODEL not in have: raise SystemExit("missing ComfyUI model: diffusion_models/" + MODEL)
+    for n in t.values():
+        if n["class_type"] == "UNETLoader" and "pixal3d" in n["inputs"]["unet_name"]: n["inputs"]["unet_name"] = MODEL
     cf.set_inputs(t, "PrimitiveBoolean", value=False); cf.set_seed(t, seed)
     cf.set_inputs(t, "Save3DAdvanced", filename_prefix=f"assetpipe/november_town/{car}_raw4")
     keep, stack = set(), [k for k, n in t.items() if n["class_type"] == "Save3DAdvanced"]

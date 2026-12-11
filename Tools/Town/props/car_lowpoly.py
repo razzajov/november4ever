@@ -1,6 +1,6 @@
 """Game car from the full-detail mesh plus the four clean views.
 
-    blender -b -P car_lowpoly.py -- <car> <turn> <tris> <texture px> <length m> <out fbx base>
+    blender -b -P car_lowpoly.py -- <car> <turn> <tris> <texture px> <length m> <out fbx base> [mesh tag]
 
 Same standing and squaring as car_guide.py, so the clean_* views (drawn over its renders) line up exactly.
 Throws away what nobody can see, keeps the car's left half (the side the concept showed), reduces that and mirrors it,
@@ -16,13 +16,15 @@ src = (HERE / "finish_props.py").read_text(encoding="utf-8")
 exec(re.search(r"def upright\(.*?(?=\ndef )", src, re.S).group(0))
 a = sys.argv[sys.argv.index("--") + 1:]
 car, turn, tris, size, length, out = a[0], float(a[1]), int(a[2]), int(a[3]), float(a[4]), a[5]
+tag = a[6] if len(a) > 6 else "raw"            # a car_mesh.py tag: that mesh already stands straight, nose toward -Y
 views = HERE / "out" / car / "views"
 # Read off view_left.png (1024 px): front and rear wheel centre x, y and tyre radius; sill height as a share of the car's
 # height (the underside below it is replaced by one dark panel); the paint tone to bring every view to (sRGB 0..1).
 CARS = {
     "car_3": dict(wheels=((176, 594, 74), (743, 609, 75)), sill=0.27, flat_back=(0.46, 0.70), paint=(0.56, 0.19, 0.19)),
 }
-C = CARS[car]
+C = dict(CARS[car])
+if tag != "raw": C.pop("flat_back", None)                        # only the single-picture mesh had the lumpy tailgate
 
 
 def only(o):
@@ -35,12 +37,12 @@ def arr(me, coll, attr, n, t=np.float64):
 
 # ---- the full mesh, standing, nose toward -Y, exactly as in car_guide.py
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=str(HERE / "out" / car / f"{car}_raw.glb"))
+bpy.ops.import_scene.gltf(filepath=str(HERE / "out" / car / f"{car}_{tag}.glb"))
 hi = next(x for x in bpy.context.scene.objects if x.type == "MESH")
 hi.data.transform(hi.matrix_world); hi.parent = None; hi.matrix_world = Matrix()
-hi.data.transform(upright(hi)[0])
+if tag == "raw": hi.data.transform(upright(hi)[0])
 co = arr(hi.data, hi.data.vertices, "co", 3)
-hi.data.transform(Matrix.Rotation(math.radians((90 if np.ptp(co[:, 0]) > np.ptp(co[:, 1]) else 0) + turn), 4, "Z"))
+if tag == "raw": hi.data.transform(Matrix.Rotation(math.radians((90 if np.ptp(co[:, 0]) > np.ptp(co[:, 1]) else 0) + turn), 4, "Z"))
 co = arr(hi.data, hi.data.vertices, "co", 3); lo, up = co.min(0), co.max(0)
 mid = (lo + up) / 2; L = up[1] - lo[1]
 me = hi.data; me.calc_loop_triangles()
@@ -74,7 +76,7 @@ kd = KDTree(len(vi))
 for i in vi: kd.insert(pc[i], int(i))
 kd.balance(); grow = vis.copy()
 H = up[2] - lo[2]; W = up[0] - mid[0]; sill = lo[2] + C["sill"] * H; dist = 1.1 * L / 2 / math.tan(math.radians(10))
-for i in np.nonzero(~vis & (pc[:, 0] > mid[0] - 0.01 * L))[0]: grow[i] = kd.find(pc[i])[2] < 0.02 * L
+for i in np.nonzero(~vis & (pc[:, 0] > mid[0] - 0.01 * L))[0]: grow[i] = kd.find(pc[i])[2] < 0.035 * L
 # wheels and everything under the floor go: replaced below by round wheels and one dark panel
 WH = []
 for (px, py, pr) in C["wheels"]:
@@ -87,7 +89,9 @@ for (px, py, pr) in C["wheels"]:
     WH.append((x, cy, cz, r)); rr = np.hypot(pc[:, 1] - cy, pc[:, 2] - cz)
     bed = (pc[:, 0] < x - 0.3 * r) & (pn[:, 2] > 0.3) & (pc[:, 2] > cz)          # a truck bed's wheel boxes stay
     grow &= ~((rr < r * 1.03) & (pc[:, 0] > x - 0.75 * r) & ~bed)
+    grow &= ~((rr < r * 1.12) & (pc[:, 0] > mid[0] + 0.4 * W) & (pc[:, 2] < cz))          # tread lugs and the tyre's inner side
 grow &= ~((pc[:, 2] < sill) & (pc[:, 0] < mid[0] + W * 0.66) & (pc[:, 1] > WH[0][1] - WH[0][3] * 0.8) & (pc[:, 1] < WH[1][1] + WH[1][3] * 0.8))
+grow &= pc[:, 2] > lo[2] + (C["sill"] - 0.06) * H                # fins and pipes hanging below the bumpers
 print("wheels", [[round(float(v / L), 3) for v in w] for w in WH])
 bmesh.ops.delete(bm, geom=[f for f in bm.faces if not grow[f.index]], context="FACES")
 bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=3e-4 * L)
@@ -101,7 +105,8 @@ for v in bm.verts:
         for e in x.link_edges:
             w = e.other_vert(x)
             if w not in seenv: seenv.add(w); st.append(w)
-    if len(isl) < 400: drop += isl
+    c = np.array([x.co for x in isl]); small = np.ptp(c, axis=0).max()
+    if len(isl) < 400 or small < 0.03 * L or (c[:, 2].max() < sill + 0.04 * H and small < 0.3 * L): drop += isl
 bmesh.ops.delete(bm, geom=drop, context="VERTS")
 for v in bm.verts:
     if abs(v.co.x - mid[0]) < 1e-4 * L: v.co.x = mid[0]
@@ -216,7 +221,13 @@ for v, d, right in (("left", (1, 0, 0), (0, 1, 0)), ("front", (0, -1, 0), (1, 0,
     col = toned(col, g)
     wt = np.where(ok, np.clip((face - 0.4) / 0.6, 0, 1) ** 3, 0)
     acc += col * wt[:, None]; wsum += wt; print(v, "paints", ok.sum(), "paint tone", g.round(3))
-own = toned(own, red(own))
+def step(v, a, b): return np.clip((v - a) / (b - a), 0, 1)
+
+
+# What no view sees (bonnet, roof, bed) comes out of the generator stained. Plain car: painted things get the paint, the rest stays grey.
+mx = own.max(1); st = (mx - own.min(1)) / np.maximum(mx, .02)
+pw = (step(st, .25, .45) * step(mx, .10, .18))[:, None]
+own = ref * pw + np.repeat(own.mean(1)[:, None], 3, 1) * (1 - pw)
 k = np.clip(wsum / 0.04, 0, 1)[:, None]
 under = (Q[:, 2] <= sill + 1e-5 * L) & (np.abs(N[:, 2]) > 0.99) & (np.abs(Q[:, 2] - sill) < 1e-4 * L)
 own[under] = 0.03; k[under] = 0
