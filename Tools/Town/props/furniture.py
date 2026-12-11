@@ -619,10 +619,10 @@ def arcade(A):
     return m
 
 
-def _painted(name, view, box, size):
+def _painted(name, view, box, size, file="g2_%s_1.png"):
     """A piece of a painted view (view_paint.py), for the props the four-view mesh could not hold together."""
     sys.path.insert(0, str(HERE)); import props as P
-    im = Image.open(P.OUT / name / "views" / ("g2_%s_1.png" % view)).convert("RGB").crop(box).resize(size, Image.LANCZOS)
+    im = Image.open(P.OUT / name / "views" / (file % view)).convert("RGB").crop(box).resize(size, Image.LANCZOS)
     g = im.convert("L").convert("RGB")
     return Image.blend(im, g, 0.15)
 
@@ -659,7 +659,69 @@ def oil_drum(A):
     return m
 
 
+def grocery_shelf(A):
+    """A two-sided gondola shelf, each shelf's stock cut from the picked front view. Built by hand: the generated meshes came out sheared twice."""
+    x0, y0, x1, y1, H = 41, 256, 973, 697, 1.6
+    band = lambda fa, fb, h: _painted("grocery_shelf", "front", (x0, int(y0 + fa * (y1 - y0)), x1, int(y0 + fb * (y1 - y0))), (512, h), "view_%s.png")
+    A.plain("steel", (196, 198, 196))
+    A.plain("stock_top", (70, 62, 54))
+    A.add("kick", band(0.88, 1.0, 32))
+    levels = ((0.07, 0.27), (0.27, 0.48), (0.48, 0.67), (0.67, 0.88))
+    for i, (fa, fb) in enumerate(levels):
+        A.add("stock%d" % i, band(fa + 0.01, fb - 0.015, 64))
+    m = Mesh(A)
+    L = 1.7
+    m.box(-L, -0.45, 0, L, 0.45, 0.19, "steel", front="kick", back="kick")
+    m.box(-L, -0.03, 0.19, L, 0.03, H, "steel")                                    # the spine
+    for x in (-L - 0.03, L):
+        m.box(x, -0.45, 0, x + 0.03, 0.45, H - 0.05, "steel")                       # end uprights
+    for i, (fa, fb) in enumerate(levels):
+        zlo, zhi = H * (1 - fb), H * (1 - fa)
+        for s_ in (1, -1):
+            ya, yb = sorted((0.03 * s_, 0.45 * s_))
+            m.box(-L, ya, zlo, L, yb, zlo + 0.025, "steel")                        # shelf board
+            ya, yb = sorted((0.04 * s_, 0.40 * s_))
+            side = "front" if s_ > 0 else "back"
+            other = "back" if s_ > 0 else "front"
+            m.box(-L + 0.02, ya, zlo + 0.025, L - 0.02, yb, zhi - 0.03, "stock_top", **{side: "stock%d" % i, other: None})
+    for s_ in (1, -1):
+        ya, yb = sorted((0.03 * s_, 0.45 * s_))
+        m.box(-L, ya, H * (1 - 0.07), L, yb, H * (1 - 0.07) + 0.025, "steel")       # top shelf
+    return m
+
+
+def laundry_cart(A):
+    """A canvas basket on a chrome frame, from the picked views. Built by hand: the generated meshes tore twice."""
+    f = "view_%s.png"
+    A.add("basket", _painted("laundry_cart", "front", (205, 92, 902, 738), (256, 256), f))
+    A.add("basket_side", _painted("laundry_cart", "left", (348, 102, 840, 738), (192, 256), f))
+    A.add("basket_top", _painted("laundry_cart", "top", (41, 154, 922, 861), (192, 192), f))
+    A.plain("chrome", (150, 152, 156))
+    A.plain("tyre", (38, 38, 40))
+    m = Mesh(A)
+    bx, by = 0.42, 0.3
+    m.box(-bx, -by, 0.3, bx, by, 0.92, "basket", front="basket", back="basket", left="basket_side", right="basket_side", top="basket_top", bottom=True)
+    r = 0.012
+    for x in (-bx - 0.02, bx + 0.02):
+        for y in (-by - 0.02, by + 0.02):
+            m.cyl("z", (x, y, 0), r, 0.12, 0.94, 6, "chrome", caps=(False, False))
+            m.cyl("z", (x, y, 0), 0.016, 0.07, 0.12, 6, "chrome", caps=(False, True))    # caster fork
+            m.cyl("y", (x, 0, 0.065), 0.06, y - 0.018, y + 0.018, 10, "tyre")           # wheel
+    for z in (0.28, 0.94):
+        for y in (-by - 0.02, by + 0.02):
+            m.cyl("x", (0, y, z), r, -bx - 0.02, bx + 0.02, 6, "chrome", caps=(False, False))
+        for x in (-bx - 0.02, bx + 0.02):
+            m.cyl("y", (x, 0, z), r, -by - 0.02, by + 0.02, 6, "chrome", caps=(False, False))
+    m.cyl("y", (bx + 0.1, 0, 1.04), r, -by, by, 6, "chrome")                            # push handle
+    m.cyl("x", (0, by, 0.94), r, bx, bx + 0.1, 6, "chrome", caps=(False, False))
+    m.cyl("x", (0, -by, 0.94), r, bx, bx + 0.1, 6, "chrome", caps=(False, False))
+    m.cyl("z", (bx + 0.1, by, 0), r, 0.94, 1.04, 6, "chrome", caps=(False, False))
+    m.cyl("z", (bx + 0.1, -by, 0), r, 0.94, 1.04, 6, "chrome", caps=(False, False))
+    return m
+
+
 PIECES = {
+    "grocery_shelf": grocery_shelf, "laundry_cart": laundry_cart,
     "register": register, "washer": washer, "dryer": dryer, "fridge": fridge, "filing_cabinet": filing_cabinet,
     "lockers": lockers, "lunch_table": lunch_table, "bus_seat": bus_seat, "cooler": cooler, "vending": vending,
     "water_cooler": water_cooler, "arcade": arcade, "crates": crates, "oil_drum": oil_drum,
