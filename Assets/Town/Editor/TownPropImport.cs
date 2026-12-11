@@ -33,6 +33,37 @@ namespace NovemberForever.Town.Editor
             if (Application.isBatchMode) EditorApplication.Exit(code);
         }
 
+        /// <summary>A soft dark patch on the ground: there are no real shadows, and without one a car seems to float.</summary>
+        static void GroundShadow(Transform root, Vector3 size)
+        {
+            const string path = Folder + "/Materials/car_shadow.mat", picture = Folder + "/car_shadow.png";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                var importer = AssetImporter.GetAtPath(picture) as TextureImporter;
+                if (importer != null)
+                {
+                    importer.alphaIsTransparency = true;
+                    importer.wrapMode = TextureWrapMode.Clamp;
+                    importer.SaveAndReimport();
+                }
+                mat = new Material(Shader.Find("Town/Decal"));
+                mat.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(picture));
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.name = "Shadow";
+            UnityEngine.Object.DestroyImmediate(quad.GetComponent<Collider>());
+            quad.transform.SetParent(root, false);
+            quad.transform.localPosition = new Vector3(0, 0.03f, 0);
+            quad.transform.localRotation = Quaternion.Euler(90f, 0, 0);
+            quad.transform.localScale = new Vector3(size.x * 1.2f, size.z * 1.4f, 1f);
+            var r = quad.GetComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+        }
+
         static string PieceOf(string name)
         {
             int cut = name.LastIndexOf('_');
@@ -71,7 +102,7 @@ namespace NovemberForever.Town.Editor
                 var tex = AssetImporter.GetAtPath(Folder + "/" + name + ".png") as TextureImporter;
                 if (tex != null)
                 {
-                    tex.maxTextureSize = 512;
+                    tex.maxTextureSize = PieceOf(name) == "car" ? 1024 : 512;
                     tex.wrapMode = TextureWrapMode.Clamp;
                     tex.filterMode = FilterMode.Bilinear;
                     tex.mipmapEnabled = true;
@@ -111,6 +142,21 @@ namespace NovemberForever.Town.Editor
                     r.shadowCastingMode = ShadowCastingMode.Off;
                     r.receiveShadows = false;
                     if (any) bounds.Encapsulate(r.bounds); else { bounds = r.bounds; any = true; }
+                }
+                if (any && PieceOf(name) == "car") GroundShadow(root.transform, bounds.size);
+                // Cars carry a far-away version (name_LOD0 and name_LOD1 in the file): about 330 stand in town.
+                var lods = root.GetComponentInChildren<LODGroup>();
+                if (lods != null)
+                {
+                    var levels = lods.GetLODs();
+                    if (levels.Length == 2)
+                    {
+                        levels[0].screenRelativeTransitionHeight = 0.12f;
+                        levels[1].screenRelativeTransitionHeight = 0.004f;
+                        lods.SetLODs(levels);
+                    }
+                    lods.fadeMode = LODFadeMode.None;
+                    lods.RecalculateBounds();
                 }
                 if (any)
                 {

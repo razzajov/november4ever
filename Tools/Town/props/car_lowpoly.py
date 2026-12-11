@@ -21,14 +21,24 @@ views = HERE / "out" / car / "views"
 # Read off view_left.png (1024 px): front and rear wheel centre x, y and tyre radius; sill height as a share of the car's
 # height (the underside below it is replaced by one dark panel); the paint tone to bring every view to (sRGB 0..1).
 CARS = {
-    "car_3": dict(wheels=((176, 594, 74), (743, 609, 75)), sill=0.27, flat_back=(0.46, 0.70), paint=(0.56, 0.19, 0.19)),
+    "car_1": dict(wheels=((203, 593, 67), (743, 592, 68)), sill=0.19, hang=-0.02, paint=(0.17, 0.26, 0.40)),
+    "car_2": dict(wheels=((200, 591, 66), (747, 597, 66)), sill=0.19, paint=(0.66, 0.61, 0.48)),
+    "car_3": dict(wheels=((176, 594, 74), (743, 609, 75)), sill=0.27, hang=0.03, bed=(0.52, 0.97), flat_back=(0.46, 0.70), paint=(0.56, 0.19, 0.19)),
+    "car_4": dict(wheels=((207, 597, 70), (770, 597, 70)), sill=0.20, hang=-0.02, paint=(0.62, 0.64, 0.66)),
+    "car_5": dict(wheels=((205, 666, 80), (785, 666, 82)), sill=0.195, paint=(0.80, 0.78, 0.70)),
+    "car_6": dict(wheels=((212, 593, 67), (749, 594, 68)), sill=0.195, paint=(0.15, 0.26, 0.20)),
 }
 C = dict(CARS[car])
 if tag != "raw": C.pop("flat_back", None)                        # only the single-picture mesh had the lumpy tailgate
 
 
-def only(o):
-    bpy.ops.object.select_all(action="DESELECT"); o.select_set(True); bpy.context.view_layer.objects.active = o
+FAR = 800                                                        # triangles of the far-away version
+
+
+def only(*os):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in os: o.select_set(True)
+    bpy.context.view_layer.objects.active = os[0]
 
 
 def arr(me, coll, attr, n, t=np.float64):
@@ -91,7 +101,7 @@ for (px, py, pr) in C["wheels"]:
     grow &= ~((rr < r * 1.03) & (pc[:, 0] > x - 0.75 * r) & ~bed)
     grow &= ~((rr < r * 1.12) & (pc[:, 0] > mid[0] + 0.4 * W) & (pc[:, 2] < cz))          # tread lugs and the tyre's inner side
 grow &= ~((pc[:, 2] < sill) & (pc[:, 0] < mid[0] + W * 0.66) & (pc[:, 1] > WH[0][1] - WH[0][3] * 0.8) & (pc[:, 1] < WH[1][1] + WH[1][3] * 0.8))
-grow &= pc[:, 2] > lo[2] + (C["sill"] - 0.06) * H                # fins and pipes hanging below the bumpers
+grow &= pc[:, 2] > lo[2] + (C["sill"] - C.get("hang", 0.0)) * H                # fins and pipes hanging below the bumpers
 print("wheels", [[round(float(v / L), 3) for v in w] for w in WH])
 bmesh.ops.delete(bm, geom=[f for f in bm.faces if not grow[f.index]], context="FACES")
 bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=3e-4 * L)
@@ -139,8 +149,8 @@ for x, cy, cz, r in WH:                                          # tyre, shoulde
     for q0, q1 in zip(rings, rings[1:]):
         for k in range(n): bm.faces.new((q0[k], q0[(k + 1) % n], q1[(k + 1) % n], q1[k]))
     bm.faces.new(rings[-1])
-y0, y1 = lo[1] + 0.05 * L, up[1] - 0.05 * L                        # the underside
-bm.faces.new([bm.verts.new((px, py, sill)) for px, py in ((mid[0], y0), (mid[0], y1), (mid[0] + W * 0.86, y1), (mid[0] + W * 0.86, y0))])
+y0, y1 = lo[1] + 0.14 * L, up[1] - 0.14 * L                        # the underside
+bm.faces.new([bm.verts.new((px, py, sill)) for px, py in ((mid[0], y0), (mid[0], y1), (mid[0] + W * 0.66, y1), (mid[0] + W * 0.66, y0))])
 bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.to_mesh(low.data); bm.free()
 low.data.update()
 print("half tris", len(low.data.polygons))
@@ -189,19 +199,34 @@ def sample(img, u, v):
     return (img[y0, x0] * (1 - fx) + img[y0, x0 + 1] * fx) * (1 - fy) + (img[y0 + 1, x0] * (1 - fx) + img[y0 + 1, x0 + 1] * fx) * fy
 
 
-def red(c):                                                     # the paint: the commonest strongly coloured tone
-    s = c.max(1) - c.min(1); k = s > np.percentile(s, 60); return np.median(c[k], axis=0)
-
-
 ref = np.array(C["paint"])
+COLOURED = (ref.max() - ref.min()) / ref.max() > 0.35             # else white, silver or beige: told by brightness, not hue
+
+
+GREY = float(ref.sum() / np.linalg.norm(ref) / 3 ** .5)             # how close plain grey comes to the paint's hue: navy is close, red is far
+HUE = (max(.93, GREY + (1 - GREY) * .35), max(.97, GREY + (1 - GREY) * .75))
+
+
+def unit(c): return c / np.maximum(np.linalg.norm(c, axis=-1, keepdims=True), .02)
+
+
+def red(c):
+    """The tone the paint has in these colours."""
+    mx = c.max(1); k = mx > 0.5 * np.percentile(mx, 90)
+    if COLOURED:
+        k = (unit(c) @ unit(ref) > HUE[1]) & (mx > 0.03)
+        if k.sum() > 200: k &= mx > 0.5 * np.percentile(mx[k], 90)
+    return np.median(c[k], axis=0) if k.sum() > 200 else np.median(c, axis=0)
 
 
 def toned(c, g):
     """Brings the paint to the car's tone. Greys get only the brightness part of the change, so chrome and tyres stay neutral."""
-    gain = ref / np.maximum(g, .02); lum = float(np.clip(ref.mean() / max(g.mean(), .02), .5, 2.2))
-    u = c / np.maximum(np.linalg.norm(c, axis=1, keepdims=True), .02); g1 = g / np.linalg.norm(g)
-    sat = np.clip((u @ g1 - 0.93) / 0.05, 0, 1)[:, None] if g.max() - g.min() > 0.08 else np.ones((len(c), 1))
-    c = c * (lum * 0.85 * (1 - sat) + np.clip(gain, .5, 2.6) * sat)
+    gain = ref / np.maximum(g, .02); lum = float(np.clip(ref.mean() / max(g.mean(), .02), .5, 1.4))
+    sat = np.clip((unit(c) @ unit(ref) - HUE[0]) / (HUE[1] - HUE[0]), 0, 1)[:, None] if COLOURED else np.ones((len(c), 1))
+    if COLOURED:                                                # amber lamps on a red car share its hue closely: tell them by the second colour
+        ch, rh = c - c.min(1)[:, None], ref - ref.min()
+        sat *= np.clip((ch @ rh / np.maximum(np.linalg.norm(ch, axis=1) * np.linalg.norm(rh), 1e-4) - .88) / .08, 0, 1)[:, None]
+    c = c * (lum * 0.85 * (1 - sat) + np.clip(gain, .5, 5) * sat)
     return np.where(c > 0.7, 0.7 + 0.3 * np.tanh((c - 0.7) / 0.3), c)
 
 
@@ -210,7 +235,7 @@ for v, d, right in (("left", (1, 0, 0), (0, 1, 0)), ("front", (0, -1, 0), (1, 0,
     px = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4)[..., :3]
     d = np.array(d, float); r = np.array(right, float); cam = mid + d * dist
     rel = Q - cam; z = -(rel @ d); u = 0.5 + 0.5 * f * (rel @ r) / z; vv = 0.5 + 0.5 * f * rel[:, 2] / z
-    face = N @ d; ok = face > 0.4
+    face = N @ d; ok = face > 0.28
     flat = (v == "back") & ("flat_back" in C) & (face > 0.9) & (Q[:, 1] > up[1] - 0.05 * L)      # pressed flat: the old surface must not shadow it
     for i in np.nonzero(ok & ~flat)[0]:                                 # can this view see it?
         to = Vector(cam - near[i]); ln = to.length; to /= ln
@@ -219,15 +244,21 @@ for v, d, right in (("left", (1, 0, 0), (0, 1, 0)), ("front", (0, -1, 0), (1, 0,
     col = sample(px, u, vv); ok &= col.max(1) > 0.012
     g = red(col[ok & (face > 0.8)] if v == "left" else col[ok])
     col = toned(col, g)
-    wt = np.where(ok, np.clip((face - 0.4) / 0.6, 0, 1) ** 3, 0)
+    wt = np.where(ok, np.clip((face - 0.28) / 0.72, 0, 1) ** 3, 0)
     acc += col * wt[:, None]; wsum += wt; print(v, "paints", ok.sum(), "paint tone", g.round(3))
 def step(v, a, b): return np.clip((v - a) / (b - a), 0, 1)
 
 
 # What no view sees (bonnet, roof, bed) comes out of the generator stained. Plain car: painted things get the paint, the rest stays grey.
-mx = own.max(1); st = (mx - own.min(1)) / np.maximum(mx, .02)
-pw = (step(st, .25, .45) * step(mx, .10, .18))[:, None]
-own = ref * pw + np.repeat(own.mean(1)[:, None], 3, 1) * (1 - pw)
+og = red(own); mx = own.max(1)
+pw = (step(mx, .3 * og.max(), .5 * og.max()) * (step(unit(own) @ unit(ref), *HUE) if COLOURED else 1))[:, None]
+if car != "car_5":                                              # roof, bonnet and boot lid are always paint (the van has its rack there)
+    flatv = (N[:, 2] > 0.93) & (Q[:, 2] > sill + 0.3 * H); pw[flatv] = 1
+grey = own.mean(1); grey = np.where(grey < 0.3, np.minimum(grey, 0.07), grey)          # unseen glass and rubber: one dark tone
+own = ref * pw + np.repeat(grey[:, None], 3, 1) * (1 - pw)
+if "bed" in C:                                                  # inside the truck bed: plain paint, no smudges
+    y0b, y1b = (lo[1] + q * L for q in C["bed"])
+    own[(Q[:, 1] > y0b) & (Q[:, 1] < y1b) & (Q[:, 2] > sill + 0.05 * H) & (N[:, 0] < 0.5)] = ref * 0.8
 k = np.clip(wsum / 0.04, 0, 1)[:, None]
 under = (Q[:, 2] <= sill + 1e-5 * L) & (np.abs(N[:, 2]) > 0.99) & (np.abs(Q[:, 2] - sill) < 1e-4 * L)
 own[under] = 0.03; k[under] = 0
@@ -247,18 +278,31 @@ tex[~known] = ref
 im = bpy.data.images.new("t", size, size, alpha=False); im.pixels = np.concatenate([tex, np.ones((size, size, 1), np.float32)], -1).ravel()
 im.filepath_raw = out + ".png"; im.file_format = "PNG"; im.save()
 
-# ---- mirror, size, face the way the town wants (nose along X, as finish_props leaves cars), save
-mr = low.modifiers.new("m", "MIRROR"); mr.use_axis = (True, False, False)
-e = bpy.data.objects.new("e", None); bpy.context.scene.collection.objects.link(e); e.location = Vector(mid); mr.mirror_object = e
-mr.use_clip = True; mr.merge_threshold = 1e-3 * L; only(low); bpy.ops.object.modifier_apply(modifier="m")
+# ---- a far-away version on the same texture; mirror both, size, face the way the town wants (nose along X), save.
+# Unity makes a LODGroup by itself from the _LOD0 / _LOD1 names.
+far = low.copy(); far.data = low.data.copy(); bpy.context.scene.collection.objects.link(far); only(far)
+bm = bmesh.new(); bm.from_mesh(far.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-3 * L)
+bm.to_mesh(far.data); bm.free()
+for _ in range(5):
+    n = len(far.data.polygons)
+    if n <= FAR / 2 * 1.03: break
+    d = far.modifiers.new("d", "DECIMATE"); d.ratio = FAR / 2 / n; d.use_collapse_triangulate = True; bpy.ops.object.modifier_apply(modifier="d")
+for v in far.data.vertices:
+    if abs(v.co.x - mid[0]) < 4e-3 * L: v.co.x = mid[0]
+e = bpy.data.objects.new("e", None); bpy.context.scene.collection.objects.link(e); e.location = Vector(mid)
+for o in (low, far):
+    mr = o.modifiers.new("m", "MIRROR"); mr.use_axis = (True, False, False); mr.mirror_object = e
+    mr.use_clip = True; mr.merge_threshold = 1e-3 * L; only(o); bpy.ops.object.modifier_apply(modifier="m")
 f0, r0 = WH                                                       # stand it on its wheels
-low.data.transform(Matrix.Rotation(-math.atan2((r0[2] - r0[3]) - (f0[2] - f0[3]), r0[1] - f0[1]), 4, "X")); low.data.update()
-lo2 = arr(low.data, low.data.vertices, "co", 3); b0, b1 = lo2.min(0), lo2.max(0); L = b1[1] - b0[1]
-low.data.transform(Matrix.Translation(-Vector(((b0[0] + b1[0]) / 2, (b0[1] + b1[1]) / 2, b0[2])))); low.data.transform(Matrix.Scale(length / L, 4))
-low.data.transform(Matrix.Rotation(math.radians(90), 4, "Z"))
-mat = bpy.data.materials.new(car); low.data.materials.append(mat)
-bpy.ops.object.shade_smooth_by_angle(angle=math.radians(38))
-bpy.data.objects.remove(hi); bpy.data.objects.remove(e); only(low)
+pitch = Matrix.Rotation(-math.atan2((r0[2] - r0[3]) - (f0[2] - f0[3]), r0[1] - f0[1]), 4, "X")
+low.data.transform(pitch); lo2 = arr(low.data, low.data.vertices, "co", 3); b0, b1 = lo2.min(0), lo2.max(0)
+place = Matrix.Rotation(math.radians(90), 4, "Z") @ Matrix.Scale(length / (b1[1] - b0[1]), 4) @ Matrix.Translation(-Vector(((b0[0] + b1[0]) / 2, (b0[1] + b1[1]) / 2, b0[2])))
+low.data.transform(place); far.data.transform(place @ pitch)
+low.name = low.data.name = car + "_LOD0"; far.name = far.data.name = car + "_LOD1"
+mat = bpy.data.materials.new(car); bpy.data.objects.remove(hi); bpy.data.objects.remove(e)
+for o in (low, far):
+    o.data.materials.append(mat); only(o); bpy.ops.object.shade_smooth_by_angle(angle=math.radians(38))
+only(low, far)
 bpy.ops.export_scene.fbx(filepath=out + ".fbx", use_selection=True, object_types={"MESH"}, add_leaf_bones=False, bake_anim=False,
                          mesh_smooth_type="FACE", path_mode="STRIP", embed_textures=False, apply_scale_options="FBX_SCALE_ALL", bake_space_transform=True)
-print("DONE", sum(len(p.vertices) - 2 for p in low.data.polygons), "tris", [round(x, 2) for x in low.dimensions])
+print("DONE", sum(len(p.vertices) - 2 for p in low.data.polygons), "tris, far", len(far.data.polygons), [round(x, 2) for x in low.dimensions])

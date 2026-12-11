@@ -45,6 +45,19 @@ PART = {"left": "Exact side view. Round black tyres with plain steel wheels.",
                 " straight steel bumper with a blank number plate, one dark rear window. No tow hitch, no machinery below the bumper."}
 
 
+# What each car is, said to the redraw so faded or stained guides still come out in one even paint.
+KIND = {
+    "car_1": "The vehicle is a 1990s four-door family sedan in plain dark blue paint with black rubber bumpers.",
+    "car_2": "The vehicle is a boxy 1980s station wagon in plain beige paint with black bumpers.",
+    "car_3": "The vehicle is an old pickup truck in plain dark red paint.",
+    "car_4": "The vehicle is a small plain 1990s four-door car in light silver-grey paint with black rubber bumpers.",
+    "car_5": "The vehicle is a boxy old van in plain cream white paint with a black roof rack.",
+    "car_6": "The vehicle is a late 1990s four-door sedan in plain dark green paint with black rubber bumpers.",
+}
+BACK = ("Exact rear view, symmetrical. A smooth closed boot lid or tail door, plain red tail lights at the outer corners, a straight"
+        " black bumper, one blank light grey number plate, one dark rear window. No tow hitch, no machinery below the bumper.")
+
+
 def clean(car, seeds, views, denoise=0.8):
     cl = client(); folder = OUT / car / "views"
     jobs = []
@@ -55,7 +68,7 @@ def clean(car, seeds, views, denoise=0.8):
             t = cf.load_template(PIPE / "workflows/qwen_edit_style_ref.api.json")
             cf.set_inputs(t, "LoadImage", image=up); t["12"]["inputs"]["steps"] = 8
             t["12"]["inputs"]["denoise"] = denoise          # below 1 it cannot wander off the guide's outline
-            cf.set_positive_prompt(t, CLEAN + PART[v]); cf.set_seed(t, s)
+            cf.set_positive_prompt(t, CLEAN + KIND[car] + " " + (BACK if v == "back" and car != "car_3" else PART[v])); cf.set_seed(t, s)
             cf.set_inputs(t, "SaveImage", filename_prefix=f"assetpipe/november_town/{car}_clean_{v}")
             jobs.append((f"{v}_{s}_{int(denoise * 100)}", cl.queue(t)))
     for name, pid in jobs:

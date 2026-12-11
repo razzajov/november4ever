@@ -256,6 +256,42 @@ namespace NovemberForever.Town.Editor
                 foreach (var go in made) UnityEngine.Object.DestroyImmediate(go);
             }
 
+            // The cars side by side, front and back, then close up where they stand.
+            if (root.Kit != null)
+            {
+                var cars = new System.Collections.Generic.List<GameObject>();
+                foreach (var piece in root.Kit.Pieces)
+                {
+                    if (piece.Prefab == null || piece.Id != "car") continue;
+                    var go = UnityEngine.Object.Instantiate(piece.Prefab);
+                    go.hideFlags = HideFlags.DontSave;
+                    go.transform.position = new Vector3((cars.Count % 3) * 6.5f, 340f, (cars.Count / 3) * 6f);
+                    go.transform.rotation = Quaternion.Euler(0, 35f, 0);
+                    cars.Add(go);
+                }
+                Shot(cam, new Vector3(6.5f, 345f, 17f), new Vector3(6.5f, 340f, 2.5f), Path.Combine(outDir, "40_cars_a.png"));
+                Shot(cam, new Vector3(6.5f, 345f, -11f), new Vector3(6.5f, 340f, 3f), Path.Combine(outDir, "40_cars_b.png"));
+                foreach (var go in cars) UnityEngine.Object.DestroyImmediate(go);
+                int near = 0, far = 0;
+                var shown = new System.Collections.Generic.HashSet<string>();
+                foreach (var lod in root.GetComponentsInChildren<LODGroup>())
+                {
+                    var levels = lod.GetLODs();
+                    if (levels.Length < 2) continue;
+                    foreach (var r in levels[0].renderers) near += (int)r.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0) / 3;
+                    foreach (var r in levels[1].renderers) far += (int)r.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0) / 3;
+                    var mesh = levels[0].renderers[0].GetComponent<MeshFilter>().sharedMesh.name;
+                    var at = lod.transform;
+                    var eye = at.position + at.right * 5f + at.forward * 4.5f + Vector3.up * 2.1f;
+                    RaycastHit hit;
+                    if (Physics.CheckSphere(eye, 0.4f)) continue;
+                    if (Physics.Linecast(eye, at.position + Vector3.up * 0.7f, out hit) && !hit.transform.IsChildOf(at)) continue;
+                    if (shown.Count < 6 && Mathf.Abs(at.position.x) < 190f && shown.Add(mesh))
+                        Shot(cam, eye, at.position + Vector3.up * 0.7f, Path.Combine(outDir, "41_street_" + mesh + ".png"));
+                }
+                File.WriteAllText(Path.Combine(outDir, "cars.txt"), "all cars near: " + near + " triangles, all cars far: " + far);
+            }
+
             // Every room, seen from just inside its door, then the places off the map.
             int shot = 17;
             foreach (string id in new[] { "laundromat", "hardware", "annex", "bodega", "bar", "dales_garage", "warehouse", "birchwood" })
