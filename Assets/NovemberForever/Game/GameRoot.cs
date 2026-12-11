@@ -101,7 +101,13 @@ namespace NovemberForever.Game
             foreach (var place in Session.World.Places)
             {
                 bool hasSpot = townAnchors != null ? townAnchors.Find(place.Id) != null : fallbackAnchors.ContainsKey(place.Id);
-                if (hasSpot || !place.Visible) continue;
+                if (hasSpot || !place.Visible)
+                {
+                    // Somewhere out of sight still needs a way out of sight: its own anchor, or another place's.
+                    if (!hasSpot && (string.IsNullOrEmpty(place.At) || !HasAnchor(place.At)))
+                        Debug.LogWarning("[town] '" + place.Id + "' has no anchor and no usable \"at\" in world.json. Locals due there stay where they are, out of sight.");
+                    continue;
+                }
                 missing.Add(place.Id);
                 place.Public = false;
             }
@@ -430,6 +436,66 @@ namespace NovemberForever.Game
         bool HasAnchor(string id)
         {
             return townAnchors != null ? townAnchors.Find(id) != null : fallbackAnchors.ContainsKey(id);
+        }
+
+        // ---- Where a local stands for a place ----
+
+        readonly Dictionary<string, Vector3> standSpots = new Dictionary<string, Vector3>();
+        readonly HashSet<string> noStandSpot = new HashSet<string>();
+        Roads roads;
+
+        /// <summary>
+        /// Where a local goes for a place: its own anchor, or the anchor the place names under "at"
+        /// when the town has no spot for it (a school in the next town, a moving bus). False when
+        /// there is nowhere, and then the local must not be sent anywhere at all. A spot that turns
+        /// out to be in a carriageway is moved to the kerb, so nobody is stood in the road.
+        /// </summary>
+        public bool StandSpot(string placeId, out Vector3 spot)
+        {
+            spot = Vector3.zero;
+            if (string.IsNullOrEmpty(placeId) || noStandSpot.Contains(placeId)) return false;
+            if (standSpots.TryGetValue(placeId, out spot)) return true;
+
+            var place = Session.World.Place(placeId);
+            string anchorId = HasAnchor(placeId) ? placeId : place != null && !string.IsNullOrEmpty(place.At) && HasAnchor(place.At) ? place.At : null;
+            if (anchorId == null)
+            {
+                noStandSpot.Add(placeId);
+                Debug.LogWarning("[town] Nowhere to stand for '" + placeId + "'. Locals due there stay out of sight. Give it an anchor, or an \"at\" in world.json.");
+                return false;
+            }
+            spot = AnchorPosition(anchorId);
+
+            // Only where people stand in view. Somewhere they are only last seen can be anywhere.
+            if (place != null && place.Visible && TownRoads() != null)
+            {
+                var town = NovemberForever.Town.TownRoot.Current.transform;
+                Vector3 local = town.InverseTransformPoint(spot);
+                double x = local.x, z = local.z;
+                if (roads.OffRoad(ref x, ref z))
+                {
+                    Vector3 moved = town.TransformPoint(new Vector3((float)x, local.y, (float)z));
+                    Vector3 ground;
+                    if (GroundAt(moved.x, moved.z, out ground)) moved = ground;
+                    Debug.LogWarning("[town] The spot for '" + placeId + "' is in the road. Locals stand at the kerb instead.");
+                    spot = moved;
+                }
+            }
+            standSpots[placeId] = spot;
+            return true;
+        }
+
+        /// <summary>The town's carriageways from its layout, or null when there is no town.</summary>
+        Roads TownRoads()
+        {
+            if (roads != null) return roads;
+            var town = NovemberForever.Town.TownRoot.Current;
+            if (town == null || town.Layout == null || town.Layout.Streets == null) return null;
+            roads = new Roads();
+            foreach (var street in town.Layout.Streets)
+                if (street != null && street.Start != null && street.End != null && street.Start.Length >= 2 && street.End.Length >= 2)
+                    roads.Add(street.Start[0], street.Start[1], street.End[0], street.End[1], street.RoadWidth);
+            return roads;
         }
 
         /// <summary>sought: the local walked over on purpose and opens with what was on their mind.</summary>

@@ -102,7 +102,13 @@ namespace NovemberForever.Game
             var where = game.Session.Residents.WhereIs(Id);
             var place = game.Session.World.Place(where.Place);
             placeVisible = place == null || place.Visible;
-            Vector3 spot = game.AnchorPosition(where.Place);
+            Vector3 spot;
+            if (!game.StandSpot(where.Place, out spot))
+            {
+                // The town has nowhere for this. They go home and out of sight, or stay put: never off to the middle of the map.
+                placeVisible = false;
+                return game.StandSpot(Def.Home, out spot) ? spot : transform.position;
+            }
             if (!placeVisible) return spot;
             // Keep to ground people can stand on.
             NavMeshHit hit;
@@ -175,7 +181,8 @@ namespace NovemberForever.Game
                 Vector3 target = ScheduleTarget(out placeVisible);
                 if (Stance == "avoid" && placeVisible) target = KeepAway(target, player.position);
                 else hasAwaySpot = false;
-                float gap = Vector3.Distance(transform.position, target);
+                // Measured flat: a spot whose height is off the ground by a little must still count as reached.
+                float gap = Flat(target - transform.position).magnitude;
                 if (gap > 0.3f)
                 {
                     SetVisible(true);
