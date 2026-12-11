@@ -15,7 +15,7 @@ namespace NovemberForever.Game
         /// <summary>Times F6 steps through, to look at the town at another hour without moving the clock.</summary>
         static readonly string[] PreviewTimes = { "07:15", "12:00", "16:50", "17:30", "20:00", "02:00" };
 
-        GameRoot root;
+        System.Func<double> clock;
         Daylight daylight;
         Camera cam;
         Light sun;
@@ -56,11 +56,12 @@ namespace NovemberForever.Game
         static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
         static readonly Color WindowWarm = new Color(1.0f, 0.74f, 0.45f);
 
-        public void Init(GameRoot game, Camera camera, Transform anchors)
+        /// <summary>Lights the scene already loaded. <paramref name="minuteOfDay"/> is read every frame.</summary>
+        public void Init(Daylight data, System.Func<double> minuteOfDay, Camera camera, Transform anchors)
         {
-            root = game;
+            clock = minuteOfDay;
             cam = camera;
-            daylight = game.Session.Daylight;
+            daylight = data;
             if (daylight == null) { Debug.Log("[light] No daylight.json: the town stays at its fixed overcast light."); enabled = false; return; }
             block = new MaterialPropertyBlock();
             holder = new GameObject("NightLights").transform;
@@ -99,10 +100,22 @@ namespace NovemberForever.Game
         double Minute()
         {
             if (preview >= 0) return TimeUtil.ParseHm(PreviewTimes[preview]);
-            return root.Session.Clock.MinuteOfDay;
+            return clock != null ? clock() : 12 * 60;
         }
 
         void LateUpdate() { Apply(false); }
+
+        /// <summary>Applies the light for a time at once, with no fades: for pictures taken from the editor.</summary>
+        public void ApplyAt(double minuteOfDay)
+        {
+            var keep = clock;
+            clock = () => minuteOfDay;
+            int keepPreview = preview;
+            preview = -1;
+            Apply(true);
+            clock = keep;
+            preview = keepPreview;
+        }
 
         void Apply(bool first)
         {
@@ -217,7 +230,7 @@ namespace NovemberForever.Game
             }
 
             // The nearest lit lamps get the real lights. Re-picked a few times a second, not every frame.
-            if (Time.unscaledTime < nextPick && !first) { RefreshLampLights(); return; }
+            if (!first && Time.unscaledTime < nextPick) { RefreshLampLights(); return; }
             nextPick = Time.unscaledTime + 0.3f;
             Vector3 from = cam != null ? cam.transform.position : Vector3.zero;
             lamps.Sort((a, b) => (a.Head - from).sqrMagnitude.CompareTo((b.Head - from).sqrMagnitude));
@@ -333,7 +346,11 @@ namespace NovemberForever.Game
             }
         }
 
-        void OnDestroy()
+        void OnEnable() { foreach (var g in glass) if (g.Material != null) g.Material.EnableKeyword("_EMISSION"); }
+
+        void OnDisable() { RestoreGlass(); }
+
+        void RestoreGlass()
         {
             // Window materials are shared with the town: leave them as they were found.
             foreach (var g in glass)

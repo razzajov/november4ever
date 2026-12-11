@@ -159,7 +159,7 @@ namespace NovemberForever.Game
 
             // Light follows the clock: day, dusk, sodium lamps at night.
             dayNight = gameObject.AddComponent<DayNight>();
-            dayNight.Init(this, cam, townAnchors);
+            dayNight.Init(Session.Daylight, () => Session.Clock.MinuteOfDay, cam, townAnchors);
 
             // Locals.
             int index = 0;
