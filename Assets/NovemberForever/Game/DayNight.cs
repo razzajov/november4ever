@@ -48,6 +48,13 @@ namespace NovemberForever.Game
         readonly List<Light> lampLights = new List<Light>();
         readonly List<Room> rooms = new List<Room>();
         readonly List<Glass> glass = new List<Glass>();
+        readonly List<Decal> decals = new List<Decal>();
+
+        sealed class Decal
+        {
+            public Material Material;
+            public Color Day;
+        }
         MaterialPropertyBlock block;
         Transform holder;
         float nextPick;
@@ -84,8 +91,8 @@ namespace NovemberForever.Game
 
             BuildLamps();
             if (anchors != null) BuildRooms(anchors);
-            FindGlass();
-            Debug.Log("[light] " + lamps.Count + " street lamps, " + rooms.Count + " lit rooms, " + glass.Count + " window materials.");
+            FindGlass(anchors != null ? anchors.root : null);
+            Debug.Log("[light] " + lamps.Count + " street lamps, " + rooms.Count + " lit rooms, " + glass.Count + " window materials, " + decals.Count + " painted signs.");
             Apply(true);
         }
 
@@ -140,6 +147,7 @@ namespace NovemberForever.Game
             UpdateLamps(minute, first);
             UpdateRooms(minute, s.Rooms, first);
             UpdateGlass(s.Windows, s.Rooms);
+            UpdateDecals(ambient);
         }
 
         // ---- Street lamps --------------------------------------------------------------------
@@ -308,16 +316,27 @@ namespace NovemberForever.Game
         /// one shared material, so each gets its own point in the evening at which it lights: as the
         /// night goes on the town's windows go dark a few kinds at a time rather than all at once.
         /// </summary>
-        void FindGlass()
+        void FindGlass(Transform town)
         {
             var seen = new HashSet<Material>();
-            foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            // The town built outside play mode is hidden from FindObjectsByType, so walk it directly too.
+            var all = new List<Renderer>(FindObjectsByType<Renderer>(FindObjectsSortMode.None));
+            if (town != null) all.AddRange(town.GetComponentsInChildren<Renderer>(true));
+            foreach (var r in all)
             {
-                if (r.transform.IsChildOf(holder)) continue;
+                if (r == null || r.transform.IsChildOf(holder)) continue;
                 foreach (var m in r.sharedMaterials)
                 {
-                    if (m == null || !seen.Add(m) || !m.HasProperty(EmissionId)) continue;
+                    if (m == null || !seen.Add(m)) continue;
                     string n = m.name;
+                    // Unlit pictures on walls (painted ads, chain-link, cut-out signs) would glow in the dark:
+                    // they are dimmed with the light instead. Lit window signs (neon_) keep glowing.
+                    if (m.shader != null && (m.shader.name == "Town/Decal" || m.shader.name == "Town/SignText") && n.IndexOf("neon_", System.StringComparison.Ordinal) < 0 && m.HasProperty(ColorId))
+                    {
+                        decals.Add(new Decal { Material = m, Day = m.GetColor(ColorId) });
+                        continue;
+                    }
+                    if (!m.HasProperty(EmissionId)) continue;
                     bool fitting = n == "Town_light";
                     if (!fitting && n.IndexOf("win_", System.StringComparison.Ordinal) < 0 && n.IndexOf("shop_", System.StringComparison.Ordinal) < 0) continue;
                     m.EnableKeyword("_EMISSION");
@@ -346,6 +365,18 @@ namespace NovemberForever.Game
             }
         }
 
+        /// <summary>Unlit wall pictures take the same share of the light as the ambient does, against full day.</summary>
+        void UpdateDecals(Color ambient)
+        {
+            float dayAmbient = 0.61f;
+            float k = Mathf.Clamp01((ambient.r + ambient.g + ambient.b) / 3f / dayAmbient);
+            foreach (var d in decals)
+            {
+                var c = d.Day;
+                d.Material.SetColor(ColorId, new Color(c.r * k, c.g * k, c.b * k, c.a));
+            }
+        }
+
         void OnEnable() { foreach (var g in glass) if (g.Material != null) g.Material.EnableKeyword("_EMISSION"); }
 
         void OnDisable() { RestoreGlass(); }
@@ -355,6 +386,8 @@ namespace NovemberForever.Game
             // Window materials are shared with the town: leave them as they were found.
             foreach (var g in glass)
                 if (g.Material != null) { g.Material.SetColor(EmissionId, Color.black); g.Material.DisableKeyword("_EMISSION"); }
+            foreach (var d in decals)
+                if (d.Material != null) d.Material.SetColor(ColorId, d.Day);
         }
 
         /// <summary>The same number for the same name on every run, unlike string.GetHashCode.</summary>

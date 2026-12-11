@@ -53,7 +53,7 @@ namespace NovemberForever.Sim
         public sealed class RoomDef
         {
             public float[] Color = { 1.0f, 0.93f, 0.80f };
-            public float Intensity = 9f;
+            public float Intensity = 16f;
             public float Range = 11f;
             public float Height = 2.4f;
             /// <summary>Opening hours by place id, as "06:00-24:00". A place not listed keeps its lights on.</summary>

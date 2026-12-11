@@ -58,6 +58,12 @@ namespace NovemberForever.EditorTools
                 var inside = root.Anchors.Find("diner_inside");
                 var fryer = root.Anchors.Find("diner");
 
+                // The first render after a build can come out with textures still missing: throw one away.
+                Place(cam, views[0].From, views[0].To);
+                dayNight.ApplyAt(12 * 60);
+                Capture(cam, 1376, 768, Path.Combine(outDir, "warmup.png"));
+                File.Delete(Path.Combine(outDir, "warmup.png"));
+
                 foreach (var t in times)
                 {
                     int minute = TimeUtil.ParseHm(t.Trim());
