@@ -13,11 +13,11 @@ menu "November Forever/Town/Import Props" turns them into prefabs listed in the 
 Structures (buildings, shelters, fences, poles) stay hand-built in code. Only things with too much shape to box
 out by hand come from here.
 """
-import sys
+import os, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "out"
+OUT = Path(os.environ.get("NF_PROPS_OUT") or HERE / "out")       # the work files (several GB, not in git) may live elsewhere
 
 STYLE = ("A single object alone, seen in three-quarter view from slightly above. A prop model from a 2008 open-world "
          "video game set in a run-down American small town in late autumn: realistic proportions, low-polygon 3D model "

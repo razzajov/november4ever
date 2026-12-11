@@ -354,7 +354,7 @@ namespace NovemberForever.Town.Editor
             Capture(cam, 1376, 768, file);
         }
 
-        static void Capture(Camera cam, int w, int h, string file)
+        internal static void Capture(Camera cam, int w, int h, string file)
         {
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
             cam.targetTexture = rt;
@@ -372,7 +372,7 @@ namespace NovemberForever.Town.Editor
             UnityEngine.Object.DestroyImmediate(rt);
         }
 
-        static string Arg(string name)
+        internal static string Arg(string name)
         {
             var args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++) if (args[i] == name) return args[i + 1];
