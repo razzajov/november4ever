@@ -1,0 +1,71 @@
+# Jobs and playbooks
+
+How work on November Forever is split up, handed over and judged. Read this before taking or giving any job.
+
+The short version: **a job is only handed to a worker after someone more senior has done it once, had it approved, and written down how.** The work is then judged by someone other than the person who made it.
+
+## Roles
+
+Roles are about what a thread is trusted to decide, not who it is. One thread may hold different roles on different days, but never two roles on the same job.
+
+| Role | Level | Decides | Produces |
+| --- | --- | --- | --- |
+| **Lead** | most capable | Design, what "good" means, when a pilot is good enough | Peg boards, pilots, pilot packs, the rubric |
+| **Writer** | middle | How to explain a proven method | Playbooks, job cards, the cold-run report |
+| **Worker** | any | The open choices named in the playbook | One finished job |
+| **Evaluator** | at least one level above the maker of what it judges | Pass or return | A scored review with named defects |
+| **Integrator** | middle | Merge order | Merged work, re-shot cameras, a clean PC |
+
+Jov is above all of these. Jov approves pilots and is the standard the evaluators are calibrated to.
+
+## The flow
+
+1. **Pegs.** The lead gathers real reference photos or video. Jov approves the board.
+2. **Pilot.** The lead builds one: one block, one prop, one clip, one street of sound. Jov approves it. It becomes the **gold example**.
+3. **Pilot pack.** The lead writes down what was done (see `WRITING-A-PLAYBOOK.md`). This is the only thing the lead must write.
+4. **Playbook.** The writer turns the pilot pack into a playbook using `TEMPLATE.md`. The lead may write it instead.
+5. **Cold run.** A worker who has seen nothing else runs one job from the playbook. If the result does not pass evaluation, the **playbook** is fixed, not the job. Repeat until a cold run passes.
+6. **Job cards.** The writer cuts the remaining work into cards.
+7. **Batch.** Workers run cards in parallel. Evaluators judge each one. The integrator lands them and checks the whole.
+
+No approved pilot, no playbook. No passed cold run, no batch.
+
+## The job card
+
+Every job is handed over in exactly this form.
+
+```
+JOB: <type> / <id>              e.g. block-interior / flats-B3
+GOAL: one sentence a player would recognise
+PLAYBOOK: Docs/playbooks/<type>.md
+GOLD EXAMPLE: path to the approved pilot's pictures or video
+PEGS: visual-refs/<topic>/
+INPUTS: data and files to start from
+TOUCH ONLY: the files or data rows this job may change
+DELIVER: files, plus what the evaluator needs (see the playbook)
+STOP AND ASK IF: listed surprises, or two failed attempts
+CLEAN UP: branch pushed, worktree removed, no test folders left on the PC
+```
+
+A card never contains design decisions that are not already in the playbook. If writing a card needs a new decision, it goes back to the lead.
+
+## Rules for workers
+
+- Follow the Locked section in order. If a step does not work, report it. Do not improvise around it.
+- Write the story line before building anything.
+- Make the Your Call choices yourself and be ready to say why.
+- Compare your result with the gold example and the pegs before you hand it in. If it is clearly worse, say so instead of handing it in as done.
+- You do not grade your own work. You hand it to evaluation.
+- Two returned attempts ends the job. The card goes back to the writer with what was tried.
+- Report in this form: what was delivered; each hard check with yes or no; the three choices you are proudest of; anything odd.
+
+## Files in this folder
+
+| File | What it is |
+| --- | --- |
+| `README.md` | This page |
+| `TEMPLATE.md` | The nine-part shape every playbook has |
+| `WRITING-A-PLAYBOOK.md` | For leads and writers: the pilot pack, writing, and the cold run |
+| `EVALUATION.md` | How work is judged, and how evaluators are kept honest |
+| `<type>.md` | One playbook per job type, added as each passes its cold run |
+| `used/<type>.md` | Signature details already used, so neighbours do not repeat |
