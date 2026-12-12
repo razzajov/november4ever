@@ -55,7 +55,7 @@ namespace NovemberForever.Town
             var f = _front;
             f.On = true; f.K = k;
             bool civic = p.Style == "civic";
-            bool brick = p.Wall != null && p.Wall.StartsWith("brick");
+            bool brick = p.Wall != null && (p.Wall.StartsWith("brick") || p.Wall == "stone");      // masonry, for corbels, pilasters and accents
 
             // The roofline. Walk-ups are mostly corbelled brick; shops take anything; one-storey shops want a tall parapet.
             float r = (float)k.R.NextDouble();
@@ -69,6 +69,7 @@ namespace NovemberForever.Town
             f.Paint = Paints[k.Int(Paints.Length)];
             // Buff stone or sandstone on red brick, dark brick on buff, as in the Homestead and South Side photographs.
             if (!brick) f.Accent = "trim";
+            else if (p.Wall == "stone") f.Accent = k.Chance(0.5f) ? "stone_buff" : "brick_dark";
             else if (p.Wall == "brick_tan") f.Accent = k.Chance(0.6f) ? "brick_dark" : "stone";
             else f.Accent = k.Chance(0.55f) ? "stone_buff" : k.Chance(0.5f) ? "stone" : "brick_dark";
             f.Pilasters = brick && k.Chance(civic ? 0.55f : 0.35f);
