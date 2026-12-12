@@ -626,10 +626,25 @@ namespace NovemberForever.Town
             }
             go.transform.localPosition = pos;
             go.transform.localRotation = rot;
+            var inside = plan.Enterable ? BuildingBuilder.LastInterior : null;
+            if (inside != null) Interior(go.transform, inside);
             foreach (var s in signs) Sign(go.transform, s);
             // Anchors and props find the ground themselves. Indoors that is the levelled pad, which is the floor.
             foreach (var a in anchors) Anchor(a.Name, ground + rot * a.Position, rot * Quaternion.Euler(0, a.Yaw, 0));
             foreach (var f in props) Prop(f.Kind, ground + rot * f.Position, rot.eulerAngles.y + f.Yaw, null, true);
+        }
+
+        /// <summary>The room's box and light fittings, for the game's interior lighting to light.</summary>
+        static void Interior(Transform building, BuildingBuilder.InteriorPlan plan)
+        {
+            var go = new GameObject("Interior_" + plan.Id);
+            go.transform.SetParent(building, false);
+            var room = go.AddComponent<InteriorRoom>();
+            room.Id = plan.Id;
+            room.Mood = plan.Mood;
+            room.Min = plan.Min;
+            room.Max = plan.Max;
+            room.Fixtures = new List<LocalLight>(plan.Fixtures);
         }
 
         void Sign(Transform parent, SignLabel label)
