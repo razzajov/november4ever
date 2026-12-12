@@ -72,6 +72,7 @@ A card never contains design decisions that are not already in the playbook. If 
 | `smalls.md` | A kit of hand-sized objects on one texture (design draft, needs the diner pilot) |
 | `set-dressing.md` | Putting things on surfaces so a room reads as used (design draft, needs the diner pilot) |
 | `architecture.md` | One building type or one landmark building |
+| `town-map.md` | Redrawing the town plan in 2D, then one pilot block (lead job) |
 | `peg-board.md` | A board of real reference for one topic |
 | `body-notes.md` | How one local stands, walks, waits and sits |
 | `review-shots.md` | Before-and-after sheet from the fixed cameras |
