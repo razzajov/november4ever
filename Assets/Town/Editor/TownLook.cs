@@ -9,7 +9,7 @@ namespace NovemberForever.Town.Editor
 {
     /// <summary>
     /// Pictures for before and after comparisons, always from the same cameras:
-    ///   Unity -batchmode -projectPath . -executeMethod NovemberForever.Town.Editor.TownLook.Shoot -lookOut folder [-lookOnly stops,library,homes,props,rooms]
+    ///   Unity -batchmode -projectPath . -executeMethod NovemberForever.Town.Editor.TownLook.Shoot -lookOut folder [-lookOnly stops,library,homes,props,rooms,fronts]
     /// Tools/Town/look_sheet.py turns the folders into sheets.
     /// </summary>
     public static class TownLook
@@ -52,6 +52,7 @@ namespace NovemberForever.Town.Editor
                     else if (what == "homes") HomesShots(root, cam, outDir);
                     else if (what == "props") Props(root, cam, outDir);
                     else if (what == "rooms") Rooms(root, cam, outDir);
+                    else if (what == "fronts") Fronts(root, cam, outDir);
                 }
                 code = 0;
             }
@@ -104,6 +105,25 @@ namespace NovemberForever.Town.Editor
             var inside = root.Anchors.Find("library_inside");
             var desk = root.Anchors.Find("library");
             if (inside != null && desk != null) Take(cam, inside.position + Vector3.up * 1.7f - inside.forward * 0.2f, desk.position + Vector3.up, dir, "library_inside", 1376, 768);
+        }
+
+        static readonly string[] FrontIds = { "diner", "hardware", "laundromat", "annex", "savings_loan", "rialto", "bodega", "flats_tyler", "flats_elena", "dani_flat" };
+
+        /// <summary>The shop and walk-up fronts: each named front from across the road, and the street itself from eye height.</summary>
+        static void Fronts(TownRoot root, Camera cam, string dir)
+        {
+            cam.fieldOfView = 58f;
+            foreach (string id in FrontIds)
+            {
+                var d = root.Anchors.Find(id + "_door");
+                if (d == null) { Debug.LogWarning("Town look: no " + id + "_door"); continue; }
+                Take(cam, Ground(d.position + d.forward * 11f + d.right * 7f, 1.7f), d.position + Vector3.up * 4.2f - d.right * 1.5f, dir, "front_" + id, 1376, 768);
+            }
+            Take(cam, Ground(new Vector3(-60f, 0, -3.5f), 1.7f), Ground(new Vector3(20f, 0, 4f), 4f), dir, "street_mill_east", 1376, 768);
+            Take(cam, Ground(new Vector3(60f, 0, 3.5f), 1.7f), Ground(new Vector3(-20f, 0, -4f), 4f), dir, "street_mill_west", 1376, 768);
+            Take(cam, Ground(new Vector3(2f, 0, 12f), 1.7f), Ground(new Vector3(2f, 0, 80f), 3f), dir, "street_court", 1376, 768);
+            Take(cam, Ground(new Vector3(100f, 0, -8f), 1.7f), Ground(new Vector3(104f, 0, -60f), 2.5f), dir, "street_pell", 1376, 768);
+            cam.fieldOfView = 50f;
         }
 
         static void HomesShots(TownRoot root, Camera cam, string dir)
