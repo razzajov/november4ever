@@ -1,6 +1,6 @@
-Town verify: built in 2554 ms
-Meshes: 1848, triangles: 4860992
-NavMesh built in 806 ms. Anchors: 196
+Town verify: built in 2475 ms
+Meshes: 1847, triangles: 4859511
+NavMesh built in 754 ms. Anchors: 196
 anchor diner                  at (  -35.6,12.62,   15.5)  ok
 anchor diner_door             at (  -42.0,12.62,    6.5)  reachable         25 m from the fryer, 0.3 min on foot
 anchor library                at (   47.0,12.42,  -12.6)  reachable        119 m from the fryer, 1.4 min on foot
@@ -16,7 +16,7 @@ anchor library_table          at (   39.3,12.42,  -16.7)  reachable        125 m
 anchor library_table_b        at (   40.1,12.42,  -16.7)  reachable        124 m from the fryer, 1.5 min on foot
 anchor rick_home_door         at (  -35.5,12.62,    6.5)  reachable         31 m from the fryer, 0.4 min on foot
 anchor hardware_back          at (   39.6,12.78,   17.9)  reachable        121 m from the fryer, 1.4 min on foot
-anchor bar                    at ( -191.1, 0.18,   11.4)  PathPartial      190 m from the fryer, 2.3 min on foot
+anchor bar                    at ( -191.1, 0.18,   11.4)  reachable        194 m from the fryer, 2.3 min on foot
 anchor bar_door               at ( -197.0, 0.18,    5.5)  reachable        181 m from the fryer, 2.2 min on foot
 anchor rail_yard              at ( -226.0, 0.15,  112.0)  reachable        304 m from the fryer, 3.6 min on foot
 anchor rail_yard_gate         at ( -218.4, 0.15,  112.0)  reachable        299 m from the fryer, 3.6 min on foot
@@ -197,4 +197,4 @@ anchor busroom_seat_15        at (  902.2, 0.15, -399.3)  reachable          2 m
 anchor busroom_door           at (  903.8, 0.15, -400.6)  reachable          3 m from the fryer, 0.0 min on foot
 anchor busroom_driver         at (  903.9, 0.15, -399.3)  reachable          4 m from the fryer, 0.0 min on foot
 anchor busroom_fare_box       at (  902.9, 0.15, -400.0)  reachable          2 m from the fryer, 0.0 min on foot
-RESULT: FAIL
+RESULT: PASS
