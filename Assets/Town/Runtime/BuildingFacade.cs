@@ -35,6 +35,7 @@ namespace NovemberForever.Town
             public float Parapet;
             public float Tilt, Sag;        // metres the cornice is off level end to end, and sinks in the middle
             public string DateStone;
+            public Rect Sign;             // the shop sign on the front, which windows, heads and air conditioners keep clear of
         }
 
         static FrontLook _front = new FrontLook();
@@ -50,10 +51,16 @@ namespace NovemberForever.Town
             if (_plainPass || carnegie || p.Plain) return;
             if (p.Style != "shop" && p.Style != "civic") return;
             if (p.Id == "bar" || p.Id == "library" || !string.IsNullOrEmpty(p.Feature)) return;
-            int seed = Mathf.RoundToInt(p.Width * 173f) * 7907 + Mathf.RoundToInt(p.Depth * 89f) * 100003 + Mathf.RoundToInt(p.Height * 61f) * 37 + Mathf.RoundToInt(p.Doors[0] * 23f) + StableId(p.Id);
+            // A named building's look follows its name alone, so moving or resizing it keeps its character. Filler goes by its size.
+            int seed = !string.IsNullOrEmpty(p.Id) ? StableId(p.Id) * 7919 + 17
+                : Mathf.RoundToInt(p.Width * 173f) * 7907 + Mathf.RoundToInt(p.Depth * 89f) * 100003 + Mathf.RoundToInt(p.Height * 61f) * 37 + Mathf.RoundToInt(p.Doors[0] * 23f);
             var k = new Look { R = new System.Random(seed) };
             var f = _front;
             f.On = true; f.K = k;
+            {
+                float unit = p.Height / (1.13f + (storeys - 1));
+                f.Sign = SignRect(p, storeys, storeys == 1 ? p.Height : unit * 1.13f, p.Height);
+            }
             bool civic = p.Style == "civic";
             bool brick = p.Wall != null && (p.Wall.StartsWith("brick") || p.Wall == "stone");      // masonry, for corbels, pilasters and accents
 
@@ -69,17 +76,18 @@ namespace NovemberForever.Town
             f.Paint = Paints[k.Int(Paints.Length)];
             // Buff stone or sandstone on red brick, dark brick on buff, as in the Homestead and South Side photographs.
             if (!brick) f.Accent = "trim";
-            else if (p.Wall == "stone") f.Accent = k.Chance(0.5f) ? "stone_buff" : "brick_dark";
+            else if (p.Wall == "stone") f.Accent = "stone_buff";
             else if (p.Wall == "brick_tan") f.Accent = k.Chance(0.6f) ? "brick_dark" : "stone";
             else f.Accent = k.Chance(0.55f) ? "stone_buff" : k.Chance(0.5f) ? "stone" : "brick_dark";
             f.Pilasters = brick && k.Chance(civic ? 0.55f : 0.35f);
             f.SillCourse = k.Chance(0.4f);
             f.Coping = k.Chance(0.6f) ? "stone" : "metal";
             f.Infill = k.Chance(0.55f) ? "block" : "brick_patch";
-            f.Tilt = (k.Chance(0.5f) ? 1 : -1) * k.F(0.0f, 0.06f);
-            f.Sag = f.Crown == CrownKind.Bracketed || f.Crown == CrownKind.Lost ? k.F(0.02f, 0.06f) : k.F(0f, 0.025f);
+            // Masonry barely sags; sheet metal and a cornice line that has lost its support do. Within the playbook's 5 to 45 cm.
+            f.Tilt = (k.Chance(0.5f) ? 1 : -1) * k.F(0.03f, 0.14f);
+            f.Sag = f.Crown == CrownKind.Bracketed || f.Crown == CrownKind.Lost ? k.F(0.07f, 0.16f) : k.F(0.02f, 0.06f);
             f.Paired = k.Chance(civic ? 0.25f : 0.45f);
-            f.Oriel = storeys >= 2 && p.Width >= 7f && string.IsNullOrEmpty(p.Sign) && k.Chance(civic ? 0.18f : 0.3f);
+            f.Oriel = storeys >= 2 && p.Width >= 7f && k.Chance(civic ? 0.25f : 0.45f);
             f.Piers = !civic && k.Chance(0.75f);
             f.Transom = !civic && k.Chance(0.7f);
             f.Pent = !civic && string.IsNullOrEmpty(p.Awning) && storeys >= 2 && k.Chance(0.22f);
@@ -106,6 +114,59 @@ namespace NovemberForever.Town
             return h;
         }
 
+        /// <summary>Where the building's own sign will hang on the front, worked out the way Build places it. Empty when there is none.</summary>
+        static Rect SignRect(BuildingPlan p, int storeys, float groundH, float h)
+        {
+            if (string.IsNullOrEmpty(p.Sign) || p.Style == "house") return Rect.zero;
+            if (SignPicture(p.Sign, "signcut_") != null)
+            {
+                float tall = Mathf.Clamp(p.Width * 0.2f, 1.4f, 2.4f), wide = Mathf.Min(p.Width - 0.4f, tall * 2f);
+                tall = wide * 0.5f;
+                float b0 = storeys == 1 ? h - tall * 0.4f : groundH + 0.02f;
+                return Rect.MinMaxRect(-wide * 0.5f, b0, wide * 0.5f, b0 + tall);
+            }
+            float y0 = storeys == 1 ? h - 0.82f : groundH + 0.08f;
+            if (SignPicture(p.Sign) != null)
+            {
+                float tall = Mathf.Clamp(p.Width * 0.085f, 0.8f, 1.25f), wide = Mathf.Min(p.Width - 0.5f, tall * 4f);
+                tall = wide / 4f;
+                return Rect.MinMaxRect(-wide * 0.5f - 0.05f, y0 - 0.05f, wide * 0.5f + 0.05f, y0 + tall + 0.05f);
+            }
+            float sw = Mathf.Min(p.Width - 0.8f, Mathf.Max(3f, p.Sign.Length * 0.42f + 1.2f));
+            return Rect.MinMaxRect(-sw * 0.5f, y0, sw * 0.5f, y0 + 0.7f);
+        }
+
+        /// <summary>How high a shop window's opening runs: up through a transom when the front has one.</summary>
+        static float ShopTop(BuildingPlan p, float windowTop, int storeys, float groundH)
+        {
+            var f = _front;
+            if (!f.On || !f.Transom || p.Style != "shop") return windowTop;
+            float top = storeys == 1 ? Mathf.Min(groundH - 0.9f, windowTop + 1.0f) : groundH - 0.16f;
+            return Mathf.Min(windowTop + 0.48f, top - 0.25f) > windowTop + 0.2f ? Mathf.Min(windowTop + 0.48f, top - 0.25f) : windowTop;
+        }
+
+        /// <summary>
+        /// A shop bay with its door: display windows either side of the door over a low bulkhead, so the shop floor is glass
+        /// between piers rather than a wall with a door in it. The door stays exactly where the plan puts it.
+        /// Returns false when the front is not dressed, and the plain door bay is built instead.
+        /// </summary>
+        static bool ShopDoorBay(MeshBuilder mb, BuildingPlan p, float x0, float x1, float groundH, float windowTop, float cx, Fill doorFill, string doorMat, bool mainDoor)
+        {
+            if (!_front.On || p.Style != "shop" || p.Interior == "garage" || !mainDoor) return false;
+            float d0 = cx - DoorWidth * 0.5f - 0.2f, d1 = cx + DoorWidth * 0.5f + 0.2f;
+            if (d0 - x0 < 0.9f && x1 - d1 < 0.9f) return false;
+            string wall = GroundWall(p);
+            Fill lite = p.Enterable ? Fill.OpenWindow : Fill.Shop;
+            string glass = p.Vacant ? "vacant" : "glass";
+            float a = Mathf.Max(x0, d0 - 0.0f), b = Mathf.Min(x1, d1);
+            if (d0 - x0 >= 0.9f) { Bay(mb, wall, x0, a, 0, groundH, x0 + 0.22f, a - 0.05f, 0.62f, windowTop, lite, null, glass); mb.Box("bulkhead", new Vector3(x0 + 0.17f, 0, 0), new Vector3(a, 0.54f, 0.05f)); }
+            else mb.Box(wall, new Vector3(x0, 0, -Wall), new Vector3(a, groundH, 0));
+            if (x1 - d1 >= 0.9f) { Bay(mb, wall, b, x1, 0, groundH, b + 0.05f, x1 - 0.22f, 0.62f, windowTop, lite, null, glass); mb.Box("bulkhead", new Vector3(b, 0, 0), new Vector3(x1 - 0.17f, 0.54f, 0.05f)); }
+            else mb.Box(wall, new Vector3(b, 0, -Wall), new Vector3(x1, groundH, 0));
+            Bay(mb, wall, a, b, 0, groundH, cx - DoorWidth * 0.5f, cx + DoorWidth * 0.5f, 0, DoorHeight, doorFill, doorMat);
+            return true;
+        }
+
         /// <summary>The wall the ground floor bays are built of.</summary>
         static string GroundWall(BuildingPlan p) { return _front.On ? _front.GroundWall : p.Wall; }
 
@@ -121,19 +182,21 @@ namespace NovemberForever.Town
             string pier = f.Paint == "paint_cream" ? "trim_dark" : f.Paint;
 
             // Transom lights over the display windows.
-            float t0 = windowTop + 0.14f, t1 = Mathf.Min(windowTop + 0.56f, top - 0.2f);
-            if (f.Transom && t1 - t0 > 0.25f)
+            // Transom lights over the display windows: the shop opening runs up past the window head (ShopTop),
+            // and here a bar across it, glazing bars and glass, set back in the opening like the window below.
+            float t0 = windowTop, t1 = ShopTop(p, windowTop, storeys, groundH);
+            if (t1 > t0 + 0.2f)
                 for (int i = 0; i < bays; i++)
                 {
                     if (doorOfBay[i] >= 0 || p.Interior == "garage") continue;
-                    float x0 = -hw + i * bw + 0.3f, x1 = x0 + bw - 0.6f;
-                    mb.Box("trim_dark", new Vector3(x0, t0, -0.06f), new Vector3(x1, t1, -0.01f));
-                    mb.PanelFront(p.Vacant ? "glass_blind" : "glass", x0 + 0.04f, x1 - 0.04f, t0 + 0.04f, t1 - 0.04f, -0.005f);
+                    float inset = 0.22f, x0 = -hw + i * bw + inset, x1 = -hw + (i + 1) * bw - inset;
+                    mb.Box("trim_dark", new Vector3(x0, t0 - 0.04f, -0.2f), new Vector3(x1, t0 + 0.06f, -0.06f));
+                    if (!p.Enterable) mb.PanelFront(p.Vacant ? "glass_blind" : "glass", x0, x1, t0 + 0.06f, t1, -0.09f);
                     int lights = Mathf.Max(2, Mathf.RoundToInt((x1 - x0) / 0.42f));
                     for (int j = 1; j < lights; j++)
                     {
                         float x = Mathf.Lerp(x0, x1, j / (float)lights);
-                        mb.Box("trim_dark", new Vector3(x - 0.02f, t0, -0.01f), new Vector3(x + 0.02f, t1, 0.01f));
+                        mb.Box("trim_dark", new Vector3(x - 0.02f, t0, -0.12f), new Vector3(x + 0.02f, t1, -0.07f));
                     }
                 }
 
@@ -186,11 +249,18 @@ namespace NovemberForever.Town
             float cx = (x0 + x1) * 0.5f, bw = x1 - x0;
             float sill = y0 + 0.78f, head = y0 + Mathf.Min(2.5f, y1 - y0 - 0.5f);
             if (storey == storeys - 1 && storeys >= 3) head -= 0.2f;    // the top floor's windows are a little shorter
-            if (storey == 1 && !string.IsNullOrEmpty(p.Sign)) sill = y0 + 0.95f;     // clear of the shop's sign
             bool paired = f.Paired && bw >= 2.9f;
+            float wide = paired ? cx + 0.15f + Mathf.Min(0.95f, (bw - 0.7f) * 0.5f) - cx : (p.Style == "civic" ? 0.62f : 0.6f);
+            if (Overlaps(f.Sign, cx - wide, cx + wide, sill, head))
+            {
+                // The sign covers this window's lower part: start the window above it, or wall it over if too little is left.
+                float above = f.Sign.yMax + 0.15f;
+                if (head - above >= 0.9f) sill = above;
+                else { mb.Box(p.Wall, new Vector3(x0, y0, -Wall), new Vector3(x1, y1, 0)); return; }
+            }
             if (paired)
             {
-                float w = Mathf.Min(0.8f, (bw - 0.9f) * 0.5f), pier = 0.18f;
+                float w = Mathf.Min(0.95f, (bw - 0.7f) * 0.5f), pier = 0.15f;
                 Bay(mb, p.Wall, x0, cx, y0, y1, cx - pier - w, cx - pier, sill, head, Fill.Glass, null, glass);
                 Bay(mb, p.Wall, cx, x1, y0, y1, cx + pier, cx + pier + w, sill, head, Fill.Glass, null, glass);
                 if (f.Head == HeadKind.Lintel) WindowHead(mb, cx - pier - w, cx + pier + w, sill, head);       // one long lintel over the pair
@@ -200,7 +270,7 @@ namespace NovemberForever.Town
             }
             else
             {
-                float half = p.Style == "civic" ? 0.55f : 0.5f;
+                float half = p.Style == "civic" ? 0.62f : 0.6f;
                 Bay(mb, p.Wall, x0, x1, y0, y1, cx - half, cx + half, sill, head, Fill.Glass, null, glass);
                 WindowHead(mb, cx - half, cx + half, sill, head);
                 Aging(mb, p, cx - half, cx + half, sill, glass);
@@ -212,6 +282,7 @@ namespace NovemberForever.Town
         {
             var f = _front;
             float cx = (x0 + x1) * 0.5f, sill = y0 + 0.78f, head = y0 + Mathf.Min(2.5f, y1 - y0 - 0.5f), half = 0.5f;
+            if (Overlaps(f.Sign, cx - half, cx + half, sill, head)) { mb.Box(p.Wall, new Vector3(x0, y0, -Wall), new Vector3(x1, y1, 0)); return; }
             mb.Box(p.Wall, new Vector3(x0, y0, -Wall), new Vector3(cx - half, y1, 0));
             mb.Box(p.Wall, new Vector3(cx + half, y0, -Wall), new Vector3(x1, y1, 0));
             mb.Box(p.Wall, new Vector3(cx - half, head, -Wall), new Vector3(cx + half, y1, 0));
@@ -219,6 +290,11 @@ namespace NovemberForever.Town
             mb.Box(f.Infill, new Vector3(cx - half, sill, -Wall), new Vector3(cx + half, head, -0.05f));
             mb.Box("stone", new Vector3(cx - half - 0.08f, sill - 0.08f, -0.02f), new Vector3(cx + half + 0.08f, sill, 0.07f));
             WindowHead(mb, cx - half, cx + half, sill, head);
+        }
+
+        static bool Overlaps(Rect r, float x0, float x1, float y0, float y1)
+        {
+            return r.width > 0 && x1 > r.xMin - 0.1f && x0 < r.xMax + 0.1f && y1 > r.yMin - 0.1f && y0 < r.yMax + 0.1f;
         }
 
         static void WindowHead(MeshBuilder mb, float ox0, float ox1, float oy0, float oy1)
@@ -256,7 +332,8 @@ namespace NovemberForever.Town
         {
             var k = _front.K;
             float cx = (ox0 + ox1) * 0.5f;
-            if (!p.Vacant && glass != "plywood" && k.Chance(0.12f))
+            bool nearSign = Overlaps(_front.Sign, ox0 - 0.3f, ox1 + 0.3f, oy0 - 0.5f, oy0 + 0.5f);
+            if (!p.Vacant && glass != "plywood" && k.Chance(0.12f) && !nearSign)
             {
                 mb.Box("metal", new Vector3(cx - 0.3f, oy0 + 0.02f, -0.2f), new Vector3(cx + 0.3f, oy0 + 0.42f, 0.32f));
                 mb.Box("metal_dark", new Vector3(cx - 0.26f, oy0 + 0.06f, 0.32f), new Vector3(cx + 0.26f, oy0 + 0.38f, 0.33f));
@@ -276,6 +353,20 @@ namespace NovemberForever.Town
             if (pj < 0.35f) return;
             int top = storeys >= 3 && k.Chance(0.5f) ? storeys - 1 : 1;     // one floor, or every floor above the shop
             float yb = groundH + 0.3f, yt = groundH + top * upperH - 0.12f;
+            if (Overlaps(f.Sign, cx - ow * 0.5f - 0.2f, cx + ow * 0.5f + 0.2f, yb - 0.5f, yt))
+            {
+                // Hang it from the middlemost bay clear of the sign, and not from an end bay, where the blade sign hangs. Or not at all.
+                float hw = p.Width * 0.5f, best = float.MaxValue;
+                int n = Mathf.RoundToInt(p.Width / bw);
+                for (int i = 1; i < n - 1; i++)
+                {
+                    float c = -hw + (i + 0.5f) * bw;
+                    if (Overlaps(f.Sign, c - ow * 0.5f - 0.2f, c + ow * 0.5f + 0.2f, yb - 0.5f, yt)) continue;
+                    if (Mathf.Abs(c) < Mathf.Abs(best)) best = c;
+                }
+                if (best == float.MaxValue) return;
+                cx = best;
+            }
             float a = cx - ow * 0.5f, b = cx + ow * 0.5f, fa = a + pj, fb = b - pj;
             string body = f.Paint;
 
@@ -290,15 +381,15 @@ namespace NovemberForever.Town
             {
                 float y0 = groundH + (s - 1) * upperH, sill = y0 + 0.85f, head = y0 + Mathf.Min(2.4f, upperH - 0.55f);
                 // Front, then the two angled sides.
-                OrielLight(mb, new Vector3(fb, 0, pj), new Vector3(fa, 0, pj), sill, head, k);
-                OrielLight(mb, new Vector3(fa, 0, pj), new Vector3(a, 0, 0), sill, head, k);
-                OrielLight(mb, new Vector3(b, 0, 0), new Vector3(fb, 0, pj), sill, head, k);
+                OrielLight(mb, new Vector3(fb, 0, pj), new Vector3(fa, 0, pj), sill, head, k, p.Vacant);
+                OrielLight(mb, new Vector3(fa, 0, pj), new Vector3(a, 0, 0), sill, head, k, p.Vacant);
+                OrielLight(mb, new Vector3(b, 0, 0), new Vector3(fb, 0, pj), sill, head, k, p.Vacant);
                 if (s < top) Trap(mb, "trim_dark", a - 0.02f, b + 0.02f, fa - 0.01f, fb + 0.01f, pj + 0.03f, y0 + upperH - 0.1f, y0 + upperH);
             }
         }
 
         /// <summary>A window on one face of an oriel, with its frame and sill. p0 and p1 are the face's ends at the viewer's left and right, seen from outside.</summary>
-        static void OrielLight(MeshBuilder mb, Vector3 p0, Vector3 p1, float sill, float head, Look k)
+        static void OrielLight(MeshBuilder mb, Vector3 p0, Vector3 p1, float sill, float head, Look k, bool vacant)
         {
             var along = (p1 - p0).normalized;
             var outward = Vector3.Cross(Vector3.up, along).normalized;
@@ -307,7 +398,7 @@ namespace NovemberForever.Town
             Vector3 o1 = outward * 0.012f, o2 = outward * 0.022f, o3 = outward * 0.06f;
             float fr = 0.06f;
             mb.Panel("trim_dark", a - along * fr + up * (sill - fr) + o1, b + along * fr + up * (sill - fr) + o1, b + along * fr + up * (head + fr) + o1, a - along * fr + up * (head + fr) + o1);
-            mb.Panel("win_" + (1 + k.Int(5)), a + up * sill + o2, b + up * sill + o2, b + up * head + o2, a + up * head + o2);
+            mb.Panel(vacant ? (k.Chance(0.5f) ? "win_board" : "win_blind_1") : "win_" + (1 + k.Int(5)), a + up * sill + o2, b + up * sill + o2, b + up * head + o2, a + up * head + o2);
             mb.Panel("stone", a - along * 0.05f + up * (sill - 0.1f) + o3, b + along * 0.05f + up * (sill - 0.1f) + o3, b + along * 0.05f + up * sill + o3, a - along * 0.05f + up * sill + o3);
         }
 
@@ -337,8 +428,8 @@ namespace NovemberForever.Town
                     bool end = i == 0 || i == bays;
                     if (!end && !civic && bays > 3 && i % 2 == 1) continue;
                     float half = end ? 0.24f : 0.15f, x = Mathf.Clamp(-hw + i * bw, -hw + half, hw - half);
-                    mb.Box(p.Wall, new Vector3(x - half, groundH + 0.04f, 0), new Vector3(x + half, h, 0.08f));
-                    mb.Box(f.Accent, new Vector3(x - half - 0.03f, groundH + 0.04f, 0), new Vector3(x + half + 0.03f, groundH + 0.3f, 0.095f));
+                    // Ends in the accent, like stone quoins; the piers between in the wall brick, standing 12 cm proud.
+                    mb.Box(end ? f.Accent : p.Wall, new Vector3(x - half, groundH + 0.04f, 0), new Vector3(x + half, h, 0.12f));
                 }
             if (f.SillCourse)
                 for (int s = 1; s < storeys; s++)
@@ -369,7 +460,6 @@ namespace NovemberForever.Town
             mb.Box("roof_flat", new Vector3(-hw + Wall, h - 0.5f, -d + Wall), new Vector3(hw - Wall, h - 0.38f, -Wall));
 
             // Front parapet, and the side parapets stepping down twice toward the back.
-            mb.Box(wall, new Vector3(-hw, h, -Wall), new Vector3(hw, top, 0));
             float ret1 = Mathf.Min(d * 0.3f, k.F(1.2f, 2.6f)), ret2 = Mathf.Min(d * 0.6f, ret1 + k.F(1.5f, 3f));
             foreach (float sx in new[] { -1f, 1f })
             {
@@ -384,7 +474,10 @@ namespace NovemberForever.Town
 
             var warp = mb.Warp;
             float tilt = f.Tilt, sag = f.Sag;
-            mb.Warp = q => { float t = Mathf.Clamp01((q.x + hw) / (2f * hw)); q.y += tilt * (t - 0.5f) - sag * Mathf.Sin(Mathf.PI * t); return q; };
+            // The cornice and the parapet behind it settle together; the wall below the roof line stays put.
+            float wt = h - 1.0f, span = top + 0.5f - wt;
+            mb.Warp = q => { float t = Mathf.Clamp01((q.x + hw) / (2f * hw)), up = Mathf.Clamp01((q.y - wt) / span); q.y += (tilt * (t - 0.5f) - sag * Mathf.Sin(Mathf.PI * t)) * up; return q; };
+            BoxRun(mb, wall, new Vector3(-hw, h, -Wall), new Vector3(hw, top, 0));
 
             switch (f.Crown)
             {
@@ -480,6 +573,11 @@ namespace NovemberForever.Town
                     }
             }
             mb.Warp = warp;
+
+            // Grime run down from the cornice, darkest under it, so the relief reads in flat light.
+            float under = f.Crown == CrownKind.Corbel ? top - 0.95f : f.Crown == CrownKind.Bracketed ? h - 0.55f : top - 0.45f;
+            for (float x = -hw; x < hw - 0.3f; x += 1.4f)
+                if (k.Chance(0.75f)) mb.PanelFront("wear_streak", x, Mathf.Min(hw, x + k.F(1.1f, 1.6f)), under - k.F(0.8f, 1.8f), under + 0.02f, 0.013f);
 
             // Chimneys on the party walls, a vent stack, a hatch.
             int chimneys = p.Style == "civic" ? 1 + k.Int(3) : k.Int(3);

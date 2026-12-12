@@ -177,7 +177,8 @@ namespace NovemberForever.Town
                     p.Doors[door] = cx;
                     bool open = p.Enterable && door == 0;
                     string doorMat = house ? "door_house_" + (1 + Pick(cx, p.Width, p.Depth, 2)) : door > 0 ? "door_flat" : civic ? "door_civic" : "door_shop";
-                    Bay(mb, GroundWall(p), x0, x1, 0, groundH, cx - DoorWidth * 0.5f, cx + DoorWidth * 0.5f, 0, DoorHeight, open ? Fill.OpenDoor : Fill.Door, doorMat);
+                    if (!ShopDoorBay(mb, p, x0, x1, groundH, windowTop, cx, open ? Fill.OpenDoor : Fill.Door, doorMat, door == 0))
+                        Bay(mb, GroundWall(p), x0, x1, 0, groundH, cx - DoorWidth * 0.5f, cx + DoorWidth * 0.5f, 0, DoorHeight, open ? Fill.OpenDoor : Fill.Door, doorMat);
                     if (house) Porch(mb, cx, p.Curb);
                     else if (door == 0 && !civic) mb.Box("concrete", new Vector3(cx - 0.9f, -p.Curb, 0), new Vector3(cx + 0.9f, 0.03f, 0.25f));
                 }
@@ -198,9 +199,9 @@ namespace NovemberForever.Town
                 else
                 {
                     if (civic) mb.Box("stone", new Vector3(x0, 0, 0), new Vector3(x1, 0.5f, 0.08f));
-                    float inset = civic ? Mathf.Max(0.5f, bw * 0.5f - 0.75f) : 0.35f;
+                    float inset = civic ? Mathf.Max(0.5f, bw * 0.5f - 0.75f) : _front.On ? 0.22f : 0.35f;
                     float sill = civic ? 0.9f : 0.7f;
-                    Bay(mb, GroundWall(p), x0, x1, 0, groundH, x0 + inset, x1 - inset, sill, windowTop, p.Enterable ? Fill.OpenWindow : civic ? Fill.Glass : Fill.Shop, null, p.Vacant && rng.NextDouble() < 0.5 ? "plywood" : p.Vacant ? "vacant" : "glass");
+                    Bay(mb, GroundWall(p), x0, x1, 0, groundH, x0 + inset, x1 - inset, sill, ShopTop(p, windowTop, storeys, groundH), p.Enterable ? Fill.OpenWindow : civic ? Fill.Glass : Fill.Shop, null, p.Vacant && rng.NextDouble() < 0.5 ? "plywood" : p.Vacant ? "vacant" : "glass");
                     string neon;
                     if (!_neonHung && p.Id != null && Neon.TryGetValue(p.Id, out neon))
                     {
@@ -276,7 +277,7 @@ namespace NovemberForever.Town
                 if (storeys > 1) mb.Box(civic ? "stone" : "trim", new Vector3(-hw, groundH - 0.12f, 0), new Vector3(hw, groundH + 0.04f, 0.07f));
                 // A downpipe at one corner, and a fire escape on the taller walk-ups.
                 float pipeX = Pick(p.Width, p.Depth, h, 2) == 0 ? -hw + 0.18f : hw - 0.18f;
-                mb.Box("metal_dark", new Vector3(pipeX - 0.05f, 0, 0), new Vector3(pipeX + 0.05f, h - 0.4f, 0.1f));
+                mb.Box("metal_dark", new Vector3(pipeX - 0.05f, 0, _front.On ? 0.1f : 0), new Vector3(pipeX + 0.05f, h - 0.4f, _front.On ? 0.26f : 0.1f));      // standing off the piers on a dressed front
                 if (civic && storeys >= 3 && string.IsNullOrEmpty(p.Sign) && p.Feature == null) FireEscape(mb, hw, groundH, upperH, storeys, bw, bays);
                 if (p.Feature == "steeple")
                 {
