@@ -17,12 +17,14 @@ Step 3 of `Docs/playbooks/town-map.md`. Taken from the history in `Docs/Town/har
 
 | Mark | Layer | Why it is there |
 | --- | --- | --- |
-| The ridge bank: 9 m of rise in 16 m, just below Ridge Avenue | L0 | The shoulder of the ridge is a ledge of the same rock as the river's fall. It is why the park needs steps, why Ridge Avenue curves, and why the burned Voss lot is an overlook. |
+| The ridge shelf, and the 8 m rock bank above the park | L0 | The shoulder of the ridge is a ledge of the same rock as the river's fall. It is why the park needs steps and why Ridge Avenue curves. |
 | Tanner Hill, the wooded south wall of the valley | L0 | Tanner Run cut a side valley; its south side was too steep to build on. Every street that runs south ends looking at it. |
 | The tannery ruin and its chimney at the foot of Garrow Street | L1 | The tannery stood on the run before there was a grid. Garrow Street was later aimed at nothing in particular and happens to end on it. |
 | The old branch line's embankment across the south | L2 | A quarry branch left the mainline below the mill and climbed the side valley. Abandoned 1958; the bank is the town's south wall and a walk. |
 | The mill's buildings, siding, car park, chip pad, settling ponds and substation | L2, L3, L6, L7 | Each building carries its own layer in the data. The mill fills the ground between river and tracks from the weir to the tailrace. |
 | Voss Coal and Lumber reaching from Depot Road to Garrow Street | L2 | Coal came off the railway, so the yard sat between the tracks and the first houses. Its blank shed wall is Garrow Street's west side for 64 m. |
+| Cinder Lane and Sexton's Lane behind the Garrow Street cottages | L2 | The cottages were the first houses, built facing the grid with their backs to the freight yards; the lanes are where the yards' fences stopped. |
+| Tanner and Ash kinking at Garrow | L2 | Each joins an older cart track to the sheds. |
 | West Furnace Street swinging 20 degrees to Depot Road | L3 | Pushed through for the coal trucks; it had to meet a road that was already there at that road's angle. |
 | The waterworks at the foot of Court Street | L3 | The company pumped spring water from the low ground up to the tower on the ridge. Its window faces up the street it served. |
 | The Furnace Street gardens | L3 | Let to mill hands in 1917 on ground too wet to build. |
@@ -32,27 +34,36 @@ Step 3 of `Docs/playbooks/town-map.md`. Taken from the history in `Docs/Town/har
 
 ## The losses, dated
 
-Loss is thirteen events, not a percentage. Each takes neighbouring lots and leaves its own evidence; every empty lot in the data names its event (`event`, `lost_year`, `was`, `evidence`).
+Loss is fifteen events, not a percentage. Each takes neighbouring lots and leaves its own evidence; every empty lot in the data names its event (`event`, `lost_year`, `was`, `evidence`). The mill shut first in 1995 and for good in 1999.
 
 | Event | Year | Lots | What it left |
 | --- | --- | --- | --- |
-| The 1926 addition's unsold lots | 1926 | 24 | Kerb, hydrant, a surveyor's pin, goldenrod. Never built on. |
-| The June flood | 1972 | 4 | The lowest houses bought out: silt and willows. |
+| The 1926 addition's last unsold lots | 1926 | 3 | Kerb, hydrant, a surveyor's pin, goldenrod. Never built on. |
+| The June flood | 1972 | 4 | The lowest houses on Furnace Street East bought out: silt and willows. |
 | The S&L's drive-through | 1979 | 1 | A concrete island on Mill Street. |
 | A cottage fire by the tracks | 1983 | 2 | A chimney base in brambles. |
-| Rail-side closures | 1986 | 8 | Floor slabs with bolts sticking up, trailers. |
 | The Furnace Street fire | 1991 | 5 | A row of scorched foundations and steps. |
 | The Rexall fire | 1994 | 2 | A hoarding, a car park, a ghost stair on the next wall. |
+| The first shutdown | 1997 | 9 | East of Pell: front steps, cellars full of brick. |
 | The lunch-trade shops by the crossing | 1998 | 3 | Shop-floor tile in the grass. |
 | Side-street house fires | 1999 | 3 | The neighbour's fence moved over. |
+| Rail-side closures | 2000 | 8 | Floor slabs with bolts sticking up, trailers. |
+| The second shutdown | 2001 | 8 | East of Pell: a concrete walk from the kerb to nothing. |
 | The five-and-dime's roof | 2001 | 1 | Rubble behind a hoarding. |
-| The county's blight grant | 2003 | 14 | Graded lots with the concrete steps left. |
+| The county's blight grant | 2003 | 11 | Graded lots with the concrete steps left. |
 | Vic Darrow's condemned rentals | 2008 | 10 | Cellar outlines; some taken as side gardens. |
 | The Pruett house on the Ridge | 2009 | 1 | Stone gateposts. |
 
-South-east of Pell 33 of 63 house lots are empty; in the company Flats 24 of 100; on Mill Street 7 of 24 filler lots; on the Ridge 1 of 93.
+East of Pell 31 of 60 house lots are empty, 24 of them lost after the mill shut; in the company Flats 19 of 81; on Mill Street 7 of 20 filler lots; on the Ridge 1 of 47. Every block keeps at least three households.
 
-## The long straight streets
+## The long straight streets (the second range this plan breaks)
 
-Garrow (605 m) and Court (500 m) are the company surveyor's two long lines and stay straight: the steeple and the tannery chimney close Garrow, the war memorial and the waterworks close Court, and each crosses Mill Street, the spine, part way. Nothing else in town runs straight for more than 355 m, and nothing that is not on the company grid for more than 150 m.
+The playbook asks that a street rarely runs straight for more than 250 m. This plan breaks that on purpose for the company grid, and says so: one surveyor, one summer, flat ground. Garrow (605 m) and Court (500 m) are his two long lines; the steeple and the tannery chimney close Garrow, the war memorial and the waterworks close Court. Pell (338 m) is closed by the water tower and the salt dome. Tanner and Ash run straight only between Garrow and Pell (208 m); west of Garrow each kinks onto an older cart track to the freight sheds, and east of Pell each jogs 8 m and turns 4 degrees. Nothing off the company grid runs straight for more than 150 m.
 
+## Pieces that are nobody's lot
+
+Ground that no house could stand on is not given an invented owner. An odd piece beside a house belongs to that house (`side_yard_note`). A piece that touches no house is the borough's or the railway's, with one use: a verge, a bank, railway margin. Between the tracks and the river nothing is a lot: it is the mill's ground. East of Kraus Lane is Kraus's pasture. The bank above the park is the borough's.
+
+## The hill
+
+Ridge Avenue runs on a shelf 8 m above the slope below it. Above the park the shelf ends in a rock bank (the church steps climb it); elsewhere it was graded out, so Garrow, Alder, Laurel and Kraus Lane climb at 13 in 100 or less (Kraus Lane, a farm track, 16). Three-storey houses stand only on Ridge Avenue and round the park; the lower hill is two-storey foursquares, which is why the burned Voss lot on the shelf's edge looks over their roofs to the stack, the yard floodlights and Tanner Hill. It does not see Mill Street's doors; the top of the church steps does, straight down Court Street.

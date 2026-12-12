@@ -52,11 +52,11 @@ Step 11. `plan_town.py` traces each of the ten trips (and Nadia's run, and one R
 | Lamplight to Kessler's | 84 m on Mill Street | 159 m: kitchen door, Lamplight Alley, Kessler Alley, Kessler's back room |
 | Lamplight to the Wash-O-Mat | 28 m | 103 m by the two back doors and the alley |
 | Lamplight to the yard gate | 284 m: Mill Street, Depot Road | 292 m: the alley, Garrow Street, the hole in Voss's fence, across the dead coal yard |
-| Lamplight to the library | 86 m | 161 m: the alley and Court Street; the last 42 m are on Mill Street whatever you do |
+| Lamplight to the library | 86 m | 209 m: the alley, Court Street, the passage behind the S&L, the library's staff door. Never on Mill Street |
 | Kessler's to the Kessler house | 114 m | 189 m: Kessler Alley and round by Alder Road |
-| Wash-O-Mat to the library | 58 m | 133 m |
+| Wash-O-Mat to the library | 58 m | 106 m: across at Court Street, the passage behind the S&L, the staff door |
 | The shelter to Birchwood House | by bus | none: they wait in full view of the Lamplight's window |
-| Sunny's to the park | 382 m up Court Street | 410 m: up Garrow and through Cherry Alley |
+| Sunny's to the park | 382 m up Court Street | 409 m: Water Alley, the children's cut through the Annex block, Annex Alley, then Court Street |
 | Dale's to the Lamplight | 284 m | 292 m by the coal yard |
 | Garrow Street flats to the Wash-O-Mat | 72 m | 147 m: the back stair, the back lot, the alley |
 | Nadia's run to the mill gates | 453 m | 528 m by the alleys; or the long way by Tanner Street, the footbridge, the hole in the mill fence and the old siding |

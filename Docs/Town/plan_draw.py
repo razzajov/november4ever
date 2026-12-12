@@ -496,7 +496,7 @@ def legend(cv, T, out, backs, x0):
     d.text((x0, y), "Numbers", font=f_b, fill=C["text"]); y += 22
     for t in ["%d lots, %d alleys, %d trees" % (st["lots"], st["alleys"], st["trees"]),
               "Empty lots by grain: " + ", ".join("%s %s" % (k.replace("_", " "), v) for k, v in st["vacant_by_grain"].items() if k in ("core", "flats", "flats_east")),
-              "Largest bare circle in any lot: %.1f m (fences and ground do not count)" % st["bare_worst_m"][2],
+              "Open middles over 10 m across: %d lots, each named (lawn, apron, meadow)" % st["open_grounds_named"],
               "Houses turned off square: %d. Alley houses: %d" % (st["houses_turned_off_square"], st["alley_houses"]),
               "Built share of lived-in house lots: %d%%" % st["built_share_percent_of_lived_in_house_lots"],
               "Losses: " + ", ".join("%s %d" % (k.replace("_", " "), v) for k, v in list(st["loss_events"].items())[:5]),

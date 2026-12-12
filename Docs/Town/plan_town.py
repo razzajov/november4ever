@@ -103,12 +103,12 @@ STREETS = [
     {"id": "hill_lane", "name": "Kraus Lane", "district": "ridge", "axis": "z",
      "points": [[242, 260], [258, 200], [264, 130], [250, 45]], "road_width": 4.5, "sidewalk_width": 0, "layer": "L1", "surface": "gravel",
      "why": "The farm track down to the Kraus farm, older than the streets either side of it. Gravel, no kerbs: the edge of the town on the hill."},
-    {"id": "tanner", "name": "Tanner Street", "district": "flats", "axis": "x", "points": [["@depot", -120], [104, -120]], "road_width": 7, "sidewalk_width": 2.5, "layer": "L3",
-     "why": "Stops dead at the railway fence. The footbridge carries it over the tracks to the old mill siding. Named for the tannery that stood on Tanner Run."},
+    {"id": "tanner", "name": "Tanner Street", "district": "flats", "axis": "x", "points": [["@depot", -113], [-104, -120], [104, -120]], "road_width": 7, "sidewalk_width": 2.5, "layer": "L3",
+     "why": "West of Garrow it keeps the line of the cart track to the freight sheds, which was there before the grid, so it kinks at Garrow. Stops dead at the railway fence. The footbridge carries it over the tracks to the old mill siding. Named for the tannery that stood on Tanner Run."},
     {"id": "tanner_east", "name": "Tanner Street", "district": "flats", "axis": "x", "points": [[104, -128], ["@lowell", -119]], "road_width": 7, "sidewalk_width": 2.5,
      "layer": "L5", "why": "The 1920s addition was set out from a different stake and squared to the turnpike: Tanner jogs 8 m where it crosses Pell and then runs four degrees off, so the blocks east of Pell are wedges."},
-    {"id": "ash", "name": "Ash Street", "district": "flats", "axis": "x", "points": [["@depot", -230], [104, -230]], "road_width": 7, "sidewalk_width": 2.5, "layer": "L3",
-     "why": "Stops at the railway fence. There is a gap in the fence and a worn path across the tracks to the flood plain."},
+    {"id": "ash", "name": "Ash Street", "district": "flats", "axis": "x", "points": [["@depot", -238], [-104, -230], [104, -230]], "road_width": 7, "sidewalk_width": 2.5, "layer": "L3",
+     "why": "Like Tanner, it kinks at Garrow onto an older track down to the coal sidings. Stops at the railway fence. There is a gap in the fence and a worn path across the tracks to the flood plain."},
     {"id": "ash_east", "name": "Ash Street", "district": "flats", "axis": "x", "points": [[104, -238], ["@lowell", -229]], "road_width": 7, "sidewalk_width": 2.5,
      "layer": "L5", "why": "Jogs 8 m at Pell like Tanner, and runs at the addition's own bearing."},
     {"id": "furnace", "name": "Furnace Street", "district": "flats", "axis": "x", "points": [["@depot", -284], [-190, -312], [-104, -330], [104, -330]], "road_width": 6, "sidewalk_width": 2,
@@ -247,7 +247,7 @@ place(id="stop_park", name="Park gate stop", district="ridge", street="linden", 
 place(id="church", name="St. Brigid's", district="ridge", street="ridge", at=-104, side="north", frontage=18, depth=30, storeys=2,
       public=True, hours="Mass Sunday 10:00, open for funerals", note="At the head of Garrow Street, so its steeple closes the view all the way up from the school. Cemetery beside it, running up into the woods.")
 place(id="ridge_lookout", name="Ridge lookout", district="ridge", street="ridge", at=200, side="south", kind="spot", prop="bench", public=True,
-      note="Bench on the overlook, the one gap in Ridge Avenue's south side, where the Voss house burned. Looks down over the whole town: the stack, the yard floodlights, the Lamplight sign.")
+      note="Bench on the overlook, the one gap in Ridge Avenue's south side, where the Voss house burned. Looks down over the whole town: the stack, the yard floodlights, the school, the roofs of Mill Street.")
 
 
 # Homes added with the later batches of locals (ids as the game already uses them)
@@ -397,11 +397,11 @@ AREAS = [
     {"id": "under_bypass", "name": "Under the bypass", "district": "rail", "kind": "waste", "outline": [[-218, 176], [-170, 186], [-158, 204], [-216, 198]],
      "walkable": True, "contents": ["dry dirt under the deck", "a couch", "spray paint on the piers", "bottles"]},
     {"id": "coal_lumber", "name": "Voss Coal and Lumber (closed)", "district": "rail", "kind": "yard",
-     "outline": [[-184, 44], [-111.5, 44], [-111.5, 150], [-150, 158], [-184, 150], [-184, 97], [-219, 97], [-218, 79], [-184, 79]], "minus_streets": True, "walkable": True, "layer": "L2",
+     "outline": [[-184, 44], [-108, 44], [-108, 150], [-150, 158], [-184, 150], [-184, 97], [-219, 97], [-218, 79], [-184, 79]], "minus_streets": True, "walkable": True, "layer": "L2",
      "why": "The coal and lumber yard stood between Depot Road and the first houses because the coal came off the railway. Shut the year after the mill; the Voss house on the ridge burned in 1987.",
      "contents": ["coal bins of railway sleepers", "a long open lumber shed with a sagging roof", "a weighbridge office", "nettles", "a hole in the Garrow Street fence the yard men use"],
      "features": [
-         {"kind": "building", "id": "lumber_shed", "what": "Open lumber shed, 60 m, roof sagging in the middle, its blank back wall on Garrow Street with VOSS painted on it", "outline": [[-124, 58], [-112, 58], [-112, 122], [-124, 122]], "storeys": 2, "layer": "L2"},
+         {"kind": "building", "id": "lumber_shed", "what": "Open lumber shed, 60 m, roof sagging in the middle, its blank back wall on Garrow Street with VOSS painted on it", "outline": [[-123, 58], [-111, 58], [-111, 122], [-123, 122]], "storeys": 2, "layer": "L2"},
          {"kind": "building", "id": "weigh_office", "what": "Weighbridge office at the Depot Road gate, door kicked in", "outline": [[-184, 92], [-176, 92], [-176, 100], [-184, 100]], "storeys": 1, "layer": "L2"},
          {"kind": "bins", "id": "coal_bins", "what": "Six coal bins of railway sleepers, two still half full of slack", "outline": [[-180, 108], [-150, 108], [-150, 122], [-180, 122]], "layer": "L2"},
          {"kind": "building", "id": "trestle", "what": "Coal trestle off the yard spur, timbers charred", "outline": [[-184, 128], [-152, 138], [-154, 144], [-186, 134]], "storeys": 1, "layer": "L2"},
@@ -455,28 +455,36 @@ AREAS = [
                  [196, 290], [250, 276], [280, 210], [300, 140], [340, 150], [460, 180], [460, 440], [-128, 440], [-134, 330], [-150, 262]], "walkable": False,
      "why": "The slope above Ridge Avenue was too steep to build. The company kept it as its water catchment, so it was never cleared.",
      "contents": ["bare oak, maple and beech", "a few hemlocks", "the tower clearing", "a deer path down to the end of Laurel Street"]},
-    {"id": "overlook", "name": "The overlook", "district": "ridge", "kind": "open", "outline": [[176, 268], [222, 258], [221, 226], [200, 212], [181, 205], [171, 238]], "minus_streets": True,
+    {"id": "overlook", "name": "The overlook", "district": "ridge", "kind": "open", "outline": [[150, 276], [222, 258], [221, 226], [200, 212], [181, 205], [158, 214], [149, 240]], "minus_streets": True,
      "walkable": True, "layer": "L7",
-     "why": "The Voss house stood here on the lip of the bank until it burned in 1987, with its terraced garden running down to Laurel Street. Nobody rebuilt. It is the one gap in Ridge Avenue's south side, and the whole town is in it.",
+     "why": "The Voss house stood here on the edge of Ridge Avenue's shelf until it burned in 1987, with its orchard garden on the double lot beside it and terraces running down to Laurel Street. Nobody rebuilt. It is the one gap in Ridge Avenue's south side, and the whole town is in it.",
      "features": [
          {"kind": "ruin", "id": "voss_cellar", "what": "The Voss house's cellar hole and stone front steps", "outline": [[184, 263], [200, 260], [199, 252], [183, 255]], "layer": "L4"},
          {"kind": "wall", "id": "voss_terraces", "what": "Three stone terrace walls down the bank, the garden gone to sumac", "points": [[178, 240], [200, 236], [219, 240]], "layer": "L4"},
          {"kind": "wall", "id": "voss_terrace_2", "what": "The lowest terrace wall, on Laurel Street", "points": [[182, 214], [200, 219], [218, 229]], "layer": "L4"},
          {"kind": "bench", "id": "overlook_bench", "what": "A bench at the lip, put there by the Rotary in 1990", "at": [206, 256], "layer": "L7"},
      ],
-     "contents": ["a bench", "the Voss house's stone steps and cellar hole", "sumac on the slope below", "the stack, the yard floodlights and the Lamplight sign in view"]},
+     "contents": ["a bench", "the Voss house's stone steps and cellar hole", "sumac on the slope below", "the stack, the yard floodlights, the school roof, the tannery chimney and Tanner Hill in view; Mill Street's roofs, but not its doors"]},
     {"id": "tannery_ruin", "name": "The tannery ruin", "district": "flats", "kind": "ruin", "outline": [[-122, -352], [-92, -350], [-90, -372], [-120, -376]],
      "walkable": True, "layer": "L1",
      "why": "The tannery that named Tanner Street stood on Tanner Run at the foot of what became Garrow Street. Its square brick chimney is still up, and closes the view south down Garrow.",
      "contents": ["a square brick chimney, 14 m", "vat pits full of leaves", "a wall with a window in it"], "landmark": [-104, -362]},
-    {"id": "waterworks", "name": "The old waterworks", "district": "flats", "kind": "landmark", "outline": [[-10, -372], [16, -372], [16, -352], [-10, -352]],
+    {"id": "waterworks", "name": "The old waterworks", "district": "flats", "kind": "landmark", "outline": [[-12, -364], [15, -362], [16, -343], [-11, -344]],
      "walkable": False, "layer": "L3",
      "why": "The company's pumping station at the foot of Court Street, where the spring water was lifted to the tower. Stone, with a tall arched window that faces straight up the street.",
-     "contents": ["a stone pump house with an arched window", "a dry reservoir basin behind it"], "landmark": [2, -360]},
-    {"id": "salt_shed", "name": "County salt shed", "district": "flats", "kind": "landmark", "outline": [[94, -384], [118, -384], [118, -362], [94, -362]],
+     "contents": ["a stone pump house with an arched window", "a dry reservoir basin behind it"], "landmark": [2, -352]},
+    {"id": "salt_shed", "name": "County salt shed", "district": "flats", "kind": "landmark", "outline": [[99, -404], [126, -400], [123, -378], [97, -381]],
      "walkable": False, "layer": "L6",
      "why": "The county built its road-salt dome on the cheap ground at the foot of Pell Street. Brandon Pike's crew loads here.",
-     "contents": ["a tall timber salt dome", "a plough blade", "a stockpile under a tarp"], "landmark": [104, -372]},
+     "contents": ["a tall timber salt dome", "a plough blade", "a stockpile under a tarp"], "landmark": [110, -390]},
+    {"id": "park_bank", "name": "The park bank", "district": "ridge", "kind": "open", "outline": [[-70, 266], [70, 266], [70, 292], [-70, 292]], "minus_streets": True,
+     "walkable": True, "layer": "L0",
+     "why": "The rock bank between the park and Ridge Avenue, too steep to build or mow. The borough owns it; the church steps climb it.",
+     "contents": ["sumac and bramble on a rock bank", "the church steps with their pipe rail", "a view straight down Court Street from the top step", "sledging tracks in snow"]},
+    {"id": "kraus_paddock", "name": "Kraus's top pasture", "district": "ridge", "kind": "field",
+     "outline": [[246, 262], [262, 200], [268, 130], [255, 46], [276, 22], [300, 140], [280, 210], [252, 276]], "minus_streets": True, "walkable": False, "layer": "L1",
+     "why": "East of Kraus Lane the ground was always the farm's. The lane is the edge of the town on the hill: houses on one side, a sagging wire fence and pasture on the other.",
+     "contents": ["rough pasture", "a wire fence on leaning posts", "a water trough", "the pylons beyond"]},
     {"id": "allotments", "name": "The Furnace Street gardens", "district": "flats", "kind": "allotments",
      "outline": [[26, -343], [90, -343], [92, -372], [60, -378], [24, -368]], "walkable": True, "layer": "L3",
      "why": "The company let its hands dig the wet ground below Furnace Street for vegetables in 1917, and never took it back. Nine plots are still worked, by the same six old men; the rest is bean poles and bindweed.",
@@ -522,16 +530,17 @@ AREAS = [
 OUTER_KINDS = ("tracks", "overpass", "water", "bank", "woods", "field", "meadow", "flood_plain", "embankment")
 
 TERRAIN = {
-    "profile_z": [[-440, -3.0], [-400, -4.0], [-345, 0.0], [-230, 2.0], [-120, 6.0], [0, 12.0], [60, 15.0], [170, 29.0], [280, 36.0], [330, 43.0], [440, 75.0]],
-    "ridge_scarp": {"along": "ridge", "rise": 9.0, "lip_south_of_street": 14, "foot_south_of_street": 30,
-                    "why": "Ridge Avenue runs along the lip of a bank: the ground behind it is 9 m higher than the ground 30 m below it. That bank is why the park needs steps, and why the Voss lot is an overlook."},
+    "profile_z": [[-440, -3.0], [-400, -4.0], [-345, 0.0], [-230, 2.0], [-120, 6.0], [0, 12.0], [60, 15.0], [170, 27.0], [280, 31.0], [335, 35.0], [440, 72.0]],
+    "ridge_scarp": {"along": "ridge", "rise": 8.0, "lip_south_of_street": 14, "foot_south_of_street": 30, "gentle_foot_south_of_street": 100,
+                    "bank_zones_x": [[-62, 62]], "blend": 40,
+                    "why": "Ridge Avenue runs along a shelf 8 m above the slope below it. Above the park the shelf ends in a rock bank, 8 m in 16; that is why the park needs steps. The Voss lot stands on the edge of the shelf, above the two-storey houses of the lower hill, which is why it is an overlook. Everywhere else the rise was graded out down to Linden Street when the streets were cut, so Garrow, Alder, Laurel and Kraus Lane climb at about 12 in 100."},
     "river_flat": {"from_x": -300, "to_x": -100, "low": 0.12},
     "tilt_east": {"from": 110, "to": 250, "drop": 6.0, "south_of": 0},
     "far_bank": {"rise_per_m": 0.5, "max": 75},
     "south_hill": {"from_z": -444, "rise_per_m": 0.42, "max": 70},
     "east_valley": {"from_x": 280, "rise_per_m": 0.05},
     "contour_step": 4,
-    "note": "Mill Street stands about 12 m above the river, Linden Street 29 m, Ridge Avenue 45 m on the lip of its bank, the water tower 53 m. The Flats fall 12 m from Mill Street to Furnace Street, then the ground drops 4 m more to Tanner Run.",
+    "note": "Mill Street stands about 12 m above the river, Linden Street 27 m, Ridge Avenue 39 m on its shelf, the water tower 44 m. Named buildings that stand on a slope (Dale's, the bus yard, Tri-County) carry their fall in `ground_fall_m`: they are cut into the bank at the back. The Flats fall 12 m from Mill Street to Furnace Street, then the ground drops 4 m more to Tanner Run.",
 }
 
 
@@ -569,7 +578,11 @@ def height(x, z):
     sc = T["ridge_scarp"]
     s = _interp(_RIDGE, x) - z                      # metres south of Ridge Avenue
     if z > 150:
-        h += sc["rise"] * (1 - _smooth((s - sc["lip_south_of_street"]) / float(sc["foot_south_of_street"] - sc["lip_south_of_street"])))
+        wz = max(1 - _smooth(max(0.0, max(a - x, x - b)) / sc["blend"]) for a, b in sc["bank_zones_x"])
+        foot = sc["gentle_foot_south_of_street"] + (sc["foot_south_of_street"] - sc["gentle_foot_south_of_street"]) * wz
+        t = (s - sc["lip_south_of_street"]) / float(foot - sc["lip_south_of_street"])
+        # the shelf dies out west of Garrow, where the ridge turns down to the river
+        h += sc["rise"] * ((1 - _smooth(t)) * wz + (1 - max(0.0, min(1.0, t))) * (1 - wz)) * _smooth((x + 205) / 45.0)
     rx = river_x(z)
     if x < rx - 28:
         h = max(h, min(T["far_bank"]["max"], (rx - 28 - x) * T["far_bank"]["rise_per_m"]))
@@ -1115,7 +1128,7 @@ def trace_trips():
                 if d < 1e-6:
                     continue
                 # the back way: an alley or path costs its length, a street twice that, the built stretch of Mill Street four times
-                cost = d * ((4.0 if lid == "mill" else 2.0 if lid in names and lid not in plan_backs._ALLEY_NAMES else 1.0) if back else 1.0)
+                cost = d * ((6.0 if lid == "mill" else 2.0 if lid in names and lid not in plan_backs._ALLEY_NAMES else 1.0) if back else 1.0)
                 g.setdefault(ka, []).append((kb, d, cost, lid))
                 g.setdefault(kb, []).append((ka, d, cost, lid))
         return g, ends
@@ -1186,20 +1199,21 @@ def trace_trips():
 # The privacy ladder (Step 11): every rung in every district, as ids that exist in this plan.
 PRIVACY = {
     "core": {"public": ["street:mill", "place:bus_stop", "place:bench"], "half_public": ["place:laundromat", "place:diner"],
-             "back": ["alley:lamplight_alley", "alley:kessler_alley", "alley:annex_alley"], "hidden": ["area:back_lot"]},
-    "flats": {"public": ["street:tanner", "street:ash", "place:bodega"], "half_public": ["lots: front porches and steps on Tanner and Ash"],
-              "back": ["alley:coke_alley", "alley:slag_alley", "alley:library_lane", "alley:court_alley"],
+             "back": ["alley:lamplight_alley", "alley:kessler_alley", "alley:annex_alley"], "hidden": ["area:back_lot", "event:rexall_fire", "alley:cinder_lane_1"]},
+    "flats": {"public": ["street:tanner", "street:ash", "place:bodega"], "half_public": ["place:stop_school", "place:school", "lots: front porches and steps on Tanner and Ash"],
+              "back": ["alley:coke_alley", "alley:slag_alley", "alley:library_lane", "alley:water_alley", "link:pilot_cut"],
               "hidden": ["area:south_meadow", "area:tannery_ruin", "link:branch_walk", "block:east_3"]},
     "rail": {"public": ["place:level_crossing", "place:rail_yard_gate"], "half_public": ["place:bar", "place:dales_garage"],
              "back": ["area:coal_lumber", "link:voss_cut", "link:footbridge"], "hidden": ["area:under_bypass", "link:river_path", "link:siding_path", "area:flood_plain"]},
-    "ridge": {"public": ["street:linden", "area:park", "place:church"], "half_public": ["lots: porches on Linden, Laurel and Ridge"],
-              "back": ["alley:orchard_lane", "alley:laurel_lane"], "hidden": ["area:overlook", "link:woods_path", "area:north_woods"]},
+    "ridge": {"public": ["street:linden", "area:park", "place:church"], "half_public": ["place:stop_park", "place:rectory", "lots: porches on Linden, Laurel and Ridge"],
+              "back": ["alley:orchard_lane", "alley:laurel_lane"], "hidden": ["area:overlook", "link:woods_path", "area:north_woods", "area:park_bank"]},
 }
 
 
 def check_privacy(backs):
     have = {"street": {s["id"] for s in STREETS}, "place": {p["id"] for p in P}, "area": {a["id"] for a in AREAS},
-            "alley": {a["id"] for a in backs["alleys"]}, "link": {l["id"] for l in backs["links"]}, "block": {b["id"] for b in backs["blocks"]}}
+            "alley": {a["id"] for a in backs["alleys"]}, "link": {l["id"] for l in backs["links"]}, "block": {b["id"] for b in backs["blocks"]},
+            "event": {e["id"] for e in backs["loss_events"] if e["lots"]}}
     bad = []
     for d, rungs in PRIVACY.items():
         for rung, refs in rungs.items():
@@ -1356,6 +1370,24 @@ def main():
         if t["rank"] in (3, 5, 8, 9, 10, 11, 12) and not t.get("back"):
             problems.append("no back way for trip %d: %s" % (t["rank"], t["trip"]))
     problems += check_privacy(backs)
+    grades = {}
+    for s in STREETS:
+        L = line_of(s)
+        worst, d = 0.0, 0.0
+        while d + 20 <= L.length:
+            a, b = L.interpolate(d), L.interpolate(d + 20)
+            worst = max(worst, abs(height(a.x, a.y) - height(b.x, b.y)) / 20.0)
+            d += 5
+        grades[s["id"]] = round(worst * 100, 1)
+        if worst > (0.16 if s["sidewalk_width"] > 0 else 0.2):
+            problems.append("street %s climbs at %.0f in 100" % (s["id"], worst * 100))
+    for l in backs["lots"]:
+        b = l.get("building")
+        if b:
+            hs = [height(x, z) for x, z in b["footprint"]]
+            b["ground_fall_m"] = round(max(hs) - min(hs), 1)
+            if max(hs) - min(hs) > 3.0 and not b.get("place") and l["grain"] != "rail":
+                problems.append("building on %s stands on %.1f m of fall" % (l["id"], max(hs) - min(hs)))
     gbad, gtable = check_grain()
     problems += gbad
     out = {
@@ -1386,6 +1418,7 @@ def main():
         "ground": backs["ground"],
         "views": backs["views"],
         "overlook": backs["overlook"],
+        "steps_view": backs["steps_view"],
         "loss_events": backs["loss_events"],
         "off_map": OFFMAP,
         "bus": BUS,
@@ -1397,6 +1430,7 @@ def main():
         "back_doors": BACK_DOORS,
         "privacy_ladder": PRIVACY,
         "grain_differences": gtable,
+        "steepest_grade_percent_by_street": grades,
         "stats": backs["stats"],
     }
     for p in P:
