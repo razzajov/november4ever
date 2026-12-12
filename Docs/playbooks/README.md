@@ -67,5 +67,14 @@ A card never contains design decisions that are not already in the playbook. If 
 | `TEMPLATE.md` | The nine-part shape every playbook has |
 | `WRITING-A-PLAYBOOK.md` | For leads and writers: the pilot pack, writing, and the cold run |
 | `EVALUATION.md` | How work is judged, and how evaluators are kept honest |
-| `<type>.md` | One playbook per job type, added as each passes its cold run |
+| `objects-which-route.md` | Which of three ways to make a 3D object, and budgets |
+| `prop.md` | A generated prop from real photo to standing in a room |
+| `smalls.md` | A kit of hand-sized objects on one texture (design draft, needs the diner pilot) |
+| `set-dressing.md` | Putting things on surfaces so a room reads as used (design draft, needs the diner pilot) |
+| `architecture.md` | One building type or one landmark building |
+| `peg-board.md` | A board of real reference for one topic |
+| `body-notes.md` | How one local stands, walks, waits and sits |
+| `review-shots.md` | Before-and-after sheet from the fixed cameras |
+| `smoke-test.md` | Proving a pull request runs |
+| `merge-and-clean.md` | Landing a pull request and clearing the PC |
 | `used/<type>.md` | Signature details already used, so neighbours do not repeat |
