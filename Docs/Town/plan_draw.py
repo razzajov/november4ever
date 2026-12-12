@@ -218,8 +218,8 @@ def draw_features(cv, a):
                 cv.circle(f["hole"][0], f["hole"][1], 2.0, None, outline=(200, 40, 30))
         elif k == "wall":
             cv.line(f["points"], (110, 104, 98), width=max(1, 0.6 * cv.S))
-        elif k in ("gate", "bench"):
-            cv.circle(f["at"][0], f["at"][1], 1.2, (200, 60, 40) if k == "gate" else (120, 90, 60))
+        elif k in ("gate", "bench", "post"):
+            cv.circle(f["at"][0], f["at"][1], 1.2 if k != "post" else 0.8, {"gate": (200, 60, 40), "bench": (120, 90, 60), "post": (60, 60, 64)}[k])
 
 
 def draw_world(cv, T, out, geo, areas, backs, detail=1.0):

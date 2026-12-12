@@ -30,7 +30,7 @@ HOUSEHOLDS = {
         (2, "widow, forty years in the house", ["picket", "chain_link", "hedge"], 0.9, ["back_steps", "flower_bed", "clothes_pole"],
          ["washline", "flower_bed", "birdbath", "vegetable_garden"], ["shed", "rose_bed"], 0.4),
         (1, "dog people", ["chain_link"], 0.45, ["dog_chain", "bins"], ["dog_run", "kennel", "plastic_chairs"], ["kennel", "tarp_pile"], 0.3),
-        (1, "burns wood", ["board", "none"], 0.6, ["chopping_block", "back_steps"], ["woodpile", "tarp_pile", "washline"], ["woodpile", "shed"], 0.4),
+        (1, "laid-off millwright, heats with wood", ["board", "none"], 0.6, ["chopping_block", "back_steps"], ["woodpile", "tarp_pile", "washline"], ["woodpile", "shed"], 0.4),
         (1, "scrapper", ["broken_board", "chain_link"], 0.2, ["fridge", "bins"], ["scrap_pile", "shopping_cart", "car_on_blocks"], ["scrap_pile", "junk"], 0.3),
         (1, "yard man's family", ["chain_link", "board"], 0.65, ["grill", "back_steps", "bins"],
          ["picnic_table", "washline", "boat_on_trailer", "swing_set"], ["shed", "woodpile"], 0.6),
@@ -73,7 +73,7 @@ HOUSEHOLDS = {
     "cottage": [
         (2, "railway pensioner", ["picket", "chain_link"], 0.8, ["back_steps", "bench"], ["vegetable_garden", "washline", "cold_frame"], ["shed", "compost"], 0.2),
         (2, "rented by the week", ["none", "broken_board"], 0.25, ["bins", "mattress"], ["junk", "burn_barrel", "washline"], ["scrub", "tarp_pile"], 0.1),
-        (1, "burns wood", ["board"], 0.6, ["chopping_block"], ["woodpile", "washline"], ["woodpile", "shed"], 0.2),
+        (1, "laid-off millwright, heats with wood", ["board"], 0.6, ["chopping_block"], ["woodpile", "washline"], ["woodpile", "shed"], 0.2),
         (1, "brakeman's widow", ["picket", "hedge"], 0.85, ["back_steps", "flower_bed"], ["washline", "birdbath", "flower_bed"], ["shed", "rose_bed"], 0.1),
         (2, "freight shed hand and family", ["chain_link", "board"], 0.55, ["kids_toys", "bins", "grill"], ["swing_set", "washline", "picnic_table"], ["shed", "tarp_pile"], 0.3),
     ],
@@ -147,7 +147,7 @@ EVENTS = [
                    "a hollow that holds water every spring", "a gatepost with the flood's high-water mark cut in it by somebody"]),
     dict(id="furnace_fire", year=1991, grains=["flats_east", "flats"], streets=["furnace_east", "furnace"], clusters=1, size=(4, 5),
          leaves=["foundation_lot", "steps_to_nothing"], cause="the Furnace Street fire of January 1991: a kerosene heater, a row of frame houses, one night",
-         evidence=["scorched foundation block and front steps", "front steps and a chimney base, black on one side", "a foundation full of sumac; melted siding still on the next house standing",
+         evidence=["scorched foundation block and front steps", "front steps and a chimney base, black on one side", "a foundation full of sumac; a strip of melted siding still in the grass",
                    "a concrete walk and a burned stump of a porch post", "a cellar hole with a bedstead in it"], fire=True),
     dict(id="first_shutdown", year=1997, grains=["flats_east"], streets=None, clusters=3, size=(2, 4), leaves=["steps_to_nothing", "foundation_lot"],
          cause="left empty in the first shutdown, stripped for copper, and pulled down by the county in 1997",
@@ -420,7 +420,7 @@ class Fill:
         """Nobody is described by a thing that is not there. A missing thing is tried anywhere on the lot; failing that, the description changes."""
         d0 = self.dropped
         softer = {"man with trucks": "works away, home at weekends", "yard foreman, fishes": "yard foreman", "dog people": "keeps to themselves",
-                  "contractor who bought it cheap": "bought it cheap and means to fix it", "burns wood": "heats with coal", "scrapper": "odd jobs",
+                  "contractor who bought it cheap": "bought it cheap and means to fix it", "laid-off millwright, heats with wood": "heats with coal", "scrapper": "odd jobs",
                   "young family, renting": "young couple, renting", "freight shed hand and family": "freight shed hand"}
         for lot in self.B.lots:
             if lot.get("vacant") or lot["kind"] not in ("front", "side") or lot["grain"] in ("rail",) or not lot.get("building"):
@@ -462,6 +462,8 @@ class Fill:
                 continue
             lots = [l for l in B.lots if l["kind"] in ("front", "side", "named") and not l.get("vacant") and l.get("building") and l["poly"].distance(ap) < 0.8]
             for kind, n in wants:
+                if kind == "dumpster":
+                    lots = [l for l in lots if l["kind"] == "named"]
                 have = [l for l in lots if any(it["kind"] == kind for it in l.get("items", []))]
                 sz = SIZE.get(kind, (3.4, 6.0) if kind == "garage" else (1.5, 1.5))
                 for l in lots:
@@ -480,11 +482,16 @@ class Fill:
                         x, z = q.x + dx / nn * off + rng.gauss(0, 2.0 + tries * 0.1), q.y + dz / nn * off + rng.gauss(0, 2.0 + tries * 0.1)
                         ww, dd = sz if tries % 2 == 0 else (sz[1], sz[0])
                         g = Polygon([(x - ww / 2, z - dd / 2), (x + ww / 2, z - dd / 2), (x + ww / 2, z + dd / 2), (x - ww / 2, z + dd / 2)])
-                        if self.add(l, kind, g, **({"door": "alley", "state": "door gone" if len(have) % 2 == 0 else rng.choice(["sound", "leaning", "padlocked"])} if kind == "garage" else {})):
+                        if self.add(l, kind, g, **({"door": "alley", "state": "door gone" if len(have) % 3 == 0 else rng.choice(["sound", "leaning", "padlocked"])} if kind == "garage" else {})):
                             have.append(l)
                             break
                 if len(have) < n:
                     B.problems.append("%s promises %d lots with a %s; only %d have one" % (aid, n, kind, len(have)))
+                if aid == "water_alley" and kind == "garage":          # "a few garages with the doors gone"
+                    gs = sorted((it for l in lots for it in l.get("items", []) if it["kind"] == "garage"), key=lambda it: it["geom"].centroid.x)
+                    for k, it in enumerate(gs):
+                        if k % 3 == 1:
+                            it["state"] = "door gone"
         self.dropped = self._keep_dropped
 
     def merge_pieces(self):
@@ -873,6 +880,8 @@ class Fill:
         else:
             bu, bw, rear = w / 2, 0.0, 0.0
             gate_u = w * rng.uniform(0.35, 0.65)
+            if w < SIZE.get(biz["row"], (2.4, 5))[1] + 1.2:      # too narrow for rows across: the lane keeps to one side
+                gate_u = w - 3.2
         lane_len = min(depth - 2, max(rear + 8, depth * 0.75))
         lane = self.rect(fr, gate_u, lane_len / 2, 5.0, lane_len)
         self.add(lot, "ruts", lane, what=biz["open"])
@@ -908,6 +917,15 @@ class Fill:
                             if lot["poly"].contains(pt):
                                 self.tree(pt.x, pt.y, rng.choice(["ailanthus", "birch", "sumac"]), rng.choice(["scrub", "small"]), "came up where the stock was sold off", lot["id"])
                 v += wr + gap + (rng.uniform(0.0, 0.6) if gap else 0.0)
+        if not us:
+            side = wr / 2 + 0.7 if gate_u > w / 2 else w - wr / 2 - 0.7
+            v, first = 2.0, True
+            while v + lr < depth - 0.6:
+                g = self.rect(fr, side, v + lr / 2, wr, lr, rng.uniform(-2, 2))
+                if not g.intersects(blocked) and (first or rng.random() < biz["p"]):
+                    if self.add(lot, row, g):
+                        first = False
+                v += lr + 1.0
         # what else the business keeps: by the gate, or beside the door
         for k, kind in enumerate(biz.get("extra", [])):
             sz = SIZE.get(kind, (2, 2))
@@ -1345,6 +1363,13 @@ class Fill:
             self.heap(lot, rng, house_at, ["rubble", "charred_timbers", "rubble", "tree:ailanthus:small"], 5, 3.0)
         elif use in ("foundation_lot", "steps_to_nothing"):
             self.add(lot, "rough_grass", lot["poly"])
+            on = [it["kind"] for it in lot.get("items", [])]
+            if use == "steps_to_nothing" and "front_steps" not in on:
+                if not self.put(lot, fr, "front_steps", mid + rng.uniform(-1.5, 1.5), 1.3, rng, rot=0, size=(1.6, 1.4)):
+                    lot["use"] = "grass_lot"
+            if use == "foundation_lot" and not any(k in on for k in ("foundation", "house_outline", "floor_slab", "cellar_hole")):
+                if not self.put(lot, fr, "foundation", mid, min(depth * 0.4, 9.0), rng, rot=0, size=(min(7.0, w - 2.0), 9.0)):
+                    lot["use"] = "weeds_lot"
             if use == "foundation_lot":
                 self.heap(lot, rng, self.at(fr, mid, min(depth - 3, 15)), ["charred_timbers", "tree:sumac:scrub", "burn_barrel"] if lot.get("fire") else ["rubble", "tree:ailanthus:small"], 2, 1.5)
             else:
@@ -1728,7 +1753,7 @@ class Fill:
         chim = by["tannery_ruin"]["landmark"]
         self.overlook = lookout("the overlook bench, on the burned Voss lot", [206, 256], [
             ("the mill stack", stack, 45), ("the rail yard floodlights", [-250, 120], 22), ("the roofs of Mill Street at Pell", [96, 8], 10),
-            ("St. Brigid's steeple", church, 30), ("the school roof", [-52, -290], 11), ("the library roof", [44, -10], 10),
+            ("St. Brigid's steeple", church, 30), ("the school roof", [-52, -248], 11), ("the library roof", [44, -10], 10),
             ("the tannery chimney", chim, 14), ("the bypass bridge", [-300, 172], 12), ("Tanner Hill", [0, -520], 0)])
         self.steps_view = lookout("the top of the church steps, above the park", [1, 275], [
             ("the war memorial at the park gate", [2, 184], 5), ("the bus shelter on Mill Street", [10, 3], 3), ("the Lamplight's corner", [-22, 4], 8),

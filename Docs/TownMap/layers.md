@@ -86,4 +86,4 @@ Three checks keep the words and the drawing together. A household kind always ha
 
 Each side of each company block is one house type built in one summer, with about one house in eight rebuilt since; the 1926 addition east of Pell, sold lot by lot, is mixed.
 
-No one place sees the whole town. The overlook sees the mill stack, the school roof, the tannery chimney and Tanner Hill; the top of the church steps sees the war memorial, straight down Court Street to the waterworks, the stack and Tanner Hill. Mill Street's doors are seen only from Mill Street.
+No one place sees the whole town. The overlook sees the top of the mill stack, the rail yard floodlights, the tannery chimney and Tanner Hill; the top of the church steps sees the war memorial, straight down Court Street to the waterworks, the stack and Tanner Hill. Mill Street's doors are seen only from Mill Street.

@@ -13,7 +13,7 @@ TAGS = {
     "landlord's unit, tenants come and go": {"rent", "churn"},
     "widow, forty years in the house": {"own", "old", "alone"},
     "dog people": set(),
-    "burns wood": {"wood"},
+    "laid-off millwright, heats with wood": {"wood"},
     "scrapper": {"work"},
     "yard man's family": {"own", "work", "kids"},
     "shopkeeper's house, kept up": {"own"},
@@ -380,7 +380,7 @@ BACK_LOTS = {
 }
 
 # What the kind of household always has, whatever else: it is what makes the kind.
-KIND_MUST = {"man with trucks": "pickup", "dog people": "kennel", "burns wood": "woodpile", "scrapper": "scrap_pile", "yard foreman, fishes": "boat_on_trailer",
+KIND_MUST = {"man with trucks": "pickup", "dog people": "kennel", "laid-off millwright, heats with wood": "woodpile", "scrapper": "scrap_pile", "yard foreman, fishes": "boat_on_trailer",
              "contractor who bought it cheap": "pickup", "young family, renting": "kids_toys", "freight shed hand and family": "kids_toys"}
 # If a fact's thing will not fit the yard, the household gets a plain fact instead of a false one.
 PLAIN = {"rent": "moved in in {2003-2007}", "old": "in the house since {1955-1985}", "other": "bought in {1990-2006}", "shop": "the lease runs to {2009-2012}"}
@@ -410,7 +410,7 @@ NAMED_YARDS["diner"] = ("gravel_patch", ["bins", "grease_drum"], ["crates", "pla
 ROW_SIZE.update({"dead_corolla": (1.8, 4.4), "cruiser": (1.9, 5.0), "lumber_rack": (1.6, 5.0), "store_room": (4.0, 5.0)})
 # What an alley's own description promises stands along it: (thing, how many lots at least)
 ALLEY_THINGS = {"cherry_alley": [("grape_arbor", 3), ("garage", 3)], "plum_alley": [("boat_on_trailer", 2)], "coke_alley": [("washline", 6)], "water_alley": [("garage", 9), ("washline", 7)],
-                "orchard_lane": [("woodpile", 2), ("compost", 2)], "turnpike_alley": [("kennel", 2)], "annex_alley": [("dumpster", 2)], "lamplight_alley": [("bins", 3)],
+                "orchard_lane": [("woodpile", 2), ("compost", 2)], "turnpike_alley": [("kennel", 2)], "annex_alley": [("dumpster", 1)], "lamplight_alley": [("bins", 3)],
                 "ember_alley": [("garage", 2)]}
 
 # What each piece of loss evidence is on the ground: (thing, width, depth, where on the lot). "tree:kind:size" plants one.
@@ -430,7 +430,7 @@ EVIDENCE = {
     "a gatepost with the flood's high-water mark cut in it by somebody": [("gatepost", 0.5, 0.5, "kerb")],
     "scorched foundation block and front steps": [_FD, _ST],
     "front steps and a chimney base, black on one side": [_ST, ("chimney_base", 1.2, 1.2, "house")],
-    "a foundation full of sumac; melted siding still on the next house standing": [_FD, "tree:sumac:scrub"],
+    "a foundation full of sumac; a strip of melted siding still in the grass": [_FD, "tree:sumac:scrub"],
     "a concrete walk and a burned stump of a porch post": [_WK, ("porch_post", 0.4, 0.4, "house")],
     "a cellar hole with a bedstead in it": [("cellar_hole", 5.0, 6.0, "house"), ("bedstead", 1.4, 2.0, "back")],
     "front steps, a cellar full of bricks, the gas pipe capped at the kerb": [_ST, _FD, ("gas_pipe", 0.4, 0.4, "kerb")],
