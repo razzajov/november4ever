@@ -184,6 +184,14 @@ namespace NovemberForever.Town
             for (int i = 0; i < blocks.Count; i++) if (blocks[i].enabled != solid) blocks[i].enabled = solid;
         }
 
+        /// <summary>Hold the leaves at a swing, for pictures. Positive is into the room.</summary>
+        public void Pose(float degrees)
+        {
+            angle = target = degrees;
+            for (int i = 0; i < leaves.Count; i++) leaves[i].localRotation = Quaternion.Euler(0, angle * turns[i], 0);
+            for (int i = 0; i < blocks.Count; i++) blocks[i].enabled = IsShut;
+        }
+
         /// <summary>Swing straight to shut, for loading a save or after sleeping.</summary>
         public void Shut()
         {
