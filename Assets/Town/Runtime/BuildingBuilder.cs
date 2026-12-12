@@ -500,11 +500,10 @@ namespace NovemberForever.Town
                     mb.PanelFront(doorMat ?? "door_flat", ox0, ox1, oy0, oy1, -0.115f);
                     break;
                 case Fill.OpenDoor:
-                    // A real door in the opening, which swings open for whoever walks up. Dark stops round the frame for it to shut against.
-                    mb.Box("trim_dark", new Vector3(ox0, oy0, -0.20f), new Vector3(ox0 + 0.035f, oy1, -0.155f));
-                    mb.Box("trim_dark", new Vector3(ox1 - 0.035f, oy0, -0.20f), new Vector3(ox1, oy1, -0.155f));
+                    // A real door in the opening, which swings open for whoever walks up. A dark stop across the head for it to shut
+                    // against; none down the sides, which would narrow a doorway that only just bakes through at 1.4 m.
                     mb.Box("trim_dark", new Vector3(ox0, oy1 - 0.035f, -0.20f), new Vector3(ox1, oy1, -0.155f));
-                    DoorLeaf(mb, new Vector3((ox0 + ox1) * 0.5f, oy0, -Wall * 0.5f), 0, ox1 - ox0 - 0.07f, oy1 - oy0 - 0.035f, doorMat ?? "door_shop");
+                    DoorLeaf(mb, new Vector3((ox0 + ox1) * 0.5f, oy0, -Wall * 0.5f), 0, ox1 - ox0 - 0.02f, oy1 - oy0 - 0.035f, doorMat ?? "door_shop");
                     break;
                 case Fill.OpenWindow:
                     Mullions(mb, ox0, ox1, oy0, oy1, -0.16f, -0.09f);
