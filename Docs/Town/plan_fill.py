@@ -136,7 +136,8 @@ class Fill:
                 continue
             if lot["kind"] == "alley":
                 # lots that only reach an alley: garages, sheds, gardens
-                use = rng.choice(["garage_row", "garden_plot", "shed_yard", "parking_pad"])
+                # measured in Johnsonburg: about one alley lot in five carries a small house facing the alley
+                use = rng.choice(["garage_row", "garden_plot", "shed_yard", "parking_pad", "alley_house"])
                 lot["back"] = use
                 lot["use"] = use
                 self.fill_alley_lot(lot, o, t, n, w, depth, rng)
@@ -271,6 +272,15 @@ class Fill:
         def R(u0, u1, v0, v1):
             return self.rect(o, t, n, u0, u1, v0, v1)
         use = lot["use"]
+        if use == "alley_house" and w >= 6.5 and depth >= 9:
+            fp = R(0.8, min(w - 0.8, 8.5), 1.0, min(depth - 1.5, 8.5)).intersection(lot["poly"])
+            if not fp.is_empty and fp.geom_type == "Polygon" and fp.area > 25:
+                lot["building"] = {"kind": "alley_house", "storeys": 1 if rng.random() < 0.5 else 2, "footprint": fp, "setback": 1.0}
+                lot["vacant"] = False
+                return
+            use = lot["use"] = "shed_yard"
+        elif use == "alley_house":
+            use = lot["use"] = "garage_row"
         if use == "garage_row":
             u = 0.3
             while u + 3.3 < w:

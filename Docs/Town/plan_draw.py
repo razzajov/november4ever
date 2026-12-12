@@ -136,13 +136,6 @@ def draw_world(cv, T, out, geo, areas, backs, detail=1.0):
     # hedgerows and woods texture come with the trees, below
     cv.poly(areas["riverbank"], fill=C["bank"])
     cv.poly(areas["river"], fill=C["water"], outline=C["water_edge"])
-    # weir, race, creek
-    cv.line(T["WEIR"]["points"], (230, 230, 225), width=T["WEIR"]["width"] * cv.S)
-    for ln in (T["MILLRACE"], T["TAILRACE"]):
-        cv.line(ln["points"], C["water_edge"], width=ln["width"] * cv.S)
-        cv.line(ln["points"], C["water"], width=max(1, (ln["width"] - 2) * cv.S))
-    cr = T["CREEK"]
-    cv.line(cr["points"], C["water"], width=max(2, cr["width"] * cv.S))
     # named areas inside the town
     fills = {"park": C["park"], "cemetery": C["cemetery"], "rail_yard": C["ballast"], "industrial": C["mill"], "yard": C["yard"],
              "landmark": (150, 150, 160), "lot": (196, 188, 172), "ball_field": (186, 196, 160), "tip": (170, 170, 150), "waste": (186, 176, 160)}
@@ -151,6 +144,13 @@ def draw_world(cv, T, out, geo, areas, backs, detail=1.0):
             cv.poly(areas[a["id"]], fill=fills[a["kind"]], outline=(120, 116, 110))
     for b in by_id["papermill"].get("buildings", []):
         cv.poly(Polygon(b["outline"]), fill=(96, 84, 80), outline=(40, 36, 34))
+    # weir, race, creek
+    cv.line(T["WEIR"]["points"], (230, 230, 225), width=T["WEIR"]["width"] * cv.S)
+    for ln in (T["MILLRACE"], T["TAILRACE"]):
+        cv.line(ln["points"], C["water_edge"], width=ln["width"] * cv.S)
+        cv.line(ln["points"], C["water"], width=max(1, (ln["width"] - 2) * cv.S))
+    cr = T["CREEK"]
+    cv.line(cr["points"], C["water"], width=max(2, cr["width"] * cv.S))
     # tracks
     rw = T["RAILWAY"]
     cv.poly(areas["mainline"], fill=C["ballast"])
