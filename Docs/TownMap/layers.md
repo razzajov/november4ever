@@ -28,33 +28,25 @@ Step 3 of `Docs/playbooks/town-map.md`. Taken from the history in `Docs/Town/har
 | West Furnace Street swinging 20 degrees to Depot Road | L3 | Pushed through for the coal trucks; it had to meet a road that was already there at that road's angle. |
 | The waterworks at the foot of Court Street | L3 | The company pumped spring water from the low ground up to the tower on the ridge. Its window faces up the street it served. |
 | The Furnace Street gardens | L3 | Let to mill hands in 1917 on ground too wet to build. |
-| Lowell Street and the east cross streets 4 degrees off the grid | L5 | The 1926 addition was squared to the turnpike, which the grid never was. Nothing east of Lowell was ever staked. |
-| The salt shed at the foot of Pell, the spoil bank by the bypass, the mill car park | L6 | County and highway works of the car age, put on the cheapest ground. |
-| The overlook where the Voss house burned (1987) | L7 | The one gap in Ridge Avenue's south side. |
-
-## The losses, dated
-
-Loss is fifteen events, not a percentage. Each takes neighbouring lots and leaves its own evidence; every empty lot in the data names its event (`event`, `lost_year`, `was`, `evidence`). The mill shut first in 1995 and for good in 1999.
-
-| Event | Year | Lots | What it left |
-| --- | --- | --- | --- |
-| The 1926 addition's last unsold lots | 1926 | 3 | Kerb, hydrant, a surveyor's pin, goldenrod. Never built on. |
-| The June flood | 1972 | 4 | The lowest houses on Furnace Street East bought out: silt and willows. |
-| The S&L's drive-through | 1979 | 1 | A concrete island on Mill Street. |
-| A cottage fire by the tracks | 1983 | 2 | A chimney base in brambles. |
-| The Furnace Street fire | 1991 | 5 | A row of scorched foundations and steps. |
+| Lowell Street and the east cross streets 4 degrees off the grid | L5 | The 1926 addition's last unsold lots | 1926 | 8 | Kerb, hydrant, a surveyor's pin, goldenrod, the old field hedge. Never built on. |
+| The June flood | 1972 | 4 | The lowest houses on Furnace Street East bought out: willows thirty years tall and rank grass. |
+| The hamburger franchise that never came | 1979 | 1 | A kerb cut, a concrete pad and a sign pole on Mill Street. |
+| Two cottages by the tracks that burned together | 1983 | 2 | A chimney base in brambles, side by side. |
+| The Furnace Street fire | 1991 | 3 | Scorched foundations and steps. |
 | The Rexall fire | 1994 | 2 | A hoarding, a car park, a ghost stair on the next wall. |
 | The first shutdown | 1997 | 9 | East of Pell: front steps, cellars full of brick. |
-| The lunch-trade shops by the crossing | 1998 | 3 | Shop-floor tile in the grass. |
+| The lunch-trade shop by the crossing | 1998 | 1 | Shop-floor tile showing through gravel. |
 | Side-street house fires | 1999 | 3 | The neighbour's fence moved over. |
-| Rail-side closures | 2000 | 8 | Floor slabs with bolts sticking up, trailers. |
-| The second shutdown | 2001 | 8 | East of Pell: a concrete walk from the kerb to nothing. |
-| The five-and-dime's roof | 2001 | 1 | Rubble behind a hoarding. |
-| The county's blight grant | 2003 | 11 | Graded lots with the concrete steps left. |
-| Vic Darrow's condemned rentals | 2008 | 10 | Cellar outlines; some taken as side gardens. |
-| The Pruett house on the Ridge | 2009 | 1 | Stone gateposts. |
+| Rail-side closures | 2000 | 8 | Floor slabs with bolts sticking up, birch thickets, dead trailers. |
+| The second shutdown | 2001 | 7 | East of Pell: a concrete walk from the kerb to nothing. |
+| The roof that came in under snow | 2001 | 1 | Rubble behind a hoarding. |
+| The county's blight grant | 2003 | 7 | Graded lots with the concrete steps left. |
+| Vic Darrow's condemned rentals | 2005 | 8 | Condemned 2003, down 2005: cellar outlines, a tin DARROW sign. |
+| The Hollis house on the Ridge | 2006 | 1 | Stone gateposts. |
 
-East of Pell 31 of 60 house lots are empty, 24 of them lost after the mill shut; in the company Flats 19 of 81; on Mill Street 7 of 20 filler lots; on the Ridge 1 of 47. Every block keeps at least three households.
+The present is 2008: thirteen years after the first shutdown, nine after the last. No loss is dated later than 2006, so everything empty has had at least two summers to grow over. Each event has several pieces of evidence, so neighbouring empty lots do not read alike, and each names who holds the ground now.
+
+East of Pell 31 of 59 house lots are empty; in the company Flats 15 of 81; on Mill Street 5 of 18 filler lots; on the rail side 8 of 23; on the Ridge 1 of 59. Court and Garrow above Tanner Street, the two spines, lose at most one lot to a block face. Every block keeps at least three households.
 
 ## The long straight streets (the second range this plan breaks)
 
@@ -62,8 +54,18 @@ The playbook asks that a street rarely runs straight for more than 250 m. This p
 
 ## Pieces that are nobody's lot
 
-Ground that no house could stand on is not given an invented owner. An odd piece beside a house belongs to that house (`side_yard_note`). A piece that touches no house is the borough's or the railway's, with one use: a verge, a bank, railway margin. Between the tracks and the river nothing is a lot: it is the mill's ground. East of Kraus Lane is Kraus's pasture. The bank above the park is the borough's.
+Ground that no house could stand on is not given an invented owner. A strip along a side street belongs to the corner lot, which was platted wide (`side_yard_note`); nobody annexed it. A piece big enough to be somebody's is its own lot behind the houses, reached from the alley, with a named owner and use (a garage row, a garden plot, a yard of junk); on the rail side it is a working yard with a named business. A piece that touches no house is the borough's, the railway's or the state highway department's (beside the bypass), with one use: a verge, a bank, a margin. Between the tracks and the river nothing is a lot: it is the mill's ground. East of Kraus Lane is Kraus's pasture. The bank above the park is the borough's.
 
 ## The hill
 
 Ridge Avenue runs on a shelf 8 m above the slope below it. Above the park the shelf ends in a rock bank (the church steps climb it); elsewhere it was graded out, so Garrow, Alder, Laurel and Kraus Lane climb at 13 in 100 or less (Kraus Lane, a farm track, 16). Three-storey houses stand only on Ridge Avenue and round the park; the lower hill is two-storey foursquares, which is why the burned Voss lot on the shelf's edge looks over their roofs to the stack, the yard floodlights and Tanner Hill. It does not see Mill Street's doors; the top of the church steps does, straight down Court Street.
+
+## Who is behind each door
+
+A household is a kind (retired mill hand, young family renting, railway pensioner) plus one fact, written in `Docs/Town/plan_people.py`. Each fact says which kinds it fits (a renter does not have "the deed framed in the hall"), how many times it may be used in the town (anything "the last" or "the only" is used once), and what it puts in the yard (pigeons bring a loft, a roofer brings ladders and a truck). No fact repeats within a block. Adding a household is one line of writing.
+
+Every rail-side lot is one named business with its own stock, laid out by its work: a gate, a lane from the gate to the door, the stock in rows off the lane, a heap in a back corner. Named places that are not homes keep what their work leaves (Dale's has cars and tyres, the school a hoop and a bike rack).
+
+## Open ground, counted
+
+Nothing is placed to make a yard look full. Lots whose middle is open by more than 10 m are counted in the data by kind (`stats.lots_open_by_more_than_10m`): 40 lived-in house lots (widest 18 m: lawns and let-go yards), 21 Ridge lawns, 17 working yards (widest 21 m: truck lanes), 59 empty lots, 9 verges and margins. Each says what the ground is, why it is open and what it lies between.
