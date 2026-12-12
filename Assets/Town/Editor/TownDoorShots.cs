@@ -40,7 +40,7 @@ namespace NovemberForever.Town.Editor
                     if (name != null && Array.IndexOf(Places, name) < 0 && name != "birchwood") continue;
                     if (name == null) { if (inner >= 3) continue; name = "inner_" + (++inner); }
                     var t = door.transform;
-                    log.AppendLine(name + ": " + (door.Width > 1.35f ? "pair" : "single") + " " + door.Width.ToString("0.00") + " x " + door.Height.ToString("0.00") + " at " + t.position.ToString("0.0"));
+                    log.AppendLine(name + ": " + (door.Leaves == 2 ? "pair" : "single") + " " + door.Width.ToString("0.00") + " x " + door.Height.ToString("0.00") + " at " + t.position.ToString("0.0"));
                     foreach (float a in new[] { 0f, 45f, 100f })
                     {
                         door.Pose(a);

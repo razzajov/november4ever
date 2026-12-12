@@ -21,7 +21,7 @@ namespace NovemberForever.Town
     /// <summary>
     /// A door that swings open ahead of whoever walks up to it and shuts again behind them.
     /// The object sits at the middle of the doorway on the floor, its +Z out of the room. Openings wider
-    /// than 1.35 m get a pair of leaves, like the Carnegie library's half-glazed pair; narrower get one.
+    /// than 1.42 m get a pair of leaves, like the Carnegie library's half-glazed pair; narrower get one.
     /// The leaves are left out of the NavMesh bake, so paths run straight through the doorway and nobody's
     /// route changes: the door opens for any DoorUser coming at it, which is how locals use it with no
     /// change to how they walk. A shut leaf is solid to the player and the camera, and blocks sight.
@@ -52,6 +52,7 @@ namespace NovemberForever.Town
         /// <summary>The swing now, in degrees. Positive is into the room.</summary>
         public float Angle { get { return angle; } }
         public bool IsShut { get { return angle == 0f && target == 0f; } }
+        public int Leaves { get { return leaves.Count; } }
 
         readonly List<Transform> leaves = new List<Transform>();
         readonly List<Collider> blocks = new List<Collider>();
@@ -79,7 +80,7 @@ namespace NovemberForever.Town
             door.Entrance = spec.Entrance;
             door.Width = spec.Width;
             door.Height = spec.Height;
-            bool pair = spec.Width > 1.35f;
+            bool pair = spec.Width > 1.42f || spec.Mat == "door_civic";   // the civic picture is a pair of doors
             var prefab = kit != null ? kit.Piece("door") : null;
             if (pair)
             {

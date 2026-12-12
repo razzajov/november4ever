@@ -171,12 +171,17 @@ namespace NovemberForever.Town.Editor
                     Vector3 outside = dt.TransformPoint(new Vector3(0, 0, 0.9f)), inside = dt.TransformPoint(new Vector3(0, 0, -0.9f));
                     NavMeshHit a, b;
                     var through = new NavMeshPath();
-                    bool walk = NavMesh.SamplePosition(outside, out a, 0.6f, NavMesh.AllAreas) && NavMesh.SamplePosition(inside, out b, 0.6f, NavMesh.AllAreas)
-                             && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, through) && through.status == NavMeshPathStatus.PathComplete;
+                    bool outOk = NavMesh.SamplePosition(outside, out a, 0.6f, NavMesh.AllAreas), inOk = NavMesh.SamplePosition(inside, out b, 0.6f, NavMesh.AllAreas);
+                    bool walk = outOk && inOk && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, through) && through.status == NavMeshPathStatus.PathComplete;
                     float len = 0;
                     for (int i = 1; walk && i < through.corners.Length; i++) len += Vector3.Distance(through.corners[i - 1], through.corners[i]);
                     string where = dt.parent != null ? dt.parent.name + "/" + dt.name : dt.name;
-                    if (!walk || len > 3.5f) { report.AppendLine("door " + where + " at " + dt.position.ToString("0.0") + " BLOCKED" + (walk ? ", the way round is " + len.ToString("0") + " m" : "")); ok = false; }
+                    if (!walk || len > 3.5f)
+                    {
+                        string why = !outOk ? "no NavMesh 0.9 m outside" : !inOk ? "no NavMesh 0.9 m inside" : walk ? "the way round is " + len.ToString("0") + " m" : "path " + through.status + ", ends at " + (through.corners.Length > 0 ? through.corners[through.corners.Length - 1].ToString("0.00") : "-");
+                        report.AppendLine("door " + where + " at " + dt.position.ToString("0.00") + " BLOCKED: " + why + (outOk ? ", out " + a.position.ToString("0.00") : "") + (inOk ? ", in " + b.position.ToString("0.00") : ""));
+                        ok = false;
+                    }
                 }
                 int enterable = 0;
                 foreach (var place in root.Layout.Places) if (place.Enterable && place.Kind != "spot") enterable++;
