@@ -15,6 +15,17 @@ namespace NovemberForever.Game
         /// <summary>Below this a talking body counts as standing and may gesture; above it the walk plays.</summary>
         public const float StandingSpeed = 0.25f;
 
+        /// <summary>Speed at which the Move blend tree is all walk (the walk clip's threshold in CharacterBuilder).</summary>
+        const float FullWalkSpeed = 1.4f;
+
+        /// <summary>
+        /// The shared walk clip strides about 5.5 degrees to the body's right of straight ahead (measured from the
+        /// stance foot's slide on every *_anim.fbx: 4.3 to 6.8, most 5.2 to 5.6). The game moves bodies straight,
+        /// so uncorrected everyone looks like they are walking a little sideways. The model is turned back by this
+        /// much as the walk blends in, and returns to square when standing, sitting or talking.
+        /// </summary>
+        public const float WalkYawCorrection = -5.5f;
+
         public static void Drive(Animator animator, float speed, bool talking)
         {
             if (animator == null || animator.runtimeAnimatorController == null) return;
@@ -23,6 +34,8 @@ namespace NovemberForever.Game
             // has to drop it or they glide along in the standing talk pose.
             animator.SetBool("Talking", talking && speed < StandingSpeed);
             animator.speed = speed > WalkClipSpeed ? speed / WalkClipSpeed : 1f;
+            float walkWeight = Mathf.Clamp01(speed / FullWalkSpeed);
+            animator.transform.localRotation = Quaternion.Euler(0f, WalkYawCorrection * walkWeight, 0f);
         }
     }
 }
