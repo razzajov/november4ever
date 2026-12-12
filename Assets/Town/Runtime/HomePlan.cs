@@ -22,6 +22,9 @@ namespace NovemberForever.Town
         /// <summary>Reference photographs the home was laid out from (project files home-refs/).</summary>
         public List<string> Refs = new List<string>();
         public string Note;
+        /// <summary>For a home over a shop: the anchor of the side door its stair goes up from (rick_home_door).
+        /// Its ground floor rooms (the stair) are taken out of one end of the shop.</summary>
+        public string Entry;
         public List<HomeRoom> Rooms = new List<HomeRoom>();
         public List<HomeOpening> Openings = new List<HomeOpening>();
         public List<HomeThing> Things = new List<HomeThing>();

@@ -37,6 +37,27 @@ namespace NovemberForever.Town
         /// <summary>True for a building whose inside is someone's home laid out in a file.</summary>
         static bool IsHome(BuildingPlan p) { return p.Enterable && p.Interior == "home" && HomePlan.For(p.Id) != null; }
 
+        /// <summary>A home over a shop you can walk into (the diner, the bodega): its file, or null.</summary>
+        static HomePlan Upstairs(BuildingPlan p)
+        {
+            if (!p.Enterable || p.Interior == "home" || p.Style == "house") return null;
+            var plan = HomePlan.For(p.Id);
+            return plan != null && !string.IsNullOrEmpty(plan.Entry) ? plan : null;
+        }
+
+        /// <summary>Narrows the shop to leave out the home's ground floor rooms (its stair) at either end.</summary>
+        static void UpstairsStrip(HomePlan plan, float fullX0, float fullX1, ref float xi0, ref float xi1)
+        {
+            foreach (var r in plan.Rooms)
+            {
+                if (r.Level != 0) continue;
+                float a = fullX1 - r.X[1], b = fullX1 - r.X[0];          // the room in building x
+                if (a < fullX0 + 0.1f) xi0 = Mathf.Max(xi0, b);
+                else if (b > fullX1 - 0.1f) xi1 = Mathf.Min(xi1, a);
+                else Debug.LogWarning("Homes: " + plan.Place + ": the ground floor room " + r.Id + " must run to one end of the shop.");
+            }
+        }
+
         const float Half = 0.05f;            // half a partition: each room builds its own side
         const float Rise = 0.18f, Run = 0.28f;
 
@@ -79,6 +100,7 @@ namespace NovemberForever.Town
             foreach (var r in plan.Rooms) top = Mathf.Max(top, RoomTopY(hb, r));
             p.RoomTop = top + 0.25f;
             BeginInterior(mb, p.Id, "home", hb.Xi0, hb.Xi1, hb.Zb, hb.Zf, top);
+            if (LastInterior != null && hb.Base != 0) LastInterior.Min.y = mb.Matrix.MultiplyPoint3x4(new Vector3(0, hb.Base, 0)).y;
 
             // Doorways first, so the walls know where to leave gaps.
             var gaps = new Dictionary<string, List<Vector4>>();     // room|side -> (from, to, bottom, top) along that side

@@ -193,7 +193,7 @@ namespace NovemberForever.Town
             _entranceDone = false;
             _seedA = p.Width; _seedB = p.Depth + p.Height;
             _neonHung = false;
-            if (!_plainPass) { _recordHoles = IsHome(p); _holes.Clear(); }
+            if (!_plainPass) { _recordHoles = IsHome(p) || Upstairs(p) != null; _holes.Clear(); }
             float hw = p.Width * 0.5f, d = p.Depth, h = p.Height;
             int storeys = Mathf.Max(1, Mathf.RoundToInt(h / 3.1f));
             float unit = h / (1.13f + (storeys - 1));
@@ -258,9 +258,14 @@ namespace NovemberForever.Town
                 {
                     float cx = Mathf.Clamp(p.Doors[door], x0 + DoorWidth * 0.5f + 0.2f, x1 - DoorWidth * 0.5f - 0.2f);
                     p.Doors[door] = cx;
-                    bool open = p.Enterable && door == 0;
+                    // The street door of a home upstairs opens too, onto its own stair; it is never the shop's entrance.
+                    bool homeDoor = door > 0 && Upstairs(p) != null && door < p.DoorAnchors.Count && p.DoorAnchors[door] == Upstairs(p).Entry;
+                    bool open = p.Enterable && door == 0 || homeDoor;
                     string doorMat = house ? "door_house_" + (1 + Pick(cx, p.Width, p.Depth, 2)) : door > 0 ? "door_flat" : civic ? "door_civic" : "door_shop";
+                    bool entranceWas = _entranceDone;
+                    if (homeDoor) _entranceDone = true;
                     Bay(mb, p.Wall, x0, x1, 0, groundH, cx - DoorWidth * 0.5f, cx + DoorWidth * 0.5f, 0, DoorHeight, open ? Fill.OpenDoor : Fill.Door, doorMat);
+                    if (homeDoor) _entranceDone = entranceWas;
                     if (house) Porch(mb, cx, p.Curb);
                     else if (door == 0 && !civic) mb.Box("concrete", new Vector3(cx - 0.9f, -p.Curb, 0), new Vector3(cx + 0.9f, 0.03f, 0.25f));
                 }
@@ -460,6 +465,10 @@ namespace NovemberForever.Town
                 _recordHoles = false;
                 return;
             }
+            // A home upstairs takes its stair out of one end of the shop.
+            var upstairs = Upstairs(p);
+            float fullX0 = xi0, fullX1 = xi1;
+            if (upstairs != null) UpstairsStrip(upstairs, xi0, xi1, ref xi0, ref xi1);
             var room = new Room { Mb = mb, P = p, Anchors = anchors, Props = props, X0 = xi0, X1 = xi1, Z0 = zi0, Z1 = zi1, Ceil = ceil, Door = dx };
             BeginInterior(mb, p.Id, p.Interior, xi0, xi1, zi0, zi1, ceil);
             Shell(room, FloorOf(p.Interior), WallOf(p.Interior));
@@ -470,6 +479,19 @@ namespace NovemberForever.Town
             else if (!Furnish(room)) anchors.Add(new LocalAnchor(p.Id, new Vector3(dx, 0, (zi0 + zi1) * 0.5f), 0));
             for (int k = 0; k < p.ExtraAnchors.Count; k++)
                 anchors.Add(new LocalAnchor(p.ExtraAnchors[k], new Vector3(Mathf.Clamp(dx + (k + 1) * 1.5f, xi0 + 1f, xi1 - 1f), 0, zi0 + 1.4f), 0));
+            if (upstairs != null && !_plainPass)
+            {
+                var shop = LastInterior;
+                BuildHome(mb, p, anchors, props, new HomeFrame { Xi0 = fullX0, Xi1 = fullX1, Zf = zi1, Zb = zi0, Base = 0f, Level1 = groundH, UpperH = upperH, Storeys = storeys, TopCeil = h - 0.6f, Height = h });
+                // One lit box for the shop and the home over it, in the shop's mood. BuildHome began its own: keep the shop's.
+                if (shop != null && LastInterior != null && LastInterior != shop)
+                {
+                    shop.Fixtures.AddRange(LastInterior.Fixtures);
+                    shop.Min = Vector3.Min(shop.Min, LastInterior.Min); shop.Max = Vector3.Max(shop.Max, LastInterior.Max);
+                    LastInterior = shop;
+                }
+            }
+            _recordHoles = false;
             if (carnegie)
             {
                 // Everything inside stands on the raised floor; the door anchors stay down on the walk.
