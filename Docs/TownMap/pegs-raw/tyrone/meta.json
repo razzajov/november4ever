@@ -1,0 +1,83 @@
+{
+ "town": "tyrone",
+ "centre": {
+  "lat": 40.6705,
+  "lon": -78.2392
+ },
+ "osm_box": {
+  "south": 40.65882195472511,
+  "west": -78.25459684567195,
+  "north": 40.68217804527488,
+  "east": -78.22380315432804
+ },
+ "projection": "Web Mercator (EPSG:3857) tiles; pixel rows are linear in Mercator y, not latitude; at this scale treat as linear with metres_per_pixel_at_centre",
+ "source": "Esri World Imagery (server.arcgisonline.com)",
+ "images": [
+  {
+   "file": "whole.jpg",
+   "zoom": 17,
+   "requested_box_m": 2600,
+   "image_bounds": {
+    "south": 40.65882927462805,
+    "west": -78.2546067237854,
+    "north": 40.68218389721827,
+    "east": -78.22380423545837
+   },
+   "tile_x_range": [
+    37044,
+    37055
+   ],
+   "tile_y_range": [
+    49295,
+    49306
+   ],
+   "crop_px_in_tile_mosaic": {
+    "left": 94,
+    "top": 66,
+    "right": 2965,
+    "bottom": 2936
+   },
+   "pixel_size": [
+    2871,
+    2870
+   ],
+   "metres_per_pixel_at_centre": 0.9058623678150176,
+   "failed_tiles": []
+  },
+  {
+   "file": "centre_z19.jpg",
+   "zoom": 19,
+   "requested_box_m": 700,
+   "image_bounds": {
+    "south": 40.667356287370914,
+    "west": -78.24334681034088,
+    "north": 40.673644540529104,
+    "east": -78.23505610227585
+   },
+   "tile_x_range": [
+    148193,
+    148205
+   ],
+   "tile_y_range": [
+    197197,
+    197209
+   ],
+   "crop_px_in_tile_mosaic": {
+    "left": 222,
+    "top": 110,
+    "right": 3313,
+    "bottom": 3201
+   },
+   "pixel_size": [
+    3091,
+    3091
+   ],
+   "metres_per_pixel_at_centre": 0.2264655919537544,
+   "failed_tiles": []
+  }
+ ],
+ "log": [
+  "osm.json: overpass-api.de, 2729 elements, fetched 2026-12-12 (earlier attempts hit server errors)"
+ ],
+ "osm_query_note": "ways/relations with out body geom; tree, place_of_worship, chimney, water_tower nodes included"
+}

@@ -1,0 +1,83 @@
+{
+ "town": "westernport",
+ "centre": {
+  "lat": 39.484,
+  "lon": -79.048
+ },
+ "osm_box": {
+  "south": 39.47232195472512,
+  "west": -79.0631308788441,
+  "north": 39.495678045274886,
+  "east": -79.0328691211559
+ },
+ "projection": "Web Mercator (EPSG:3857) tiles; pixel rows are linear in Mercator y, not latitude; at this scale treat as linear with metres_per_pixel_at_centre",
+ "source": "Esri World Imagery (server.arcgisonline.com)",
+ "images": [
+  {
+   "file": "whole.jpg",
+   "zoom": 17,
+   "requested_box_m": 2600,
+   "image_bounds": {
+    "south": 39.47232815025003,
+    "west": -79.06313180923462,
+    "north": 39.495679268767034,
+    "east": -79.03287649154663
+   },
+   "tile_x_range": [
+    36749,
+    36761
+   ],
+   "tile_y_range": [
+    49859,
+    49870
+   ],
+   "crop_px_in_tile_mosaic": {
+    "left": 254,
+    "top": 242,
+    "right": 3074,
+    "bottom": 3062
+   },
+   "pixel_size": [
+    2820,
+    2820
+   ],
+   "metres_per_pixel_at_centre": 0.9217853913825989,
+   "failed_tiles": []
+  },
+  {
+   "file": "centre_z19.jpg",
+   "zoom": 19,
+   "requested_box_m": 700,
+   "image_bounds": {
+    "south": 39.48085594354273,
+    "west": -79.05207574367523,
+    "north": 39.48714501290659,
+    "east": -79.04392719268799
+   },
+   "tile_x_range": [
+    147016,
+    147027
+   ],
+   "tile_y_range": [
+    199455,
+    199467
+   ],
+   "crop_px_in_tile_mosaic": {
+    "left": 18,
+    "top": 227,
+    "right": 3056,
+    "bottom": 3265
+   },
+   "pixel_size": [
+    3038,
+    3038
+   ],
+   "metres_per_pixel_at_centre": 0.2304463478456497,
+   "failed_tiles": []
+  }
+ ],
+ "log": [
+  "osm.json: overpass-api.de, 791 elements, fetched 2026-12-12 (earlier attempts hit server errors)"
+ ],
+ "osm_query_note": "ways/relations with out body geom; tree, place_of_worship, chimney, water_tower nodes included"
+}
