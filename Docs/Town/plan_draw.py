@@ -124,10 +124,11 @@ def label_along(cv, pts, s, f, at=0.5, fill=(255, 255, 255), halo=None):
 
 
 COVER = {"lawn": (196, 208, 176), "rough_grass": (204, 206, 178), "weeds": (196, 196, 164), "goldenrod": (206, 196, 150),
-         "gravel_patch": (206, 200, 190), "parking_pad": (190, 188, 184), "apron": (196, 192, 184), "cinder_yard": (190, 182, 176), "mud": (186, 170, 150)}
+         "gravel_patch": (206, 200, 190), "parking_pad": (190, 188, 184), "apron": (196, 192, 184), "cinder_yard": (190, 182, 176), "mud": (186, 170, 150), "ruts": (178, 170, 158)}
 ITEM_COL = {
     "built": (118, 108, 98), "garden": (146, 166, 116), "car": (88, 98, 110), "white": (246, 246, 244), "water": (150, 170, 176),
     "junk": (164, 150, 132), "wood": (150, 124, 96), "scrub": (150, 160, 118), "rust": (150, 104, 84), "plain": (170, 162, 150),
+    "dark": (70, 68, 66), "stone": (214, 212, 206), "slab": (200, 196, 188),
 }
 ITEM_KIND = {}
 for _k in ("garage", "carriage_house", "shed", "outside_stair", "kennel", "dog_run", "porch", "rear_addition", "grape_arbor", "cold_frame", "dumpster"):
@@ -148,6 +149,21 @@ for _k in ("scrap_pile", "burn_barrel", "oil_drums", "grease_drum", "truck_parts
     ITEM_KIND[_k] = "rust"
 for _k in ("junk", "tyres", "rubble", "tarp_pile", "silt_fan", "kids_toys"):
     ITEM_KIND[_k] = "junk"
+
+for _k in ("storage_unit", "pigeon_loft", "chicken_coop", "rabbit_hutch", "loading_dock", "coal_bin", "oil_tank"):
+    ITEM_KIND[_k] = "built"
+for _k in ("towed_car", "tow_truck", "box_truck", "backhoe", "bus", "camper", "motorcycle"):
+    ITEM_KIND[_k] = "car"
+for _k in ("wreck_stack", "pipe_rack", "rail_stub", "guardrail_stack", "mower_row", "kegs"):
+    ITEM_KIND[_k] = "rust"
+for _k in ("log_pile", "sleeper_stack", "ladders", "hay_targets", "beehives"):
+    ITEM_KIND[_k] = "wood"
+for _k in ("tyre_stack", "tyres"):
+    ITEM_KIND[_k] = "dark"
+for _k in ("stone_blanks", "riprap", "ballast_heap"):
+    ITEM_KIND[_k] = "stone"
+for _k in ("floor_slab", "tile_floor", "wheelchair_ramp"):
+    ITEM_KIND[_k] = "slab"
 
 _HEIGHTS = {}
 
@@ -296,7 +312,7 @@ def draw_world(cv, T, out, geo, areas, backs, detail=1.0):
                 cv.poly(pg, fill=(226, 224, 218), outline=(120, 116, 110))
             else:
                 cat = ITEM_KIND.get(k, "plain")
-                cv.poly(pg, fill=ITEM_COL[cat], outline=(80, 74, 68) if cat == "built" else None)
+                cv.poly(pg, fill=ITEM_COL[cat], outline=(80, 74, 68) if cat in ("built", "stone", "slab", "car", "rust", "dark") and S >= 3 or cat == "built" else None)
     # buildings
     places = {p["id"]: p for p in T["P"]}
     for l in backs["lots"]:
@@ -376,7 +392,7 @@ def draw_world(cv, T, out, geo, areas, backs, detail=1.0):
     cv.circle(ch["rect"][0][0] * 0.5 + ch["rect"][1][0] * 0.5 - ch["face"][0] * -3, ch["rect"][0][1] * 0.5 + ch["rect"][1][1] * 0.5 + 3, 2.2, (40, 40, 40))
     tw = areas["water_tower"].centroid
     cv.circle(tw.x, tw.y, 5, (150, 150, 165), outline=(40, 40, 40))
-    for aid in ("tannery_ruin", "waterworks", "salt_shed"):
+    for aid in ("tannery_ruin", "waterworks", "salt_shed", "east_fields"):
         lm = by_id[aid]["landmark"]
         cv.circle(lm[0], lm[1], 2.4, (120, 60, 50) if aid == "tannery_ruin" else (90, 90, 100), outline=(20, 20, 20))
 
@@ -549,6 +565,13 @@ def draw_all(T, out, geo, areas, backs):
         dd.text((20, 20), "BEFORE: the Annex block", font=font(28, True), fill=C["text"])
         dd.text((oc.width + 50, 20), "AFTER: the Annex block (pilot), 1 px = 17 cm", font=font(28, True), fill=C["text"])
         pair.save(os.path.join(REVIEW, "before_after_pilot_block.png"))
+    # 4. close-ups of each part of town, drawn at 3.5 px to the metre
+    for name, (X0, X1, Z0, Z1) in {"crop_rail_and_mill": (-350, -100, -340, 270), "crop_flats_and_south_edge": (-112, 292, -450, -100),
+                                    "crop_core_and_ridge": (-122, 292, -20, 352)}.items():
+        cc = Canvas(X0, X1, Z0, Z1, 3.5, margin=0)
+        draw_world(cc, T, out, geo, areas, backs)
+        draw_labels(cc, T, out, geo, areas, backs)
+        cc.img.save(os.path.join(REVIEW, name + ".png"))
     draw_skeleton(T, out, geo, areas, backs)
 
 
@@ -587,12 +610,17 @@ def draw_skeleton(T, out, geo, areas, backs):
         cv.dashed([frm, [x, z]], (30, 30, 30), width=1, on=5, off=5)
         cv.d.polygon([cv.p(x - 7, z - 7), cv.p(x + 7, z - 7), cv.p(x, z + 9)], fill=(30, 30, 30))
         cv.text(x, z + 20, n, f, halo=(246, 244, 240))
-    cv.text(200, 296, "lookout: the whole town", fs, halo=(246, 244, 240))
-    cv.circle(200, 268, 5, (0, 0, 0))
+    cv.text(214, 240, "overlook: the mill and the south-east", fs, halo=(246, 244, 240))
+    cv.circle(206, 256, 5, (0, 0, 0))
+    cv.text(1, 300, "church steps: down Court Street", fs, halo=(246, 244, 240))
+    cv.circle(1, 275, 5, (0, 0, 0))
+    barn = next(a for a in T["AREAS"] if a["id"] == "east_fields")["landmark"]
+    cv.dashed([[104, 0], barn], (30, 30, 30), width=1, on=5, off=5)
+    cv.text(barn[0] + 6, barn[1] - 16, "barn", fs, anchor="lm", halo=(246, 244, 240))
     x0 = cv.map_w + 10
     y = 40
     d.text((x0, y), "THE SKELETON", font=font(26, True), fill=C["text"]); y += 40
-    for t in ["A capital T. Mill Street runs west to the", "mill and east out of town; Court Street", "runs north up to the park.", "",
+    for t in ["A cross with a long top. Mill Street runs", "west to the mill and east out of town;", "Court Street runs north up to the park", "and south down to the waterworks.", "",
               "West is work. North is up and old money.", "South is down and poor. East is leaving.", "",
               "Edges: the river and tracks (west),", "the ridge woods and the bypass (north),", "fields (east), the bottoms (south).", "",
               "Three things you see from anywhere,", "each closing a long street view:", "the stack, the steeple, the water tower.", "",

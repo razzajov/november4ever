@@ -69,7 +69,9 @@ BLOCKS = [
      "alleys": [{"who_sees_you": "the Novaks' dog, then the Novaks", "id": "plum_alley", "name": "Plum Alley", "points": [[2, 129], ["@alder", 129]], "width": 4, "surface": "gravel", "what": "Behind the Novaks' side of Linden: boats under tarps, a fish-cleaning bench, a dog that knows everyone."}],
      "story": "The Novaks' side of Linden: rail yard foremen's houses, neat fronts and backs full of fishing gear and a boat under a tarp."},
     {"id": "pilot", "at": [-51, -60], "name": "Annex block", "fronts": ["mill", "tanner"], "layer": "L3",
-     "alleys": [{"who_sees_you": "county staff smoking at the Annex's back door, 10:15 and 15:00; nobody after 17:00", "id": "annex_alley", "name": "Annex Alley", "points": [[-104, -37], [2, -37]], "width": 5, "surface": "patched_asphalt",
+     "alleys": [{"who_sees_you": "two kitchen windows, and whoever has a garage door open", "id": "the_cut", "name": "The Cut", "points": [[-51.5, -37], [-51.5, -82]], "width": 3, "surface": "cinder",
+                 "what": "A garage lane one car wide between the backs of the Garrow Street and Court Street houses, from Annex Alley down to Water Alley. The Tanner Street children use it to reach Mill Street's back without walking Garrow or Court."},
+                {"who_sees_you": "county staff smoking at the Annex's back door, 10:15 and 15:00; nobody after 17:00", "id": "annex_alley", "name": "Annex Alley", "points": [[-104, -37], [2, -37]], "width": 5, "surface": "patched_asphalt",
                  "what": "Behind Mill Street's south side: the Annex's back lot, the dumpsters, the delivery door to the old Rialto."},
                 {"who_sees_you": "whoever is hanging washing; the garages hide most of it", "id": "water_alley", "name": "Water Alley", "points": [[-104, -82], [2, -82]], "width": 4, "surface": "cinder",
                  "what": "A cinder alley with garages along both sides, half of them with their doors gone."}],
@@ -237,7 +239,8 @@ class Backs:
     # -- town land
     def land(self):
         T = self.T
-        town = Polygon([[-460, 250], [-152, 244], [-140, 275], [-96, 300], [24, 312], [92, 326], [140, 300], [200, 292], [252, 276],
+        town = Polygon([[-460, 262], [-240, 262], [-152, 244], [-140, 275], [-96, 300], [-68, 303], [-64, 331], [16, 339], [24, 341], [84, 334], [92, 327],
+                        [120, 327], [138, 329], [196, 319], [238, 303], [252, 276],
                         [276, 200], [276, -345], [-98, -336], [-232, -330], [-300, -312], [-460, -120]])
         rail = T["LineString"](T["RAILWAY"]["points"])
         OUT = tuple(k for k in T["OUTER_KINDS"] if k not in ("tracks", "overpass"))

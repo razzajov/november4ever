@@ -54,3 +54,4 @@ Thumbs.db
 # Cross-thread locks
 .gpu-busy
 .unity-busy
+__pycache__/

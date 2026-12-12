@@ -247,7 +247,7 @@ place(id="stop_park", name="Park gate stop", district="ridge", street="linden", 
 place(id="church", name="St. Brigid's", district="ridge", street="ridge", at=-104, side="north", frontage=18, depth=30, storeys=2,
       public=True, hours="Mass Sunday 10:00, open for funerals", note="At the head of Garrow Street, so its steeple closes the view all the way up from the school. Cemetery beside it, running up into the woods.")
 place(id="ridge_lookout", name="Ridge lookout", district="ridge", street="ridge", at=200, side="south", kind="spot", prop="bench", public=True,
-      note="Bench on the overlook, the one gap in Ridge Avenue's south side, where the Voss house burned. Looks down over the whole town: the stack, the yard floodlights, the school, the roofs of Mill Street.")
+      note="Bench on the overlook, the one gap in Ridge Avenue's south side, where the Voss house burned. Looks down over the mill and the emptied south-east: the stack, the yard floodlights, the tannery chimney, Tanner Hill. The houses on Laurel Street hide Mill Street's doors; for those, stand at the top of the church steps.")
 
 
 # Homes added with the later batches of locals (ids as the game already uses them)
@@ -337,6 +337,36 @@ CREEK = {"id": "tanner_run", "name": "Tanner Run", "width": 3,
          "culverts": [[-262, -372], [-320, -356]],
          "why": "Comes down the valley the turnpike climbs, skirts the south edge of town in a ditch and goes under Depot Road and the tracks in culverts to the river. The tannery that named Tanner Street stood on it."}
 
+
+
+def _meander(pts, keep=()):
+    """A ditch does not run in ruler segments. Between the surveyed points it wanders: uneven loops, tighter where it is flat."""
+    import random, zlib
+    out = [pts[0]]
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        r = random.Random(zlib.crc32(("run%d" % i).encode()))
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        nx, nz = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
+        n = max(2, int(L / r.uniform(11, 19)))
+        side = r.choice([-1, 1])
+        for k in range(1, n):
+            f = (k + r.uniform(-0.3, 0.3)) / n
+            amp = side * r.uniform(1.5, 6.5) if r.random() < 0.8 else 0.0
+            side = -side if r.random() < 0.7 else side
+            out.append([a[0] + (b[0] - a[0]) * f + nx * amp, a[1] + (b[1] - a[1]) * f + nz * amp])
+        out.append(b)
+    for it in range(2):                       # round the corners, but leave the culverts where they are
+        sm = [out[0]]
+        for a, b in zip(out, out[1:]):
+            sm += [[a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]]
+        sm.append(out[-1])
+        out = sm
+    return [[round(x, 1), round(z, 1)] for x, z in out]
+
+
+CREEK["surveyed"] = CREEK["points"]
+CREEK["points"] = _meander(CREEK["points"])
+
 # ---------------------------------------------------------------- areas (open outlines)
 # `outline` is given, or made from a line (`from_line`) or a band between two lines (`band`) when the plan loads.
 
@@ -347,7 +377,7 @@ AREAS = [
                   "steps up the bank from the north gate to Ridge Avenue"],
      "walkable": True, "gates": [[2, 184], [0, 266], [-70, 225], [70, 225]]},
     {"id": "cemetery", "name": "St. Brigid's cemetery", "district": "ridge", "kind": "cemetery",
-     "outline": [[-92, 300], [-30, 307], [16, 311], [18, 364], [-94, 360]],
+     "outline": [[-92, 300], [-68, 303], [-64, 331], [16, 339], [18, 392], [-94, 388]],
      "walkable": True, "gates": [[-92, 302]], "contents": ["rows of headstones climbing into the woods", "a memorial to the mill's dead", "dark yews and a cedar among the graves"]},
     {"id": "rail_yard", "name": "Corbin and Northern rail yard", "district": "rail", "kind": "rail_yard",
      "outline": [[-261, 62], [-222, 62], [-232, 175], [-276, 175]],
@@ -449,15 +479,26 @@ AREAS = [
     {"id": "east_fields", "name": "Kraus farm fields", "district": "flats", "kind": "field",
      "outline": [[236, 2], [276, 22], [460, 50], [460, -430], [282, -400], [260, -336]], "walkable": False,
      "why": "The town was meant to grow east over the Kraus farm. It never did; the fields went to scrub, then to hay again.",
+     "landmark": [266, -2],
+     "features": [{"kind": "building", "id": "kraus_hay_barn", "what": "Kraus's roadside hay barn: grey boards, the roof half down, a faded Mail Pouch sign facing town", "outline": [[258, -9], [274, -8], [274, 4], [258, 3]], "layer": "L1"}],
      "contents": ["stubble and scrub fields", "hedgerows of hawthorn and ash", "the pylons", "a collapsed hay barn"]},
+    {"id": "kraus_farm", "name": "The Kraus farm", "district": "ridge", "kind": "field",
+     "outline": [[276, 22], [460, 50], [460, 180], [340, 150], [300, 140]], "walkable": False, "layer": "L1",
+     "why": "The farm the town was laid out on, and never finished buying. The house and the big barn stand above Corbin Road where the turnpike starts to climb; one Kraus is left, and he rents the hay ground.",
+     "features": [
+         {"kind": "building", "id": "kraus_house", "what": "The Kraus farmhouse: brick, 1840s, older than every house in town", "outline": [[318, 58], [332, 61], [330, 71], [316, 68]], "layer": "L1"},
+         {"kind": "building", "id": "kraus_big_barn", "what": "The bank barn, slate roof, KRAUS and a date in lighter slates", "outline": [[344, 74], [370, 80], [367, 93], [341, 87]], "layer": "L1"},
+         {"kind": "yard", "id": "kraus_yard", "what": "The farmyard: mud, a diesel tank, a hay wagon", "outline": [[314, 44], [374, 56], [370, 76], [312, 64]], "layer": "L1"},
+     ],
+     "contents": ["a brick farmhouse", "a bank barn", "a muddy yard and a hay wagon", "one light on at night"]},
     {"id": "north_woods", "name": "The ridge woods", "district": "ridge", "kind": "woods",
-     "outline": [[-120, 290], [-96, 300], [-96, 366], [20, 368], [24, 312], [80, 302], [92, 324], [120, 324], [140, 300],
-                 [196, 290], [250, 276], [280, 210], [300, 140], [340, 150], [460, 180], [460, 440], [-128, 440], [-134, 330], [-150, 262]], "walkable": False,
+     "outline": [[-120, 290], [-96, 300], [-96, 394], [20, 396], [24, 341], [84, 334], [92, 327], [120, 327], [138, 329],
+                 [196, 319], [238, 303], [250, 276], [280, 210], [300, 140], [340, 150], [460, 180], [460, 440], [-128, 440], [-134, 330], [-150, 262]], "walkable": False,
      "why": "The slope above Ridge Avenue was too steep to build. The company kept it as its water catchment, so it was never cleared.",
      "contents": ["bare oak, maple and beech", "a few hemlocks", "the tower clearing", "a deer path down to the end of Laurel Street"]},
     {"id": "overlook", "name": "The overlook", "district": "ridge", "kind": "open", "outline": [[150, 276], [222, 258], [221, 226], [200, 212], [181, 205], [158, 214], [149, 240]], "minus_streets": True,
      "walkable": True, "layer": "L7",
-     "why": "The Voss house stood here on the edge of Ridge Avenue's shelf until it burned in 1987, with its orchard garden on the double lot beside it and terraces running down to Laurel Street. Nobody rebuilt. It is the one gap in Ridge Avenue's south side, and the whole town is in it.",
+     "why": "The Voss house stood here on the edge of Ridge Avenue's shelf until it burned in 1987, with its orchard garden on the double lot beside it and terraces running down to Laurel Street. Nobody rebuilt. It is the one gap in Ridge Avenue's south side, and the mill, the yard and the emptied south-east are in it.",
      "features": [
          {"kind": "ruin", "id": "voss_cellar", "what": "The Voss house's cellar hole and stone front steps", "outline": [[184, 263], [200, 260], [199, 252], [183, 255]], "layer": "L4"},
          {"kind": "wall", "id": "voss_terraces", "what": "Three stone terrace walls down the bank, the garden gone to sumac", "points": [[178, 240], [200, 236], [219, 240]], "layer": "L4"},
@@ -1069,12 +1110,12 @@ TRIPS = [
 ]
 # Back doors: a way out of a named building that does not use its front door. Used only by the back way.
 BACK_DOORS = [
-    {"id": "back_door_diner", "place": "diner", "points": [[-42, 0], [-42, 37.5]], "what": "The Lamplight's kitchen door onto Lamplight Alley, past the grease drum"},
-    {"id": "back_door_laundromat", "place": "laundromat", "points": [[-14, 0], [-14, 37.5]], "what": "The Wash-O-Mat's back door, propped open with a brick for the dryer heat"},
-    {"id": "back_door_flats_tyler", "place": "flats_tyler", "points": [[-86, 0], [-86, 37.5]], "what": "The flats' back stair into the back lot with the dead Corolla, and out to the alley"},
-    {"id": "back_door_hardware", "place": "hardware", "points": [[42, 0], [42, 37.5]], "what": "Kessler's back room and lumber yard onto Kessler Alley"},
-    {"id": "back_door_library", "place": "library", "points": [[44, 0], [44, -24], [53, -24]], "what": "The library's staff door to the top of Library Lane"},
-    {"id": "back_door_annex", "place": "annex", "points": [[-30, 0], [-30, -37]], "what": "Through the Annex car park to Annex Alley"},
+    {"id": "back_door_diner", "place": "diner", "who": "staff", "points": [[-42, 0], [-42, 37.5]], "what": "The Lamplight's kitchen door onto Lamplight Alley, past the grease drum"},
+    {"id": "back_door_laundromat", "place": "laundromat", "who": "anyone", "points": [[-14, 0], [-14, 37.5]], "what": "The Wash-O-Mat's back door, propped open with a brick for the dryer heat"},
+    {"id": "back_door_flats_tyler", "place": "flats_tyler", "who": "residents", "points": [[-86, 0], [-86, 37.5]], "what": "The flats' back stair into the back lot with the dead Corolla, and out to the alley"},
+    {"id": "back_door_hardware", "place": "hardware", "who": "staff", "points": [[42, 0], [42, 37.5]], "what": "Kessler's back room and lumber yard onto Kessler Alley"},
+    {"id": "back_door_library", "place": "library", "who": "staff", "points": [[44, 0], [44, -24], [53, -24]], "what": "The library's staff door to the top of Library Lane"},
+    {"id": "back_door_annex", "place": "annex", "who": "anyone", "points": [[-30, 0], [-30, -37]], "what": "Through the Annex car park to Annex Alley"},
 ]
 
 
@@ -1192,6 +1233,20 @@ def trace_trips():
         same = [l for l, m in pub if m > 1.5] == [l for l, m in back if m > 1.5]
         row["back"] = None if same else {"metres": round(bm), "minutes": round(bm / WALK / 60, 1), "legs": describe(back),
                                          "on_mill_street_m": round(sum(m for lid, m in back if lid == "mill"))}
+        # the same trip for someone who is not staff: no kitchen door, no staff door. They start from the alley mouth.
+        staff = [d["place"] for d in BACK_DOORS if d["who"] == "staff" and d["place"] in t[2:4]]
+        if staff and row["back"]:
+            used = [d["id"] for d in BACK_DOORS if d["who"] == "staff" and any(lid == d["id"] for lid, m in back)]
+            if used:
+                row["back"]["staff_doors"] = used
+                row["back"]["open_to"] = "only those who work there"
+                gc, _ = graph(True, doors=[r for r in t[2:4] if isinstance(r, str) and r not in staff])
+                bc = path(gc, a, b)
+                cm = sum(m for _, m in bc)
+                same_c = [l for l, m in pub if m > 1.5] == [l for l, m in bc if m > 1.5]
+                row["back_for_customers"] = None if same_c else {
+                    "metres": round(cm), "minutes": round(cm / WALK / 60, 1), "legs": describe(bc), "on_mill_street_m": round(sum(m for lid, m in bc if lid == "mill")),
+                    "note": "By the front door and round by the nearest alley mouth: a customer cannot use the kitchen or the staff door."}
         rows.append(row)
     return rows
 
@@ -1199,9 +1254,9 @@ def trace_trips():
 # The privacy ladder (Step 11): every rung in every district, as ids that exist in this plan.
 PRIVACY = {
     "core": {"public": ["street:mill", "place:bus_stop", "place:bench"], "half_public": ["place:laundromat", "place:diner"],
-             "back": ["alley:lamplight_alley", "alley:kessler_alley", "alley:annex_alley"], "hidden": ["area:back_lot", "event:rexall_fire", "alley:cinder_lane_1"]},
+             "back": ["alley:lamplight_alley", "alley:kessler_alley", "alley:annex_alley"], "hidden": ["area:back_lot", "link:sl_passage", "alley:the_cut"]},
     "flats": {"public": ["street:tanner", "street:ash", "place:bodega"], "half_public": ["place:stop_school", "place:school", "lots: front porches and steps on Tanner and Ash"],
-              "back": ["alley:coke_alley", "alley:slag_alley", "alley:library_lane", "alley:water_alley", "link:pilot_cut"],
+              "back": ["alley:coke_alley", "alley:slag_alley", "alley:library_lane", "alley:water_alley", "alley:the_cut"],
               "hidden": ["area:south_meadow", "area:tannery_ruin", "link:branch_walk", "block:east_3"]},
     "rail": {"public": ["place:level_crossing", "place:rail_yard_gate"], "half_public": ["place:bar", "place:dales_garage"],
              "back": ["area:coal_lumber", "link:voss_cut", "link:footbridge"], "hidden": ["area:under_bypass", "link:river_path", "link:siding_path", "area:flood_plain"]},
