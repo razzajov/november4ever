@@ -10,14 +10,28 @@ namespace NovemberForever.Town
     /// </summary>
     public static partial class BuildingBuilder
     {
-        /// <summary>Openings cut in the front wall during this Build (windows and doors), for the rooms inside to leave clear.</summary>
-        struct Hole { public float X0, X1, Y0, Y1; public bool Window; }
+        /// <summary>
+        /// An opening cut in an outside wall during this Build (a window or a door), for the rooms inside to leave clear.
+        /// Face: 'f' the front wall, 'p' the +x side wall, 'm' the -x side. A0..A1 run along the wall in building space
+        /// (x on the front, z on the sides); Inner is the wall's inside face and Pic where the window's inside goes.
+        /// </summary>
+        struct Hole { public float A0, A1, Y0, Y1, Inner, Pic; public bool Window; public char Face; }
         static readonly List<Hole> _holes = new List<Hole>();
         static bool _recordHoles;
 
+        /// <summary>From Bay: an opening in a shop or walk-up front, whose wall runs from z 0 back to -Wall.</summary>
         static void RecordHole(float x0, float x1, float y0, float y1, bool window)
         {
-            if (_recordHoles) _holes.Add(new Hole { X0 = x0, X1 = x1, Y0 = y0, Y1 = y1, Window = window });
+            if (_recordHoles) _holes.Add(new Hole { A0 = x0, A1 = x1, Y0 = y0, Y1 = y1, Window = window, Face = 'f', Inner = -Wall, Pic = -0.168f });
+        }
+
+        /// <summary>Where the rooms of a home go in a building: its inside faces, floor heights and storeys.</summary>
+        sealed class HomeFrame
+        {
+            public float Xi0, Xi1, Zf, Zb;
+            /// <summary>Ground floor height; the first floor's; a storey's height above that; the top storey's ceiling.</summary>
+            public float Base, Level1, UpperH, TopCeil, Height;
+            public int Storeys;
         }
 
         /// <summary>True for a building whose inside is someone's home laid out in a file.</summary>
@@ -28,35 +42,36 @@ namespace NovemberForever.Town
 
         sealed class HomeBuild
         {
-            public MeshBuilder Mb; public BuildingPlan P; public HomePlan Plan;
+            public MeshBuilder Mb; public BuildingPlan P; public HomePlan Plan; public HomeFrame F;
             public List<LocalAnchor> Anchors; public List<LocalProp> Props;
-            public float Hw, D, H, GroundH, UpperH; public int Storeys;
-            public float Xi0 { get { return -Hw + Wall; } }
-            public float Xi1 { get { return Hw - Wall; } }
-            public float Zf { get { return -Wall; } }
-            public float Zb { get { return -D + Wall; } }
+            public float Xi0 { get { return F.Xi0; } }
+            public float Xi1 { get { return F.Xi1; } }
+            public float Zf { get { return F.Zf; } }
+            public float Zb { get { return F.Zb; } }
+            public float Base { get { return F.Base; } }
             // Building space from the file's. The file's x runs from the left wall as you face the building from the
             // street, which is the building's +x side (its front faces +z), so x counts down in building space.
             public float BX(float x) { return Xi1 - x; }
             public float BZ(float z) { return Zf - z; }
             public float LevelY(int level)
             {
-                if (level < 0) return level * 2.7f;
-                if (level == 0) return 0f;
-                return GroundH + (level - 1) * UpperH;
+                if (level < 0) return F.Base + level * 2.7f;
+                if (level == 0) return F.Base;
+                return F.Level1 + (level - 1) * F.UpperH;
             }
             /// <summary>Ceiling height of a level, in building space.</summary>
             public float CeilY(int level)
             {
-                if (level + 1 < Storeys) return LevelY(level + 1) - 0.2f;
-                return Mathf.Max(LevelY(level) + 2.3f, H - 0.6f);
+                if (level + 1 < F.Storeys) return LevelY(level + 1) - 0.2f;
+                return Mathf.Max(LevelY(level) + 2.3f, F.TopCeil);
             }
         }
 
         /// <summary>Builds the home laid out for p. Call in place of Shell and Furnish.</summary>
-        static void BuildHome(MeshBuilder mb, BuildingPlan p, List<LocalAnchor> anchors, List<LocalProp> props, float groundH, float upperH, int storeys)
+        static void BuildHome(MeshBuilder mb, BuildingPlan p, List<LocalAnchor> anchors, List<LocalProp> props, HomeFrame frame)
         {
-            var hb = new HomeBuild { Mb = mb, P = p, Plan = HomePlan.For(p.Id), Anchors = anchors, Props = props, Hw = p.Width * 0.5f, D = p.Depth, H = p.Height, GroundH = groundH, UpperH = upperH, Storeys = storeys };
+            if (_plainPass) return;
+            var hb = new HomeBuild { Mb = mb, P = p, Plan = HomePlan.For(p.Id), F = frame, Anchors = anchors, Props = props ?? new List<LocalProp>() };
             var plan = hb.Plan;
 
             // How high anything inside reaches, for the lighting's box and the solid cap over the rooms.
@@ -84,7 +99,7 @@ namespace NovemberForever.Town
                 anchors.Add(new LocalAnchor(p.Id + "_room_" + r.Id, RoomPoint(hb, r, (r.X[1] - r.X[0]) * 0.5f, (r.Z[1] - r.Z[0]) * 0.5f), 0));
             // Just inside the street door.
             float dx = p.Doors.Count > 0 ? p.Doors[0] : 0f;
-            anchors.Add(new LocalAnchor(p.Id + "_inside", new Vector3(dx, 0, hb.Zf - 1.3f), 180));
+            anchors.Add(new LocalAnchor(p.Id + "_inside", new Vector3(dx, hb.Base, hb.Zf - 1.3f), 180));
             bool doorInside = false;
             foreach (var r in plan.Rooms)
                 if (r.Level == 0 && hb.BX(r.X[1]) < dx && hb.BX(r.X[0]) > dx && r.Z[0] < 0.1f) doorInside = true;
@@ -188,15 +203,16 @@ namespace NovemberForever.Town
             float x0 = hb.BX(r.X[1]), x1 = hb.BX(r.X[0]), zf = hb.BZ(r.Z[0]), zb = hb.BZ(r.Z[1]);    // x0 < x1, zf > zb
 
             // Floor: on the ground it lies on the pad; upstairs it is a slab, which is also the ceiling below.
-            if (r.Level == 0) mb.Quad(r.Floor, new Vector3(x0, 0.004f, zb), new Vector3(x0, 0.004f, zf), new Vector3(x1, 0.004f, zf), new Vector3(x1, 0.004f, zb));
+            if (r.Level == 0) { float fy = hb.Base + 0.004f; mb.Quad(r.Floor, new Vector3(x0, fy, zb), new Vector3(x0, fy, zf), new Vector3(x1, fy, zf), new Vector3(x1, fy, zb)); }
             else mb.Box(r.Floor, new Vector3(x0, y0 - 0.25f, zb), new Vector3(x1, y0, zf));
             if (r.Level < 0)
             {
                 // A basement digs into the ground: the outside walls are bare block below the street.
-                mb.Box("block_inside", new Vector3(x0 - 0.3f, y0 - 0.25f, zb - 0.3f), new Vector3(x0, 0, zf + 0.3f));
-                mb.Box("block_inside", new Vector3(x1, y0 - 0.25f, zb - 0.3f), new Vector3(x1 + 0.3f, 0, zf + 0.3f));
-                mb.Box("block_inside", new Vector3(x0, y0 - 0.25f, zb - 0.3f), new Vector3(x1, 0, zb));
-                mb.Box("block_inside", new Vector3(x0, y0 - 0.25f, zf), new Vector3(x1, 0, zf + 0.3f));
+                float gy = hb.Base;
+                mb.Box("block_inside", new Vector3(x0 - 0.3f, y0 - 0.25f, zb - 0.3f), new Vector3(x0, gy, zf + 0.3f));
+                mb.Box("block_inside", new Vector3(x1, y0 - 0.25f, zb - 0.3f), new Vector3(x1 + 0.3f, gy, zf + 0.3f));
+                mb.Box("block_inside", new Vector3(x0, y0 - 0.25f, zb - 0.3f), new Vector3(x1, gy, zb));
+                mb.Box("block_inside", new Vector3(x0, y0 - 0.25f, zf), new Vector3(x1, gy, zf + 0.3f));
             }
             // Ceiling, kept inside the slab above so the two never fight.
             mb.Box("ceiling", new Vector3(x0, yTop, zb), new Vector3(x1, yTop + 0.1f, zf));
@@ -244,12 +260,14 @@ namespace NovemberForever.Town
             }
             var holes = new List<Vector4>();
             if (gaps != null) foreach (var g in gaps) holes.Add(new Vector4(g.x, g.y, y0 + g.z, y0 + g.w));
-            if (outside && side == "front")
+            char face = side == "front" ? 'f' : side == "left" ? 'p' : side == "right" ? 'm' : 'b';
+            if (outside)
             {
-                // Windows and doors the front wall already has: leave them clear, and give each window its inside.
+                // Windows and doors the outside wall already has: leave them clear, and give each window its inside.
                 foreach (var h in _holes)
                 {
-                    float hx0 = hb.Xi1 - h.X1, hx1 = hb.Xi1 - h.X0;
+                    if (h.Face != face) continue;
+                    float hx0 = face == 'f' ? hb.Xi1 - h.A1 : hb.Zf - h.A1, hx1 = face == 'f' ? hb.Xi1 - h.A0 : hb.Zf - h.A0;     // to the file's
                     if (hx1 <= from || hx0 >= to || h.Y1 <= y0 || h.Y0 >= y1) continue;
                     holes.Add(new Vector4(hx0, hx1, h.Y0, h.Y1));
                     if (h.Window && hx0 >= from - 0.05f && hx1 <= to + 0.05f && h.Y1 <= y1 + 0.3f) InsideWindow(hb, r, h);
@@ -336,21 +354,28 @@ namespace NovemberForever.Town
             return outList;
         }
 
-        /// <summary>A front window from inside: what you see through the glass, a sill, the reveal painted like the room.</summary>
+        /// <summary>A window from inside: what you see through the glass, a sill, the reveal painted like the room.</summary>
         static void InsideWindow(HomeBuild hb, HomeRoom r, Hole h)
         {
             var mb = hb.Mb;
-            string pic = !string.IsNullOrEmpty(r.Window) ? r.Window : "home_win_" + (1 + Pick(h.X0 + 0.3f, h.Y0, hb.Hw, 5));
-            mb.PanelBack(pic, h.X0, h.X1, h.Y0, h.Y1, -0.168f);
-            // Reveal, so the cut through the wall reads as plaster and not brick.
-            float zi = -Wall - 0.01f, zo = -0.168f;
-            mb.QuadFacing(r.Wall, new Vector3(h.X0, h.Y0, zi), new Vector3(h.X0, h.Y1, zi), new Vector3(h.X0, h.Y1, zo), new Vector3(h.X0, h.Y0, zo), Vector3.right);
-            mb.QuadFacing(r.Wall, new Vector3(h.X1, h.Y0, zi), new Vector3(h.X1, h.Y1, zi), new Vector3(h.X1, h.Y1, zo), new Vector3(h.X1, h.Y0, zo), Vector3.left);
-            mb.QuadFacing(r.Wall, new Vector3(h.X0, h.Y1, zi), new Vector3(h.X1, h.Y1, zi), new Vector3(h.X1, h.Y1, zo), new Vector3(h.X0, h.Y1, zo), Vector3.down);
-            // A sill with a lip, and the radiator under it is the room's own business.
-            mb.Box("trim", new Vector3(h.X0 - 0.06f, h.Y0 - 0.04f, zi - 0.1f), new Vector3(h.X1 + 0.06f, h.Y0, zo));
+            string pic = !string.IsNullOrEmpty(r.Window) ? r.Window : "home_win_" + (1 + Pick(h.A0 + 0.3f, h.Y0, hb.Xi1, 5));
+            // Points by along the wall, height, and depth through it (z on the front, x on the sides).
+            System.Func<float, float, float, Vector3> at = (a, y, c) => h.Face == 'f' ? new Vector3(a, y, c) : new Vector3(c, y, a);
+            float inward = h.Face == 'p' ? -1f : 1f;                       // which way into the room, along the depth axis
+            if (h.Face == 'f') inward = -1f;
+            Vector3 alongV = h.Face == 'f' ? Vector3.right : Vector3.forward;
+            if (h.Face == 'f') mb.PanelBack(pic, h.A0, h.A1, h.Y0, h.Y1, h.Pic);
+            else mb.PanelSide(pic, h.Pic, h.A0, h.A1, h.Y0, h.Y1, h.Face == 'm');
+            // Reveal, so the cut through the wall reads as plaster and not brick or siding.
+            float ci = h.Inner + inward * 0.01f, co = h.Pic;
+            mb.QuadFacing(r.Wall, at(h.A0, h.Y0, ci), at(h.A0, h.Y1, ci), at(h.A0, h.Y1, co), at(h.A0, h.Y0, co), alongV);
+            mb.QuadFacing(r.Wall, at(h.A1, h.Y0, ci), at(h.A1, h.Y1, ci), at(h.A1, h.Y1, co), at(h.A1, h.Y0, co), -alongV);
+            mb.QuadFacing(r.Wall, at(h.A0, h.Y1, ci), at(h.A1, h.Y1, ci), at(h.A1, h.Y1, co), at(h.A0, h.Y1, co), Vector3.down);
+            // A sill with a lip.
+            mb.Box("trim", at(h.A0 - 0.06f, h.Y0 - 0.04f, ci + inward * 0.1f), at(h.A1 + 0.06f, h.Y0, co));
             float ceil = RoomTopY(hb, r);
-            Fixture(mb, "window", new Vector3((h.X0 + h.X1) * 0.5f, Mathf.Min(h.Y1, ceil) - 0.25f, zi - 0.15f), 180f);
+            float yaw = h.Face == 'f' ? 180f : h.Face == 'p' ? -90f : 90f;
+            Fixture(mb, "window", at((h.A0 + h.A1) * 0.5f, Mathf.Min(h.Y1, ceil) - 0.25f, ci + inward * 0.15f), yaw);
         }
 
         // ---- stairs ----

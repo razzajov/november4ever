@@ -16,7 +16,7 @@ namespace NovemberForever.Town
         static bool _plainPass;
 
         /// <summary>True when this plan is drawn by House instead of the plain bays.</summary>
-        static bool LivedIn(BuildingPlan p) { return p.Style == "house" && !p.Enterable && string.IsNullOrEmpty(p.Sign) && !_plainPass; }
+        static bool LivedIn(BuildingPlan p) { return p.Style == "house" && (!p.Enterable || IsHome(p)) && string.IsNullOrEmpty(p.Sign) && !_plainPass; }
 
         sealed class Look
         {
@@ -26,7 +26,7 @@ namespace NovemberForever.Town
             public int Int(int n) { return R.Next(n); }
         }
 
-        static void House(MeshBuilder mb, BuildingPlan p, List<LocalAnchor> anchors)
+        static void House(MeshBuilder mb, BuildingPlan p, List<LocalAnchor> anchors, List<LocalProp> props)
         {
             int seed = Mathf.RoundToInt(p.Width * 131f) * 7919 + Mathf.RoundToInt(p.Depth * 97f) * 104729 + Mathf.RoundToInt(p.Height * 53f) * 31 + Mathf.RoundToInt(p.Doors[0] * 17f);
             var k = new Look { R = new System.Random(seed) };
@@ -35,14 +35,24 @@ namespace NovemberForever.Town
             bool brick = p.Wall.StartsWith("brick") || p.Wall == "stucco" || p.Wall == "stone";
             float fl = k.F(0.42f, 0.6f);                                   // first floor, up a few steps from the walk
             float door = p.Doors[0];
+            // A house someone lives in and you can walk into: hollow walls, a real door, windows with an inside, the
+            // porch and windows where its home file puts them (HomePlan.House) so the rooms can be laid out to them.
+            var home = IsHome(p) ? HomePlan.For(p.Id) : null;
+            if (home != null) { fl = HouseShell.Floor; _holes.Clear(); }
 
             // ---- What kind of house ----
             bool sideGable = storeys == 1 ? k.Chance(0.75f) : k.Chance(p.Width > 10.5f ? 0.45f : 0.25f);
             int porchKind = k.Chance(0.55f) ? 0 : k.Chance(0.55f) ? 1 : k.Chance(0.55f) ? 2 : 3;   // full, part, closed in, stoop
             if (d < 8.5f && porchKind != 3) porchKind = 1;
             float pd = porchKind == 3 ? 0f : k.F(2.3f, 2.7f);              // porch depth, inside the footprint
+            if (home != null)
+            {
+                porchKind = HouseShell.PorchKind(home.House.Porch);
+                pd = porchKind == 3 ? 0f : home.House.PorchDepth;
+            }
             float zf = -pd;
             bool leanTo = d - pd > 8f && k.Chance(0.55f);
+            if (home != null) leanTo = false;
             float lt = leanTo ? k.F(2.2f, 3.0f) : 0f;
             float zb = -d + lt, bd = zf - zb;                             // the main body's back wall and depth
 
@@ -75,8 +85,12 @@ namespace NovemberForever.Town
             string found = k.Chance(0.6f) ? "block" : "stone";
             mb.Box(found, new Vector3(-hw, -p.Curb - Footing, -d), new Vector3(hw, fl, zf));
             if (pd > 0) mb.Box(found, new Vector3(-hw, -p.Curb - Footing, zf), new Vector3(hw, fl - 0.12f, -0.9f));
-            mb.Box(wall, new Vector3(-hw, fl, zb), new Vector3(hw, h, zf));
-            mb.Box("trim_dark", new Vector3(-hw - 0.01f, fl - 0.02f, zb - 0.01f), new Vector3(hw + 0.01f, fl + 0.04f, zf + 0.01f));
+            if (home == null)
+            {
+                mb.Box(wall, new Vector3(-hw, fl, zb), new Vector3(hw, h, zf));
+                mb.Box("trim_dark", new Vector3(-hw - 0.01f, fl - 0.02f, zb - 0.01f), new Vector3(hw + 0.01f, fl + 0.04f, zf + 0.01f));
+            }
+            else HouseShell.SillBand(mb, hw, zf, zb, fl);
             // Corner boards on frame houses.
             if (!brick)
                 foreach (float x in new[] { -hw, hw - 0.1f })
@@ -91,7 +105,8 @@ namespace NovemberForever.Town
                 float split = storeys > 1 ? fl + (h - fl) / storeys : -1f;
                 int redo = k.Int(4);
                 string other = OtherSiding(wall, k);
-                if (redo == 1 && split > 0) WrapBand(mb, other, hw, zf, zb, fl, split);
+                if (home != null) { }                                     // the walls are hollow; the band would close the doorway
+                else if (redo == 1 && split > 0) WrapBand(mb, other, hw, zf, zb, fl, split);
                 else if (redo == 2 && split > 0) WrapBand(mb, "siding_asbestos", hw, zf, zb, split, h);
                 else if (redo == 3 && string.IsNullOrEmpty(p.Id)) WrapBand(mb, "siding_asbestos", hw, zf, zb, fl, h);     // a named house keeps the colour the plan gives it
                 int spots = k.Int(3);
@@ -113,7 +128,8 @@ namespace NovemberForever.Town
             // ---- Windows: each a little different, never quite in line ----
             float sh = (h - fl) / storeys;
             var used = new List<Vector2>();
-            for (int s = 0; s < storeys; s++)
+            if (home != null) HouseShell.Windows(mb, k, home, p, hw, zf, zb, fl, sh, storeys, brick, trim);
+            for (int s = 0; s < storeys && home == null; s++)
             {
                 float y0 = fl + s * sh;
                 int n = Mathf.Clamp(Mathf.RoundToInt(p.Width / 3.1f), 2, 4);
@@ -138,8 +154,9 @@ namespace NovemberForever.Town
             // The attic window in the front gable.
             if (!sideGable && rise > 2.2f) Window(mb, k, k.F(-0.15f, 0.15f), h + 0.25f, h + Mathf.Min(1.2f, rise * 0.4f), k.F(0.55f, 0.8f), zf, brick, trim, false);
             // The front door, its frame and a light.
-            float dw = 0.92f;
-            mb.PanelFront("door_house_" + (1 + Pick(door, p.Width, p.Depth, 2)), door - dw * 0.5f, door + dw * 0.5f, fl, fl + 2.08f, zf + 0.012f);
+            float dw = home != null ? DoorWidth : 0.92f;
+            if (home != null) HouseShell.FrontDoor(mb, p, door, dw, fl, zf);
+            else mb.PanelFront("door_house_" + (1 + Pick(door, p.Width, p.Depth, 2)), door - dw * 0.5f, door + dw * 0.5f, fl, fl + 2.08f, zf + 0.012f);
             mb.Box(trim, new Vector3(door - dw * 0.5f - 0.1f, fl, zf), new Vector3(door - dw * 0.5f, fl + 2.18f, zf + 0.04f));
             mb.Box(trim, new Vector3(door + dw * 0.5f, fl, zf), new Vector3(door + dw * 0.5f + 0.1f, fl + 2.18f, zf + 0.04f));
             mb.Box(trim, new Vector3(door - dw * 0.5f - 0.12f, fl + 2.08f, zf), new Vector3(door + dw * 0.5f + 0.12f, fl + 2.2f, zf + 0.05f));
@@ -174,7 +191,24 @@ namespace NovemberForever.Town
 
             // ---- Dirt: grime splashed up the foot of the walls, streaks under the sills ----
             float gy = fl - 0.25f, gt = fl + k.F(0.7f, 1.1f);
-            mb.PanelFront("wear_base", -hw, hw, gy, gt, zf + 0.016f, p.Width / 3f);
+            if (home != null)
+            {
+                // The walls, hollow, with their openings; then the rooms, built inside the same lean as the walls.
+                HouseShell.Walls(mb, wall, hw, zf, zb, fl, h);
+                BuildHome(mb, p, anchors, props, new HomeFrame
+                {
+                    Xi0 = -hw + HouseShell.Thick, Xi1 = hw - HouseShell.Thick, Zf = zf - HouseShell.Thick, Zb = zb + HouseShell.Thick,
+                    Base = fl, Level1 = fl + sh, UpperH = sh, Storeys = storeys, TopCeil = h - 0.15f, Height = h,
+                });
+            }
+            if (home == null) mb.PanelFront("wear_base", -hw, hw, gy, gt, zf + 0.016f, p.Width / 3f);
+            else
+            {
+                // Either side of the doorway, which has to stay clear.
+                float da = door - dw * 0.5f - 0.1f, db = door + dw * 0.5f + 0.1f;
+                if (da > -hw + 0.2f) mb.PanelFront("wear_base", -hw, da, gy, gt, zf + 0.016f, (da + hw) / 3f);
+                if (db < hw - 0.2f) mb.PanelFront("wear_base", db, hw, gy, gt, zf + 0.016f, (hw - db) / 3f);
+            }
             mb.PanelSide("wear_base", hw + 0.016f, zb, zf, gy, gt, true, bd / 3f);
             mb.PanelSide("wear_base", -hw - 0.016f, zb, zf, gy, gt, false, bd / 3f);
             // Run-off down from the eaves at the front corners, where the gutters spill.
@@ -354,7 +388,8 @@ namespace NovemberForever.Town
             for (int i = 0; i < steps; i++)
             {
                 float y = fl * (i + 1) / steps - 0.1f / steps, z = zfront + 0.85f * (1f - (i + 1f) / steps);
-                mb.Box("wood_grey", new Vector3(door - 0.62f, 0, zfront - 0.02f), new Vector3(door + 0.62f, y, z + 0.28f));
+                float sw = IsHome(p) ? 0.85f : 0.62f;            // wide enough for locals to walk up into a home
+                mb.Box("wood_grey", new Vector3(door - sw, 0, zfront - 0.02f), new Vector3(door + sw, y, z + 0.28f));
             }
             if (kind == 2)
             {

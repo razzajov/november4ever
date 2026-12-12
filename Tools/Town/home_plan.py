@@ -34,36 +34,62 @@ def town_place(pid):
     raise SystemExit("no place " + pid + " in harlan_mills.json")
 
 
-def front_holes(place):
-    """The front wall's openings as the town builds them (BuildingBuilder.Build and Bay), in the file's x."""
+def front_holes(place, plan):
+    """The outside walls' openings as the town builds them, in the file's terms: (side, kind, from, to, y0, y1).
+    Walk-ups and shops: BuildingBuilder.Build and Bay. Houses: HouseShell (windows from the home file or an even set)."""
     w = place.get("frontage", 14); storeys = max(1, place.get("storeys", 2))
     h = place.get("height") or (4.0 if storeys <= 1 else storeys * 3.1 + 0.5)
-    storeys = max(1, round(h / 3.1)); unit = h / (1.13 + storeys - 1); ground = unit * 1.13
-    hw = w / 2; bays = max(2, round(w / 3.4)); bw = w / bays
-    civic = place.get("style") == "civic"
-    door = max(-hw + 1.2, min(hw - 1.2, place.get("door_offset", 0)))      # the generator also flips it by street: close enough
+    door = max(-w / 2 + 1.2, min(w / 2 - 1.2, place.get("door_offset", 0)))      # the generator also flips it by street: close enough
+    hw = w / 2
     holes = []
+    if place.get("style") == "house":
+        storeys = max(1, round(h / 2.9)); fl = 0.5; sh = (h - fl) / storeys
+        spec = plan.get("house", {})
+        pd = 0 if spec.get("porch") == "stoop" else spec.get("porch_depth", 2.4)
+        t = 0.2; iw = w - 2 * t; idp = place.get("depth", 10) - pd - 2 * t
+        xi1 = hw - t
+        holes.append(("front", "door", xi1 - (door + 0.7), xi1 - (door - 0.7), fl, fl + 2.25))
+        wins = spec.get("windows")
+        if wins is None:
+            wins = []
+            bd = idp + 2 * t
+            for s in range(storeys):
+                n = max(2, min(4, round(w / 3.1)))
+                for i in range(n):
+                    x = (i + 0.5) * iw / n
+                    if s == 0 and abs((xi1 - x) - door) < 1.3:
+                        continue
+                    wins.append({"side": "front", "along": x, "level": s})
+                m = max(1, min(4, round(bd / 3.4)))
+                for i in range(m):
+                    for side in ("left", "right"):
+                        wins.append({"side": side, "along": (i + 0.5) * idp / m, "level": s})
+        for wn in wins:
+            y0 = fl + min(max(wn.get("level", 0), 0), storeys - 1) * sh
+            sill = y0 + wn.get("sill", 0.85); top = min(y0 + sh - 0.3, sill + wn.get("h", 1.35)); ww = wn.get("w", 0.9)
+            holes.append((wn.get("side", "front"), "window", wn["along"] - ww / 2, wn["along"] + ww / 2, sill, top))
+        return holes, (lambda lv: fl + lv * sh if lv >= 0 else fl + lv * 2.7), iw, idp
+    storeys = max(1, round(h / 3.1)); unit = h / (1.13 + storeys - 1); ground = unit * 1.13
+    bays = max(2, round(w / 3.4)); bw = w / bays
+    civic = place.get("style") == "civic"
     dbay = min(bays - 1, max(0, int((door + hw) // bw)))
+    raw = []
     for i in range(bays):
         x0 = -hw + i * bw; x1 = x0 + bw
         if i == dbay:
             cx = max(x0 + 0.9, min(x1 - 0.9, door))
-            holes.append(("door", cx - 0.7, cx + 0.7, 0, 2.3))
+            raw.append(("door", cx - 0.7, cx + 0.7, 0, 2.3))
         else:
             inset = max(0.5, bw * 0.5 - 0.75) if civic else 0.35
-            holes.append(("window", x0 + inset, x1 - inset, 0.9, min(2.7, ground - 0.5)))
+            raw.append(("window", x0 + inset, x1 - inset, 0.9, min(2.7, ground - 0.5)))
     for s in range(1, storeys):
         y0 = ground + (s - 1) * unit
         for i in range(bays):
             cx = -hw + (i + 0.5) * bw; half = 0.7 if civic else 0.55
-            holes.append(("window", cx - half, cx + half, y0 + 0.95, y0 + min(2.3, unit - 0.4)))
-    # to the file's x: from the left as you face the building, which is building +x
+            raw.append(("window", cx - half, cx + half, y0 + 0.95, y0 + min(2.3, unit - 0.4)))
     xi1 = hw - WALL
-    return [(k, xi1 - b, xi1 - a, y0, y1) for (k, a, b, y0, y1) in holes], ground, unit, storeys, w - 2 * WALL, place.get("depth", 10) - 2 * WALL
-
-
-def level_y(level, ground, unit):
-    return level * 2.7 if level < 0 else 0 if level == 0 else ground + (level - 1) * unit
+    holes = [("front", k, xi1 - b, xi1 - a, y0, y1) for (k, a, b, y0, y1) in raw]
+    return holes, (lambda lv: lv * 2.7 if lv < 0 else 0 if lv == 0 else ground + (lv - 1) * unit), w - 2 * WALL, place.get("depth", 10) - 2 * WALL
 
 
 def shared(a, b):
@@ -92,7 +118,7 @@ def main():
     plan = json.loads((DATA / "homes" / (pid + ".json")).read_text())
     kit = json.loads((DATA / "homes" / "_kit.json").read_text())
     place = town_place(pid)
-    holes, ground, unit, storeys, iw, idp = front_holes(place)
+    holes, level_y, iw, idp = front_holes(place, plan)
     rooms = {r["id"]: r for r in plan["rooms"]}
     levels = sorted({r.get("level", 0) for r in plan["rooms"]})
     m = 40
@@ -107,11 +133,13 @@ def main():
         img = Image.new("RGB", (W, H), (236, 234, 228)); d = ImageDraw.Draw(img)
         d.text((m, 8), "%s  level %d  (street at the top; x from the left as you face the building)" % (pid, lv), font=f12, fill=(30, 30, 30))
         d.rectangle([*P(-WALL, -WALL), *P(iw + WALL, idp + WALL)], outline=(90, 70, 60), width=int(WALL * PX))
-        y0, y1 = level_y(lv, ground, unit), level_y(lv + 1, ground, unit)
-        for (k, a, b, hy0, hy1) in holes:
+        y0, y1 = level_y(lv), level_y(lv + 1)
+        for (side, k, a, b, hy0, hy1) in holes:
             if hy1 > y0 and hy0 < y1:
                 col = (90, 140, 200) if k == "window" else (210, 140, 40)
-                d.rectangle([*P(a, -WALL), *P(b, 0)], fill=col)
+                if side == "front": d.rectangle([*P(a, -WALL), *P(b, 0)], fill=col)
+                elif side == "left": d.rectangle([*P(-WALL, a), *P(0, b)], fill=col)
+                else: d.rectangle([*P(iw, a), *P(iw + WALL, b)], fill=col)
         for r in plan["rooms"]:
             if r.get("level", 0) != lv and not (r.get("stair") and r["stair"].get("to") == lv):
                 continue
@@ -124,7 +152,7 @@ def main():
             d.text(P(x0 + 0.1, z0 + 0.08), r["id"] + (" (void over stair)" if below else ""), font=f12, fill=(120, 40, 40))
             st = r.get("stair")
             if st and not below:
-                n = max(1, math.ceil((level_y(st.get("to", 1), ground, unit) - level_y(lv, ground, unit)) / 0.18))
+                n = max(1, math.ceil((level_y(st.get("to", 1)) - level_y(lv)) / 0.18))
                 along = st.get("toward", "back") in ("back", "front")
                 length = (z1 - z0) if along else (x1 - x0)
                 run = min(0.28, (length - 0.3) / n)

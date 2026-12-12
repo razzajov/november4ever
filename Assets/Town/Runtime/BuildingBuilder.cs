@@ -208,7 +208,7 @@ namespace NovemberForever.Town
                 var keepDoors = _doorsOut;
                 try { Build(new MeshBuilder(), p, rng, new List<LocalAnchor>(), new List<SignLabel>(), new List<LocalProp>()); }
                 finally { _plainPass = false; _doorsOut = keepDoors; _entranceDone = false; }
-                House(mb, p, anchors);
+                House(mb, p, anchors, props);
                 return;
             }
 
@@ -454,7 +454,8 @@ namespace NovemberForever.Town
             float dx = p.Doors[0];
             if (IsHome(p))
             {
-                BuildHome(mb, p, anchors, props, groundH, upperH, storeys);
+                BuildHome(mb, p, anchors, props, new HomeFrame { Xi0 = xi0, Xi1 = xi1, Zf = zi1, Zb = zi0, Base = 0f, Level1 = groundH, UpperH = upperH, Storeys = storeys, TopCeil = h - 0.6f, Height = h });
+                if (!string.IsNullOrEmpty(p.Id)) anchors.Add(new LocalAnchor(p.Id, new Vector3(dx, 0, zi1 - 1.3f), 180));
                 foreach (var extra in p.ExtraAnchors) anchors.Add(new LocalAnchor(extra, new Vector3(dx, 0, zi1 - 1.3f), 180));
                 _recordHoles = false;
                 return;

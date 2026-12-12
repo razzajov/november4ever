@@ -26,6 +26,8 @@ namespace NovemberForever.Town
         public List<HomeOpening> Openings = new List<HomeOpening>();
         public List<HomeThing> Things = new List<HomeThing>();
         public List<HomePanel> Panels = new List<HomePanel>();
+        /// <summary>For a detached house: its porch and where its windows are. Ignored for flats.</summary>
+        public HomeHouseSpec House = new HomeHouseSpec();
         /// <summary>Where each person who lives here stands when they are at home: anchors named home_&lt;local&gt;.</summary>
         public Dictionary<string, HomeSpot> Spots = new Dictionary<string, HomeSpot>();
 
@@ -112,6 +114,33 @@ namespace NovemberForever.Town
             if (u > 0 && u < kind.Length - 1 && int.TryParse(kind.Substring(u + 1), out _)) return kind.Substring(0, u);
             return kind;
         }
+    }
+
+    /// <summary>
+    /// The shell of a detached house that is someone's home. The house's look (siding, roof, lean, sag) still comes
+    /// from the town; these fix what the rooms inside depend on. Inside, the house is its width less 0.4 m, and its
+    /// depth less the porch and 0.4 m; the ground floor is 0.5 m above the walk.
+    /// </summary>
+    public sealed class HomeHouseSpec
+    {
+        /// <summary>full (across the front), part (round the door) or stoop (steps, no porch).</summary>
+        public string Porch = "full";
+        /// <summary>How deep the porch is, metres, taken off the front of the lot.</summary>
+        public float PorchDepth = 2.4f;
+        /// <summary>Windows. Left out, a sensible even set front and sides on every floor.</summary>
+        public List<HomeWindow> Windows;
+    }
+
+    public sealed class HomeWindow
+    {
+        /// <summary>front, left or right (as you face the house from the street).</summary>
+        public string Side = "front";
+        /// <summary>Middle of the window: x from the left wall on the front, z back from the front wall on a side.</summary>
+        public float Along;
+        public int Level;
+        public float W = 0.9f;
+        /// <summary>Sill height above the floor, and the glass's height.</summary>
+        public float Sill = 0.85f, H = 1.35f;
     }
 
     public sealed class HomeRoom
