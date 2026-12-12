@@ -15,7 +15,7 @@ from pathlib import Path
 
 import shapely
 from shapely.geometry import LineString, Point, Polygon, box
-from shapely.ops import unary_union
+from shapely.ops import nearest_points, unary_union
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAN = ROOT / "Docs" / "Town" / "harlan_mills.json"
@@ -169,7 +169,7 @@ def build(plan, block_ids):
                 q = sl.interpolate(sl.project(fp.centroid))
                 toward = (q.x, q.y)
             else:
-                q = alleys_u.exterior.interpolate(alleys_u.exterior.project(fp.centroid)) if not alleys_u.is_empty else fp.centroid
+                q = nearest_points(alleys_u, fp.centroid)[0] if not alleys_u.is_empty else fp.centroid
                 toward = (q.x, q.y)
             fx, fz, yaw, width, depth = rect_frame(b["footprint"], toward)
             kind, storeys = b.get("kind", "house"), int(b.get("storeys", 2))
@@ -274,7 +274,7 @@ def build(plan, block_ids):
         for it in items:
             if it["kind"] == "alley_house":
                 g = Polygon(it["geom"])
-                q = alleys_u.exterior.interpolate(alleys_u.exterior.project(g.centroid)) if not alleys_u.is_empty else g.centroid
+                q = nearest_points(alleys_u, g.centroid)[0] if not alleys_u.is_empty else g.centroid
                 mr = list(g.minimum_rotated_rectangle.exterior.coords)[:4]
                 ax, az, ayaw, aw, ad = rect_frame(mr, (q.x, q.y))
                 o["buildings"].append({"x": r2(ax), "z": r2(az), "yaw": r2(ayaw), "width": r2(aw), "depth": r2(ad), "height": r2(3.3 + rng.uniform(0, 1.6)), "storeys": 1,
@@ -306,7 +306,7 @@ def build(plan, block_ids):
             cx, cz, short_l, long_l, yaw_l = oriented(it["geom"])
             e = {"kind": k, "x": r2(cx), "z": r2(cz), "w": r2(short_l), "d": r2(long_l), "yaw": r2(yaw_l)}
             if k in ("garage", "carriage_house") and not alleys_u.is_empty and it.get("door") == "alley":
-                q = alleys_u.exterior.interpolate(alleys_u.exterior.project(Point(cx, cz)))
+                q = nearest_points(alleys_u, Point(cx, cz))[0]
                 ux, uz = unit(yaw_l)
                 if (q.x - cx) * ux + (q.y - cz) * uz < 0:
                     e["yaw"] = r2(yaw_l + 180)
@@ -350,7 +350,7 @@ def build(plan, block_ids):
     block_edge = {}
     for bid in block_ids:
         ls = [Polygon(l["outline"]) for l in lots if l.get("block") == bid]
-        block_edge[bid] = unary_union(ls + [alley_polys[a["id"]] for a in alleys if a.get("block") == bid]).buffer(0.3).buffer(-0.3).exterior
+        block_edge[bid] = unary_union(ls + [alley_polys[a["id"]] for a in alleys if a.get("block") == bid]).buffer(0.3).buffer(-0.3).boundary
     fence_jobs.sort(key=lambda j: FENCE_RANK.index(j[0].get("fence")) if j[0].get("fence") in FENCE_RANK else 99)
     done = Polygon()
     for l, lp, main, fl in fence_jobs:
