@@ -205,6 +205,8 @@ def draw_features(cv, a):
             cv.poly(Polygon(f["outline"]), fill={"yard": (176, 170, 160), "car_park": (150, 148, 146), "pad": (170, 150, 132)}[k], outline=(120, 114, 108))
         elif k in ("tank", "bins", "pile", "ruin"):
             cv.poly(Polygon(f["outline"]), fill={"tank": (140, 96, 76), "bins": (70, 66, 64), "pile": (150, 130, 104), "ruin": (150, 140, 130)}[k], outline=(70, 60, 54))
+        elif k == "car":
+            cv.poly(Polygon(f["outline"]), fill=(88, 98, 110), outline=(40, 44, 50))
         elif k in ("rails", "siding"):
             cv.line(f["points"], C["rail"], width=max(1, 0.7 * cv.S))
         elif k == "fence":

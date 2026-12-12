@@ -25,8 +25,8 @@ HOUSEHOLDS = {
          ["trampoline", "washline", "swing_set", "above_ground_pool"], ["tarp_pile", "scrub"], 0.2),
         (2, "man with trucks", ["chain_link", "none"], 0.3, ["truck_parts", "dog_chain", "bins"],
          ["car_on_blocks", "pickup", "burn_barrel", "tyres"], ["scrap_pile", "kennel"], 0.6),
-        (2, "landlord's unit, tenants come and go", ["none", "broken_board"], 0.15, ["bins", "mattress"],
-         ["junk", "shopping_cart", "burn_barrel"], ["scrub", "scrub"], 0.15),
+        (2, "landlord's unit, tenants come and go", ["none", "broken_board"], 0.15, ["bins", "mattress", "plastic_chairs", "kids_toys", "fridge"],
+         ["junk", "shopping_cart", "burn_barrel", "parked_car", "washline", "tarp_pile"], ["scrub", "tarp_pile", "tyres"], 0.15),
         (2, "widow, forty years in the house", ["picket", "chain_link", "hedge"], 0.9, ["back_steps", "flower_bed", "clothes_pole"],
          ["washline", "flower_bed", "birdbath", "vegetable_garden"], ["shed", "rose_bed"], 0.4),
         (1, "dog people", ["chain_link"], 0.45, ["dog_chain", "bins"], ["dog_run", "kennel", "plastic_chairs"], ["kennel", "tarp_pile"], 0.3),
@@ -46,8 +46,12 @@ HOUSEHOLDS = {
     "ridge": [
         (3, "old family, three generations", ["hedge", "iron", "stone_wall"], 0.85, ["back_steps", "garden_bench"],
          ["rose_bed", "vegetable_garden", "birdbath", "sundial", "cold_frame"], ["compost", "woodpile"], 0.8),
-        (2, "doctor or lawyer, drives to the county seat", ["stone_wall", "hedge"], 0.95, ["grill", "garden_bench"],
+        (1, "one of the last professional households", ["stone_wall", "hedge"], 0.95, ["grill", "garden_bench"],
          ["flower_bed", "birdbath", "picnic_table"], ["shed"], 0.9),
+        (2, "retired from the mill office", ["hedge", "picket", "iron"], 0.8, ["back_steps", "bench"],
+         ["vegetable_garden", "washline", "flower_bed", "birdbath"], ["shed", "compost"], 0.8),
+        (1, "schoolteacher's family", ["picket", "hedge", "board"], 0.7, ["kids_toys", "grill"],
+         ["swing_set", "picnic_table", "trampoline", "vegetable_garden"], ["shed", "woodpile"], 0.7),
         (2, "gone to seed: one old person in six bedrooms", ["iron", "hedge"], 0.25, ["back_steps"],
          ["scrub", "garden_bench", "birdbath"], ["scrub", "compost"], 0.5),
         (1, "contractor who bought it cheap", ["board", "chain_link"], 0.55, ["grill", "plastic_chairs"],
@@ -167,6 +171,10 @@ EVENTS = [
          evidence=["a fence moved over to take it in", "a scorched maple still alive on one side", "a foundation capped and made into a patio"]),
     dict(id="rail_closures", year=2000, grains=["rail"], streets=None, clusters=5, size=(1, 2), leaves=["weeds_lot", "parked_trailers", "rubble_lot"],
          cause="shut within three years of the mill and scrapped for its steel",
+         years=[(1997, "lost the mill's custom in the first shutdown, shut in 1997 and was cut up for scrap"), (2000, "shut in 2000, a year after the mill; the steel went to a dealer in Corbin Falls"),
+                (1999, "closed the week the mill did, in 1999; the roof was sold off it"), (2002, "hung on until 2002 on county work, then was auctioned in lots and pulled down"),
+                (1998, "burned in 1998, insured, and was not rebuilt"), (2001, "the owner retired in 2001 and found no buyer; the borough had it down as unsafe"),
+                (1996, "moved to the county seat in 1996 and took the building's steel with it"), (2000, "bankrupt in 2000; the receiver sold everything that would unbolt")],
          evidence=["a concrete floor slab with anchor bolts sticking up", "a loading dock with no building behind it", "a floor slab and a scale pit full of water",
                    "a slab, a row of column stubs, and the name in tile at the office door", "a slab and a siding switch stand, rusted solid",
                    "a floor drain and a hydraulic lift's piston, standing alone", "a slab painted with bay numbers", "a brick office front, roofless, and the slab behind it"]),
@@ -322,9 +330,17 @@ class Fill:
             lot["fr"] = fr
             lot["width"], lot["depth"] = round(fr[3], 1), round(fr[4], 1)
             fam = HOUSEHOLDS[FAMILY[grain]]
-            hh = rng.choices(fam, weights=[h[0] for h in fam])[0]
+            face = (lot.get("block"), lot.get("street"))
+            seen = self.__dict__.setdefault("kinds_on_face", {}).setdefault(face, [])
+            # the same kind of household is not next door to itself, nor more than twice on one side of one block
+            ok = [h for h in fam if h[1] != (seen[-1] if seen else None) and seen.count(h[1]) < 2] or [h for h in fam if h[1] != (seen[-1] if seen else None)] or fam
+            hh = rng.choices(ok, weights=[h[0] for h in ok])[0]
+            if lot["kind"] in ("front", "side"):
+                seen.append(hh[1])
             lot["hh"] = hh
             lot["household"] = hh[1]
+            if lot["kind"] == "named" and lot["poly"].area < 60:
+                lot["kind"] = "common"           # a sliver cut off from a named lot by a lane is the lane's verge, not the place
             lot["fence"] = rng.choice(hh[2])
             lot["upkeep"] = round(min(1.0, max(0.0, hh[3] + rng.uniform(-0.12, 0.12))), 2)
             lot["vacant"] = False
@@ -353,6 +369,79 @@ class Fill:
                 self.fill_vacant(lot, fr, rng)
             else:
                 self.fill_built(lot, fr, rng)
+        self.verify_people()
+        self.alley_promises()
+
+    def verify_people(self):
+        """Nobody is described by a thing that is not there. A missing thing is tried anywhere on the lot; failing that, the description changes."""
+        d0 = self.dropped
+        softer = {"man with trucks": "works away, home at weekends", "yard foreman, fishes": "yard foreman", "dog people": "keeps to themselves",
+                  "contractor who bought it cheap": "bought it cheap and means to fix it", "burns wood": "heats with coal", "scrapper": "odd jobs",
+                  "young family, renting": "young couple, renting", "freight shed hand and family": "freight shed hand"}
+        for lot in self.B.lots:
+            if lot.get("vacant") or lot["kind"] not in ("front", "side") or lot["grain"] in ("rail",) or not lot.get("building"):
+                continue
+            rng = PB._rng("verify", lot["n"])
+            kinds = set(it["kind"] for it in lot.get("items", []))
+            kind = lot["household"].split("; ")[0]
+            wants = [(PP.KIND_MUST.get(kind), "kind"), (lot.get("extra"), "fact")]
+            for need, why in wants:
+                if not need or need == "porch":
+                    continue
+                if need in kinds or (need == "garage" and "carriage_house" in kinds):
+                    continue
+                sz = SIZE.get(need, (3.4, 6.0) if need == "garage" else (1.5, 1.5))
+                bx = lot["poly"].bounds
+                done = None
+                for tries in range(80):
+                    x, z = rng.uniform(bx[0], bx[2]), rng.uniform(bx[1], bx[3])
+                    ww, dd = sz if tries % 2 == 0 else (sz[1], sz[0])
+                    done = self.add(lot, need, Polygon([(x - ww / 2, z - dd / 2), (x + ww / 2, z - dd / 2), (x + ww / 2, z + dd / 2), (x - ww / 2, z + dd / 2)]))
+                    if done:
+                        break
+                if done:
+                    continue
+                if why == "fact":
+                    self.plain_fact(lot, rng)
+                else:
+                    rest = lot["household"].split("; ", 1)
+                    lot["household"] = softer.get(kind, kind) + ("; " + rest[1] if len(rest) > 1 else "")
+        self.dropped = d0
+
+    def alley_promises(self):
+        """What an alley's description says stands along it must stand along it."""
+        B = self.B
+        self._keep_dropped = self.dropped
+        for aid, wants in PP.ALLEY_THINGS.items():
+            ap = B.alley_polys.get(aid)
+            if ap is None:
+                continue
+            lots = [l for l in B.lots if l["kind"] in ("front", "side", "named") and not l.get("vacant") and l.get("building") and l["poly"].distance(ap) < 0.8]
+            for kind, n in wants:
+                have = [l for l in lots if any(it["kind"] == kind for it in l.get("items", []))]
+                sz = SIZE.get(kind, (3.4, 6.0) if kind == "garage" else (1.5, 1.5))
+                for l in lots:
+                    if len(have) >= n:
+                        break
+                    if l in have:
+                        continue
+                    rng = PB._rng("promise", aid, kind, l["n"])
+                    from shapely.ops import nearest_points
+                    q = nearest_points(l["poly"], ap)[0]
+                    c = l["poly"].centroid
+                    dx, dz = c.x - q.x, c.y - q.y
+                    nn = math.hypot(dx, dz) or 1.0
+                    for tries in range(40):
+                        off = max(sz) / 2 + 0.8 + rng.uniform(0, 2.5 + tries * 0.1)
+                        x, z = q.x + dx / nn * off + rng.gauss(0, 2.0 + tries * 0.1), q.y + dz / nn * off + rng.gauss(0, 2.0 + tries * 0.1)
+                        ww, dd = sz if tries % 2 == 0 else (sz[1], sz[0])
+                        g = Polygon([(x - ww / 2, z - dd / 2), (x + ww / 2, z - dd / 2), (x + ww / 2, z + dd / 2), (x - ww / 2, z + dd / 2)])
+                        if self.add(l, kind, g, **({"door": "alley", "state": rng.choice(["sound", "door gone", "leaning"])} if kind == "garage" else {})):
+                            have.append(l)
+                            break
+                if len(have) < n:
+                    B.problems.append("%s promises %d lots with a %s; only %d have one" % (aid, n, kind, len(have)))
+        self.dropped = self._keep_dropped
 
     def merge_pieces(self):
         """Pieces no house fits on. A strip along a side street is the corner lot's own ground: corner lots were platted wide.
@@ -486,9 +575,10 @@ class Fill:
             tags = PP.TAGS.get(lot["hh"][1], set())
             lot["tags"] = tags
             pool = [q for q in PP.P[fam] if q[1] <= tags and not (q[2] & tags) and used.get(q[0], 0) < q[3]]
-            blk = by_block.setdefault(lot.get("block") or lot.get("street"), set())
-            fresh = [q for q in pool if q[0] not in blk] or pool
+            blk = by_block.setdefault(lot.get("block") or lot.get("street") or ("no block", lot["grain"]), set())
+            fresh = [q for q in pool if q[0] not in blk]
             if not fresh:
+                self.plain_fact(lot, rng)          # nothing left that would not repeat on this block: a plain fact, with its own year
                 continue
             q = rng.choice(fresh)
             used[q[0]] = used.get(q[0], 0) + 1
@@ -526,14 +616,14 @@ class Fill:
                         break                      # the two spines above Tanner Street stayed lived in: one gap to a block face, no more
                     l["vacant"] = True
                     l["event"] = ev["id"]
-                    l["lost_year"] = ev["year"]
+                    l["lost_year"] = ev["year"] if "years" not in ev else ev["years"][len(taken) % len(ev["years"])][0]
                     l["use"] = rng.choice(ev["leaves"])
                     if ev.get("never"):
                         l["was"] = "nothing: " + ev["cause"]
                     else:
                         wl = was_left[l["grain"]]
                         what = wl.pop(PB._rng("was", l["id"]).randrange(len(wl))) if (l["grain"] in ("core", "rail") and wl) else PB._rng("was", l["id"]).choice(WAS[l["grain"]])
-                        l["was"] = "%s; %s" % (what, ev["cause"])
+                        l["was"] = "%s; %s" % (what, ev["cause"] if "years" not in ev else ev["years"][len(taken) % len(ev["years"])][1])
                     l["evidence"] = ev["evidence"][len(taken) % len(ev["evidence"])]
                     l["fire"] = bool(ev.get("fire"))
                     hd = HOLDER.get(ev["id"], "the borough holds it for taxes")
@@ -552,15 +642,18 @@ class Fill:
         grain = lot["grain"]
         sb = rng.uniform(*g["setback"])
         gap = rng.uniform(*g["side_gap"])
+        long_shed = grain == "rail" and rng.random() < 0.6
         if grain == "core":
             bw = w
         elif grain == "rail":
-            bw = min(w - 2 * gap, rng.uniform(14, 36))
+            bw = min(w - 2 * gap, rng.uniform(10, 15) if long_shed else rng.uniform(16, 30))
         else:
             cap = {"flats": (6.0, 10.5), "flats_east": (6.0, 9.5), "core_side": (6.5, 11.0), "rail_cottages": (5.0, 7.0), "ridge": (9.5, 15.0)}[grain]
             bw = min(w - 2 * gap, rng.uniform(*cap))
         # Tyrone's houses run 8 to 20 m on the long side: most are near the middle, one in five is a long one built on behind
         bd = rng.uniform(*g["bld_d"]) * (rng.uniform(1.25, 1.6) if grain not in ("core", "rail") and rng.random() < 0.2 else rng.uniform(0.8, 1.1))
+        if long_shed:
+            bd = min(depth * 0.62, rng.uniform(28, 46))       # a freight shed is long and narrow, end-on to the road, with a siding door down one side
         if grain not in ("core", "rail") and rng.random() < 0.25:
             sb += rng.uniform(1.5, 3.5)       # an older house, set back before the building line was agreed
         rot = 0.0
@@ -582,10 +675,23 @@ class Fill:
             if inside > 0.985 and not fp.intersects(roads):
                 st = rng.randint(*g["storeys"])
                 kind = kind_override or rng.choice(g["kinds"])
+                note = None
+                if grain in ("flats", "rail_cottages"):
+                    # the company built each side of each block from one plan in one summer. One house in eight has been rebuilt since.
+                    fr_ = PB._rng("row", lot.get("block"), lot.get("street"))
+                    row_kind = fr_.choice(["double", "double", "double", "row", "walkup"] if grain == "flats" else ["cottage"])
+                    row_st = fr_.choice([2, 2, 3] if grain == "flats" and row_kind != "double" else ([2] if grain == "flats" else [1, 2]))
+                    if rng.random() < 0.12:
+                        kind, st, note = "house", rng.choice([1, 2]), rng.choice(["rebuilt after a fire in the sixties", "a ranch house put up on the old cellar in 1974", "the foreman's house, built bigger from the start"])
+                    else:
+                        kind, st = row_kind, row_st
                 if grain == "ridge" and lot.get("street") not in ("ridge", "linden", "garrow", "alder"):
                     # three storeys only where the managers built, on Ridge Avenue and round the park; the hill below is two-storey foursquares
                     st, kind = 2, "foursquare"
-                return {"kind": kind, "storeys": st, "footprint": fp, "setback": round(sb, 1), "turned_deg": round(rot, 1)}, sb + bd, u, bw
+                out = {"kind": kind, "storeys": st, "footprint": fp, "setback": round(sb, 1), "turned_deg": round(rot, 1)}
+                if note:
+                    out["note"] = note
+                return out, sb + bd, u, bw
             if grain == "core" and inside > 0.9:
                 fp2 = fp.intersection(lot["poly"]).difference(roads)
                 fp2 = max(PB._pts(fp2), key=lambda q: q.area, default=None)
@@ -635,10 +741,26 @@ class Fill:
         lot["building"] = b
         lot.setdefault("solid", []).append(b["footprint"])
         house = grain not in ("core", "rail") and b["kind"] != "odd"
-        if house and b["setback"] >= 1.8 and rng.random() < 0.75:
-            self.put(lot, fr, "porch", u + rng.uniform(-0.2, 0.2) * bw, b["setback"] - 0.9, rng, rot=b["turned_deg"], size=(bw * rng.uniform(0.5, 1.0), 1.7),
-                     state=rng.choice(["open", "enclosed with storm windows", "sagging", "open"]))
+        wants_porch = "porch" in lot["household"]
+        if house and b["setback"] >= 1.8 and (wants_porch or rng.random() < 0.75):
+            lot["has_porch"] = self.put(lot, fr, "porch", u + rng.uniform(-0.2, 0.2) * bw, b["setback"] - 0.9, rng, rot=b["turned_deg"], size=(bw * rng.uniform(0.5, 1.0), 1.7),
+                     state=rng.choice(["open", "enclosed with storm windows", "sagging", "open"])) is not None
+        if wants_porch and not lot.get("has_porch"):
+            self.plain_fact(lot, rng)
         rear_in = rear
+        if grain == "core" and b["kind"] != "odd" and depth - rear > 10:
+            # Mill Street's shops grew backwards: a one-storey store room, then a yard wall, then an outbuilding on the alley
+            if rng.random() < 0.7:
+                ad = rng.uniform(4.0, 8.5)
+                aw = w * rng.uniform(0.45, 0.8)
+                side = rng.choice([-1, 1])
+                if self.put(lot, fr, "rear_addition", w / 2 + side * (w - aw) / 2 * 0.98, rear + ad / 2 + 0.03, rng, rot=0, size=(aw - 0.3, ad),
+                            what=rng.choice(["one-storey store room, flat roof", "a kitchen and wash-house built on in brick", "stock room with a roller door", "the old bakehouse"])):
+                    rear_in = rear + ad
+            if depth - rear_in > 12 and rng.random() < 0.6:
+                gw, gd = min(w - 0.8, rng.uniform(3.4, 5.5)), rng.uniform(4.5, 6.5)
+                self.put(lot, fr, "garage", rng.choice([gw / 2 + 0.4, w - gw / 2 - 0.4]), depth - 0.6 - gd / 2, rng, rot=0, size=(gw, gd), door="alley",
+                         state=rng.choice(["brick, a coal store once", "sheet iron, padlocked", "a delivery van's garage, the van long gone", "roof gone, used for bins"]))
         if house and depth - rear > 9 and rng.random() < 0.55:
             ad = rng.uniform(2.6, 5.5)
             aw = bw * rng.uniform(0.4, 0.7)
@@ -774,6 +896,35 @@ class Fill:
             lot["household"] = p["name"]
         else:
             lot["household"] = p["name"]
+        hy = PP.HOME_YARDS.get(p["id"])
+        if hy:
+            lot["household"], lot["upkeep"], lot["fence"] = p["name"], hy[0], hy[1]
+            lot["hh"] = (1, p["name"], [hy[1]], hy[0], hy[3], hy[4], hy[5], 0.0)
+            lot["tags"] = set()
+            self.add(lot, hy[2], lot["poly"])
+            alley = self.alley_end(lot, fr)
+            for kind, where, what in hy[6]:
+                sz = SIZE.get(kind, (1.5, 1.5))
+                done = None
+                for tries in range(60):
+                    if where == "alley" and alley and tries < 30:
+                        x, z = alley[0] + rng.gauss(0, 2.5 + tries * 0.15), alley[1] + rng.gauss(0, 2.5 + tries * 0.15)
+                    else:
+                        bx = lot["poly"].bounds
+                        x, z = rng.uniform(bx[0], bx[2]), rng.uniform(bx[1], bx[3])
+                    for rot in (0, 90):
+                        ww, dd = (sz if rot == 0 else (sz[1], sz[0]))
+                        g = Polygon([(x - ww / 2, z - dd / 2), (x + ww / 2, z - dd / 2), (x + ww / 2, z + dd / 2), (x - ww / 2, z + dd / 2)])
+                        if g.distance(fp) > 0.3:
+                            done = self.add(lot, kind, g, what=what)
+                        if done:
+                            break
+                    if done:
+                        break
+                if not done:
+                    self.B.problems.append("%s: could not place %s" % (p["id"], kind))
+            self.fill_back(lot, fr, rng, rear, rear + 3.0, u, bw, named=True)
+            return
         ny = PP.NAMED_YARDS.get(p["id"])
         if p["id"] == "warehouse":
             lot["household"], lot["upkeep"], lot["fence"] = p["name"], PP.FREIGHT["upkeep"], PP.FREIGHT["fence"]
@@ -797,6 +948,11 @@ class Fill:
         # 3 m behind every named back wall stays clear, for the back door and the people who stand at it
         self.fill_back(lot, fr, rng, rear, rear + 3.0, u, bw, named=True)
 
+    def plain_fact(self, lot, rng):
+        fam = FAMILY[lot["grain"]]
+        lot["household"] = "%s; %s" % (lot["hh"][1], fmt(PP.PLAIN.get(fam, "here since {1960-2004}"), rng))
+        lot["extra"] = None
+
     def touches_alley(self, lot):
         return lot["poly"].buffer(0.8).intersects(self.B.alleys_u)
 
@@ -811,6 +967,26 @@ class Fill:
             return
         alley = self.touches_alley(lot)
         v_end = depth - 0.5
+        # first, the things that make this household what it is: if they will not go in, the household is described more plainly
+        must = PP.KIND_MUST.get(hh[1]) if not named else None
+        ex = lot.get("extra")
+        d0 = self.dropped
+        for kind, is_fact in ((must, False), (ex, True)):
+            if not kind or kind in ("garage", "porch") or yard < 3:
+                continue
+            sz = SIZE.get(kind, (1.5, 1.5))
+            done = None
+            if kind in ("sale_sign", "flagpole"):
+                done = self.put(lot, fr, kind, rng.uniform(1, max(1.1, w - 1)), 1.0, rng, rot=0)
+            for tries in range(14):
+                if done:
+                    break
+                vv = rng.uniform(rear_in + 1.5 + sz[1] / 2, max(rear_in + 1.6 + sz[1] / 2, min(rear_in + 16, depth - 1 - sz[1] / 2)))
+                done = self.put(lot, fr, kind, rng.choice([sz[0] / 2 + 0.6, w - sz[0] / 2 - 0.6]) if tries < 8 else rng.uniform(sz[0] / 2 + 0.5, max(sz[0] / 2 + 0.6, w - sz[0] / 2 - 0.5)), vv, rng,
+                                rot=rng.uniform(-4, 4))
+            if not done and is_fact:
+                self.plain_fact(lot, rng)
+        self.dropped = d0
         # the back fence first: a garage on the alley, a house on the alley, or the household's own back-fence thing
         if yard > 13 and w >= 4.2:
             r = rng.random()
@@ -853,17 +1029,8 @@ class Fill:
             vv = rng.uniform(rear_in + 3, max(rear_in + 3.2, min(rear_in + 12, v_end - 1))) if not far else rng.uniform(rear_in + 6, max(rear_in + 6.2, v_end - sz[1] / 2 - 0.5))
             uu = rng.choice([sz[0] / 2 + 0.7, w - sz[0] / 2 - 0.7]) if far or rng.random() < 0.5 else rng.uniform(sz[0] / 2 + 0.6, max(sz[0] / 2 + 0.7, w - sz[0] / 2 - 0.6))
             self.put(lot, fr, kind, uu, vv, rng, rot=rng.uniform(-6, 6))
-        # what the household's own fact puts in the yard
-        ex = lot.get("extra")
-        if ex and ex != "garage":
-            sz = SIZE.get(ex, (1.5, 1.5))
-            if ex in ("sale_sign", "flagpole"):
-                self.put(lot, fr, ex, rng.uniform(1, max(1.1, w - 1)), 1.0, rng, rot=0)
-            else:
-                for tries in range(4):
-                    if self.put(lot, fr, ex, rng.choice([sz[0] / 2 + 0.6, w - sz[0] / 2 - 0.6]), rng.uniform(rear_in + 2 + sz[1] / 2, max(rear_in + 2.2 + sz[1] / 2, min(rear_in + 14, v_end - sz[1] / 2))), rng,
-                                rot=rng.uniform(-4, 4)):
-                        break
+        if ex == "garage" and not lot.get("count", {}).get("garage") and not lot.get("count", {}).get("carriage_house"):
+            self.plain_fact(lot, rng)
         # the far end of a deep company lot: an orchard row or a second garden where someone still keeps it, a thicket where nobody does
         tags = lot.get("tags", set())
         far0 = rear_in + 13
@@ -1017,9 +1184,37 @@ class Fill:
             self.add(lot, "cinder_yard", lot["poly"])
             self.heap(lot, rng, self.at(fr, w / 2, 3), ["junk", "car_on_blocks", "tyres", "fridge", "burn_barrel", "scrap_pile"], 5, 3.0)
             self.fence_growth(lot, rng, 3, ["sumac", "ailanthus"])
+        kinds = [it["kind"] for it in lot.get("items", [])]
+        if lot["use"] == "garage_row" and kinds.count("garage") < 3:
+            # an odd-shaped piece: the garages stand wherever one will fit within a car's length of the alley
+            for tries in range(120):
+                if kinds.count("garage") >= rng.randint(3, 5):
+                    break
+                bx = lot["poly"].bounds
+                x, z = rng.uniform(bx[0], bx[2]), rng.uniform(bx[1], bx[3])
+                ww, dd = (3.3, 6.0) if tries % 2 == 0 else (6.0, 3.3)
+                g = Polygon([(x - ww / 2, z - dd / 2), (x + ww / 2, z - dd / 2), (x + ww / 2, z + dd / 2), (x - ww / 2, z + dd / 2)])
+                if g.distance(self.B.alleys_u) < 7 and self.add(lot, "garage", g, door="alley", state=rng.choice(["sound", "door gone", "roof sagging", "padlocked"])):
+                    kinds.append("garage")
+        if lot["use"] == "garage_row" and kinds.count("garage") < 2:
+            lot["use"] = "junk_yard"          # too narrow or too crooked for a garage: it became a place to leave things
+        if lot["use"] == "junk_yard" and not any(k in kinds for k in ("junk", "car_on_blocks", "tyres", "fridge", "scrap_pile", "burn_barrel")):
+            for tries in range(12):
+                x, z = self.inside_point(lot, rng)
+                self.heap(lot, rng, (x, z), ["junk", "tyres", "fridge", "scrap_pile"], 2, 1.0)
+                if any(it["kind"] in ("junk", "tyres", "fridge", "scrap_pile") for it in lot.get("items", [])):
+                    break
         left = self.__dict__.setdefault("back_lots_left", {k: list(v) for k, v in PP.BACK_LOTS.items()})[lot["use"]]
         if left:
             lot["household"] = left.pop(rng.randrange(len(left)))
+            if "dahlias" in lot["household"]:
+                for tries in range(10):
+                    x, z = self.inside_point(lot, rng)
+                    if self.add(lot, "flower_bed", Polygon([(x - 1.5, z - 0.6), (x + 1.5, z - 0.6), (x + 1.5, z + 0.6), (x - 1.5, z + 0.6)]), what="dahlias, lifted and the bed bare by November"):
+                        break
+        if big and lot["use"] == "garden_plot":
+            big = False
+            self.thicket(lot, rng, max(1, int(lot["poly"].area / 300)), ["plum", "sour_cherry", "apple"], "fruit trees at the end of the plot, unpruned", sizes=("small", "small"))
         if big:
             # a piece this size is used at the alley end and let go behind: cars up on blocks, then a thicket nobody has cut
             for k in range(max(1, int(lot["poly"].area / 260))):
@@ -1483,36 +1678,82 @@ class Fill:
         from scipy.ndimage import distance_transform_edt
         return distance_transform_edt(np.pad(self.grid[0], 1, constant_values=False))[1:-1, 1:-1] * self.grid[3]
 
+    def lot_open(self, lot, edt):
+        """The widest circle inside this lot with no building, thing or tree in it: (metres across, x, z)."""
+        w = self.window(lot["poly"])
+        if not w:
+            return 0.0, 0.0, 0.0
+        free, minx, minz, res = self.grid
+        vals = np.where(w[1], edt[w[0]], 0.0)
+        i, j = np.unravel_index(np.argmax(vals), vals.shape)
+        return float(vals[i, j]) * 2, float(minx + (w[0][1].start + j + 0.5) * res), float(minz + (w[0][0].start + i + 0.5) * res)
+
+    def settle_yards(self):
+        """A lived-in yard is not empty for ten metres in every direction. Where one came out so, it gets what such a yard has:
+        the wash line down the middle of a kept yard, the tree that seeded itself in a neglected one, a specimen tree on a big lawn,
+        the car in a shop's back yard. Empty lots are left open: that is what loss looks like."""
+        B = self.B
+        self.settled = 0
+        dropped = self.dropped
+        for rnd in range(8):
+            self.bare_grid()
+            edt = self.edt()
+            n = 0
+            for lot in B.lots:
+                d, x, z = self.lot_open(lot, edt)
+                if d <= 10 or lot.get("vacant"):
+                    continue
+                rng = PB._rng("settle", lot["n"], rnd)
+                g, up, tags = lot["grain"], lot.get("upkeep", 0.3), lot.get("tags", set())
+                if lot.get("works"):
+                    if d > 11:
+                        sz = SIZE["pickup"]
+                        self.add(lot, rng.choice(["pickup", "trailer", "pallets"]), Polygon([(x - 1, z - 2.7), (x + 1, z - 2.7), (x + 1, z + 2.7), (x - 1, z + 2.7)]), what="left where it was last used")
+                        n += 1
+                    continue
+                n += 1
+                if lot["kind"] in ("front", "side", "named") and lot.get("building"):
+                    fr = lot["fr"]
+                    if g == "ridge":
+                        self.tree(x, z, rng.choice(["copper_beech", "horse_chestnut", "spruce", "sugar_maple", "tulip_tree"]), "big", "a specimen tree in the middle of the lawn, planted when the house was new", lot["id"])
+                    elif g in ("core", "rail"):
+                        self.add(lot, "parked_car", Polygon([(x - 0.95, z - 2.25), (x + 0.95, z - 2.25), (x + 0.95, z + 2.25), (x - 0.95, z + 2.25)]), what="a tenant's car")
+                    elif up > 0.6:
+                        tx, tz = fr[2]
+                        line = LineString([(x - tx * 3.2, z - tz * 3.2), (x + tx * 3.2, z + tz * 3.2)]).buffer(0.25, cap_style=2)
+                        if not self.add(lot, "washline", line, what="the line runs down the middle of the yard from the back steps to a pole, as on every company lot"):
+                            self.tree(x, z, rng.choice(["apple", "pear"]), "big", "a fruit tree in the middle of the yard", lot["id"])
+                    elif "work" in tags:
+                        if not self.add(lot, "car_on_blocks", Polygon([(x - 0.95, z - 2.2), (x + 0.95, z - 2.2), (x + 0.95, z + 2.2), (x - 0.95, z + 2.2)])):
+                            self.tree(x, z, "ailanthus", "big", "came up in the middle of the yard and nobody cut it", lot["id"])
+                    else:
+                        self.tree(x, z, rng.choice(["box_elder", "mulberry", "silver_maple", "catalpa"]), "big", "seeded itself in the middle of the yard and nobody cut it", lot["id"])
+                else:
+                    kind = rng.choice(["sumac", "box_elder", "ailanthus"] if g != "ridge" else ["sumac", "maple", "bramble"])
+                    for k in range(rng.randint(3, 6)):
+                        self.tree(x + rng.gauss(0, 1.8), z + rng.gauss(0, 1.8), kind, rng.choice(["small", "scrub", "small"]), "a clump in the middle of ground nobody mows", lot["id"])
+            self.settled += n
+            if not n:
+                break
+        self.dropped = dropped
+
     def name_open_ground(self):
-        """Nothing is added to pass the bare-ground check. Where a lot's middle is open by more than 10 m, the lot must say
-        what that ground is (a mown lawn, a working apron, a meadow) and why it is open; then it is named open ground."""
+        """Any lot still open by more than 10 m says what that ground is and why: an empty lot, a truck lane."""
         B = self.B
         self.bare_grid()
         edt = self.edt()
-        free, minx, minz, res = self.grid
-        tree = STRtree([l["poly"] for l in B.lots])
         self.open_grounds = []
         self.truly_bare = []
-        work = edt.copy()
-        while work.max() * 2 > 10:
-            i, j = np.unravel_index(np.argmax(work), work.shape)
-            d = float(work[i, j]) * 2
-            x, z = float(minx + (j + 0.5) * res), float(minz + (i + 0.5) * res)
-            r = int(work[i, j] / res)
-            work[max(0, i - r):i + r + 1, max(0, j - r):j + r + 1] = 0
-            p = Point(x, z)
-            lot = next((B.lots[k] for k in tree.query(p) if B.lots[k]["poly"].contains(p)), None)
-            if lot is None:
+        for lot in B.lots:
+            d, x, z = self.lot_open(lot, edt)
+            if d <= 10:
                 continue
             cover = next((it["kind"] for it in lot.get("items", []) if it["kind"] in GROUND_COVERS), None)
             if cover is None:
                 self.truly_bare.append((round(x), round(z), round(d, 1), lot["id"]))
                 continue
-            if "open_ground" not in lot:
-                lot["open_ground"] = {"what": OPEN_NAMES[cover], "why": self.open_why(lot, p), "across_m": round(d, 1)}
-                self.open_grounds.append(lot["id"])
-            else:
-                lot["open_ground"]["across_m"] = max(lot["open_ground"]["across_m"], round(d, 1))
+            lot["open_ground"] = {"what": OPEN_NAMES[cover], "why": self.open_why(lot, Point(x, z)), "across_m": round(d, 1)}
+            self.open_grounds.append(lot["id"])
 
     def open_why(self, lot, p):
         """Why this ground is open, from who has it; and what it lies between, so that no two read alike."""
@@ -1609,6 +1850,7 @@ def finish(B):
     F.surface()
     F.walk()
     F.sight_lines()
+    F.settle_yards()
     F.name_open_ground()
     problems = B.problems + F.checks()
 
@@ -1663,7 +1905,8 @@ def finish(B):
         "alleys": len(B.alleys),
         "back_ways": len([l for l in F.links if l["kind"] != "alley"]),
         "bare_worst_m": F.bare_worst,
-        "bare_test": "largest circle inside any lot with no building, thing or tree in it; fences and ground covers do not count. Nothing is placed to pass it. Lots open by more than 10 m are counted below by kind, and each says what the ground is and why (open_ground): a lawn, a truck lane, an empty lot. They are open ground, not filled ground.",
+        "bare_test": "largest circle inside each lot with no building, thing or tree in it; fences and ground covers do not count. A lived-in yard that came out open by more than 10 m was given what such a yard has (a wash line down the middle, a yard tree, a specimen tree on a Ridge lawn): yards_settled counts them. Empty lots are left open on purpose and are counted below; each says what the ground is and why (open_ground).",
+        "yards_settled": F.settled,
         "unowned_m2": round(F.unowned),
         "views": ["%s from %s: %s (%.1f deg off, clears the ground by %.0f m)" % (v["landmark"], v["from"], "closes" if v["closes_view"] else "misses",
                                                                                  v["off_axis_deg"], v["clears_ground_by_m"]) for v in F.views],

@@ -247,7 +247,7 @@ place(id="stop_park", name="Park gate stop", district="ridge", street="linden", 
 place(id="church", name="St. Brigid's", district="ridge", street="ridge", at=-104, side="north", frontage=18, depth=30, storeys=2,
       public=True, hours="Mass Sunday 10:00, open for funerals", note="At the head of Garrow Street, so its steeple closes the view all the way up from the school. Cemetery beside it, running up into the woods.")
 place(id="ridge_lookout", name="Ridge lookout", district="ridge", street="ridge", at=200, side="south", kind="spot", prop="bench", public=True,
-      note="Bench on the overlook, the one gap in Ridge Avenue's south side, where the Voss house burned. Looks down over the mill and the emptied south-east: the stack, the yard floodlights, the tannery chimney, Tanner Hill. The houses on Laurel Street hide Mill Street's doors; for those, stand at the top of the church steps.")
+      note="Bench on the overlook, the one gap in Ridge Avenue's south side, where the Voss house burned. Looks down over the mill and the emptied south-east: the stack, the school roof, the tannery chimney, Tanner Hill. The houses on Laurel Street hide Mill Street's doors; no one place sees the whole town. The top of the church steps looks straight down Court Street to the waterworks.")
 
 
 # Homes added with the later batches of locals (ids as the game already uses them)
@@ -471,7 +471,10 @@ AREAS = [
     {"id": "water_tower", "name": "Water tower", "district": "ridge", "kind": "landmark", "outline": [[94, 328], [118, 328], [118, 348], [94, 348]],
      "walkable": False, "contents": ["HARLAN MILLS in faded letters", "a locked ladder"], "why": "On the top of the ridge on Pell Street's line, so it closes the view north up Pell and Alder."},
     {"id": "back_lot", "name": "Back lot behind the Garrow Street flats", "district": "core", "kind": "lot", "outline": [[-94, 20.5], [-78, 20.5], [-78, 34], [-94, 34]],
-     "walkable": True, "contents": ["the dead '97 Corolla", "bins", "a washing line"], "note": "Reached from Garrow Street and from Lamplight Alley."},
+     "walkable": True, "contents": ["the dead '97 Corolla", "bins", "a washing line"],
+     "features": [{"kind": "car", "id": "dead_corolla", "what": "Tyler's '97 Corolla, dead since March: a flat tyre, leaves on the windscreen", "outline": [[-92.6, 27.5], [-90.7, 27.5], [-90.7, 32.0], [-92.6, 32.0]]},
+                  {"kind": "bins", "id": "back_lot_bins", "what": "Four bins against the flats' back wall", "outline": [[-88.5, 21.0], [-84.5, 21.0], [-84.5, 22.0], [-88.5, 22.0]]},
+                  {"kind": "wall", "id": "back_lot_washline", "what": "The flats' one washing line, from the back stair to a pole", "points": [[-82, 22], [-80, 32.5]]}], "note": "Reached from Garrow Street and from Lamplight Alley."},
     {"id": "south_meadow", "name": "The bottoms", "district": "flats", "kind": "meadow",
      "outline": [[-104, -335], [104, -335], [104, -343], [258, -334], [282, -400], [270, -416], [-160, -424], [-250, -396], [-272, -300], [-190, -317]], "walkable": True,
      "why": "Below Furnace Street the ground drops to Tanner Run's ditch. Too wet to build on, so it was left as rough meadow.",
@@ -505,7 +508,7 @@ AREAS = [
          {"kind": "wall", "id": "voss_terrace_2", "what": "The lowest terrace wall, on Laurel Street", "points": [[182, 214], [200, 219], [218, 229]], "layer": "L4"},
          {"kind": "bench", "id": "overlook_bench", "what": "A bench at the lip, put there by the Rotary in 1990", "at": [206, 256], "layer": "L7"},
      ],
-     "contents": ["a bench", "the Voss house's stone steps and cellar hole", "sumac on the slope below", "the stack, the yard floodlights, the school roof, the tannery chimney and Tanner Hill in view; Mill Street's roofs, but not its doors"]},
+     "contents": ["a bench", "the Voss house's stone steps and cellar hole", "sumac on the slope below", "the stack, the school roof, the tannery chimney and Tanner Hill in view; Mill Street and the steeple are hidden by the houses on Laurel Street"]},
     {"id": "tannery_ruin", "name": "The tannery ruin", "district": "flats", "kind": "ruin", "outline": [[-122, -352], [-92, -350], [-90, -372], [-120, -376]],
      "walkable": True, "layer": "L1",
      "why": "The tannery that named Tanner Street stood on Tanner Run at the foot of what became Garrow Street. Its square brick chimney is still up, and closes the view south down Garrow.",

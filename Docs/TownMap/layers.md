@@ -28,7 +28,17 @@ Step 3 of `Docs/playbooks/town-map.md`. Taken from the history in `Docs/Town/har
 | West Furnace Street swinging 20 degrees to Depot Road | L3 | Pushed through for the coal trucks; it had to meet a road that was already there at that road's angle. |
 | The waterworks at the foot of Court Street | L3 | The company pumped spring water from the low ground up to the tower on the ridge. Its window faces up the street it served. |
 | The Furnace Street gardens | L3 | Let to mill hands in 1917 on ground too wet to build. |
-| Lowell Street and the east cross streets 4 degrees off the grid | L5 | The 1926 addition's last unsold lots | 1926 | 8 | Kerb, hydrant, a surveyor's pin, goldenrod, the old field hedge. Never built on. |
+| Lowell Street and the east cross streets 4 degrees off the grid | L5 | The 1926 addition was squared to the turnpike, which the grid never was. Nothing east of Lowell was ever staked. |
+| The salt shed at the foot of Pell, the spoil bank by the bypass, the mill car park | L6 | County and highway works of the car age, put on the cheapest ground. |
+| The overlook where the Voss house burned (1987) | L7 | The one gap in Ridge Avenue's south side. |
+
+## The losses, dated
+
+Loss is fifteen events, not a percentage. Each takes neighbouring lots and leaves its own evidence; every empty lot in the data names its event (`event`, `lost_year`, `was`, `evidence`). The mill shut first in 1995 and for good in 1999.
+
+| Event | Year | Lots | What it left |
+| --- | --- | --- | --- |
+| The 1926 addition's last unsold lots | 1926 | 8 | Kerb, hydrant, a surveyor's pin, goldenrod, the old field hedge. Never built on. |
 | The June flood | 1972 | 4 | The lowest houses on Furnace Street East bought out: willows thirty years tall and rank grass. |
 | The hamburger franchise that never came | 1979 | 1 | A kerb cut, a concrete pad and a sign pole on Mill Street. |
 | Two cottages by the tracks that burned together | 1983 | 2 | A chimney base in brambles, side by side. |
@@ -62,10 +72,18 @@ Ridge Avenue runs on a shelf 8 m above the slope below it. Above the park the sh
 
 ## Who is behind each door
 
-A household is a kind (retired mill hand, young family renting, railway pensioner) plus one fact, written in `Docs/Town/plan_people.py`. Each fact says which kinds it fits (a renter does not have "the deed framed in the hall"), how many times it may be used in the town (anything "the last" or "the only" is used once), and what it puts in the yard (pigeons bring a loft, a roofer brings ladders and a truck). No fact repeats within a block. Adding a household is one line of writing.
+A household is a kind (retired mill hand, young family renting, railway pensioner) plus one fact, written in `Docs/Town/plan_people.py`. Each fact says which kinds it fits (a renter does not have "the deed framed in the hall"), how many times it may be used in the town (anything "the last" or "the only" is used once), and what it puts in the yard (pigeons bring a loft, a roofer brings ladders and a truck). No fact repeats within a block; when nothing fitting is left, the household gets a plain fact with its own year. Adding a household is one line of writing.
 
 Every rail-side lot is one named business with its own stock, laid out by its work: a gate, a lane from the gate to the door, the stock in rows off the lane, a heap in a back corner. Named places that are not homes keep what their work leaves (Dale's has cars and tyres, the school a hoop and a bike rack).
 
 ## Open ground, counted
 
-Nothing is placed to make a yard look full. Lots whose middle is open by more than 10 m are counted in the data by kind (`stats.lots_open_by_more_than_10m`): 40 lived-in house lots (widest 18 m: lawns and let-go yards), 21 Ridge lawns, 17 working yards (widest 21 m: truck lanes), 59 empty lots, 9 verges and margins. Each says what the ground is, why it is open and what it lies between.
+A lived-in yard is not empty for ten metres in every direction. Where one came out so, it was given what such a yard has, by who lives there: the wash line down the middle of a kept company yard, the tree that seeded itself in a neglected one, a specimen tree on a Ridge lawn, a car behind a shop (`stats.yards_settled`). What is still open by more than 10 m is counted by kind in `stats.lots_open_by_more_than_10m`: the empty lots, which are left open on purpose because that is what loss looks like, and the truck lanes of some working yards. Each says what the ground is, why it is open and what it lies between.
+
+## What the text says is on the ground
+
+Three checks keep the words and the drawing together. A household kind always has the thing that makes it that kind (a man with trucks has a truck); a fact that brings a thing (pigeons, a ramp, a porch) is dropped for a plain one if the thing will not fit. What an alley's description promises stands along it (grape arbors on Cherry Alley, wash lines on Coke Alley) is placed on the lots that touch it, and the run fails if it cannot be. The locals' own lots are written by hand in `plan_people.py` (`HOME_YARDS`): Dot Hanrahan's wash line on Tenth Alley, the Novaks' boat and dog on Plum Alley, the deputy's cruiser on Slag Alley, Kessler's lumber racks, Tyler's dead Corolla in the back lot.
+
+Each side of each company block is one house type built in one summer, with about one house in eight rebuilt since; the 1926 addition east of Pell, sold lot by lot, is mixed.
+
+No one place sees the whole town. The overlook sees the mill stack, the school roof, the tannery chimney and Tanner Hill; the top of the church steps sees the war memorial, straight down Court Street to the waterworks, the stack and Tanner Hill. Mill Street's doors are seen only from Mill Street.

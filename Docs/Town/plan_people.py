@@ -21,7 +21,9 @@ TAGS = {
     "cut into two flats": {"rent"},
     "widower, lets it go": {"own", "old", "alone"},
     "old family, three generations": {"own", "old"},
-    "doctor or lawyer, drives to the county seat": {"own", "prof"},
+    "one of the last professional households": {"own", "prof"},
+    "retired from the mill office": {"own", "old"},
+    "schoolteacher's family": {"own", "kids"},
     "gone to seed: one old person in six bedrooms": {"own", "old", "alone"},
     "contractor who bought it cheap": {"own", "work"},
     "boarded up, the bank's": {"empty"},
@@ -127,7 +129,7 @@ P = {
         ("a nurse at the county hospital, gone by five", set(), {"old"}, 2, None),
         ("two students from the community college", {"rent"}, set(), 1, None),
         ("back from thirty years in Pittsburgh", {"own"}, set(), 2, None),
-        ("his wife is at the county home; he visits daily", {"alone"}, set(), 1, None),
+        ("his wife is at the county home; he visits daily", {"own"}, {"alone", "work"}, 1, None),
         ("a pool table in the front room", set(), {"old"}, 1, None),
         ("rent paid on time, in cash", {"rent"}, set(), 3, None),
         ("a flag on the porch, lit at night", {"own"}, set(), 3, "flagpole"),
@@ -250,21 +252,21 @@ WAS = {
     "core_side": ["a frame house", "a boarding house", "a double with a dentist's office in front", "a frame house"],
     "flats": ["a company double", "a three-storey walk-up", "a company double", "a double, one half empty for years", "a row of three"],
     "flats_east": ["a frame house", "a double", "a bungalow", "a frame house with a shop front added"],
-    "rail": ["Stoltz Plumbing Supply", "a coal dealer's shed and trestle", "Keystone Machine, a six-man shop", "a truck garage", "the ice plant",
+    "rail": ["Reese Heating and Sheet Metal", "a coal dealer's shed and trestle", "Allegheny Tool, a six-man machine shop", "a truck garage", "the ice plant",
              "a feed and grain store", "a wholesale grocer's warehouse", "a bottling works", "a planing mill", "a scrap dealer's shed"],
     "rail_cottages": ["a railway cottage"], "ridge": ["a twelve-room house"],
 }
 
 # Working yards. One business per rail lot, used once. `row` is what stands in lines; `p` is how full the lines are.
 BUSINESSES = [
-    dict(name="Corbin Towing: the county's impound yard", blocks=["rail_2", "rail_3"], building="shed", state="working", upkeep=0.5, fence="chain_link_wire",
+    dict(name="Corbin Towing: the county's impound yard", blocks=["rail_2"], building="shed", state="working", upkeep=0.5, fence="chain_link_wire",
          door=["oil_drums", "bins"], row="towed_car", p=0.78, heap=["tyres", "scrap_pile"], extra=["light_pole", "kennel", "tow_truck"],
          open="the lane the tow truck backs down"),
-    dict(name="Pruitt Salvage's overflow yard: wrecks waiting for the crusher", blocks=["rail_3", "rail_2"], building="shed", state="working", upkeep=0.3, fence="board",
+    dict(name="Pruitt Salvage's overflow yard: wrecks waiting for the crusher", blocks=["rail_3"], building="shed", state="working", upkeep=0.3, fence="board",
          door=["oil_drums", "tyres"], row="wreck_stack", p=0.72, heap=["scrap_pile", "tyres"], extra=["light_pole"], open="the forklift's lane between the stacks"),
     dict(name="Hrabak Hauling: two trucks left of nine", blocks=None, building="shed", state="failing", upkeep=0.45, fence="chain_link_wire",
          door=["oil_drums", "pallets"], row="trailer", p=0.5, heap=["tyres", "pallets"], extra=["light_pole", "pickup"], open="room to swing a tractor and trailer"),
-    dict(name="D and R Auto Body", blocks=None, building="shed", state="working", upkeep=0.45, fence="chain_link_wire",
+    dict(name="D and R Auto Body", blocks=["depot_north"], building="shed", state="working", upkeep=0.45, fence="chain_link_wire",
          door=["oil_drums", "bins"], row="parked_car", p=0.6, heap=["tyres", "scrap_pile"], extra=["car_on_blocks", "light_pole"], open="where customers' cars turn"),
     dict(name="County Line Tire: used tyres, four for forty dollars", blocks=None, building="shed", state="working", upkeep=0.35, fence="board",
          door=["tyres", "bins"], row="tyre_stack", p=0.75, heap=["tyres", "junk"], extra=["pickup"], open="the apron in front of the bay door"),
@@ -282,7 +284,7 @@ BUSINESSES = [
          door=["oil_drums", "pallets"], row="pipe_rack", p=0.5, heap=["rubble", "rubble"], extra=["backhoe", "pickup"], open="where the lowboy loads"),
     dict(name="a pallet maker in half of a lumber shed", blocks=None, building="shed", state="working", upkeep=0.4, fence="none",
          door=["pallets", "bins"], row="pallets", p=0.8, heap=["pallets", "scrap_pile"], extra=["pickup"], open="the forklift's ground"),
-    dict(name="Stoltz Plumbing Supply, bust in 2004; the stock is still on the racks", blocks=["rail_2", "rail_3"], building="warehouse", state="dead", upkeep=0.1,
+    dict(name="Stoltz Plumbing Supply, bust in 2004; the stock is still on the racks", blocks=["rail_2"], building="warehouse", state="dead", upkeep=0.1,
          fence="chain_link_wire", door=["pallets", "loading_dock"], row="pipe_rack", p=0.55, heap=["crates", "junk"], extra=[], open="the customers' yard, weeds through the gravel"),
     dict(name="Moyer's Body and Frame, shut when Moyer died in 2006; his widow has not sold", blocks=None, building="shed", state="dead", upkeep=0.15,
          fence="chain_link_wire", door=["oil_drums"], row="car_on_blocks", p=0.4, heap=["scrap_pile", "tyres"], extra=[], open="the apron, cracking"),
@@ -294,11 +296,11 @@ BUSINESSES += [
          door=["oil_drums", "bins"], row="trailer", p=0.45, heap=["scrap_pile", "scrap_pile"], extra=["pickup"], open="where a trailer can be backed to the bay"),
     dict(name="the borough garage: two ploughs, a grader, a salt spreader", blocks=None, building="shed", state="working", upkeep=0.6, fence="chain_link_wire",
          door=["oil_drums", "bins"], row="pipe_rack", p=0.45, heap=["rubble", "tyres"], extra=["backhoe", "pickup", "light_pole"], open="the ploughs' turning ground"),
-    dict(name="Wolensky Roofing: a yard of ladders and shingle bundles", blocks=None, building="cottage", state="working", upkeep=0.5, fence="board",
-         door=["pallets", "bins"], row="pallets", p=0.5, heap=["tarp_pile", "junk"], extra=["pickup", "pickup"], open="where the trucks load at six"),
+    dict(name="Wolensky Roofing: a yard of ladders and shingle bundles", blocks=["depot_north"], building="cottage", state="working", upkeep=0.5, fence="board",
+         door=["pallets", "bins"], row="pallets", p=0.5, heap=["tarp_pile", "junk"], extra=["pickup", "pickup", "ladders", "ladders"], open="where the trucks load at six"),
     dict(name="a boat and camper storage lot, forty dollars a winter", blocks=None, building="cottage", state="working", upkeep=0.4, fence="chain_link_wire",
-         door=["bins"], row="camper", p=0.6, heap=["tyres"], extra=["light_pole"], open="the drive down the middle"),
-    dict(name="Keystone Machine's old shop, let to a man who rebuilds engines", blocks=None, building="shed", state="failing", upkeep=0.3, fence="none",
+         door=["bins"], row="boat_on_trailer", p=0.75, heap=["tyres"], extra=["light_pole"], open="the drive down the middle"),
+    dict(name="the old ice plant, let to a man who rebuilds engines", blocks=None, building="shed", state="failing", upkeep=0.3, fence="none",
          door=["oil_drums", "truck_parts"], row="car_on_blocks", p=0.45, heap=["scrap_pile", "tyres"], extra=["pickup"], open="the apron in front of the one door he uses"),
 ]
 
@@ -355,7 +357,7 @@ FREIGHT = dict(name="Tri-County Freight", building="warehouse", state="working",
 # Why a lived-in yard is open in the middle. Chosen by who lives there, never by formula alone.
 OPEN_WHY = {
     "kept": ["mown every Saturday; nothing on it but the clothes poles", "a lawn kept for the grandchildren, who are grown",
-             "grass to the back fence, cut in stripes", "the garden was given up in {1996-2005}; now it is all lawn"],
+             "grass to the back fence, cut in stripes", "seeded over when the pool came down in {1996-2005}"],
     "let_go": ["the garden went when the gardener did; the grass is cut when someone complains", "nobody has dug it since {1994-2004}",
                "knee-high by August, flat and brown now", "cut twice a summer by a nephew"],
     "rent": ["nobody's job to cut: the tenants do not and the landlord will not", "the landlord sends a man with a mower in June and September",
@@ -376,3 +378,38 @@ BACK_LOTS = {
     "junk_yard": ["a man on the front street who means to fix all of it", "nobody admits to it; the borough has written twice",
                   "the estate of a man who traded in washing machines", "a scrapper who pays the owner in cash, some months"],
 }
+
+# What the kind of household always has, whatever else: it is what makes the kind.
+KIND_MUST = {"man with trucks": "pickup", "dog people": "kennel", "burns wood": "woodpile", "scrapper": "scrap_pile", "yard foreman, fishes": "boat_on_trailer",
+             "contractor who bought it cheap": "pickup", "young family, renting": "kids_toys", "freight shed hand and family": "kids_toys"}
+# If a fact's thing will not fit the yard, the household gets a plain fact instead of a false one.
+PLAIN = {"flats": "in the house since {1958-2004}", "side": "in the house since {1955-2003}", "ridge": "in the house since {1931-2001}", "cottage": "in the cottage since {1949-2005}",
+         "shop": "the lease runs to {2009-2012}"}
+
+# The locals' own lots, written by hand. What the alleys say about them must be on the ground.
+# (upkeep, fence, ground, by the back door, in the yard, on the back fence, things that must be there and where)
+HOME_YARDS = {
+    "flats_tyler": (0.3, "none", "gravel_patch", ["bins", "outside_stair"], ["washline"], ["dumpster"],
+                    []),
+    "hanrahan_house": (0.9, "picket", "lawn", ["back_steps", "flower_bed"], ["washline", "vegetable_garden", "birdbath"], ["shed"],
+                       [("washline", "alley", "Dot Hanrahan's wash line: the only thing on Tenth Alley that moves"), ("garden_bench", "alley", "the bench she watches the alley from")]),
+    "novak_house": (0.75, "chain_link", "lawn", ["grill", "bins"], ["picnic_table", "washline"], ["shed"],
+                    [("boat_on_trailer", "alley", "the Novaks' boat under a blue tarp"), ("kennel", "alley", "the dog that knows everyone"), ("bench", "alley", "a fish-cleaning bench with a hose")]),
+    "deputy_house": (0.7, "chain_link", "lawn", ["back_steps", "grill"], ["picnic_table", "swing_set"], ["shed"],
+                     [("cruiser", "alley", "the county cruiser, parked nose-out on Slag Alley")]),
+    "vang_flat": (0.5, "board", "rough_grass", ["bins", "outside_stair"], ["washline", "vegetable_garden"], ["shed"], [("vegetable_garden", "yard", "May Vang's beds: greens under plastic into November")]),
+    "ames_house": (0.85, "picket", "lawn", ["back_steps", "flower_bed"], ["birdbath"], ["compost"], [("birdbath", "alley", "the feeder and birdbath Linda Ames watches from her kitchen, and the lane with it")]),
+    "okafor_house": (0.85, "hedge", "lawn", ["back_steps", "plastic_chairs"], ["rose_bed", "washline"], ["shed"], [("plastic_chairs", "yard", "Ruth Okafor's porch chairs, facing the lane")]),
+    "darrow_rental": (0.15, "broken_board", "rough_grass", ["bins", "mattress"], ["junk"], ["scrub"], []),
+    "pell_walkup": (0.2, "none", "gravel_patch", ["bins", "outside_stair"], ["parked_car", "junk"], ["dumpster"], []),
+    "marcus_duplex": (0.45, "chain_link", "rough_grass", ["bins", "grill"], ["washline", "parked_car"], ["tarp_pile"], []),
+    "pruitt_house": (0.3, "chain_link", "gravel_patch", ["dog_chain", "bins"], ["pickup", "truck_parts"], ["scrap_pile"], []),
+}
+NAMED_YARDS["hardware"] = ("gravel_patch", ["pallets", "bins"], ["lumber_rack", "pickup", "lumber_rack"], ["lumber_rack", "dumpster"])
+NAMED_YARDS["bodega"] = ("gravel_patch", ["bins", "crates"], ["parked_car", "crates"], ["dumpster", "pallets"])
+NAMED_YARDS["diner"] = ("gravel_patch", ["bins", "grease_drum"], ["crates", "plastic_chairs"], ["dumpster"])
+ROW_SIZE.update({"dead_corolla": (1.8, 4.4), "cruiser": (1.9, 5.0), "lumber_rack": (1.6, 5.0), "store_room": (4.0, 5.0)})
+# What an alley's own description promises stands along it: (thing, how many lots at least)
+ALLEY_THINGS = {"cherry_alley": [("grape_arbor", 3), ("garage", 3)], "plum_alley": [("boat_on_trailer", 2)], "coke_alley": [("washline", 6)], "water_alley": [("garage", 5)],
+                "orchard_lane": [("woodpile", 2), ("compost", 2)], "turnpike_alley": [("kennel", 2)], "annex_alley": [("dumpster", 2)], "lamplight_alley": [("bins", 3)],
+                "ember_alley": [("garage", 2)]}
