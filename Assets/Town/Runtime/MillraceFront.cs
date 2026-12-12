@@ -254,7 +254,7 @@ namespace NovemberForever.Town
             float hw = r.P.Width * 0.5f, dx = r.Door;
             // The tin ceiling hangs lower than the storey, and the room stops short of the back of the building:
             // behind the back wall are the toilets and the stock room, which nobody is shown.
-            float ceil = Mathf.Min(r.Ceil, 2.95f), z0 = z0 + 2.3f, midZ = (z0 + r.Z1) * 0.5f;
+            float ceil = Mathf.Min(r.Ceil, 2.95f), z0 = r.Z0 + 2.3f, midZ = (z0 + r.Z1) * 0.5f;
             var holes = BarOpenings(hw, dx);
             Hole block = holes[0], winB = holes[1], entry = holes[2], winA = holes[3];
             const float dado = 1.15f;
