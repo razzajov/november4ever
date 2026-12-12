@@ -1,0 +1,106 @@
+{
+  "enabled": true,
+  "step_minutes": 30,
+  "day_from": "06:00",
+  "day_to": "23:00",
+  "encounter_chance": 20,
+  "pair_cooldown_minutes": 480,
+  "start_bond": 50,
+  "meetup_bond": 60,
+  "sour_below": 30,
+  "max_meetups_per_day": 5,
+  "meetup_chance": 35,
+  "meetup_minutes": 60,
+  "meetup_from": "10:00",
+  "meetup_to": "21:00",
+  "meet_places": [
+    "diner",
+    "bar",
+    "park",
+    "bench",
+    "library"
+  ],
+  "bar_places": [
+    "bar"
+  ],
+  "drinking_age": 21,
+  "meet_activity": {
+    "diner": "having a coffee with {other} at the Lamplight",
+    "bar": "having a drink with {other} at the Millrace",
+    "park": "walking round the park with {other}",
+    "bench": "sitting on the bench with {other}",
+    "library": "at a table in the library with {other}, talking low",
+    "default": "meeting {other}"
+  },
+  "good_word_above": 70,
+  "complaint_below": 30,
+  "word_bond": 60,
+  "overhear_calls_per_day": 6,
+  "standing": [
+    {
+      "below": 30,
+      "text": "you are not really speaking to them"
+    },
+    {
+      "below": 44,
+      "text": "things are strained between you"
+    },
+    {
+      "below": 60,
+      "text": "you get on well enough"
+    },
+    {
+      "below": 78,
+      "text": "you are close"
+    },
+    {
+      "below": 101,
+      "text": "one of the people you lean on most"
+    }
+  ],
+  "lines": {
+    "warm": [
+      "You and {other} had a good talk at {place}.",
+      "You ran into {other} at {place} and stood talking longer than you meant to.",
+      "{other} made you laugh at {place}. You needed it."
+    ],
+    "friction_player": [
+      "You and {other} had words at {place}, about {player} of all things. You do not see {player} the same way.",
+      "{other} would not hear a word against {player} at {place}, and it turned into an argument."
+    ],
+    "comfort": [
+      "You were low and {other} sat with you at {place}. It helped more than you let on.",
+      "{other} could see something was wrong at {place} and did not push. You were glad of it."
+    ],
+    "friction": [
+      "You and {other} had words at {place}. It is still sitting with you.",
+      "{other} was short with you at {place} and you were short back.",
+      "Something {other} said at {place} got under your skin."
+    ],
+    "sour": [
+      "You and {other} are not really speaking at the moment."
+    ],
+    "made_up": [
+      "You and {other} patched things up at {place}. Neither of you said sorry, exactly."
+    ],
+    "meetup": [
+      "You met {other} at {place}, the way you had arranged. It was good to sit down with someone.",
+      "You and {other} spent an hour at {place}. Nothing much was said and it helped anyway."
+    ],
+    "stood_up": [
+      "{other} was meant to meet you at {place} and never came."
+    ],
+    "stood_up_player": [
+      "{other} was meant to meet you at {place} and never came. You heard {other} was off with {player} instead."
+    ],
+    "good_word": [
+      "{other} spoke well of {player} to me."
+    ],
+    "complaint": [
+      "{other} is sore at {player} and told me so."
+    ],
+    "heard": [
+      "You heard {other} at {place}: \"{line}\""
+    ]
+  }
+}

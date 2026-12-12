@@ -67,6 +67,10 @@ namespace NovemberForever.Sim
 
         void Note(string text) { if (Noted != null) Noted(text); }
 
+        /// <summary>Something between two locals, for whoever keeps a log of the town. Never shown to the player as a notice.</summary>
+        public event Action<string> TownNoted;
+        public void NoteTown(string text) { if (TownNoted != null) TownNoted(text); }
+
         // ---- Whereabouts ----
 
         public Whereabouts WhereIs(string localId) { return WhereIs(localId, Clock.AbsMinute); }
@@ -433,6 +437,7 @@ namespace NovemberForever.Sim
                 if (s.Summary == null) s.Summary = "";
                 if (s.Lately == null) s.Lately = new List<string>();
                 if (s.Overheard == null) s.Overheard = new List<string>();
+                if (s.Around == null) s.Around = new List<string>();
                 if (s.Appointments == null) s.Appointments = new List<AppointmentDef>();
                 if (s.Intent == null || !Tags.Has(Intents.Kinds, s.Intent.Kind)) s.Intent = new Intent();
                 States[s.Id] = s;

@@ -72,6 +72,16 @@ namespace NovemberForever.Sim
         /// </summary>
         public Func<string, string, string, string> SetIntent;
 
+        /// <summary>
+        /// At most this many bystander reactions call the model in one game day. Past it, people
+        /// still hear, and it is noted for them by rule, but nobody is asked what they make of it.
+        /// </summary>
+        public int OverhearCallsPerDay = 6;
+        int overhearDay, overhearCalls;
+
+        /// <summary>How many bystander reactions have called the model today.</summary>
+        public int OverhearCallsToday { get { return overhearDay == sim.Clock.Day ? overhearCalls : 0; } }
+
         readonly Dictionary<string, int> exchangedDay = new Dictionary<string, int>();
         double lastExchangeAbs = -1e9;
 
@@ -132,6 +142,24 @@ namespace NovemberForever.Sim
             var r = new OverhearReaction { ListenerId = listenerId };
             var state = sim.States[listenerId];
             if (heard == null || heard.Count == 0) { r.Failed = true; r.Notes.Add("nothing was heard"); return r; }
+            // Locals talking among themselves are never worth a model call: what was heard is noted by rule.
+            if (!playerSpoke)
+            {
+                r.Failed = true;
+                r.Notes.Add("no model call: " + sim.Player.Name + " was not part of this.");
+                if (Game != null && Game.Town != null && speakers != null)
+                    for (int i = 0; i < heard.Count && i < speakers.Length; i++)
+                        if (Game.Town.Overheard(listenerId, speakers[i], placeId, heard[i].Text)) break;
+                return r;
+            }
+            if (overhearDay != sim.Clock.Day) { overhearDay = sim.Clock.Day; overhearCalls = 0; }
+            if (overhearCalls >= OverhearCallsPerDay)
+            {
+                r.Failed = true;
+                r.Notes.Add("no model call: bystanders have already reacted " + OverhearCallsPerDay + " times today.");
+                return r;
+            }
+            overhearCalls++;
             if (Templates == null) ReloadTemplates();
             string who = SpeakersText(speakers, playerSpoke);
             var trace = new Trace { Kind = "overheard", LocalId = listenerId, When = sim.Clock.Label };

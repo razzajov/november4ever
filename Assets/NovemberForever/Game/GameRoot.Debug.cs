@@ -17,6 +17,7 @@ namespace NovemberForever.Game
 
         float debugScroll, debugHeight, debugWidthBuilt;
         Trace debugBuiltFor;
+        int debugTownBuilt = -1, debugCallsBuilt = -1;
         readonly List<KeyValuePair<string, float>> debugLines = new List<KeyValuePair<string, float>>();
         GUIStyle debugStyle, debugHeadStyle;
 
@@ -73,14 +74,23 @@ namespace NovemberForever.Game
             float inner = width - 48f;
 
             var trace = Session.Conversation.LastTrace;
-            if (trace != debugBuiltFor || !Mathf.Approximately(debugWidthBuilt, inner))
+            int townSeen = Session.Town.State.Encounters + Session.Town.State.Log.Count, callsSeen = Session.Meter.Calls;
+            if (trace != debugBuiltFor || !Mathf.Approximately(debugWidthBuilt, inner) || townSeen != debugTownBuilt || callsSeen != debugCallsBuilt)
             {
+                debugTownBuilt = townSeen;
+                debugCallsBuilt = callsSeen;
                 debugBuiltFor = trace;
                 debugWidthBuilt = inner;
                 debugLines.Clear();
                 debugHeight = 0;
                 var text = new System.Text.StringBuilder();
                 foreach (var problem in Session.Conversation.Templates.Problems) text.Append("---- prompt files ----\n").Append(problem).Append("\n");
+                text.Append("---- model use ----\n").Append(Session.Meter.Summary()).Append("\n")
+                    .Append("Bystander reactions today: ").Append(Session.Conversation.OverhearCallsToday).Append(" of ").Append(Session.Conversation.OverhearCallsPerDay).Append(". Locals among themselves never call the model.\n");
+                var townLog = Session.Town.State.Log;
+                text.Append("---- the town lately (").Append(Session.Town.State.Encounters).Append(" meetings so far, no model) ----\n");
+                for (int i = Mathf.Max(0, townLog.Count - 10); i < townLog.Count; i++)
+                    text.Append("Day ").Append(townLog[i].Day).Append(" ").Append(TimeUtil.FormatHm(townLog[i].Minute)).Append("  ").Append(townLog[i].Text).Append("\n");
                 text.Append(trace == null ? "Nothing has been said yet. Talk to someone and their latest line shows up here." : trace.ToText());
                 // One label per line: a single label cannot hold a whole prompt.
                 foreach (var line in text.ToString().Split('\n'))

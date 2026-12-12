@@ -61,6 +61,11 @@ namespace NovemberForever.Sim
         public bool Wait;
         /// <summary>Somewhere two people could arrange to meet.</summary>
         public bool Public;
+        /// <summary>
+        /// For a place the town has no spot of its own for, such as a school in the next town or a
+        /// moving bus: the id of the anchor people go to instead, and are last seen at.
+        /// </summary>
+        public string At;
     }
 
     public class PlayerDef
@@ -153,6 +158,8 @@ namespace NovemberForever.Sim
         public string Id;
         public string Name;
         public string Note;
+        /// <summary>How close the two are before anything has happened, 0 to 100. Left out, it is guessed from the note.</summary>
+        public int? Bond;
     }
 
     public class PrivateDef
@@ -214,6 +221,10 @@ namespace NovemberForever.Sim
         /// <summary>How far overhearing the player has moved their warmth today, so eavesdropping cannot run it up.</summary>
         public int OverheardFeelDay;
         public int OverheardFeelTotal;
+        /// <summary>What has gone on between them and other locals lately, in a line each, newest last. Shown to them in the prompt.</summary>
+        public List<string> Around = new List<string>();
+        /// <summary>The day a friend's word last moved what they think of the player. 0 for never.</summary>
+        public int TownWordDay;
     }
 
     public class Fact
@@ -252,6 +263,8 @@ namespace NovemberForever.Sim
         public bool HasPlayerPosition;
         public double LastGossipAbs = -1;
         public List<LocalState> Locals = new List<LocalState>();
+        /// <summary>The locals' lives with each other. Missing in a save from before that existed.</summary>
+        public TownLifeState Town;
     }
 
     public static class Tags

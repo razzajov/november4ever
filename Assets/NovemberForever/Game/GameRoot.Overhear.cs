@@ -10,6 +10,7 @@ namespace NovemberForever.Game
     /// Locals hearing what is said near them. When the player's conversation ends, the nearest
     /// locals who were in earshot make something of it. Locals standing together now and then
     /// say one of their written lines to each other, out loud, and whoever else is near hears that too.
+    /// Only the player's own conversations cost a model call for a bystander; locals overhearing locals is noted by rule.
     /// The simulation decides what anybody thinks; this only decides who was close enough.
     /// </summary>
     public sealed partial class GameRoot
@@ -98,6 +99,8 @@ namespace NovemberForever.Game
                 if (from == null || to == null) return;
                 ShowSubtitle(from.Def.Name + " to " + to.Def.Name, ex.Line, false);
                 if (!string.IsNullOrEmpty(ex.Answer)) { pendingAnswer = ex; pendingAnswerAt = Time.unscaledTime + ChatterAnswerSeconds; }
+                // Seen talking is talking: it counts between the two of them like any other meeting.
+                Session.Town.SawTogether(ex.From, ex.To, ex.PlaceId);
                 Vector3 middle = (from.transform.position + to.transform.position) * 0.5f;
                 var heard = ex.Heard(Session.Residents);
                 foreach (var listener in InEarshotOf(middle, new[] { ex.From, ex.To }))

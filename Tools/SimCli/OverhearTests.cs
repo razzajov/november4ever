@@ -86,19 +86,21 @@ namespace NovemberForever.SimCli
             await g.Conversation.Overhear("elena", "diner", heard, true, new[] { "tyler" });
             Check(asked == "elena seek", "the intent is passed on to be decided");
 
-            // Two locals talking, not the player: no feel, no intent, and it goes under what she overheard.
+            // Two locals talking, not the player: no model call at all. What was said is noted by rule, as it was said.
             asked = null;
             warmth = e.Warmth;
             facts = e.Facts.Count;
-            var local = new List<HeardLine> { new HeardLine { Speaker = "Tyler", Text = "Rick, I can't lose Thursday." } };
+            int callsBefore = llm.Calls.Count;
             for (int i = 0; i < 5; i++)
             {
-                llm.Replies.Enqueue(Heard("Tyler's hours again.", "sigh", 2, "Tyler is worried about losing his Thursday shift " + i + ".", null, "avoid"));
-                await g.Conversation.Overhear("elena", "diner", local, false, new[] { "tyler", "rick" });
+                var local = new List<HeardLine> { new HeardLine { Speaker = "Tyler", Text = "Rick, I can't lose Thursday " + i + "." } };
+                var quiet = await g.Conversation.Overhear("elena", "diner", local, false, new[] { "tyler", "rick" });
+                Check(quiet.Failed && quiet.Notes.Exists(n => n.Contains("no model call")), "two locals talking costs no model call (" + i + ")");
             }
+            Check(llm.Calls.Count == callsBefore, "the model was not asked what she made of two locals talking");
             Check(e.Warmth == warmth && e.Facts.Count == facts && asked == null, "overhearing two locals does not move how she feels about the player");
-            Check(e.Overheard.Count == ConversationEngine.MaxOverheardLately && e.Overheard[e.Overheard.Count - 1].Contains("shift 4"), "what she overheard is kept, newest last, and capped");
-            Check(g.Conversation.BuildSystemPrompt("elena").Contains("Things you overheard lately:") && g.Conversation.BuildSystemPrompt("elena").Contains("Thursday shift 4"), "and it reaches her prompt");
+            Check(e.Overheard.Count == ConversationEngine.MaxOverheardLately && e.Overheard[e.Overheard.Count - 1].Contains("Thursday 4"), "what she overheard is kept, newest last, and capped");
+            Check(g.Conversation.BuildSystemPrompt("elena").Contains("Things you overheard lately:") && g.Conversation.BuildSystemPrompt("elena").Contains("Thursday 4"), "and it reaches her prompt");
 
             // A failed call changes nothing.
             warmth = e.Warmth;
