@@ -380,7 +380,7 @@ namespace NovemberForever.Town
         static void InsideWindow(HomeBuild hb, HomeRoom r, Hole h)
         {
             var mb = hb.Mb;
-            string pic = !string.IsNullOrEmpty(r.Window) ? r.Window : "home_win_" + (1 + Pick(h.A0 + 0.3f, h.Y0, hb.Xi1, 5));
+            string pic = !string.IsNullOrEmpty(r.Window) ? r.Window : "home_pane_" + (1 + Pick(h.A0 + 0.3f, h.Y0, hb.Xi1, 5));
             // Points by along the wall, height, and depth through it (z on the front, x on the sides).
             System.Func<float, float, float, Vector3> at = (a, y, c) => h.Face == 'f' ? new Vector3(a, y, c) : new Vector3(c, y, a);
             float inward = h.Face == 'p' ? -1f : 1f;                       // which way into the room, along the depth axis

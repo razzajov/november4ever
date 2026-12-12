@@ -81,6 +81,7 @@ namespace NovemberForever.EditorTools
                             float eyeY = r.Stair != null ? 1.75f : 1.6f;
                             foreach (int corner in new[] { 0, 1 })
                             {
+                                if (r.Stair != null && corner == 1) continue;       // the far end of a stair room is inside the stairs
                                 float s = corner == 0 ? -1f : 1f;
                                 var eye = a.position + Fx * (s * ex) + Fz * (s * ez) + Vector3.up * eyeY;
                                 var look = a.position - Fx * (s * ex) - Fz * (s * ez) + Vector3.up * 0.9f;

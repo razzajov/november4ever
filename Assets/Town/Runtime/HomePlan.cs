@@ -164,7 +164,7 @@ namespace NovemberForever.Town
         public HomeStair Stair;
         /// <summary>Light fittings. Left out, the room gets one ceiling light in the middle.</summary>
         public List<HomeLight> Lights;
-        /// <summary>The picture in the front windows, seen from inside: home_win_1 to home_win_5. Left out, picked.</summary>
+        /// <summary>The picture in the front windows, seen from inside: home_pane_1 to home_pane_5. Left out, picked.</summary>
         public string Window;
         /// <summary>Skirting board colour. Empty for none.</summary>
         public string Skirting = "trim";

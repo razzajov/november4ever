@@ -375,11 +375,11 @@ def notice(seed, lines):
 
 
 def pictures():
-    yield "home_win_1", window_inside(401, "net")
-    yield "home_win_2", window_inside(402, "drape")
-    yield "home_win_3", window_inside(403, "net_drape")
-    yield "home_win_4", window_inside(404, "blind")
-    yield "home_win_5", window_inside(405, "bare")
+    yield "home_pane_1", window_inside(401, "net")
+    yield "home_pane_2", window_inside(402, "drape")
+    yield "home_pane_3", window_inside(403, "net_drape")
+    yield "home_pane_4", window_inside(404, "blind")
+    yield "home_pane_5", window_inside(405, "bare")
     yield "home_rug_rag", rug(411, "rag")
     yield "home_rug_oriental", rug(412, "oriental")
     yield "home_rug_remnant", rug(413, "remnant")

@@ -61,7 +61,7 @@ Any key starting with `_` is ignored: use `"_": "..."` to say what a thing is fo
   always climbs: for a basement, put the stair room in the basement climbing to 0.
 - `lights`: `[{ "kind": "ceiling" | "pendant" | "bare" | "strip", "at": [x, z], "y": height }]`. Left out, one ceiling
   light in the middle (a bare bulb over a stair). Table and floor lamps and the TV light themselves.
-- `window`: the front windows seen from inside, `home_win_1` to `home_win_5` (nets, drapes, net and drapes, a blind,
+- `window`: the front windows seen from inside, `home_pane_1` to `home_pane_5` (nets, drapes, net and drapes, a blind,
   bare). Left out, picked. Windows come from the building's front; rooms on the front wall get them automatically.
 - `ceiling`: room height, when lower than the storey allows.
 - `skirting`: colour of the skirting board, `""` for none.
@@ -78,7 +78,7 @@ clear by default: **keep them 1.4** wherever a local must walk through, or the N
 - against a wall: `"wall": "back", "along": 1.2` (to the piece's middle; negative counts from the far end),
   `"off": 0.04` gap, `"turn": 90` to turn it after backing it on; it faces into the room; or
 - free standing: `"at": [x, z]` from the room's left and front sides to its middle, `"yaw"`.
-- `"y"` to stand it on something (a lamp on a nightstand at 0.58), `"exact": true` to stop the small knock off square
+- `"y"` to stand it on something (a lamp on a nightstand at 0.58) or hang it (`kitchen_wall` at 1.45, `shelf_wall` at about 1.5: every piece is imported standing on the floor), `"exact": true` to stop the small knock off square
   every piece gets otherwise. Nothing in a lived-in room is square to the wall.
 
 **panels** (pictures): `"pic"`, `"room"`, `"wall"`, `"along"` (to the middle), `"y"` (bottom edge), `"w"`, `"h"`.

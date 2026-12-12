@@ -347,9 +347,10 @@ namespace NovemberForever.Game
                 {
                     if (m == null || !seen.Add(m)) continue;
                     string n = m.name;
-                    // Unlit pictures that are not lights (faded painted ads, chain-link) would glow in the dark:
+                    // Unlit pictures that are not lights (faded painted ads, chain-link, the daylight through a home's
+                    // window seen from inside) would glow in the dark:
                     // they are dimmed with the light instead. Shop signs and neon keep glowing like lit signs.
-                    if (m.shader != null && m.shader.name == "Town/Decal" && (n.Contains("ghost_") || n.Contains("chainlink")) && m.HasProperty(ColorId))
+                    if (m.shader != null && m.shader.name == "Town/Decal" && (n.Contains("ghost_") || n.Contains("chainlink") || n.Contains("home_pane_")) && m.HasProperty(ColorId))
                     {
                         decals.Add(new Decal { Material = m, Day = m.GetColor(ColorId) });
                         continue;
