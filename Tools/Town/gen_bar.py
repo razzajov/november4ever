@@ -112,7 +112,8 @@ def tin():
                 d.ellipse((cx - 20, cy - 20, cx + 20, cy + 20), fill=222, outline=146, width=6)
     img = img.filter(ImageFilter.GaussianBlur(3)).resize((S, S), Image.LANCZOS)
     v = np.asarray(img, dtype=np.float32) / 255
-    v = v + noise(21, 4) * 0.10 + noise(22, 2) * 0.07 + grain(23, 0.035, (S, S))     # decades of smoke, unevenly
+    v = 0.78 + (v - 0.78) * 0.55                                                     # under many coats of paint
+    v = v + noise(21, 4) * 0.07 + noise(22, 2) * 0.05 + grain(23, 0.025, (S, S))     # decades of smoke, unevenly
     save_grey("tin", v)
 
 
@@ -130,10 +131,10 @@ def paintboard():
         v[:, (x + 2) % S] += 0.05
     img = Image.fromarray((np.clip(v, 0, 1) * 255).astype(np.uint8))
     d = ImageDraw.Draw(img)
-    for _ in range(46):                                                         # flakes down to old paint and bare wood
+    for _ in range(26):                                                         # flakes down to old paint and bare wood
         x, y = rng.randrange(S), rng.randrange(S)
-        w, h = rng.randint(2, 7), rng.randint(3, 13)
-        d.ellipse((x, y, x + w, y + h), fill=rng.choice((150, 162, 236, 240)))
+        w, h = rng.randint(1, 4), rng.randint(2, 8)
+        d.ellipse((x, y, x + w, y + h), fill=rng.choice((176, 184, 226, 230)))
     for x in (6, 122, 134, 250):
         for y in range(10, S, 41):
             d.point((x, y + rng.randint(-2, 2)), fill=110)
@@ -176,7 +177,7 @@ def neon_sign(d, rng, x0, y0, x1, y1):
         d.line((cx - w * 0.05, y0 + h * 0.34, cx - w * 0.05, y0 + 5, cx + w * 0.05, y0 + 5, cx + w * 0.05, y0 + h * 0.34), fill=col, width=5)
         d.arc((x0 + 3, y0 + h * 0.3, x1 - 3, y1 + h * 0.3), 200, 340, fill=other, width=4)
     elif kind == 3:
-        centred(d, cx, cy - h * 0.14, rng.choice(("IRON", "OLD", "PENN", "STAG")), font(int(h * 0.36), SERIF), col)
+        centred(d, cx, cy - h * 0.14, rng.choice(("KEG", "OLD", "HARLAN", "STAG")), font(int(h * 0.36), SERIF), col)
         centred(d, cx, cy + h * 0.24, rng.choice(("CITY", "MILL", "PILS", "BREW")), font(int(h * 0.28)), other)
         d.line((x0 + 6, y1 - 6, x1 - 6, y1 - 6), fill=col, width=4)
     else:
@@ -338,7 +339,7 @@ def beer_mirror(img, d, box):
     d.rectangle(box, fill=(52, 60, 58))
     d.rectangle((x0 + 10, y0 + 10, x1 - 10, y1 - 10), outline=(170, 140, 70), width=5)
     cx = (x0 + x1) / 2
-    centred(d, cx, y0 + (y1 - y0) * 0.26, "IRON CITY", font(52, SERIF), (196, 164, 84))
+    centred(d, cx, y0 + (y1 - y0) * 0.26, "CORBIN", font(60, SERIF), (196, 164, 84))
     centred(d, cx, y0 + (y1 - y0) * 0.5, "Lager", font(64, SERIF), (206, 70, 56))
     centred(d, cx, y0 + (y1 - y0) * 0.76, "ON DRAUGHT", font(30), (196, 164, 84))
     rng = random.Random(11)
@@ -359,6 +360,47 @@ def chalkboard(img, d, box):
     f = font(40)
     for i, t in enumerate(lines):
         d.text((x0 - 6 + rng.randint(-6, 8), y0 - 14 + i * (y1 - y0 + 30) / 6 + rng.randint(-4, 4)), t, font=f, fill=(212, 212, 200) if i != 5 else (220, 190, 110))
+
+
+def backbar():
+    """A length of back bar: three shelves of bottles against a mirror gone grey, in a dark wood surround."""
+    rng = random.Random(19)
+    W, H = 1024, 512
+    img = Image.new("RGB", (W, H), (52, 36, 26))
+    d = ImageDraw.Draw(img)
+    d.rectangle((22, 22, W - 22, H - 12), fill=(96, 104, 104))
+    for i in range(40):                                                 # the silvering, and the room in it
+        x = rng.randint(22, W - 60)
+        d.rectangle((x, 22, x + rng.randint(20, 120), H - 12), fill=(96 + rng.randint(-10, 14),) * 2 + (104 + rng.randint(-10, 10),))
+    img = img.filter(ImageFilter.GaussianBlur(9))
+    d = ImageDraw.Draw(img)
+    cols = [(88, 52, 26), (40, 70, 44), (150, 110, 50), (190, 190, 180), (60, 40, 30), (120, 40, 34), (30, 44, 70), (170, 150, 90)]
+    for row, base in enumerate((176, 336, 496)):
+        d.rectangle((22, base - 6, W - 22, base + 8), fill=(40, 28, 20))
+        x = 34 + rng.randint(0, 20)
+        while x < W - 60:
+            if rng.random() < 0.12:
+                x += rng.randint(30, 70)                                # a gap where one was finished
+                continue
+            w, h = rng.randint(22, 34), rng.randint(84, 128)
+            col = rng.choice(cols)
+            neck = rng.randint(7, 11)
+            d.rectangle((x, base - 6 - h * 0.62, x + w, base - 6), fill=col)
+            d.polygon([(x, base - 6 - h * 0.62), (x + w, base - 6 - h * 0.62), (x + w / 2 + neck / 2, base - 6 - h * 0.8), (x + w / 2 - neck / 2, base - 6 - h * 0.8)], fill=col)
+            d.rectangle((x + w / 2 - neck / 2, base - 6 - h, x + w / 2 + neck / 2, base - 6 - h * 0.8), fill=col)
+            d.rectangle((x + w / 2 - neck / 2, base - 6 - h, x + w / 2 + neck / 2, base - h), fill=(30, 26, 24))
+            if rng.random() < 0.75:
+                lab = rng.choice(((214, 204, 176), (190, 60, 50), (40, 40, 44), (206, 176, 80)))
+                d.rectangle((x + 2, base - 6 - h * 0.5, x + w - 2, base - 6 - h * 0.18), fill=lab)
+            d.line((x + 3, base - 6 - h * 0.6, x + 3, base - 10), fill=tuple(min(255, c + 50) for c in col), width=2)
+            x += w + rng.randint(3, 12)
+    d.rectangle((0, 0, W - 1, H - 1), outline=(34, 24, 18), width=22)
+    d.line((W // 2, 0, W // 2, H), fill=(40, 28, 20), width=16)
+    d.rectangle((W // 2 + 40, 60, W // 2 + 150, 110), fill=(150, 160, 130))      # the first dollar, taped up
+    d.rectangle((70, 40, 250, 104), fill=(206, 198, 170))
+    centred(d, 160, 72, "NO CREDIT", font(28), (60, 40, 34))
+    img = Image.blend(img, img.convert("L").convert("RGB"), 0.45).point(lambda v: int(v * 0.8))          # dim, dusty, smoked
+    dirty(img.resize((512, 256), Image.LANCZOS), 20, 0.04, 0.1).save(OUT / "shelf_backbar.png")
 
 
 def dartboard():
@@ -422,9 +464,9 @@ def main():
     framed("poster_bar_league", 2, league)
     framed("poster_bar_mirror", 3, beer_mirror, frame=(120, 96, 50), mat=(40, 46, 44))
     framed("poster_bar_board", 4, chalkboard, frame=(92, 70, 48), mat=(34, 44, 40))
-    dartboard(); notice()
+    dartboard(); notice(); backbar()
     names = ["glassblock", "tin", "paintboard", "win_bar_1", "win_bar_2", "win_bar_in", "door_bar", "poster_bar_mill",
-             "poster_bar_league", "poster_bar_mirror", "poster_bar_board", "poster_darts", "poster_bar_notice"]
+             "poster_bar_league", "poster_bar_mirror", "poster_bar_board", "poster_darts", "poster_bar_notice", "shelf_backbar"]
     print("wrote", len(names), "to", OUT, "and", sheet(names))
 
 

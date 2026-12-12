@@ -294,7 +294,25 @@ namespace NovemberForever.Town
             r.Box("steel", bx + 0.3f, 0.2f, bz0 + 0.1f, bx + 0.36f, 0.25f, bz1 + 0.5f);                           // foot rail
             for (float z = bz0 + 0.4f; z < bz1 + 0.5f; z += 1.7f) r.Box("steel", bx + 0.28f, 0, z, bx + 0.34f, 0.2f, z + 0.04f);
             r.Box("plain_dark", r.X0 + 0.55f, 0.004f, bz0 + 0.1f, bx - 0.3f, 0.02f, bz1 - 0.05f);                 // duckboard mat behind
-            for (float z = bz0 + 1.2f; z < bz1 - 1.3f; z += 2.4f) r.Prop("back_bar", r.X0 + 0.3f, z, 90);     // the street end stays clear: that is the way in behind the bar
+            // The back bar: a cabinet the length of the wall, bottles on shelves against a mirror, a cornice over it.
+            // It stops short of the street end, which is the way in behind the bar.
+            float kz0 = bz0 + 0.15f, kz1 = bz1 - 1.3f, kx = r.X0 + 0.035f;
+            r.Box("panelling", kx, 0, kz0, kx + 0.5f, 0.94f, kz1);
+            r.Box("bar_top", kx, 0.94f, kz0 - 0.03f, kx + 0.54f, 0.98f, kz1 + 0.03f);
+            r.Box("booth_wood", kx, 0.98f, kz0, kx + 0.1f, 2.36f, kz1);
+            mb.PanelSide("shelf_backbar", kx + 0.105f, kz0, kz1, 0.98f, 2.36f, true, Mathf.Max(1f, Mathf.Round((kz1 - kz0) / 2.6f)));
+            r.Box("booth_wood", kx, 2.36f, kz0 - 0.06f, kx + 0.34f, 2.56f, kz1 + 0.06f);
+            foreach (float z in new[] { kz0 - 0.06f, kz1 - 0.04f }) r.Box("booth_wood", kx, 0.98f, z, kx + 0.26f, 2.36f, z + 0.1f);
+            for (int i = 0; i < 16; i++)
+            {
+                float z = Mathf.Lerp(kz0 + 0.3f, kz1 - 0.3f, (i + Pick(i, 3, 7, 10) * 0.07f) / 16f);
+                mb.Prism(i % 3 == 0 ? "bottle_green" : i % 3 == 1 ? "bottle_brown" : "glass_screen",
+                    new Vector3(kx + 0.2f + (i % 4) * 0.07f, 0.98f, z), 0.036f, 0.2f + (i % 5) * 0.025f, 6, 0.014f);
+            }
+            // The television, on a bracket up in the corner where the whole bar can see it.
+            r.Box("plain_dark", kx, 2.0f, bz1 - 1.1f, kx + 0.55f, 2.52f, bz1 - 0.45f);
+            mb.PanelSide("glass_screen", kx + 0.555f, bz1 - 1.04f, bz1 - 0.51f, 2.06f, 2.46f, true);
+            r.Box("metal_dark", kx, 1.9f, bz1 - 0.85f, kx + 0.4f, 2.0f, bz1 - 0.7f);
             // Stools, none of them quite where the last person left it.
             float[] nudge = { 0.02f, -0.07f, 0.11f, 0f, 0.3f, -0.04f, 0.06f, -0.1f, 0.03f };
             int n = 0;
@@ -340,18 +358,40 @@ namespace NovemberForever.Town
             // ---- Along the back wall: the jukebox, a game, the television, the door to the toilets ----
             r.Prop("jukebox", r.X0 + 4.4f, r.Z0 + 0.5f, 4);
             r.Prop("arcade", r.X0 + 5.6f, r.Z0 + 0.48f, -3);
-            r.Prop("tv", r.X0 + 7.0f, r.Z0 + 0.5f, -8);
             float wcx = r.X0 + 8.55f;
             r.Box("trim_dark", wcx - 0.52f, 0, r.Z0 + 0.035f, wcx + 0.52f, 2.12f, r.Z0 + 0.06f);
             mb.PanelFront("door_flat", wcx - 0.45f, wcx + 0.45f, 0, 2.05f, r.Z0 + 0.065f);
             r.Box("sign_white", wcx - 0.22f, 2.2f, r.Z0 + 0.035f, wcx + 0.2f, 2.34f, r.Z0 + 0.05f);
 
             // ---- Booths under the street windows, tables down the wall of the stair ----
-            Booth(mb, dx + 2.2f, r.Z1 - 0.04f);
-            Booth(mb, dx - 4.15f, r.Z1 - 0.04f);
+            BarBooth(mb, dx + 2.2f, r.Z1 - 0.04f);
+            BarBooth(mb, dx - 4.15f, r.Z1 - 0.04f);
             r.Anchor(r.P.Id + "_booth", dx + 3.15f, r.Z1 - 1.95f, 0);
             BarTable(mb, sx - 0.95f, r.Z1 - 2.85f, 8f, 0.1f);
             BarTable(mb, sx - 1.05f, r.Z1 - 4.75f, -14f, -0.16f);
+            // And the floor between the door and the pool table, which is where the room actually lives.
+            BarTable(mb, dx + 1.0f, r.Z1 - 3.7f, 24f, 0.12f);
+            BarTable(mb, dx + 3.2f, r.Z1 - 5.0f, -11f, -0.2f);
+            BarTable(mb, dx - 0.7f, r.Z1 - 5.3f, 38f, 0.05f);
+            // A waist-high wall with a drinks ledge fences off the pool table, under the beam, and two iron posts hold the beam up.
+            float pz = sz - 0.16f, px0 = dx + 1.3f;
+            r.Box("panelling", px0, 0, pz - 0.1f, sx - 0.1f, 1.08f, pz);
+            r.Box("bar_top", px0 - 0.04f, 1.08f, pz - 0.22f, sx - 0.1f, 1.13f, pz + 0.1f);
+            mb.Prism("metal_dark", new Vector3(px0 - 0.02f, 0, pz - 0.05f), 0.07f, ceil - 0.3f, 8);
+            mb.Prism("metal_dark", new Vector3(bx + 2.7f, 0, pz - 0.05f), 0.07f, ceil - 0.3f, 8);
+            foreach (float x in new[] { px0 + 0.7f, px0 + 2.1f, px0 + 2.3f })
+                mb.Prism(x > px0 + 2.2f ? "bottle_green" : "bottle_brown", new Vector3(x, 1.13f, pz - 0.07f), 0.033f, 0.2f, 6, 0.014f);
+            // Coats on hooks by the door, a shelf of league trophies, an extinguisher nobody has checked.
+            r.Box("booth_wood", sx - 0.16f, 1.62f, r.Z1 - 2.1f, sx - 0.13f, 1.7f, r.Z1 - 1.55f);
+            r.Box("plain_dark", sx - 0.3f, 0.95f, r.Z1 - 2.0f, sx - 0.16f, 1.64f, r.Z1 - 1.72f);
+            r.Box("booth_seat", sx - 0.27f, 1.05f, r.Z1 - 1.7f, sx - 0.16f, 1.62f, r.Z1 - 1.58f);
+            r.Box("booth_wood", r.X1 - 0.24f, 1.52f, r.Z0 + 0.5f, r.X1 - 0.035f, 1.55f, r.Z0 + 1.4f);
+            foreach (float o in new[] { 0.12f, 0.36f, 0.55f, 0.78f })
+            {
+                mb.Prism("counter_top", new Vector3(r.X1 - 0.14f, 1.55f, r.Z0 + 0.5f + o), 0.05f, 0.05f, 6);
+                mb.Prism(o < 0.4f ? "sign_orange" : "steel", new Vector3(r.X1 - 0.14f, 1.6f, r.Z0 + 0.5f + o), 0.02f, 0.12f + o * 0.1f, 6, 0.045f);
+            }
+            r.Box("sign_red", r.X0 + 5.95f, 0.5f, r.Z0 + 0.04f, r.X0 + 6.13f, 1.0f, r.Z0 + 0.2f);
             r.Prop("payphone", sx - 0.32f, r.Z1 - 1.15f, 270);
 
             // ---- On the walls, hung by eye ----
@@ -379,6 +419,24 @@ namespace NovemberForever.Town
                 mb.Prism("light", new Vector3(g.x, ceil - 0.36f, g.y), 0.13f, 0.2f, 8);
                 mb.Box("light", new Vector3(g.x - 0.09f, ceil - 0.37f, g.y - 0.09f), new Vector3(g.x + 0.09f, ceil - 0.355f, g.y + 0.09f));
             }
+        }
+
+        /// <summary>A booth under a street window: two high-backed dark wood benches, worn vinyl seats, a table between.</summary>
+        static void BarBooth(MeshBuilder mb, float x, float zFront)
+        {
+            float z0 = zFront - 1.3f, z1 = zFront - 0.05f;
+            for (int s = 0; s < 2; s++)
+            {
+                float bx = s == 0 ? x : x + 1.45f, back = s == 0 ? bx : bx + 0.38f;
+                mb.Box("booth_wood", new Vector3(bx, 0, z0), new Vector3(bx + 0.45f, 0.4f, z1));
+                mb.Box("booth_seat", new Vector3(s == 0 ? bx + 0.07f : bx, 0.4f, z0 + 0.02f), new Vector3(s == 0 ? bx + 0.45f : bx + 0.38f, 0.47f, z1));
+                mb.Box("booth_wood", new Vector3(back, 0.4f, z0), new Vector3(back + 0.07f, 1.42f, z1));
+                mb.Box("booth_wood", new Vector3(back - 0.02f, 1.42f, z0 - 0.02f), new Vector3(back + 0.09f, 1.47f, z1));
+            }
+            mb.Box("metal_dark", new Vector3(x + 0.91f, 0, z0 + 0.5f), new Vector3(x + 0.99f, 0.72f, z0 + 0.58f));
+            mb.Box("bar_top", new Vector3(x + 0.58f, 0.72f, z0 + 0.05f), new Vector3(x + 1.32f, 0.77f, z1));
+            mb.Prism("glass_screen", new Vector3(x + 0.95f, 0.77f, z0 + 0.35f), 0.06f, 0.025f, 8);
+            mb.Prism("bottle_brown", new Vector3(x + 1.1f, 0.77f, z0 + 0.7f), 0.033f, 0.2f, 6, 0.014f);
         }
 
         /// <summary>A small pedestal table and two chairs, turned a little, one chair pushed back.</summary>

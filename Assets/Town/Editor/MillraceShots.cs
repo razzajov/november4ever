@@ -42,12 +42,12 @@ namespace NovemberForever.Town.Editor
                     TownBatch.Capture(cam, 1376, 768, Path.Combine(outDir, name + ".png"));
                 };
                 shot("warmup", 55, at(1, 1.7f, 15), at(0, 3, 0));
-                shot("1_front", 62, at(1, 1.7f, 11.5f), at(0, 3.0f, 0));
+                shot("1_front", 74, at(3.5f, 1.7f, 9.3f), at(-0.4f, 2.7f, 0));
                 shot("2_from_stair_end", 55, at(12, 1.7f, 9), at(-1, 2.7f, 0));
                 shot("3_from_far_end", 55, at(-12.5f, 1.7f, 8.5f), at(0, 2.9f, 0));
                 shot("4_entry", 55, at(2.6f, 1.65f, 4.6f), at(-0.4f, 1.8f, 0));
                 shot("5_window", 55, at(6.2f, 1.6f, 3.6f), at(3.2f, 2.0f, 0));
-                shot("6_inside_from_door", 68, at(0.4f, 1.7f, -1.7f), at(-4f, 1.2f, -8f));
+                shot("6_inside_from_door", 68, at(1.3f, 1.7f, -2.3f), at(-4f, 1.2f, -8f));
                 shot("7_along_the_bar", 68, at(-2.3f, 1.6f, -10.6f), at(-5.6f, 1.15f, -4f));
                 shot("8_from_the_back", 68, at(5.2f, 1.7f, -10.9f), at(-1f, 1.3f, -2f));
                 shot("9_tables", 68, at(-0.5f, 1.65f, -5.4f), at(6f, 1.25f, -3.3f));
