@@ -52,6 +52,7 @@ namespace NovemberForever.Town
         /// <summary>The swing now, in degrees. Positive is into the room.</summary>
         public float Angle { get { return angle; } }
         public bool IsShut { get { return angle == 0f && target == 0f; } }
+        public int Leaves { get { return leaves.Count; } }
 
         readonly List<Transform> leaves = new List<Transform>();
         readonly List<Collider> blocks = new List<Collider>();
