@@ -1,26 +1,27 @@
-West to east edge: mill gates to the last streetlight          622 m   7.4 min
-South to north: Furnace and Garrow to Ridge and Alder          818 m   9.7 min
-Corner to corner: salvage gate to the ridge lookout            974 m  11.6 min
-Corner to corner: school to the church                         606 m   7.2 min
-Core to Flats: shelter to Sunny's                              224 m   2.7 min
-Core to Flats: shelter to the Ash and Pell stop                336 m   4.0 min
-Core to Rail: shelter to the Millrace                          211 m   2.5 min
-Core to Rail: shelter to the yard gate                         340 m   4.0 min
-Core to Ridge: shelter to the park gate                        182 m   2.2 min
-Core to Ridge: shelter to St. Brigid's                         442 m   5.3 min
-Flats to Rail: Sunny's to the footbridge                       124 m   1.5 min
-Rail to Ridge: the Millrace to the park gate                   369 m   4.4 min
-Tyler: flats to the diner                                       44 m   0.5 min
-Tyler: diner to Dale's                                         284 m   3.4 min
-Tyler: flats to Sunny's                                        152 m   1.8 min
-Cody: school to the library                                    326 m   3.9 min
-Elena: flats to the library                                     40 m   0.5 min
-Marcus: duplex to the yard gate                                134 m   1.6 min
-Marcus: duplex to the Lamplight                                194 m   2.3 min
-Nadia: top of Pell to the Millrace                             323 m   3.8 min
-Nadia: her run, top of Pell to the mill gates                  452 m   5.4 min
-Chloe: over Kessler's to the Annex                              72 m   0.9 min
-Dani: her flat to the shelter                                  116 m   1.4 min
-Sam: home to the depot                                         336 m   4.0 min
-Bus loop: 2048 m
-Problems: none
+walk                                                         before   street  any way  change
+West to east edge: mill gates to the last streetlight         622 m    624 m    624 m     +0%
+South to north: Furnace and Garrow to Ridge and Alder         818 m    820 m    820 m     +0%
+Corner to corner: salvage gate to the ridge lookout           974 m    959 m    959 m     -2%
+Corner to corner: school to the church                        606 m    557 m    557 m     -8%
+Core to Flats: shelter to Sunny's                             224 m    224 m    224 m     +0%
+Core to Flats: shelter to the Ash and Pell stop               336 m    344 m    344 m     +2%
+Core to Rail: shelter to the Millrace                         211 m    211 m    211 m     +0%
+Core to Rail: shelter to the yard gate                        340 m    340 m    340 m     +0%
+Core to Ridge: shelter to the park gate                       182 m    182 m    182 m     +0%
+Core to Ridge: shelter to St. Brigid's                        442 m    393 m    393 m    -11%
+Flats to Rail: Sunny's to the footbridge                      124 m    135 m    135 m     +9%
+Rail to Ridge: the Millrace to the park gate                  369 m    369 m    369 m     +0%
+Tyler: flats to the diner                                      44 m     44 m     44 m     +0%
+Tyler: diner to Dale's                                        284 m    284 m    284 m     +0%
+Tyler: flats to Sunny's                                       152 m    152 m    152 m     +0%
+Cody: school to the library                                   326 m    326 m    326 m     +0%
+Elena: flats to the library                                    40 m     40 m     40 m     +0%
+Marcus: duplex to the yard gate                               134 m    134 m    134 m     +0%
+Marcus: duplex to the Lamplight                               194 m    194 m    194 m     +0%
+Nadia: top of Pell to the Millrace                            323 m    323 m    323 m     +0%
+Nadia: her run, top of Pell to the mill gates                 452 m    453 m    453 m     +0%
+Chloe: over Kessler's to the Annex                             72 m     72 m     72 m     +0%
+Dani: her flat to the shelter                                 116 m    116 m    116 m     +0%
+Sam: home to the depot                                        336 m    336 m    336 m     +0%
+Bus loop: 2119 m (before 2048 m)
+Problems: ['unowned ground: 20 pieces, 3708 m2, largest at [-123, 252]']

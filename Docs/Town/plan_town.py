@@ -1,9 +1,26 @@
 """Harlan Mills town plan: one source for the layout JSON, the top-down map and the walk-time check.
 
-Run:  python plan_town.py   (writes harlan_mills.json, harlan_mills_map.png, walk_times.txt next to it)
+Run:  python plan_town.py
+Writes next to it: harlan_mills.json, harlan_mills_map.png, walk_times.txt, plus the review pictures in review/.
+Needs: pip install pillow shapely numpy
 
-Grid: metres, x east, z north, Mill Street's current centre at 0,0 running along x.
-`at` on a place is the world coordinate along its street's axis (x for an east-west street, z for north-south).
+Grid: metres, x east, z north, Mill Street's built centre at 0,0 running along x.
+A street is a polyline (`points`). Its `axis` is the direction it mostly runs: "x" for east-west, "z" for
+north-south. A place's `at` is the world coordinate along that axis (x on an east-west street, z on a
+north-south one), so places keep their old numbers when a street bends.
+
+The plan has three parts:
+  plan_town.py   the town: water, works, hill, streets, named places, edges, walks and checks (this file)
+  plan_backs.py  what fills the blocks: alleys, lots, buildings, backs, gaps, trees and ground
+  plan_draw.py   the map and the review pictures
+
+How the town is shaped, in the order it happened (see harlan-mills-town-plan.md for the history):
+  1. The water. The Corbin River runs south down the west side and bows east where a rock ledge made a fall.
+  2. The works. Harlan dammed the ledge; the paper mill took the same spot. The railway followed the river,
+     and Depot Road, the old wagon road to the dam, follows both. Mill Street runs from the mill gate east.
+  3. The hill. The ground climbs north from Mill Street to a wooded ridge. Below Linden Street the company's
+     grid holds; above it the streets follow the contours.
+  4. Then two thirds of the people left. The gaps cluster where the poorest housing was: the south-east.
 """
 import heapq
 import json
@@ -11,65 +28,107 @@ import math
 import os
 import sys
 
-from PIL import Image, ImageDraw, ImageFont
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 WALK = 1.4  # m/s, an unhurried adult walk
 
 # ---------------------------------------------------------------- districts
+# Outlines are loose: they say whose rules apply, not where the kerbs are.
 
 DISTRICTS = [
-    {"id": "core", "name": "Core Strip", "outline": [[-110, -25], [110, -25], [110, 140], [-110, 140]],
+    {"id": "core", "name": "Core Strip", "outline": [[-110, -45], [110, -45], [112, 128], [-110, 128]],
      "look": "Two- and three-storey brick shopfronts with flats above, half of them dark. Awnings, painted signs, the bus shelter.",
+     "laid_out": "1880s to 1900s, lot by lot. Small, uneven frontages; no two the same.",
      "filler": {"shops": 0.45, "vacant_shops": 0.25, "tenements": 0.15, "houses": 0.05, "vacant_lots": 0.10}},
-    {"id": "flats", "name": "Low-Rent Flats", "outline": [[-110, -25], [110, -25], [110, 0], [240, 0], [240, -345], [-110, -345]],
-     "look": "Three-storey brick walk-ups, basement windows at the sidewalk, chain-link, a corner market on every other block.",
+    {"id": "flats", "name": "Low-Rent Flats", "outline": [[-110, -45], [110, -45], [110, -8], [300, -8], [300, -400], [-110, -400]],
+     "look": "Three-storey brick walk-ups and company doubles, basement windows at the sidewalk, chain-link, a corner market on every other block.",
+     "laid_out": "West of Pell in one summer by the company surveyor: the only true grid in town. East of Pell a 1920s addition, set out 8 m off.",
      "filler": {"tenements": 0.55, "houses": 0.15, "shops": 0.10, "vacant_shops": 0.05, "vacant_lots": 0.15}},
-    {"id": "rail", "name": "Rail and Industrial Edge", "outline": [[-400, -345], [-110, -345], [-110, 250], [-400, 250]],
+    {"id": "rail", "name": "Rail and Industrial Edge", "outline": [[-700, -560], [-110, -560], [-110, 250], [-700, 250]],
      "look": "Corrugated sheds, loading docks, razor wire, the rail yard, the overpass and the mill's stack over everything.",
+     "laid_out": "Never laid out. Parcels taken as the works needed them, along the river, the tracks and Depot Road.",
      "filler": {"warehouses": 0.50, "vacant_lots": 0.30, "shops": 0.10, "houses": 0.10}},
-    {"id": "ridge", "name": "North Ridge and Park", "outline": [[-110, 140], [110, 140], [110, 0], [240, 0], [270, 350], [-110, 350]],
-     "look": "Older timber Victorians with porches, bare maples, the park, the church and the care home at the top.",
+    {"id": "ridge", "name": "North Ridge and Park", "outline": [[-700, 250], [-110, 250], [-110, 128], [112, 128], [112, -8], [300, -8], [330, 420], [-700, 420]],
+     "look": "Older timber Victorians with porches, bare maples and oaks, the park, the church and the woods at the top.",
+     "laid_out": "1890s onward, one house at a time, following the contours.",
      "filler": {"houses": 0.85, "vacant_lots": 0.05, "shops": 0.05, "tenements": 0.05}},
 ]
 
 # ---------------------------------------------------------------- streets
-# One entry per straight segment. Widths: road_width is kerb to kerb, sidewalk_width is each side.
+# road_width is kerb to kerb, sidewalk_width is each side. `why` is the story line for every bend and break.
 
 STREETS = [
-    {"id": "mill_west", "name": "Mill Street", "district": "rail", "start": [-330, 0], "end": [-104, 0], "road_width": 8, "sidewalk_width": 2.5},
-    {"id": "mill", "name": "Mill Street", "district": "core", "start": [-104, 0], "end": [104, 0], "road_width": 8, "sidewalk_width": 3.5,
-     "note": "The existing Core Strip street. Positions on it are unchanged."},
-    {"id": "mill_east", "name": "Mill Street", "district": "flats", "start": [104, 0], "end": [230, 0], "road_width": 8, "sidewalk_width": 2.5},
-    {"id": "corbin_road", "name": "Corbin Road", "district": "flats", "start": [230, 0], "end": [300, 0], "road_width": 7, "sidewalk_width": 0,
-     "note": "Gravel shoulders, no sidewalk. The built map ends at x 300 by the last streetlight. The county road runs on: Birchwood House at about 3.8 km, the town line just past it, Corbin Falls 40 minutes by bus."},
-    {"id": "garrow", "name": "Garrow Street", "district": "flats", "start": [-104, 280], "end": [-104, -330], "road_width": 7, "sidewalk_width": 2.5},
-    {"id": "court", "name": "Court Street", "district": "core", "start": [2, 170], "end": [2, -330], "road_width": 7, "sidewalk_width": 3},
-    {"id": "pell", "name": "Pell Street", "district": "flats", "start": [104, 0], "end": [104, -330], "road_width": 7, "sidewalk_width": 2.5,
+    {"id": "mill_west", "name": "Mill Street", "district": "rail", "axis": "x",
+     "points": [[-104, 0], [-258, 0], [-326, -9.5]], "road_width": 8, "sidewalk_width": 2.5,
+     "why": "Mill Street was laid from the mill gate. West of the crossing it bends 8 degrees to meet the gate square, so from anywhere on the Core Strip the stack stands dead centre at the end of the street."},
+    {"id": "mill", "name": "Mill Street", "district": "core", "axis": "x", "points": [[-104, 0], [104, 0]], "road_width": 8, "sidewalk_width": 3.5,
+     "note": "The built Core Strip. Positions on it are unchanged."},
+    {"id": "mill_east", "name": "Mill Street", "district": "flats", "axis": "x", "points": [[104, 0], [168, 0], [230, 6]], "road_width": 8, "sidewalk_width": 2.5,
+     "why": "East of Pell, Mill Street stops being the company's street and takes the line of the old Corbin turnpike, which was there first."},
+    {"id": "corbin_road", "name": "Corbin Road", "district": "flats", "axis": "x", "points": [[230, 6], [300, 20], [380, 34]], "road_width": 7, "sidewalk_width": 0,
+     "why": "The county turnpike is older than the town. It leaves at its own angle, climbing east up the valley of Tanner Run.",
+     "note": "Gravel shoulders, no sidewalk. The built map ends by the last streetlight. The county road runs on: Birchwood House at about 3.8 km, the town line just past it, Corbin Falls 40 minutes by bus."},
+    {"id": "garrow", "name": "Garrow Street", "district": "flats", "axis": "z", "points": [["@ridge", -104], [-104, -330]], "road_width": 7, "sidewalk_width": 2.5,
+     "why": "The surveyor's west line, set on St. Brigid's door: straight from the steeple at the top to the school at the bottom."},
+    {"id": "court", "name": "Court Street", "district": "core", "axis": "z", "points": [[2, 170], [2, -330]], "road_width": 7, "sidewalk_width": 3,
+     "why": "The stem of the T: from the Flats up across Mill Street to the war memorial at the park gate."},
+    {"id": "pell", "name": "Pell Street", "district": "flats", "axis": "z", "points": [[104, 0], [104, -338]], "road_width": 7, "sidewalk_width": 2.5,
      "note": "Runs downhill south from Mill Street. Its top, by Mill, is where the Marshes, the Kesslers, the Ameses and Ruth Okafor live."},
-    {"id": "alder", "name": "Alder Road", "district": "ridge", "start": [104, 280], "end": [104, 0], "road_width": 7, "sidewalk_width": 2.5,
-     "note": "Pell Street's line carried north up the ridge. Rick sold his house on it after the divorce."},
-    {"id": "lowell", "name": "Lowell Street", "district": "flats", "start": [230, 0], "end": [230, -330], "road_width": 7, "sidewalk_width": 2},
-    {"id": "depot", "name": "Depot Road", "district": "rail", "start": [-214, 240], "end": [-214, -300], "road_width": 7, "sidewalk_width": 1.5},
-    {"id": "ridge", "name": "Ridge Avenue", "district": "ridge", "start": [-104, 280], "end": [230, 280], "road_width": 7, "sidewalk_width": 3},
-    {"id": "linden", "name": "Linden Street", "district": "ridge", "start": [-104, 170], "end": [104, 170], "road_width": 7, "sidewalk_width": 3},
-    {"id": "tanner", "name": "Tanner Street", "district": "flats", "start": [-214, -120], "end": [230, -120], "road_width": 7, "sidewalk_width": 2.5},
-    {"id": "ash", "name": "Ash Street", "district": "flats", "start": [-214, -230], "end": [230, -230], "road_width": 7, "sidewalk_width": 2.5},
-    {"id": "furnace", "name": "Furnace Street", "district": "flats", "start": [-104, -330], "end": [230, -330], "road_width": 6, "sidewalk_width": 2},
-    {"id": "tower_lane", "name": "Tower Lane", "district": "ridge", "start": [230, 280], "end": [230, 318], "road_width": 4, "sidewalk_width": 0,
-     "note": "Gravel lane up to the water tower."},
+    {"id": "alder", "name": "Alder Road", "district": "ridge", "axis": "z", "points": [[104, 0], [104, 100], ["@ridge", 132]], "road_width": 7, "sidewalk_width": 2.5,
+     "why": "Pell's line carried up the hill as far as the old farm gate, then the farm lane's slant to the top. Rick sold his house on it after the divorce."},
+    {"id": "lowell", "name": "Lowell Street", "district": "flats", "axis": "z", "points": [[230, 6], [230, -338]], "road_width": 7, "sidewalk_width": 2,
+     "why": "The east line of the 1920s addition. Past it the town was going to grow, and never did."},
+    {"id": "depot", "name": "Depot Road", "district": "rail", "axis": "z",
+     "points": [[-236, 252], [-222, 150], [-215, 60], [-214, 0], [-217, -60], [-226, -130], [-248, -220], [-270, -292]],
+     "road_width": 7, "sidewalk_width": 1.5,
+     "why": "The wagon road to Harlan's dam, older than every street it crosses. It follows the river and the railway, not the grid, and the grid meets it at odd angles."},
+    {"id": "ridge", "name": "Ridge Avenue", "district": "ridge", "axis": "x",
+     "points": [[-160, 258], [-120, 272], [-60, 284], [30, 290], [100, 287], [150, 281], [190, 272], [242, 260]], "road_width": 7, "sidewalk_width": 3,
+     "why": "Follows the contour along the shoulder of the ridge, so it never quite meets the grid streets square."},
+    {"id": "linden", "name": "Linden Street", "district": "ridge", "axis": "x", "points": [[-104, 170], ["@alder", 170]], "road_width": 7, "sidewalk_width": 3,
+     "why": "The last street of the grid. North of it the hill wins."},
+    {"id": "spring", "name": "Spring Street", "district": "core", "axis": "x", "points": [[-104, 88], [104, 88]], "road_width": 6.5, "sidewalk_width": 2,
+     "why": "Cut through in 1902 when the Core filled up, along the line of the spring that fed the first houses. Halves the deep blocks between Mill and Linden."},
+    {"id": "orchard", "name": "Orchard Street", "district": "ridge", "axis": "x",
+     "points": [[104, 52], [160, 60], [214, 62], [250, 45], ["@corbin_road", 268]], "road_width": 6.5, "sidewalk_width": 2,
+     "why": "Laid over the Harlan family's orchard after 1900. It curls round the slope and drops back to Corbin Road."},
+    {"id": "laurel", "name": "Laurel Street", "district": "ridge", "axis": "x",
+     "points": [["@alder", 185], [175, 196], [222, 214], [242, 260]], "road_width": 6.5, "sidewalk_width": 2,
+     "why": "The managers' street. It follows the contour round the shoulder of the hill to meet Ridge Avenue at the top."},
+    {"id": "hill_lane", "name": "Kraus Lane", "district": "ridge", "axis": "z",
+     "points": [[242, 260], [258, 200], [264, 130], [250, 45]], "road_width": 4.5, "sidewalk_width": 0, "surface": "gravel",
+     "why": "The farm track down to the Kraus farm, older than the streets either side of it. Gravel, no kerbs: the edge of the town on the hill."},
+    {"id": "tanner", "name": "Tanner Street", "district": "flats", "axis": "x", "points": [["@depot", -120], [104, -120]], "road_width": 7, "sidewalk_width": 2.5,
+     "why": "Stops dead at the railway fence. The footbridge carries it over the tracks to the old mill siding. Named for the tannery that stood on Tanner Run."},
+    {"id": "tanner_east", "name": "Tanner Street", "district": "flats", "axis": "x", "points": [[104, -128], [230, -128]], "road_width": 7, "sidewalk_width": 2.5,
+     "why": "The 1920s addition was set out from a different stake: Tanner jogs 8 m where it crosses Pell."},
+    {"id": "ash", "name": "Ash Street", "district": "flats", "axis": "x", "points": [["@depot", -230], [104, -230]], "road_width": 7, "sidewalk_width": 2.5,
+     "why": "Stops at the railway fence. There is a gap in the fence and a worn path across the tracks to the flood plain."},
+    {"id": "ash_east", "name": "Ash Street", "district": "flats", "axis": "x", "points": [[104, -238], [230, -238]], "road_width": 7, "sidewalk_width": 2.5,
+     "why": "Jogs 8 m at Pell like Tanner."},
+    {"id": "furnace", "name": "Furnace Street", "district": "flats", "axis": "x", "points": [[-104, -330], [104, -330]], "road_width": 6, "sidewalk_width": 2},
+    {"id": "furnace_east", "name": "Furnace Street", "district": "flats", "axis": "x", "points": [[104, -338], [230, -338]], "road_width": 6, "sidewalk_width": 2,
+     "why": "The emptiest street in town. Kerbs, hydrants and two streetlights for houses that are mostly gone."},
+    {"id": "tower_lane", "name": "Tower Lane", "district": "ridge", "axis": "z", "points": [["@ridge", 100], [106, 326]], "road_width": 4, "sidewalk_width": 0,
+     "why": "Gravel lane from Ridge Avenue up through the woods to the water tower, on Pell Street's line, so the tower closes the view north up Pell and Alder.",
+     "surface": "gravel"},
 ]
 
 EDGES = [
-    {"street": "corbin_road", "at": [300, 0], "kind": "exit", "what": "The last streetlight. Walking on goes out the county road: Birchwood House, then the town line sign (leaving), then Corbin Falls. Handle the walk as a fade with time passing, with a choice of where to stop."},
-    {"street": "depot", "at": [-214, 240], "kind": "exit", "what": "The Route 9 on-ramp up to the bypass. On foot it is the hard shoulder and a thumb out: leaving."},
-    {"street": "mill_west", "at": [-330, 0], "kind": "dead_end", "what": "The chained gates of the paper mill. Chain-link along the river beyond."},
-    {"street": "depot", "at": [-214, -300], "kind": "dead_end", "what": "Pruitt Salvage's gate and fence."},
-    {"street": "furnace", "at": [-104, -330], "kind": "edge", "what": "Furnace Street is the south edge: scrub, a drainage creek and fog beyond a low fence."},
-    {"street": "lowell", "at": [230, -330], "kind": "edge", "what": "South-east corner. An empty field east of Lowell Street, fenced."},
-    {"street": "ridge", "at": [-104, 280], "kind": "edge", "what": "North-west corner. The cemetery wall and the ridge dropping away behind."},
-    {"street": "tower_lane", "at": [230, 318], "kind": "dead_end", "what": "The water tower's fence."},
-    {"area": "mainline", "at": [-258, 350], "kind": "exit_hidden", "what": "The tracks north and south out of town. Walking them, or a freight out of the yard, is a dangerous way out (design question)."},
+    {"street": "corbin_road", "at": [380, 34], "kind": "exit", "what": "The last streetlight, then Corbin Road running out between scrub fields and a line of pylons into the fog. Walking on goes out the county road: Birchwood House, then the town line sign (leaving), then Corbin Falls. Handle the walk as a fade with time passing, with a choice of where to stop."},
+    {"street": "depot", "at": [-236, 252], "kind": "exit", "what": "The Route 9 on-ramp up the embankment to the bypass. On foot it is the hard shoulder and a thumb out: leaving."},
+    {"street": "mill_west", "at": [-326, -9.5], "kind": "dead_end", "what": "The chained gates of the paper mill in their little square. The stack behind them, dead on the street's line."},
+    {"street": "depot", "at": [-270, -292], "kind": "dead_end", "what": "Pruitt Salvage's gate and fence, and past it the flood plain."},
+    {"street": "tanner", "at": ["@depot", -120], "kind": "dead_end", "what": "The railway fence. The footbridge climbs over the tracks."},
+    {"street": "ash", "at": ["@depot", -230], "kind": "dead_end", "what": "The railway fence, with a gap and a worn path over the tracks to the flood plain."},
+    {"street": "furnace", "at": [-104, -330], "kind": "edge", "what": "South edge: rough meadow down to Tanner Run's ditch, the ball field on the flood plain beyond."},
+    {"street": "lowell", "at": [230, -338], "kind": "edge", "what": "South-east corner. The street peters out into meadow and the line of pylons."},
+    {"street": "ridge", "at": [-160, 258], "kind": "edge", "what": "West end of Ridge Avenue: it turns into a dirt track into the woods, under the Route 9 embankment."},
+    {"street": "tower_lane", "at": [106, 326], "kind": "dead_end", "what": "The water tower's fence in its clearing in the woods."},
+    {"area": "mainline", "at": [-330, 520], "kind": "exit_hidden", "what": "The tracks north and south out of town. Walking them, or a freight out of the yard, is a dangerous way out (design question)."},
 ]
 
 # ---------------------------------------------------------------- places
@@ -171,53 +230,177 @@ place(id="stop_depot", name="Depot Road stop", district="rail", street="depot", 
 
 # Low-Rent Flats
 place(id="bodega", name="Sunny's Corner Market", district="flats", street="tanner", at=-90, side="south", frontage=12, depth=10, storeys=2,
-      enterable=True, public=True, interior="bodega", hours="06:00-midnight daily", staff=["Sunny (owner)"],
+      enterable=True, public=True, interior="bodega", hours="06:00-midnight daily", staff=["Sunny Gill (owner)", "Priya Gill (after school)"],
+      doors=[{"anchor": "gill_home_door", "offset": -4.5, "what": "Side door and stair to the Gills' flat above the shop"}], home="tenement_two_bed", residents=["Sunny Gill", "Priya Gill"],
       note="Corner of Garrow and Tanner, two minutes from Tyler's door. Loosies under the counter, lottery, milk at a mark-up.")
 place(id="school", name="Harlan Mills Consolidated School", district="flats", street="ash", at=-52, side="south", frontage=56, depth=24, storeys=2,
       public=True, hours="Mon-Fri 08:00-15:00", note="Kindergarten to eighth grade. Cody, 11. Yard backs onto Furnace Street. Facade.")
 place(id="stop_school", name="Ash and Garrow stop", district="flats", street="ash", at=-80, side="south", kind="spot", prop="bus_shelter", public=True)
-place(id="stop_pell", name="Ash and Pell stop", district="flats", street="ash", at=120, side="south", kind="spot", prop="bus_shelter", public=True)
+place(id="stop_pell", name="Ash and Pell stop", district="flats", street="ash_east", at=120, side="south", kind="spot", prop="bus_shelter", public=True)
 
 # North Ridge and Park
 place(id="stop_park", name="Park gate stop", district="ridge", street="linden", at=20, side="north", kind="spot", prop="bus_shelter", public=True,
       note="By the war memorial at the park's south gate.")
-place(id="church", name="St. Brigid's", district="ridge", street="ridge", at=-60, side="north", frontage=18, depth=30, storeys=2,
-      public=True, hours="Mass Sunday 10:00, open for funerals", note="Steeple visible from most of town. Cemetery beside it.")
+place(id="church", name="St. Brigid's", district="ridge", street="ridge", at=-104, side="north", frontage=18, depth=30, storeys=2,
+      public=True, hours="Mass Sunday 10:00, open for funerals", note="At the head of Garrow Street, so its steeple closes the view all the way up from the school. Cemetery beside it, running up into the woods.")
 place(id="ridge_lookout", name="Ridge lookout", district="ridge", street="ridge", at=200, side="south", kind="spot", prop="bench", public=True,
       note="Bench at the east end of Ridge Avenue looking down over the whole town: the stack, the yard floodlights, the Lamplight sign.")
+
+
+# Homes added with the later batches of locals (ids as the game already uses them)
+place(id="rectory", name="St. Brigid's parish house", district="ridge", street="ridge", at=-84, side="north", frontage=10, depth=10, storeys=2,
+      home="small_house", residents=["Father Manny Santos"], anchor="rectory_door", note="Next door to the church, up the bank from Ridge Avenue.")
+place(id="ishida_house", name="The Ishida house", district="ridge", street="ridge", at=40, side="north", frontage=12, depth=10, storeys=2,
+      home="victorian", residents=["Ken Ishida"], anchor="ishida_house_door")
+place(id="harlan_house", name="Harlan House", district="ridge", street="ridge", at=74, side="north", frontage=20, depth=16, storeys=3,
+      home="victorian", residents=["Evelyn Harlan (the last of the Harlans)"], anchor="harlan_house_door", note="The founder's family house, at the top of Alder Road.")
+place(id="darrow_house", name="The Darrow house", district="ridge", street="ridge", at=150, side="north", frontage=16, depth=12, storeys=2,
+      home="victorian", residents=["Vic Darrow", "Brooke Darrow"], anchor="darrow_house_door")
+place(id="novak_house", name="The Novak house", district="ridge", street="linden", at=60, side="south", frontage=14, depth=11, storeys=2,
+      home="small_house", residents=["Ed Novak", "Kyle Novak"], anchor="novak_house_door")
+place(id="finch_house", name="The Finch house", district="ridge", street="linden", at=-50, side="south", frontage=11, depth=10, storeys=2,
+      home="small_house", residents=["Howard Finch"], anchor="finch_house_door")
+place(id="jo_home", name="The Petrakis house", district="flats", street="court", at=-80, side="east", frontage=10, depth=10, storeys=1,
+      home="small_house", residents=["Jo Petrakis"], anchor="jo_home_door")
+place(id="tran_house", name="The Tran house", district="flats", street="court", at=-40, side="east", frontage=9, depth=10, storeys=1,
+      home="small_house", residents=["Tess Tran"], anchor="tran_house_door")
+place(id="vang_flat", name="The house on Court Street (May Vang upstairs)", district="flats", street="court", at=-145, side="east", frontage=10, depth=10, storeys=2,
+      home="room_above_shop", residents=["May Vang"], anchor="vang_flat_door")
+place(id="deputy_house", name="The county's house on Court Street", district="flats", street="court", at=-185, side="east", frontage=9, depth=10, storeys=1,
+      home="small_house", residents=["Alicia Moreno (deputy)"], anchor="deputy_house_door")
+place(id="darrow_rental", name="Vic Darrow's rental on Garrow Street", district="flats", street="garrow", at=-170, side="east", frontage=10, depth=10, storeys=2,
+      home="small_house", residents=["Hana Cho"], anchor="flats_hana_door")
+place(id="pell_walkup", name="Vic Darrow's walk-up on Pell Street", district="flats", street="pell", at=-90, side="west", frontage=12, depth=12, storeys=3,
+      home="tenement_one_bed", residents=["Luis Ortega"], anchor="flats_luis_door")
+place(id="greene_house", name="The Greene house", district="flats", street="tanner", at=50, side="south", frontage=10, depth=10, storeys=2,
+      home="small_house", residents=["Andre Greene", "Tasha Greene"], anchor="greene_house_door")
+place(id="pike_house", name="The Pike house", district="flats", street="ash_east", at=170, side="north", frontage=10, depth=10, storeys=1,
+      home="small_house", residents=["Brandon Pike"], anchor="pike_house_door", note="One of the last houses lived in at the empty east end of the Flats.")
+place(id="hanrahan_house", name="The Hanrahan house", district="flats", street="ash_east", at=140, side="north", frontage=9, depth=9, storeys=1,
+      home="small_house", residents=["Dot Hanrahan"], anchor="hanrahan_house_door", note="The house Mickey built. Neighbours on both sides gone.")
+place(id="pruitt_house", name="The Pruitt bungalow", district="rail", street="depot", at=-266, side="east", frontage=10, depth=9, storeys=1,
+      home="small_house", residents=["Gene Pruitt"], anchor="pruitt_house_door", note="Across Depot Road from the salvage gate.")
+place(id="halloran", name="Halloran's Five and Dime (closed)", district="core", street="mill_east", at=143, side="north", frontage=12, depth=12, storeys=2,
+      public=True, note="Shut. A grand front on a street that no longer deserves it.")
+place(id="overpass", name="Under the Route 9 overpass", district="rail", street="depot", at=176, side="east", kind="spot",
+      note="Wes lives here. Dry dirt under the deck, a couch, spray paint on the piers.")
 
 # Corbin Road
 place(id="last_streetlight", name="The last streetlight", district="flats", street="corbin_road", at=296, side="south", kind="spot", public=True,
       note="Edge of the built town. Past it Corbin Road runs on into fields and fog: Birchwood House, then the town line, then Corbin Falls.")
 
+
+# ---------------------------------------------------------------- water, works and the lines that are not streets
+# Lines with a width. `points` run downstream for water, north to south for the railway.
+
+RIVER = {"id": "river", "name": "Corbin River",
+         "points": [[-470, 560, 40], [-458, 420, 42], [-440, 280, 45], [-428, 170, 52], [-420, 85, 58], [-412, 20, 40],
+                    [-418, -60, 34], [-440, -150, 36], [-470, -250, 40], [-512, -360, 42], [-560, -480, 44], [-600, -580, 45]],
+         "why": "Flows south. It bows east where a rock ledge crosses it at z 80: that ledge was the fall, so that is where Harlan dammed it and the mill stands. Below the mill it swings away west and leaves the flood plain."}
+
+WEIR = {"id": "weir", "name": "Harlan's dam", "points": [[-450, 83], [-389, 77]], "width": 4,
+        "what": "Low stone weir on the ledge. Above it the water is wide, flat and black; below it shallow and stony and loud."}
+
+MILLRACE = {"id": "millrace", "name": "The millrace", "points": [[-397, 118], [-386, 92], [-374, 50], [-369, 0], [-372, -50], [-384, -98]], "width": 5,
+            "what": "Stone-lined channel from the headgate above the weir, under the machine hall to the wheel pits. Dry but for rain since the turbines stopped. The bar is named for it."}
+
+TAILRACE = {"id": "tailrace", "name": "The tailrace", "points": [[-384, -98], [-398, -122], [-422, -150]], "width": 6,
+            "what": "Where the race came back out under an arch to the river. Still runs a trickle; the loudest water in town after the weir."}
+
+RAILWAY = {"id": "mainline", "name": "Corbin and Northern mainline", "width": 12, "tracks": 2, "gauge_gap": 4.2,
+           "points": [[-330, 560], [-312, 380], [-292, 240], [-270, 100], [-260, 0], [-266, -100], [-296, -200], [-342, -300],
+                      [-394, -400], [-444, -500], [-480, -580]],
+           "why": "One long shallow S-curve: it follows the river down the valley, kept just above flood level. The yard fans out on the inside of the curve north of Mill Street."}
+
+ROUTE9 = {"id": "route9", "name": "Route 9 bypass", "width": 14,
+          "points": [[-720, 100], [-560, 125], [-430, 150], [-300, 172], [-200, 190], [-152, 230], [-132, 320], [-128, 440]],
+          "ramp": [["@depot", 252], [-200, 244], [-168, 222]],
+          "why": "Built in the 1970s to take the through traffic off Mill Street. It crosses the river and the tracks on piers and runs north on an embankment that cuts across the old street ends at the top of the town."}
+
+PYLONS = [
+    {"id": "pylons_east", "points": [[300, -560], [300, -300], [300, -60], [306, 140], [318, 420]], "spacing": 160,
+     "what": "A transmission line strides north past the east end of town and over Corbin Road. Seen from the last streetlight."},
+    {"id": "pylons_flood", "points": [[-330, -110], [-372, -260], [-420, -400], [-470, -560]], "spacing": 150,
+     "what": "A second line follows the flood plain south from the mill's old substation."},
+]
+
+CREEK = {"id": "tanner_run", "name": "Tanner Run", "width": 3,
+         "points": [[460, -10], [380, -60], [320, -160], [292, -280], [262, -380], [180, -402], [40, -404], [-120, -398], [-230, -384],
+                    [-330, -370], [-430, -368], [-494, -380]],
+         "culverts": [[262, -380], [-230, -384], [-330, -370]],
+         "why": "Comes down the valley the turnpike climbs, skirts the south edge of town in a ditch and goes under Depot Road and the tracks in culverts to the river. The tannery that named Tanner Street stood on it."}
+
 # ---------------------------------------------------------------- areas (open outlines)
+# `outline` is given, or made from a line (`from_line`) or a band between two lines (`band`) when the plan loads.
 
 AREAS = [
     {"id": "park", "name": "Memorial Park", "district": "ridge", "kind": "park", "outline": [[-70, 184], [70, 184], [70, 266], [-70, 266]],
      "contents": ["basketball court with chain nets (south-west corner)", "bandstand (centre)", "war memorial at the south gate, at the head of Court Street",
-                  "six benches on the paths", "bare maples", "a drinking fountain shut off for winter"],
+                  "six benches on the paths", "bare maples and oaks in loose groups", "a drinking fountain shut off for winter",
+                  "steps up the bank from the north gate to Ridge Avenue"],
      "walkable": True, "gates": [[2, 184], [0, 266], [-70, 225], [70, 225]]},
-    {"id": "cemetery", "name": "St. Brigid's cemetery", "district": "ridge", "kind": "cemetery", "outline": [[-40, 290], [60, 290], [60, 345], [-40, 345]],
-     "walkable": True, "gates": [[-35, 290]], "contents": ["rows of headstones under the ridge", "a memorial to the mill's dead"]},
-    {"id": "rail_yard", "name": "Corbin and Northern rail yard", "district": "rail", "kind": "rail_yard", "outline": [[-300, 62], [-226, 62], [-226, 175], [-300, 175]],
-     "walkable": False, "anchor": "rail_yard", "contents": ["six sidings", "boxcars and hoppers", "the yard office by the gate", "floodlight masts", "the yard engine"]},
-    {"id": "mainline", "name": "Mainline tracks", "district": "rail", "kind": "tracks", "outline": [[-268, -450], [-248, -450], [-248, 350], [-268, 350]],
-     "walkable": False, "contents": ["two tracks north-south through town, freights at about 05:10, 11:15, 16:50 and 23:30"]},
-    {"id": "papermill", "name": "Harlan Paper Company mill (closed)", "district": "rail", "kind": "industrial", "outline": [[-400, -90], [-338, -90], [-338, 70], [-400, 70]],
-     "walkable": False, "contents": ["the long machine hall", "the brick stack, 45 m, the tallest thing in town", "the dry millrace channel", "loading docks"]},
-    {"id": "river", "name": "Corbin River", "district": "rail", "kind": "water", "outline": [[-440, -450], [-405, -450], [-405, 350], [-440, 350]], "walkable": False},
-    {"id": "salvage", "name": "Pruitt Salvage yard", "district": "rail", "kind": "yard", "outline": [[-300, -320], [-222, -320], [-222, -245], [-300, -245]], "walkable": False},
-    {"id": "overpass", "name": "Route 9 bypass overpass", "district": "rail", "kind": "overpass", "outline": [[-420, 184], [-130, 184], [-130, 196], [-420, 196]],
-     "walkable": False, "contents": ["concrete deck 7 m up on piers either side of Depot Road", "trucks heard more than seen"]},
+    {"id": "cemetery", "name": "St. Brigid's cemetery", "district": "ridge", "kind": "cemetery",
+     "outline": [[-92, 300], [-30, 307], [16, 311], [18, 364], [-94, 360]],
+     "walkable": True, "gates": [[-92, 302]], "contents": ["rows of headstones climbing into the woods", "a memorial to the mill's dead", "dark yews and a cedar among the graves"]},
+    {"id": "rail_yard", "name": "Corbin and Northern rail yard", "district": "rail", "kind": "rail_yard",
+     "outline": [[-261, 62], [-222, 62], [-232, 175], [-276, 175]],
+     "walkable": False, "anchor": "rail_yard", "contents": ["six sidings fanning off the mainline", "boxcars and hoppers", "the yard office by the gate", "floodlight masts", "the yard engine"]},
+    {"id": "mainline", "name": "Mainline tracks", "district": "rail", "kind": "tracks", "from_line": "mainline",
+     "walkable": False, "contents": ["two tracks on a long S-curve, freights at about 05:10, 11:15, 16:50 and 23:30", "weeds through the ballast", "birch and sumac along the fences"]},
+    {"id": "papermill", "name": "Harlan Paper Company mill (closed)", "district": "rail", "kind": "industrial",
+     "outline": [[-392, 74], [-338, 72], [-334, -22], [-342, -104], [-398, -104], [-400, -20]],
+     "walkable": False, "contents": ["the long machine hall over the race", "the brick stack, 45 m, on Mill Street's line", "the dry millrace channel", "loading docks onto the old siding", "the gate square at the end of Mill Street"],
+     "stack": [-372, 0]},
+    {"id": "river", "name": "Corbin River", "district": "rail", "kind": "water", "from_line": "river", "walkable": False},
+    {"id": "riverbank", "name": "The river bank", "district": "rail", "kind": "bank", "from_line": "river_bank", "walkable": True,
+     "contents": ["mud, stones and drift", "sycamores and willows leaning over the water", "a fisherman's path below the weir", "tyres and a shopping cart"]},
+    {"id": "flood_plain", "name": "The flood plain", "district": "rail", "kind": "flood_plain", "band": ["mainline", "river", -112, -560],
+     "walkable": True,
+     "why": "When the river swung west below the mill it left a strip of low ground between the water and the tracks. It floods most springs, so nothing was ever built on it.",
+     "contents": ["the old ball field with a backstop and no bases", "an ash tip from the mill's boilers, grown over with birch", "a line of pylons", "a worn path from the gap in the fence at the end of Ash Street"]},
+    {"id": "ball_field", "name": "Mill League field", "district": "rail", "kind": "ball_field",
+     "outline": [[-392, -228], [-340, -214], [-322, -262], [-350, -292], [-394, -280]], "walkable": True,
+     "contents": ["a rusted backstop", "no bases", "a bench with no seat boards"]},
+    {"id": "ash_tip", "name": "The ash tip", "district": "rail", "kind": "tip",
+     "outline": [[-430, -312], [-392, -304], [-376, -346], [-404, -380], [-440, -358]], "walkable": True,
+     "contents": ["a low hill of boiler ash and clinker", "birch scrub grown over it", "kids' tracks"]},
+    {"id": "salvage", "name": "Pruitt Salvage yard", "district": "rail", "kind": "yard",
+     "outline": [[-264, -240], [-271, -268], [-280, -300], [-330, -300], [-312, -262], [-298, -240]], "walkable": False},
+    {"id": "overpass", "name": "Route 9 bypass", "district": "rail", "kind": "overpass", "from_line": "route9",
+     "walkable": False, "contents": ["concrete deck on piers over the river, the tracks and Depot Road", "then an embankment north across the top of the town", "trucks heard more than seen"]},
+    {"id": "under_bypass", "name": "Under the bypass", "district": "rail", "kind": "waste", "outline": [[-218, 176], [-170, 186], [-158, 204], [-216, 198]],
+     "walkable": True, "contents": ["dry dirt under the deck", "a couch", "spray paint on the piers", "bottles"]},
+    {"id": "coal_lumber", "name": "Voss Coal and Lumber (closed)", "district": "rail", "kind": "yard",
+     "outline": [[-182, 30], [-122, 30], [-122, 142], [-150, 156], [-182, 150]], "walkable": False,
+     "why": "The coal and lumber yard stood between Depot Road and the first houses because the coal came off the railway. Shut since the mill shut.",
+     "contents": ["coal bins of railway sleepers", "a long open lumber shed with a sagging roof", "a weighbridge office", "nettles"]},
+    {"id": "wood_yard", "name": "The wood yard", "district": "rail", "kind": "yard",
+     "outline": [[-392, 80], [-336, 76], [-276, 100], [-286, 168], [-404, 150]], "walkable": False,
+     "why": "Where the pulpwood came off the railway and was stacked before it went into the mill. An empty plain of concrete and bark now.",
+     "contents": ["cracked concrete and old bark", "a gantry crane frozen in place", "the headgate of the race at the river end"]},
     {"id": "schoolyard", "name": "School yard", "district": "flats", "kind": "yard", "outline": [[-78, -322], [-26, -322], [-26, -262], [-78, -262]],
      "walkable": False, "contents": ["blacktop, a hoop, a fence"]},
-    {"id": "water_tower", "name": "Water tower", "district": "ridge", "kind": "landmark", "outline": [[222, 318], [250, 318], [250, 340], [222, 340]],
-     "walkable": False, "contents": ["HARLAN MILLS in faded letters", "a locked ladder"]},
+    {"id": "water_tower", "name": "Water tower", "district": "ridge", "kind": "landmark", "outline": [[94, 328], [118, 328], [118, 348], [94, 348]],
+     "walkable": False, "contents": ["HARLAN MILLS in faded letters", "a locked ladder"], "why": "On the top of the ridge on Pell Street's line, so it closes the view north up Pell and Alder."},
     {"id": "back_lot", "name": "Back lot behind the Garrow Street flats", "district": "core", "kind": "lot", "outline": [[-94, 20.5], [-78, 20.5], [-78, 34], [-94, 34]],
-     "walkable": True, "contents": ["the dead '97 Corolla", "bins", "a washing line"], "note": "Reached from Garrow Street."},
+     "walkable": True, "contents": ["the dead '97 Corolla", "bins", "a washing line"], "note": "Reached from Garrow Street and from Lamplight Alley."},
+    {"id": "south_meadow", "name": "The bottoms", "district": "flats", "kind": "meadow",
+     "outline": [[-98, -336], [276, -345], [276, -440], [-160, -440], [-215, -380], [-232, -330], [-160, -333]], "walkable": True,
+     "why": "Below Furnace Street the ground drops to Tanner Run's ditch. Too wet to build on, so it was left as rough meadow.",
+     "contents": ["rough meadow and goldenrod stalks", "paths worn down to the ditch", "a dumped mattress"]},
+    {"id": "east_fields", "name": "Kraus farm fields", "district": "flats", "kind": "field",
+     "outline": [[276, 22], [460, 50], [460, -560], [300, -560], [276, -380]], "walkable": False,
+     "why": "The town was meant to grow east over the Kraus farm. It never did; the fields went to scrub, then to hay again.",
+     "contents": ["stubble and scrub fields", "hedgerows of hawthorn and ash", "the pylons", "a collapsed hay barn"]},
+    {"id": "north_woods", "name": "The ridge woods", "district": "ridge", "kind": "woods",
+     "outline": [[-210, 270], [-160, 270], [-120, 290], [-96, 300], [-96, 366], [20, 368], [24, 312], [80, 302], [92, 324], [120, 324], [140, 300],
+                 [196, 290], [250, 276], [280, 210], [300, 140], [340, 160], [380, 440], [-210, 440]], "walkable": False,
+     "why": "The slope above Ridge Avenue was too steep to build. The company kept it as its water catchment, so it was never cleared.",
+     "contents": ["bare oak, maple and beech", "a few hemlocks", "the tower clearing", "a deer path down to the end of Laurel Street"]},
+    {"id": "far_bank", "name": "The far bank", "district": "rail", "kind": "woods", "west_of": "river",
+     "walkable": False, "why": "A steep wooded hillside straight up from the water. Nobody ever built on the west side. It is the west wall of the world.",
+     "contents": ["solid bare woodland", "one rock outcrop above the weir", "the Route 9 bridge"]},
 ]
-
-# ---------------------------------------------------------------- places off the built map
 
 OFFMAP = [
     {"id": "care_home", "name": "Birchwood House", "where": "Corbin Road, about 3.8 km east of the Mill Street shelter: fifty minutes on foot, ten by bus",
@@ -282,125 +465,271 @@ INTERIORS = [
     ["bus", "Sam's bus, a moving room", "to build"],
 ]
 
+
 # ---------------------------------------------------------------- geometry helpers
+
+STREET_BY_ID = {}
 
 
 def st(sid):
-    for s in STREETS:
-        if s["id"] == sid:
-            return s
-    raise KeyError(sid)
+    return STREET_BY_ID[sid]
+
+
+def pts(s):
+    return s["points"]
 
 
 def horizontal(s):
-    return s["start"][1] == s["end"][1]
+    return s["axis"] == "x"
 
 
 def half(s):
     return s["road_width"] / 2 + s["sidewalk_width"]
 
 
+def _ax(s):
+    return 0 if horizontal(s) else 1
+
+
+def axis_point(s, at):
+    """The point on street s whose axis coordinate is `at`, and the unit tangent there (pointing along increasing axis)."""
+    k = _ax(s)
+    P = pts(s)
+    best = None
+    for a, b in zip(P, P[1:]):
+        lo, hi = sorted([a[k], b[k]])
+        if lo - 1e-6 <= at <= hi + 1e-6 and hi > lo:
+            t = (at - a[k]) / (b[k] - a[k])
+            q = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]
+            dx, dz = b[0] - a[0], b[1] - a[1]
+            n = math.hypot(dx, dz)
+            tan = [dx / n, dz / n]
+            if tan[k] < 0:
+                tan = [-tan[0], -tan[1]]
+            best = (q, tan)
+            break
+    if best is None:
+        raise ValueError("%s has no point at %s" % (s["id"], at))
+    return best
+
+
+def side_normal(s, tan, side):
+    """Unit normal pointing to the given side (north/south on an x street, east/west on a z street)."""
+    n = [-tan[1], tan[0]]          # left of the tangent
+    want = {"north": (1, 1), "south": (1, -1), "east": (0, 1), "west": (0, -1)}[side]
+    if n[want[0]] * want[1] < 0:
+        n = [-n[0], -n[1]]
+    return n
+
+
+def snap_onto(s, at):
+    """The point on street s at `at`, also added to s as a vertex, so the two lines share it exactly."""
+    q, _ = axis_point(s, at)
+    q = [round(q[0], 3), round(q[1], 3)]
+    P = s["points"]
+    k = _ax(s)
+    for i, (a, b) in enumerate(zip(P, P[1:])):
+        if min(math.dist(q, a), math.dist(q, b)) < 1e-3:
+            return list(a) if math.dist(q, a) < 1e-3 else list(b)
+        lo, hi = sorted([a[k], b[k]])
+        if lo <= at <= hi:
+            P.insert(i + 1, q)
+            break
+    return list(q)
+
+
+def resolve_tokens():
+    """Turn ["@street", at] into real points, in dependency order."""
+    def is_tok(q):
+        return isinstance(q, list) and len(q) == 2 and isinstance(q[0], str) and q[0].startswith("@")
+
+    pending = list(STREETS)
+    for _ in range(10):
+        left = []
+        for s in pending:
+            ok = True
+            for q in s["points"]:
+                if is_tok(q) and q[0][1:] not in STREET_BY_ID:
+                    ok = False
+            if not ok:
+                left.append(s)
+                continue
+            s["points"] = [snap_onto(st(q[0][1:]), q[1]) if is_tok(q) else q for q in s["points"]]
+            s["start"], s["end"] = s["points"][0], s["points"][-1]
+            STREET_BY_ID[s["id"]] = s
+        pending = left
+        if not pending:
+            break
+    if pending:
+        raise ValueError("unresolved street points: %s" % [s["id"] for s in pending])
+    for e in EDGES:
+        if is_tok(e["at"]):
+            e["at"] = [round(c, 2) for c in axis_point(st(e["at"][0][1:]), e["at"][1])[0]]
+    ROUTE9["ramp"] = [[round(c, 2) for c in axis_point(st(q[0][1:]), q[1])[0]] if is_tok(q) else q for q in ROUTE9["ramp"]]
+    for s in STREETS:
+        s["start"], s["end"] = s["points"][0], s["points"][-1]
+
+
+def line_of(s):
+    return LineString(pts(s))
+
+
+def street_poly(s, w=None):
+    return line_of(s).buffer(half(s) if w is None else w, cap_style=2, join_style=2, mitre_limit=3)
+
+
+def road_poly(s):
+    return street_poly(s, s["road_width"] / 2)
+
+
+def width_line(points3, extra=0.0):
+    """A polygon from a centreline with a width at each point ([x, z, w])."""
+    left, right = [], []
+    for i, (x, z, w) in enumerate(points3):
+        a = points3[max(i - 1, 0)]
+        b = points3[min(i + 1, len(points3) - 1)]
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        n = math.hypot(dx, dz)
+        nx, nz = -dz / n, dx / n
+        h = w / 2 + extra
+        left.append((x + nx * h, z + nz * h))
+        right.append((x - nx * h, z - nz * h))
+    return Polygon(left + right[::-1]).buffer(0)
+
+
+def poly_coords(g):
+    if g.geom_type == "MultiPolygon":
+        g = max(g.geoms, key=lambda q: q.area)
+    return [[round(x, 1), round(z, 1)] for x, z in list(g.exterior.coords)[:-1]]
+
+
 def place_geometry(p):
-    """Centre, footprint rect (x0,z0,x1,z1), door point and the way the front faces."""
+    """Centre, footprint corners, door point and the unit vector the front faces."""
     s = st(p["street"])
     h = half(s)
-    if horizontal(s):
-        z0 = s["start"][1]
-        sign = 1 if p["side"] == "north" else -1
-        front = z0 + sign * h
-        if p["kind"] == "spot":
-            pt = [p["at"], z0 + sign * (s["road_width"] / 2 + s["sidewalk_width"] * 0.6)]
-            return {"center": pt, "door": pt, "rect": None}
-        w, d = p["frontage"], p["depth"]
-        rect = (p["at"] - w / 2, min(front, front + sign * d), p["at"] + w / 2, max(front, front + sign * d))
-        return {"center": [p["at"], front + sign * d / 2], "door": [p["at"], front - sign * 1.0], "rect": rect}
-    x0 = s["start"][0]
-    sign = 1 if p["side"] == "east" else -1
-    front = x0 + sign * h
+    q, tan = axis_point(s, p["at"])
+    n = side_normal(s, tan, p["side"])
     if p["kind"] == "spot":
-        pt = [x0 + sign * (s["road_width"] / 2 + s["sidewalk_width"] * 0.6), p["at"]]
-        return {"center": pt, "door": pt, "rect": None}
+        off = s["road_width"] / 2 + s["sidewalk_width"] * 0.6
+        pt = [q[0] + n[0] * off, q[1] + n[1] * off]
+        return {"center": pt, "door": pt, "rect": None, "face": [-n[0], -n[1]], "tan": tan}
     w, d = p["frontage"], p["depth"]
-    rect = (min(front, front + sign * d), p["at"] - w / 2, max(front, front + sign * d), p["at"] + w / 2)
-    return {"center": [front + sign * d / 2, p["at"]], "door": [front - sign * 1.0, p["at"]], "rect": rect}
+    f = [q[0] + n[0] * h, q[1] + n[1] * h]
+    c = [f[0] + n[0] * d / 2, f[1] + n[1] * d / 2]
+    corners = []
+    for su, sv in ((-1, 0), (1, 0), (1, 1), (-1, 1)):
+        corners.append([f[0] + tan[0] * su * w / 2 + n[0] * sv * d, f[1] + tan[1] * su * w / 2 + n[1] * sv * d])
+    door = [f[0] - n[0] * 1.0, f[1] - n[1] * 1.0]
+    return {"center": c, "door": door, "rect": corners, "face": [-n[0], -n[1]], "tan": tan}
 
 
-def street_rect(s):
-    h = half(s)
-    (ax, az), (bx, bz) = s["start"], s["end"]
-    return (min(ax, bx) - (0 if horizontal(s) else h), min(az, bz) - (h if horizontal(s) else 0),
-            max(ax, bx) + (0 if horizontal(s) else h), max(az, bz) + (h if horizontal(s) else 0))
-
-
-def overlap(a, b, pad=0.0):
-    return a[0] < b[2] - pad and b[0] < a[2] - pad and a[1] < b[3] - pad and b[1] < a[3] - pad
-
-
-def intersections():
-    """Every point where two segments meet, with its kind."""
-    pts = {}
-    for i, a in enumerate(STREETS):
-        for b in STREETS[i + 1:]:
-            if horizontal(a) == horizontal(b):
-                # collinear joins (Mill Street segments, Mill/Corbin Road)
-                for pa in (a["start"], a["end"]):
-                    for pb in (b["start"], b["end"]):
-                        if pa == pb:
-                            pts.setdefault(tuple(pa), set()).update([a["id"], b["id"]])
-                continue
-            hs, vs = (a, b) if horizontal(a) else (b, a)
-            z = hs["start"][1]
-            x = vs["start"][0]
-            hx0, hx1 = sorted([hs["start"][0], hs["end"][0]])
-            vz0, vz1 = sorted([vs["start"][1], vs["end"][1]])
-            if hx0 <= x <= hx1 and vz0 <= z <= vz1:
-                pts.setdefault((x, z), set()).update([a["id"], b["id"]])
-    out = []
-    for (x, z), ids in sorted(pts.items()):
-        arms = 0
-        for sid in ids:
-            s = st(sid)
-            through = tuple(s["start"]) != (x, z) and tuple(s["end"]) != (x, z)
-            arms += 2 if through else 1
-        names = sorted({st(i)["name"] for i in ids})
-        if len(names) == 1:
-            kind = "continuation"
-        else:
-            kind = {4: "crossroads", 3: "tee", 2: "corner"}.get(arms, "junction")
-        out.append({"at": [x, z], "streets": sorted(ids), "names": names, "kind": kind})
+def area_polys():
+    """Shapely polygon for every area, building the ones made from lines."""
+    river = width_line(RIVER["points"])
+    bank = width_line(RIVER["points"], extra=7).difference(river)
+    lines = {
+        "river": river,
+        "river_bank": bank,
+        "mainline": LineString(RAILWAY["points"]).buffer(RAILWAY["width"] / 2, cap_style=2),
+        "route9": LineString(ROUTE9["points"]).buffer(ROUTE9["width"] / 2, cap_style=2),
+    }
+    out = {}
+    for a in AREAS:
+        if "outline" in a:
+            out[a["id"]] = Polygon(a["outline"]).buffer(0)
+        elif "from_line" in a:
+            out[a["id"]] = lines[a["from_line"]]
+        elif "band" in a:
+            east, west, z0, z1 = a["band"]
+            box = Polygon([[-900, z0], [400, z0], [400, z1], [-900, z1]])
+            rail = LineString(RAILWAY["points"])
+            # everything between the river's bank and the railway fence, inside the z range
+            region = Polygon([p for p in rail.coords if z1 <= p[1] <= z0] + [(-900, z1), (-900, z0)]).buffer(0)
+            out[a["id"]] = region.intersection(box).difference(width_line(RIVER["points"], extra=7)).difference(
+                lines["mainline"].buffer(4)).buffer(0)
+            region = out[a["id"]]
+            if region.geom_type == "MultiPolygon":
+                out[a["id"]] = max(region.geoms, key=lambda g: g.area)
+        elif "west_of" in a:
+            P = RIVER["points"]
+            west = [(x - w / 2 - 7, z) for x, z, w in P]
+            out[a["id"]] = Polygon(west + [(-900, P[-1][1]), (-900, P[0][1])]).buffer(0)
+    for a in AREAS:
+        if "outline" not in a:
+            a["outline"] = poly_coords(out[a["id"]])
     return out
 
 
-# ---------------------------------------------------------------- walk graph
+# ---------------------------------------------------------------- junctions and the walk graph
+
+def meet(A, B):
+    """Points where two lines meet, allowing a few centimetres for ends that were computed onto another line."""
+    g = A.intersection(B)
+    qs = [g] if g.geom_type == "Point" else [q for q in getattr(g, "geoms", []) if q.geom_type == "Point"]
+    if not qs and A.distance(B) < 0.05:
+        from shapely.ops import nearest_points
+        qs = [nearest_points(A, B)[1]]
+    return qs
 
 
-LOOP_TURNS = [(14, 0), (104, 0), (104, -230), (-214, -230), (-214, 0), (2, 0), (2, 170), (-104, 170), (-104, 280), (104, 280), (104, 0), (14, 0)]
+def intersections():
+    out = []
+    for i, a in enumerate(STREETS):
+        for b in STREETS[i + 1:]:
+            for q in meet(line_of(a), line_of(b)):
+                x, z = round(q.x, 2), round(q.y, 2)
+                names = sorted({a["name"], b["name"]})
+                arms = 0
+                for s in (a, b):
+                    ends = [tuple(s["start"]), tuple(s["end"])]
+                    at_end = any(math.dist(e, (x, z)) < 0.5 for e in ends)
+                    arms += 1 if at_end else 2
+                kind = "continuation" if len(names) == 1 else {4: "crossroads", 3: "tee", 2: "corner"}.get(arms, "junction")
+                out.append({"at": [x, z], "streets": sorted([a["id"], b["id"]]), "names": names, "kind": kind})
+    return out
 
 
-def build_graph(extra_points):
-    """Nodes: segment ends, intersections and extra points projected onto their street. Edges along streets."""
-    on = {s["id"]: set() for s in STREETS}
-    for s in STREETS:
-        on[s["id"]].add(tuple(s["start"]))
-        on[s["id"]].add(tuple(s["end"]))
-    for it in intersections():
-        for sid in it["streets"]:
-            on[sid].add(tuple(it["at"]))
-    for sid, pt in extra_points:
-        on[sid].add(tuple(pt))
+def walk_lines():
+    """Every line a person walks along: streets, plus the alleys and paths from plan_backs."""
+    lines = [(s["id"], line_of(s)) for s in STREETS]
+    import plan_backs
+    for l in plan_backs.walk_links():
+        lines.append((l["id"], LineString(l["points"])))
+    return lines
+
+
+def build_graph(lines, extra_points):
+    on = {lid: [] for lid, _ in lines}
+    geo = dict(lines)
+    for lid, L in lines:
+        on[lid] += [Point(c) for c in (L.coords[0], L.coords[-1])] + [Point(c) for c in L.coords[1:-1]]
+    for i, (ia, A) in enumerate(lines):
+        for ib, B in lines[i + 1:]:
+            for q in meet(A, B):
+                on[ia].append(q)
+                on[ib].append(q)
+    for lid, pt in extra_points:
+        on[lid].append(Point(pt))
     g = {}
-    for sid, pts in on.items():
-        s = st(sid)
-        key = (lambda q: q[0]) if horizontal(s) else (lambda q: q[1])
-        seq = sorted(pts, key=key)
-        for a, b in zip(seq, seq[1:]):
-            d = math.dist(a, b)
-            g.setdefault(a, []).append((b, d))
-            g.setdefault(b, []).append((a, d))
+
+    def key(q):
+        return (round(q.x, 1), round(q.y, 1))
+
+    for lid, qs in on.items():
+        L = geo[lid]
+        seq = sorted({key(q): L.project(q) for q in qs}.items(), key=lambda kv: kv[1])
+        for (ka, da), (kb, db) in zip(seq, seq[1:]):
+            d = db - da
+            if d < 1e-6:
+                continue
+            g.setdefault(ka, []).append((kb, d))
+            g.setdefault(kb, []).append((ka, d))
     return g
 
 
 def shortest(g, a, b):
+    a = (round(a[0], 1), round(a[1], 1))
+    b = (round(b[0], 1), round(b[1], 1))
     dist = {a: 0.0}
     q = [(0.0, a)]
     while q:
@@ -419,48 +748,25 @@ def shortest(g, a, b):
 
 def on_street_point(p):
     s = st(p["street"])
-    return (p["at"], s["start"][1]) if horizontal(s) else (s["start"][0], p["at"])
+    return axis_point(s, p["at"])[0]
 
+# ---------------------------------------------------------------- walks
 
-# ---------------------------------------------------------------- checks
-
-def check():
-    problems = []
-    geo = {p["id"]: place_geometry(p) for p in P}
-    rects = [(p["id"], geo[p["id"]]["rect"]) for p in P if geo[p["id"]]["rect"]]
-    for i, (ia, ra) in enumerate(rects):
-        for ib, rb in rects[i + 1:]:
-            if overlap(ra, rb, 0.01):
-                problems.append("buildings overlap: %s and %s" % (ia, ib))
-        for s in STREETS:
-            if overlap(ra, street_rect(s), 0.01):
-                problems.append("building %s sits on %s" % (ia, s["id"]))
-        for a in AREAS:
-            xs = [q[0] for q in a["outline"]]; zs = [q[1] for q in a["outline"]]
-            if overlap(ra, (min(xs), min(zs), max(xs), max(zs)), 0.01) and a["kind"] not in ("tracks", "overpass"):
-                problems.append("building %s overlaps area %s" % (ia, a["id"]))
-    for a in AREAS:
-        if a["kind"] in ("tracks", "overpass", "water"):
-            continue
-        xs = [q[0] for q in a["outline"]]; zs = [q[1] for q in a["outline"]]
-        r = (min(xs), min(zs), max(xs), max(zs))
-        for s in STREETS:
-            if overlap(r, street_rect(s), 0.01):
-                problems.append("area %s overlaps street %s" % (a["id"], s["id"]))
-    for p in P:
-        s = st(p["street"])
-        lo, hi = sorted([s["start"][0], s["end"][0]] if horizontal(s) else [s["start"][1], s["end"][1]])
-        if not lo <= p["at"] <= hi:
-            problems.append("place %s is off the end of %s" % (p["id"], s["id"]))
-        want = ("north", "south") if horizontal(s) else ("east", "west")
-        if p["side"] not in want:
-            problems.append("place %s has side %s on %s" % (p["id"], p["side"], s["id"]))
-    ids = [p["id"] for p in P]
-    for keep in ["diner", "library", "laundromat", "bench", "bus_stop", "flats_tyler", "flats_elena", "hardware", "annex"]:
-        if keep not in ids:
-            problems.append("missing kept id " + keep)
-    return problems, geo
-
+# Walk times before the redesign (plan v1, 2026-12-12). Every walk must stay within 15 percent of these,
+# so the locals' schedules still work.
+BASELINE = {
+    "West to east edge: mill gates to the last streetlight": 622, "South to north: Furnace and Garrow to Ridge and Alder": 818,
+    "Corner to corner: salvage gate to the ridge lookout": 974, "Corner to corner: school to the church": 606,
+    "Core to Flats: shelter to Sunny's": 224, "Core to Flats: shelter to the Ash and Pell stop": 336, "Core to Rail: shelter to the Millrace": 211,
+    "Core to Rail: shelter to the yard gate": 340, "Core to Ridge: shelter to the park gate": 182, "Core to Ridge: shelter to St. Brigid's": 442,
+    "Flats to Rail: Sunny's to the footbridge": 124, "Rail to Ridge: the Millrace to the park gate": 369, "Tyler: flats to the diner": 44,
+    "Tyler: diner to Dale's": 284, "Tyler: flats to Sunny's": 152, "Cody: school to the library": 326, "Elena: flats to the library": 40,
+    "Marcus: duplex to the yard gate": 134, "Marcus: duplex to the Lamplight": 194, "Nadia: top of Pell to the Millrace": 323,
+    "Nadia: her run, top of Pell to the mill gates": 452, "Chloe: over Kessler's to the Annex": 72, "Dani: her flat to the shelter": 116,
+    "Sam: home to the depot": 336,
+}
+BASELINE_LOOP = 2048
+TOLERANCE = 0.15
 
 WALKS = [
     ("West to east edge: mill gates to the last streetlight", "mill_gate", "last_streetlight"),
@@ -489,15 +795,42 @@ WALKS = [
     ("Sam: home to the depot", "sam_house", "bus_depot"),
 ]
 
+# The bus loop, street by street from the Mill Street shelter. Unchanged in order; the distance follows the new lines.
+LOOP = ["mill", "pell", "ash", "depot", "mill_west", "mill", "court", "linden", "garrow", "ridge", "alder", "mill"]
 
-def walk_report():
+
+def junction(a, b, near=None):
+    qs = meet(line_of(st(a)), line_of(st(b)))
+    if near is not None:
+        qs.sort(key=lambda q: q.distance(Point(near)))
+    return qs[0]
+
+
+def loop_length():
+    start = Point(axis_point(st("mill"), 14)[0])
+    cur = start
+    total = 0.0
+    for i, sid in enumerate(LOOP):
+        L = line_of(st(sid))
+        if i + 1 < len(LOOP):
+            nxt = LOOP[i + 1]
+            shared = [Point(e) for e in (st(sid)["start"], st(sid)["end"])
+                      if min(math.dist(e, st(nxt)["start"]), math.dist(e, st(nxt)["end"])) < 0.5]
+            end = shared[0] if shared else junction(sid, nxt, near=(cur.x, cur.y))
+        else:
+            end = start
+        total += abs(L.project(end) - L.project(cur))
+        cur = end
+    return round(total)
+
+
+def walk_report(include_links=True):
     byid = {p["id"]: p for p in P}
     extra = []
 
     def pt(ref):
         if isinstance(ref, tuple):
-            s = st(ref[0])
-            q = (ref[1], s["start"][1]) if horizontal(s) else (s["start"][0], ref[1])
+            q = axis_point(st(ref[0]), ref[1])[0]
             extra.append((ref[0], q))
             return q
         p = byid[ref]
@@ -506,213 +839,67 @@ def walk_report():
         return q
 
     pairs = [(label, pt(a), pt(b)) for label, a, b in WALKS]
-    g = build_graph(extra)
+    lines = walk_lines() if include_links else [(s["id"], line_of(s)) for s in STREETS]
+    g = build_graph(lines, extra)
     rows = []
     for label, a, b in pairs:
         d = shortest(g, a, b)
-        rows.append({"walk": label, "metres": round(d), "minutes": round(d / WALK / 60, 1)})
-    loop = 0.0
-    turns = LOOP_TURNS
-    for a, b in zip(turns, turns[1:]):
-        loop += math.dist(a, b)
-    return rows, round(loop)
+        base = BASELINE.get(label)
+        rows.append({"walk": label, "metres": round(d), "minutes": round(d / WALK / 60, 1), "before": base,
+                     "change": None if not base else round((d - base) / base, 3)})
+    return rows
 
 
-# ---------------------------------------------------------------- map
+# ---------------------------------------------------------------- checks
 
-def draw_map(geo, path):
-    S = 2.0  # px per metre
-    X0, X1, Z0, Z1 = -450, 320, -460, 360
-    W, H = int((X1 - X0) * S), int((Z1 - Z0) * S)
-    M = 40  # margin
-    img = Image.new("RGB", (W + 2 * M + 420, H + 2 * M), (226, 226, 220))
-    d = ImageDraw.Draw(img)
+KEEP_IDS = ["diner", "library", "laundromat", "bench", "bus_stop", "flats_tyler", "flats_elena", "hardware", "annex"]
+# Built Core Strip and named places as they were (street, side, order). Checked so nothing the people depend on moves.
+FROZEN_CORE = {"flats_tyler": -86, "diner": -42, "laundromat": -14, "bus_stop": 14, "hardware": 42, "sam_house": 62, "annex": -30,
+               "savings_loan": 20, "library": 44, "bench": 57, "flats_elena": 84}
 
-    def P2(x, z):
-        return (M + (x - X0) * S, M + (Z1 - z) * S)
 
-    def R(r, **kw):
-        a = P2(r[0], r[3]); b = P2(r[2], r[1])
-        d.rectangle([a, b], **kw)
-
-    def font(size, bold=False):
-        names = ["arialbd.ttf", "ArialNova-Bold.ttf"] if bold else ["arial.ttf", "ArialNova.ttf"]
-        for n in names:
-            try:
-                return ImageFont.truetype(os.path.join("C:/Windows/Fonts", n), size)
-            except OSError:
-                pass
-        return ImageFont.load_default()
-
-    f_tiny, f_s, f_m, f_l, f_xl = font(11, True), font(13), font(15, True), font(22, True), font(34, True)
-    tint = {"core": (214, 200, 186), "flats": (200, 196, 210), "rail": (205, 200, 188), "ridge": (196, 208, 192)}
-    for dist in DISTRICTS:
-        d.polygon([P2(*q) for q in dist["outline"]], fill=tint[dist["id"]])
-    area_col = {"park": (150, 170, 130), "cemetery": (165, 178, 150), "rail_yard": (150, 140, 128), "tracks": (120, 110, 100),
-                "industrial": (128, 118, 112), "water": (150, 170, 182), "yard": (170, 160, 150), "overpass": (175, 175, 175),
-                "landmark": (150, 150, 160)}
+def check(geo, areas):
+    problems = []
+    rects = [(p["id"], Polygon(geo[p["id"]]["rect"])) for p in P if geo[p["id"]]["rect"]]
+    spolys = {s["id"]: street_poly(s) for s in STREETS}
+    for i, (ia, ra) in enumerate(rects):
+        for ib, rb in rects[i + 1:]:
+            if ra.intersection(rb).area > 0.05:
+                problems.append("buildings overlap: %s and %s" % (ia, ib))
+        for sid, sp in spolys.items():
+            if ra.intersection(sp).area > 0.05:
+                problems.append("building %s sits on %s" % (ia, sid))
+        for a in AREAS:
+            if a["kind"] in ("tracks", "overpass", "water", "bank", "woods", "field", "meadow", "flood_plain"):
+                continue
+            if ra.intersection(areas[a["id"]]).area > 0.05:
+                problems.append("building %s overlaps area %s" % (ia, a["id"]))
     for a in AREAS:
-        if a["kind"] == "overpass":
+        if a["kind"] in ("tracks", "overpass", "water", "bank", "woods", "field", "meadow", "flood_plain"):
             continue
-        d.polygon([P2(*q) for q in a["outline"]], fill=area_col.get(a["kind"], (160, 160, 160)), outline=(90, 90, 90))
-    # tracks
-    for x in (-262, -254):
-        d.line([P2(x, -460), P2(x, 360)], fill=(60, 55, 50), width=3)
-    for x in range(-296, -226, 12):
-        d.line([P2(x, 70), P2(x, 170)], fill=(80, 72, 64), width=2)
-    for s in STREETS:
-        R(street_rect(s), fill=(176, 176, 172))
-    for s in STREETS:
-        rw = s["road_width"] / 2
-        (ax, az), (bx, bz) = s["start"], s["end"]
-        if horizontal(s):
-            R((min(ax, bx), az - rw, max(ax, bx), az + rw), fill=(92, 92, 96))
-        else:
-            R((ax - rw, min(az, bz), ax + rw, max(az, bz)), fill=(92, 92, 96))
-    # Corbin Road continues into the fog
-    R((300, -3.5, 320, 3.5), fill=(140, 140, 145))
-    # overpass on top
-    for a in AREAS:
-        if a["kind"] == "overpass":
-            d.polygon([P2(*q) for q in a["outline"]], fill=(185, 185, 185), outline=(80, 80, 80))
-    # buildings
+        for sid, sp in spolys.items():
+            if areas[a["id"]].intersection(sp).area > 0.5:
+                problems.append("area %s overlaps street %s" % (a["id"], sid))
     for p in P:
-        g = geo[p["id"]]
-        if not g["rect"]:
-            continue
-        col = (150, 60, 50) if p.get("enterable") else ((90, 100, 140) if p.get("home") else (120, 120, 120))
-        R(g["rect"], fill=col, outline=(30, 30, 30))
-    # spots
-    for p in P:
-        g = geo[p["id"]]
-        if g["rect"]:
-            continue
-        cx, cy = P2(*g["center"])
-        bus = p.get("prop") == "bus_shelter"
-        col = (230, 190, 40) if bus else (30, 30, 30)
-        rad = 6 if bus else 4
-        d.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=col, outline=(0, 0, 0))
-    # bus loop
-    turns = LOOP_TURNS
-    d.line([P2(x + 1.6, z + 1.6) for x, z in turns], fill=(230, 190, 40), width=3)
-    # street names
-    done = set()
-    for s in STREETS:
-        if s["name"] in done and s["id"] not in ("mill_west",):
-            continue
-        done.add(s["name"])
-        (ax, az), (bx, bz) = s["start"], s["end"]
-        if horizontal(s):
-            x = (ax + bx) / 2
-            if s["id"] == "mill":
-                x = -70
-            if s["id"] == "mill_west":
-                x = -160
-            tx, ty = P2(x, az)
-            d.text((tx, ty - 7), s["name"].upper(), font=f_s, fill=(255, 255, 255), anchor="mm")
-        else:
-            z = (az + bz) / 2
-            if s["id"] == "pell":
-                z = -60
-            if s["id"] == "garrow":
-                z = -60
-            if s["id"] == "court":
-                z = -160
-            if s["id"] == "depot":
-                z = -170
-            tx, ty = P2(ax, z)
-            txt = Image.new("RGBA", (260, 22), (0, 0, 0, 0))
-            ImageDraw.Draw(txt).text((130, 11), s["name"].upper(), font=f_s, fill=(255, 255, 255), anchor="mm")
-            txt = txt.rotate(90, expand=True)
-            img.paste(txt, (int(tx - 11), int(ty - 130)), txt)
-    # place labels
-    labels = {
-        "diner": (0, 0), "laundromat": (0, 0), "hardware": (0, 0), "annex": (0, 0), "library": (0, 0),
-        "flats_tyler": (-4, 0), "flats_elena": (0, 0), "bench": (0, 14), "bus_stop": (0, -16), "savings_loan": (0, 0),
-        "sam_house": (0, 22), "rialto": (0, 0), "ames_house": (-52, 0), "kessler_house": (-60, 0), "okafor_house": (52, 0),
-        "dani_flat": (0, 20), "bar": (0, 0), "marcus_duplex": (0, 0), "level_crossing": (0, -34), "mill_gate": (0, 22),
-        "bus_depot": (0, 0), "rail_yard_gate": (-44, 0), "dales_garage": (0, 0), "warehouse": (0, 0), "footbridge": (-56, 0),
-        "salvage_gate": (-40, 28), "stop_depot": (-30, 0), "bodega": (0, 0), "school": (0, 0), "stop_school": (0, 16),
-        "stop_pell": (0, 16), "stop_park": (0, -14), "church": (0, 0), "ridge_lookout": (0, 16), "last_streetlight": (-30, 18),
-    }
-    short = {"flats_tyler": "Garrow St\nflats", "flats_elena": "Pell St\nflats", "bus_stop": "main shelter",
-             "annex": "Annex", "library": "Library", "laundromat": "Wash-\nO-Mat", "hardware": "Kessler's", "diner": "Lamplight",
-             "savings_loan": "S&L", "sam_house": "Sam", "bench": "bench", "rialto": "Rialto", "ames_house": "Ames",
-             "kessler_house": "Kesslers", "okafor_house": "Okafors", "dani_flat": "Dani", "bar": "Millrace",
-             "marcus_duplex": "Marcus", "level_crossing": "crossing", "mill_gate": "mill gates", "bus_depot": "bus\nyard",
-             "rail_yard_gate": "yard gate", "dales_garage": "Dale's", "warehouse": "Tri-County\nFreight", "footbridge": "footbridge",
-             "salvage_gate": "Pruitt Salvage", "stop_depot": "stop", "bodega": "Sunny's", "school": "School (K-8)",
-             "stop_school": "stop", "stop_pell": "stop", "stop_park": "stop", "church": "St.\nBrigid's",
-             "ridge_lookout": "lookout", "last_streetlight": "last light"}
-    for p in P:
-        g = geo[p["id"]]
-        dx, dz = labels.get(p["id"], (0, 0))
-        cx, cy = P2(*g["center"])
-        fnt = f_tiny
-        col = (255, 255, 255) if g["rect"] and not (dx or dz) else (20, 20, 20)
-        d.multiline_text((cx + dx, cy + dz), short.get(p["id"], p["name"]), font=fnt, fill=col, anchor="mm", align="center", spacing=0)
-    for a in AREAS:
-        xs = [q[0] for q in a["outline"]]; zs = [q[1] for q in a["outline"]]
-        cx, cy = P2((min(xs) + max(xs)) / 2, (min(zs) + max(zs)) / 2)
-        if a["id"] == "rail_yard":
-            cx, cy = P2(-263, 160)
-        name = {"mainline": None, "back_lot": "back lot", "rail_yard": "Rail yard", "river": "Corbin River", "overpass": "Route 9 overpass", "papermill": "THE MILL (closed)",
-                "salvage": None, "schoolyard": "yard", "water_tower": "water tower",
-                "park": "MEMORIAL PARK", "cemetery": "cemetery"}.get(a["id"], a["name"])
-        if not name:
-            continue
-        if a["id"] == "river":
-            txt = Image.new("RGBA", (300, 24), (0, 0, 0, 0))
-            ImageDraw.Draw(txt).text((150, 12), name, font=f_m, fill=(40, 60, 80), anchor="mm")
-            txt = txt.rotate(90, expand=True)
-            img.paste(txt, (int(cx - 12), int(cy - 150)), txt)
-            continue
-        if a["id"] == "overpass":
-            cx, cy = P2(-330, 190)
-        d.text((cx, cy), name, font=f_m, fill=(20, 20, 20), anchor="mm")
-    # stack
-    sx, sy = P2(-360, -40)
-    d.ellipse([sx - 6, sy - 6, sx + 6, sy + 6], fill=(60, 40, 35))
-    d.text((sx, sy + 16), "stack", font=f_s, fill=(20, 20, 20), anchor="mm")
-    # district names
-    for name, (x, z) in [("CORE STRIP", (-62, 60)), ("LOW-RENT FLATS", (150, -175)), ("RAIL AND\nINDUSTRIAL EDGE", (-330, -200)),
-                         ("NORTH RIDGE\nAND PARK", (170, 210))]:
-        tx, ty = P2(x, z)
-        d.multiline_text((tx, ty), name, font=f_l, fill=(70, 60, 55), anchor="mm", align="center")
-    # arrows out
-    tx, ty = P2(318, 0)
-    d.multiline_text((tx + 6, ty), "Corbin Road ->\nBirchwood House 3.8 km\ntown line\nCorbin Falls", font=f_s, fill=(20, 20, 20), anchor="lm")
-    tx, ty = P2(-214, 248)
-    d.text((tx, ty - 4), "Route 9 on-ramp", font=f_s, fill=(20, 20, 20), anchor="mm")
-    # scale and north
-    bx, by = P2(-430, -440)
-    d.rectangle([bx, by - 6, bx + 100 * S, by], fill=(20, 20, 20))
-    d.text((bx + 50 * S, by - 16), "100 m  (about 70 s on foot)", font=f_s, fill=(20, 20, 20), anchor="mm")
-    nx, ny = P2(290, 340)
-    d.polygon([(nx, ny - 20), (nx - 9, ny + 6), (nx + 9, ny + 6)], fill=(20, 20, 20))
-    d.text((nx, ny + 18), "N", font=f_m, fill=(20, 20, 20), anchor="mm")
-    # legend
-    lx = W + 2 * M + 10
-    ly = M
-    d.text((lx, ly), "HARLAN MILLS", font=f_xl, fill=(20, 20, 20))
-    ly += 46
-    d.text((lx, ly), "Town plan, top down. 1 px = 0.5 m.", font=f_s, fill=(40, 40, 40))
-    ly += 36
-    items = [((150, 60, 50), "Public interior you can enter"), ((90, 100, 140), "Home of a local (home shell)"),
-             ((120, 120, 120), "Named facade"), ((230, 190, 40), "Bus stop and the loop route"),
-             ((30, 30, 30), "Named spot on a sidewalk"), ((92, 92, 96), "Road"), ((176, 176, 172), "Sidewalk")]
-    for col, text in items:
-        d.rectangle([lx, ly, lx + 20, ly + 16], fill=col, outline=(0, 0, 0))
-        d.text((lx + 30, ly + 8), text, font=f_s, fill=(20, 20, 20), anchor="lm")
-        ly += 26
-    ly += 14
-    d.text((lx, ly), "Unnamed frontage is filled with", font=f_s, fill=(40, 40, 40)); ly += 18
-    d.text((lx, ly), "seeded facades per district mix.", font=f_s, fill=(40, 40, 40)); ly += 30
-    d.text((lx, ly), "Ways out", font=f_m, fill=(20, 20, 20)); ly += 22
-    for t in ["The bus to Corbin Falls (07:30, 09:10, 16:15)", "Walk out Corbin Road past the town line", "Route 9 on-ramp (hard shoulder)",
-              "A freight out of the yard (to decide)", "With someone, in a car"]:
-        d.text((lx, ly), "- " + t, font=f_s, fill=(20, 20, 20)); ly += 20
-    img.save(path)
+        s = st(p["street"])
+        k = _ax(s)
+        lo, hi = sorted([s["start"][k], s["end"][k]])
+        if not lo <= p["at"] <= hi:
+            problems.append("place %s is off the end of %s" % (p["id"], s["id"]))
+        want = ("north", "south") if horizontal(s) else ("east", "west")
+        if p["side"] not in want:
+            problems.append("place %s has side %s on %s" % (p["id"], p["side"], s["id"]))
+    ids = [p["id"] for p in P]
+    for keep in KEEP_IDS:
+        if keep not in ids:
+            problems.append("missing kept id " + keep)
+    byid = {p["id"]: p for p in P}
+    for pid, at in FROZEN_CORE.items():
+        if byid[pid]["street"] != "mill" or byid[pid]["at"] != at:
+            problems.append("built Core Strip place moved: " + pid)
+    if pts(st("mill")) != [[-104, 0], [104, 0]]:
+        problems.append("the built stretch of Mill Street moved")
+    return problems
 
 
 def world_places():
@@ -755,48 +942,84 @@ def world_places():
     add("park", "Memorial Park", True)
     return rows
 
+# ---------------------------------------------------------------- output
+
+
+def lines_out():
+    return {"river": RIVER, "weir": WEIR, "millrace": MILLRACE, "tailrace": TAILRACE, "railway": RAILWAY, "route9": ROUTE9,
+            "pylons": PYLONS, "creek": CREEK}
+
 
 def main():
-    problems, geo = check()
-    rows, loop = walk_report()
+    resolve_tokens()
+    geo = {p["id"]: place_geometry(p) for p in P}
+    areas = area_polys()
+    problems = check(geo, areas)
+    import plan_backs
+    backs = plan_backs.build(globals(), geo, areas)
+    problems += backs["problems"]
+    rows = walk_report()
+    street_rows = walk_report(include_links=False)
+    loop = loop_length()
+    for r, sr in zip(rows, street_rows):
+        r["by_street"] = sr["metres"]
+        if sr["change"] is not None and abs(sr["change"]) > TOLERANCE:
+            problems.append("walk off by %+.0f%% by street: %s" % (sr["change"] * 100, r["walk"]))
+    if abs(loop - BASELINE_LOOP) / BASELINE_LOOP > TOLERANCE:
+        problems.append("bus loop %d m against %d before" % (loop, BASELINE_LOOP))
     out = {
         "id": "harlan_mills",
         "name": "Harlan Mills",
-        "version": 1,
-        "grid": "Metres. x east, z north. Mill Street's current centre is 0,0 and it runs along x. `at` is the world coordinate along the place's street (x on an east-west street, z on a north-south one).",
-        "bounds": {"x": [-400, 300], "z": [-450, 350], "walkable_x": [-330, 300], "walkable_z": [-335, 345]},
+        "version": 2,
+        "grid": "Metres. x east, z north. Mill Street's built centre is 0,0 and it runs along x. Streets are polylines; `axis` says which coordinate `at` measures (x on an east-west street, z on a north-south one).",
+        "bounds": {"x": [-720, 460], "z": [-600, 440], "walkable_x": [-460, 400], "walkable_z": [-460, 380]},
         "keep_anchors": ["diner", "diner_door", "library", "library_door", "library_table", "laundromat_door",
                          "player_home_door", "player_spawn", "bus_stop", "bench", "flats_tyler_door", "flats_elena_door"],
         "districts": DISTRICTS,
         "streets": STREETS,
         "intersections": intersections(),
+        "lines": lines_out(),
         "edges": EDGES,
         "places": [],
         "areas": AREAS,
+        "blocks": backs["blocks"],
+        "alleys": backs["alleys"],
+        "lots": backs["lots"],
+        "trees": backs["trees"],
+        "ground": backs["ground"],
+        "views": backs["views"],
         "off_map": OFFMAP,
         "bus": BUS,
         "home_shells": HOME_SHELLS,
         "interiors": [{"id": i, "name": n, "state": s} for i, n, s in INTERIORS],
         "world_places": world_places(),
-        "walk_times": {"speed_m_per_s": WALK, "routes": rows, "bus_loop_metres": loop},
+        "walk_times": {"speed_m_per_s": WALK, "routes": rows, "bus_loop_metres": loop, "bus_loop_before": BASELINE_LOOP},
+        "stats": backs["stats"],
     }
     for p in P:
         q = dict(p)
         g = geo[p["id"]]
-        q["center"] = [round(v, 1) for v in g["center"]]
-        q["door"] = [round(v, 1) for v in g["door"]]
+        q["center"] = [round(v, 2) for v in g["center"]]
+        q["door"] = [round(v, 2) for v in g["door"]]
+        q["facing"] = [round(v, 3) for v in g["face"]]
+        if g["rect"]:
+            q["footprint"] = [[round(v, 2) for v in c] for c in g["rect"]]
         out["places"].append(q)
     with open(os.path.join(HERE, "harlan_mills.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=1, ensure_ascii=False)
     with open(os.path.join(HERE, "walk_times.txt"), "w", encoding="utf-8") as fh:
+        fh.write("%-58s %8s %8s %8s %7s\n" % ("walk", "before", "street", "any way", "change"))
         for r in rows:
-            fh.write("%-60s %5d m  %4.1f min\n" % (r["walk"], r["metres"], r["minutes"]))
-        fh.write("Bus loop: %d m\n" % loop)
+            fh.write("%-58s %6d m %6d m %6d m %+6.0f%%\n" % (r["walk"], r["before"], r["by_street"], r["metres"], 100.0 * (r["by_street"] - r["before"]) / r["before"]))
+        fh.write("Bus loop: %d m (before %d m)\n" % (loop, BASELINE_LOOP))
         fh.write("Problems: %s\n" % (problems or "none"))
-    draw_map(geo, os.path.join(HERE, "harlan_mills_map.png"))
+    import plan_draw
+    plan_draw.draw_all(globals(), out, geo, areas, backs)
     for r in rows:
-        print("%-60s %5d m  %4.1f min" % (r["walk"], r["metres"], r["minutes"]))
-    print("bus loop", loop, "m")
+        print("%-58s %5d -> %5d m (any way %5d m)" % (r["walk"], r["before"], r["by_street"], r["metres"]))
+    print("bus loop", loop, "m (before %d)" % BASELINE_LOOP)
+    for k, v in backs["stats"].items():
+        print(k, v)
     print("PROBLEMS:" if problems else "no problems", *problems, sep="\n  ")
     return 1 if problems else 0
 
