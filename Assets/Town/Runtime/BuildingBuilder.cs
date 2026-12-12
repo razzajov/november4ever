@@ -28,6 +28,9 @@ namespace NovemberForever.Town
         public string Feature;
         /// <summary>How far the floor stands above the walk, up front steps. The door anchors stay down on the walk.</summary>
         public float Plinth;
+        /// <summary>Set by Build: how high the rooms inside reach, when a home has upper floors. The solid cap over an
+        /// enterable building starts above this and the ground storey, whichever is higher.</summary>
+        public float RoomTop;
     }
 
     public struct LocalAnchor
@@ -190,6 +193,7 @@ namespace NovemberForever.Town
             _entranceDone = false;
             _seedA = p.Width; _seedB = p.Depth + p.Height;
             _neonHung = false;
+            if (!_plainPass) { _recordHoles = IsHome(p); _holes.Clear(); }
             float hw = p.Width * 0.5f, d = p.Depth, h = p.Height;
             int storeys = Mathf.Max(1, Mathf.RoundToInt(h / 3.1f));
             float unit = h / (1.13f + (storeys - 1));
@@ -279,8 +283,9 @@ namespace NovemberForever.Town
                     if (civic) mb.Box("stone", new Vector3(x0, 0, 0), new Vector3(x1, 0.5f, 0.08f));
                     float inset = civic ? Mathf.Max(0.5f, bw * 0.5f - 0.75f) : 0.35f;
                     float sill = civic ? 0.9f : 0.7f;
-                    if (p.Enterable) _windowBays.Add(new Vector2((x0 + x1) * 0.5f, windowTop));
-                    Bay(mb, p.Wall, x0, x1, 0, groundH, x0 + inset, x1 - inset, sill, windowTop, p.Enterable ? Fill.OpenWindow : civic ? Fill.Glass : Fill.Shop, null, p.Vacant && rng.NextDouble() < 0.5 ? "plywood" : p.Vacant ? "vacant" : "glass");
+                    bool home = IsHome(p);       // a home's windows are curtained glass, seen from inside by the rooms
+                    if (p.Enterable && !home) _windowBays.Add(new Vector2((x0 + x1) * 0.5f, windowTop));
+                    Bay(mb, p.Wall, x0, x1, 0, groundH, x0 + inset, x1 - inset, sill, windowTop, p.Enterable && !home ? Fill.OpenWindow : civic ? Fill.Glass : Fill.Shop, null, p.Vacant && rng.NextDouble() < 0.5 ? "plywood" : p.Vacant ? "vacant" : "glass");
                     string neon;
                     if (!_neonHung && p.Id != null && Neon.TryGetValue(p.Id, out neon))
                     {
@@ -447,6 +452,13 @@ namespace NovemberForever.Town
             }
             float xi0 = -hw + Wall, xi1 = hw - Wall, zi0 = -d + Wall, zi1 = -Wall, ceil = Mathf.Min(groundH - 0.2f, h - 0.75f);
             float dx = p.Doors[0];
+            if (IsHome(p))
+            {
+                BuildHome(mb, p, anchors, props, groundH, upperH, storeys);
+                foreach (var extra in p.ExtraAnchors) anchors.Add(new LocalAnchor(extra, new Vector3(dx, 0, zi1 - 1.3f), 180));
+                _recordHoles = false;
+                return;
+            }
             var room = new Room { Mb = mb, P = p, Anchors = anchors, Props = props, X0 = xi0, X1 = xi1, Z0 = zi0, Z1 = zi1, Ceil = ceil, Door = dx };
             BeginInterior(mb, p.Id, p.Interior, xi0, xi1, zi0, zi1, ceil);
             Shell(room, FloorOf(p.Interior), WallOf(p.Interior));
@@ -539,6 +551,7 @@ namespace NovemberForever.Town
             mb.Box(wall, new Vector3(ox0, y0, -Wall), new Vector3(ox1, oy0, 0));
             mb.Box("trim", new Vector3(ox0 - 0.1f, oy1, -0.02f), new Vector3(ox1 + 0.1f, oy1 + 0.12f, 0.05f));
             bool isDoor = fill == Fill.Door || fill == Fill.OpenDoor;
+            if (fill == Fill.Glass || fill == Fill.OpenDoor) RecordHole(ox0, ox1, oy0, oy1, fill == Fill.Glass);
             if (!isDoor) mb.Box("trim", new Vector3(ox0 - 0.1f, oy0 - 0.08f, -0.02f), new Vector3(ox1 + 0.1f, oy0, 0.08f));
             switch (fill)
             {

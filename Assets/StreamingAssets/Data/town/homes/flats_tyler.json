@@ -1,0 +1,107 @@
+{
+  "place": "flats_tyler",
+  "who": ["deb", "tyler", "cody"],
+  "refs": ["home-refs/pgh_kitchen_long.jpg", "home-refs/pgh_living.jpg", "home-refs/braddock_plaster.jpg", "home-refs/shared_bunk_room.jpg"],
+  "note": "A centre-hall walk-up: the street door opens on a hall with the mailboxes, the stairs go straight up the middle to a landing, the Brandts' door on the left and the Kozaks' on the right. Deb's two-bedroom is the first-floor left: the boys' room and the kitchen at the front where the windows are, the living room in the middle with no window at all, Deb's small room at the back, dark, which suits someone who sleeps in the day. Nothing matches. Ray's navy parka is still on the first hook. No photographs of him anywhere.",
+
+  "rooms": [
+    { "id": "hall", "level": 0, "x": [6.95, 8.55], "z": [0, 8.2], "floor": "lino_yellow", "wall": "wall_nicotine",
+      "stair": { "to": 1, "toward": "back", "rail": "right" },
+      "lights": [ { "kind": "ceiling", "at": [0.8, 1.2] } ] },
+    { "id": "landing", "level": 1, "x": [6.95, 8.55], "z": [8.2, 9.9], "floor": "lino_yellow", "wall": "wall_nicotine", "open": ["front"],
+      "lights": [ { "kind": "bare", "at": [0.8, 0.9] } ] },
+
+    { "id": "boys", "level": 1, "x": [0, 3.2], "z": [0, 4.6], "floor": "carpet_blue", "wall": "wall_blue", "window": "home_win_4" },
+    { "id": "kitchen", "level": 1, "x": [3.2, 6.95], "z": [0, 4.6], "floor": "lino_check", "wall": "wall_mint", "window": "home_win_1",
+      "lights": [ { "kind": "pendant", "at": [1.2, 1.1], "y": 1.9 }, { "kind": "strip", "at": [3.4, 2.0], "y": 1.42 } ] },
+    { "id": "living", "level": 1, "x": [0, 5.35], "z": [4.6, 8.6], "floor": "carpet_brown", "wall": "paper_stripe",
+      "lights": [ { "kind": "ceiling" } ] },
+    { "id": "flat_hall", "level": 1, "x": [5.35, 6.95], "z": [4.6, 10.4], "floor": "boards_dark", "wall": "wall_cream",
+      "lights": [ { "kind": "ceiling", "at": [0.8, 3.0] } ] },
+    { "id": "deb", "level": 1, "x": [1.9, 5.35], "z": [8.6, 11.5], "floor": "carpet_rust", "wall": "paper_sage",
+      "lights": [ { "kind": "pendant", "at": [1.8, 1.4] } ] }
+  ],
+
+  "openings": [
+    { "between": ["landing", "flat_hall"], "door": "door_flat" },
+    { "between": ["living", "boys"], "along": 2.4, "door": "door_flat" },
+    { "between": ["living", "kitchen"], "along": 1.07, "door": "none" },
+    { "between": ["living", "flat_hall"], "door": "none" },
+    { "between": ["flat_hall", "deb"], "door": "door_flat" }
+  ],
+
+  "things": [
+    { "kind": "bed_single_2", "room": "boys", "wall": "left", "along": 1.0, "_": "Cody's, nearer the window" },
+    { "kind": "bed_single_1", "room": "boys", "wall": "left", "along": 2.5, "_": "Tyler's, eighteen inches from Cody's head; the workbook is under the mattress" },
+    { "kind": "nightstand", "room": "boys", "wall": "left", "along": 3.6 },
+    { "kind": "dresser", "room": "boys", "wall": "front", "along": 2.6 },
+    { "kind": "shelf_wall", "room": "boys", "wall": "right", "along": 2.2, "y": 1.5 },
+    { "kind": "clothes_pile", "room": "boys", "at": [2.5, 3.6], "yaw": 20 },
+    { "kind": "radiator", "room": "boys", "wall": "front", "along": 1.0, "off": 0.06 },
+
+    { "kind": "kitchen_table", "room": "kitchen", "at": [1.2, 1.1], "yaw": 0 },
+    { "kind": "kitchen_chair_2", "room": "kitchen", "at": [1.2, 1.9], "yaw": 0, "_": "Cody's, facing the window" },
+    { "kind": "kitchen_chair_1", "room": "kitchen", "at": [0.35, 1.1], "yaw": 90 },
+    { "kind": "kitchen_chair_3", "room": "kitchen", "wall": "left", "along": 2.9, "exact": true },
+    { "kind": "fridge_home", "room": "kitchen", "wall": "right", "along": 0.45, "_": "the slip, the ten under the magnet" },
+    { "kind": "kitchen_sink", "room": "kitchen", "wall": "right", "along": 1.45 },
+    { "kind": "kitchen_base", "room": "kitchen", "wall": "right", "along": 2.68, "_": "the pay stub on the counter, the pharmacy bag at the back of the cupboard" },
+    { "kind": "kitchen_wall", "room": "kitchen", "wall": "right", "along": 1.45 },
+    { "kind": "kitchen_wall", "room": "kitchen", "wall": "right", "along": 2.68, "_": "the coffee can on the top shelf" },
+    { "kind": "range_home", "room": "kitchen", "wall": "back", "along": 2.95 },
+    { "kind": "radiator", "room": "kitchen", "wall": "front", "along": 1.35, "off": 0.06 },
+    { "kind": "laundry_basket", "room": "kitchen", "at": [0.32, 2.9], "y": 0.47, "yaw": 80, "exact": true, "_": "on the spare chair: Deb's work tunics for the Wash-O-Mat" },
+
+    { "kind": "tv_cabinet", "room": "living", "wall": "left", "along": 2.0 },
+    { "kind": "couch_1", "room": "living", "at": [3.3, 2.0], "yaw": -90 },
+    { "kind": "coffee_table", "room": "living", "at": [2.0, 2.0], "yaw": 90 },
+    { "kind": "end_table", "room": "living", "at": [3.35, 3.35], "exact": true },
+    { "kind": "lamp_table", "room": "living", "at": [3.35, 3.35], "y": 0.59, "exact": true },
+    { "kind": "bookcase", "room": "living", "wall": "back", "along": 0.6 },
+    { "kind": "boxes", "room": "living", "wall": "back", "along": 1.8, "_": "Ray's things, taped shut, never opened" },
+    { "kind": "radiator", "room": "living", "wall": "back", "along": 3.2, "off": 0.06 },
+    { "kind": "lamp_floor", "room": "living", "at": [0.45, 0.45] },
+
+    { "kind": "bed_double_1", "room": "deb", "wall": "left", "along": 1.6 },
+    { "kind": "nightstand", "room": "deb", "wall": "left", "along": 2.62 },
+    { "kind": "lamp_table", "room": "deb", "wall": "left", "along": 2.62, "y": 0.58, "off": 0.06 },
+    { "kind": "dresser", "room": "deb", "wall": "front", "along": 2.35 },
+    { "kind": "laundry_basket", "room": "deb", "at": [2.85, 2.4], "yaw": 10 }
+  ],
+
+  "panels": [
+    { "pic": "home_mailboxes_garrow", "room": "hall", "wall": "right", "along": 0.9, "y": 1.0, "w": 0.9, "h": 0.45 },
+    { "pic": "home_notice_rent", "room": "hall", "wall": "right", "along": 0.95, "y": 1.6, "w": 0.3, "h": 0.42 },
+    { "pic": "door_flat", "room": "hall", "wall": "left", "along": 1.9, "y": 0, "w": 1.0, "h": 2.1 },
+    { "pic": "door_flat", "room": "hall", "wall": "right", "along": 1.95, "y": 0, "w": 1.0, "h": 2.1 },
+    { "pic": "home_rug_mat", "room": "hall", "wall": "floor", "at": [0.8, 0.9], "w": 1.0, "h": 0.6 },
+    { "pic": "door_flat", "room": "landing", "wall": "right", "along": 0.85, "y": 0, "w": 1.0, "h": 2.1 },
+
+    { "pic": "home_timetable_1", "room": "boys", "wall": "left", "along": 0.75, "y": 1.15, "w": 0.3, "h": 0.45 },
+    { "pic": "home_timetable_2", "room": "boys", "wall": "left", "along": 1.2, "y": 1.2, "w": 0.3, "h": 0.45 },
+    { "pic": "home_train_poster", "room": "boys", "wall": "back", "along": 0.6, "y": 1.2, "w": 0.4, "h": 0.6 },
+    { "pic": "home_drawing_train", "room": "boys", "wall": "left", "along": 1.65, "y": 1.05, "w": 0.3, "h": 0.22 },
+    { "pic": "home_rug_rag", "room": "boys", "wall": "floor", "at": [2.4, 1.8], "w": 1.4, "h": 0.9, "turn": 90 },
+
+    { "pic": "home_calendar_feed", "room": "kitchen", "wall": "left", "along": 3.4, "y": 1.35, "w": 0.3, "h": 0.45 },
+    { "pic": "home_drawing_train", "room": "kitchen", "wall": "right", "along": 0.45, "y": 1.2, "w": 0.22, "h": 0.17, "_": "on the fridge door, beside the slip" },
+
+    { "pic": "home_photo_school", "room": "living", "wall": "back", "along": 2.9, "y": 1.45, "w": 0.24, "h": 0.32 },
+    { "pic": "home_photo_school", "room": "living", "wall": "back", "along": 3.3, "y": 1.5, "w": 0.24, "h": 0.32 },
+    { "pic": "home_rug_oriental", "room": "living", "wall": "floor", "at": [2.1, 2.0], "w": 2.2, "h": 1.5, "turn": 90 },
+
+    { "pic": "home_hooks_brandt", "room": "flat_hall", "wall": "right", "along": 2.4, "y": 1.0, "w": 1.2, "h": 0.9 },
+    { "pic": "home_mirror", "room": "flat_hall", "wall": "left", "along": 3.4, "y": 1.2, "w": 0.4, "h": 0.55 },
+    { "pic": "door_flat", "room": "flat_hall", "wall": "back", "along": 0.8, "y": 0, "w": 0.8, "h": 2.0 },
+    { "pic": "home_rug_mat", "room": "flat_hall", "wall": "floor", "at": [0.8, 4.4], "w": 0.6, "h": 0.9 },
+
+    { "pic": "door_flat", "room": "deb", "wall": "left", "along": 0.42, "y": 0, "w": 0.7, "h": 2.0 },
+    { "pic": "home_rug_remnant", "room": "deb", "wall": "floor", "at": [2.5, 1.5], "w": 1.2, "h": 0.8, "turn": 90 }
+  ],
+
+  "spots": {
+    "tyler": { "room": "boys", "at": [2.6, 2.4], "yaw": -90 },
+    "cody": { "room": "kitchen", "at": [1.3, 2.55], "yaw": 0 },
+    "deb": { "room": "deb", "at": [2.8, 1.1], "yaw": -90 }
+  }
+}

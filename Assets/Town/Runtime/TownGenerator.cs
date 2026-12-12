@@ -610,8 +610,9 @@ namespace NovemberForever.Town
                 cap.transform.localRotation = rot;
                 var box = cap.AddComponent<BoxCollider>();
                 float top = plan.Height + 1.5f;
-                box.center = new Vector3(0, (groundH + top) * 0.5f, -plan.Depth * 0.5f);
-                box.size = new Vector3(plan.Width + 0.8f, top - groundH, plan.Depth + 0.8f);
+                float capBase = Mathf.Max(groundH, plan.RoomTop);     // a home's upper floors are inside it
+                box.center = new Vector3(0, (capBase + top) * 0.5f, -plan.Depth * 0.5f);
+                box.size = new Vector3(plan.Width + 0.8f, top - capBase, plan.Depth + 0.8f);
             }
             else
             {

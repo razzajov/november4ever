@@ -453,6 +453,16 @@ namespace NovemberForever.Game
         /// there is nowhere, and then the local must not be sent anywhere at all. A spot that turns
         /// out to be in a carriageway is moved to the kerb, so nobody is stood in the road.
         /// </summary>
+        /// <summary>Where a local stands in their own home, when the home is built inside (anchor home_&lt;local&gt;).</summary>
+        public bool HomeSpot(string localId, out Vector3 spot)
+        {
+            spot = Vector3.zero;
+            string anchor = "home_" + localId;
+            if (!HasAnchor(anchor)) return false;
+            spot = AnchorPosition(anchor);
+            return true;
+        }
+
         public bool StandSpot(string placeId, out Vector3 spot)
         {
             spot = Vector3.zero;

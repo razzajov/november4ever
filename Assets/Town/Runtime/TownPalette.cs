@@ -109,6 +109,30 @@ namespace NovemberForever.Town
             { "bus_wall", new Def("plain", 2f, 0.72f, 0.73f, 0.70f) },
             { "bus_window", new Def("plain", 3f, 0.74f, 0.76f, 0.75f) },
             { "upholstery", new Def("carpet", 1.5f, 0.30f, 0.34f, 0.46f) },
+
+            // Inside the locals' homes (Tools/Town/gen_home_tiles.py). Walls are old paint or older paper; floors are worn.
+            { "wall_cream", new Def("plaster", 2f, 0.78f, 0.74f, 0.62f) },
+            { "wall_nicotine", new Def("plaster", 2f, 0.70f, 0.64f, 0.49f) },
+            { "wall_blue", new Def("plaster", 2f, 0.62f, 0.67f, 0.68f) },
+            { "wall_pink", new Def("plaster", 2f, 0.76f, 0.65f, 0.60f) },
+            { "wall_mint", new Def("plaster", 2f, 0.66f, 0.72f, 0.62f) },
+            { "wall_white", new Def("plaster", 2f, 0.80f, 0.79f, 0.75f) },
+            { "paper_rose", new Def("paper_floral", 0.7f, 0.76f, 0.64f, 0.58f) },
+            { "paper_brown", new Def("paper_floral", 0.7f, 0.60f, 0.50f, 0.39f) },
+            { "paper_sage", new Def("paper_sprig", 0.5f, 0.66f, 0.69f, 0.57f) },
+            { "paper_yellow", new Def("paper_sprig", 0.5f, 0.78f, 0.72f, 0.52f) },
+            { "paper_stripe", new Def("paper_stripe", 0.8f, 0.72f, 0.68f, 0.56f) },
+            { "paper_stripe_blue", new Def("paper_stripe", 0.8f, 0.60f, 0.64f, 0.68f) },
+            { "carpet_brown", new Def("carpet_worn", 2f, 0.44f, 0.36f, 0.28f) },
+            { "carpet_green", new Def("carpet_worn", 2f, 0.38f, 0.42f, 0.32f) },
+            { "carpet_rust", new Def("carpet_worn", 2f, 0.54f, 0.38f, 0.28f) },
+            { "carpet_blue", new Def("carpet_worn", 2f, 0.38f, 0.42f, 0.50f) },
+            { "stair_runner", new Def("carpet_worn", 1f, 0.42f, 0.26f, 0.24f) },
+            { "lino_check", new Def("lino_check", 1.2f, 0.76f, 0.73f, 0.66f) },
+            { "lino_yellow", new Def("lino", 1.2f, 0.78f, 0.72f, 0.54f) },
+            { "boards_dark", new Def("floorboards", 2.0f, 0.40f, 0.31f, 0.23f) },
+            { "boards_painted", new Def("floorboards", 2.0f, 0.52f, 0.48f, 0.42f) },
+            { "partition", new Def("plaster", 2f, 0.72f, 0.70f, 0.64f) },
         };
 
         /// <summary>
@@ -157,7 +181,7 @@ namespace NovemberForever.Town
         /// <summary>Pictures used whole, once, on a panel: windows, doors, shop fronts, posters, stocked shelves.</summary>
         static bool IsPicture(string key)
         {
-            return key == "rollup" || key.StartsWith("signpic_") || key.StartsWith("win_") || key.StartsWith("shop_") || key.StartsWith("door_") || key.StartsWith("poster_") || key.StartsWith("shelf_");
+            return key == "rollup" || key.StartsWith("signpic_") || key.StartsWith("win_") || key.StartsWith("shop_") || key.StartsWith("door_") || key.StartsWith("poster_") || key.StartsWith("shelf_") || key.StartsWith("home_");
         }
 
         /// <summary>Pictures with see-through parts: painted advertisements worn off a wall, lit signs in a window.</summary>
