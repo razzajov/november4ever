@@ -171,7 +171,7 @@ namespace NovemberForever.Game
                 Outlined(new Rect(0, H - 170f, W, 34f), "Left Right   15 minutes        Up Down   An hour        Enter   Wait        Esc   Never mind", new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter }, new Color(1, 1, 1, 0.8f));
                 Outlined(new Rect(0, H - 134f, W, 30f), "You stop waiting if someone turns up or it is nearly time to meet somebody.", new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter }, new Color(1, 1, 1, 0.55f));
             }
-            else if (Partner == null && !Waiting && !sleeping && !menuOpen)
+            else if (Partner == null && !Waiting && !sleeping && !menuOpen && !Observing)
             {
                 string hint = null;
                 var near = NearestLocal();
@@ -199,6 +199,7 @@ namespace NovemberForever.Game
                 if (fade > 0.95f) Outlined(new Rect(0, 0, W, H), fadeText, bigStyle, Color.white);
             }
 
+            if (Observing && !MapOpen && !menuOpen) DrawObserver(W, H);
             if (ThoughtsOpen && !menuOpen) DrawThoughts(W, H);
             if (DebugOpen) DrawDebug(W, H);
             if (menuOpen) DrawMenu(W, H);
@@ -221,7 +222,11 @@ namespace NovemberForever.Game
                     Outlined(new Rect(W - 720, y, 696, 28), text, new GUIStyle(clockStyle) { fontSize = 18, fontStyle = FontStyle.Normal }, SubtitleYellow);
                     y += 26;
                 }
+            clockBottom = y;
         }
+
+        /// <summary>Where the clock, money and plans in the top right end, so nothing is drawn over them.</summary>
+        float clockBottom = 92f;
 
         void DrawToasts()
         {
@@ -240,14 +245,26 @@ namespace NovemberForever.Game
             if (cam == null) return;
             float s = Screen.height / 1080f;
             var style = new GUIStyle(smallStyle) { alignment = TextAnchor.LowerCenter, fontSize = 18 };
+            var moodStyle = new GUIStyle(style) { fontSize = 14, alignment = TextAnchor.UpperCenter };
+            // Watching the town, names carry further and say how each person seems.
+            float far = Observing ? 70f : 22f;
             foreach (var actor in Locals)
             {
                 if (!actor.Visible) continue;
                 Vector3 head = actor.transform.position + Vector3.up * 2.05f;
                 Vector3 screen = cam.WorldToScreenPoint(head);
-                if (screen.z < 0.5f || screen.z > 22f) continue;
-                float alpha = Mathf.Clamp01((22f - screen.z) / 6f);
-                Outlined(new Rect(screen.x / s - 150, (Screen.height - screen.y) / s - 40, 300, 40), actor.Def.Name, style, new Color(1, 1, 1, 0.8f * alpha));
+                if (screen.z < 0.5f || screen.z > far) continue;
+                float alpha = Mathf.Clamp01((far - screen.z) / 6f);
+                bool followed = Observing && actor.Id == ObservedId;
+                Color ink = followed ? SubtitleYellow : new Color(1, 1, 1, 0.8f * alpha);
+                Outlined(new Rect(screen.x / s - 150, (Screen.height - screen.y) / s - 40, 300, 40), actor.Def.Name, style, ink);
+                if (Observing && screen.z < 35f)
+                {
+                    string mood;
+                    var state = Session.Residents.States[actor.Id];
+                    if (!Session.Town.Settings.MoodWords.TryGetValue(state.Mood, out mood)) mood = state.Mood;
+                    Outlined(new Rect(screen.x / s - 150, (Screen.height - screen.y) / s, 300, 22), mood, moodStyle, new Color(ink.r, ink.g, ink.b, ink.a * 0.75f));
+                }
             }
         }
 
@@ -287,7 +304,7 @@ namespace NovemberForever.Game
             var button = new GUIStyle(GUI.skin.button) { fontSize = 26 };
             float x = W / 2 - 180, y = H / 2 - 130;
             Outlined(new Rect(0, y - 110, W, 70), "November Forever", bigStyle, Color.white);
-            Outlined(new Rect(0, y + 240, W, 30), "T shows what people are thinking.  F3 shows what the model was sent and what it sent back.  F6 previews the light at other hours.  F7 cycles surface depth.", new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter }, new Color(1, 1, 1, 0.6f));
+            Outlined(new Rect(0, y + 240, W, 30), "T shows what people are thinking.  F3 shows what the model was sent and what it sent back.  F6 previews the light at other hours.  F7 cycles surface depth.  F8 watches the town.", new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter }, new Color(1, 1, 1, 0.6f));
             if (GUI.Button(new Rect(x, y, 360, 60), "Keep going", button)) menuOpen = false;
             if (GUI.Button(new Rect(x, y + 80, 360, 60), "Start over", button)) { menuOpen = false; NewGame(); }
             if (GUI.Button(new Rect(x, y + 160, 360, 60), "Save and quit", button)) { SaveNow(); Application.Quit(); }

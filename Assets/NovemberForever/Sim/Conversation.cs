@@ -639,6 +639,17 @@ namespace NovemberForever.Sim
                 sb.Append(w.Lately).Append("\n");
                 foreach (var line in state.Lately) sb.Append("- ").Append(line).Append("\n");
             }
+            var standings = Game != null && Game.Town != null && Game.Town.Settings.Enabled ? Game.Town.Standings(localId) : null;
+            if (standings != null && standings.Count > 0)
+            {
+                sb.Append(w.Standings).Append("\n");
+                foreach (var line in standings) sb.Append("- ").Append(line).Append("\n");
+            }
+            if (state.Around != null && state.Around.Count > 0)
+            {
+                sb.Append(w.AroundLately).Append("\n");
+                foreach (var line in state.Around) sb.Append("- ").Append(line).Append("\n");
+            }
             if (state.Overheard != null && state.Overheard.Count > 0)
             {
                 sb.Append(w.OverheardLately).Append("\n");

@@ -12,6 +12,7 @@ namespace NovemberForever.SimCli
     /// dotnet run -- test            offline checks with a scripted model
     /// dotnet run -- talk tyler      chat with a local in the terminal (real model)
     /// dotnet run -- twoday          scripted two-day run against the real model, as the placeholder player
+    /// dotnet run -- town 7          a week of the locals' own lives with nobody playing: who met whom, and how it went. No model
     /// dotnet run -- week            Tyler's week with no model: he works every shift and answers nobody
     /// </summary>
     static class Program
@@ -36,11 +37,37 @@ namespace NovemberForever.SimCli
             if (mode == "test") return await Tests.Run();
             if (mode == "talk") return await Talk(args.Length > 1 ? args[1] : "deb");
             if (mode == "week") return Week();
+            if (mode == "town") return TownWeek(args.Length > 1 ? int.Parse(args[1]) : 7);
             if (mode == "twoday") return await TwoDay(args.Length > 1 ? args[1] : null);
             if (mode == "prompt") { var g = NewSession(null, null); Console.WriteLine(g.Conversation.BuildSystemPrompt(args.Length > 1 ? args[1] : "deb")); return 0; }
+            if (mode == "write-town-life") { File.WriteAllText(Path.Combine(DataDir(), TownLifeSettings.FileName), Json.Write(TownLifeSettings.Defaults()) + "\n"); Console.WriteLine("Default town life settings written."); return 0; }
             if (mode == "write-prompts") { PromptTemplates.WriteDefaults(DataDir()); Console.WriteLine("Default prompt files written to " + Path.Combine(DataDir(), PromptTemplates.Folder)); return 0; }
-            Console.WriteLine("Modes: test, talk <local>, twoday, week, prompt <local>, write-prompts");
+            Console.WriteLine("Modes: test, talk <local>, twoday, week, town <days>, prompt <local>, write-prompts");
             return 1;
+        }
+
+        /// <summary>The locals' lives with each other for some days, with nobody playing and no model.</summary>
+        static int TownWeek(int days)
+        {
+            var g = GameSession.Load(DataDir(), null, null, new ScriptedLlm());
+            Console.WriteLine("Seed " + g.Town.State.Seed + ". " + g.Residents.Defs.Count + " locals.");
+            var kinds = new SortedDictionary<string, int>();
+            g.Town.Happened += e => { int n; kinds.TryGetValue(e.Kind, out n); kinds[e.Kind] = n + 1; };
+            g.Town.Happened += e => { if (e.Kind != "small" && e.Kind != "word") Console.WriteLine("Day " + e.Day + " " + TimeUtil.FormatHm(e.Minute) + "  [" + e.Kind + "] " + e.Text); };
+            Tests.TownTo(g, g.Clock.Day + days, 6 * 60);
+            Console.WriteLine();
+            Console.WriteLine(g.Town.State.Encounters + " meetings in " + days + " days. " + g.Meter.Summary());
+            Console.WriteLine(string.Join(", ", kinds.Select(k => k.Key + " " + k.Value)));
+            foreach (var id in g.Residents.Defs.Keys)
+            {
+                var lines = g.Town.Standings(id);
+                var s = g.Residents.States[id];
+                if (lines.Count == 0 && s.Around.Count == 0) continue;
+                Console.WriteLine("-- " + g.Residents.Defs[id].Name + " (mood " + s.Mood + ")");
+                foreach (var l in lines) Console.WriteLine("     stands: " + l);
+                foreach (var l in s.Around) Console.WriteLine("     " + l);
+            }
+            return 0;
         }
 
         /// <summary>The week as it goes if Tyler turns up to every shift and says nothing to anyone.</summary>

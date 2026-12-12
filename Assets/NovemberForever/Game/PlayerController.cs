@@ -134,7 +134,9 @@ namespace NovemberForever.Game
             }
 
             transform.position = wanted;
-            transform.rotation = Quaternion.LookRotation((pivot + rot * new Vector3(Shoulder * 0.6f, 0, 6f)) - wanted, Vector3.up);
+            // Look along the player's facing, not toed in toward them: a toed-in camera makes a straight walk
+            // run off toward the right of the screen.
+            transform.rotation = Quaternion.LookRotation((pivot + rot * new Vector3(Shoulder, 0.15f, 6f)) - wanted, Vector3.up);
         }
     }
 }

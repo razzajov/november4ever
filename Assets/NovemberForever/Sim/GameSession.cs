@@ -45,6 +45,12 @@ namespace NovemberForever.Sim
         public Story Story;
         public Economy Economy;
         public Phone Phone;
+        /// <summary>The locals' lives with each other, by rules. Never null once loaded.</summary>
+        public TownLife Town;
+        /// <summary>The observer's feed: what the town does and how moods move, for watching. Reads only.</summary>
+        public TownWatch Watch;
+        /// <summary>Counts every model call, for the debug view. Wraps whichever client is in use.</summary>
+        public LlmMeter Meter;
         /// <summary>
         /// The place the player is at, by id, or null when they are between places. The game layer
         /// keeps it up to date; waiting and working set it themselves.
@@ -109,6 +115,10 @@ namespace NovemberForever.Sim
             g.Story = new Story(g);
             g.Economy = new Economy(g);
             g.Phone = new Phone(g);
+            string townProblem;
+            g.Town = new TownLife(g, TownLifeSettings.Load(dataDir, out townProblem));
+            g.Town.Happened += e => g.Residents.NoteTown(e.Text);
+            g.Watch = new TownWatch(g);
             if (g.Life != null) g.StartLife();
 
             if (llm == null)
@@ -116,8 +126,11 @@ namespace NovemberForever.Sim
                 g.Llm = LlmSettings.Load(File.ReadAllText(Path.Combine(dataDir, "llm.json")), EnvFile.Read(envFilePath));
                 llm = new OpenAiCompatClient(g.Llm);
             }
-            g.Conversation = new ConversationEngine(g.Residents, llm, dataDir);
+            g.Meter = new LlmMeter(llm);
+            g.Conversation = new ConversationEngine(g.Residents, g.Meter, dataDir);
             g.Conversation.Game = g;
+            g.Conversation.OverhearCallsPerDay = g.Town.Settings.OverhearCallsPerDay;
+            if (townProblem != null) g.Conversation.Templates.Problems.Add(townProblem);
             g.Conversation.SetIntent = (id, kind, reason) => g.Residents.SetIntent(id, kind, reason, "overheard");
             g.SavePath = savePath;
             g.Tick();
@@ -215,7 +228,7 @@ namespace NovemberForever.Sim
         public void Tick()
         {
             Residents.Tick();
-            if (Story == null) return;
+            if (Story == null) { if (Watch != null) Watch.Poll(); return; }
             // Nothing on the calendar is finer than a minute, so there is no need to look every frame.
             double now = Clock.AbsMinute;
             if (lifeTickedAt >= 0 && Math.Floor(now) == Math.Floor(lifeTickedAt)) return;
@@ -231,6 +244,8 @@ namespace NovemberForever.Sim
                 var run = pending.ToArray();
                 foreach (var p in run) p.Run();
             }
+            if (Town != null) Town.Advance(now);
+            if (Watch != null) Watch.Poll();
         }
 
         /// <summary>Makes the next Tick look at the calendar even within the same minute. For after state is replaced.</summary>
@@ -384,6 +399,7 @@ namespace NovemberForever.Sim
             data.Story = Story.State;
             data.Economy = Economy.State;
             data.Phone = Phone.State;
+            data.Town = Town.State;
             data.PlayerX = PlayerX; data.PlayerZ = PlayerZ; data.HasPlayerPosition = HasPlayerPosition;
             SaveSystem.Save(SavePath, data);
         }
@@ -395,6 +411,8 @@ namespace NovemberForever.Sim
             if (data == null) return false;
             if ((data.Life ?? "") != (Life == null ? "" : Life.Id)) return false;   // A save from another life.
             Residents.ReadFrom(data);
+            Town.Restore(data.Town);
+            Watch.Resync();
             if (Life != null)
             {
                 Story.State = data.Story ?? new StoryState();

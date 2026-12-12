@@ -46,6 +46,13 @@ namespace NovemberForever.Game
             if (PhoneOpen && PhoneThread != null && defs.ContainsKey(PhoneThread)) return PhoneThread;
             if (Partner != null) return Partner.Id;
             if (Greeter != null) return Greeter.Id;
+            if (Observing)
+            {
+                if (ObservedId != null) return ObservedId;
+                var seen = LookedAt();
+                if (seen != null) return seen.Id;
+                return ThoughtsOf != null && defs.ContainsKey(ThoughtsOf) ? ThoughtsOf : null;
+            }
             if (cam != null && Player != null)
             {
                 LocalActor best = null;
