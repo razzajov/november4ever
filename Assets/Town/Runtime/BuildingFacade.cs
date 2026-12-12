@@ -30,7 +30,8 @@ namespace NovemberForever.Town
             public string GroundWall;     // the shop floor's face: the brick, painted over, or permastone
             public string Coping;
             public string Infill;
-            public bool Paired, Oriel, Pent, Piers, Transom;
+            public string Accent;         // the contrasting stone or brick of lintels, sills, corbels and string courses
+            public bool Paired, Oriel, Pent, Piers, Transom, Pilasters, SillCourse;
             public float Parapet;
             public float Tilt, Sag;        // metres the cornice is off level end to end, and sinks in the middle
             public string DateStone;
@@ -58,13 +59,20 @@ namespace NovemberForever.Town
 
             // The roofline. Walk-ups are mostly corbelled brick; shops take anything; one-storey shops want a tall parapet.
             float r = (float)k.R.NextDouble();
-            if (civic) f.Crown = r < 0.5f ? CrownKind.Corbel : r < 0.75f ? CrownKind.Bracketed : r < 0.88f ? CrownKind.Lost : CrownKind.Stepped;
+            if (civic) f.Crown = r < 0.5f ? CrownKind.Corbel : r < 0.76f ? CrownKind.Bracketed : r < 0.82f ? CrownKind.Lost : r < 0.92f ? CrownKind.Stepped : CrownKind.Gable;
             else if (storeys == 1) f.Crown = r < 0.4f ? CrownKind.Stepped : r < 0.7f ? CrownKind.Gable : r < 0.85f ? CrownKind.Corbel : CrownKind.Lost;
             else f.Crown = r < 0.28f ? CrownKind.Bracketed : r < 0.5f ? CrownKind.Corbel : r < 0.64f ? CrownKind.Stepped : r < 0.76f ? CrownKind.Gable : CrownKind.Lost;
             if (!brick && f.Crown == CrownKind.Corbel) f.Crown = CrownKind.Bracketed;      // a corbel table wants brick
-            f.Parapet = f.Crown == CrownKind.Bracketed ? k.F(0.35f, 0.6f) : f.Crown == CrownKind.Lost ? k.F(0.25f, 0.6f) : storeys == 1 ? k.F(0.7f, 1.2f) : k.F(0.4f, 0.85f);
+            f.Parapet = f.Crown == CrownKind.Bracketed ? k.F(0.35f, 0.6f) : f.Crown == CrownKind.Lost ? k.F(0.25f, 0.6f) : storeys == 1 ? k.F(0.7f, 1.3f) : k.F(0.45f, 1.15f);
+            if (f.Crown == CrownKind.Corbel) f.Parapet = Mathf.Max(f.Parapet, k.F(0.78f, 1.1f));      // room for the corbel table above the top windows
             f.Head = civic ? (k.Chance(0.6f) ? HeadKind.Lintel : HeadKind.Arch) : (HeadKind)k.Int(3);
             f.Paint = Paints[k.Int(Paints.Length)];
+            // Buff stone or sandstone on red brick, dark brick on buff, as in the Homestead and South Side photographs.
+            if (!brick) f.Accent = "trim";
+            else if (p.Wall == "brick_tan") f.Accent = k.Chance(0.6f) ? "brick_dark" : "stone";
+            else f.Accent = k.Chance(0.55f) ? "stone_buff" : k.Chance(0.5f) ? "stone" : "brick_dark";
+            f.Pilasters = brick && k.Chance(civic ? 0.55f : 0.35f);
+            f.SillCourse = k.Chance(0.4f);
             f.Coping = k.Chance(0.6f) ? "stone" : "metal";
             f.Infill = k.Chance(0.55f) ? "block" : "brick_patch";
             f.Tilt = (k.Chance(0.5f) ? 1 : -1) * k.F(0.0f, 0.06f);
@@ -218,15 +226,17 @@ namespace NovemberForever.Town
             switch (f.Head)
             {
                 case HeadKind.Lintel:
-                    mb.Box("stone", new Vector3(ox0 - 0.15f, oy1 - 0.02f, -0.02f), new Vector3(ox1 + 0.15f, oy1 + 0.26f, 0.07f));
-                    mb.Box("stone", new Vector3(ox0 - 0.1f, oy0 - 0.11f, -0.02f), new Vector3(ox1 + 0.1f, oy0 - 0.02f, 0.1f));
+                    mb.Box(f.Accent, new Vector3(ox0 - 0.18f, oy1 - 0.02f, -0.02f), new Vector3(ox1 + 0.18f, oy1 + 0.3f, 0.1f));
+                    mb.Box(f.Accent, new Vector3(ox0 - 0.12f, oy1 + 0.3f, -0.02f), new Vector3(ox1 + 0.12f, oy1 + 0.34f, 0.13f));
+                    if (!f.SillCourse) mb.Box(f.Accent, new Vector3(ox0 - 0.12f, oy0 - 0.12f, -0.02f), new Vector3(ox1 + 0.12f, oy0 - 0.02f, 0.12f));
                     break;
                 case HeadKind.Arch:
                     // A segmental arch of headers, roughed in with steps, and a stone keystone.
-                    mb.Box(f.Coping == "stone" ? "brick_patch" : "trim_dark", new Vector3(ox0 - 0.08f, oy1 - 0.02f, -0.02f), new Vector3(ox1 + 0.08f, oy1 + 0.16f, 0.05f));
-                    mb.Box(f.Coping == "stone" ? "brick_patch" : "trim_dark", new Vector3(ox0 + w * 0.15f, oy1 + 0.16f, -0.02f), new Vector3(ox1 - w * 0.15f, oy1 + 0.25f, 0.05f));
-                    mb.Box("stone", new Vector3(cx - 0.08f, oy1 - 0.04f, -0.02f), new Vector3(cx + 0.08f, oy1 + 0.3f, 0.08f));
-                    mb.Box("stone", new Vector3(ox0 - 0.08f, oy0 - 0.1f, -0.02f), new Vector3(ox1 + 0.08f, oy0 - 0.02f, 0.09f));
+                    mb.Box(f.Accent, new Vector3(ox0 - 0.14f, oy1 - 0.02f, -0.02f), new Vector3(ox1 + 0.14f, oy1 + 0.16f, 0.07f));
+                    mb.Box(f.Accent, new Vector3(ox0 + w * 0.06f, oy1 + 0.16f, -0.02f), new Vector3(ox1 - w * 0.06f, oy1 + 0.26f, 0.07f));
+                    mb.Box(f.Accent, new Vector3(ox0 + w * 0.25f, oy1 + 0.26f, -0.02f), new Vector3(ox1 - w * 0.25f, oy1 + 0.33f, 0.07f));
+                    mb.Box("stone", new Vector3(cx - 0.09f, oy1 - 0.06f, -0.02f), new Vector3(cx + 0.09f, oy1 + 0.36f, 0.11f));
+                    if (!f.SillCourse) mb.Box(f.Accent, new Vector3(ox0 - 0.1f, oy0 - 0.11f, -0.02f), new Vector3(ox1 + 0.1f, oy0 - 0.02f, 0.11f));
                     break;
                 case HeadKind.Hood:
                     // An Italianate hood: a projecting head with a cap and little drops at each end.
@@ -234,7 +244,7 @@ namespace NovemberForever.Town
                     mb.Box(f.Paint, new Vector3(ox0 - 0.21f, oy1 + 0.17f, -0.02f), new Vector3(ox1 + 0.21f, oy1 + 0.24f, 0.16f));
                     mb.Box(f.Paint, new Vector3(ox0 - 0.16f, oy1 - 0.2f, -0.02f), new Vector3(ox0 - 0.07f, oy1 + 0.01f, 0.09f));
                     mb.Box(f.Paint, new Vector3(ox1 + 0.07f, oy1 - 0.2f, -0.02f), new Vector3(ox1 + 0.16f, oy1 + 0.01f, 0.09f));
-                    mb.Box(f.Paint, new Vector3(ox0 - 0.12f, oy0 - 0.1f, -0.02f), new Vector3(ox1 + 0.12f, oy0 - 0.02f, 0.1f));
+                    if (!f.SillCourse) mb.Box(f.Paint, new Vector3(ox0 - 0.12f, oy0 - 0.1f, -0.02f), new Vector3(ox1 + 0.12f, oy0 - 0.02f, 0.1f));
                     break;
             }
         }
@@ -311,6 +321,31 @@ namespace NovemberForever.Town
             mb.QuadFacing(mat, FB + up0, B + up0, B + up1, FB + up1, Vector3.Cross(Vector3.up, FB - B));
         }
 
+        /// <summary>Brick pilasters up the upper floors at the bay lines, and stone sill courses across them, so the wall is not one flat sheet.</summary>
+        static void UpperFrame(MeshBuilder mb, BuildingPlan p, float h, int bays, float bw)
+        {
+            var f = _front;
+            int storeys = Mathf.Max(1, Mathf.RoundToInt(h / 3.1f));
+            if (storeys < 2) return;
+            float unit = h / (1.13f + (storeys - 1)), groundH = unit * 1.13f, hw = p.Width * 0.5f;
+            bool civic = p.Style == "civic";
+            if (f.Pilasters)
+                for (int i = 0; i <= bays; i++)
+                {
+                    bool end = i == 0 || i == bays;
+                    if (!end && !civic && bays > 3 && i % 2 == 1) continue;
+                    float half = end ? 0.24f : 0.15f, x = Mathf.Clamp(-hw + i * bw, -hw + half, hw - half);
+                    mb.Box(p.Wall, new Vector3(x - half, groundH + 0.04f, 0), new Vector3(x + half, h, 0.08f));
+                    mb.Box(f.Accent, new Vector3(x - half - 0.03f, groundH + 0.04f, 0), new Vector3(x + half + 0.03f, groundH + 0.3f, 0.095f));
+                }
+            if (f.SillCourse)
+                for (int s = 1; s < storeys; s++)
+                {
+                    float sill = groundH + (s - 1) * unit + 0.78f;
+                    mb.Box(f.Accent, new Vector3(-hw, sill - 0.13f, 0), new Vector3(hw, sill - 0.02f, 0.12f));
+                }
+        }
+
         /// <summary>A box cut into lengths along x, so a warp can bend it.</summary>
         static void BoxRun(MeshBuilder mb, string mat, Vector3 min, Vector3 max, float piece = 1.2f)
         {
@@ -327,6 +362,7 @@ namespace NovemberForever.Town
             var f = _front; var k = f.K;
             float hw = p.Width * 0.5f, d = p.Depth, ph = f.Parapet, top = h + ph;
             string wall = p.Wall;
+            UpperFrame(mb, p, h, bays, bw);
             mb.Box("roof_flat", new Vector3(-hw + Wall, h - 0.5f, -d + Wall), new Vector3(hw - Wall, h - 0.38f, -Wall));
 
             // Front parapet, and the side parapets stepping down twice toward the back.
@@ -351,14 +387,20 @@ namespace NovemberForever.Town
             {
                 case CrownKind.Corbel:
                     {
-                        // Courses stepping out, a row of dentils, then the coping.
+                        // An arched corbel table in the accent: drops every half metre under a band, then courses and dentils stepping out.
                         float c = top;
-                        BoxRun(mb, wall, new Vector3(-hw, c - 0.62f, 0), new Vector3(hw, c - 0.5f, 0.06f));
-                        BoxRun(mb, wall, new Vector3(-hw, c - 0.5f, 0), new Vector3(hw, c - 0.38f, 0.12f));
-                        for (float x = -hw + 0.12f; x < hw - 0.2f; x += 0.34f)
-                            mb.Box(wall, new Vector3(x, c - 0.38f, 0), new Vector3(x + 0.16f, c - 0.2f, 0.2f));
-                        BoxRun(mb, wall, new Vector3(-hw, c - 0.2f, 0), new Vector3(hw, c, 0.24f));
-                        BoxRun(mb, f.Coping, new Vector3(-hw - 0.03f, c, -Wall - 0.03f), new Vector3(hw + 0.03f, c + 0.08f, 0.28f));
+                        BoxRun(mb, f.Accent, new Vector3(-hw, c - 0.95f, 0), new Vector3(hw, c - 0.85f, 0.06f));
+                        for (float x = -hw + 0.2f; x < hw - 0.3f; x += 0.5f)
+                        {
+                            mb.Box(f.Accent, new Vector3(x, c - 0.75f, 0), new Vector3(x + 0.12f, c - 0.5f, 0.12f));
+                            mb.Box(f.Accent, new Vector3(x - 0.04f, c - 0.5f, 0), new Vector3(x + 0.16f, c - 0.42f, 0.14f));
+                        }
+                        BoxRun(mb, f.Accent, new Vector3(-hw, c - 0.42f, 0), new Vector3(hw, c - 0.32f, 0.16f));
+                        BoxRun(mb, wall, new Vector3(-hw, c - 0.32f, 0), new Vector3(hw, c - 0.2f, 0.24f));
+                        for (float x = -hw + 0.12f; x < hw - 0.2f; x += 0.3f)
+                            mb.Box(wall, new Vector3(x, c - 0.2f, 0), new Vector3(x + 0.14f, c - 0.1f, 0.3f));
+                        BoxRun(mb, wall, new Vector3(-hw, c - 0.1f, 0), new Vector3(hw, c, 0.34f));
+                        BoxRun(mb, f.Coping, new Vector3(-hw - 0.03f, c, -Wall - 0.03f), new Vector3(hw + 0.03f, c + 0.08f, 0.38f));
                         break;
                     }
                 case CrownKind.Bracketed:
@@ -385,8 +427,10 @@ namespace NovemberForever.Town
                     {
                         float c = top;
                         // A plain corbel band, a coping along the parapet.
-                        BoxRun(mb, wall, new Vector3(-hw, c - 0.4f, 0), new Vector3(hw, c - 0.28f, 0.08f));
-                        BoxRun(mb, wall, new Vector3(-hw, c - 0.28f, 0), new Vector3(hw, c - 0.16f, 0.14f));
+                        BoxRun(mb, f.Accent, new Vector3(-hw, c - 0.45f, 0), new Vector3(hw, c - 0.3f, 0.1f));
+                        for (float x = -hw + 0.15f; x < hw - 0.2f; x += 0.36f)
+                            mb.Box(wall, new Vector3(x, c - 0.3f, 0), new Vector3(x + 0.16f, c - 0.16f, 0.16f));
+                        BoxRun(mb, wall, new Vector3(-hw, c - 0.16f, 0), new Vector3(hw, c, 0.2f));
                         BoxRun(mb, f.Coping, new Vector3(-hw - 0.03f, c, -Wall - 0.03f), new Vector3(hw + 0.03f, c + 0.08f, 0.1f));
                         float cw = Mathf.Min(p.Width * 0.5f, 5f), rise;
                         if (f.Crown == CrownKind.Stepped)
