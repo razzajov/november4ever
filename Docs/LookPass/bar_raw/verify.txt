@@ -1,6 +1,6 @@
-Town verify: built in 2508 ms
-Meshes: 1849, triangles: 4860952
-NavMesh built in 778 ms. Anchors: 196
+Town verify: built in 2554 ms
+Meshes: 1848, triangles: 4860992
+NavMesh built in 806 ms. Anchors: 196
 anchor diner                  at (  -35.6,12.62,   15.5)  ok
 anchor diner_door             at (  -42.0,12.62,    6.5)  reachable         25 m from the fryer, 0.3 min on foot
 anchor library                at (   47.0,12.42,  -12.6)  reachable        119 m from the fryer, 1.4 min on foot
@@ -16,7 +16,7 @@ anchor library_table          at (   39.3,12.42,  -16.7)  reachable        125 m
 anchor library_table_b        at (   40.1,12.42,  -16.7)  reachable        124 m from the fryer, 1.5 min on foot
 anchor rick_home_door         at (  -35.5,12.62,    6.5)  reachable         31 m from the fryer, 0.4 min on foot
 anchor hardware_back          at (   39.6,12.78,   17.9)  reachable        121 m from the fryer, 1.4 min on foot
-anchor bar                    at ( -190.9, 0.18,   11.4)  PathPartial      190 m from the fryer, 2.3 min on foot
+anchor bar                    at ( -191.1, 0.18,   11.4)  PathPartial      190 m from the fryer, 2.3 min on foot
 anchor bar_door               at ( -197.0, 0.18,    5.5)  reachable        181 m from the fryer, 2.2 min on foot
 anchor rail_yard              at ( -226.0, 0.15,  112.0)  reachable        304 m from the fryer, 3.6 min on foot
 anchor rail_yard_gate         at ( -218.4, 0.15,  112.0)  reachable        299 m from the fryer, 3.6 min on foot
@@ -135,10 +135,10 @@ anchor library_inside         at (   44.0,12.42,   -9.1)  reachable        114 m
 anchor library_desk           at (   47.0,12.42,  -12.6)  reachable        119 m from the fryer, 1.4 min on foot
 anchor library_desk_front     at (   47.0,12.42,  -10.5)  reachable        117 m from the fryer, 1.4 min on foot
 anchor bar_inside             at ( -197.0, 0.18,    8.1)  reachable        184 m from the fryer, 2.2 min on foot
-anchor bar_counter            at ( -193.5, 0.18,   11.4)  reachable        189 m from the fryer, 2.3 min on foot
-anchor bar_stool              at ( -193.4, 0.18,   12.9)  reachable        190 m from the fryer, 2.3 min on foot
+anchor bar_counter            at ( -193.6, 0.18,   11.4)  reachable        189 m from the fryer, 2.3 min on foot
+anchor bar_stool              at ( -193.5, 0.18,   12.6)  reachable        190 m from the fryer, 2.3 min on foot
 anchor bar_booth              at ( -197.0, 0.18,   11.4)  reachable        187 m from the fryer, 2.2 min on foot
-anchor bar_pool               at ( -200.0, 0.18,   12.3)  NOT ON NAVMESH, nearest at (-200.33, 0.21, 13.50)
+anchor bar_pool               at ( -200.2, 0.18,   12.3)  reachable        189 m from the fryer, 2.2 min on foot
 anchor dales_garage_inside    at ( -207.5, 0.15,  112.9)  reachable        303 m from the fryer, 3.6 min on foot
 anchor dales_garage_office    at ( -205.8, 0.15,  121.4)  reachable        311 m from the fryer, 3.7 min on foot
 anchor dales_garage_bay       at ( -206.6, 0.15,  108.5)  reachable        312 m from the fryer, 3.7 min on foot
