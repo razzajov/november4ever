@@ -111,6 +111,49 @@ namespace NovemberForever.Town
             { "upholstery", new Def("carpet", 1.5f, 0.30f, 0.34f, 0.46f) },
         };
 
+        /// <summary>
+        /// Relief for the tiles that have a height and normal map in TownTextures/Depth (Tools/Town/gen_depth.py):
+        /// how deep the joints go, in metres. Keep in step with RELIEF in gen_depth.py, which uses the same depths
+        /// to set the normal maps' strength. Any palette key whose tile is listed here gets Town/Surface.
+        /// </summary>
+        static readonly Dictionary<string, float> Relief = new Dictionary<string, float>
+        {
+            { "brick", 0.012f }, { "block", 0.010f }, { "ashlar", 0.014f }, { "siding", 0.018f }, { "asbestos", 0.008f },
+            { "shingle", 0.012f }, { "asphalt", 0.005f }, { "slab", 0.010f }, { "stucco", 0.003f },
+            { "floorboards", 0.004f }, { "wood", 0.006f }, { "panelling", 0.006f }, { "lino", 0.0015f },
+            { "corrugated", 0.020f }, { "ceiling", 0.006f }, { "gravel", 0.020f }, { "dirt", 0.010f },
+        };
+
+        /// <summary>How surfaces with relief are drawn. F7 in the game cycles it.</summary>
+        public enum DepthMode { Off, Normals, Offset, Occlusion }
+
+        /// <summary>Most steps the occlusion march takes, close up and at a low angle. Fewer straight on and further off.</summary>
+        public const int OcclusionSteps = 12;
+        /// <summary>Metres from the eye at which the relief has faded flat.</summary>
+        public const float DepthFade = 30f;
+
+        static DepthMode _depth = DepthMode.Occlusion;
+        static readonly List<Material> DepthMaterials = new List<Material>();
+
+        /// <summary>Switches every surface with relief at once, for comparing and for slow machines.</summary>
+        public static DepthMode Depth
+        {
+            get { return _depth; }
+            set
+            {
+                _depth = value;
+                Shader.SetGlobalFloat("_TownDepthSteps", value == DepthMode.Occlusion ? OcclusionSteps : value == DepthMode.Offset ? 1f : 0f);
+                DepthMaterials.RemoveAll(m => m == null);
+                foreach (var m in DepthMaterials) ApplyDepth(m);
+            }
+        }
+
+        static void ApplyDepth(Material m)
+        {
+            if (_depth == DepthMode.Off) m.DisableKeyword("_NORMALMAP"); else m.EnableKeyword("_NORMALMAP");
+            if (_depth == DepthMode.Offset || _depth == DepthMode.Occlusion) m.EnableKeyword("_PARALLAXMAP"); else m.DisableKeyword("_PARALLAXMAP");
+        }
+
         /// <summary>Pictures used whole, once, on a panel: windows, doors, shop fronts, posters, stocked shelves.</summary>
         static bool IsPicture(string key)
         {
@@ -158,7 +201,16 @@ namespace NovemberForever.Town
                 m.SetColor("_Color", key.StartsWith("neon_") ? Color.white : key.StartsWith("sign") ? new Color(0.84f, 0.84f, 0.82f, 1f) : new Color(0.80f, 0.80f, 0.78f, 0.9f));
                 return m;
             }
-            if (_kit != null && _kit.BaseMaterial != null) m = new Material(_kit.BaseMaterial);
+            float relief;
+            Texture2D heightMap = null, normalMap = null;
+            if (Relief.TryGetValue(def.Tex, out relief))
+            {
+                heightMap = Resources.Load<Texture2D>("TownTextures/Depth/" + def.Tex + "_h");
+                normalMap = Resources.Load<Texture2D>("TownTextures/Depth/" + def.Tex + "_n");
+            }
+            var surface = heightMap != null && normalMap != null ? Resources.Load<Material>("TownSurface") : null;
+            if (surface != null) m = new Material(surface);
+            else if (_kit != null && _kit.BaseMaterial != null) m = new Material(_kit.BaseMaterial);
             else
             {
                 if (_shader == null) _shader = Shader.Find("Universal Render Pipeline/Simple Lit") ?? Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
@@ -173,6 +225,18 @@ namespace NovemberForever.Town
             if (m.HasProperty("_MainTex")) { m.SetTexture("_MainTex", tex); m.SetTextureScale("_MainTex", scale); }
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", def.Color);
             if (m.HasProperty("_Color")) m.SetColor("_Color", def.Color);
+            if (surface != null)
+            {
+                Flatten(m);
+                m.SetTexture("_BumpMap", normalMap);
+                m.SetTexture("_ParallaxMap", heightMap);
+                m.SetFloat("_Parallax", relief / def.Tile);   // metres of relief in UV units, UVs being metres / Tile
+                m.SetFloat("_ParallaxSteps", OcclusionSteps);
+                m.SetFloat("_ParallaxFade", DepthFade);
+                if (DepthMaterials.Count == 0) Depth = _depth;  // first one: set the global step count too
+                ApplyDepth(m);
+                DepthMaterials.Add(m);
+            }
             return m;
         }
 

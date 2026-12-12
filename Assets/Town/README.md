@@ -56,3 +56,16 @@ Everything here is made by scripts in `Tools/Town` and saved into `Resources/Tow
 - **Models** (`Tools/Town/props`): `props.py` lists each prop with its size, triangle budget and description and writes the asset pipeline's project file; the pipeline makes a concept picture and a mesh; `finish_props.py` (Blender) stands the mesh up, squares it, turns its front forward, pads its texture and writes `Props/<name>.fbx` and `.png`; the menu **November Forever / Town / Import Props** (`TownPropImport.ImportAll`) turns those into prefabs listed in the kit. `car_1` to `car_6` are six variants of the piece `car`. Budgets under about 1000 triangles crumple anything with legs, shelves or openings. Props the generator makes badly (trees, shrubs, pallets, the fryer, the car lift) are built from boxes in `PropBuilder` instead. Boxy furniture it crumpled into lumps (register, washer, dryer, fridge, filing cabinet, lockers, breakroom table, bus seat, drinks cooler, vending machine, water cooler, arcade cabinet) is modelled by hand in `Tools/Town/props/furniture.py`, which writes the same `Props/<name>.fbx` and `.png`; `finish_props.py` leaves those names alone.
 
 Transparent pictures (`ghost_`, `neon_`, `signcut_`, `signblade_`, `chainlink`) use the `Town/Decal` shader through `Resources/TownDecal.mat`.
+
+## Surface depth
+
+Floors, walls, roads and pavement have relief: the mortar, sidewalk joints, gaps between boards and clapboard laps sit behind the face of the surface. `python Tools/Town/gen_depth.py` draws a height map (`_h`) and a normal map (`_n`) for each relief tile into `Resources/TownTextures/Depth`, from the same layout `gen_tiles.py` draws, so joints line up with the colour. `TownPalette.Relief` lists those tiles and how deep each goes in metres (keep it in step with `RELIEF` in `gen_depth.py`); any palette key on one of them gets the `Town/Surface` shader (`Resources/TownSurface.shader`), which is URP's Simple Lit with the UV pushed through the height map before lighting. `MeshBuilder` writes tangents that follow its planar UVs.
+
+`TownPalette.Depth` switches the whole town between off, normal maps only, one-step parallax and parallax occlusion (the default, up to 12 steps, faded flat by 30 m). F7 cycles it in the game. To compare and time the modes:
+
+```
+Unity -batchmode -projectPath . -executeMethod NovemberForever.Town.Editor.TownDepthShots.Shoot -depthOut Logs/depth
+python Tools/Town/depth_sheet.py Logs/depth
+```
+
+Parallax is a shading trick: silhouettes and the edges of walls stay flat, and it does nothing to geometry the player can stand on.
