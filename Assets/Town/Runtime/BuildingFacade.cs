@@ -429,7 +429,9 @@ namespace NovemberForever.Town
                     if (!end && !civic && bays > 3 && i % 2 == 1) continue;
                     float half = end ? 0.24f : 0.15f, x = Mathf.Clamp(-hw + i * bw, -hw + half, hw - half);
                     // Ends in the accent, like stone quoins; the piers between in the wall brick, standing 12 cm proud.
-                    mb.Box(end ? f.Accent : p.Wall, new Vector3(x - half, groundH + 0.04f, 0), new Vector3(x + half, h, 0.12f));
+                    float y0 = groundH + 0.04f;
+                    if (Overlaps(f.Sign, x - half, x + half, y0, h)) y0 = f.Sign.yMax + 0.08f;      // the sign stays whole: the pilaster starts above it
+                    if (h - y0 > 0.5f) mb.Box(end ? f.Accent : p.Wall, new Vector3(x - half, y0, 0), new Vector3(x + half, h, 0.12f));
                 }
             if (f.SillCourse)
                 for (int s = 1; s < storeys; s++)
