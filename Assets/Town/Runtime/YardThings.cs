@@ -82,6 +82,41 @@ namespace NovemberForever.Town
                 case "chimney_base": mb.Box("brick_red", V(-hw, 0, -hd), V(hw, F(r, 0.8f, 1.8f), hd)); size.y = 1f; return true;
                 case "charred_timbers": for (int i = 0; i < 6; i++) mb.Beam("plain_dark", V(F(r, -hw, hw), 0.05f, F(r, -hd, hd)), V(F(r, -hw, hw), F(r, 0.05f, 0.9f), F(r, -hd, hd)), 0.14f); return true;
                 case "cellar_hole": mb.Box("block", V(-hw, -0.1f, -hd), V(hw, 0.25f, -hd + 0.25f)); mb.Box("block", V(-hw, -0.1f, hd - 0.25f), V(hw, 0.25f, hd)); mb.Box("block", V(-hw, -0.1f, -hd), V(-hw + 0.25f, 0.25f, hd)); mb.Box("block", V(hw - 0.25f, -0.1f, -hd), V(hw, 0.25f, hd)); mb.QuadFacing("plain_dark", V(-hw + 0.25f, 0.03f, -hd + 0.25f), V(-hw + 0.25f, 0.03f, hd - 0.25f), V(hw - 0.25f, 0.03f, hd - 0.25f), V(hw - 0.25f, 0.03f, -hd + 0.25f), Vector3.up); return true;
+                // ---- Working yards and the odd things households keep ----
+                case "pipe_rack": case "lumber_rack":
+                    foreach (float z in new[] { -hd * 0.8f, 0f, hd * 0.8f }) { mb.Beam("rust", V(-hw, 0, z), V(-hw, 1.5f, z), 0.07f); mb.Beam("rust", V(hw, 0, z), V(hw, 1.5f, z), 0.07f); mb.Beam("rust", V(-hw, 0.5f, z), V(hw, 0.5f, z), 0.06f); mb.Beam("rust", V(-hw, 1.1f, z), V(hw, 1.1f, z), 0.06f); }
+                    for (int i = 0; i < 9; i++) { float x = F(r, -hw, hw) * 0.8f, y = Chance(r, 0.5f) ? 0.58f : 1.18f; mb.Beam(it.Kind == "lumber_rack" ? "wood" : Pick(r, "rust", "metal", "metal_dark"), V(x, y, -hd * F(r, 0.6f, 1f)), V(x, y, hd * F(r, 0.6f, 1f)), F(r, 0.06f, 0.14f)); }
+                    size.y = 1.5f; return true;
+                case "wreck_stack":
+                    for (int i = 0; i < 2; i++) { string p = Pick(r, TownPalette.CarPaints); float y = i * 1.05f, sk = F(r, -0.15f, 0.15f); mb.Box(i == 1 && Chance(r, 0.5f) ? "rust" : p, V(-0.86f + sk, y + 0.1f, -2.1f), V(0.86f + sk, y + 0.7f, 2.1f)); mb.Box("plain_dark", V(-0.75f + sk, y + 0.7f, -1.2f), V(0.75f + sk, y + 1.0f, 0.5f)); }
+                    size = V(1.8f, 2.1f, 4.3f); return true;
+                case "tow_truck": case "backhoe": case "bus": case "box_truck":
+                    {
+                        float bh = it.Kind == "bus" ? 2.9f : 2.3f; string p = it.Kind == "bus" ? "plastic_yellow" : it.Kind == "backhoe" ? "plastic_yellow" : Pick(r, "car_white", "car_red", "car_blue");
+                        mb.Box(p, V(-hw, 0.5f, -hd), V(hw, it.Kind == "bus" ? bh : 1.4f, hd)); mb.Box(p, V(-hw, 1.4f, hd * 0.3f), V(hw, bh, hd));
+                        mb.Box("glass", V(-hw - 0.01f, 1.5f, hd * 0.35f), V(hw + 0.01f, bh - 0.3f, hd - 0.2f));
+                        Wheels(mb, hw, -hd * 0.6f, 0.45f); Wheels(mb, hw, hd * 0.6f, 0.45f);
+                        if (it.Kind == "tow_truck") mb.Beam("rust", V(0, 1.4f, -hd * 0.2f), V(0, 2.8f, -hd - 0.4f), 0.12f);
+                        if (it.Kind == "backhoe") { mb.Beam("plastic_yellow", V(0, 1.4f, -hd), V(0, 3.0f, -hd - 1.2f), 0.2f); mb.Beam("plastic_yellow", V(0, 3.0f, -hd - 1.2f), V(0, 0.6f, -hd - 2.2f), 0.16f); }
+                        size.y = bh; return true;
+                    }
+                case "motorcycle": mb.Box("plain_dark", V(-0.12f, 0.35f, -0.7f), V(0.12f, 0.8f, 0.5f)); mb.Prism("tyre", V(0, 0, -0.75f), 0.3f, 0.1f, 8); mb.Prism("tyre", V(0, 0, 0.75f), 0.3f, 0.1f, 8); mb.Box("tarp_brown", V(-0.3f, 0.3f, -0.9f), V(0.3f, 1.0f, 0.9f)); size.y = 1.0f; return true;
+                case "mower_row": for (int i = 0; i < 5; i++) { float z = -hd + 0.5f + i * (d - 1f) / 4f; mb.Box(Pick(r, "sign_red", "sign_green", "plastic_yellow"), V(-0.25f, 0.12f, z - 0.3f), V(0.25f, 0.35f, z + 0.3f)); mb.Beam("metal_dark", V(0, 0.3f, z - 0.25f), V(0, 0.95f, z - 0.75f), 0.03f); } return true;
+                case "kegs": for (int i = 0; i < 6; i++) mb.Prism("metal", V((i % 2) * 0.45f - 0.22f, 0, (i / 2) * 0.45f - 0.45f), 0.2f, 0.6f, 8); size.y = 0.6f; return true;
+                case "grease_drum": mb.Prism("plain_dark", Vector3.zero, 0.3f, 0.9f, 8); mb.QuadFacing("plain_dark", V(-0.6f, 0.01f, -0.5f), V(-0.5f, 0.01f, 0.6f), V(0.7f, 0.01f, 0.5f), V(0.5f, 0.01f, -0.6f), Vector3.up); size = V(0.6f, 0.9f, 0.6f); return true;
+                case "bathtub": mb.Box("plastic_white", V(-0.38f, 0.1f, -0.8f), V(0.38f, 0.6f, 0.8f)); mb.QuadFacing("plain_dark", V(-0.3f, 0.605f, -0.72f), V(-0.3f, 0.605f, 0.72f), V(0.3f, 0.605f, 0.72f), V(0.3f, 0.605f, -0.72f), Vector3.up); return true;
+                case "safe": mb.Box("metal_dark", V(-0.4f, 0, -0.4f), V(0.4f, 1.3f, 0.4f)); mb.Box("rust", V(-0.3f, 0.2f, 0.4f), V(0.3f, 1.1f, 0.43f)); size = V(0.8f, 1.3f, 0.8f); return true;
+                case "furnace": mb.Prism("rust", Vector3.zero, 0.45f, 1.5f, 8, 0.4f); mb.Beam("rust", V(0, 1.5f, 0), V(0.5f, 2.0f, 0), 0.18f); size = V(0.9f, 1.5f, 0.9f); return true;
+                case "bait_cooler": mb.Box("plastic_white", V(-0.4f, 0, -0.7f), V(0.4f, 0.85f, 0.7f)); mb.Box("sign_red", V(0.4f, 0.3f, -0.5f), V(0.41f, 0.7f, 0.5f)); size.y = 0.85f; return true;
+                case "bike_rack": for (int i = 0; i < 5; i++) { float z = -1f + i * 0.5f; mb.Beam("steel", V(-0.3f, 0, z), V(0, 0.8f, z), 0.03f); mb.Beam("steel", V(0.3f, 0, z), V(0, 0.8f, z), 0.03f); } return true;
+                case "sale_sign": case "tin_sign": mb.Beam("wood_grey", V(0, 0, -0.4f), V(0, 1.4f, -0.4f), 0.06f); mb.Beam("wood_grey", V(0, 0, 0.4f), V(0, 1.4f, 0.4f), 0.06f); mb.Box(it.Kind == "tin_sign" ? "rust" : "sign_white", V(-0.02f, 0.7f, -0.5f), V(0.02f, 1.4f, 0.5f)); mb.Box("sign_red", V(-0.025f, 1.1f, -0.4f), V(0.025f, 1.25f, 0.4f)); return true;
+                case "shingle_pile": for (int i = 0; i < 4; i++) mb.BoxAt("roof", F(r, -0.3f, 0.3f), i * 0.12f, F(r, -0.3f, 0.3f), 0.9f, 0.11f, 0.4f); return true;
+                case "hay_targets": for (int i = 0; i < 2; i++) { mb.BoxAt("straw", 0, 0, (i - 0.5f) * 1.4f, 0.5f, 1.0f, 1.0f); mb.Box("sign_white", V(0.26f, 0.3f, (i - 0.5f) * 1.4f - 0.3f), V(0.27f, 0.9f, (i - 0.5f) * 1.4f + 0.3f)); } size.y = 1.0f; return true;
+                case "wheelchair_ramp": mb.QuadFacing("plywood", V(-hw, 0.02f, -hd), V(hw, 0.02f, -hd), V(hw, 0.6f, hd), V(-hw, 0.6f, hd), Vector3.up); mb.Beam("wood_grey", V(-hw, 0.9f, -hd), V(-hw, 1.5f, hd), 0.05f); mb.Beam("wood_grey", V(-hw, 0, -hd), V(-hw, 0.9f, -hd), 0.07f); mb.Beam("wood_grey", V(-hw, 0, hd), V(-hw, 1.5f, hd), 0.07f); return true;
+                case "office_front": mb.Box("siding_white", V(-hw, 0, -hd), V(hw, 2.6f, hd)); mb.PanelSide("door_steel", hw + 0.012f, -0.45f, 0.45f, 0.02f, 2.0f, true); mb.PanelSide("win_5", hw + 0.012f, 0.8f, 1.8f, 1.0f, 2.0f, true); mb.Box("roof_flat", V(-hw - 0.1f, 2.6f, -hd - 0.1f), V(hw + 0.1f, 2.7f, hd + 0.1f)); size.y = 2.6f; return true;
+                case "dog_chain": mb.Beam("rust", Vector3.zero, V(0, 0.4f, 0), 0.04f); mb.Beam("wire", V(0, 0.05f, 0), V(1.6f, 0.02f, 0.9f), 0.02f); mb.Prism("dirt", V(0, 0.005f, 0), 2.0f, 0.01f, 10); mb.Prism("metal", V(0.9f, 0, -0.6f), 0.14f, 0.08f, 7); return true;
+                case "gas_meter": case "gas_pipe": mb.Beam("metal", V(0, 0, 0), V(0, 0.9f, 0), 0.05f); mb.Box("metal", V(-0.15f, 0.6f, -0.1f), V(0.15f, 0.95f, 0.1f)); return true;
+                case "kerb_cut": case "painted_kerb": case "moved_fence": return true;
             }
             return false;
         }
