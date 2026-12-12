@@ -16,19 +16,19 @@ Roles are about what a thread is trusted to decide, not who it is. One thread ma
 | **Evaluator** | at least one level above the maker of what it judges | Pass or return | A scored review with named defects |
 | **Integrator** | middle | Merge order | Merged work, re-shot cameras, a clean PC |
 
-Jov is above all of these. Jov approves pilots and is the standard the evaluators are calibrated to.
+Jov is above all of these, and **is not asked to make calls.** The lead makes the design decisions and an independent evaluator judges the result. Jov is shown work once it has passed. Whatever Jov then says about it, good or bad, is filed and becomes the standard the evaluators are calibrated to. The one thing still asked of Jov is the word to merge.
 
 ## The flow
 
-1. **Pegs.** The lead gathers real reference photos or video. Jov approves the board.
-2. **Pilot.** The lead builds one: one block, one prop, one clip, one street of sound. Jov approves it. It becomes the **gold example**.
+1. **Pegs.** The lead gathers real reference photos or video and signs off the board.
+2. **Pilot.** The lead builds one: one block, one prop, one clip, one street of sound. An independent evaluator must pass it, at the full bar in `EVALUATION.md`. It then becomes the **gold example**.
 3. **Pilot pack.** The lead writes down what was done (see `WRITING-A-PLAYBOOK.md`). This is the only thing the lead must write.
 4. **Playbook.** The writer turns the pilot pack into a playbook using `TEMPLATE.md`. The lead may write it instead.
 5. **Cold run.** A worker who has seen nothing else runs one job from the playbook. If the result does not pass evaluation, the **playbook** is fixed, not the job. Repeat until a cold run passes.
 6. **Job cards.** The writer cuts the remaining work into cards.
 7. **Batch.** Workers run cards in parallel. Evaluators judge each one. The integrator lands them and checks the whole.
 
-No approved pilot, no playbook. No passed cold run, no batch.
+No passed pilot, no playbook. No passed cold run, no batch.
 
 ## The job card
 

@@ -71,6 +71,10 @@ VERDICT: pass | return | escalate
 - **Escalate** when the evaluator is unsure, when the job passes the numbers but feels wrong, or when it fails the numbers but feels right. These go to the lead and are the most valuable cases for improving the rubric.
 - A defect without a location and a fix is not accepted as a defect.
 
+## Pilots are held to a higher bar
+
+A pilot becomes the gold example that every later job is measured against, and Jov does not approve it first. So a pilot is judged by **two evaluators working separately**, both at the top level, and must pass both. They are also asked one extra question: "Jov has rejected rebuilt work several times for being flat, boxy, too straight and too neat. Would this be rejected for the same reasons?" A pilot that fails twice goes back to the lead for a different approach, not a third polish.
+
 ## Keeping evaluators honest
 
 ### The Jov set
@@ -86,9 +90,10 @@ Before an evaluator judges a job type, it scores ten items from the Jov set for 
 
 ### Spot checks
 
-- Jov sees one passed job in five for a new job type, falling to one in ten once ten in a row have agreed.
-- Jov also sees every escalation the lead cannot settle.
-- **If Jov rejects something that passed,** evaluation of that job type stops. The case joins the Jov set, the rubric is fixed, calibration is rerun, and everything passed since the last spot check is judged again.
+- Jov is not asked to review. Jov sees finished, passed work in the game and in the result posts, and reacts if and when Jov chooses.
+- Every reaction from Jov is treated as a spot check, whether or not it was asked for.
+- The lead settles escalations. If the lead cannot, the more cautious option is taken and the case is noted for Jov to overrule later.
+- **If Jov rejects something that passed,** evaluation of that job type stops. The case joins the Jov set, the rubric is fixed, calibration is rerun, and everything of that type passed since Jov last looked is judged again.
 
 ### Drift
 

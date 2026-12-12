@@ -20,7 +20,7 @@ Everything visual in the game is built from real photos, because work built from
    - For anything that moves (people, traffic, weather), video or a photo sequence.
 3. Save them in the project files under `visual-refs/<topic>/`, named `01_what-it-shows.jpg` and so on.
 4. Write `visual-refs/<topic>/pegs.md` with: the one-line topic; for each picture, where it came from and one line on what to take from it; then the two lists in parts 4 and 7.
-5. Make one contact sheet of all the pictures, `_board.jpg`, for Jov.
+5. Make one contact sheet of all the pictures, `_board.jpg`.
 
 ## 3. Ranges
 
@@ -61,4 +61,4 @@ Every board also carries an **avoid this** list. It always starts with: flat, bo
 
 ## 9. Life test
 
-The evaluator asks: could a maker who has never seen the project build the right thing from this board alone? And: is there one detail here I would never have thought of? Pass needs a yes to both. Jov approves every board.
+The evaluator asks: could a maker who has never seen the project build the right thing from this board alone? And: is there one detail here I would never have thought of? Pass needs a yes to both. The lead signs off every board.

@@ -2,7 +2,7 @@
 
 Status: lead job, first run. There is no pilot or gold example yet: this run makes them. It is not a batch job and is not handed to a junior worker.
 Pegs: `visual-refs/town-map/`
-One job is: the plan of Harlan Mills redrawn in 2D and approved by Jov, then one pilot block built
+One job is: the plan of Harlan Mills redrawn in 2D and passed by independent evaluation, then one pilot block built
 Tools: `Docs/Town/plan_town.py` (writes `harlan_mills.json`, `harlan_mills_map.png`, `walk_times.txt`)
 
 ## 1. Why this exists
@@ -15,7 +15,7 @@ The map is also where the game's people live. Back lots and alleys are where you
 
 ## 2. Locked
 
-**Stage A: the drawing. No Unity work until Jov approves it.**
+**Stage A: the drawing. No Unity work until it passes evaluation.** The design decisions are already made in `Docs/Town/redesign-brief.md`. Build those.
 
 1. **Pegs.** Aerial and map views of **two or three real paper or steel mill towns** of 1,500 to 6,000 people on a river with a railway, in Pennsylvania, upstate New York or West Virginia. For each: one whole-town aerial, one close aerial of four to six blocks showing the alleys and back lots, one of the mill and rail edge, one of the river bank. Plus ground-level photos of alleys, back yards and the edge of town. Record where each is from.
 2. **Reading.** Write `visual-refs/town-map/reading.md`, measured from the aerials:
@@ -38,13 +38,13 @@ The map is also where the game's people live. Back lots and alleys are where you
    - **Trees** as a layer of the plan, by district.
    - **Views:** the mill stack, the water tower and the steeple each close at least one street view.
 6. **Draw it.** The map picture must show the new layers: alleys, lot lines, back-lot uses, trees, banks, edges. Produce a **before and after pair at the same scale**, and one close-up of a single block, before and after.
-7. **Jov approves the drawing.** Nothing is built until then.
+7. **Two independent evaluators pass the drawing** against part 9 and the brief. Nothing is built until then. Jov is not asked.
 
 **Stage B: the pilot block.**
 
 8. Build one block in Unity from the approved plan: the block south of Mill Street between Garrow and Court, backs included.
 9. Review shots from the alley, from each surrounding street, and the top-down map.
-10. Jov approves. The lead then writes the `block-interior` and `tree-planting` playbooks from what worked, and the rest of the town becomes batch jobs.
+10. Two independent evaluators pass it. The lead then writes the `block-interior` and `tree-planting` playbooks from what worked, and the rest of the town becomes batch jobs.
 
 **Working with the other threads.** The shop-front thread owns `BuildingBuilder`, the facades and the question of re-lotting Mill Street into narrow fronts. Agree lot widths with it before drawing Mill Street's lots, and do not edit its files.
 

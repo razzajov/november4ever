@@ -1,7 +1,7 @@
 # Playbook: generated prop
 
 Status: draft. Written from the scripts and notes of the look-pass props in `Tools/Town/props/`. Not yet run end to end from this page: cold run pending.
-Gold example: `Docs/LookPass/p3_props_indoor_1_before_after.jpg` (to be replaced by Jov's pick of the best single prop)
+Gold example: `Docs/LookPass/p3_props_indoor_1_before_after.jpg` (to be replaced by the best single prop to pass evaluation)
 Pegs: `visual-refs/props/<name>/`
 One job is: one prop, from real photo to standing in a room in Unity
 Expected effort: about an hour, most of it waiting for the GPU. If you are past two hours, stop and report.

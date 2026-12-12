@@ -1,12 +1,12 @@
 # Writing a playbook
 
-For leads and writers. A playbook is written from a pilot that Jov approved, never from theory, and it is not finished until a worker with no other context has used it and passed evaluation.
+For leads and writers. A playbook is written from a pilot that passed independent evaluation, never from theory, and it is not finished until a worker with no other context has used it and passed evaluation.
 
 ## Step 1. The lead hands over a pilot pack
 
 The pilot pack is the only thing the lead has to write. It can be rough. It must contain:
 
-1. **Intent.** Three or four sentences: what this is for in the game, and what Jov responded to when approving it.
+1. **Intent.** Three or four sentences: what this is for in the game, and what the evaluator and Jov have said about it.
 2. **The gold example.** Paths to the approved pictures or video, and to the files that make it.
 3. **The log.** What was actually done, in order, with the real commands and settings. Copy from the work, do not reconstruct from memory.
 4. **What went wrong.** Every dead end and every version that was rejected, with why. These become the Dead example and Known mistakes.
