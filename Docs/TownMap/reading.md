@@ -14,9 +14,9 @@ Step 2 of `Docs/playbooks/town-map.md`. Towns: **Johnsonburg PA**, **Tyrone PA**
 | House lot width (centre to centre of neighbours) | 10 to 12 m (aerial) | median 12 m, tight end 8 m, loose end 22 m | median 18 m | Flats 8 to 11.5, east Flats 10 to 13.5, Core side streets 9 to 13, Ridge 15 to 22 |
 | House front from the kerb | 3 to 6 m | house centre is 17 m from the street centre line, so about 4 m of front yard | 3 to 5 m | 2 to 5.5 m; 6 to 10 m on the Ridge |
 | Gap between houses | 2 to 4 m | 2 to 5 m | 3 to 8 m | 1.6 to 6 m |
-| Built share of a housing block | about 30 percent (aerial) | median 27 percent (12 to 37) | lower | Flats 24, Core side 28, Core 38, Ridge 23, east Flats 8 (emptied) |
+| Built share of a housing block | about 30 percent (aerial) | median 27 percent (12 to 37) | lower | 26 percent on lived-in house lots (house, porch, addition, garage). By district with the empty lots counted in: Core side streets 30, Core 32, Flats 22, Ridge 14 (lots twice the size), east Flats 9 (emptied) |
 | Main-street building | 6 to 9 m wide, 20 to 30 m deep, touching | 6 to 12 m wide, 18 to 35 m deep | 7 to 10 m wide | lots 5.5 to 9.5 m wide; depth is the architecture thread's call |
-| Grid bearings in one town | 2 (0 and 42 degrees) plus valley roads | 4 (72, 81, 51, 63 degrees) | 2 plus river roads | Core and Flats square; east Flats offset 8 m; Ridge on contours; Depot Road and the turnpike at their own angles |
+| Grid bearings in one town | 2 (0 and 42 degrees) plus valley roads | 4 (72, 81, 51, 63 degrees) | 2 plus river roads | 5: the company grid (0 and 90 degrees); the 1926 addition squared to the turnpike, not the grid (Lowell 4 degrees off north, its cross streets 3.5 degrees off east); Depot Road (3 to 17 degrees, bending with the river); the turnpike (79 to 84 degrees); the Ridge on contours. West Furnace Street swings 20 degrees to reach Depot Road |
 
 ## The joins
 
@@ -50,7 +50,7 @@ Step 2 of `Docs/playbooks/town-map.md`. Towns: **Johnsonburg PA**, **Tyrone PA**
 
 ## The one thing from the pegs not on the playbook's menu
 
-**Alley houses.** In Johnsonburg about one alley lot in five carries a small house that faces the alley, not a street. They are the cheapest addresses in town and the most private. Harlan Mills now has them (`alley_house` in the lot data).
+**Alley houses.** In Johnsonburg about one alley lot in five carries a small house that faces the alley, not a street. They are the cheapest addresses in town and the most private. Harlan Mills now has them: an `alley_house` item on the back of six deep lots (Kessler's block, the Library block twice, the Annex block, and two in the Flats), plus alley lots whose `use` is `alley_house`. `plan_town.py` fails if there are fewer than four.
 
 ## What the reading changed in the plan
 
@@ -59,4 +59,7 @@ Step 2 of `Docs/playbooks/town-map.md`. Towns: **Johnsonburg PA**, **Tyrone PA**
 - Garages on the alley made more common than sheds.
 - Mill Street gaps changed from fenced grass to paved parking.
 - Alley houses added.
+- After the first evaluation: built share raised from 19 to 26 percent on lived-in lots (deeper houses, porches, rear additions, more alley garages), which is the middle of the measured 12 to 37.
+- After the first evaluation: one house in three is turned a few degrees off its street (62 of them), as the aerials show wherever a house was squared to its own lot line.
+- After the first evaluation: no street view runs to an open horizon. South down Garrow, Court and Pell now ends on the tannery chimney, the waterworks and the salt dome, with the old branch embankment and Tanner Hill behind them, as "What ends the view" above says it must.
 - One thing kept against the reading: Harlan Mills' blocks are shorter on the long side (104 to 126 m against 136 to 142 m). The street positions are fixed by the walk times the locals' schedules depend on. This is the one range broken, for that reason.

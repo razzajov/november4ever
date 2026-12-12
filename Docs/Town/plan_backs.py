@@ -63,10 +63,10 @@ BLOCKS = [
                  "what": "Continues Lamplight Alley east past Kessler's back room, where Jonah plays guitar in the evenings with the door open."}],
      "story": "Kessler's has owned half this block since the 1920s; its back is a yard of stacked lumber and the stair up to Chloe's flat."},
     {"id": "core_n2w", "at": [-51, 129], "name": "Spring Street west", "fronts": ["spring", "linden"], "layer": "L3", "grain": "core_side",
-     "alleys": [{"id": "cherry_alley", "name": "Cherry Alley", "points": [[-104, 129], [2, 129]], "width": 4, "surface": "gravel"}],
+     "alleys": [{"id": "cherry_alley", "name": "Cherry Alley", "points": [[-104, 129], [2, 129]], "width": 4, "surface": "gravel", "what": "Garages and grape arbors behind the shopkeepers' houses. The quiet way from Garrow Street to the park side of Court."}],
      "story": "Houses of the Mill Street shopkeepers when the shops paid: two storeys, small porches, a garage on the alley."},
     {"id": "core_n2e", "at": [55, 130], "name": "Spring Street east", "fronts": ["spring", "linden"], "layer": "L3", "grain": "core_side",
-     "alleys": [{"id": "plum_alley", "name": "Plum Alley", "points": [[2, 129], ["@alder", 129]], "width": 4, "surface": "gravel"}],
+     "alleys": [{"id": "plum_alley", "name": "Plum Alley", "points": [[2, 129], ["@alder", 129]], "width": 4, "surface": "gravel", "what": "Behind the Novaks' side of Linden: boats under tarps, a fish-cleaning bench, a dog that knows everyone."}],
      "story": "The Novaks' side of Linden: rail yard foremen's houses, neat fronts and backs full of fishing gear and a boat under a tarp."},
     {"id": "pilot", "at": [-51, -60], "name": "Annex block", "fronts": ["mill", "tanner"], "layer": "L3",
      "alleys": [{"id": "annex_alley", "name": "Annex Alley", "points": [[-104, -37], [2, -37]], "width": 5, "surface": "patched_asphalt",
@@ -79,41 +79,43 @@ BLOCKS = [
                  "what": "Runs from behind the library down to Tanner Street, between the backs of the Court Street and Pell Street houses. The back way from the Flats to Mill Street that does not pass the Lamplight's window."}],
      "story": "The top of Pell is where the old families who stayed live: the Marshes, the Kesslers, the Ameses, the Okafors across the street. Their backs face each other across Library Lane."},
     {"id": "flats_w1", "at": [-51, -175], "name": "Garrow and Court, Tanner to Ash", "fronts": ["tanner", "ash"], "layer": "L3", "grain": "flats",
-     "alleys": [{"id": "coke_alley", "name": "Coke Alley", "points": [[-104, -178], [2, -178]], "width": 4, "surface": "cinder"}],
+     "alleys": [{"id": "coke_alley", "name": "Coke Alley", "points": [[-104, -178], [2, -178]], "width": 4, "surface": "cinder", "what": "Named for the coke ash it was surfaced with. Wash lines both sides; Sunny's customers cut through it to Court Street."}],
      "story": "Company doubles, every one built from the same plan in 1903, every one changed since: siding, porches enclosed, a second door knocked through."},
     {"id": "flats_e1", "at": [53, -175], "name": "Court and Pell, Tanner to Ash", "fronts": ["tanner", "ash"], "layer": "L3", "grain": "flats",
-     "alleys": [{"id": "slag_alley", "name": "Slag Alley", "points": [[2, -175], [104, -175]], "width": 4, "surface": "cinder"}],
+     "alleys": [{"id": "slag_alley", "name": "Slag Alley", "points": [[2, -175], [104, -175]], "width": 4, "surface": "cinder", "what": "Behind May Vang's and the deputy's: the one alley where people watch who goes by, because the deputy parks his cruiser in it."}],
      "story": "May Vang's house and the deputy's are on the Court Street end; the rest are rented from Vic Darrow."},
     {"id": "flats_w2", "at": [-51, -280], "name": "School block", "fronts": ["ash", "furnace"], "layer": "L3", "grain": "flats",
      "alleys": [],
      "story": "The school takes the middle of the block. The houses either side of it look onto the yard fence."},
     {"id": "flats_e2", "at": [53, -280], "name": "Court and Pell, Ash to Furnace", "fronts": ["ash", "furnace"], "layer": "L3", "grain": "flats",
-     "alleys": [{"id": "ember_alley", "name": "Ember Alley", "points": [[2, -283], [104, -283]], "width": 4, "surface": "dirt"}],
+     "alleys": [{"id": "ember_alley", "name": "Ember Alley", "points": [[2, -283], [104, -283]], "width": 4, "surface": "dirt", "what": "Dirt, rutted, half its garages fallen. The empty lots on Furnace Street open straight onto it."}],
      "story": "Loss starts here: every third lot on Furnace Street is empty."},
     {"id": "east_1", "at": [167, -63], "name": "Pell and Lowell, Mill to Tanner", "fronts": ["mill_east", "tanner_east"], "layer": "L5", "grain": "flats_east",
-     "alleys": [{"id": "turnpike_alley", "name": "Turnpike Alley", "points": [[104, -38], [230, -38]], "width": 4, "surface": "gravel"},
-                {"id": "lowell_alley", "name": "Ninth Alley", "points": [[104, -84], [230, -84]], "width": 4, "surface": "dirt"}],
+     "alleys": [{"id": "turnpike_alley", "name": "Turnpike Alley", "points": [[104, -38], [230, -38]], "width": 4, "surface": "gravel", "what": "Behind Mill Street's last shops, on the line of the old turnpike's hedge. Delivery doors nobody delivers to."},
+                {"id": "lowell_alley", "name": "Ninth Alley", "points": [[104, -84], [230, -84]], "width": 4, "surface": "dirt", "what": "The 1926 addition numbered its alleys and never named them. A dirt track between yards and goldenrod."}],
      "story": "The 1920s addition, set out from a different stake. Mill Street's last shops back onto Turnpike Alley; below that the houses were never finished being sold."},
     {"id": "east_2", "at": [167, -183], "name": "Pell and Lowell, Tanner to Ash", "fronts": ["tanner_east", "ash_east"], "layer": "L5", "grain": "flats_east",
-     "alleys": [{"id": "tenth_alley", "name": "Tenth Alley", "points": [[104, -183], [230, -183]], "width": 4, "surface": "dirt"}],
+     "alleys": [{"id": "tenth_alley", "name": "Tenth Alley", "points": [[104, -183], [230, -183]], "width": 4, "surface": "dirt", "what": "Two ruts and a grass strip. Dot Hanrahan's wash line is the only thing on it that moves."}],
      "story": "Half gone. Dot Hanrahan's and Brandon Pike's houses on Ash, neighbours on both sides demolished."},
     {"id": "east_3", "at": [167, -288], "name": "Pell and Lowell, Ash to Furnace", "fronts": ["ash_east", "furnace_east"], "layer": "L5", "grain": "flats_east",
-     "alleys": [{"id": "eleventh_alley", "name": "Eleventh Alley", "points": [[104, -288], [230, -288]], "width": 4, "surface": "dirt"}],
+     "alleys": [{"id": "eleventh_alley", "name": "Eleventh Alley", "points": [[104, -288], [230, -288]], "width": 4, "surface": "dirt", "what": "Hardly an alley any more: a path through scrub between kerbs that never had houses. Where kids go to drink."}],
      "story": "The emptiest block in town: kerbs, hydrants, front steps to nothing. Three houses still lived in, far apart."},
     {"id": "orchard_low", "at": [178, 30], "name": "Mill Street east and Orchard", "fronts": ["mill_east", "orchard"], "layer": "L1", "grain": "core_side",
-     "alleys": [{"id": "halloran_alley", "name": "Halloran Alley", "points": [[104, 28], [170, 32], [236, 34], ["@hill_lane", 60]], "width": 4, "surface": "gravel"}],
+     "alleys": [{"id": "halloran_alley", "name": "Halloran Alley", "points": [[104, 28], [170, 32], [236, 34], ["@hill_lane", 60]], "width": 4, "surface": "gravel", "what": "Bends with the old turnpike's back line. Behind Halloran's dead five and dime and up to Kraus Lane: the way out of town nobody watches."}],
      "story": "Where the turnpike came into town before there was a town: the oldest houses, at odd angles to the shops."},
     {"id": "orchard_hill", "at": [190, 120], "name": "Orchard and Laurel", "fronts": ["orchard", "laurel"], "layer": "L4", "grain": "ridge",
      "alleys": [{"id": "orchard_lane", "name": "Orchard Lane", "points": [["@alder", 118], [160, 124], [214, 130], ["@hill_lane", 140]], "width": 3.5, "surface": "gravel",
                  "what": "Carriage lane between the big houses: garages that were stables, woodpiles, compost."}],
      "story": "The managers' houses, each built to outdo the last, on the slope where the Harlans' orchard was. Two apple trees are left."},
     {"id": "laurel_top", "at": [172, 236], "name": "Laurel and Ridge", "fronts": ["laurel", "ridge"], "layer": "L4", "grain": "ridge",
-     "alleys": [{"id": "laurel_lane", "name": "Laurel Lane", "points": [["@alder", 236], [170, 238], [215, 242], ["@hill_lane", 230]], "width": 3.5, "surface": "gravel"}],
+     "alleys": [{"id": "laurel_lane", "name": "Laurel Lane", "points": [["@alder", 236], [170, 238], [215, 242], ["@hill_lane", 230]], "width": 3.5, "surface": "gravel", "what": "Carriage lane under the bank of Ridge Avenue. It crosses the foot of the Voss terraces, where the old garden steps climb to the overlook."}],
      "story": "The top of the hill: Harlan House's neighbours, one of them boarded up."},
     {"id": "rail_1", "at": [-161, -61], "name": "Freight block", "fronts": ["depot", "garrow"], "layer": "L2", "grain": "rail",
      "alleys": [], "story": "Tri-County's sheds face the tracks; the Rialto's blank back and a row of garages face Garrow. Nobody planned this block: the grid met Depot Road and gave up."},
     {"id": "rail_2", "at": [-171, -177], "name": "Below the freight block", "fronts": ["depot", "garrow"], "layer": "L2", "grain": "rail",
      "alleys": [], "story": "A plumbing supply gone bust, a towing yard, and a triangle of ground where Ash Street meets Depot Road at the wrong angle."},
+    {"id": "rail_3", "at": [-170, -270], "name": "Furnace Street west", "fronts": ["depot", "garrow", "furnace"], "layer": "L2", "grain": "rail",
+     "alleys": [], "story": "Furnace Street was pushed through to Depot Road for the coal trucks. A row of cottages on Garrow, a scrapyard's overflow, the Pruitt bungalow by the salvage gate."},
     {"id": "park_block", "at": [-85, 225], "name": "Round the park", "fronts": ["garrow", "alder", "ridge", "linden"], "layer": "L4", "grain": "ridge",
      "alleys": [], "story": "The park is the middle; houses face it from Garrow and Alder and look down on it from Ridge Avenue."},
 ]
@@ -225,14 +227,15 @@ class Backs:
         T = self.T
         town = Polygon([[-460, 250], [-152, 244], [-140, 275], [-96, 300], [24, 312], [92, 326], [140, 300], [200, 292], [252, 276],
                         [276, 200], [276, -345], [-98, -336], [-232, -330], [-300, -312], [-460, -120]])
-        outer = [k for k, a in zip([a["id"] for a in T["AREAS"]], T["AREAS"]) if a["kind"] in ("water", "bank", "woods", "field", "meadow", "flood_plain")]
+        OUT = tuple(k for k in T["OUTER_KINDS"] if k not in ("tracks", "overpass"))
+        outer = [a["id"] for a in T["AREAS"] if a["kind"] in OUT]
         cut = unary_union([self.areas[k] for k in outer])
         emb = T["LineString"](T["ROUTE9"]["points"]).buffer(T["ROUTE9"]["width"] / 2 + 4, cap_style=2).intersection(box(-400, 228, 400, 500))
         town = town.difference(cut).difference(emb).buffer(0)
         self.town = town
         streets = unary_union(list(self.street_polys.values()))
         alleys = unary_union(list(self.alley_polys.values())) if self.alley_polys else Polygon()
-        inner = [a for a in T["AREAS"] if a["kind"] not in ("water", "bank", "woods", "field", "meadow", "flood_plain", "tracks", "overpass")]
+        inner = [a for a in T["AREAS"] if a["kind"] not in T["OUTER_KINDS"]]
         named = unary_union([self.areas[a["id"]] for a in inner])
         tracks = self.areas["mainline"]
         self.named_inside = named.intersection(town)
@@ -462,6 +465,8 @@ class Backs:
         d = self.district_of(pt)
         if lab[0] == "street" and lab[1] in ("mill", "mill_west") and d == "core":
             return "core"
+        if block and block.get("grain") == "rail" and lab[0] == "street" and lab[1] == "garrow":
+            return "rail_cottages"      # the grid's last row of houses, backing onto the freight sheds
         if block and block.get("grain"):
             return block["grain"]
         if d == "core":
@@ -503,6 +508,7 @@ def build(T, geo, areas):
 
 
 _LINKS = []
+_ALLEY_NAMES = {a["id"]: a["name"] for b in BLOCKS for a in b["alleys"]}
 
 
 def walk_links():

@@ -12,3 +12,47 @@ Step 3 of `Docs/playbooks/town-map.md`. Taken from the history in `Docs/Town/har
 | **L5 The 1920s addition** | 1920s | The Flats east of Pell are added from a different survey stake, 8 m out of line, so Tanner, Ash and Furnace jog at Pell, and Lowell Street is drawn as the edge the town would grow past. |
 | **L6 The car age** | 1970s | The Route 9 bypass is built on piers and an embankment across the north-west, over the river, the tracks and the top of Depot Road, taking the through traffic off Mill Street. |
 | **L7 The leaving** | Thirteen and nine years ago, and still going | The mill shuts twice; the cheapest, newest housing at the far south-east of the Flats empties first and is mostly demolished, Mill Street loses shops like teeth, the coal yard and the race go dry, and scrub takes the fences, the tracks and the empty lots. |
+
+## Marks added after the first evaluation, and the layer behind each
+
+| Mark | Layer | Why it is there |
+| --- | --- | --- |
+| The ridge bank: 9 m of rise in 16 m, just below Ridge Avenue | L0 | The shoulder of the ridge is a ledge of the same rock as the river's fall. It is why the park needs steps, why Ridge Avenue curves, and why the burned Voss lot is an overlook. |
+| Tanner Hill, the wooded south wall of the valley | L0 | Tanner Run cut a side valley; its south side was too steep to build on. Every street that runs south ends looking at it. |
+| The tannery ruin and its chimney at the foot of Garrow Street | L1 | The tannery stood on the run before there was a grid. Garrow Street was later aimed at nothing in particular and happens to end on it. |
+| The old branch line's embankment across the south | L2 | A quarry branch left the mainline below the mill and climbed the side valley. Abandoned 1958; the bank is the town's south wall and a walk. |
+| The mill's buildings, siding, car park, chip pad, settling ponds and substation | L2, L3, L6, L7 | Each building carries its own layer in the data. The mill fills the ground between river and tracks from the weir to the tailrace. |
+| Voss Coal and Lumber reaching from Depot Road to Garrow Street | L2 | Coal came off the railway, so the yard sat between the tracks and the first houses. Its blank shed wall is Garrow Street's west side for 64 m. |
+| West Furnace Street swinging 20 degrees to Depot Road | L3 | Pushed through for the coal trucks; it had to meet a road that was already there at that road's angle. |
+| The waterworks at the foot of Court Street | L3 | The company pumped spring water from the low ground up to the tower on the ridge. Its window faces up the street it served. |
+| The Furnace Street gardens | L3 | Let to mill hands in 1917 on ground too wet to build. |
+| Lowell Street and the east cross streets 4 degrees off the grid | L5 | The 1926 addition was squared to the turnpike, which the grid never was. Nothing east of Lowell was ever staked. |
+| The salt shed at the foot of Pell, the spoil bank by the bypass, the mill car park | L6 | County and highway works of the car age, put on the cheapest ground. |
+| The overlook where the Voss house burned (1987) | L7 | The one gap in Ridge Avenue's south side. |
+
+## The losses, dated
+
+Loss is thirteen events, not a percentage. Each takes neighbouring lots and leaves its own evidence; every empty lot in the data names its event (`event`, `lost_year`, `was`, `evidence`).
+
+| Event | Year | Lots | What it left |
+| --- | --- | --- | --- |
+| The 1926 addition's unsold lots | 1926 | 24 | Kerb, hydrant, a surveyor's pin, goldenrod. Never built on. |
+| The June flood | 1972 | 4 | The lowest houses bought out: silt and willows. |
+| The S&L's drive-through | 1979 | 1 | A concrete island on Mill Street. |
+| A cottage fire by the tracks | 1983 | 2 | A chimney base in brambles. |
+| Rail-side closures | 1986 | 8 | Floor slabs with bolts sticking up, trailers. |
+| The Furnace Street fire | 1991 | 5 | A row of scorched foundations and steps. |
+| The Rexall fire | 1994 | 2 | A hoarding, a car park, a ghost stair on the next wall. |
+| The lunch-trade shops by the crossing | 1998 | 3 | Shop-floor tile in the grass. |
+| Side-street house fires | 1999 | 3 | The neighbour's fence moved over. |
+| The five-and-dime's roof | 2001 | 1 | Rubble behind a hoarding. |
+| The county's blight grant | 2003 | 14 | Graded lots with the concrete steps left. |
+| Vic Darrow's condemned rentals | 2008 | 10 | Cellar outlines; some taken as side gardens. |
+| The Pruett house on the Ridge | 2009 | 1 | Stone gateposts. |
+
+South-east of Pell 33 of 63 house lots are empty; in the company Flats 24 of 100; on Mill Street 7 of 24 filler lots; on the Ridge 1 of 93.
+
+## The long straight streets
+
+Garrow (605 m) and Court (500 m) are the company surveyor's two long lines and stay straight: the steeple and the tannery chimney close Garrow, the war memorial and the waterworks close Court, and each crosses Mill Street, the spine, part way. Nothing else in town runs straight for more than 355 m, and nothing that is not on the company grid for more than 150 m.
+

@@ -42,3 +42,24 @@ The plan today is right and stays: **about 10 minutes** across (mill gates to th
 | Half public | Shop doorways, the Wash-O-Mat, the Lamplight counter | Front steps and stoops | The Millrace, Dale's forecourt | Porches |
 | Back | Lamplight Alley behind Mill Street: bins, back doors, staff smoking | Named back alleys: yards, wash lines, garages | The coal yard, the depot apron | Carriage lanes behind the big houses |
 | Hidden | The back lot with the dead Corolla | The empty south-east blocks; the bottoms below Furnace Street | Under the bypass; the river bank; the flood plain | The woods above Ridge Avenue; the lookout |
+
+## The trips, traced
+
+Step 11. `plan_town.py` traces each of the ten trips (and Nadia's run, and one Ridge walk) twice and writes them to `Docs/Town/walk_times.txt` and to `trips` in `harlan_mills.json`: the public way by street, and the back way, which leaves by the back door where there is one and keeps off the built stretch of Mill Street. Each leg of a back way says who can see you on it.
+
+| Trip | Public way | Back way |
+| --- | --- | --- |
+| Lamplight to Kessler's | 84 m on Mill Street | 159 m: kitchen door, Lamplight Alley, Kessler Alley, Kessler's back room |
+| Lamplight to the Wash-O-Mat | 28 m | 103 m by the two back doors and the alley |
+| Lamplight to the yard gate | 284 m: Mill Street, Depot Road | 292 m: the alley, Garrow Street, the hole in Voss's fence, across the dead coal yard |
+| Lamplight to the library | 86 m | 161 m: the alley and Court Street; the last 42 m are on Mill Street whatever you do |
+| Kessler's to the Kessler house | 114 m | 189 m: Kessler Alley and round by Alder Road |
+| Wash-O-Mat to the library | 58 m | 133 m |
+| The shelter to Birchwood House | by bus | none: they wait in full view of the Lamplight's window |
+| Sunny's to the park | 382 m up Court Street | 410 m: up Garrow and through Cherry Alley |
+| Dale's to the Lamplight | 284 m | 292 m by the coal yard |
+| Garrow Street flats to the Wash-O-Mat | 72 m | 147 m: the back stair, the back lot, the alley |
+| Nadia's run to the mill gates | 453 m | 528 m by the alleys; or the long way by Tanner Street, the footbridge, the hole in the mill fence and the old siding |
+| Harlan House to the overlook | 132 m on Ridge Avenue | 188 m: Tower Lane, the water tower, the woods path |
+
+The privacy ladder above is also in the data (`privacy_ladder`), each rung naming streets, alleys, paths and areas that exist; the plan fails if a rung is empty or names something that is not there.
