@@ -127,6 +127,7 @@ namespace NovemberForever.Town
             }
 
             bool carnegie = p.Id == "library" && p.Enterable && !_plainPass;
+            bool millrace = p.Id == "bar" && p.Enterable && !_plainPass;       // its whole front is MillraceFront.cs
             int anchorsBefore = anchors.Count, propsBefore = props.Count;
             var matrixBefore = mb.Matrix;
             if (carnegie)
@@ -153,6 +154,7 @@ namespace NovemberForever.Town
 
             // ---- Ground floor bays ----
             if (carnegie) CarnegieFront(mb, p, storeys == 1 ? h : groundH);
+            if (millrace) MillraceFront(mb, p, groundH, upperH);
             int bays = Mathf.Max(2, Mathf.RoundToInt(p.Width / 3.4f));
             float bw = p.Width / bays;
             float headroom = storeys == 1 ? 1.0f : 0.5f;
@@ -164,7 +166,7 @@ namespace NovemberForever.Town
                 int bay = Mathf.Clamp(Mathf.FloorToInt((p.Doors[k] + hw) / bw), 0, bays - 1);
                 if (doorOfBay[bay] < 0) doorOfBay[bay] = k;
             }
-            for (int i = 0; i < bays && !carnegie; i++)
+            for (int i = 0; i < bays && !carnegie && !millrace; i++)
             {
                 float x0 = -hw + i * bw, x1 = x0 + bw;
                 int door = doorOfBay[i];
@@ -217,7 +219,9 @@ namespace NovemberForever.Town
                 for (int i = 0; i < bays; i++)
                 {
                     float x0 = -hw + i * bw, x1 = x0 + bw, cx = (x0 + x1) * 0.5f;
-                    if (rng.NextDouble() < 0.12) { mb.Box(p.Wall, new Vector3(x0, y0, -Wall), new Vector3(x1, y1, 0)); continue; }
+                    bool blank = rng.NextDouble() < 0.12;
+                    if (millrace) { if (!blank) PickGlass(p, rng, 0.35f); continue; }      // drawn by MillraceFront; the dice are still thrown
+                    if (blank) { mb.Box(p.Wall, new Vector3(x0, y0, -Wall), new Vector3(x1, y1, 0)); continue; }
                     float half = civic ? 0.7f : 0.55f;
                     Bay(mb, p.Wall, x0, x1, y0, y1, cx - half, cx + half, y0 + 0.95f, y0 + Mathf.Min(2.3f, upperH - 0.4f), Fill.Glass, null, PickGlass(p, rng, 0.35f));
                 }
@@ -252,7 +256,7 @@ namespace NovemberForever.Town
                 mb.Box("roof_flat", new Vector3(-hw + Wall, h - 0.5f, -d + Wall), new Vector3(hw - Wall, h - 0.38f, -Wall));
                 mb.Box(civic ? "stone" : "trim", new Vector3(-hw - 0.06f, h - 0.14f, -0.04f), new Vector3(hw + 0.06f, h + 0.06f, 0.14f));
                 mb.Box(civic ? "stone" : "trim_dark", new Vector3(-hw - 0.03f, h - 0.42f, -0.02f), new Vector3(hw + 0.03f, h - 0.14f, 0.08f));
-                if (storeys > 1) mb.Box(civic ? "stone" : "trim", new Vector3(-hw, groundH - 0.12f, 0), new Vector3(hw, groundH + 0.04f, 0.07f));
+                if (storeys > 1 && !millrace) mb.Box(civic ? "stone" : "trim", new Vector3(-hw, groundH - 0.12f, 0), new Vector3(hw, groundH + 0.04f, 0.07f));
                 // A downpipe at one corner, and a fire escape on the taller walk-ups.
                 float pipeX = Pick(p.Width, p.Depth, h, 2) == 0 ? -hw + 0.18f : hw - 0.18f;
                 mb.Box("metal_dark", new Vector3(pipeX - 0.05f, 0, 0), new Vector3(pipeX + 0.05f, h - 0.4f, 0.1f));
@@ -272,7 +276,7 @@ namespace NovemberForever.Town
                 mb.QuadFacing(p.Awning, new Vector3(-ax, yt - 0.01f, 0), new Vector3(ax, yt - 0.01f, 0), new Vector3(ax, yb - 0.01f, 1.0f), new Vector3(-ax, yb - 0.01f, 1.0f), new Vector3(0, -1, -1));
                 mb.Box(p.Awning, new Vector3(-ax, yb - 0.2f, 0.98f), new Vector3(ax, yb, 1.01f));
             }
-            if (!string.IsNullOrEmpty(p.Sign) && !carnegie)
+            if (!string.IsNullOrEmpty(p.Sign) && !carnegie && !millrace)
             {
                 float y0 = storeys == 1 ? h - 0.82f : groundH + 0.08f;
                 if (house) y0 = Mathf.Min(y0, 2.75f);

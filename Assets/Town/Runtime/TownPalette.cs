@@ -109,6 +109,16 @@ namespace NovemberForever.Town
             { "bus_wall", new Def("plain", 2f, 0.72f, 0.73f, 0.70f) },
             { "bus_window", new Def("plain", 3f, 0.74f, 0.76f, 0.75f) },
             { "upholstery", new Def("carpet", 1.5f, 0.30f, 0.34f, 0.46f) },
+            // The Millrace (MillraceFront.cs; tiles from Tools/Town/gen_bar.py).
+            { "glass_block", new Def("glassblock", 0.8f, 0.80f, 0.86f, 0.84f) },
+            { "ceiling_tin", new Def("tin", 1.2f, 0.40f, 0.24f, 0.19f) },
+            { "bar_panel", new Def("paintboard", 2.4f, 0.55f, 0.61f, 0.64f) },
+            { "bar_base", new Def("paintboard", 2.4f, 0.22f, 0.31f, 0.27f) },
+            { "bar_top", new Def("wood", 1.4f, 0.40f, 0.25f, 0.17f) },
+            { "wall_smoke", new Def("stucco", 3f, 0.72f, 0.66f, 0.50f) },
+            { "neon_dead", new Def("plain", 2f, 0.66f, 0.40f, 0.38f) },
+            { "bottle_brown", new Def("plain", 2f, 0.30f, 0.19f, 0.11f) },
+            { "bottle_green", new Def("plain", 2f, 0.17f, 0.29f, 0.19f) },
         };
 
         /// <summary>
