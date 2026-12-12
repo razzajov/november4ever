@@ -28,7 +28,8 @@ namespace NovemberForever.Town
             switch (interior)
             {
                 case "library": case "annex": return "carpet";
-                case "hardware": case "bar": return "floorboards";
+                case "hardware": return "floorboards";
+                case "bar": return "bar_floor";
                 case "garage": return "concrete_floor";
                 default: return "lino";
             }

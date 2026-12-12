@@ -27,7 +27,7 @@ namespace NovemberForever.Town.Editor
                 Transform door = root.Anchors.Find("bar_door"), inside = root.Anchors.Find("bar_inside");
                 if (door == null || inside == null) throw new Exception("The bar has no door or no room.");
                 var f = door.position - inside.position; f.y = 0; f.Normalize();
-                var x = Vector3.Cross(Vector3.up, f);
+                var x = Vector3.Cross(f, Vector3.up);       // the building's own +x: its front faces +z, and it is turned to face the street
                 var o = door.position - f * 1.0f;
 
                 var camGo = new GameObject("ShotCamera") { hideFlags = HideFlags.DontSave };
@@ -47,11 +47,11 @@ namespace NovemberForever.Town.Editor
                 shot("3_from_far_end", 55, at(-12.5f, 1.7f, 8.5f), at(0, 2.9f, 0));
                 shot("4_entry", 55, at(2.6f, 1.65f, 4.6f), at(-0.4f, 1.8f, 0));
                 shot("5_window", 55, at(6.2f, 1.6f, 3.6f), at(3.2f, 2.0f, 0));
-                shot("6_inside_from_door", 68, at(-1.7f, 1.7f, -1.9f), at(-4.6f, 1.15f, -8f));
+                shot("6_inside_from_door", 68, at(0.3f, 1.7f, -2.0f), at(-4.6f, 1.15f, -8f));
                 shot("7_along_the_bar", 68, at(-2.4f, 1.6f, -8.9f), at(-5.3f, 1.15f, -3f));
                 shot("8_from_the_back", 68, at(0.4f, 1.7f, -8.8f), at(-3.2f, 1.25f, -2f));
                 shot("9_booths", 68, at(-3.3f, 1.65f, -2.6f), at(1.6f, 1.05f, -7.5f));
-                shot("10_pool", 68, at(2.7f, 1.7f, -1.5f), at(4.8f, 1.0f, -6.6f));
+                shot("10_pool", 68, at(2.8f, 1.7f, -1.2f), at(5.0f, 1.0f, -6.6f));
                 UnityEngine.Object.DestroyImmediate(camGo);
                 code = 0;
             }

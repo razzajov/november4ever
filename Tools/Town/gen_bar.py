@@ -112,7 +112,7 @@ def tin():
                 d.ellipse((cx - 20, cy - 20, cx + 20, cy + 20), fill=222, outline=146, width=6)
     img = img.filter(ImageFilter.GaussianBlur(3)).resize((S, S), Image.LANCZOS)
     v = np.asarray(img, dtype=np.float32) / 255
-    v = 0.78 + (v - 0.78) * 0.32                                                     # under many coats of paint
+    v = 0.78 + (v - 0.78) * 0.45                                                     # under many coats of paint
     v = v + noise(21, 4) * 0.07 + noise(22, 2) * 0.05 + grain(23, 0.025, (S, S))     # decades of smoke, unevenly
     save_grey("tin", v)
 
@@ -454,6 +454,18 @@ def light_decals():
     haze[..., 0], haze[..., 1], haze[..., 2] = 96, 120, 255
     haze[..., 3] = fall * 255 * 0.42
     Image.fromarray(haze.astype(np.uint8), "RGBA").save(OUT / "neon_haze.png")
+    lamp = np.zeros((S, S, 4), dtype=np.float32)
+    lamp[..., 0], lamp[..., 1], lamp[..., 2] = 255, 226, 170
+    lamp[..., 3] = np.clip(fall ** 1.6 * 1.25, 0, 1) * 255 * 0.8
+    Image.fromarray(lamp.astype(np.uint8), "RGBA").save(OUT / "neon_lamp.png")
+    for k, (lines, seed) in enumerate(((("COLD BEER TO GO",), 61), (("POOL - DARTS",), 62)), 1):
+        img = Image.new("RGBA", (1024, 128), (0, 0, 0, 0))
+        dd = ImageDraw.Draw(img)
+        centred(dd, 512, 60, lines[0], font(84, SERIF), (206, 170, 70, 255))
+        a = np.asarray(img, dtype=np.float32)
+        flake = np.asarray(Image.fromarray(((noise(seed, 24) + 1) * 127).astype(np.uint8)).resize((1024, 128), Image.BICUBIC), dtype=np.float32) / 255
+        a[..., 3] *= np.clip(flake * 2.2 - 0.35, 0.12, 1) * 0.8
+        Image.fromarray(a.astype(np.uint8), "RGBA").resize((512, 64), Image.LANCZOS).save(OUT / ("ghost_bar_%d.png" % k))
     n = (noise(51, 6) + 1) / 2 * 0.6 + (noise(52, 14) + 1) / 2 * 0.4
     edge = np.clip(1 - np.maximum(np.abs(xx - S / 2), np.abs(yy - S / 2)) / (S / 2), 0, 1)
     wear = np.zeros((S, S, 4), dtype=np.float32)
