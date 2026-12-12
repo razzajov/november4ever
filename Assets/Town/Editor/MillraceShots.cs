@@ -27,7 +27,7 @@ namespace NovemberForever.Town.Editor
                 Transform door = root.Anchors.Find("bar_door"), inside = root.Anchors.Find("bar_inside");
                 if (door == null || inside == null) throw new Exception("The bar has no door or no room.");
                 var f = door.position - inside.position; f.y = 0; f.Normalize();
-                var x = Vector3.Cross(f, Vector3.up);       // the building's own +x: its front faces +z, and it is turned to face the street
+                var x = Vector3.Cross(Vector3.up, f);       // the building's own +x: its front faces +z, and it is turned to face the street
                 var o = door.position - f * 1.0f;
 
                 var camGo = new GameObject("ShotCamera") { hideFlags = HideFlags.DontSave };
