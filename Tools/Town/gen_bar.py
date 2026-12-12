@@ -441,6 +441,27 @@ def notice():
     dirty(img.resize((128, 128), Image.LANCZOS), 14, 0.05, 0.14).save(OUT / "poster_bar_notice.png")
 
 
+def light_decals():
+    """Painted light and painted wear, see-through: the warm pool under a lamp, neon haze on plaster, a floor worn dark."""
+    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32)
+    rr = np.sqrt((xx - S / 2) ** 2 + (yy - S / 2) ** 2) / (S / 2)
+    fall = np.clip(1 - rr, 0, 1) ** 1.8
+    pool = np.zeros((S, S, 4), dtype=np.float32)
+    pool[..., 0], pool[..., 1], pool[..., 2] = 255, 208, 138
+    pool[..., 3] = fall * 255 * 0.34
+    Image.fromarray(pool.astype(np.uint8), "RGBA").save(OUT / "neon_pool.png")
+    haze = np.zeros((S, S, 4), dtype=np.float32)
+    haze[..., 0], haze[..., 1], haze[..., 2] = 96, 120, 255
+    haze[..., 3] = fall * 255 * 0.42
+    Image.fromarray(haze.astype(np.uint8), "RGBA").save(OUT / "neon_haze.png")
+    n = (noise(51, 6) + 1) / 2 * 0.6 + (noise(52, 14) + 1) / 2 * 0.4
+    edge = np.clip(1 - np.maximum(np.abs(xx - S / 2), np.abs(yy - S / 2)) / (S / 2), 0, 1)
+    wear = np.zeros((S, S, 4), dtype=np.float32)
+    wear[..., 0], wear[..., 1], wear[..., 2] = 40, 30, 24
+    wear[..., 3] = np.clip(edge * 3.2, 0, 1) * np.clip(n * 1.5 - 0.25, 0, 1) * 255 * 0.5
+    Image.fromarray(wear.astype(np.uint8), "RGBA").save(OUT / "wear_floor.png")
+
+
 def sheet(names):
     raw = ROOT / "Tools" / "Town" / "raw"
     raw.mkdir(exist_ok=True)
@@ -464,7 +485,7 @@ def main():
     framed("poster_bar_league", 2, league)
     framed("poster_bar_mirror", 3, beer_mirror, frame=(120, 96, 50), mat=(40, 46, 44))
     framed("poster_bar_board", 4, chalkboard, frame=(92, 70, 48), mat=(34, 44, 40))
-    dartboard(); notice(); backbar()
+    dartboard(); notice(); backbar(); light_decals()
     names = ["glassblock", "tin", "paintboard", "win_bar_1", "win_bar_2", "win_bar_in", "door_bar", "poster_bar_mill",
              "poster_bar_league", "poster_bar_mirror", "poster_bar_board", "poster_darts", "poster_bar_notice", "shelf_backbar"]
     print("wrote", len(names), "to", OUT, "and", sheet(names))

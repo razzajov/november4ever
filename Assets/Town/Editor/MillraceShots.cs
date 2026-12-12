@@ -47,11 +47,11 @@ namespace NovemberForever.Town.Editor
                 shot("3_from_far_end", 55, at(-12.5f, 1.7f, 8.5f), at(0, 2.9f, 0));
                 shot("4_entry", 55, at(2.6f, 1.65f, 4.6f), at(-0.4f, 1.8f, 0));
                 shot("5_window", 55, at(6.2f, 1.6f, 3.6f), at(3.2f, 2.0f, 0));
-                shot("6_inside_from_door", 68, at(2.2f, 1.7f, -2.6f), at(-4f, 1.2f, -7f));
-                shot("7_along_the_bar", 68, at(-2.2f, 1.6f, -8.6f), at(-5.6f, 1.15f, -3f));
-                shot("8_from_the_back", 68, at(6.6f, 1.7f, -8.9f), at(-1f, 1.3f, -2f));
-                shot("9_tables", 68, at(-0.5f, 1.65f, -5.4f), at(6f, 1.25f, -3.3f));
-                shot("10_pool", 68, at(-1.6f, 1.7f, -3.6f), at(4.2f, 1.0f, -7.8f));
+                shot("6_inside_from_door", 68, at(-1.7f, 1.7f, -1.9f), at(-4.6f, 1.15f, -8f));
+                shot("7_along_the_bar", 68, at(-2.4f, 1.6f, -8.9f), at(-5.3f, 1.15f, -3f));
+                shot("8_from_the_back", 68, at(0.4f, 1.7f, -8.8f), at(-3.2f, 1.25f, -2f));
+                shot("9_booths", 68, at(-3.3f, 1.65f, -2.6f), at(1.6f, 1.05f, -7.5f));
+                shot("10_pool", 68, at(2.7f, 1.7f, -1.5f), at(4.8f, 1.0f, -6.6f));
                 UnityEngine.Object.DestroyImmediate(camGo);
                 code = 0;
             }
