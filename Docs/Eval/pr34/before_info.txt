@@ -1,0 +1,3 @@
+facade meshes 25
+facade triangles 522176
+fog True density 0.011 start 0 end 300 mode ExponentialSquared

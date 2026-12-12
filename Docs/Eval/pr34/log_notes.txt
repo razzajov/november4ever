@@ -1,0 +1,7 @@
+== after (PR 34 head 6e1a126)
+compile errors: none; Unity exit code 0
+[Licensing::Module] Error: Access token is unavailable; failed to update
+
+== before (main 7c9a0f6)
+compile errors: none; Unity exit code 0
+[Licensing::Module] Error: Access token is unavailable; failed to update
