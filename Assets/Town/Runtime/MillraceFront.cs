@@ -284,17 +284,17 @@ namespace NovemberForever.Town
                 new Vector3(r.X1, ceil - 0.004f, r.Z1), new Vector3(r.X0, ceil - 0.004f, r.Z1), Vector3.down);
             r.Box("ceiling_tin", r.X0, ceil - 0.3f, sz - 0.3f, sx - 0.1f, ceil, sz - 0.02f);
 
-            // ---- The bar: long, down the far side, an elbow at the street end; you get behind it from the back ----
-            float bx = r.X0 + 2.3f, bz0 = r.Z0 + 1.9f, bz1 = r.Z1 - 2.75f, top = 1.04f;
+            // ---- The bar: long, down the far side, a short elbow at the street end; you get behind it round either end ----
+            float bx = r.X0 + 2.7f, bz0 = r.Z0 + 2.2f, bz1 = r.Z1 - 2.75f, top = 1.04f, elbow = bx - 0.85f;
             r.Box("panelling", bx - 0.28f, 0, bz0, bx + 0.28f, top, bz1);
-            r.Box("panelling", r.X0 + 0.035f, 0, bz1, bx + 0.28f, top, bz1 + 0.56f);
+            r.Box("panelling", elbow, 0, bz1, bx + 0.28f, top, bz1 + 0.56f);
             r.Box("bar_top", bx - 0.32f, top, bz0 - 0.05f, bx + 0.38f, top + 0.06f, bz1 + 0.02f);
-            r.Box("bar_top", r.X0 + 0.035f, top, bz1 - 0.04f, bx + 0.38f, top + 0.06f, bz1 + 0.64f);
+            r.Box("bar_top", elbow - 0.05f, top, bz1 - 0.04f, bx + 0.38f, top + 0.06f, bz1 + 0.64f);
             r.Box("trim_dark", bx + 0.36f, top - 0.04f, bz0 - 0.05f, bx + 0.42f, top + 0.07f, bz1 + 0.64f);      // the arm rail, worn through its varnish
             r.Box("steel", bx + 0.3f, 0.2f, bz0 + 0.1f, bx + 0.36f, 0.25f, bz1 + 0.5f);                           // foot rail
             for (float z = bz0 + 0.4f; z < bz1 + 0.5f; z += 1.7f) r.Box("steel", bx + 0.28f, 0, z, bx + 0.34f, 0.2f, z + 0.04f);
             r.Box("plain_dark", r.X0 + 0.55f, 0.004f, bz0 + 0.1f, bx - 0.3f, 0.02f, bz1 - 0.05f);                 // duckboard mat behind
-            for (float z = bz0 + 1.2f; z < bz1 - 0.8f; z += 2.4f) r.Prop("back_bar", r.X0 + 0.3f, z, 90);
+            for (float z = bz0 + 1.2f; z < bz1 - 1.3f; z += 2.4f) r.Prop("back_bar", r.X0 + 0.3f, z, 90);     // the street end stays clear: that is the way in behind the bar
             // Stools, none of them quite where the last person left it.
             float[] nudge = { 0.02f, -0.07f, 0.11f, 0f, 0.3f, -0.04f, 0.06f, -0.1f, 0.03f };
             int n = 0;
@@ -315,7 +315,7 @@ namespace NovemberForever.Town
             foreach (float z in new[] { bz0 + 1.4f, tapZ - 1.3f, bz1 - 0.9f })
                 mb.Prism("glass_screen", new Vector3(bx + 0.14f, top + 0.06f, z), 0.07f, 0.025f, 8);              // ashtrays
             r.Box("steel", bx - 0.05f, top + 0.06f, tapZ + 0.9f, bx + 0.07f, top + 0.2f, tapZ + 1.06f);           // napkins
-            mb.Prism("glass_block", new Vector3(r.X0 + 1.0f, top + 0.06f, bz1 + 0.3f), 0.09f, 0.24f, 8);          // the jar of eggs
+            mb.Prism("glass_block", new Vector3(elbow + 0.3f, top + 0.06f, bz1 + 0.3f), 0.09f, 0.24f, 8);          // the jar of eggs
             r.Anchor(r.P.Id, bx - 1.05f, r.MidZ, 90);
             r.Anchor(r.P.Id + "_counter", bx + 1.5f, r.MidZ, 270);
             r.Anchor(r.P.Id + "_stool", bx + 1.4f, bz0 + 1.4f, 270);

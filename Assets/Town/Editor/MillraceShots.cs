@@ -42,7 +42,7 @@ namespace NovemberForever.Town.Editor
                     TownBatch.Capture(cam, 1376, 768, Path.Combine(outDir, name + ".png"));
                 };
                 shot("warmup", 55, at(1, 1.7f, 15), at(0, 3, 0));
-                shot("1_front", 55, at(1, 1.7f, 15.5f), at(0, 3.1f, 0));
+                shot("1_front", 62, at(1, 1.7f, 11.5f), at(0, 3.0f, 0));
                 shot("2_from_stair_end", 55, at(12, 1.7f, 9), at(-1, 2.7f, 0));
                 shot("3_from_far_end", 55, at(-12.5f, 1.7f, 8.5f), at(0, 2.9f, 0));
                 shot("4_entry", 55, at(2.6f, 1.65f, 4.6f), at(-0.4f, 1.8f, 0));
