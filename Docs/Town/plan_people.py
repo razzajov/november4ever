@@ -371,7 +371,7 @@ OPEN_WHY = {
 # Ground behind the houses that is somebody's, reached from the alley. Used once each.
 BACK_LOTS = {
     "garage_row": ["garages let at fifteen dollars a month by a widow on the front street", "the Slovak hall's garages, four let and the rest full of folding chairs",
-                   "garages built by the company for foremen in 1924; the borough sold them off one at a time", "a row put up by a man who meant to sell cars from it",
+                   "garages put up for foremen in the twenties and sold off one at a time", "a row put up by a man who meant to sell cars from it",
                    "garages that go with the doubles on the front street, by the deed", "let by the month to men who work on their cars in them"],
     "garden_plot": ["an old man from the front street, who has dug it since 1961", "two sisters who grow dahlias for St. Brigid's altar",
                     "a retired tender who sells tomatoes from a card table", "the widow at the corner, with a boy paid to dig", "a family from Tanner Street, in their third summer on it"],
@@ -383,8 +383,7 @@ BACK_LOTS = {
 KIND_MUST = {"man with trucks": "pickup", "dog people": "kennel", "burns wood": "woodpile", "scrapper": "scrap_pile", "yard foreman, fishes": "boat_on_trailer",
              "contractor who bought it cheap": "pickup", "young family, renting": "kids_toys", "freight shed hand and family": "kids_toys"}
 # If a fact's thing will not fit the yard, the household gets a plain fact instead of a false one.
-PLAIN = {"flats": "in the house since {1958-2004}", "side": "in the house since {1955-2003}", "ridge": "in the house since {1931-2001}", "cottage": "in the cottage since {1949-2005}",
-         "shop": "the lease runs to {2009-2012}"}
+PLAIN = {"rent": "moved in in {2003-2007}", "old": "in the house since {1955-1985}", "other": "bought in {1990-2006}", "shop": "the lease runs to {2009-2012}"}
 
 # The locals' own lots, written by hand. What the alleys say about them must be on the ground.
 # (upkeep, fence, ground, by the back door, in the yard, on the back fence, things that must be there and where)
@@ -410,6 +409,76 @@ NAMED_YARDS["bodega"] = ("gravel_patch", ["bins", "crates"], ["parked_car", "cra
 NAMED_YARDS["diner"] = ("gravel_patch", ["bins", "grease_drum"], ["crates", "plastic_chairs"], ["dumpster"])
 ROW_SIZE.update({"dead_corolla": (1.8, 4.4), "cruiser": (1.9, 5.0), "lumber_rack": (1.6, 5.0), "store_room": (4.0, 5.0)})
 # What an alley's own description promises stands along it: (thing, how many lots at least)
-ALLEY_THINGS = {"cherry_alley": [("grape_arbor", 3), ("garage", 3)], "plum_alley": [("boat_on_trailer", 2)], "coke_alley": [("washline", 6)], "water_alley": [("garage", 5)],
+ALLEY_THINGS = {"cherry_alley": [("grape_arbor", 3), ("garage", 3)], "plum_alley": [("boat_on_trailer", 2)], "coke_alley": [("washline", 6)], "water_alley": [("garage", 9), ("washline", 7)],
                 "orchard_lane": [("woodpile", 2), ("compost", 2)], "turnpike_alley": [("kennel", 2)], "annex_alley": [("dumpster", 2)], "lamplight_alley": [("bins", 3)],
                 "ember_alley": [("garage", 2)]}
+
+# What each piece of loss evidence is on the ground: (thing, width, depth, where on the lot). "tree:kind:size" plants one.
+# where: kerb (at the pavement), front (the front yard), house (where the house stood), back, side (on the lot line).
+_ST, _FD, _WK = ("front_steps", 1.6, 1.4, "front"), ("foundation", 7.0, 9.0, "house"), ("concrete_walk", 1.0, 5.0, "front")
+EVIDENCE = {
+    "the neighbour's painted side wall, with the ghost of a staircase on it": [("ghost_stair_wall", 0.4, 8.0, "side")],
+    "a plywood hoarding, and behind it the drugstore's safe, too heavy to steal": [("hoarding", 4.0, 0.3, "kerb"), ("safe", 1.2, 1.2, "house")],
+    "a kerb cut, a concrete pad and the stump of a sign pole": [("concrete_pad", 5.0, 6.0, "house"), ("sign_pole", 0.5, 0.5, "kerb")],
+    "the back wall still standing, a hoarding on the street": [("back_wall", 6.0, 0.5, "back"), ("hoarding", 4.0, 0.3, "kerb")],
+    "black and white shop-floor tile showing through the gravel": [("tile_floor", 4.0, 5.0, "house")],
+    "a cellar hatch in the pavement, welded shut": [("cellar_hatch", 1.4, 1.0, "kerb")],
+    "the next shop's side wall, tarred where the party wall was": [("tarred_wall", 0.4, 9.0, "side")],
+    "willows thirty years tall where the yards were, and no trace of a cellar": ["tree:willow:big", "tree:willow:big"],
+    "rank grass and a line of willows; a kerb with no drive behind it": [("kerb_cut", 3.0, 0.4, "kerb"), "tree:willow:big"],
+    "a hollow that holds water every spring": [("flood_hollow", 5.0, 4.0, "back")],
+    "a gatepost with the flood's high-water mark cut in it by somebody": [("gatepost", 0.5, 0.5, "kerb")],
+    "scorched foundation block and front steps": [_FD, _ST],
+    "front steps and a chimney base, black on one side": [_ST, ("chimney_base", 1.2, 1.2, "house")],
+    "a foundation full of sumac; melted siding still on the next house standing": [_FD, "tree:sumac:scrub"],
+    "a concrete walk and a burned stump of a porch post": [_WK, ("porch_post", 0.4, 0.4, "house")],
+    "a cellar hole with a bedstead in it": [("cellar_hole", 5.0, 6.0, "house"), ("bedstead", 1.4, 2.0, "back")],
+    "front steps, a cellar full of bricks, the gas pipe capped at the kerb": [_ST, _FD, ("gas_pipe", 0.4, 0.4, "kerb")],
+    "a foundation and a furnace too heavy to carry off": [_FD, ("furnace", 1.2, 1.2, "back")],
+    "three steps and an iron rail": [_ST],
+    "the outline of two rooms in block; a lilac by where the door was": [_FD, "tree:lilac:small"],
+    "a walk, a water meter lid, a clothes pole still standing": [_WK, ("clothes_pole", 0.6, 0.6, "back")],
+    "a concrete walk from the kerb to nothing; the neighbour's siding shows where the porch roof met it": [_WK],
+    "front steps with a house number still on the riser": [_ST],
+    "a driveway apron and two strips of concrete into the grass": [("drive_strips", 2.2, 9.0, "front")],
+    "a mailbox on a post at the kerb, the door hanging": [("mailbox", 0.4, 0.4, "kerb")],
+    "a square of different grass where the house was": [("house_outline", 7.0, 9.0, "house")],
+    "a chain-link gate with no fence either side": [("lone_gate", 1.2, 0.3, "kerb")],
+    "graded flat and seeded; the front steps left because they were concrete": [_ST],
+    "straw-coloured grass over fill that has settled in the shape of the cellar": [("house_outline", 6.0, 8.0, "house")],
+    "a county stake with a faded tag": [("survey_stake", 0.4, 0.4, "front")],
+    "the kerb painted with a demolition number": [("painted_kerb", 3.0, 0.4, "kerb")],
+    "two maples that were in the front yard, and nothing behind them": ["tree:maple:big", "tree:maple:big"],
+    "kerb, hydrant and a surveyor's iron pin; no house ever stood here": [("hydrant", 0.5, 0.5, "kerb"), ("survey_stake", 0.4, 0.4, "front")],
+    "a kerb cut for a drive that was never poured": [("kerb_cut", 3.0, 0.4, "kerb")],
+    "the old field hedge, older than the kerb": ["tree:hawthorn:hedge", "tree:hawthorn:hedge", "tree:wild_cherry:hedge"],
+    "a lot-number stake, re-set by the Kraus estate in the sixties": [("survey_stake", 0.4, 0.4, "front")],
+    "the outline of the cellar in the grass": [("house_outline", 6.0, 8.0, "house")],
+    "a strip of the kitchen linoleum in the weeds": [("linoleum", 2.0, 3.0, "house")],
+    "the front walk, and DARROW on a tin sign wired to a post": [_WK, ("tin_sign", 0.5, 0.3, "kerb")],
+    "fill that never took seed; a gas meter left standing": [("bare_fill", 6.0, 8.0, "house"), ("gas_meter", 0.5, 0.5, "front")],
+    "a bathtub nobody hauled away": [("bathtub", 0.8, 1.7, "house")],
+    "two steps and a pile of asphalt shingles": [_ST, ("shingle_pile", 2.0, 1.6, "house")],
+    "a fence moved over to take it in": [("moved_fence", 0.3, 10.0, "side")],
+    "a scorched maple still alive on one side": ["tree:maple:big"],
+    "a foundation capped and made into a patio": [("patio", 5.0, 6.0, "house")],
+    "a concrete floor slab with anchor bolts sticking up": [],
+    "a loading dock with no building behind it": [("loading_dock", 6.0, 2.4, "front")],
+    "a floor slab and a scale pit full of water": [("scale_pit", 3.0, 8.0, "back")],
+    "a slab, a row of column stubs, and the name in tile at the office door": [("column_stubs", 0.6, 12.0, "back")],
+    "a slab and a siding switch stand, rusted solid": [("switch_stand", 0.6, 0.6, "back")],
+    "a floor drain and a hydraulic lift's piston, standing alone": [("lift_piston", 0.6, 0.6, "back")],
+    "a slab painted with bay numbers": [],
+    "a brick office front, roofless, and the slab behind it": [("office_front", 6.0, 3.0, "kerb")],
+    "a chimney base in the brambles": [("chimney_base", 1.2, 1.2, "house"), "tree:bramble:scrub"],
+    "a stone doorstep and a cellar full of ash and bottles": [_ST, ("cellar_hole", 4.0, 5.0, "house")],
+    "stone gateposts and a carriage step at the kerb": [("gatepost", 0.6, 0.6, "kerb"), ("carriage_step", 1.2, 0.5, "kerb"), ("gatepost", 0.6, 0.6, "front")],
+}
+REAR = ["kitchen ell", "bathroom added on in the fifties", "enclosed back porch", "a second flat built on behind", "a summer kitchen, now a store room", "a lean-to wash-house",
+        "a bedroom built over the back porch in {1961-1978}", "the old privy, joined to the house and plumbed in {1948-1959}", "a kitchen pushed out in {1968-1985}, vinyl-sided",
+        "a sun porch closed in with storm windows", "a back room built for a grandmother", "a mud room and a chest freezer"]
+SPECIMEN = ["a {copper beech|horse chestnut|tulip tree|sugar maple} on the lawn, planted when the house was new", "a {Norway spruce|blue spruce} that was the family's first Christmas tree, set out in {1931-1962}",
+            "a {weeping beech|ginkgo|catalpa} bought from a catalogue in {1904-1925}", "an {elm|oak} older than the house, kept when the lot was cleared",
+            "a {magnolia|dogwood|crab apple} planted for a daughter's wedding in {1946-1971}"]
+YARD_TREE = ["a {box elder|mulberry|silver maple|catalpa} that seeded itself and nobody cut", "a {maple|mulberry} somebody's father planted for shade over the back steps",
+             "an {apple|pear|sour cherry} tree, unpruned, that still bears", "a {silver maple|box elder} grown up through an old dog pen", "a {catalpa|maple} with a tyre swing rope still on it"]

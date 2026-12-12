@@ -495,7 +495,7 @@ AREAS = [
      ],
      "contents": ["a brick farmhouse", "a bank barn", "a muddy yard and a hay wagon", "one light on at night"]},
     {"id": "north_woods", "name": "The ridge woods", "district": "ridge", "kind": "woods",
-     "outline": [[-120, 290], [-96, 300], [-96, 394], [20, 396], [24, 341], [84, 334], [92, 327], [120, 327], [138, 329],
+     "outline": [[-126, 322], [-97, 322], [-96, 394], [20, 396], [24, 341], [84, 334], [92, 327], [120, 327], [138, 329],
                  [196, 319], [238, 303], [250, 276], [280, 210], [300, 140], [340, 150], [460, 180], [460, 440], [-128, 440], [-134, 330], [-150, 262]], "walkable": False,
      "why": "The slope above Ridge Avenue was too steep to build. The company kept it as its water catchment, so it was never cleared.",
      "contents": ["bare oak, maple and beech", "a few hemlocks", "the tower clearing", "a deer path down to the end of Laurel Street"]},

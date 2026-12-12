@@ -47,14 +47,14 @@ Loss is fifteen events, not a percentage. Each takes neighbouring lots and leave
 | The first shutdown | 1997 | 9 | East of Pell: front steps, cellars full of brick. |
 | The lunch-trade shop by the crossing | 1998 | 1 | Shop-floor tile showing through gravel. |
 | Side-street house fires | 1999 | 3 | The neighbour's fence moved over. |
-| Rail-side closures | 2000 | 8 | Floor slabs with bolts sticking up, birch thickets, dead trailers. |
+| Rail-side closures | 1996 to 2002 | 8 | One works after another, each lot with its own year: floor slabs with bolts sticking up, birch thickets, dead trailers. |
 | The second shutdown | 2001 | 7 | East of Pell: a concrete walk from the kerb to nothing. |
 | The roof that came in under snow | 2001 | 1 | Rubble behind a hoarding. |
 | The county's blight grant | 2003 | 7 | Graded lots with the concrete steps left. |
 | Vic Darrow's condemned rentals | 2005 | 8 | Condemned 2003, down 2005: cellar outlines, a tin DARROW sign. |
 | The Hollis house on the Ridge | 2006 | 1 | Stone gateposts. |
 
-The present is 2008: thirteen years after the first shutdown, nine after the last. No loss is dated later than 2006, so everything empty has had at least two summers to grow over. Each event has several pieces of evidence, so neighbouring empty lots do not read alike, and each names who holds the ground now.
+The present is 2008: thirteen years after the first shutdown, nine after the last. No loss is dated later than 2006, so everything empty has had at least two summers to grow over. Each event has several pieces of evidence, so neighbouring empty lots do not read alike, and each names who holds the ground now. Every piece of evidence is a thing on the lot (steps, a foundation, a mailbox, a bathtub, gateposts), not only a sentence; the run fails if an empty lot has none. What has grown back depends on the years: clumps after seven, a thicket after fifteen. The unsold 1926 lots are one hay field under the stakes, cut by Kraus's tenant, with the farm's old hedge crossing the lot lines.
 
 East of Pell 31 of 59 house lots are empty; in the company Flats 15 of 81; on Mill Street 5 of 18 filler lots; on the rail side 8 of 23; on the Ridge 1 of 59. Court and Garrow above Tanner Street, the two spines, lose at most one lot to a block face. Every block keeps at least three households.
 
@@ -68,7 +68,7 @@ Ground that no house could stand on is not given an invented owner. A strip alon
 
 ## The hill
 
-Ridge Avenue runs on a shelf 8 m above the slope below it. Above the park the shelf ends in a rock bank (the church steps climb it); elsewhere it was graded out, so Garrow, Alder, Laurel and Kraus Lane climb at 13 in 100 or less (Kraus Lane, a farm track, 16). Three-storey houses stand only on Ridge Avenue and round the park; the lower hill is two-storey foursquares, which is why the burned Voss lot on the shelf's edge looks over their roofs to the stack, the yard floodlights and Tanner Hill. It does not see Mill Street's doors; the top of the church steps does, straight down Court Street.
+Ridge Avenue runs on a shelf 8 m above the slope below it. Above the park the shelf ends in a rock bank (the church steps climb it); elsewhere it was graded out, so Garrow, Alder, Laurel and Kraus Lane climb at 13 in 100 or less (Kraus Lane, a farm track, 16). Three-storey houses stand only on Ridge Avenue and round the park; the lower hill is two-storey foursquares, which is why the burned Voss lot on the shelf's edge looks over their roofs to the stack, Tanner Hill. It does not see Mill Street's doors; the top of the church steps does, straight down Court Street.
 
 ## Who is behind each door
 

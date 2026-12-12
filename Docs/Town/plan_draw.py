@@ -123,7 +123,7 @@ def label_along(cv, pts, s, f, at=0.5, fill=(255, 255, 255), halo=None):
     cv.text(m.x, m.y, s, f, fill=fill, angle=ang, halo=halo)
 
 
-COVER = {"lawn": (196, 208, 176), "rough_grass": (204, 206, 178), "weeds": (196, 196, 164), "goldenrod": (206, 196, 150),
+COVER = {"lawn": (196, 208, 176), "rough_grass": (204, 206, 178), "weeds": (196, 196, 164), "goldenrod": (204, 202, 164),
          "gravel_patch": (206, 200, 190), "parking_pad": (190, 188, 184), "apron": (196, 192, 184), "cinder_yard": (190, 182, 176), "mud": (186, 170, 150), "ruts": (178, 170, 158)}
 ITEM_COL = {
     "built": (118, 108, 98), "garden": (146, 166, 116), "car": (88, 98, 110), "white": (246, 246, 244), "water": (150, 170, 176),
@@ -162,7 +162,10 @@ for _k in ("tyre_stack", "tyres"):
     ITEM_KIND[_k] = "dark"
 for _k in ("stone_blanks", "riprap", "ballast_heap"):
     ITEM_KIND[_k] = "stone"
-for _k in ("floor_slab", "tile_floor", "wheelchair_ramp"):
+for _k in ("hay_bale", "fire_ring", "bedstead", "bathtub", "shingle_pile"):
+    ITEM_KIND[_k] = "junk"
+for _k in ("floor_slab", "tile_floor", "wheelchair_ramp", "concrete_pad", "concrete_walk", "drive_strips", "house_outline", "patio", "bare_fill", "linoleum", "column_stubs",
+           "back_wall", "office_front", "scale_pit", "cellar_hatch", "ghost_stair_wall", "tarred_wall", "moved_fence", "gatepost", "carriage_step", "chimney_base", "flood_hollow"):
     ITEM_KIND[_k] = "slab"
 
 _HEIGHTS = {}

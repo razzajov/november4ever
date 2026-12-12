@@ -239,7 +239,7 @@ class Backs:
     # -- town land
     def land(self):
         T = self.T
-        town = Polygon([[-460, 262], [-240, 262], [-152, 244], [-140, 275], [-96, 300], [-68, 303], [-64, 331], [16, 339], [24, 341], [84, 334], [92, 327],
+        town = Polygon([[-460, 262], [-240, 262], [-152, 244], [-140, 275], [-126, 322], [-97, 322], [-96, 300], [-68, 303], [-64, 331], [16, 339], [24, 341], [84, 334], [92, 327],
                         [120, 327], [138, 329], [196, 319], [238, 303], [252, 276],
                         [276, 200], [276, -345], [-98, -336], [-232, -330], [-300, -312], [-460, -120]])
         rail = T["LineString"](T["RAILWAY"]["points"])
@@ -381,9 +381,9 @@ class Backs:
             fp = Polygon(g["rect"])
             if not fp.intersects(piece.buffer(0.5)):
                 continue
-            for lab, coords, d, s, inside, L in frames:
-                if lab != ("street", p["street"]):
-                    continue
+            # the stretch of its street that the building actually stands on: a long piece can meet the same street more than once
+            cands = sorted([f for f in frames if f[0] == ("street", p["street"])], key=lambda f: LineString(f[1]).distance(fp))
+            for lab, coords, d, s, inside, L in cands[:1]:
                 ln = LineString(coords)
                 ts = [ln.project(Point(c)) for c in g["rect"]]
                 t0, t1 = min(ts), max(ts)
