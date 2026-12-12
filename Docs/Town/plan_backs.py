@@ -136,7 +136,8 @@ LOSS_RADIUS = 200
 
 
 def _rng(*key):
-    return random.Random(hash((SEED,) + tuple(key)) & 0xFFFFFFFF)
+    import zlib
+    return random.Random(zlib.crc32(repr((SEED,) + tuple(key)).encode()))   # stable across runs, unlike hash()
 
 
 # ---------------------------------------------------------------- small geometry
@@ -416,7 +417,7 @@ class Backs:
                 break
         # whatever the raster missed joins the lot it shares most boundary with, so no ground is left unowned
         if made:
-            rest = piece.difference(unary_union([l["poly"] for l in made]).buffer(0.3, join_style=2))
+            rest = piece.buffer(0).difference(unary_union([l["poly"].buffer(0) for l in made]).buffer(0.3, join_style=2).buffer(0))
             for part in _pts(rest):
                 if part.area < 4 or part.area / max(part.length, 1e-6) < 0.4:
                     continue          # hairline cracks between lots are fence lines, not ground
