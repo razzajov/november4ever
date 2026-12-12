@@ -24,4 +24,4 @@ Chloe: over Kessler's to the Annex                             72 m     72 m    
 Dani: her flat to the shelter                                 116 m    116 m    116 m     +0%
 Sam: home to the depot                                        336 m    336 m    336 m     +0%
 Bus loop: 2119 m (before 2048 m)
-Problems: ['unowned ground: 20 pieces, 3708 m2, largest at [-123, 252]']
+Problems: none

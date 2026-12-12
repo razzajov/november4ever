@@ -27,7 +27,7 @@ def font(size, style=False):
 
 # colours
 C = {
-    "paper": (231, 229, 222), "woods": (150, 160, 140), "wood_dot": (112, 124, 104), "field": (214, 208, 178), "hedge": (120, 128, 100),
+    "paper": (231, 229, 222), "beyond": (200, 200, 182), "woods": (150, 160, 140), "wood_dot": (112, 124, 104), "field": (214, 208, 178), "hedge": (120, 128, 100),
     "meadow": (205, 206, 182), "flood": (196, 200, 176), "water": (128, 150, 164), "water_edge": (96, 116, 130), "bank": (178, 172, 150),
     "far_bank": (140, 150, 132), "ballast": (160, 152, 140), "rail": (60, 55, 50), "road": (98, 98, 102), "walk": (186, 184, 178),
     "alley": {"patched_asphalt": (150, 146, 140), "gravel": (176, 164, 140), "cinder": (130, 120, 112), "dirt": (170, 150, 120)},
@@ -129,7 +129,8 @@ def draw_world(cv, T, out, geo, areas, backs, detail=1.0):
     F = backs["F"]
     by_id = {a["id"]: a for a in T["AREAS"]}
     # land beyond the town
-    for aid, col in (("far_bank", C["far_bank"]), ("north_woods", C["woods"]), ("east_fields", C["field"]), ("south_meadow", C["meadow"]),
+    cv.d.rectangle([0, 0, cv.map_w, cv.img.height], fill=C["beyond"])
+    for aid, col in (("far_bank", C["far_bank"]), ("north_woods", C["woods"]), ("river_woods", C["woods"]), ("east_fields", C["field"]), ("south_meadow", C["meadow"]),
                      ("flood_plain", C["flood"])):
         cv.poly(areas[aid], fill=col)
     # hedgerows and woods texture come with the trees, below
@@ -148,6 +149,8 @@ def draw_world(cv, T, out, geo, areas, backs, detail=1.0):
     for a in T["AREAS"]:
         if a["kind"] in fills:
             cv.poly(areas[a["id"]], fill=fills[a["kind"]], outline=(120, 116, 110))
+    for b in by_id["papermill"].get("buildings", []):
+        cv.poly(Polygon(b["outline"]), fill=(96, 84, 80), outline=(40, 36, 34))
     # tracks
     rw = T["RAILWAY"]
     cv.poly(areas["mainline"], fill=C["ballast"])

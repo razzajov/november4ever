@@ -237,7 +237,7 @@ class Backs:
         self.named_inside = named.intersection(town)
         land = town.difference(streets).difference(alleys).difference(named).difference(tracks)
         self.streets_u, self.alleys_u, self.named_u = streets, alleys, named
-        return [p for p in _pts(land) if p.area > 4]
+        return [p for p in _pts(land) if p.area > 1]
 
     def block_of(self, piece):
         if not hasattr(self, "faces"):
@@ -378,8 +378,10 @@ class Backs:
                 dd = (px[chunk, None] - px[None, o]) ** 2 + (pz[chunk, None] - pz[None, o]) ** 2
                 owner[chunk] = owner[o[np.argmin(dd, axis=1)]]
         if (owner < 0).all():
-            lots.append({"kind": "leftover", "edge": None, "street": None, "t": (0, 0)})
+            lots.append({"kind": "leftover", "edge": None, "street": None, "t": (0, 0), "grain": "rail",
+                         "story": "a triangle of leftover ground where two batches of streets met"})
             owner[:] = 0
+        made = []
         for i, lot in enumerate(lots):
             sel = owner == i
             if not sel.any():
@@ -390,7 +392,43 @@ class Backs:
             lot["poly"] = poly
             lot["block"] = block["id"] if block else None
             lot["piece"] = pidx
-            self.lots.append(lot)
+            made.append(lot)
+        # slivers too small to build on join the neighbour they share most boundary with (a side yard, not a lot)
+        changed = True
+        while changed and len(made) > 1:
+            changed = False
+            for l in sorted(made, key=lambda q: q["poly"].area):
+                if l["poly"].area >= 70 or l["kind"] == "named":
+                    continue
+                best, blen = None, 0.0
+                for m in made:
+                    if m is l:
+                        continue
+                    shared = m["poly"].buffer(0.3).intersection(l["poly"].boundary).length
+                    if shared > blen:
+                        best, blen = m, shared
+                if best is None or blen < 1.0:
+                    continue
+                merged = unary_union([best["poly"], l["poly"]]).buffer(0.05).buffer(-0.05)
+                best["poly"] = merged if merged.geom_type == "Polygon" else max(_pts(merged), key=lambda q: q.area)
+                made.remove(l)
+                changed = True
+                break
+        # whatever the raster missed joins the lot it shares most boundary with, so no ground is left unowned
+        if made:
+            rest = piece.difference(unary_union([l["poly"] for l in made]).buffer(0.3, join_style=2))
+            for part in _pts(rest):
+                if part.area < 4 or part.area / max(part.length, 1e-6) < 0.4:
+                    continue          # hairline cracks between lots are fence lines, not ground
+                best, blen = None, 0.0
+                for l in made:
+                    shared = l["poly"].buffer(0.5).intersection(part.boundary).length
+                    if shared > blen:
+                        best, blen = l, shared
+                if best is not None:
+                    merged = unary_union([best["poly"], part.buffer(0.32, join_style=2).intersection(piece)]).buffer(0.05).buffer(-0.05)
+                    best["poly"] = max(_pts(merged), key=lambda q: q.area) if merged.geom_type != "Polygon" else merged
+        self.lots.extend(made)
 
     def cut_edge(self, lab, coords, s, sel, owner, lots, block, rank, rng, claim):
         """Cut one edge's strip into lots of the district's width, around the lots already claimed."""

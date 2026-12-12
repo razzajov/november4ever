@@ -71,7 +71,10 @@ class Fill:
         for x, z in poly.exterior.coords:
             us.append((x - a.x) * tx + (z - a.y) * tz)
             vs.append((x - a.x) * nx + (z - a.y) * nz)
-        return (a.x, a.y), (tx, tz), (nx, nz), max(us) - min(us), max(vs)
+        # move the origin to the lot's own front-left corner, so a lot that sits behind another still fills from its own front
+        u0, v0 = min(us), max(0.0, min(vs))
+        o = (a.x + tx * u0 + nx * v0, a.y + tz * u0 + nz * v0)
+        return o, (tx, tz), (nx, nz), max(us) - min(us), max(vs) - v0
 
     def rect(self, o, t, n, u0, u1, v0, v1):
         def P(u, v):
@@ -137,6 +140,14 @@ class Fill:
                 lot["back"] = use
                 lot["use"] = use
                 self.fill_alley_lot(lot, o, t, n, w, depth, rng)
+                continue
+            if depth < 9 or w < 3.2:
+                # too shallow or narrow to build on: a verge or a side strip, owned by the borough or the neighbour
+                lot["vacant"] = True
+                lot["kind"] = "verge"
+                lot["use"] = "verge"
+                lot["was"] = "never built on: a strip left between the street and what is behind it"
+                self.fill_vacant(lot, o, t, n, w, depth, rng, "grass_lot")
                 continue
             if lot["vacant"]:
                 use = rng.choice(VACANT_USE.get(grain, ["grass_lot"]))
@@ -361,7 +372,7 @@ class Fill:
                     x, z = cx + rng.uniform(-9, 9), cz + rng.uniform(-9, 9)
                     if poly.contains(Point(x, z)):
                         self.tree(x, z, rng.choice(kinds), "big", "planted in groups" if aid != "ash_tip" else "birch on the ash tip", None)
-        for aid in ("north_woods", "far_bank"):
+        for aid in ("north_woods", "far_bank", "river_woods"):
             poly = self.B.areas[aid]
             minx, minz, maxx, maxz = poly.bounds
             minx = max(minx, -760)
@@ -637,7 +648,7 @@ def finish(B):
     blocks = [{k: b[k] for k in ("id", "name", "fronts", "layer", "story") if k in b} for b in PB.BLOCKS]
     vac = {}
     for l in B.lots:
-        if l["kind"] == "alley":
+        if l["kind"] in ("alley", "verge"):
             continue
         g = l["grain"]
         a, v = vac.get(g, (0, 0))
