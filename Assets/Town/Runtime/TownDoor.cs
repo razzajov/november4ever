@@ -79,7 +79,7 @@ namespace NovemberForever.Town
             door.Entrance = spec.Entrance;
             door.Width = spec.Width;
             door.Height = spec.Height;
-            bool pair = spec.Width > 1.35f;
+            bool pair = spec.Width > 1.35f || spec.Mat == "door_civic";   // the civic picture is a pair of doors
             var prefab = kit != null ? kit.Piece("door") : null;
             if (pair)
             {
