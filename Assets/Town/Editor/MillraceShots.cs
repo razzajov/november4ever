@@ -47,12 +47,29 @@ namespace NovemberForever.Town.Editor
                 shot("3_from_far_end", 55, at(-12.5f, 1.7f, 8.5f), at(0, 2.9f, 0));
                 shot("4_entry", 55, at(2.6f, 1.65f, 4.6f), at(-0.4f, 1.8f, 0));
                 shot("5_window", 55, at(6.2f, 1.6f, 3.6f), at(3.2f, 2.0f, 0));
-                shot("6_inside_from_door", 68, at(0.3f, 1.7f, -2.0f), at(-4.6f, 1.15f, -8f));
+                shot("6_inside_from_door", 68, at(0.9f, 1.7f, -2.7f), at(-4.6f, 1.15f, -8f));
                 shot("7_along_the_bar", 68, at(-2.4f, 1.6f, -8.9f), at(-5.3f, 1.15f, -3f));
                 shot("8_from_the_back", 68, at(0.4f, 1.7f, -8.8f), at(-3.2f, 1.25f, -2f));
                 shot("9_booths", 68, at(-3.3f, 1.65f, -2.6f), at(1.6f, 1.05f, -7.5f));
                 shot("10_pool", 68, at(2.8f, 1.7f, -1.2f), at(5.0f, 1.0f, -6.6f));
                 UnityEngine.Object.DestroyImmediate(camGo);
+                // A plan of where a person can stand: # joined to the door, o cut off, . nowhere. Left of the page is local -x, top is the street.
+                var map = new System.Text.StringBuilder();
+                var path = new UnityEngine.AI.NavMeshPath();
+                for (float lz = 0.5f; lz > -12.01f; lz -= 0.25f)
+                {
+                    for (float lx = -8f; lx < 8.01f; lx += 0.25f)
+                    {
+                        UnityEngine.AI.NavMeshHit hit;
+                        var p = at(lx, 0, lz); p.y = inside.position.y;
+                        if (!UnityEngine.AI.NavMesh.SamplePosition(p, out hit, 0.3f, UnityEngine.AI.NavMesh.AllAreas)
+                            || new Vector2(hit.position.x - p.x, hit.position.z - p.z).magnitude > 0.13f) { map.Append('.'); continue; }
+                        UnityEngine.AI.NavMesh.CalculatePath(inside.position, hit.position, UnityEngine.AI.NavMesh.AllAreas, path);
+                        map.Append(path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete ? '#' : 'o');
+                    }
+                    map.Append('\n');
+                }
+                File.WriteAllText(Path.Combine(outDir, "navmap.txt"), map.ToString());
                 code = 0;
             }
             catch (Exception e)
