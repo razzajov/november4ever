@@ -295,7 +295,7 @@ namespace NovemberForever.Town
             r.Box("ceiling_tin", r.X0, ceil - 0.3f, midZ - 0.14f, wx, ceil, midZ + 0.14f);
 
             // ---- The bar: long, down the far side, a short elbow at the street end; you get behind it round either end ----
-            float bx = r.X0 + 2.85f, bz0 = z0 + 2.0f, bz1 = r.Z1 - 3.1f, top = 1.06f, elbow = bx - 0.45f;
+            float bx = r.X0 + 2.85f, bz0 = z0 + 2.0f, bz1 = r.Z1 - 3.4f, top = 1.06f, elbow = bx - 0.45f;
             r.Box("panelling", bx - 0.28f, 0, bz0, bx + 0.28f, top, bz1);
             r.Box("panelling", elbow, 0, bz1, bx + 0.28f, top, bz1 + 0.56f);
             r.Box("bar_top", bx - 0.32f, top - 0.04f, bz0 - 0.05f, bx + 0.38f, top + 0.06f, bz1 + 0.02f);
@@ -366,7 +366,7 @@ namespace NovemberForever.Town
             r.Prop("vending", r.X0 + 0.5f, r.Z1 - 0.65f, 90);
 
             // ---- Booths: one under the street window, three down the middle wall, facing the bar across the aisle ----
-            BarBooth(mb, dx - 4.15f, r.Z1 - 0.04f);
+            BarBooth(mb, dx - 3.6f, r.Z1 - 0.04f);
             var keep = mb.Matrix;
             float[] lean = { 0f, 1.2f, -0.8f };
             for (int i = 0; i < 3; i++)
@@ -378,18 +378,17 @@ namespace NovemberForever.Town
             }
             mb.Matrix = keep;
             r.Anchor(r.P.Id + "_booth", wx - 1.9f, wz - 1.2f, 90);
-            BarTable(mb, wx - 1.15f, z0 + 0.8f, 96f, 0.1f);
 
             // ---- Along the back wall of the bar room: the jukebox, a game, the door to the toilets ----
-            r.Prop("jukebox", r.X0 + 4.4f, z0 + 0.5f, 4);
-            r.Prop("arcade", r.X0 + 5.6f, z0 + 0.48f, -3);
-            r.Box("sign_red", r.X0 + 6.0f, 0.5f, z0 + 0.04f, r.X0 + 6.18f, 1.0f, z0 + 0.2f);                      // an extinguisher nobody has checked
-            float wcx = r.X0 + 7.1f;
+            r.Prop("jukebox", r.X0 + 5.5f, z0 + 0.5f, 4);
+            r.Prop("arcade", r.X0 + 6.7f, z0 + 0.48f, -3);
+            r.Box("sign_red", r.X0 + 7.15f, 0.5f, z0 + 0.04f, r.X0 + 7.33f, 1.0f, z0 + 0.2f);                      // an extinguisher nobody has checked
+            float wcx = r.X0 + 8.3f;
             r.Box("trim_dark", wcx - 0.52f, 0, z0 + 0.035f, wcx + 0.52f, 2.12f, z0 + 0.06f);
             mb.PanelFront("door_flat", wcx - 0.45f, wcx + 0.45f, 0, 2.05f, z0 + 0.065f);
             r.Box("sign_white", wcx - 0.22f, 2.2f, z0 + 0.035f, wcx + 0.2f, 2.34f, z0 + 0.05f);
-            mb.PanelFront("neon_beer", r.X0 + 3.85f, r.X0 + 4.95f, 2.1f, 2.65f, z0 + 0.045f);
-            Hung(mb, "poster_calendar", false, z0 + 0.04f, r.X0 + 5.05f, 1.9f, 0.42f, 0.56f, -3f, true);
+            mb.PanelFront("neon_beer", r.X0 + 4.95f, r.X0 + 6.05f, 2.1f, 2.65f, z0 + 0.045f);
+            Hung(mb, "poster_calendar", false, z0 + 0.04f, r.X0 + 6.2f, 1.9f, 0.42f, 0.56f, -3f, true);
 
             // ---- The pool room, through the opening: the table under its lamp, cues, darts, the board, a booth at the window ----
             float px0 = wx + 0.1f, tx = (px0 + sx - 0.1f) * 0.5f + 0.6f, tz = midZ - 0.9f;
@@ -473,7 +472,7 @@ namespace NovemberForever.Town
             FloorDecal(mb, "neon_pool", bx + 0.03f, top + 0.064f, midZ + 0.2f, 0.7f, 2.2f);
             FloorDecal(mb, "neon_pool", bx + 0.03f, top + 0.064f, bz1 - 0.6f, 0.7f, 2.2f);
             FloorDecal(mb, "neon_pool", tx, 0.014f, tz, 3.4f, 4.4f);
-            mb.PanelFront("neon_haze", r.X0 + 3.3f, r.X0 + 5.5f, 1.5f, 2.9f, z0 + 0.042f);
+            mb.PanelFront("neon_haze", r.X0 + 4.4f, r.X0 + 6.6f, 1.5f, 2.9f, z0 + 0.042f);
             mb.PanelSide("neon_haze", wx + 0.142f, wz - 3.1f, wz - 1.1f, 1.4f, 2.9f, true);
 
             // ---- What the smoke and the damp have done to the plaster; where thirty years of feet have gone ----
