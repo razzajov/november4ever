@@ -22,7 +22,7 @@ namespace NovemberForever.Game
 
         bool PlayerBusy
         {
-            get { return Partner != null || Waiting || Greeter != null || WaitPlace != null || ListOpen || PhoneOpen || MapOpen || Typing || payDue != null || menuOpen || sleeping; }
+            get { return Observing || Partner != null || Waiting || Greeter != null || WaitPlace != null || ListOpen || PhoneOpen || MapOpen || Typing || payDue != null || menuOpen || sleeping; }
         }
 
         void UpdateIntentions()

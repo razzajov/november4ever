@@ -188,15 +188,15 @@ namespace NovemberForever.Game
             var keys = Keyboard.current;
 
             bool wantPause = menuOpen || sleeping;
-            Time.timeScale = wantPause ? 0f : (Typing ? (float)Session.World.Clock.TypingTimeScale : 1f);
+            Time.timeScale = wantPause ? 0f : (Typing ? (float)Session.World.Clock.TypingTimeScale : 1f) * ObserverSpeed;
             Session.Advance(Time.deltaTime);
 
             UpdateLife();
 
-            Player.InputEnabled = !Typing && !menuOpen && !sleeping && WaitPlace == null && !ListOpen && !PhoneOpen && !MapOpen && payDue == null;
+            Player.InputEnabled = !Observing && !Typing && !menuOpen && !sleeping && WaitPlace == null && !ListOpen && !PhoneOpen && !MapOpen && payDue == null;
             Player.Coast = Typing;
             if (GetComponent<Autoplay>() == null)
-                Cursor.lockState = Player.InputEnabled ? CursorLockMode.Locked : CursorLockMode.None;
+                Cursor.lockState = Player.InputEnabled || (Observing && !MapOpen && !menuOpen) ? CursorLockMode.Locked : CursorLockMode.None;
 
             if (Partner != null && !sleeping)
             {
@@ -204,13 +204,14 @@ namespace NovemberForever.Game
                 if (gap > WalkOffRange && !Typing) EndConversation("player_walked_off");
             }
 
-            if (!sleeping) UpdateGreetings();
+            if (!sleeping && !Observing) UpdateGreetings();
             if (!sleeping) UpdateIntentions();
             if (!sleeping) UpdateLocalChatter();
             if (keys != null) UpdateDebugKeys(keys);
             if (keys == null || sleeping) return;
             if (WaitPlace != null) { UpdateWaitChooser(keys); return; }
             if (MapOpen) { UpdateMap(keys); return; }
+            if (Observing) { UpdateObserver(keys); return; }
             if (ListOpen) { UpdateList(keys); return; }
             if (PhoneOpen) { UpdatePhone(keys); return; }
             if (payDue != null) { UpdatePay(keys); return; }

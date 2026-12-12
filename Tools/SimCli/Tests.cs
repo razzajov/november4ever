@@ -89,6 +89,7 @@ namespace NovemberForever.SimCli
             await Life();
             await Intentions();
             await TownLifeChecks();
+            TownWatchChecks();
             Console.WriteLine(passed + " checks passed, " + failed + " failed.");
             return failed == 0 ? 0 : 1;
         }

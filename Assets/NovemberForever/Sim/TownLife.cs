@@ -56,6 +56,13 @@ namespace NovemberForever.Sim
         /// stood_up_player, good_word, complaint, heard, friction_player, comfort.
         /// </summary>
         public Dictionary<string, List<string>> Lines = new Dictionary<string, List<string>>();
+        /// <summary>
+        /// How the observer's feed (F8) puts each kind of thing that happened, as an onlooker would.
+        /// {a}, {b}, {place}, {player} and {mood} are filled in. A kind with no line here is shown as the log has it.
+        /// </summary>
+        public Dictionary<string, string> WatchLines = new Dictionary<string, string>();
+        /// <summary>How the observer's feed names each mood, as in "Deb seems {mood} now".</summary>
+        public Dictionary<string, string> MoodWords = new Dictionary<string, string>();
 
         public static TownLifeSettings Defaults()
         {
@@ -80,8 +87,30 @@ namespace NovemberForever.Sim
             { "heard", new[] { "You heard {other} at {place}: \"{line}\"" } },
         };
 
+        static readonly Dictionary<string, string> DefaultWatchLines = new Dictionary<string, string>
+        {
+            { "small", "{a} and {b} passed the time of day at {place}." },
+            { "warm", "{a} and {b} had a good talk at {place}." },
+            { "friction", "{a} and {b} had words at {place}." },
+            { "friction_player", "{a} and {b} argued about {player} at {place}." },
+            { "comfort", "{a} and {b} sat together at {place}. One of them needed it." },
+            { "made_up", "{a} and {b} made up at {place}." },
+            { "meetup", "{a} and {b} met at {place}, as they had arranged." },
+            { "mood", "{a} seems {mood} now." },
+        };
+
+        static readonly Dictionary<string, string> DefaultMoodWords = new Dictionary<string, string>
+        {
+            { "neutral", "settled" }, { "guarded", "guarded" }, { "smirk", "amused" }, { "irritated", "irritated" },
+            { "distracted", "distracted" }, { "sigh", "low" }, { "warm", "in good spirits" }, { "hurt", "hurt" },
+        };
+
         void FillLines()
         {
+            if (WatchLines == null) WatchLines = new Dictionary<string, string>();
+            foreach (var kv in DefaultWatchLines) if (!WatchLines.ContainsKey(kv.Key) || string.IsNullOrEmpty(WatchLines[kv.Key])) WatchLines[kv.Key] = kv.Value;
+            if (MoodWords == null) MoodWords = new Dictionary<string, string>();
+            foreach (var kv in DefaultMoodWords) if (!MoodWords.ContainsKey(kv.Key) || string.IsNullOrEmpty(MoodWords[kv.Key])) MoodWords[kv.Key] = kv.Value;
             if (Lines == null) Lines = new Dictionary<string, List<string>>();
             foreach (var kv in DefaultLines)
             {
