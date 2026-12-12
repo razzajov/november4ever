@@ -121,6 +121,7 @@ namespace NovemberForever.Game
             controller.skinWidth = 0.03f;
             controller.minMoveDistance = 0f;
             Player = playerObject.AddComponent<PlayerController>();
+            playerObject.AddComponent<NovemberForever.Town.DoorUser>();   // doors open as the player walks up; the player carries no keys
             // The controller rides its skin width above the ground, so the body is sunk by that much to stand on it.
             var body = new GameObject("Body");
             body.transform.SetParent(playerObject.transform, false);
@@ -192,6 +193,7 @@ namespace NovemberForever.Game
             Session.Advance(Time.deltaTime);
 
             UpdateLife();
+            UpdateDoors();
 
             Player.InputEnabled = !Observing && !Typing && !menuOpen && !sleeping && WaitPlace == null && !ListOpen && !PhoneOpen && !MapOpen && payDue == null;
             Player.Coast = Typing;

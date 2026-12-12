@@ -104,9 +104,32 @@ namespace NovemberForever.Town
             }
         }
 
-        public static void Build(MeshBuilder mb, BuildingPlan p, System.Random rng, List<LocalAnchor> anchors, List<SignLabel> signs, List<LocalProp> props = null)
+        /// <summary>Where DoorLeaf records doors during one Build. Null in the passes that are thrown away.</summary>
+        static List<LocalDoor> _doorsOut;
+        static bool _entranceDone;
+
+        /// <summary>
+        /// Hangs a real door, one that swings open for whoever walks up, in a doorway the mesh leaves open.
+        /// centre is the middle of the doorway at floor level and in the middle of the wall's thickness, in building
+        /// space (it goes through mb.Matrix, not mb.Warp); yaw 0 is a wall facing +Z, 90 a wall facing +X. Leave the
+        /// opening at least width + 0.1 wide and height + 0.05 tall. The first door a building hangs on its front
+        /// wall is its entrance, the one locked when the place is shut. TownGenerator makes each one a TownDoor.
+        /// </summary>
+        internal static void DoorLeaf(MeshBuilder mb, Vector3 centre, float yaw, float width, float height, string mat)
+        {
+            if (_doorsOut == null || _plainPass) return;
+            Vector3 c = mb.Matrix.MultiplyPoint3x4(centre);
+            Vector3 f = mb.Matrix.MultiplyVector(Quaternion.Euler(0, yaw, 0) * Vector3.forward);
+            bool entrance = !_entranceDone && Mathf.Abs(Mathf.DeltaAngle(yaw, 0)) < 1f;
+            if (entrance) _entranceDone = true;
+            _doorsOut.Add(new LocalDoor { Centre = c, Yaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg, Width = width, Height = height, Mat = mat, Entrance = entrance });
+        }
+
+        public static void Build(MeshBuilder mb, BuildingPlan p, System.Random rng, List<LocalAnchor> anchors, List<SignLabel> signs, List<LocalProp> props = null, List<LocalDoor> doors = null)
         {
             if (props == null) props = new List<LocalProp>();
+            _doorsOut = doors;
+            _entranceDone = false;
             _seedA = p.Width; _seedB = p.Depth + p.Height;
             _neonHung = false;
             float hw = p.Width * 0.5f, d = p.Depth, h = p.Height;
@@ -120,8 +143,9 @@ namespace NovemberForever.Town
             {
                 // The plain house is still worked out and thrown away, so it takes its usual turns at the town's dice.
                 _plainPass = true;
+                var keepDoors = _doorsOut;
                 try { Build(new MeshBuilder(), p, rng, new List<LocalAnchor>(), new List<SignLabel>(), new List<LocalProp>()); }
-                finally { _plainPass = false; }
+                finally { _plainPass = false; _doorsOut = keepDoors; _entranceDone = false; }
                 House(mb, p, anchors);
                 return;
             }
@@ -476,9 +500,11 @@ namespace NovemberForever.Town
                     mb.PanelFront(doorMat ?? "door_flat", ox0, ox1, oy0, oy1, -0.115f);
                     break;
                 case Fill.OpenDoor:
-                    // The door stands open against the inside wall, so the room can be walked into.
-                    mb.Box("trim_dark", new Vector3(ox0 - 0.02f, oy0, -0.26f - (ox1 - ox0)), new Vector3(ox0 + 0.04f, oy1, -0.26f));
-                    mb.PanelSide(doorMat ?? "door_shop", ox0 + 0.045f, -0.26f - (ox1 - ox0), -0.26f, oy0, oy1, true);
+                    // A real door in the opening, which swings open for whoever walks up. Dark stops round the frame for it to shut against.
+                    mb.Box("trim_dark", new Vector3(ox0, oy0, -0.20f), new Vector3(ox0 + 0.035f, oy1, -0.155f));
+                    mb.Box("trim_dark", new Vector3(ox1 - 0.035f, oy0, -0.20f), new Vector3(ox1, oy1, -0.155f));
+                    mb.Box("trim_dark", new Vector3(ox0, oy1 - 0.035f, -0.20f), new Vector3(ox1, oy1, -0.155f));
+                    DoorLeaf(mb, new Vector3((ox0 + ox1) * 0.5f, oy0, -Wall * 0.5f), 0, ox1 - ox0 - 0.07f, oy1 - oy0 - 0.035f, doorMat ?? "door_shop");
                     break;
                 case Fill.OpenWindow:
                     Mullions(mb, ox0, ox1, oy0, oy1, -0.16f, -0.09f);

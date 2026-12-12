@@ -24,6 +24,17 @@ Load `CoreStrip.unity` additively, then look up children of the `TownAnchors` ob
 
 The NavMesh is built at the same moment, on the default Humanoid agent. Roads, sidewalks, rooms, the park, the cemetery and the small yards are walkable. Lots, the rail yard, the tracks and the mill are not.
 
+## Doors
+
+Every way into a room is a real door that swings open ahead of whoever walks up to it and shuts again behind them: the front of each enterable place, the Annex clinic, and the care home's wing and rooms. Openings wider than 1.35 m get a pair of leaves (the Carnegie library's pair, in `Docs/LookPass/refs/library_oakmont_carnegie.jpg`), narrower ones a single leaf hinged on the left as seen from outside. The leaf carries the opening's door picture (`door_shop`, `door_civic`, `door_flat`, `door_house_N`) on both faces, with a pull at the free edge.
+
+- **Hang one** from any builder: `BuildingBuilder.DoorLeaf(mb, centre, yaw, width, height, mat)`, in building space, centre at the middle of the doorway on the floor and in the middle of the wall; yaw 0 for a wall facing +Z, 90 for one facing +X. It goes through `mb.Matrix` but not `mb.Warp`. Leave the opening empty in the mesh, about 0.1 m wider and 0.05 m taller than the door. In a furnished room, `r.HangDoor(x, z, yaw, width, height)`. The first door a building hangs on its front wall is its entrance. `TownGenerator.Building` turns each into a `TownDoor` (`TownDoor.Make` builds one anywhere).
+- **Nobody's route changes.** Leaves are left out of the NavMesh bake, so paths run straight through. A door opens for any `DoorUser` in its doorway or heading at it (someone standing beside it does not hold it open), and swings away from them. A shut leaf is solid to the player and the camera; a moving or open one is not, so it never shoves or snags anybody. The player and every visible local carry a `DoorUser`.
+- **Locked after hours.** A place's front door is locked to the player while `rooms.hours` in `daylight.json` says it is shut (the hours its lights follow); walking into it says when it opens. Locals have keys. The player's own workplace and home are never locked to them, and a locked door always opens from inside.
+- **Art:** a `door` piece in the TownKit replaces the generated leaf: model it 1 m by 1 m, hinge edge on the origin, running along +X, face toward +Z.
+
+`TownBatch.Verify` checks every door can be walked straight through and every enterable place has one.
+
 ## Hills
 
 `TownTerrain.Height(x, z)` is the ground at any point once the town is built. Roads, sidewalks, lots, fences and the park are cut fine and laid over it. Buildings, props and anchors stay level and are set down on it, so **an anchor's y is no longer the curb height: use the anchor's own position, never a fixed y.** Cars, benches and dumpsters tilt to the slope. Under each building that can be entered the ground is levelled to the height outside its door, and blended back over 4 m, so floors meet the sidewalk. Building walls run 8 m below the floor to cover the downhill side. The generator runs a short first pass to find those rooms before it builds.
