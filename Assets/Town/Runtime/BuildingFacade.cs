@@ -186,6 +186,7 @@ namespace NovemberForever.Town
             float cx = (x0 + x1) * 0.5f, bw = x1 - x0;
             float sill = y0 + 0.78f, head = y0 + Mathf.Min(2.5f, y1 - y0 - 0.5f);
             if (storey == storeys - 1 && storeys >= 3) head -= 0.2f;    // the top floor's windows are a little shorter
+            if (storey == 1 && !string.IsNullOrEmpty(p.Sign)) sill = y0 + 0.95f;     // clear of the shop's sign
             bool paired = f.Paired && bw >= 2.9f;
             if (paired)
             {
@@ -342,6 +343,7 @@ namespace NovemberForever.Town
             if (f.SillCourse)
                 for (int s = 1; s < storeys; s++)
                 {
+                    if (s == 1 && !string.IsNullOrEmpty(p.Sign)) continue;      // the sign band is there
                     float sill = groundH + (s - 1) * unit + 0.78f;
                     mb.Box(f.Accent, new Vector3(-hw, sill - 0.13f, 0), new Vector3(hw, sill - 0.02f, 0.12f));
                 }
