@@ -59,6 +59,12 @@ A card never contains design decisions that are not already in the playbook. If 
 - Two returned attempts ends the job. The card goes back to the writer with what was tried.
 - Report in this form: what was delivered; each hard check with yes or no; the three choices you are proudest of; anything odd.
 
+## The order the town is built in
+
+1. **Map.** `town-map.md`. Nothing else starts until the plan has passed.
+2. **Architecture with base interiors.** `architecture.md` and stage 1 of `interior.md`, together, lot by lot from the map.
+3. **Finished interiors.** Stage 2 of `interior.md`, with `set-dressing.md`, `smalls.md` and `prop.md`, one thread per place, only on bases that have passed.
+
 ## Files in this folder
 
 | File | What it is |
@@ -72,6 +78,7 @@ A card never contains design decisions that are not already in the playbook. If 
 | `smalls.md` | A kit of hand-sized objects on one texture (design draft, needs the diner pilot) |
 | `set-dressing.md` | Putting things on surfaces so a room reads as used (design draft, needs the diner pilot) |
 | `architecture.md` | One building type or one landmark building |
+| `interior.md` | Rooms in two stages: the base interior, then the finished one |
 | `town-map.md` | How a town map is designed: the method, in twelve steps (lead job) |
 | `peg-board.md` | A board of real reference for one topic |
 | `body-notes.md` | How one local stands, walks, waits and sits |

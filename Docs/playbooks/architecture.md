@@ -16,6 +16,10 @@ Buildings also carry people. Whose light is on, which shop is dark, which porch 
 
 ## 2. Locked
 
+**Before any single building: decide the town's architecture from the map.** Architecture is designed after the town map has passed (`town-map.md`), never before, because the map says what each lot is. For every district, take from the map its lot widths, building types, heights and how full it is, then write `visual-refs/architecture/town-schedule.md`: one line per lot or run of lots saying what stands there, how many storeys, when it was built and what has happened to it since. Named places first, then the rest. This schedule decides which families and landmarks are needed and in what order. Build what the most people see first: the main street, then the homes of the named locals, then the rest.
+
+**Exterior and interior are designed together.** For any building the player can enter, the same thread builds the outside and the base interior (`interior.md`, stage 1), so that openings and wall thickness agree. Finishing the interior is a later job.
+
 Buildings are built in code from the town data, never modelled by hand in a scene. A **family** is a builder that draws many different buildings of one type from a seed, like `HouseBuilder.cs`. A **landmark** is one named building drawn after one real one, like `LibraryFront.cs`.
 
 1. **Pick real buildings, by address.** A family needs 5 to 8 real examples of the type from mill towns in western Pennsylvania or similar. A landmark needs **one** real building, photographed from the front, both sides if visible, the back if you can find it, and at least two close details. Record where each is.
