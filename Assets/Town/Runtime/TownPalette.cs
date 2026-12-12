@@ -175,6 +175,9 @@ namespace NovemberForever.Town
 
         public TownPalette(TownKit kit) { _kit = kit; }
 
+        /// <summary>Adds a surface, or changes one, before it is first used: a tile from TownTextures, its size in metres and its tint.</summary>
+        public static void Define(string key, string tile, float metres, float r, float g, float b) { Defs[key] = new Def(tile, metres, r, g, b); }
+
         public Material Get(string key)
         {
             Material m;

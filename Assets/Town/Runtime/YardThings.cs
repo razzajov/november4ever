@@ -1,0 +1,603 @@
+using UnityEngine;
+
+namespace NovemberForever.Town
+{
+    /// <summary>
+    /// The things a back yard holds, each from the household that put it there: the garage on the alley, the wash
+    /// line, the woodpile, the camper that has not moved, rabbit hutches, a grape arbor, an oil tank, a dead
+    /// fridge. Built at the origin with the thing's long side along z and its short side along x.
+    /// </summary>
+    public static class YardThings
+    {
+        static float F(System.Random r, float a, float b) { return a + (float)r.NextDouble() * (b - a); }
+        static bool Chance(System.Random r, float p) { return r.NextDouble() < p; }
+        static string Pick(System.Random r, params string[] of) { return of[r.Next(of.Length)]; }
+        static Vector3 V(float x, float y, float z) { return new Vector3(x, y, z); }
+
+        /// <summary>False when the kind is not known. size is the box to keep people out of; a height under half a metre means none.</summary>
+        public static bool Build(MeshBuilder mb, LotItemSpec it, LotSpec lot, System.Random r, out Vector3 size)
+        {
+            float w = Mathf.Max(0.3f, it.W), d = Mathf.Max(0.3f, it.D), hw = w * 0.5f, hd = d * 0.5f;
+            float keep = lot != null ? lot.Upkeep : 0.5f;
+            size = new Vector3(w, 0f, d);
+            switch (it.Kind)
+            {
+                case "garage": case "carriage_house": size.y = Garage(mb, it, r, hw, hd, keep); return true;
+                case "shed": case "coal_bin": case "pigeon_loft": size.y = Shed(mb, r, hw, hd, keep, it.Kind); return true;
+                case "washline": WashLine(mb, r, hd, keep); return true;
+                case "clothes_pole": ClothesPole(mb, r); return true;
+                case "woodpile": case "log_pile": size.y = WoodPile(mb, r, hw, hd); return true;
+                case "chopping_block":
+                    mb.Prism("bark", Vector3.zero, 0.24f, 0.42f, 7);
+                    mb.Beam("wood", V(0.05f, 0.42f, 0), V(0.3f, 0.95f, 0.1f), 0.035f);
+                    mb.Box("metal_dark", V(0.0f, 0.42f, -0.05f), V(0.12f, 0.6f, 0.02f));
+                    for (int i = 0; i < 4; i++) mb.Beam("wood", V(F(r, -0.8f, 0.8f), 0.05f, F(r, -0.8f, 0.8f)), V(F(r, -0.8f, 0.8f), 0.08f, F(r, -0.8f, 0.8f)), 0.1f);
+                    return true;
+                case "bins": Bins(mb, r, hd); size.y = 0.9f; return true;
+                case "camper": size.y = Camper(mb, r, hw, hd); return true;
+                case "boat_on_trailer": size.y = Boat(mb, r, hw, hd); return true;
+                case "trailer": mb.Box("rust", V(-hw, 0.55f, -hd), V(hw, 0.7f, hd)); Wheels(mb, hw, -hd * 0.5f, 0.35f); mb.Beam("rust", V(0, 0.6f, hd), V(0, 0.45f, hd + 1.2f), 0.08f); size.y = 0.7f; return true;
+                case "kids_toys": Toys(mb, r, hw, hd); return true;
+                case "tarp_pile": size.y = TarpPile(mb, r, hw, hd); return true;
+                case "scrub": for (int i = 0; i < 3; i++) { mb.Matrix *= Matrix4x4.Translate(V(F(r, -hw, hw) * 0.6f, 0, F(r, -hd, hd) * 0.6f)); LotTrees.Build(mb, Pick(r, "ailanthus", "sumac", "mulberry"), "scrub", r); } return true;
+                case "plastic_chairs": for (int i = 0; i < 2 + r.Next(2); i++) Chair(mb, r, V(F(r, -hw, hw) * 0.7f, 0, F(r, -hd, hd) * 0.7f), F(r, 0, 360f), Chance(r, 0.2f)); return true;
+                case "pallets": for (int i = 0; i < 3 + r.Next(4); i++) mb.Box("wood_grey", V(-0.6f + F(r, -0.06f, 0.06f), i * 0.145f, -0.5f + F(r, -0.06f, 0.06f)), V(0.6f, i * 0.145f + 0.13f, 0.5f)); size.y = 0.6f; size.x = 1.2f; size.z = 1.0f; return true;
+                case "shopping_cart": Cart(mb, r); return true;
+                case "rose_bed": case "flower_bed": Bed(mb, r, hw, hd, it.Kind == "rose_bed"); return true;
+                case "vegetable_garden": Garden(mb, r, hw, hd, keep); return true;
+                case "cold_frame": mb.Box("wood_grey", V(-hw, 0, -hd), V(hw, 0.3f, hd)); mb.QuadFacing("glass", V(-hw, 0.3f, -hd), V(-hw, 0.45f, hd), V(hw, 0.45f, hd), V(hw, 0.3f, -hd), Vector3.up); return true;
+                case "grape_arbor": size.y = Arbor(mb, r, hw, hd); size.y = 0f; return true;
+                case "compost": mb.Box("wood_grey", V(-hw, 0, -hd), V(-hw + 0.05f, 0.9f, hd)); mb.Box("wood_grey", V(hw - 0.05f, 0, -hd), V(hw, 0.9f, hd)); mb.Box("wood_grey", V(-hw, 0, -hd), V(hw, 0.9f, -hd + 0.05f)); mb.Prism("soil", V(0, 0, 0), Mathf.Min(hw, hd) * 0.85f, 0.55f, 7, 0.2f); size.y = 0.9f; return true;
+                case "rubble": for (int i = 0; i < 9; i++) { float s = F(r, 0.25f, 0.8f); mb.BoxAt(Pick(r, "block", "brick_red", "concrete", "brick_brown"), F(r, -hw, hw) * 0.8f, -0.05f, F(r, -hd, hd) * 0.8f, s, F(r, 0.15f, 0.45f), s * F(r, 0.6f, 1.4f)); } return true;
+                case "junk": case "scrap_pile": size.y = Junk(mb, r, hw, hd); return true;
+                case "grill": mb.Prism("metal_dark", V(0, 0.62f, 0), 0.28f, 0.2f, 8, 0.3f); mb.Prism("metal_dark", V(0, 0.82f, 0), 0.3f, 0.16f, 8, 0.08f); for (int i = 0; i < 3; i++) { float a = i * 2.09f; mb.Beam("steel", V(Mathf.Cos(a) * 0.14f, 0.62f, Mathf.Sin(a) * 0.14f), V(Mathf.Cos(a) * 0.3f, 0, Mathf.Sin(a) * 0.3f), 0.025f); } return true;
+                case "birdbath": mb.Prism("stone", Vector3.zero, 0.16f, 0.1f, 8); mb.Prism("stone", V(0, 0.1f, 0), 0.07f, 0.6f, 6); mb.Prism("stone", V(0, 0.7f, 0), 0.12f, 0.08f, 8, 0.34f); return true;
+                case "sundial": mb.Prism("stone", Vector3.zero, 0.14f, 0.85f, 6, 0.1f); mb.Prism("stone", V(0, 0.85f, 0), 0.2f, 0.04f, 8); return true;
+                case "satellite_dish": Dish(mb, r); return true;
+                case "ladders": Ladder(mb, r, hd); return true;
+                case "truck_parts": mb.Box("rust", V(-0.4f, 0, -0.5f), V(0.3f, 0.55f, 0.2f)); mb.Beam("rust", V(-hw, 0.2f, hd * 0.5f), V(hw, 0.2f, hd * 0.6f), 0.12f); mb.Prism("tyre", V(hw * 0.5f, 0, -hd * 0.5f), 0.36f, 0.22f, 8); mb.QuadFacing(Pick(r, "car_red", "car_blue", "car_beige"), V(-hw, 0.05f, hd * 0.2f), V(hw * 0.4f, 0.5f, hd * 0.2f), V(hw * 0.4f, 0.55f, hd), V(-hw, 0.08f, hd), Vector3.up); size.y = 0.55f; return true;
+                case "rabbit_hutch": for (int i = 0; i < Mathf.Max(1, Mathf.RoundToInt(d / 1.3f)); i++) Hutch(mb, r, -hd + 0.65f + i * 1.3f); return true;
+                case "chicken_coop": size.y = Coop(mb, r, hw, hd); return true;
+                case "kennel": case "dog_run": mb.Box("wood_grey", V(-0.45f, 0, -0.6f), V(0.45f, 0.7f, 0.6f)); mb.QuadFacing("tarpaper", V(-0.55f, 0.68f, -0.7f), V(-0.55f, 0.68f, 0.7f), V(0, 1.0f, 0.7f), V(0, 1.0f, -0.7f), V(-1, 1, 0)); mb.QuadFacing("tarpaper", V(0.55f, 0.68f, -0.7f), V(0.55f, 0.68f, 0.7f), V(0, 1.0f, 0.7f), V(0, 1.0f, -0.7f), V(1, 1, 0)); mb.PanelFront("plain_dark", -0.2f, 0.2f, 0.05f, 0.5f, 0.61f); mb.Beam("steel", V(0.8f, 0, 0.8f), V(0.8f, 0.4f, 0.8f), 0.03f); size.y = 0.9f; return true;
+                case "back_wall": BackWall(mb, r, hd); size.y = 2.2f; size.x = 0.4f; return true;
+                case "ghost_stair_wall": BackWall(mb, r, hd); size.y = 2.2f; size.x = 0.4f; return true;
+                case "hoarding": Hoarding(mb, r, hd); size.y = 2.4f; size.x = 0.3f; return true;
+                case "sign_pole": case "light_pole": mb.Prism(Chance(r, 0.5f) ? "rust" : "steel", Vector3.zero, 0.08f, 5.5f, 6, 0.06f); if (it.Kind == "sign_pole") { mb.Beam("rust", V(-0.9f, 5.4f, 0), V(0.9f, 5.4f, 0), 0.05f); mb.Beam("rust", V(-0.9f, 4.3f, 0), V(0.9f, 4.3f, 0), 0.05f); mb.Beam("rust", V(-0.9f, 4.3f, 0), V(-0.9f, 5.4f, 0), 0.05f); mb.Beam("rust", V(0.9f, 4.3f, 0), V(0.9f, 5.4f, 0), 0.05f); } else mb.Box("metal_dark", V(-0.3f, 5.5f, -0.15f), V(0.3f, 5.62f, 0.5f)); size = V(0.3f, 3f, 0.3f); return true;
+                case "fridge": Fridge(mb, r); size = V(0.75f, Chance(r, 0f) ? 0 : 0.7f, 1.7f); return true;
+                case "oil_tank": OilTank(mb, r); size = V(0.75f, 1.2f, 1.6f); return true;
+                case "mattress": mb.Box("sheet_white", V(-hw, 0, -hd), V(hw, 0.2f, hd)); mb.Box("sheet_blue", V(-hw + 0.1f, 0.2f, -hd + 0.2f), V(hw - 0.3f, 0.21f, hd * 0.2f)); return true;
+                case "burn_barrel": mb.Prism("rust", Vector3.zero, 0.29f, 0.88f, 8); mb.Prism("plain_dark", V(0, 0.86f, 0), 0.26f, 0.02f, 8); size = V(0.6f, 0.9f, 0.6f); return true;
+                case "car_on_blocks": CarOnBlocks(mb, r); size = V(1.8f, 1.3f, 4.4f); return true;
+                case "swing_set": SwingSet(mb, r); return true;
+                case "basketball_hoop": mb.Prism("steel", Vector3.zero, 0.06f, 3.05f, 6); mb.Box("plastic_white", V(-0.6f, 2.7f, 0.1f), V(0.6f, 3.5f, 0.14f)); mb.Prism("rust", V(0, 3.0f, 0.4f), 0.23f, 0.02f, 8); return true;
+                case "trampoline": mb.Prism("plain_dark", V(0, 0.8f, 0), Mathf.Min(hw, hd), 0.05f, 10); for (int i = 0; i < 5; i++) { float a = i * 1.257f; mb.Beam("steel", V(Mathf.Cos(a) * hw, 0, Mathf.Sin(a) * hw), V(Mathf.Cos(a) * hw, 0.8f, Mathf.Sin(a) * hw), 0.04f); } return true;
+                case "above_ground_pool": mb.Prism("sheet_blue", Vector3.zero, Mathf.Min(hw, hd), 1.2f, 12); mb.Prism("tarp_brown", V(0, 1.15f, 0), Mathf.Min(hw, hd) * 0.98f, 0.06f, 12); size.y = 1.2f; return true;
+                case "flagpole": mb.Prism("steel", Vector3.zero, 0.05f, 6f, 6, 0.03f); mb.QuadFacing("sign_red", V(0.03f, 5.0f, 0), V(1.0f, 4.7f, 0.1f), V(1.0f, 5.3f, 0.1f), V(0.03f, 5.9f, 0), Vector3.forward); mb.QuadFacing("sign_red", V(0.03f, 5.0f, 0), V(1.0f, 4.7f, 0.1f), V(1.0f, 5.3f, 0.1f), V(0.03f, 5.9f, 0), Vector3.back); return true;
+                case "beehives": for (int i = 0; i < 3; i++) { mb.BoxAt("trim", (i - 1) * 0.75f, 0.2f, 0, 0.5f, 0.6f + (i % 2) * 0.25f, 0.42f); mb.BoxAt("metal", (i - 1) * 0.75f, 0.8f + (i % 2) * 0.25f, 0, 0.56f, 0.04f, 0.48f); } return true;
+                case "gate": case "lone_gate": case "gatepost": mb.Beam("steel", V(-hw, 0, 0), V(-hw, 1.6f, 0), 0.08f); mb.Beam("steel", V(hw, 0, 0), V(hw, 1.6f, 0), 0.08f); return true;
+                case "fire_ring": for (int i = 0; i < 8; i++) { float a = i * 0.785f; mb.BoxAt("stone", Mathf.Cos(a) * 0.55f, 0, Mathf.Sin(a) * 0.55f, 0.3f, 0.2f, 0.25f); } mb.Prism("plain_dark", Vector3.zero, 0.42f, 0.04f, 8); return true;
+                case "hay_bale": mb.Prism("straw", Vector3.zero, 0.75f, 1.2f, 10); size = V(1.5f, 1.2f, 1.5f); return true;
+                case "survey_stake": mb.Beam("wood", Vector3.zero, V(0.03f, 0.7f, 0), 0.04f); mb.Box("sign_orange", V(-0.01f, 0.5f, -0.06f), V(0.05f, 0.62f, 0.06f)); return true;
+                case "front_steps": case "carriage_step": for (int i = 0; i < 3; i++) mb.Box("concrete", V(-hw, 0, -hd + i * d / 3f), V(hw, 0.6f - i * 0.2f, -hd + (i + 1) * d / 3f)); size.y = 0.6f; return true;
+                case "chimney_base": mb.Box("brick_red", V(-hw, 0, -hd), V(hw, F(r, 0.8f, 1.8f), hd)); size.y = 1f; return true;
+                case "charred_timbers": for (int i = 0; i < 6; i++) mb.Beam("plain_dark", V(F(r, -hw, hw), 0.05f, F(r, -hd, hd)), V(F(r, -hw, hw), F(r, 0.05f, 0.9f), F(r, -hd, hd)), 0.14f); return true;
+                case "cellar_hole": mb.Box("block", V(-hw, -0.1f, -hd), V(hw, 0.25f, -hd + 0.25f)); mb.Box("block", V(-hw, -0.1f, hd - 0.25f), V(hw, 0.25f, hd)); mb.Box("block", V(-hw, -0.1f, -hd), V(-hw + 0.25f, 0.25f, hd)); mb.Box("block", V(hw - 0.25f, -0.1f, -hd), V(hw, 0.25f, hd)); mb.QuadFacing("plain_dark", V(-hw + 0.25f, 0.03f, -hd + 0.25f), V(-hw + 0.25f, 0.03f, hd - 0.25f), V(hw - 0.25f, 0.03f, hd - 0.25f), V(hw - 0.25f, 0.03f, -hd + 0.25f), Vector3.up); return true;
+            }
+            return false;
+        }
+
+        static void Wheels(MeshBuilder mb, float hw, float z, float rad)
+        {
+            mb.Box("tyre", V(-hw - 0.02f, 0, z - rad), V(-hw + 0.2f, rad * 2f, z + rad));
+            mb.Box("tyre", V(hw - 0.2f, 0, z - rad), V(hw + 0.02f, rad * 2f, z + rad));
+        }
+
+        /// <summary>One-car garage with its door on the +z end (or the +x side). Its state is the household's.</summary>
+        static float Garage(MeshBuilder mb, LotItemSpec it, System.Random r, float hw, float hd, float keep)
+        {
+            string state = it.State ?? "sound";
+            bool painted = state.StartsWith("painted"), gone = state.StartsWith("roof gone"), sag = state.Contains("sagging"), leaning = state == "leaning";
+            string wall = painted ? Pick(r, "siding_white", "siding_cream") : Pick(r, "wood_grey", "block", "siding_asbestos", "wood_grey", "corrugated_rust", "siding_green", "brick_red");
+            string roof = Pick(r, "roof", "tarpaper", "roof_brown", "corrugated_rust", "tarpaper");
+            float eave = F(r, 2.15f, 2.45f), rise = hw * F(r, 0.5f, 0.8f), o = 0.2f;
+            bool flat = wall == "block" && Chance(r, 0.4f);
+            float lean = leaning ? (Chance(r, 0.5f) ? 1f : -1f) * F(r, 0.05f, 0.09f) : F(r, -0.012f, 0.012f);
+            float dip = sag ? F(r, 0.25f, 0.45f) : F(r, 0f, 0.08f);
+            mb.Warp = q =>
+            {
+                q.x += q.y * lean;
+                if (q.y > eave + 0.02f) q.y -= dip * (1f - Mathf.Clamp01(Mathf.Abs(q.z) / hd) * Mathf.Clamp01(Mathf.Abs(q.z) / hd)) * Mathf.Clamp01((q.y - eave) / Mathf.Max(0.2f, rise));
+                return q;
+            };
+            if (gone)
+            {
+                float t = 0.14f, top = eave - F(r, 0.1f, 0.5f);
+                mb.Box(wall, V(-hw, 0, -hd), V(-hw + t, top, hd));
+                mb.Box(wall, V(hw - t, 0, -hd), V(hw, top - 0.3f, hd));
+                mb.Box(wall, V(-hw, 0, -hd), V(hw, top, -hd + t));
+                mb.Box(wall, V(-hw, 0, hd - t), V(-hw + 0.5f, top, hd));
+                mb.Box(wall, V(hw - 0.5f, 0, hd - t), V(hw, top - 0.3f, hd));
+                mb.QuadFacing("dirt", V(-hw + t, 0.02f, -hd + t), V(-hw + t, 0.02f, hd), V(hw - t, 0.02f, hd), V(hw - t, 0.02f, -hd + t), Vector3.up);
+                mb.Beam("wood_grey", V(-hw + 0.1f, top, -hd * 0.3f), V(hw - 0.1f, 0.3f, hd * 0.2f), 0.12f);     // a rafter come down
+                for (int i = 0; i < 3; i++) mb.Prism("metal_dark", V(F(r, -hw, hw) * 0.5f, 0, F(r, -hd, hd) * 0.5f), 0.26f, 0.78f, 7, 0.29f);
+                mb.Warp = null;
+                return top;
+            }
+            mb.Box(wall, V(-hw, -0.4f, -hd), V(hw, eave, hd));
+            if (flat)
+            {
+                mb.QuadFacing("roof_flat", V(-hw - o, eave + 0.3f, hd + o), V(hw + o, eave + 0.3f, hd + o), V(hw + o, eave + 0.02f, -hd - o), V(-hw - o, eave + 0.02f, -hd - o), Vector3.up);
+                mb.QuadFacing(wall, V(-hw, eave, hd), V(hw, eave, hd), V(hw, eave + 0.3f, hd), V(-hw, eave + 0.3f, hd), Vector3.forward);
+                mb.TriFacing(wall, V(-hw, eave, -hd), V(-hw, eave, hd), V(-hw, eave + 0.3f, hd), Vector3.left);
+                mb.TriFacing(wall, V(hw, eave, -hd), V(hw, eave, hd), V(hw, eave + 0.3f, hd), Vector3.right);
+            }
+            else
+            {
+                mb.TriFacing(wall, V(-hw, eave, hd), V(hw, eave, hd), V(0, eave + rise, hd), Vector3.forward);
+                mb.TriFacing(wall, V(-hw, eave, -hd), V(hw, eave, -hd), V(0, eave + rise, -hd), Vector3.back);
+                // Two lengths each side, so a tired ridge can sag in the middle.
+                foreach (float s in new[] { -1f, 1f })
+                {
+                    mb.QuadFacing(roof, V(s * (hw + o), eave - 0.08f, -hd - o), V(s * (hw + o), eave - 0.08f, 0), V(0, eave + rise, 0), V(0, eave + rise, -hd - o), V(s, 1, 0));
+                    mb.QuadFacing(roof, V(s * (hw + o), eave - 0.08f, 0), V(s * (hw + o), eave - 0.08f, hd + o), V(0, eave + rise, hd + o), V(0, eave + rise, 0), V(s, 1, 0));
+                }
+                if (!painted && Chance(r, 0.45f)) mb.QuadFacing("tarp_blue", V(hw * 0.2f, eave + rise * 0.82f, -hd * 0.3f), V(hw * 0.2f, eave + rise * 0.82f, hd * 0.5f), V(hw * 0.95f, eave + rise * 0.07f, hd * 0.5f), V(hw * 0.95f, eave + rise * 0.07f, -hd * 0.3f), V(1, 1, 0));
+            }
+            // The door.
+            float dw = Mathf.Min(hw - 0.25f, 1.25f), dh = Mathf.Min(2.05f, eave - 0.15f);
+            if (it.DoorSide)
+            {
+                float cz = 0f, dz = Mathf.Min(hd - 0.3f, 1.25f);
+                if (state == "door gone") mb.PanelSide("plain_dark", hw + 0.015f, cz - dz, cz + dz, 0.02f, dh, true);
+                else mb.Box(painted ? "trim" : Pick(r, "fence", "wood_grey", "door_green"), V(hw, 0.03f, cz - dz), V(hw + 0.04f, dh, cz + dz));
+            }
+            else if (state == "door gone")
+            {
+                mb.PanelFront("plain_dark", -dw, dw, 0.02f, dh, hd + 0.015f);
+                mb.Box("wood_grey", V(-dw - 0.1f, dh, hd), V(dw + 0.1f, dh + 0.14f, hd + 0.05f));
+                if (Chance(r, 0.6f)) mb.Box("wood_grey", V(dw + 0.15f, 0, hd + 0.05f), V(dw + 0.2f, dh, hd + 0.9f));     // one leaf still leaning beside the opening
+            }
+            else
+            {
+                string door = painted ? "trim" : Pick(r, "fence", "wood_grey", "door_green", "siding_white", "rust");
+                if (Chance(r, 0.4f) && !painted) mb.PanelFront("rollup", -dw, dw, 0.02f, dh, hd + 0.02f);
+                else
+                {
+                    mb.Box(door, V(-dw, 0.03f, hd), V(-0.015f, dh, hd + 0.045f));
+                    mb.Box(door, V(0.015f, 0.03f + (keep < 0.4f ? 0.05f : 0f), hd), V(dw, dh, hd + 0.045f));
+                    mb.Beam("trim_dark", V(-dw + 0.05f, 0.15f, hd + 0.05f), V(-0.06f, dh - 0.1f, hd + 0.05f), 0.05f);
+                    mb.Beam("trim_dark", V(dw - 0.05f, 0.15f, hd + 0.05f), V(0.06f, dh - 0.1f, hd + 0.05f), 0.05f);
+                }
+                if (state == "padlocked") mb.Box("steel", V(-0.07f, 1.0f, hd + 0.045f), V(0.07f, 1.12f, hd + 0.09f));
+            }
+            // A small window in one side, a side door in the other.
+            mb.PanelSide(Chance(r, 0.3f) ? "win_board" : "win_5", -hw - 0.012f, -0.35f, 0.35f, 1.1f, 1.8f, false);
+            if (hd > 2.4f && Chance(r, 0.6f)) mb.PanelSide("door_house_1", hw + 0.012f, -hd + 0.4f, -hd + 1.25f, 0.02f, 1.98f, true);
+            mb.Warp = null;
+            return eave + (flat ? 0.3f : rise);
+        }
+
+        static float Shed(MeshBuilder mb, System.Random r, float hw, float hd, float keep, string kind)
+        {
+            hw = Mathf.Min(hw, 1.6f); hd = Mathf.Min(hd, 2.0f);
+            float eave = F(r, 1.75f, 2.05f), rise = F(r, 0.3f, 0.55f), lean = F(r, -0.03f, 0.03f) * (1.4f - keep);
+            string wall = kind == "coal_bin" ? "wood_grey" : Pick(r, "wood_grey", "corrugated_grey", "siding_grey", "plywood", "corrugated_rust", "siding_green");
+            mb.Warp = q => { q.z += q.y * lean; return q; };
+            mb.Box(wall, V(-hw, -0.3f, -hd), V(hw, eave, hd));
+            // Lean-to roof falling to the back.
+            mb.QuadFacing(Pick(r, "tarpaper", "corrugated_rust", "roof"), V(hw + 0.12f, eave + rise, -hd - 0.12f), V(hw + 0.12f, eave + rise, hd + 0.12f), V(-hw - 0.12f, eave - 0.03f, hd + 0.12f), V(-hw - 0.12f, eave - 0.03f, -hd - 0.12f), Vector3.up);
+            mb.QuadFacing(wall, V(hw, eave, -hd), V(hw, eave, hd), V(hw, eave + rise, hd), V(hw, eave + rise, -hd), Vector3.right);
+            mb.TriFacing(wall, V(-hw, eave, hd), V(hw, eave, hd), V(hw, eave + rise, hd), Vector3.forward);
+            mb.TriFacing(wall, V(-hw, eave, -hd), V(hw, eave, -hd), V(hw, eave + rise, -hd), Vector3.back);
+            mb.Box(Pick(r, "fence", "door_green", "wood_grey", "plywood"), V(hw, 0.03f, -0.4f), V(hw + 0.035f, 1.75f, 0.4f));
+            if (kind == "pigeon_loft") mb.PanelSide("chainlink", hw + 0.02f, -hd + 0.1f, -0.5f, 1.0f, eave - 0.1f, true, 1.2f, 0.8f);
+            mb.Warp = null;
+            return eave + rise;
+        }
+
+        /// <summary>Two poles and the lines between them, the way every company yard had it. Some washing, even in November.</summary>
+        static void WashLine(MeshBuilder mb, System.Random r, float hd, float keep)
+        {
+            bool tee = Chance(r, 0.65f);
+            string post = Chance(r, 0.5f) ? "steel" : "wood_grey";
+            float h = F(r, 1.85f, 2.05f), arm = tee ? 0.55f : 0.0f;
+            foreach (float s in new[] { -1f, 1f })
+            {
+                var lean = V(F(r, -0.06f, 0.06f), 0, -s * F(r, 0.02f, 0.14f));        // pulled in toward each other
+                mb.Beam(post, V(0, -0.3f, s * hd), V(0, h, s * hd) + lean, tee && post == "steel" ? 0.06f : 0.1f);
+                if (tee) mb.Beam(post, V(-arm, h - 0.05f, s * hd) + lean, V(arm, h - 0.05f, s * hd) + lean, 0.05f);
+            }
+            int lines = tee ? 2 + r.Next(2) : 1;
+            bool washing = Chance(r, 0.35f + keep * 0.35f);
+            for (int i = 0; i < lines; i++)
+            {
+                float x = lines == 1 ? 0 : -arm + 2f * arm * i / (lines - 1);
+                float sag = F(r, 0.12f, 0.3f);
+                var prev = V(x, h - 0.06f, -hd + 0.05f);
+                for (int k = 1; k <= 5; k++)
+                {
+                    float t = k / 5f;
+                    var p = V(x, h - 0.06f - sag * 4f * t * (1f - t), Mathf.Lerp(-hd + 0.05f, hd - 0.05f, t));
+                    mb.Beam("wire", prev, p, 0.012f);
+                    prev = p;
+                }
+                if (!washing || (i > 0 && Chance(r, 0.5f))) continue;
+                float z = -hd + F(r, 0.4f, 0.9f);
+                while (z < hd - 1.0f)
+                {
+                    float wide = F(r, 0.45f, 1.3f), drop = F(r, 0.5f, 1.15f), t = (z + hd) / (2f * hd), y = h - 0.07f - sag * 4f * t * (1f - t);
+                    string cloth = Pick(r, "sheet_white", "sheet_white", "sheet_blue", "sheet_pink", "plain_dark", "sign_red", "sheet_white");
+                    float sway = F(r, -0.12f, 0.12f);
+                    mb.QuadFacing(cloth, V(x, y, z), V(x, y, z + wide), V(x + sway, y - drop, z + wide), V(x + sway, y - drop, z), Vector3.right);
+                    mb.QuadFacing(cloth, V(x, y, z), V(x, y, z + wide), V(x + sway, y - drop, z + wide), V(x + sway, y - drop, z), Vector3.left);
+                    z += wide + F(r, 0.1f, 1.4f);
+                }
+            }
+            if (Chance(r, 0.3f)) mb.Beam("wood_grey", V(0.1f, 0, F(r, -0.5f, 0.5f)), V(0.0f, h - 0.3f, F(r, -0.2f, 0.2f)), 0.04f);   // a prop pole
+        }
+
+        static void ClothesPole(MeshBuilder mb, System.Random r)
+        {
+            float h = F(r, 1.9f, 2.1f);
+            mb.Beam("steel", V(0, -0.3f, 0), V(F(r, -0.08f, 0.08f), h, F(r, -0.08f, 0.08f)), 0.06f);
+            mb.Beam("steel", V(-0.6f, h - 0.05f, 0), V(0.6f, h - 0.05f, 0), 0.04f);
+        }
+
+        static float WoodPile(MeshBuilder mb, System.Random r, float hw, float hd)
+        {
+            float h = F(r, 0.9f, 1.4f);
+            hw = Mathf.Min(hw, 0.6f);
+            mb.Box("bark", V(-hw, 0.08f, -hd + 0.1f), V(hw, h, hd - 0.1f));
+            // Split ends show on the face; the top is uneven.
+            for (float z = -hd + 0.25f; z < hd - 0.2f; z += 0.42f) mb.Box("wood", V(hw, 0.12f + F(r, 0f, 0.1f), z - 0.12f), V(hw + 0.02f, h - F(r, 0.02f, 0.25f), z + 0.12f));
+            for (int i = 0; i < 4; i++) mb.BoxAt("bark", F(r, -hw, hw) * 0.5f, h, F(r, -hd, hd) * 0.8f, hw * 1.6f, F(r, 0.08f, 0.2f), 0.4f);
+            foreach (float s in new[] { -1f, 1f }) { mb.Beam("wood_grey", V(-hw, 0, s * hd), V(-hw, h + 0.2f, s * hd), 0.07f); mb.Beam("wood_grey", V(hw, 0, s * hd), V(hw, h + 0.2f, s * hd), 0.07f); }
+            mb.Box("wood_grey", V(-hw, 0, -hd), V(hw, 0.08f, hd));
+            if (Chance(r, 0.5f))
+            {
+                string tarp = Chance(r, 0.6f) ? "tarp_blue" : "tarp_brown";
+                float z0 = F(r, -hd, -hd * 0.3f), z1 = F(r, hd * 0.2f, hd);
+                mb.Box(tarp, V(-hw - 0.05f, h + 0.18f, z0), V(hw + 0.05f, h + 0.22f, z1));
+                mb.Box(tarp, V(-hw - 0.06f, h - 0.35f, z0), V(-hw - 0.03f, h + 0.2f, z1));
+            }
+            return h;
+        }
+
+        static void Bins(MeshBuilder mb, System.Random r, float hd)
+        {
+            int n = 2 + r.Next(2);
+            for (int i = 0; i < n; i++)
+            {
+                float z = (i - (n - 1) * 0.5f) * 0.62f;
+                bool plastic = Chance(r, 0.4f);
+                if (plastic) { mb.BoxAt(Pick(r, "sign_green", "plain_dark", "awning_blue"), 0, 0, z, 0.5f, 0.95f, 0.5f); mb.BoxAt("plain_dark", 0.02f, 0.95f, z, 0.54f, 0.05f, 0.54f); }
+                else
+                {
+                    bool over = Chance(r, 0.12f);
+                    if (over) mb.Beam("metal", V(0.3f, 0.26f, z), V(1.05f, 0.26f, z + 0.1f), 0.5f);
+                    else { mb.Prism("metal", V(0, 0, z), 0.24f, 0.72f, 8, 0.27f); if (Chance(r, 0.8f)) mb.Prism("metal_dark", V(F(r, -0.03f, 0.03f), 0.72f, z), 0.29f, 0.06f, 8, 0.1f); }
+                }
+            }
+            if (Chance(r, 0.5f)) mb.BoxAt("plain_dark", 0.5f, 0, F(r, -0.3f, 0.3f), 0.5f, 0.4f, 0.45f);        // a bag beside them
+        }
+
+        static float Camper(MeshBuilder mb, System.Random r, float hw, float hd)
+        {
+            hw = Mathf.Min(hw, 1.15f);
+            float fl = 0.55f, top = 2.6f, tilt = F(r, 0.0f, 0.05f);
+            mb.Warp = q => { q.y -= (q.z + hd) * tilt; return q; };            // the hitch end has settled
+            mb.Box("siding_white", V(-hw, fl, -hd + 0.9f), V(hw, top, hd));
+            mb.Box("siding_cream", V(-hw - 0.01f, fl + 0.75f, -hd + 0.9f), V(hw + 0.01f, fl + 0.95f, hd + 0.01f));
+            mb.Box("roof_patch", V(-hw - 0.02f, top, -hd + 0.88f), V(hw + 0.02f, top + 0.06f, hd + 0.02f));
+            mb.PanelSide("win_blind_1", hw + 0.012f, -0.2f, 0.9f, fl + 0.95f, fl + 1.55f, true);
+            mb.PanelSide("win_5", -hw - 0.012f, 0.4f, 1.3f, fl + 0.95f, fl + 1.55f, false);
+            mb.PanelSide("door_steel", hw + 0.012f, hd - 1.5f, hd - 0.8f, fl + 0.05f, fl + 1.85f, true);
+            mb.PanelFront("win_5", -hw + 0.3f, hw - 0.3f, fl + 0.95f, fl + 1.5f, hd + 0.012f);
+            Wheels(mb, hw, 0.6f, 0.33f);
+            mb.Beam("rust", V(-hw * 0.6f, fl, -hd + 0.9f), V(0, 0.45f, -hd), 0.07f);
+            mb.Beam("rust", V(hw * 0.6f, fl, -hd + 0.9f), V(0, 0.45f, -hd), 0.07f);
+            mb.BoxAt("block", 0, 0, -hd + 0.15f, 0.4f, 0.42f, 0.2f);
+            mb.BoxAt("block", -hw + 0.2f, 0, hd - 0.4f, 0.4f, fl, 0.2f);
+            mb.BoxAt("block", hw - 0.2f, 0, hd - 0.4f, 0.4f, fl, 0.2f);
+            if (Chance(r, 0.6f)) mb.Box("tarp_blue", V(-hw - 0.03f, top - 0.5f, -0.5f), V(hw + 0.03f, top + 0.09f, hd * 0.6f));
+            mb.Warp = null;
+            return top;
+        }
+
+        static float Boat(MeshBuilder mb, System.Random r, float hw, float hd)
+        {
+            hw = Mathf.Min(hw, 0.9f);
+            mb.Box("rust", V(-hw * 0.8f, 0.45f, -hd * 0.8f), V(hw * 0.8f, 0.55f, hd * 0.7f));
+            Wheels(mb, hw, -hd * 0.3f, 0.3f);
+            mb.Beam("rust", V(0, 0.5f, hd * 0.7f), V(0, 0.4f, hd), 0.07f);
+            mb.Box("plastic_white", V(-hw, 0.55f, -hd * 0.85f), V(hw, 1.15f, hd * 0.35f));
+            mb.QuadFacing("plastic_white", V(-hw, 0.55f, hd * 0.35f), V(0, 0.75f, hd * 0.8f), V(0, 1.2f, hd * 0.8f), V(-hw, 1.15f, hd * 0.35f), V(-1, 0, 1));
+            mb.QuadFacing("plastic_white", V(hw, 0.55f, hd * 0.35f), V(0, 0.75f, hd * 0.8f), V(0, 1.2f, hd * 0.8f), V(hw, 1.15f, hd * 0.35f), V(1, 0, 1));
+            mb.Box(Chance(r, 0.7f) ? "tarp_blue" : "tarp_brown", V(-hw - 0.03f, 1.15f, -hd * 0.87f), V(hw + 0.03f, 1.22f, hd * 0.4f));
+            return 1.2f;
+        }
+
+        static void Toys(MeshBuilder mb, System.Random r, float hw, float hd)
+        {
+            // A plastic slide, a ball, a trike on its side, a sandbox lid: sun-faded, left out since summer.
+            mb.QuadFacing("plastic_yellow", V(-0.25f, 0.9f, -0.5f), V(0.25f, 0.9f, -0.5f), V(0.25f, 0.05f, 0.8f), V(-0.25f, 0.05f, 0.8f), Vector3.up);
+            mb.Box("plastic_red", V(-0.3f, 0, -0.9f), V(0.3f, 0.9f, -0.5f));
+            mb.Prism(Pick(r, "plastic_red", "sheet_blue", "plastic_yellow"), V(F(r, -hw, hw) * 0.7f, 0, F(r, 0, hd) * 0.8f), 0.13f, 0.24f, 7, 0.1f);
+            var t = V(F(r, -hw, hw) * 0.6f, 0, F(r, -hd, 0) * 0.5f);
+            mb.Box("plastic_red", t + V(-0.3f, 0.02f, -0.12f), t + V(0.3f, 0.2f, 0.12f));
+            mb.Prism("plain_dark", t + V(0.35f, 0, 0), 0.14f, 0.06f, 7);
+            if (Chance(r, 0.5f)) mb.Prism("sign_green", V(F(r, -hw, hw) * 0.6f, 0, F(r, -hd, hd) * 0.6f), 0.55f, 0.18f, 8);
+        }
+
+        static float TarpPile(MeshBuilder mb, System.Random r, float hw, float hd)
+        {
+            string tarp = Pick(r, "tarp_blue", "tarp_brown", "tarp_blue", "plain_dark");
+            float h = F(r, 0.6f, 1.1f), px = F(r, -hw, hw) * 0.3f, pz = F(r, -hd, hd) * 0.3f;
+            var peak = V(px, h, pz);
+            Vector3 a = V(-hw, 0.02f, -hd), b = V(hw, 0.02f, -hd), c = V(hw, 0.02f, hd), d = V(-hw, 0.02f, hd);
+            Vector3 a1 = V(-hw * 0.8f, h * 0.6f, -hd * 0.8f), b1 = V(hw * 0.8f, h * 0.7f, -hd * 0.8f), c1 = V(hw * 0.8f, h * 0.55f, hd * 0.8f), d1 = V(-hw * 0.8f, h * 0.65f, hd * 0.8f);
+            mb.QuadFacing(tarp, a, b, b1, a1, Vector3.back); mb.QuadFacing(tarp, b, c, c1, b1, Vector3.right);
+            mb.QuadFacing(tarp, c, d, d1, c1, Vector3.forward); mb.QuadFacing(tarp, d, a, a1, d1, Vector3.left);
+            mb.TriFacing(tarp, a1, b1, peak, Vector3.up); mb.TriFacing(tarp, b1, c1, peak, Vector3.up);
+            mb.TriFacing(tarp, c1, d1, peak, Vector3.up); mb.TriFacing(tarp, d1, a1, peak, Vector3.up);
+            for (int i = 0; i < 3; i++) mb.BoxAt(Pick(r, "brick_red", "block", "tyre"), F(r, -hw, hw) * 0.8f, h * 0.5f, F(r, -hd, hd) * 0.8f, 0.22f, 0.12f, 0.3f);    // weights holding it down
+            return h;
+        }
+
+        static void Chair(MeshBuilder mb, System.Random r, Vector3 at, float yaw, bool tipped)
+        {
+            var keep = mb.Matrix;
+            mb.Matrix = keep * Matrix4x4.TRS(at, Quaternion.Euler(tipped ? 90f : 0f, yaw, 0), Vector3.one);
+            string p = Chance(r, 0.75f) ? "plastic_white" : "sign_green";
+            mb.Box(p, V(-0.24f, 0.4f, -0.24f), V(0.24f, 0.44f, 0.24f));
+            mb.Box(p, V(-0.24f, 0.44f, -0.26f), V(0.24f, 0.86f, -0.22f));
+            foreach (float x in new[] { -0.22f, 0.22f }) foreach (float z in new[] { -0.22f, 0.22f }) mb.Beam(p, V(x, 0, z * 1.1f), V(x, 0.4f, z), 0.035f);
+            mb.Matrix = keep;
+        }
+
+        static void Cart(MeshBuilder mb, System.Random r)
+        {
+            var keep = mb.Matrix;
+            mb.Matrix = keep * Matrix4x4.Rotate(Quaternion.Euler(0, 0, Chance(r, 0.4f) ? 90f : 0f));
+            string s = "steel";
+            foreach (float x in new[] { -0.25f, 0.25f })
+            {
+                mb.Beam(s, V(x, 0.45f, -0.45f), V(x, 0.45f, 0.45f), 0.02f);
+                mb.Beam(s, V(x, 0.95f, -0.5f), V(x, 0.9f, 0.45f), 0.02f);
+                mb.Beam(s, V(x, 0.45f, -0.45f), V(x, 0.95f, -0.5f), 0.02f);
+                mb.Beam(s, V(x, 0.45f, 0.45f), V(x, 0.9f, 0.45f), 0.02f);
+                mb.Beam(s, V(x, 0.1f, -0.4f), V(x, 0.45f, 0.3f), 0.02f);
+                mb.Beam(s, V(x, 0.1f, -0.4f), V(x, 0.1f, 0.4f), 0.02f);
+            }
+            mb.Panel("chainlink", V(0.25f, 0.45f, -0.45f), V(0.25f, 0.45f, 0.45f), V(0.25f, 0.92f, 0.45f), V(0.25f, 0.95f, -0.5f), 0.9f, 0.5f);
+            mb.Panel("chainlink", V(-0.25f, 0.45f, 0.45f), V(-0.25f, 0.45f, -0.45f), V(-0.25f, 0.95f, -0.5f), V(-0.25f, 0.92f, 0.45f), 0.9f, 0.5f);
+            mb.Beam("sign_red", V(-0.25f, 1.0f, -0.55f), V(0.25f, 1.0f, -0.55f), 0.03f);
+            mb.Matrix = keep;
+        }
+
+        static void Bed(MeshBuilder mb, System.Random r, float hw, float hd, bool roses)
+        {
+            // Edging bricks set on the slant, and what is left standing in November.
+            for (float z = -hd; z < hd; z += 0.24f) { mb.Box("brick_red", V(-hw - 0.05f, 0, z), V(-hw + 0.03f, 0.1f, z + 0.2f)); mb.Box("brick_red", V(hw - 0.03f, 0, z), V(hw + 0.05f, 0.1f, z + 0.2f)); }
+            int n = Mathf.Clamp(Mathf.RoundToInt(hd * 2f / (roses ? 0.9f : 0.5f)), 2, 12);
+            for (int i = 0; i < n; i++)
+            {
+                var foot = V(F(r, -hw, hw) * 0.6f, 0, -hd + (i + 0.5f) * 2f * hd / n);
+                if (roses)
+                {
+                    for (int k = 0; k < 4; k++) mb.Beam("bark", foot, foot + V(F(r, -0.3f, 0.3f), F(r, 0.5f, 1.0f), F(r, -0.3f, 0.3f)), 0.025f, 0.012f);
+                    if (Chance(r, 0.4f)) mb.Prism("straw", foot, 0.22f, 0.3f, 6, 0.08f);            // mounded with straw for the winter
+                }
+                else
+                {
+                    mb.Beam("straw", foot, foot + V(F(r, -0.1f, 0.1f), F(r, 0.25f, 0.6f), F(r, -0.1f, 0.1f)), 0.02f, 0.01f);
+                    mb.Beam("leaf_dark", foot + V(0.08f, 0, 0.05f), foot + V(F(r, -0.1f, 0.2f), F(r, 0.2f, 0.45f), F(r, -0.1f, 0.2f)), 0.02f, 0.01f);
+                }
+            }
+        }
+
+        static void Garden(MeshBuilder mb, System.Random r, float hw, float hd, float keep)
+        {
+            // Rows across the short side: turned earth, bean poles left up, tomato cages, cabbage stalks.
+            int rows = Mathf.Max(2, Mathf.RoundToInt(hd * 2f / 0.9f));
+            for (int i = 0; i < rows; i++)
+            {
+                float z = -hd + (i + 0.5f) * 2f * hd / rows;
+                mb.Box("soil", V(-hw + 0.15f, 0, z - 0.2f), V(hw - 0.15f, 0.1f, z + 0.2f));
+                double kind = r.NextDouble();
+                if (kind < 0.3)
+                    for (float x = -hw + 0.4f; x < hw - 0.3f; x += 0.7f) { mb.Beam("wood_grey", V(x, 0, z - 0.15f), V(x + 0.05f, 1.9f, z), 0.025f); mb.Beam("wood_grey", V(x, 0, z + 0.15f), V(x + 0.05f, 1.9f, z), 0.025f); }
+                else if (kind < 0.55)
+                    for (float x = -hw + 0.5f; x < hw - 0.3f; x += 0.8f) { mb.Prism("rust", V(x, 0.1f, z), 0.16f, 0.9f, 5, 0.24f); mb.Beam("straw", V(x, 0.1f, z), V(x + 0.1f, 0.7f, z + 0.05f), 0.02f); }
+                else if (kind < 0.8)
+                    for (float x = -hw + 0.4f; x < hw - 0.3f; x += 0.5f) mb.Beam("leaf_dark", V(x, 0.1f, z), V(x + F(r, -0.05f, 0.05f), 0.1f + F(r, 0.15f, 0.4f), z), 0.04f, 0.02f);
+            }
+            if (keep > 0.6f) mb.Beam("wood", V(hw - 0.1f, 0, hd - 0.1f), V(hw, 1.2f, hd), 0.035f);          // the spade left standing
+        }
+
+        static float Arbor(MeshBuilder mb, System.Random r, float hw, float hd)
+        {
+            float h = F(r, 2.0f, 2.3f);
+            hw = Mathf.Max(hw, 0.9f);
+            int bays = Mathf.Max(1, Mathf.RoundToInt(hd * 2f / 2.2f));
+            for (int i = 0; i <= bays; i++)
+            {
+                float z = -hd + i * 2f * hd / bays;
+                mb.Beam("wood_grey", V(-hw, -0.3f, z), V(-hw + F(r, -0.04f, 0.04f), h, z), 0.09f);
+                mb.Beam("wood_grey", V(hw, -0.3f, z), V(hw + F(r, -0.04f, 0.04f), h, z), 0.09f);
+                mb.Beam("wood_grey", V(-hw - 0.2f, h, z), V(hw + 0.2f, h - F(r, 0f, 0.08f), z), 0.07f);
+            }
+            for (float x = -hw; x <= hw + 0.01f; x += hw * 2f / 4f) mb.Beam("wood_grey", V(x, h + 0.05f, -hd - 0.15f), V(x, h + 0.05f, hd + 0.15f), 0.04f);
+            // The vine: old trunks up the posts, bare canes tangled over the top and hanging.
+            for (int i = 0; i <= bays; i++)
+            {
+                float z = -hd + i * 2f * hd / bays, s = i % 2 == 0 ? -1f : 1f;
+                mb.Beam("bark", V(s * hw + 0.1f, 0, z + 0.1f), V(s * hw * 0.8f, h + 0.08f, z + 0.3f), 0.07f, 0.04f);
+            }
+            for (int k = 0; k < 14 + bays * 6; k++)
+            {
+                var a = V(F(r, -hw, hw), h + F(r, 0.06f, 0.14f), F(r, -hd, hd));
+                var b = a + V(F(r, -0.9f, 0.9f), F(r, -0.5f, 0.1f), F(r, -0.9f, 0.9f));
+                mb.Beam("bark", a, b, 0.02f, 0.01f);
+            }
+            return h;
+        }
+
+        static float Junk(MeshBuilder mb, System.Random r, float hw, float hd)
+        {
+            float top = 0.5f;
+            for (int i = 0; i < 7; i++)
+            {
+                var at = V(F(r, -hw, hw) * 0.75f, 0, F(r, -hd, hd) * 0.75f);
+                switch (r.Next(7))
+                {
+                    case 0: mb.Prism("tyre", at, 0.33f, 0.2f, 8); break;
+                    case 1: mb.BoxAt("rust", at.x, 0, at.z, F(r, 0.5f, 1.1f), F(r, 0.3f, 0.9f), F(r, 0.4f, 0.8f)); top = 0.9f; break;
+                    case 2: mb.BoxAt("plastic_white", at.x, 0, at.z, 0.6f, 0.85f, 0.6f); break;                 // a washer
+                    case 3: mb.Beam("rust", at, at + V(F(r, -1.5f, 1.5f), F(r, 0.1f, 0.5f), F(r, -1.5f, 1.5f)), 0.06f); break;
+                    case 4: mb.BoxAt("wood_grey", at.x, 0, at.z, 1.1f, 0.13f, 0.9f); break;
+                    case 5: mb.Prism("metal", at, 0.28f, 0.85f, 8); break;
+                    default: mb.BoxAt("plain_dark", at.x, 0, at.z, 0.5f, 0.35f, 0.5f); break;
+                }
+            }
+            return top;
+        }
+
+        static void Dish(MeshBuilder mb, System.Random r)
+        {
+            mb.Beam("steel", V(0, -0.2f, 0), V(0, 1.5f, 0), 0.07f);
+            var keep = mb.Matrix;
+            mb.Matrix = keep * Matrix4x4.TRS(V(0, 1.6f, 0), Quaternion.Euler(-55f, F(r, 150f, 210f), 0), Vector3.one);
+            mb.Prism("metal", Vector3.zero, 0.2f, 0.25f, 10, 0.95f);
+            mb.Beam("metal_dark", V(0, 0.25f, 0), V(0, 0.95f, 0), 0.03f);
+            mb.Matrix = keep;
+        }
+
+        static void Ladder(MeshBuilder mb, System.Random r, float hd)
+        {
+            float len = Mathf.Min(hd * 2f, 4.5f), half = len * 0.5f;
+            foreach (float x in new[] { -0.2f, 0.2f }) mb.Beam(Chance(r, 0.5f) ? "steel" : "wood_grey", V(x, 0.06f, -half), V(x, 0.06f, half), 0.05f);
+            for (float z = -half + 0.2f; z < half; z += 0.3f) mb.Beam("steel", V(-0.2f, 0.06f, z), V(0.2f, 0.06f, z), 0.03f);
+            if (Chance(r, 0.6f)) { foreach (float x in new[] { 0.35f, 0.75f }) mb.Beam("wood_grey", V(x, 0.12f, -half * 0.9f), V(x, 0.12f, half * 0.8f), 0.05f); }
+        }
+
+        static void Hutch(MeshBuilder mb, System.Random r, float z)
+        {
+            foreach (float x in new[] { -0.28f, 0.28f }) foreach (float dz in new[] { -0.55f, 0.55f }) mb.Beam("wood_grey", V(x, 0, z + dz), V(x, 0.75f, z + dz), 0.05f);
+            mb.Box("wood_grey", V(-0.3f, 0.72f, z - 0.6f), V(0.3f, 1.25f, z + 0.6f));
+            mb.PanelSide("chainlink", 0.31f, z - 0.55f, z + 0.15f, 0.78f, 1.2f, true, 0.8f, 0.5f);
+            mb.QuadFacing("tarpaper", V(-0.38f, 1.25f, z - 0.68f), V(-0.38f, 1.25f, z + 0.68f), V(0.4f, 1.42f, z + 0.68f), V(0.4f, 1.42f, z - 0.68f), Vector3.up);
+            if (Chance(r, 0.5f)) mb.Prism("straw", V(0.5f, 0, z), 0.25f, 0.18f, 6, 0.1f);
+        }
+
+        static float Coop(MeshBuilder mb, System.Random r, float hw, float hd)
+        {
+            float house = Mathf.Min(1.8f, hd), h = 1.5f;
+            mb.Box(Pick(r, "wood_grey", "plywood", "siding_white"), V(-hw, 0.3f, -hd), V(hw, h, -hd + house));
+            foreach (float x in new[] { -hw + 0.05f, hw - 0.05f }) mb.Beam("wood_grey", V(x, 0, -hd + 0.05f), V(x, 0.3f, -hd + 0.05f), 0.08f);
+            mb.QuadFacing("corrugated_rust", V(-hw - 0.1f, h + 0.3f, -hd - 0.1f), V(hw + 0.1f, h + 0.3f, -hd - 0.1f), V(hw + 0.1f, h, -hd + house + 0.15f), V(-hw - 0.1f, h, -hd + house + 0.15f), Vector3.up);
+            mb.Beam("wood_grey", V(0, 0.3f, -hd + house), V(0, 0, -hd + house + 0.7f), 0.12f);          // the ramp
+            // The run: wire on a frame.
+            float z0 = -hd + house, z1 = hd, rh = 1.2f;
+            foreach (float x in new[] { -hw, hw })
+            {
+                mb.Beam("wood_grey", V(x, 0, z1), V(x, rh, z1), 0.05f);
+                mb.Beam("wood_grey", V(x, rh, z0), V(x, rh, z1), 0.04f);
+                bool plus = x > 0;
+                mb.PanelSide("chainlink", x, z0, z1, 0, rh, plus, (z1 - z0) / 1.1f, 1.1f);
+                mb.PanelSide("chainlink", x, z0, z1, 0, rh, !plus, (z1 - z0) / 1.1f, 1.1f);
+            }
+            mb.PanelFront("chainlink", -hw, hw, 0, rh, z1, hw * 2f / 1.1f, 1.1f);
+            mb.PanelBack("chainlink", -hw, hw, 0, rh, z1, hw * 2f / 1.1f, 1.1f);
+            mb.Beam("wood_grey", V(-hw, rh, z1), V(hw, rh, z1), 0.04f);
+            return h;
+        }
+
+        /// <summary>What is left of a building's back wall: brick to head height, a doorway bricked up.</summary>
+        static void BackWall(MeshBuilder mb, System.Random r, float hd)
+        {
+            float u = -hd;
+            while (u < hd - 0.05f)
+            {
+                float run = Mathf.Min(hd - u, F(r, 1.2f, 2.6f)), top = F(r, 1.2f, 2.6f);
+                mb.Box("brick_red", V(-0.17f, -0.3f, u), V(0.17f, top, u + run));
+                u += run;
+            }
+            mb.Box("block", V(-0.19f, 0, -0.5f), V(0.19f, 1.9f, 0.5f));
+        }
+
+        static void Hoarding(MeshBuilder mb, System.Random r, float hd)
+        {
+            for (float z = -hd; z < hd - 0.05f; z += 1.22f)
+            {
+                float z1 = Mathf.Min(hd, z + 1.2f), top = 2.4f - F(r, 0f, 0.06f), lean = F(r, -0.06f, 0.06f);
+                mb.QuadFacing("plywood", V(0.02f, 0.05f, z), V(0.02f, 0.05f, z1), V(0.02f + lean, top, z1), V(0.02f + lean, top, z), Vector3.right);
+                mb.QuadFacing("plywood", V(-0.02f, 0.05f, z), V(-0.02f, 0.05f, z1), V(-0.02f + lean, top, z1), V(-0.02f + lean, top, z), Vector3.left);
+                mb.Beam("wood_grey", V(-0.07f, -0.3f, z), V(-0.07f + lean, top, z), 0.09f);
+                if (Chance(r, 0.5f)) mb.PanelSide(Pick(r, "sign_white", "sign_red", "sheet_blue", "sign_orange"), 0.035f, z + 0.15f, z + 0.95f, F(r, 0.9f, 1.2f), F(r, 1.7f, 2.1f), true);
+            }
+        }
+
+        static void Fridge(MeshBuilder mb, System.Random r)
+        {
+            // On its back, door off: nobody will haul it and the borough charges to take it.
+            bool down = Chance(r, 0.6f);
+            if (down)
+            {
+                mb.Box("plastic_white", V(-0.35f, 0, -0.8f), V(0.35f, 0.62f, 0.8f));
+                mb.QuadFacing("plain_dark", V(-0.3f, 0.625f, -0.75f), V(-0.3f, 0.625f, 0.4f), V(0.3f, 0.625f, 0.4f), V(0.3f, 0.625f, -0.75f), Vector3.up);
+                mb.Box("plastic_white", V(0.45f, 0, -0.7f), V(0.5f, 0.6f, 0.5f));
+            }
+            else
+            {
+                mb.Box("plastic_white", V(-0.35f, 0, -0.33f), V(0.35f, 1.6f, 0.33f));
+                mb.Box("rust", V(-0.3f, 0.02f, 0.33f), V(0.3f, 0.2f, 0.335f));
+                mb.Box("steel", V(0.25f, 0.9f, 0.33f), V(0.29f, 1.3f, 0.37f));
+            }
+        }
+
+        static void OilTank(MeshBuilder mb, System.Random r)
+        {
+            string paint = Pick(r, "rust", "metal", "sign_green", "rust");
+            // 275 gallons on pipe legs against the house wall.
+            mb.Box(paint, V(-0.3f, 0.35f, -0.75f), V(0.3f, 1.05f, 0.75f));
+            mb.Box(paint, V(-0.2f, 0.27f, -0.75f), V(0.2f, 0.35f, 0.75f));
+            mb.Box(paint, V(-0.2f, 1.05f, -0.75f), V(0.2f, 1.13f, 0.75f));
+            foreach (float x in new[] { -0.22f, 0.22f }) foreach (float z in new[] { -0.6f, 0.6f }) mb.Beam("metal_dark", V(x, 0, z), V(x, 0.35f, z), 0.04f);
+            mb.Beam("metal_dark", V(0, 1.13f, 0.5f), V(0, 1.5f, 0.5f), 0.04f);
+            mb.Beam("metal_dark", V(0, 1.13f, -0.4f), V(0, 1.3f, -0.4f), 0.05f);
+            mb.QuadFacing("plain_dark", V(-0.35f, 0.01f, -0.5f), V(-0.35f, 0.01f, 0.6f), V(0.4f, 0.01f, 0.7f), V(0.45f, 0.01f, -0.4f), Vector3.up);     // the stain under it
+        }
+
+        static void CarOnBlocks(MeshBuilder mb, System.Random r)
+        {
+            string paint = Pick(r, TownPalette.CarPaints);
+            mb.Box(paint, V(-0.86f, 0.42f, -2.2f), V(0.86f, 1.0f, 2.2f));
+            mb.Box("glass", V(-0.78f, 1.0f, -1.3f), V(0.78f, 1.42f, 0.6f));
+            mb.Box(paint, V(-0.76f, 1.42f, -1.2f), V(0.76f, 1.48f, 0.45f));
+            foreach (float x in new[] { -0.7f, 0.7f }) foreach (float z in new[] { -1.4f, 1.4f }) mb.BoxAt("block", x, 0, z, 0.4f, 0.42f, 0.2f);
+            if (Chance(r, 0.6f)) mb.QuadFacing("rust", V(-0.8f, 1.02f, 1.2f), V(0.8f, 1.02f, 1.2f), V(0.8f, 1.6f, 2.0f), V(-0.8f, 1.6f, 2.0f), Vector3.up);   // the hood up
+            mb.Prism("tyre", V(1.2f, 0, 0.5f), 0.33f, 0.2f, 8);
+        }
+
+        static void SwingSet(MeshBuilder mb, System.Random r)
+        {
+            string s = Chance(r, 0.5f) ? "rust" : "steel";
+            float h = 2.1f, half = 1.3f;
+            foreach (float z in new[] { -half, half })
+            {
+                mb.Beam(s, V(-0.9f, 0, z), V(0, h, z), 0.05f);
+                mb.Beam(s, V(0.9f, 0, z), V(0, h, z), 0.05f);
+            }
+            mb.Beam(s, V(0, h, -half), V(0, h, half), 0.05f);
+            for (int i = 0; i < 2; i++)
+            {
+                float z = -0.55f + i * 1.1f;
+                bool broken = Chance(r, 0.3f);
+                mb.Beam("wire", V(0, h, z - 0.2f), V(0, 0.5f, z - 0.2f), 0.015f);
+                if (!broken) { mb.Beam("wire", V(0, h, z + 0.2f), V(0, 0.5f, z + 0.2f), 0.015f); mb.Box("plain_dark", V(-0.08f, 0.47f, z - 0.22f), V(0.08f, 0.5f, z + 0.22f)); }
+                else mb.Beam("plain_dark", V(0, 0.5f, z - 0.2f), V(0.05f, 0.1f, z + 0.1f), 0.04f);
+            }
+        }
+    }
+}

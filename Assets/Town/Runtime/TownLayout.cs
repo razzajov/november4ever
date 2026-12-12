@@ -35,6 +35,8 @@ namespace NovemberForever.Town
         /// <summary>Places that are not on the map: built far off in the fog, each on its own patch of ground.</summary>
         public List<PocketSpec> Pockets = new List<PocketSpec>();
         public AtmosphereSpec Atmosphere = new AtmosphereSpec();
+        /// <summary>Blocks laid out lot by lot, from the lots file beside the layout. Null when the town has none.</summary>
+        [JsonIgnore] public TownLotsData Lots;
 
         static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
         {

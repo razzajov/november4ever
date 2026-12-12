@@ -89,6 +89,7 @@ namespace NovemberForever.Town
         public static TownAnchors Build(TownLayout layout, Transform root, TownKit kit, bool navMesh)
         {
             TownTerrain.Configure(layout);
+            if (layout.Lots == null) layout.Lots = TownLotsData.Load(layout.Id);
             if (!TownTerrain.Flat) new TownGenerator(layout, root, kit) { _measure = true }.Run(false);
             return new TownGenerator(layout, root, kit).Run(navMesh);
         }
@@ -120,6 +121,7 @@ namespace NovemberForever.Town
 
             Ways();
             AreaZones();
+            LotsBegin();
             foreach (var p in _l.Places) if (p.Kind != "spot") Place(p);
             if (_measure) { Pockets(); return null; }
             foreach (var p in _l.Places) if (p.Kind == "spot") Spot(p);
@@ -133,6 +135,7 @@ namespace NovemberForever.Town
             }
             Pockets();
             DataAnchors();
+            LotsBuild(lots);
             Ground(ground, lots);
             Bus();
 
@@ -718,7 +721,7 @@ namespace NovemberForever.Town
                 float step = Mathf.Min(0.5f, w.L - u);
                 int hit = Hits(Span(w.P(u, n, w.Front + 0.05f), w.P(u + step, n, w.Front + 1.0f)));
                 int want;
-                if ((hit & (BCorridor | BWalk | BBuilding)) != 0) want = 0;
+                if ((hit & (BCorridor | BWalk | BBuilding | BLots)) != 0) want = 0;
                 else if ((hit & BTracks) != 0) want = 2;
                 else if (hit != 0 || !_l.Fill.Enabled || !w.Walk) want = 1;
                 else

@@ -1,0 +1,154 @@
+using System.Collections.Generic;
+using System.IO;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
+using UnityEngine;
+
+namespace NovemberForever.Town
+{
+    /// <summary>
+    /// What stands on each lot of the blocks the town plan has laid out: houses and what was built on to them,
+    /// yards and the things in them, fences, alleys and trees. Written by Tools/Town/build_lots.py from the plan
+    /// into Data/town/&lt;town id&gt;_lots.json, next to the layout. Inside these blocks the generator builds what
+    /// is listed here and invents nothing. Metres, x east, z north; headings in degrees, 0 north, 90 east.
+    /// </summary>
+    public class TownLotsData
+    {
+        public List<LotBlockSpec> Blocks = new List<LotBlockSpec>();
+        public List<AlleySpec> Alleys = new List<AlleySpec>();
+        public List<LotSpec> Lots = new List<LotSpec>();
+        public List<LotFenceSpec> Fences = new List<LotFenceSpec>();
+        public List<LotTreeSpec> Trees = new List<LotTreeSpec>();
+
+        static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
+        {
+            ContractResolver = new DefaultContractResolver { NamingStrategy = new SnakeCaseNamingStrategy() },
+            MissingMemberHandling = MissingMemberHandling.Ignore,
+            NullValueHandling = NullValueHandling.Ignore,
+        };
+
+        public static TownLotsData Parse(string json)
+        {
+            return JsonConvert.DeserializeObject<TownLotsData>(json, Settings) ?? new TownLotsData();
+        }
+
+        /// <summary>The lots file that goes with a layout, or null when the town has none.</summary>
+        public static TownLotsData Load(string townId)
+        {
+            if (string.IsNullOrEmpty(townId)) return null;
+            string path = Path.Combine(Application.streamingAssetsPath, "Data/town/" + townId + "_lots.json");
+            if (!File.Exists(path)) return null;
+            try { return Parse(File.ReadAllText(path)); }
+            catch (System.Exception e) { Debug.LogWarning("Town: could not read " + path + ". " + e.Message); return null; }
+        }
+    }
+
+    public class LotBlockSpec
+    {
+        public string Id;
+        /// <summary>x0, z0, x1, z1: the ground inside the sidewalks.</summary>
+        public float[] Rect = { 0, 0, 0, 0 };
+    }
+
+    public class AlleySpec
+    {
+        public string Id;
+        public string Name;
+        public List<float[]> Points = new List<float[]>();
+        public float Width = 4;
+        /// <summary>cinder, gravel, dirt or patched_asphalt.</summary>
+        public string Surface = "cinder";
+    }
+
+    public class LotSpec
+    {
+        public string Id;
+        public string Kind;
+        public string Use;
+        public string Fence;
+        public float Upkeep = 0.5f;
+        public bool Vacant;
+        public string Household;
+        public List<float[]> Outline = new List<float[]>();
+        public List<LotBuildingSpec> Buildings = new List<LotBuildingSpec>();
+        public List<LotWingSpec> Wings = new List<LotWingSpec>();
+        public List<LotGroundSpec> Ground = new List<LotGroundSpec>();
+        public List<LotItemSpec> Items = new List<LotItemSpec>();
+    }
+
+    public class LotBuildingSpec
+    {
+        /// <summary>Middle of the front wall.</summary>
+        public float X, Z;
+        /// <summary>The way the front door looks.</summary>
+        public float Yaw;
+        public float Width = 8, Depth = 10, Height = 6;
+        public int Storeys = 2;
+        public string Style = "house";
+        public string Wall;
+        public string Kind;
+        public string Sign;
+        public bool Vacant;
+        public float[] Doors;
+    }
+
+    /// <summary>Something built on to a building, in that building's own space: x to its right, z out of its front, so the back is negative z.</summary>
+    public class LotWingSpec
+    {
+        /// <summary>addition, bay, chimney, bulkhead, back_steps, outside_stair, fire_stair, roof_hut or roof_stack.</summary>
+        public string Kind;
+        /// <summary>Which of the lot's buildings it belongs to.</summary>
+        public int Of;
+        public float X0, X1, Z0, Z1, Height;
+        public int Side;
+        /// <summary>For an addition: shed, gable or flat.</summary>
+        public string Roof;
+        public string Wall;
+        public string What;
+    }
+
+    public class LotGroundSpec
+    {
+        public string Kind;
+        public string Mat;
+        /// <summary>0 is the lot's own ground; higher lies on top.</summary>
+        public int Layer;
+        /// <summary>Triangles as x, z pairs, six numbers each.</summary>
+        public float[] Tris;
+    }
+
+    public class LotItemSpec
+    {
+        public string Kind;
+        public float X, Z;
+        /// <summary>Short side and long side.</summary>
+        public float W = 1, D = 1;
+        /// <summary>Heading of the long side.</summary>
+        public float Yaw;
+        public string State;
+        public string Door;
+        public bool DoorSide;
+        public string What;
+    }
+
+    public class LotFenceSpec
+    {
+        /// <summary>board, broken_board, chain_link, chain_link_wire, picket, hedge, iron, stone_wall, brick_wall or gate.</summary>
+        public string Kind;
+        /// <summary>For a gate: the kind of fence it is in.</summary>
+        public string Of;
+        public float[] A = { 0, 0 };
+        public float[] B = { 0, 0 };
+        public float Height = 1.5f;
+        public float Upkeep = 0.5f;
+        public string Lot;
+    }
+
+    public class LotTreeSpec
+    {
+        public float X, Z;
+        public string Kind;
+        /// <summary>scrub, small, big, wood, hedge or stump.</summary>
+        public string Size;
+    }
+}
