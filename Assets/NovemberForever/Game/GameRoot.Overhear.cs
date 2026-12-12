@@ -17,7 +17,7 @@ namespace NovemberForever.Game
     {
         /// <summary>How far away, in metres, someone can still catch a conversation.</summary>
         public const float EarshotRange = 9f;
-        /// <summary>Locals talk to each other only this close to the player, so somebody is there to hear it.</summary>
+        /// <summary>Locals talk to each other only this close to the player, so somebody is there to hear it. In observer mode, to whoever the camera is on.</summary>
         const float ChatterRange = 14f;
         const float ChatterCheckSeconds = 3f, ChatterAnswerSeconds = 3.5f;
         float nextChatterCheck;
@@ -59,7 +59,7 @@ namespace NovemberForever.Game
             catch (Exception e) { Debug.LogException(e); return; }
             if (r.Failed || r.Aside == null) return;
             // A mutter only shows when the player could hear it and nothing else is being said.
-            bool close = listener.Visible && Vector3.Distance(Player.transform.position, listener.transform.position) <= EarshotRange;
+            bool close = listener.Visible && Vector3.Distance(ListenPoint, listener.transform.position) <= EarshotRange;
             if (close && Partner == null && Greeter == null && !Waiting && pendingAnswer == null)
                 ShowSubtitle(listener.Def.Name + " (under their breath)", r.Aside, false);
         }
@@ -73,6 +73,7 @@ namespace NovemberForever.Game
                 var ex = pendingAnswer;
                 pendingAnswer = null;
                 if (Partner == null && Greeter == null) ShowSubtitle(Session.Residents.Defs[ex.To].Name + " to " + Session.Residents.Defs[ex.From].Name, ex.Answer, false);
+                Session.Watch.Said(ex.To, ex.From, ex.PlaceId, ex.Answer);
                 return;
             }
             if (Time.unscaledTime < nextChatterCheck) return;
@@ -84,7 +85,7 @@ namespace NovemberForever.Game
             foreach (var actor in Locals)
             {
                 if (!actor.Visible || actor.InConversation) continue;
-                if (Vector3.Distance(Player.transform.position, actor.transform.position) > ChatterRange) continue;
+                if (Vector3.Distance(ListenPoint, actor.transform.position) > ChatterRange) continue;
                 string place = Session.Residents.WhereIs(actor.Id).Place;
                 List<string> here;
                 if (!byPlace.TryGetValue(place, out here)) byPlace[place] = here = new List<string>();
@@ -98,6 +99,7 @@ namespace NovemberForever.Game
                 var to = Find(ex.To);
                 if (from == null || to == null) return;
                 ShowSubtitle(from.Def.Name + " to " + to.Def.Name, ex.Line, false);
+                Session.Watch.Said(ex.From, ex.To, ex.PlaceId, ex.Line);
                 if (!string.IsNullOrEmpty(ex.Answer)) { pendingAnswer = ex; pendingAnswerAt = Time.unscaledTime + ChatterAnswerSeconds; }
                 // Seen talking is talking: it counts between the two of them like any other meeting.
                 Session.Town.SawTogether(ex.From, ex.To, ex.PlaceId);

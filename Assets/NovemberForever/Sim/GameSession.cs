@@ -47,6 +47,8 @@ namespace NovemberForever.Sim
         public Phone Phone;
         /// <summary>The locals' lives with each other, by rules. Never null once loaded.</summary>
         public TownLife Town;
+        /// <summary>The observer's feed: what the town does and how moods move, for watching. Reads only.</summary>
+        public TownWatch Watch;
         /// <summary>Counts every model call, for the debug view. Wraps whichever client is in use.</summary>
         public LlmMeter Meter;
         /// <summary>
@@ -116,6 +118,7 @@ namespace NovemberForever.Sim
             string townProblem;
             g.Town = new TownLife(g, TownLifeSettings.Load(dataDir, out townProblem));
             g.Town.Happened += e => g.Residents.NoteTown(e.Text);
+            g.Watch = new TownWatch(g);
             if (g.Life != null) g.StartLife();
 
             if (llm == null)
@@ -225,7 +228,7 @@ namespace NovemberForever.Sim
         public void Tick()
         {
             Residents.Tick();
-            if (Story == null) return;
+            if (Story == null) { if (Watch != null) Watch.Poll(); return; }
             // Nothing on the calendar is finer than a minute, so there is no need to look every frame.
             double now = Clock.AbsMinute;
             if (lifeTickedAt >= 0 && Math.Floor(now) == Math.Floor(lifeTickedAt)) return;
@@ -242,6 +245,7 @@ namespace NovemberForever.Sim
                 foreach (var p in run) p.Run();
             }
             if (Town != null) Town.Advance(now);
+            if (Watch != null) Watch.Poll();
         }
 
         /// <summary>Makes the next Tick look at the calendar even within the same minute. For after state is replaced.</summary>
@@ -408,6 +412,7 @@ namespace NovemberForever.Sim
             if ((data.Life ?? "") != (Life == null ? "" : Life.Id)) return false;   // A save from another life.
             Residents.ReadFrom(data);
             Town.Restore(data.Town);
+            Watch.Resync();
             if (Life != null)
             {
                 Story.State = data.Story ?? new StoryState();

@@ -102,5 +102,25 @@
     "heard": [
       "You heard {other} at {place}: \"{line}\""
     ]
+  },
+  "watch_lines": {
+    "small": "{a} and {b} passed the time of day at {place}.",
+    "warm": "{a} and {b} had a good talk at {place}.",
+    "friction": "{a} and {b} had words at {place}.",
+    "friction_player": "{a} and {b} argued about {player} at {place}.",
+    "comfort": "{a} and {b} sat together at {place}. One of them needed it.",
+    "made_up": "{a} and {b} made up at {place}.",
+    "meetup": "{a} and {b} met at {place}, as they had arranged.",
+    "mood": "{a} seems {mood} now."
+  },
+  "mood_words": {
+    "neutral": "settled",
+    "guarded": "guarded",
+    "smirk": "amused",
+    "irritated": "irritated",
+    "distracted": "distracted",
+    "sigh": "low",
+    "warm": "in good spirits",
+    "hurt": "hurt"
   }
 }

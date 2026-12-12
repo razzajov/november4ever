@@ -12,7 +12,7 @@ namespace NovemberForever.Game
     /// Finding your way: a small round map in the bottom-left corner that turns with the camera,
     /// and the whole town on M. Both are drawn from the town layout data, never from the 3D scene.
     /// They mark you, home, work and any plans you have made with someone. Nobody else is shown:
-    /// finding a person is still up to you.
+    /// finding a person is still up to you. Observer mode (F8) is the exception: it marks everyone in sight.
     /// </summary>
     public sealed partial class GameRoot
     {
@@ -130,7 +130,8 @@ namespace NovemberForever.Game
             if (townMap == null || Partner != null || sleeping) return;
             MapOpen = true;
             mapOpenedAt = Time.unscaledTime;
-            mapCenter = new Vector2(Player.transform.position.x, Player.transform.position.z);
+            Vector3 from = Observing ? ListenPoint : Player.transform.position;
+            mapCenter = new Vector2(from.x, from.z);
             mapZoom = 2f;
         }
 
@@ -192,6 +193,21 @@ namespace NovemberForever.Game
                         Label = name + ", " + when + " " + TimeUtil.FormatHm(plan.Minute),
                     });
                 }
+            // Watching the town, everyone in sight is marked, and where the player's body was left.
+            if (Observing)
+            {
+                foreach (var actor in Locals)
+                {
+                    if (!actor.Visible) continue;
+                    bool followed = actor.Id == ObservedId;
+                    list.Add(new MapMarker
+                    {
+                        At = actor.transform.position, Color = followed ? SubtitleYellow : new Color(0.85f, 0.85f, 0.82f, 0.85f),
+                        Letter = string.IsNullOrEmpty(actor.Def.Name) ? "?" : actor.Def.Name.Substring(0, 1), Label = actor.Def.Name,
+                    });
+                }
+                list.Add(new MapMarker { At = Player.transform.position, Color = HomeColor, Letter = "Y", Label = "You" });
+            }
             // Places that are not in the town at all (the care home, the inside of the bus) stay off the map.
             list.RemoveAll(m => !townMap.World.Contains(new Vector2(m.At.x, m.At.z)));
             return list;
@@ -209,10 +225,12 @@ namespace NovemberForever.Game
         {
             if (!MinimapShown()) return;
             var center = new Vector2(44f + MiniRadius, H - 84f - MiniRadius);
-            float yaw = Player.Yaw * Mathf.Deg2Rad;
+            // Watching the town, the map is centred on what the camera is on and turns with the camera.
+            float yaw = (Observing ? cam.transform.eulerAngles.y : Player.Yaw) * Mathf.Deg2Rad;
             var forward = new Vector2(Mathf.Sin(yaw), Mathf.Cos(yaw));
             var right = new Vector2(Mathf.Cos(yaw), -Mathf.Sin(yaw));
-            var here = new Vector2(Player.transform.position.x, Player.transform.position.z);
+            Vector3 middle = Observing ? ListenPoint : Player.transform.position;
+            var here = new Vector2(middle.x, middle.z);
 
             // Drop shadow, map, frame.
             Tinted(new Rect(center.x - MiniRadius - 14, center.y - MiniRadius - 8, MiniRadius * 2 + 32, MiniRadius * 2 + 32), discTexture, new Color(0, 0, 0, 0.45f));
@@ -254,10 +272,10 @@ namespace NovemberForever.Game
 
             // You, in the middle, facing the way your body faces.
             Tinted(new Rect(center.x - 15, center.y - 15, 30, 30), discTexture, new Color(0, 0, 0, 0.35f));
-            DrawArrow(center, Player.transform.eulerAngles.y - Player.Yaw, 30f);
+            DrawArrow(center, Observing ? 0f : Player.transform.eulerAngles.y - Player.Yaw, 30f);
 
             // The street you are on, on a small plate under the map.
-            string street = townMap.StreetAt(Player.transform.position);
+            string street = townMap.StreetAt(middle);
             var plate = new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 18, fontStyle = FontStyle.Bold, wordWrap = false };
             float y = center.y + bezel + 8f;
             if (street != null)

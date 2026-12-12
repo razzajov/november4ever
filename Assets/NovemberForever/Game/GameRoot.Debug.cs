@@ -45,6 +45,7 @@ namespace NovemberForever.Game
         {
             if (keys.f3Key.wasPressedThisFrame) { DebugOpen = !DebugOpen; debugScroll = 0; }
             if (keys.f6Key.wasPressedThisFrame && dayNight != null && dayNight.enabled) Toast(dayNight.CyclePreview());
+            if (keys.f8Key.wasPressedThisFrame) ToggleObserver();
             UpdateThoughtsKeys(keys);
             if (!DebugOpen) return;
             float step = 0;

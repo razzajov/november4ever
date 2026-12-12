@@ -19,6 +19,20 @@ Locals live with each other whether or not the player is looking, and it costs n
 - Bystanders reacting to the player's own conversations are capped per game day (`overhear_calls_per_day`).
 - F3 shows calls and estimated tokens this session, and the last ten things that happened in town.
 
+## Watching it (F8)
+
+F8 in the game is observer mode: the camera comes off the player so you can watch the town live.
+
+- **Free camera.** WASD flies, Space and C go up and down, Shift is faster, the mouse wheel sets the flying speed.
+- **Follow someone.** Q and E go through every local by name, out of sight ones included. F follows whoever is in the middle of the screen, or lets go. The mouse swings round them and the wheel moves in and out. Moving with WASD lets go too.
+- **The feed.** On the right: meetups, arrangements, rows, rows about the player, making up, sitting with someone low, being stood up, word passed about the player, moods turning, and lines locals say to each other out loud. Following someone shows only what they were part of, with who they are closest to and coolest toward; G switches to the whole town. Small talk is hidden until V.
+- **Time.** - and = set 1x, 2x, 4x or 8x.
+- T still opens the thoughts view, now on whoever is followed. M opens the map with everyone in sight marked. Esc or F8 goes back to the player.
+
+Nobody walks over to the player or calls out to them while you watch. Locals say things to each other out loud near the camera instead of near the player, and that counts as them having talked, as it would if the player were standing there. Nothing else is changed by watching.
+
+The feed is `Sim/TownWatch.cs` (`Session.Watch`), which runs without graphics. Its wording is `watch_lines` and `mood_words` in `town_life.json`. A kind with no line there is shown as the log has it. Moods that move over a sleep or a long wait are not reported one by one.
+
 ## Data
 
 `Assets/StreamingAssets/Data/town_life.json` holds every number and every line of wording. Delete a key to get its default back.
