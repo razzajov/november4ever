@@ -112,7 +112,7 @@ def tin():
                 d.ellipse((cx - 20, cy - 20, cx + 20, cy + 20), fill=222, outline=146, width=6)
     img = img.filter(ImageFilter.GaussianBlur(3)).resize((S, S), Image.LANCZOS)
     v = np.asarray(img, dtype=np.float32) / 255
-    v = 0.78 + (v - 0.78) * 0.55                                                     # under many coats of paint
+    v = 0.78 + (v - 0.78) * 0.32                                                     # under many coats of paint
     v = v + noise(21, 4) * 0.07 + noise(22, 2) * 0.05 + grain(23, 0.025, (S, S))     # decades of smoke, unevenly
     save_grey("tin", v)
 

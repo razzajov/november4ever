@@ -11,6 +11,7 @@ namespace NovemberForever.Town
     /// Inside is the Broadalbin Hotel bar: one long worn wooden bar with the bottles behind it, a dark pressed-tin
     /// ceiling with a boxed beam, small globe lights, panelling to the waist and smoke-yellow plaster above it hung
     /// with framed pictures, tables along the far wall.
+    /// The room is kept low and short of the back of the building so it stays a close, crowded place.
     /// Nothing here is quite level or evenly spaced on purpose. The strip behind the steel door (StairX0 to the end
     /// wall, StairZ0 to the front) is walled off and left empty for the stair up to Hank's rooms.
     /// </summary>
@@ -250,11 +251,15 @@ namespace NovemberForever.Town
         static void Bar(Room r)
         {
             var mb = r.Mb;
-            float hw = r.P.Width * 0.5f, dx = r.Door, ceil = r.Ceil;
+            float hw = r.P.Width * 0.5f, dx = r.Door;
+            // The tin ceiling hangs lower than the storey, and the room stops short of the back of the building:
+            // behind the back wall are the toilets and the stock room, which nobody is shown.
+            float ceil = Mathf.Min(r.Ceil, 2.95f), z0 = z0 + 2.3f, midZ = (z0 + r.Z1) * 0.5f;
             var holes = BarOpenings(hw, dx);
             Hole block = holes[0], winB = holes[1], entry = holes[2], winA = holes[3];
             const float dado = 1.15f;
 
+            r.Box("wall_smoke", r.X0, 0, z0 - 0.1f, r.X1, r.Ceil, z0);
             // The stair strip behind the steel door, walled off and left empty for the stair up to Hank's rooms.
             float sx = r.X1 - 1.4f, sz = r.Z1 - BarStairDepth;
             r.Box("wall_smoke", sx - 0.1f, 0, sz, sx, ceil, r.Z1);
@@ -268,24 +273,24 @@ namespace NovemberForever.Town
             mb.PanelBack("win_bar_in", winB.X0, winB.X1, winB.Y0, winB.Y1, r.Z1 - 0.005f);
 
             // Panelling round the other walls, with a rail along the top of it.
-            r.Box("panelling", r.X0, 0, r.Z0, r.X0 + 0.035f, dado, r.Z1);
-            r.Box("panelling", r.X0, 0, r.Z0, r.X1, dado, r.Z0 + 0.035f);
-            r.Box("panelling", r.X1 - 0.035f, 0, r.Z0, r.X1, dado, sz - 0.1f);
+            r.Box("panelling", r.X0, 0, z0, r.X0 + 0.035f, dado, r.Z1);
+            r.Box("panelling", r.X0, 0, z0, r.X1, dado, z0 + 0.035f);
+            r.Box("panelling", r.X1 - 0.035f, 0, z0, r.X1, dado, sz - 0.1f);
             r.Box("panelling", sx - 0.135f, 0, sz - 0.135f, sx - 0.1f, dado, r.Z1);
             r.Box("panelling", sx - 0.135f, 0, sz - 0.135f, r.X1, dado, sz - 0.1f);
-            r.Box("trim_dark", r.X0, dado, r.Z0, r.X0 + 0.06f, dado + 0.05f, r.Z1);
-            r.Box("trim_dark", r.X0, dado, r.Z0, r.X1, dado + 0.05f, r.Z0 + 0.06f);
-            r.Box("trim_dark", r.X1 - 0.06f, dado, r.Z0, r.X1, dado + 0.05f, sz - 0.1f);
+            r.Box("trim_dark", r.X0, dado, z0, r.X0 + 0.06f, dado + 0.05f, r.Z1);
+            r.Box("trim_dark", r.X0, dado, z0, r.X1, dado + 0.05f, z0 + 0.06f);
+            r.Box("trim_dark", r.X1 - 0.06f, dado, z0, r.X1, dado + 0.05f, sz - 0.1f);
             r.Box("trim_dark", sx - 0.16f, dado, sz - 0.16f, sx - 0.1f, dado + 0.05f, r.Z1);
             r.Box("trim_dark", sx - 0.16f, dado, sz - 0.16f, r.X1, dado + 0.05f, sz - 0.1f);
 
             // Pressed tin overhead, dark with smoke, and a boxed beam across where a wall once stood.
-            mb.QuadFacing("ceiling_tin", new Vector3(r.X0, ceil - 0.004f, r.Z0), new Vector3(r.X1, ceil - 0.004f, r.Z0),
+            mb.QuadFacing("ceiling_tin", new Vector3(r.X0, ceil - 0.004f, z0), new Vector3(r.X1, ceil - 0.004f, z0),
                 new Vector3(r.X1, ceil - 0.004f, r.Z1), new Vector3(r.X0, ceil - 0.004f, r.Z1), Vector3.down);
             r.Box("ceiling_tin", r.X0, ceil - 0.3f, sz - 0.3f, sx - 0.1f, ceil, sz - 0.02f);
 
             // ---- The bar: long, down the far side, a short elbow at the street end; you get behind it round either end ----
-            float bx = r.X0 + 2.7f, bz0 = r.Z0 + 2.2f, bz1 = r.Z1 - 2.75f, top = 1.04f, elbow = bx - 0.85f;
+            float bx = r.X0 + 2.7f, bz0 = z0 + 1.6f, bz1 = r.Z1 - 2.75f, top = 1.04f, elbow = bx - 0.85f;
             r.Box("panelling", bx - 0.28f, 0, bz0, bx + 0.28f, top, bz1);
             r.Box("panelling", elbow, 0, bz1, bx + 0.28f, top, bz1 + 0.56f);
             r.Box("bar_top", bx - 0.32f, top, bz0 - 0.05f, bx + 0.38f, top + 0.06f, bz1 + 0.02f);
@@ -319,7 +324,7 @@ namespace NovemberForever.Town
             for (float z = bz0 + 0.55f; z < bz1 - 0.1f; z += 0.88f, n++)
                 r.Prop("bar_stool", bx + 0.78f + nudge[n % nudge.Length], z + nudge[(n + 3) % nudge.Length] * 0.6f, 270 + nudge[(n + 5) % nudge.Length] * 160f);
             // Taps, the register, and what collects on a bar top.
-            float tapZ = r.MidZ;
+            float tapZ = midZ;
             r.Box("metal_dark", bx - 0.16f, top + 0.06f, tapZ - 0.22f, bx - 0.04f, top + 0.36f, tapZ + 0.22f);
             foreach (float o in new[] { -0.15f, 0f, 0.15f })
             {
@@ -334,34 +339,34 @@ namespace NovemberForever.Town
                 mb.Prism("glass_screen", new Vector3(bx + 0.14f, top + 0.06f, z), 0.07f, 0.025f, 8);              // ashtrays
             r.Box("steel", bx - 0.05f, top + 0.06f, tapZ + 0.9f, bx + 0.07f, top + 0.2f, tapZ + 1.06f);           // napkins
             mb.Prism("glass_block", new Vector3(elbow + 0.3f, top + 0.06f, bz1 + 0.3f), 0.09f, 0.24f, 8);          // the jar of eggs
-            r.Anchor(r.P.Id, bx - 1.05f, r.MidZ, 90);
-            r.Anchor(r.P.Id + "_counter", bx + 1.5f, r.MidZ, 270);
+            r.Anchor(r.P.Id, bx - 1.05f, midZ, 90);
+            r.Anchor(r.P.Id + "_counter", bx + 1.5f, midZ, 270);
             r.Anchor(r.P.Id + "_stool", bx + 1.4f, bz0 + 1.4f, 270);
             // The corner by the far window: the cigarette machine.
             r.Prop("vending", r.X0 + 0.5f, bz1 + 1.45f, 90);
 
             // ---- The pool table at the back, under its own lamp ----
-            float tx = r.X1 - 3.4f, tz = r.Z0 + 3.0f;
-            r.Prop("pool_table", tx, tz, 3);
-            r.Box("bar_base", tx - 0.62f, ceil - 1.02f, tz - 0.2f, tx + 0.62f, ceil - 0.9f, tz + 0.2f);
-            r.Box("light", tx - 0.55f, ceil - 1.035f, tz - 0.14f, tx + 0.55f, ceil - 1.02f, tz + 0.14f);
-            mb.Beam("metal_dark", new Vector3(tx - 0.45f, ceil - 0.9f, tz), new Vector3(tx - 0.4f, ceil, tz), 0.02f);
-            mb.Beam("metal_dark", new Vector3(tx + 0.45f, ceil - 0.9f, tz), new Vector3(tx + 0.4f, ceil, tz), 0.02f);
+            float tx = r.X1 - 3.6f, tz = z0 + 1.75f;
+            r.Prop("pool_table", tx, tz, 93);
+            r.Box("bar_base", tx - 0.62f, ceil - 0.87f, tz - 0.2f, tx + 0.62f, ceil - 0.75f, tz + 0.2f);
+            r.Box("lamp_warm", tx - 0.55f, ceil - 0.885f, tz - 0.14f, tx + 0.55f, ceil - 0.87f, tz + 0.14f);
+            mb.Beam("metal_dark", new Vector3(tx - 0.45f, ceil - 0.75f, tz), new Vector3(tx - 0.4f, ceil, tz), 0.02f);
+            mb.Beam("metal_dark", new Vector3(tx + 0.45f, ceil - 0.75f, tz), new Vector3(tx + 0.4f, ceil, tz), 0.02f);
             r.Anchor(r.P.Id + "_pool", tx - 1.9f, tz, 90);
             // Cue rack on the side wall, one cue missing, one left leaning in the corner.
             r.Box("wood", r.X1 - 0.09f, 0.95f, tz - 0.5f, r.X1 - 0.035f, 1.03f, tz + 0.5f);
             r.Box("wood", r.X1 - 0.09f, 1.85f, tz - 0.5f, r.X1 - 0.035f, 1.93f, tz + 0.5f);
             foreach (float o in new[] { -0.35f, -0.12f, 0.33f })
                 mb.Beam("bar_top", new Vector3(r.X1 - 0.11f, 0.6f, tz + o), new Vector3(r.X1 - 0.1f, 2.05f, tz + o + 0.01f), 0.03f, 0.014f);
-            mb.Beam("bar_top", new Vector3(r.X1 - 0.5f, 0, r.Z0 + 0.35f), new Vector3(r.X1 - 0.08f, 1.44f, r.Z0 + 0.08f), 0.03f, 0.014f);
+            mb.Beam("bar_top", new Vector3(r.X1 - 0.5f, 0, z0 + 0.35f), new Vector3(r.X1 - 0.08f, 1.44f, z0 + 0.08f), 0.03f, 0.014f);
 
             // ---- Along the back wall: the jukebox, a game, the television, the door to the toilets ----
-            r.Prop("jukebox", r.X0 + 4.4f, r.Z0 + 0.5f, 4);
-            r.Prop("arcade", r.X0 + 5.6f, r.Z0 + 0.48f, -3);
+            r.Prop("jukebox", r.X0 + 4.4f, z0 + 0.5f, 4);
+            r.Prop("arcade", r.X0 + 5.6f, z0 + 0.48f, -3);
             float wcx = r.X0 + 8.55f;
-            r.Box("trim_dark", wcx - 0.52f, 0, r.Z0 + 0.035f, wcx + 0.52f, 2.12f, r.Z0 + 0.06f);
-            mb.PanelFront("door_flat", wcx - 0.45f, wcx + 0.45f, 0, 2.05f, r.Z0 + 0.065f);
-            r.Box("sign_white", wcx - 0.22f, 2.2f, r.Z0 + 0.035f, wcx + 0.2f, 2.34f, r.Z0 + 0.05f);
+            r.Box("trim_dark", wcx - 0.52f, 0, z0 + 0.035f, wcx + 0.52f, 2.12f, z0 + 0.06f);
+            mb.PanelFront("door_flat", wcx - 0.45f, wcx + 0.45f, 0, 2.05f, z0 + 0.065f);
+            r.Box("sign_white", wcx - 0.22f, 2.2f, z0 + 0.035f, wcx + 0.2f, 2.34f, z0 + 0.05f);
 
             // ---- Booths under the street windows, tables down the wall of the stair ----
             BarBooth(mb, dx + 2.2f, r.Z1 - 0.04f);
@@ -373,52 +378,62 @@ namespace NovemberForever.Town
             BarTable(mb, dx + 1.0f, r.Z1 - 3.7f, 24f, 0.12f);
             BarTable(mb, dx + 3.2f, r.Z1 - 5.0f, -11f, -0.2f);
             BarTable(mb, dx - 0.7f, r.Z1 - 5.3f, 38f, 0.05f);
-            // A waist-high wall with a drinks ledge fences off the pool table, under the beam, and two iron posts hold the beam up.
-            float pz = sz - 0.16f, px0 = dx + 1.3f;
-            r.Box("panelling", px0, 0, pz - 0.1f, sx - 0.1f, 1.08f, pz);
-            r.Box("bar_top", px0 - 0.04f, 1.08f, pz - 0.22f, sx - 0.1f, 1.13f, pz + 0.1f);
-            mb.Prism("metal_dark", new Vector3(px0 - 0.02f, 0, pz - 0.05f), 0.07f, ceil - 0.3f, 8);
+            // Two iron posts hold the beam up.
+            float pz = sz - 0.16f;
+            mb.Prism("metal_dark", new Vector3(dx + 1.3f, 0, pz - 0.05f), 0.07f, ceil - 0.3f, 8);
             mb.Prism("metal_dark", new Vector3(bx + 2.7f, 0, pz - 0.05f), 0.07f, ceil - 0.3f, 8);
-            foreach (float x in new[] { px0 + 0.7f, px0 + 2.1f, px0 + 2.3f })
-                mb.Prism(x > px0 + 2.2f ? "bottle_green" : "bottle_brown", new Vector3(x, 1.13f, pz - 0.07f), 0.033f, 0.2f, 6, 0.014f);
             // Coats on hooks by the door, a shelf of league trophies, an extinguisher nobody has checked.
             r.Box("booth_wood", sx - 0.16f, 1.62f, r.Z1 - 2.1f, sx - 0.13f, 1.7f, r.Z1 - 1.55f);
             r.Box("plain_dark", sx - 0.3f, 0.95f, r.Z1 - 2.0f, sx - 0.16f, 1.64f, r.Z1 - 1.72f);
             r.Box("booth_seat", sx - 0.27f, 1.05f, r.Z1 - 1.7f, sx - 0.16f, 1.62f, r.Z1 - 1.58f);
-            r.Box("booth_wood", r.X1 - 0.24f, 1.52f, r.Z0 + 0.5f, r.X1 - 0.035f, 1.55f, r.Z0 + 1.4f);
-            foreach (float o in new[] { 0.12f, 0.36f, 0.55f, 0.78f })
+            float shelf = r.X0 + 6.45f;
+            r.Box("booth_wood", shelf, 1.52f, z0 + 0.035f, shelf + 0.95f, 1.55f, z0 + 0.24f);
+            foreach (float o in new[] { 0.12f, 0.36f, 0.55f, 0.8f })
             {
-                mb.Prism("counter_top", new Vector3(r.X1 - 0.14f, 1.55f, r.Z0 + 0.5f + o), 0.05f, 0.05f, 6);
-                mb.Prism(o < 0.4f ? "sign_orange" : "steel", new Vector3(r.X1 - 0.14f, 1.6f, r.Z0 + 0.5f + o), 0.02f, 0.12f + o * 0.1f, 6, 0.045f);
+                mb.Prism("counter_top", new Vector3(shelf + o, 1.55f, z0 + 0.14f), 0.05f, 0.05f, 6);
+                mb.Prism(o < 0.4f ? "sign_orange" : "steel", new Vector3(shelf + o, 1.6f, z0 + 0.14f), 0.02f, 0.12f + o * 0.1f, 6, 0.045f);
             }
-            r.Box("sign_red", r.X0 + 5.95f, 0.5f, r.Z0 + 0.04f, r.X0 + 6.13f, 1.0f, r.Z0 + 0.2f);
-            r.Prop("payphone", sx - 0.32f, r.Z1 - 1.15f, 270);
+            r.Box("sign_red", r.X0 + 5.95f, 0.5f, z0 + 0.04f, r.X0 + 6.13f, 1.0f, z0 + 0.2f);
 
             // ---- On the walls, hung by eye ----
             float wallX = sx - 0.14f;
             Hung(mb, "poster_bar_league", true, wallX, r.Z1 - 2.9f, 1.78f, 0.62f, 0.62f, 2.5f, false);
             Hung(mb, "poster_bar_mirror", true, wallX, r.Z1 - 4.6f, 1.86f, 0.9f, 0.7f, -1.5f, false);
-            Hung(mb, "poster_beer", true, wallX, r.Z1 - 5.75f, 1.7f, 0.5f, 0.7f, 4f, false);
-            Hung(mb, "poster_bar_mill", true, r.X1 - 0.04f, sz - 1.2f, 1.8f, 0.8f, 0.8f, -3f, false);
-            Hung(mb, "poster_darts", false, r.Z0 + 0.04f, r.X1 - 1.1f, 1.72f, 0.8f, 0.8f, 0f, true);
-            Hung(mb, "poster_bar_board", false, r.Z0 + 0.04f, wcx + 1.35f, 1.75f, 0.85f, 0.85f, 2f, true);
+            Hung(mb, "poster_bar_mill", true, wallX, r.Z1 - 5.7f, 1.74f, 0.8f, 0.8f, -3f, false);
+            Hung(mb, "poster_darts", false, z0 + 0.04f, r.X1 - 1.1f, 1.72f, 0.8f, 0.8f, 0f, true);
+            Hung(mb, "poster_bar_board", false, z0 + 0.04f, wcx + 1.35f, 1.75f, 0.85f, 0.85f, 2f, true);
             Hung(mb, "poster_notice", false, r.Z1 - 0.045f, dx - 1.55f, 1.7f, 0.5f, 0.42f, -4f, false);
-            mb.PanelFront("neon_beer", r.X0 + 3.85f, r.X0 + 4.95f, 2.2f, 2.75f, r.Z0 + 0.045f);
+            mb.PanelFront("neon_beer", r.X0 + 3.85f, r.X0 + 4.95f, 2.2f, 2.75f, z0 + 0.045f);
             mb.PanelSide("neon_open", r.X0 + 0.045f, bz1 + 0.9f, bz1 + 1.9f, 1.95f, 2.45f, true);
 
             // ---- Small globe lights, put up where there was a joist to take them ----
             var globes = new[]
             {
-                new Vector2(bx + 0.7f, bz0 + 1.1f), new Vector2(bx + 0.8f, r.MidZ - 0.5f), new Vector2(bx + 0.65f, bz1 - 0.9f),
-                new Vector2(dx + 1.2f, r.Z1 - 2.4f), new Vector2(sx - 1.3f, r.Z1 - 4.1f), new Vector2(r.X0 + 6.3f, r.Z0 + 1.6f),
+                new Vector2(bx + 0.7f, bz0 + 1.1f), new Vector2(bx + 0.8f, midZ - 0.5f), new Vector2(bx + 0.65f, bz1 - 0.9f),
+                new Vector2(dx + 1.2f, r.Z1 - 2.4f), new Vector2(sx - 1.3f, r.Z1 - 4.1f), new Vector2(r.X0 + 6.3f, z0 + 1.6f),
             };
             foreach (var g in globes)
             {
                 mb.Box("metal_dark", new Vector3(g.x - 0.07f, ceil - 0.05f, g.y - 0.07f), new Vector3(g.x + 0.07f, ceil, g.y + 0.07f));
-                mb.Box("metal_dark", new Vector3(g.x - 0.015f, ceil - 0.16f, g.y - 0.015f), new Vector3(g.x + 0.015f, ceil - 0.05f, g.y + 0.015f));
-                mb.Prism("light", new Vector3(g.x, ceil - 0.36f, g.y), 0.13f, 0.2f, 8);
-                mb.Box("light", new Vector3(g.x - 0.09f, ceil - 0.37f, g.y - 0.09f), new Vector3(g.x + 0.09f, ceil - 0.355f, g.y + 0.09f));
+                mb.Box("metal_dark", new Vector3(g.x - 0.015f, ceil - 0.3f, g.y - 0.015f), new Vector3(g.x + 0.015f, ceil - 0.05f, g.y + 0.015f));
+                mb.Prism("metal_dark", new Vector3(g.x, ceil - 0.34f, g.y), 0.1f, 0.05f, 8, 0.05f);
+                mb.Prism("lamp_warm", new Vector3(g.x, ceil - 0.56f, g.y), 0.11f, 0.22f, 8, 0.17f);
+                mb.Box("lamp_warm", new Vector3(g.x - 0.075f, ceil - 0.57f, g.y - 0.075f), new Vector3(g.x + 0.075f, ceil - 0.555f, g.y + 0.075f));
             }
+
+            // ---- What the smoke and the damp have done to the plaster, and more on the walls than anyone remembers hanging ----
+            foreach (float x in new[] { r.X0 + 3.1f, r.X0 + 7.6f, r.X0 + 10.4f, r.X0 + 12.9f })
+                mb.PanelFront("wear_streak", x, x + 1.1f, dado + 0.05f, ceil, z0 + 0.012f);
+            foreach (float z in new[] { r.Z1 - 1.3f, r.Z1 - 3.9f, r.Z1 - 5.6f })
+                mb.PanelSide("wear_streak", sx - 0.112f, z - 0.55f, z + 0.55f, dado + 0.05f, ceil, false);
+            mb.PanelSide("wear_streak", r.X1 - 0.012f, z0 + 0.3f, z0 + 1.5f, dado + 0.05f, ceil, false);
+            foreach (float x in new[] { dx - 2.2f, dx + 1.2f, dx + 5.3f })
+                mb.PanelBack("wear_streak", x, x + 0.9f, dado + 0.05f, ceil, r.Z1 - 0.034f);
+            Hung(mb, "poster_calendar", false, z0 + 0.04f, r.X0 + 5.0f, 1.62f, 0.42f, 0.56f, -3f, true);
+            Hung(mb, "poster_prices", false, z0 + 0.04f, r.X1 - 2.3f, 1.8f, 0.5f, 0.6f, 5f, true);
+            Hung(mb, "poster_beer", false, r.Z1 - 0.045f, dx + 1.55f, 1.75f, 0.5f, 0.7f, 3f, false);
+            Hung(mb, "poster_bar_league", false, r.Z1 - 0.045f, dx + 5.75f, 1.8f, 0.5f, 0.5f, -6f, false);
+            Hung(mb, "poster_bar_mirror", true, r.X1 - 0.04f, z0 + 0.75f, 2.2f, 0.7f, 0.55f, 2f, false);
         }
 
         /// <summary>A booth under a street window: two high-backed dark wood benches, worn vinyl seats, a table between.</summary>
