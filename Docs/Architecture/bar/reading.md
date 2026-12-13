@@ -2,11 +2,11 @@
 
 **Story line.** A workingmen's saloon from about 1910, across from the mill it was named for. Hank has owned it for thirty years and lives over it. Nadia has been behind the bar since May. Dot is on the same stool at four sharp. The bar's future is being decided this fortnight.
 
-The room was built by another job ("Rebuild the bar from a real reference", `Assets/Town/Runtime/MillraceFront.cs`) after photographs: Jack's Bar for the street front, the Broadalbin Hotel bar for the inside. This reading describes that room as built, so that it can be judged as a base interior. Nothing in it was changed for this reading.
+The room was built by another job ("Rebuild the bar from a real reference", `Assets/Town/Runtime/MillraceFront.cs`) after photographs: Jack's Bar for the street front, the Broadalbin Hotel bar for the inside. Its first judging as a base interior failed (bar-1, bar-2). Jov chose to fix the layout and keep the look, so the layout below is the second version: the same materials, front, lamps and fittings, moved.
 
 ## The real plan it follows
 
-The long narrow saloon, doubled. A mill-town bar of this age took two shop units side by side:
+A double-fronted saloon: two shop units side by side, with a wall between them. Each room is deeper than a single long saloon is wide, so the bar room is broad, not narrow:
 - the **bar room**, with the bar down one long wall and the back bar and mirror behind it, booths down the other wall, the door at the street end;
 - the **second room** through a wide opening at the street end, first a "ladies' entrance" dining room, later the pool room;
 - **toilets and stock** across the back, behind a wall;
@@ -18,8 +18,8 @@ The building is 16 m by 12 m, two storeys, on the north side of Mill Street West
 
 | Room | Size (inside) | Notes |
 | --- | --- | --- |
-| Bar room | 9.6 m x 9.1 m | From the far side wall to the middle wall |
-| Pool room | 4.2 m x 9.1 m, widening to 5.6 m behind the stair | Through an opening 3.4 m wide at the street end |
+| Bar room | 9.0 m x 9.2 m | From the far side wall to the middle wall |
+| Pool room | 4.9 m x 9.2 m, widening to 6.3 m behind the stair | Through an opening 3.4 m wide at the street end |
 | Stair strip | 1.4 m x 6.25 m | Walled off, behind the steel street door. Hank's rooms are a later job |
 | Toilets and stock | 15 m x 2.3 m | Behind the back wall. Not built: one painted door leads to them |
 
@@ -33,18 +33,20 @@ The front wall's openings come from one list (`BarOpenings`) that both the stree
 - **The entry**, 1.9 m wide in the middle of the front, the recessed door.
 - **The steel door** at the other end of the front, outside only. It opens to the stair strip.
 - **The toilet door** in the back wall of the bar room: painted, shut.
+- **The stock room door**, marked PRIVATE, in the back wall at the end of the working side of the bar: painted, shut. Hank's ledger, the deliveries and the cellar stair are behind it.
 - **No back door and no back windows** in the room. The back 2.3 m of the building is behind a wall.
 
 ## How you move through it
 
-In at the middle of the front. The middle wall is on one side of you with its opening to the pool room, and the bar room is ahead and to the other side. The bar runs down the far side wall, 2.85 m out from it, with a short elbow at the street end. You get behind it round either end. Booths stand down the middle wall, facing the bar across the aisle, and one more is under the street window. The jukebox, a game and the toilet door are along the back wall.
+In at the middle of the front, and you are turned to the bar. The middle wall is beside you with its opening to the pool room. The bar runs 5.6 m down the far side wall with a short elbow at the street end, and you get behind it round that end. It stands 1.7 m off the back bar, not the 1 m of a real one, because the town's walking agent is 1 m across. Two booths stand on the middle wall and one under the street window, with two loose tables on the floor between the booths and the stools. The jukebox, a game and the toilet door are along the back wall. In the pool room the table runs front to back under its lamp, with 1.7 m either side.
 
 Anchors:
-- `bar`: behind the bar, at its middle, facing the room (Hank or Nadia);
+- `bar`: behind the bar, facing the room (Hank or Nadia), with the taps to one side of the line to `bar_counter`;
 - `bar_counter`: the customer's side, facing the bar;
 - `bar_stool`: at the stools toward the back end;
 - `bar_booth`: at the first booth on the middle wall;
-- `bar_pool`: beside the pool table.
+- `bar_pool`: at the street end of the pool table;
+- `bar_inside`: just in from the door, turned to the bar.
 
 The game still sends everyone at the Millrace to `bar`.
 
@@ -75,6 +77,6 @@ The game still sends everyone at the Millrace to `bar`.
 
 ## Known limits
 
-- The toilets, the stock room and Hank's stair are not built. They are a wall, a painted door and an empty strip.
-- The bar is under 4 m long, short for a room this size.
+- The toilets, the stock room and Hank's stair are not built. They are a wall, two painted doors and an empty strip.
+- The working side of the bar is wider than life, for the walking agent.
 - The stools, the pool table and the games are placed as props, not as loose furniture.
