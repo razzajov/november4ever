@@ -172,7 +172,8 @@ namespace NovemberForever.Town
         {
             var list = new List<Vector3>();
             int bays = Mathf.Max(2, Mathf.RoundToInt(r.P.Width / 3.4f));
-            float half = r.P.Width / bays * 0.5f - 0.35f;
+            float bw = r.P.Width / bays;
+            float half = bw * 0.5f - (r.P.Style == "civic" ? Mathf.Max(0.5f, bw * 0.5f - 0.75f) : 0.35f);     // as BuildingBuilder's bays
             foreach (var w in _windowBays)
             {
                 float a = r.X(w.x - half), b = r.X(w.x + half);
@@ -181,18 +182,21 @@ namespace NovemberForever.Town
             return list;
         }
 
-        /// <summary>A deep painted sill under each front window, at the outside's sill height (0.7 m), and the reveal either side.</summary>
+        /// <summary>A deep painted sill under each front window, at the outside's sill height (0.7 m, 0.9 m civic), and the reveal either side.</summary>
         static void WindowSills(Room r)
         {
+            float sill = FrontSill(r);
             foreach (var w in FrontGlass(r))
             {
-                r.Box("trim", w.x - 0.06f, 0.64f, r.Z1 - 0.16f, w.y + 0.06f, 0.7f, r.Z1 + 0.01f);
-                r.Box("trim_dark", w.x - 0.06f, 0.56f, r.Z1 - 0.03f, w.y + 0.06f, 0.64f, r.Z1 + 0.01f);
-                r.Box("trim", w.x - 0.08f, 0.7f, r.Z1 - 0.05f, w.x, w.z, r.Z1 + 0.01f);
-                r.Box("trim", w.y, 0.7f, r.Z1 - 0.05f, w.y + 0.08f, w.z, r.Z1 + 0.01f);
+                r.Box("trim", w.x - 0.06f, sill - 0.06f, r.Z1 - 0.16f, w.y + 0.06f, sill, r.Z1 + 0.01f);
+                r.Box("trim_dark", w.x - 0.06f, sill - 0.14f, r.Z1 - 0.03f, w.y + 0.06f, sill - 0.06f, r.Z1 + 0.01f);
+                r.Box("trim", w.x - 0.08f, sill, r.Z1 - 0.05f, w.x, w.z, r.Z1 + 0.01f);
+                r.Box("trim", w.y, sill, r.Z1 - 0.05f, w.y + 0.08f, w.z, r.Z1 + 0.01f);
                 r.Box("trim", w.x - 0.08f, w.z, r.Z1 - 0.05f, w.y + 0.08f, w.z + 0.08f, r.Z1 + 0.01f);
             }
         }
+
+        static float FrontSill(Room r) { return r.P.Style == "civic" ? 0.9f : 0.7f; }
 
         /// <summary>A cast-iron column radiator standing on its feet against a wall that runs along x, with its pipe down into the floor.</summary>
         static void Radiator(Room r, float x0, float x1, float zWall, float dir, string mat = "metal")
@@ -228,6 +232,13 @@ namespace NovemberForever.Town
                     float side = p.BackDoor > 0f ? -1f : 1f, hw = p.Width * 0.5f;
                     float x = Mathf.Clamp(p.BackDoor + side * 9.3f, -hw + 1.2f, hw - 1.2f);
                     return new List<Vector4> { new Vector4(x - 0.55f, x + 0.55f, 1.4f, 2.4f) };
+                }
+                case "annex":
+                {
+                    // One over the deputy's desk and one in the clinic, either side of the hall (AnnexPlan).
+                    var a = AnnexPlan(p);
+                    float xd = (a.x + a.y) * 0.5f + 0.3f, xc = (a.z + a.w) * 0.5f;
+                    return new List<Vector4> { new Vector4(xd - 0.7f, xd + 0.7f, 1.0f, 2.4f), new Vector4(xc - 0.7f, xc + 0.7f, 1.2f, 2.4f) };
                 }
             }
             return null;
@@ -848,44 +859,250 @@ namespace NovemberForever.Town
             r.Anchor(p.Id + "_back", wx, r.Z0 + 1.45f, 180);
         }
 
-        // ---- Corbin County Annex: the counter, the waiting chairs, and the clinic room ----
+        // ---- Corbin County Annex ----
+        // The county's satellite office, built in 1962 in stone with a second floor of county offices that has been shut
+        // since the cuts. A small civic building on the standard double-loaded plan: a vestibule, then a hall straight
+        // through from the street door to the car-park door at the back. On one side of the hall, the clerk's office
+        // behind its counter, with the deputy's room and the records vault at the back; on the other, the board room at
+        // the front, and a cross corridor at the back to the clinic and the stair. Later decades put security glass on the
+        // counter, a sink and a locked fridge into an old office for the nurse, and carpet tiles over the office's
+        // asphalt tile. See Docs/Architecture/annex/reading.md.
+
+        /// <summary>The Annex's plan along x, in building x: the deputy's room (x..y) and the clinic (z..w).</summary>
+        public static Vector4 AnnexPlan(BuildingPlan p)
+        {
+            float hw = p.Width * 0.5f, hc = p.Doors.Count > 0 ? p.Doors[0] : 0f;
+            float x0 = -hw + Wall, hx0 = hc - 2.1f, hx1 = hc + 2.1f;
+            return new Vector4(x0 + 3.1f, hx0, hx1, hx1 + 3.7f);
+        }
 
         static void Annex(Room r)
         {
-            float xp = r.X1 - 5.2f, zc = r.Z1 - 4.4f;
-            // Clinic: a room in the east corner with its doorway toward the front.
-            r.Box("wall_green", xp - 0.07f, 0, r.Z0, xp + 0.07f, r.Ceil, r.Z1 - 3.4f);
-            r.Box("wall_green", xp, 0, r.Z1 - 3.47f, r.X1 - 1.4f, r.Ceil, r.Z1 - 3.33f);
-            // Its door: a wide one, for a wheelchair, under a lintel.
-            r.Box("wall_green", r.X1 - 1.4f, 2.2f, r.Z1 - 3.47f, r.X1, r.Ceil, r.Z1 - 3.33f);
-            r.HangDoor(r.X1 - 0.7f, r.Z1 - 3.4f, 0, 1.18f, 2.17f);
-            r.Prop("exam_table", r.X1 - 0.6f, r.Z0 + 2.2f, 270);
-            r.Prop("office_desk", xp + 1.0f, r.Z0 + 0.6f, 0);
-            r.Prop("filing_cabinet", xp + 2.4f, r.Z0 + 0.4f, 0);
-            r.PanelSide("poster_health", xp + 0.08f, r.Z0 + 3.0f, r.Z0 + 3.9f, 1.2f, 2.1f, true);
-            r.Anchor("clinic", xp + 1.3f, r.Z0 + 2.0f, 180);
-            r.Anchor("clinic_patient", r.X1 - 1.6f, r.Z0 + 2.2f, 90);
-            r.Anchor("clinic_door", r.X1 - 0.75f, r.Z1 - 2.4f, 180);
-            // Public counter across the west part, a gap at the wall for staff.
-            Counter(r, r.X0 + 1.3f, zc - 0.3f, xp - 0.07f, zc + 0.3f, "wood");
-            r.Box("glass_screen", r.X0 + 1.3f, 1.05f, zc - 0.02f, xp - 0.07f, 1.12f, zc + 0.02f);
-            for (float x = r.X0 + 1.3f; x <= xp; x += 1.5f) r.Box("trim_dark", x - 0.03f, 1.05f, zc - 0.03f, x + 0.03f, 2.0f, zc + 0.03f);
-            r.Box("trim_dark", r.X0 + 1.3f, 1.97f, zc - 0.03f, xp - 0.07f, 2.03f, zc + 0.03f);
-            float cmid = (r.X0 + 1.3f + xp) * 0.5f;
-            r.Prop("office_desk", r.X0 + 2.6f, r.Z0 + 0.6f, 0);
-            r.Prop("office_desk", r.X0 + 5.2f, r.Z0 + 0.6f, 0);
-            for (float x = r.X0 + 7.2f; x < xp - 0.5f; x += 0.55f) if (!NearBackDoor(r, x, 1.0f)) r.Prop("filing_cabinet", x, r.Z0 + 0.4f, 0);
-            r.PanelFront("poster_calendar", r.X0 + 3.6f, r.X0 + 4.3f, 1.3f, 2.2f, r.Z0 + 0.02f);
-            r.Anchor(r.P.Id, cmid, zc - 1.0f, 0);
-            r.Anchor(r.P.Id + "_counter", cmid, zc + 1.2f, 180);
-            // Waiting chairs under the front windows, away from the door.
-            float side = r.Door > cmid ? -1f : 1f;
-            float wx = Mathf.Clamp(r.Door + side * 3.6f, r.X0 + 1.6f, xp - 1.6f);
-            r.Prop("waiting_chairs", wx, r.Z1 - 0.45f, 180);
-            r.Prop("water_cooler", r.X0 + 0.4f, r.Z1 - 0.5f, 90);
-            r.Prop("plant", xp - 0.6f, zc + 0.9f, 0);
-            r.PanelSide("poster_notice", r.X0 + 0.02f, zc + 1.2f, zc + 2.4f, 1.2f, 2.1f, true);
-            r.Anchor(r.P.Id + "_waiting", wx, r.Z1 - 1.3f, 180);
+            var p = r.P;
+            r.OwnLights = true;
+            var plan = AnnexPlan(p);
+            float hc = r.X(r.Door), hx0 = hc - 2.1f, hx1 = hc + 2.1f;     // the hall, on the street door's line
+            float zV = r.Z1 - 1.9f;                                        // the vestibule's inner screen
+            float zB = r.Z0 + 3.2f, zG1 = zB + 1.5f, zC1 = zV - 0.4f;      // west: back rooms, the counter's gate, the counter
+            float zCl = r.Z0 + 3.8f, zBr = zCl + 2.1f, xCl1 = plan.w;      // east: clinic and stair, the corridor, the board room
+            float xVault = r.X0 + 2.8f, xDep0 = plan.x;
+            const float T = 0.06f;                                         // half a stud partition
+
+            // ---- The hall: asphalt tile, the vestibule screen, the drinking fountain, the waiting bench ----
+            r.QuadFacing("lino", new Vector3(hx0, 0.006f, r.Z0), new Vector3(hx0, 0.006f, r.Z1), new Vector3(hx1, 0.006f, r.Z1), new Vector3(hx1, 0.006f, r.Z0), Vector3.up);
+            r.QuadFacing("lino", new Vector3(hx1, 0.006f, zCl), new Vector3(hx1, 0.006f, zBr), new Vector3(r.X1, 0.006f, zBr), new Vector3(r.X1, 0.006f, zCl), Vector3.up);
+            r.QuadFacing("carpet_brown", new Vector3(hc - 1.3f, 0.009f, zV + 0.2f), new Vector3(hc - 1.3f, 0.009f, r.Z1 - 0.1f), new Vector3(hc + 1.3f, 0.009f, r.Z1 - 0.1f), new Vector3(hc + 1.3f, 0.009f, zV + 0.2f), Vector3.up);
+            r.QuadFacing("wear_base", new Vector3(hc - 0.8f, 0.008f, r.Z0 + 0.1f), new Vector3(hc - 0.8f, 0.008f, zV), new Vector3(hc + 0.8f, 0.008f, zV), new Vector3(hc + 0.8f, 0.008f, r.Z0 + 0.1f), Vector3.up);
+            // The vestibule's inner screen: aluminium and glass across the hall, a pair of doors in the middle.
+            float vd0 = hc - 0.85f, vd1 = hc + 0.85f;
+            foreach (var seg in new[] { new Vector2(hx0, vd0), new Vector2(vd1, hx1) })
+            {
+                r.Box("metal", seg.x, 0, zV - 0.04f, seg.y, 0.3f, zV + 0.04f);
+                r.Box("glass_screen", seg.x, 0.3f, zV - 0.01f, seg.y, 2.2f, zV + 0.01f);
+                for (float x = seg.x; x <= seg.y + 0.01f; x += (seg.y - seg.x) * 0.5f) r.Box("metal", x - 0.03f, 0.3f, zV - 0.04f, x + 0.03f, 2.2f, zV + 0.04f);
+            }
+            r.Box("metal", hx0, 2.2f, zV - 0.04f, hx1, 2.28f, zV + 0.04f);
+            r.Box("glass_screen", hx0, 2.28f, zV - 0.01f, hx1, 2.6f, zV + 0.01f);
+            r.Box("partition", hx0, 2.6f, zV - T, hx1, r.Ceil, zV + T);
+            r.HangDoor(hc, zV, 0, vd1 - vd0, 2.2f, "door_shop");
+            // The drinking fountain let into the office wall near the back, stainless, at the height of 1962.
+            float fz = r.Z0 + 1.6f;
+            r.Box("partition", hx0 + T, 0, fz - 0.45f, hx0 + 0.16f, r.Ceil, fz - 0.4f);
+            r.Box("partition", hx0 + T, 0, fz + 0.4f, hx0 + 0.16f, r.Ceil, fz + 0.45f);
+            r.Box("metal", hx0 + T, 0.75f, fz - 0.3f, hx0 + 0.42f, 0.95f, fz + 0.3f);
+            r.Box("metal_dark", hx0 + 0.1f, 0.95f, fz - 0.2f, hx0 + 0.36f, 0.96f, fz + 0.2f);
+            r.Box("metal", hx0 + T, 0.1f, fz - 0.04f, hx0 + 0.12f, 0.75f, fz + 0.04f);
+            // The waiting bench down the clinic's wall, for the clinic and the probation check-ins; the notice board.
+            r.Prop("waiting_chairs", hx1 - 0.31f, r.Z0 + 1.9f, 270);
+            r.PanelSide("poster_notice", hx1 - T - 0.01f, r.Z0 + 1.2f, r.Z0 + 2.6f, 1.25f, 2.1f, false);
+            r.PanelSide("poster_calendar", hx0 + T + 0.01f, zC1 + 0.2f, zV - 0.25f, 1.3f, 2.0f, true);
+            r.Anchor(p.Id + "_waiting", hx1 - 1.1f, r.Z0 + 1.9f, 270);
+
+            // ---- West: the clerk's office behind the counter ----
+            // The hall's west wall: the deputy's room, then the counter's gate, the counter, a short wall to the front.
+            r.Box("partition", hx0 - T, 0, r.Z0, hx0 + T, r.Ceil, zB);
+            r.Box("partition", hx0 - T, 2.2f, zB, hx0 + T, r.Ceil, zC1);
+            r.Box("partition", hx0 - T, 0, zC1, hx0 + T, r.Ceil, r.Z1);
+            r.Box("trim_dark", hx0 + T, 0, r.Z0, hx0 + T + 0.02f, 0.1f, zB);
+            r.Box("trim_dark", hx0 + T, 0, zC1, hx0 + T + 0.02f, 0.1f, zV);
+            r.Box("trim_dark", hx0 - T - 0.04f, 2.16f, zB, hx0 + T + 0.04f, 2.22f, zC1);
+            // A pair of waist-high gates for staff, the way through to the office.
+            r.HangDoor(hx0, (zB + zG1) * 0.5f, 90, zG1 - zB, 1.0f, "door_flat");
+            // The counter: walnut, 1962, with a kick plinth and a brass edge; security glass on it since 2002, with a
+            // slot along the bottom for papers and a round speaking grille at each place.
+            float cx0 = hx0 - 0.65f;
+            r.Box("wood", cx0, 0.1f, zG1, hx0, 1.0f, zC1);
+            r.Box("trim_dark", hx0, 0, zG1, hx0 + 0.03f, 0.1f, zC1);
+            r.Box("counter_top", cx0 - 0.04f, 1.0f, zG1, hx0 + 0.06f, 1.05f, zC1);
+            r.Box("metal", hx0 + 0.04f, 1.0f, zG1, hx0 + 0.065f, 1.05f, zC1);
+            float gx = hx0 - 0.25f;
+            int places = Mathf.Max(2, Mathf.RoundToInt((zC1 - zG1) / 1.5f));
+            float pw = (zC1 - zG1) / places;
+            for (int i = 0; i <= places; i++)
+            {
+                float z = zG1 + i * pw;
+                r.Box("metal", gx - 0.03f, 1.05f, z - 0.03f, gx + 0.03f, 2.16f, z + 0.03f);
+            }
+            r.Box("glass_screen", gx - 0.01f, 1.15f, zG1, gx + 0.01f, 2.16f, zC1);
+            for (int i = 0; i < places; i++)
+            {
+                float z = zG1 + (i + 0.5f) * pw;
+                r.Box("metal", gx - 0.015f, 1.38f, z - 0.07f, gx + 0.015f, 1.52f, z + 0.07f);
+            }
+            float zChloe = zG1 + pw * 0.5f;
+            r.Anchor(p.Id, hx0 - 0.95f, zChloe, 90);                                  // Chloe, at her window
+            r.Anchor(p.Id + "_counter", hx0 + 0.85f, zChloe, 270);
+            // Behind the counter: her desk, the clerks' desks facing the counter, files down the outside wall.
+            r.Prop("office_desk", hx0 - 2.7f, zChloe + 0.3f, 270);
+            r.Prop("office_desk", hx0 - 2.7f, zChloe + pw + 0.3f, 270);
+            r.Prop("office_desk", r.X0 + 1.7f, zG1 + 1.2f, 90);
+            for (float z = zB + 0.6f; z < r.Z1 - 1.4f; z += 0.55f)
+                if (z < zG1 + 0.4f || z > zG1 + 2.0f) r.Prop("filing_cabinet", r.X0 + 0.3f, z, 90);
+            r.PanelSide("poster_calendar", r.X0 + 0.01f, zG1 + 0.6f, zG1 + 1.8f, 1.3f, 2.1f, true);
+            r.Box("wood", r.X0 + 0.01f, 2.3f, zC1 - 0.4f, r.X0 + 0.05f, 2.55f, zC1 - 0.15f);          // the clock
+            // Carpet tiles laid over the office's asphalt tile in the nineties, a seam showing where they meet the hall.
+            r.QuadFacing("carpet_blue", new Vector3(r.X0, 0.007f, zB), new Vector3(r.X0, 0.007f, r.Z1), new Vector3(cx0, 0.007f, r.Z1), new Vector3(cx0, 0.007f, zB), Vector3.up);
+
+            // ---- The back strip: the records vault and the deputy's room ----
+            // The vault: poured concrete, a steel door standing open on the office in office hours.
+            float vd = r.X0 + 0.7f, vw = 1.2f;
+            r.Box("concrete", r.X0, 0, zB - 0.3f, vd, r.Ceil, zB);
+            r.Box("concrete", vd + vw, 0, zB - 0.3f, xVault + 0.3f, r.Ceil, zB);
+            r.Box("concrete", vd, 2.1f, zB - 0.3f, vd + vw, r.Ceil, zB);
+            r.Box("concrete", xVault, 0, r.Z0, xVault + 0.3f, r.Ceil, zB - 0.3f);
+            r.QuadFacing("concrete_floor", new Vector3(r.X0, 0.008f, r.Z0), new Vector3(r.X0, 0.008f, zB - 0.3f), new Vector3(xVault, 0.008f, zB - 0.3f), new Vector3(xVault, 0.008f, r.Z0), Vector3.up);
+            r.Box("metal_dark", vd - 0.08f, 0, zB, vd, 2.18f, zB + 0.04f);
+            r.Box("metal_dark", vd + vw, 0, zB, vd + vw + 0.08f, 2.18f, zB + 0.04f);
+            r.Box("metal_dark", vd - 0.08f, 2.1f, zB, vd + vw + 0.08f, 2.18f, zB + 0.04f);
+            r.Box("metal_dark", vd + vw + 0.08f, 0.02f, zB + 0.05f, vd + vw + 0.34f, 2.08f, zB + 1.2f);    // the door, swung open
+            r.Prism("metal", new Vector3(vd + vw + 0.34f, 1.2f, zB + 0.6f), 0.16f, 0.03f, 8);
+            r.Box("metal", vd + vw + 0.34f, 0.9f, zB + 0.25f, vd + vw + 0.4f, 0.96f, zB + 0.95f);
+            // Deed books on steel shelving round the vault, in their canvas spines.
+            for (int k = 0; k < 5; k++)
+            {
+                float y = 0.15f + k * 0.42f;
+                r.Box("metal", r.X0 + 0.02f, y, r.Z0 + 0.02f, xVault - 0.02f, y + 0.03f, r.Z0 + 0.42f);
+                r.Box("metal", r.X0 + 0.02f, y, r.Z0 + 0.42f, r.X0 + 0.42f, y + 0.03f, zB - 0.32f);
+            }
+            r.PanelFront("books", r.X0 + 0.02f, xVault - 0.02f, 0.18f, 2.2f, r.Z0 + 0.4f, 3f, 5f);
+            r.PanelSide("books", r.X0 + 0.4f, r.Z0 + 0.42f, zB - 0.32f, 0.18f, 2.2f, true, 2f);
+            r.Box("metal_dark", r.X0 + 1.4f, r.Ceil - 0.5f, r.Z0 + 1.5f, r.X0 + 1.42f, r.Ceil, r.Z0 + 1.52f);
+            r.Box("light", r.X0 + 1.35f, r.Ceil - 0.6f, r.Z0 + 1.45f, r.X0 + 1.47f, r.Ceil - 0.5f, r.Z0 + 1.57f);
+            r.Light("pendant", r.X0 + 1.41f, r.Ceil - 0.65f, r.Z0 + 1.51f);
+            // The deputy's room: a partition glazed above the dado, so the office can see whether she is in.
+            float dd1 = hx0 - 0.45f, dd0 = dd1 - 1.7f;
+            r.Box("partition", xDep0 - 0.3f, 0, zB - T, dd0, 1.0f, zB + T);
+            r.Box("partition", dd1, 0, zB - T, hx0, 1.0f, zB + T);
+            r.Box("partition", xDep0 - 0.3f, 2.1f, zB - T, hx0, r.Ceil, zB + T);
+            foreach (var seg in new[] { new Vector2(xDep0, dd0), new Vector2(dd1, hx0 - T) })
+            {
+                r.Box("glass_screen", seg.x, 1.0f, zB - 0.01f, seg.y, 2.1f, zB + 0.01f);
+                r.Box("trim_dark", seg.x, 0.98f, zB - T - 0.02f, seg.y, 1.03f, zB + T + 0.02f);
+            }
+            r.Box("trim_dark", dd0 - 0.06f, 0, zB - T - 0.02f, dd0, 2.16f, zB + T + 0.02f);
+            r.Box("trim_dark", dd1, 0, zB - T - 0.02f, dd1 + 0.06f, 2.16f, zB + T + 0.02f);
+            r.HangDoor((dd0 + dd1) * 0.5f, zB, 0, dd1 - dd0, 2.1f);
+            BackWindows(r);
+            var glass = BackGlass(p);
+            float dwx = r.X((glass[0].x + glass[0].y) * 0.5f), cwx = r.X((glass[1].x + glass[1].y) * 0.5f);
+            r.Prop("office_desk", dwx, r.Z0 + 0.6f, 0);
+            r.Prop("filing_cabinet", xDep0 + 0.35f, r.Z0 + 0.4f, 0);
+            r.Box("metal_dark", xDep0 + 0.02f, 0, r.Z0 + 1.0f, xDep0 + 0.5f, 1.85f, r.Z0 + 1.6f);          // the gun locker
+            r.Box("metal", xDep0 + 0.5f, 0.9f, r.Z0 + 1.28f, xDep0 + 0.51f, 1.0f, r.Z0 + 1.32f);
+            r.Box("metal_dark", dwx + 0.35f, 0.76f, r.Z0 + 0.3f, dwx + 0.65f, 0.88f, r.Z0 + 0.52f);        // the radio set
+            r.Box("metal_dark", dwx + 0.48f, 0.88f, r.Z0 + 0.4f, dwx + 0.5f, 1.2f, r.Z0 + 0.42f);
+            r.PanelSide("poster_notice", xDep0 + 0.01f, r.Z0 + 1.9f, r.Z0 + 2.9f, 1.2f, 2.0f, true);
+            r.Light("lamp", dwx - 0.4f, 1.15f, r.Z0 + 0.45f);
+            r.Anchor(p.Id + "_deputy", dwx, r.Z0 + 1.45f, 180);
+
+            // ---- East: the clinic, the stair, the corridor, the board room ----
+            r.Box("partition", hx1 - T, 0, r.Z0, hx1 + T, r.Ceil, zCl);
+            r.Box("partition", hx1 - T, 2.2f, zCl, hx1 + T, r.Ceil, zBr);
+            float bd0 = (zBr + zV) * 0.5f - 0.85f, bd1 = bd0 + 1.7f;
+            r.Box("partition", hx1 - T, 0, zBr, hx1 + T, r.Ceil, bd0);
+            r.Box("partition", hx1 - T, 2.2f, bd0, hx1 + T, r.Ceil, bd1);
+            r.Box("partition", hx1 - T, 0, bd1, hx1 + T, r.Ceil, r.Z1);
+            r.HangDoor(hx1, (bd0 + bd1) * 0.5f, 90, bd1 - bd0, 2.2f);
+            r.Box("trim_dark", hx1 - T - 0.02f, 0, r.Z0, hx1 - T, 0.1f, zCl);
+            r.Box("trim_dark", hx1 - T - 0.02f, 0, zBr, hx1 - T, 0.1f, bd0);
+            r.Box("trim_dark", hx1 - T - 0.02f, 0, bd1, hx1 - T, 0.1f, zV);
+            r.Box("partition", hx1, 0, zBr - T, r.X1, r.Ceil, zBr + T);
+            // The clinic: a front wall with its door to the corridor, the stair hall beside it.
+            float cd0 = (hx1 + xCl1) * 0.5f - 0.85f, cd1 = cd0 + 1.7f;
+            r.Box("partition", hx1, 0, zCl - T, cd0, r.Ceil, zCl + T);
+            r.Box("partition", cd1, 0, zCl - T, xCl1, r.Ceil, zCl + T);
+            r.Box("partition", cd0, 2.2f, zCl - T, cd1, r.Ceil, zCl + T);
+            r.HangDoor((cd0 + cd1) * 0.5f, zCl, 0, cd1 - cd0, 2.2f);
+            r.Box("partition", xCl1 - T, 0, r.Z0, xCl1 + T, r.Ceil, zCl + T);
+            r.QuadFacing("lino", new Vector3(hx1, 0.007f, r.Z0), new Vector3(hx1, 0.007f, zCl), new Vector3(xCl1, 0.007f, zCl), new Vector3(xCl1, 0.007f, r.Z0), Vector3.up);
+            // The nurse's things: the sink put in on a run of cabinets, its pipes boxed in up the corner; the fridge
+            // with a hasp and padlock for the vaccines; the beam scale; the couch with its curtain on a rail.
+            r.Box("counter", hx1 + T, 0, r.Z0 + 0.3f, hx1 + 0.66f, 0.9f, r.Z0 + 1.7f);
+            r.Box("counter_top", hx1 + T, 0.9f, r.Z0 + 0.28f, hx1 + 0.68f, 0.93f, r.Z0 + 1.72f);
+            r.Box("metal", hx1 + 0.15f, 0.8f, r.Z0 + 0.7f, hx1 + 0.55f, 0.931f, r.Z0 + 1.2f);
+            r.Box("metal", hx1 + 0.1f, 0.93f, r.Z0 + 0.93f, hx1 + 0.14f, 1.2f, r.Z0 + 0.97f);
+            r.Box("partition", hx1 + T, 0, r.Z0, hx1 + 0.3f, r.Ceil, r.Z0 + 0.3f);
+            r.Box("paint_white", hx1 + T, 1.25f, r.Z0 + 1.0f, hx1 + 0.2f, 1.6f, r.Z0 + 1.35f);
+            r.Box("paint_white", hx1 + T, 0, r.Z0 + 1.75f, hx1 + 0.66f, 0.85f, r.Z0 + 2.35f);
+            r.Box("metal_dark", hx1 + 0.66f, 0.6f, r.Z0 + 2.25f, hx1 + 0.68f, 0.7f, r.Z0 + 2.3f);
+            r.Box("metal", hx1 + 0.3f, 0, r.Z0 + 2.75f, hx1 + 0.7f, 0.06f, r.Z0 + 3.15f);
+            r.Box("metal", hx1 + 0.47f, 0.06f, r.Z0 + 3.06f, hx1 + 0.53f, 1.55f, r.Z0 + 3.12f);
+            r.Box("metal_dark", hx1 + 0.3f, 1.4f, r.Z0 + 3.06f, hx1 + 0.75f, 1.44f, r.Z0 + 3.12f);
+            r.Prop("exam_table", xCl1 - 0.55f, r.Z0 + 1.7f, 270);
+            r.Box("metal", xCl1 - 1.2f, 2.2f, r.Z0 + 0.4f, xCl1 - 1.17f, 2.23f, r.Z0 + 3.0f);
+            r.QuadFacing("upholstery", new Vector3(xCl1 - 1.185f, 0.4f, r.Z0 + 2.4f), new Vector3(xCl1 - 1.185f, 2.2f, r.Z0 + 2.4f), new Vector3(xCl1 - 1.185f, 2.2f, r.Z0 + 3.0f), new Vector3(xCl1 - 1.185f, 0.4f, r.Z0 + 3.0f), Vector3.left);
+            r.Prop("office_desk", cwx - 0.4f, r.Z0 + 0.6f, 0);
+            r.PanelSide("poster_health", xCl1 - T - 0.01f, r.Z0 + 2.5f, zCl - 0.3f, 1.2f, 2.1f, false);
+            r.Anchor(p.Id + "_clinic", cwx - 0.4f, r.Z0 + 1.45f, 180);
+            r.Anchor(p.Id + "_clinic_patient", xCl1 - 1.6f, r.Z0 + 2.6f, 90);
+            // The stair to the shut offices upstairs: a dog-leg, the first flight back from the corridor, a half
+            // landing, the second flight forward; it stops a riser short of the floor above, where its well will be.
+            float s0 = xCl1 + T, s1 = s0 + 1.3f, s3 = r.X1, s2 = s3 - 1.3f, zl = r.Z0 + 1.3f;
+            int n = 0;
+            for (float z = zCl - 0.15f; z - Run >= zl - 0.01f; z -= Run, n++)
+                r.Box("wood", s0, 0, z - Run, s1, (n + 1) * Rise, z);
+            float land = (n + 1) * Rise;
+            r.Box("wood", s0, 0, r.Z0, s3, land, zl);
+            for (float z = zl; z + Run <= zCl + 0.01f; z += Run)
+            {
+                n++;
+                if ((n + 2) * Rise > r.Ceil) break;
+                r.Box("wood", s2, 0, z, s3, (n + 1) * Rise, z + Run);
+            }
+            r.Box("partition", s1, 0, zl, s2, land + 0.9f, zCl - 0.15f);
+            r.Beam("metal_dark", new Vector3(s1 - 0.03f, 0.9f, zCl - 0.15f), new Vector3(s1 - 0.03f, land + 0.9f, zl), 0.04f);
+            // The corridor: chairs along the board room's wall for the clinic, a fire extinguisher at the end.
+            r.Prop("waiting_chairs", (hx1 + cd0) * 0.5f + 0.6f, zBr - 0.31f, 180);
+            r.Box("paint_red_faded", r.X1 - 0.18f, 0.9f, zBr - 0.6f, r.X1 - 0.02f, 1.45f, zBr - 0.45f);
+            // The board room: the board's table across the far end under the county seal, stacking chairs in rows.
+            r.Box("wood", r.X1 - 1.6f, 0.72f, zBr + 0.9f, r.X1 - 0.8f, 0.77f, r.Z1 - 1.2f);
+            foreach (float z in new[] { zBr + 1.0f, r.Z1 - 1.3f })
+                foreach (float x in new[] { r.X1 - 1.55f, r.X1 - 0.85f })
+                    r.Box("metal_dark", x - 0.03f, 0, z - 0.03f, x + 0.03f, 0.72f, z + 0.03f);
+            r.PanelSide("poster_notice", r.X1 - 0.02f, (zBr + r.Z1) * 0.5f - 0.5f, (zBr + r.Z1) * 0.5f + 0.5f, 1.3f, 2.3f, false);
+            r.Beam("metal", new Vector3(r.X1 - 0.3f, 0, r.Z1 - 0.5f), new Vector3(r.X1 - 0.3f, 2.4f, r.Z1 - 0.5f), 0.04f);
+            r.Box("paint_white", r.X1 - 0.29f, 1.6f, r.Z1 - 0.5f, r.X1 - 0.27f, 2.35f, r.Z1 + 0.0f - 0.02f);
+            r.Box("paint_red_faded", r.X1 - 0.295f, 1.6f, r.Z1 - 0.5f, r.X1 - 0.29f, 2.35f, r.Z1 - 0.3f);
+            float bm = (zBr + r.Z1) * 0.5f;
+            foreach (float x in new[] { hx1 + 2.0f, hx1 + 3.2f })
+                foreach (float o in new[] { -1.05f, 1.05f })
+                    r.Prop("waiting_chairs", x, bm + o, 90);
+            r.Anchor(p.Id + "_board", hx1 + 1.0f, bm, 90);
+            WindowSills(r);
+            foreach (var w in FrontGlass(r)) Radiator(r, w.x + 0.1f, w.y - 0.1f, r.Z1, -1f);
+
+            // ---- Lights: troffers in the tile ceiling, one dead in the office, one ticking in the hall ----
+            foreach (float z in new[] { r.Z0 + 1.8f, (zB + zV) * 0.5f, zV - 0.9f }) Troffer(r, hc, z, r.Ceil, true, false, true);
+            foreach (float x in new[] { (r.X0 + cx0) * 0.5f - 1.2f, (r.X0 + cx0) * 0.5f + 1.2f })
+                foreach (float z in new[] { zG1 + 0.6f, r.Z1 - 2.0f })
+                    Troffer(r, x, z, r.Ceil, !(x < hc - 4f && z > zG1 + 1f), false, true);
+            Troffer(r, (xDep0 + hx0) * 0.5f, r.Z0 + 1.9f, r.Ceil, true, true, true);
+            Troffer(r, (hx1 + xCl1) * 0.5f, r.Z0 + 2.0f, r.Ceil, true, true, true);
+            Troffer(r, (hx1 + r.X1) * 0.5f, (zCl + zBr) * 0.5f, r.Ceil, true, true, true);
+            Troffer(r, (s0 + s3) * 0.5f, r.Z0 + 2.5f, r.Ceil, false, true, true);
+            foreach (float x in new[] { hx1 + 1.6f, r.X1 - 1.6f })
+                foreach (float z in new[] { zBr + 1.6f, r.Z1 - 1.6f })
+                    Troffer(r, x, z, r.Ceil, true, false, true);
         }
 
         // ---- Sunny's Corner Market ----
