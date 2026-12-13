@@ -1,11 +1,11 @@
-Error and exception lines in the Unity logs of the twenty-third build (9b2363b) (case-insensitive match on "error" or "exception").
+Error and exception lines in the Unity logs of the twenty-fourth build (f13f2a7) (case-insensitive match on "error" or "exception").
 
-verify23.log: 1 line(s)
+verify24.log: 1 line(s)
   [Licensing::Module] Error: Access token is unavailable; failed to update
 
-shots23.log: 1 line(s)
+shots24.log: 1 line(s)
   [Licensing::Module] Error: Access token is unavailable; failed to update
 
-pilot23.log: 1 line(s)
+pilot24.log: 1 line(s)
   [Licensing::Module] Error: Access token is unavailable; failed to update
 
