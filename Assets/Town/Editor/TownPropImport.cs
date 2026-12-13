@@ -65,7 +65,10 @@ namespace NovemberForever.Town.Editor
         }
 
         /// <summary>The models built by Tools/Town/props/car_lowpoly.py: finer, with a far-away version and a ground shadow.</summary>
-        static bool Vehicle(string name) { return PieceOf(name) == "car" || name == "bus"; }
+        static bool Vehicle(string name) { return PieceOf(name) == "car" || name == "bus" || YardVehicles.Contains(name); }
+
+        /// <summary>The yard vehicles made the same way (2026-12-13): the yard kinds use these in place of their box-built stand-ins.</summary>
+        static readonly HashSet<string> YardVehicles = new HashSet<string> { "backhoe", "tow_truck", "box_truck", "cruiser", "camper", "utility_trailer", "boat_trailer", "forklift", "motorcycle" };
 
         static string PieceOf(string name)
         {

@@ -214,7 +214,8 @@ namespace NovemberForever.Town
                 }
                 case "forklift":
                 {
-                    // A yellow forklift parked with its forks down and a pallet still on them.
+                    // A yellow forklift parked with its forks down: the pipeline's model when the kit has it, else built here.
+                    if (_kit != null && _kit.Piece("forklift") != null) { OwnProp("forklift", pos, t.Yaw - 90f, null, true, dice); return; }
                     mb = Chunk(_propChunks, ground);
                     mb.Matrix = Matrix4x4.TRS(ground, rot, Vector3.one);
                     mb.Box("forklift_yellow", new Vector3(-0.55f, 0.3f, -1.0f), new Vector3(0.55f, 1.15f, 0.6f));

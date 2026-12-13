@@ -25,6 +25,8 @@ MonoBehaviour:
     Prefab: {fileID: 7114989034234545968, guid: ab99df010a8979847839487e6ae5c623, type: 3}
   - Id: back_bar
     Prefab: {fileID: 5250041618813436055, guid: 41be620abd8b4b149a5e942621ddb5a9, type: 3}
+  - Id: backhoe
+    Prefab: {fileID: 1732237865973904463, guid: fb4752eb373c67c419477f264d5bd47f, type: 3}
   - Id: bar_stool
     Prefab: {fileID: 8416173947308817897, guid: 86b03113fc1f5024cb41fd6e518f53fd, type: 3}
   - Id: bed_double
@@ -47,8 +49,12 @@ MonoBehaviour:
     Prefab: {fileID: 7645454900250045624, guid: 4bcc129bfe7b3c242ace4e336c49db4d, type: 3}
   - Id: bin
     Prefab: {fileID: 2499195618275523751, guid: 949dec30664ac754c94aa3dc4d735dc3, type: 3}
+  - Id: boat_trailer
+    Prefab: {fileID: 4124271469873366839, guid: 5cb7472a1dec3b6489509eb2a9c23bdb, type: 3}
   - Id: bookcase
     Prefab: {fileID: 7348275473955201592, guid: 1d08e4beac930634ca59bc808c60d5c1, type: 3}
+  - Id: box_truck
+    Prefab: {fileID: 6285419817545881075, guid: b7c6488b038b7b749ba672ea1beeac55, type: 3}
   - Id: boxcar
     Prefab: {fileID: 3812098954675926024, guid: a4f43ab171a3ebb4a98b0768aeadfff5, type: 3}
   - Id: boxes
@@ -59,6 +65,8 @@ MonoBehaviour:
     Prefab: {fileID: 7137229770834373845, guid: 5962f693f5474bf4f888aa06f000b77d, type: 3}
   - Id: bus_seat
     Prefab: {fileID: 8926839652388994753, guid: 36b3598fe4b042847b5f6c0f6e3b29c0, type: 3}
+  - Id: camper
+    Prefab: {fileID: 259322628096764909, guid: 706387fea94138f4d8072b723913ec71, type: 3}
   - Id: car
     Prefab: {fileID: 2195590973743140268, guid: 3a7ba02b67d956a488f1f0ab43bad348, type: 3}
   - Id: car_1
@@ -111,6 +119,8 @@ MonoBehaviour:
     Prefab: {fileID: 6536375592983368920, guid: 4656179de680024419a6ddbe42952213, type: 3}
   - Id: crates
     Prefab: {fileID: 1500524942567887581, guid: bf6d79165a1c4ba4d897471ae432c356, type: 3}
+  - Id: cruiser
+    Prefab: {fileID: 5362389111808488214, guid: a1a28032f18cee543b19787e9cf17eb4, type: 3}
   - Id: desk_home
     Prefab: {fileID: 7538236671253147955, guid: bd5ec5644e7e24b42b18a4a324557567, type: 3}
   - Id: dresser
@@ -125,6 +135,8 @@ MonoBehaviour:
     Prefab: {fileID: 56881169481852738, guid: 0c2fb02d441e73d4fbaf4efd0fb806a1, type: 3}
   - Id: filing_cabinet
     Prefab: {fileID: 6926237390181059789, guid: b089f960e2a50e747a4d087f9ac02438, type: 3}
+  - Id: forklift
+    Prefab: {fileID: 8640233649883249033, guid: 3ac18ab9237c25e469dedd8273eea2c3, type: 3}
   - Id: fridge
     Prefab: {fileID: 3919329486464132485, guid: 239c783d1014c8f4689df39e558feb14, type: 3}
   - Id: fridge_home
@@ -233,6 +245,8 @@ MonoBehaviour:
     Prefab: {fileID: 8152397120811737400, guid: 58a34b0a284d81c45b48d5ae72bd255a, type: 3}
   - Id: tool_chest
     Prefab: {fileID: 5410154486356310224, guid: 10eb6afa8d9c604419fbcceebe9da447, type: 3}
+  - Id: tow_truck
+    Prefab: {fileID: 2004612740890078496, guid: 516f7815c12d6e94d87d1c1b9f1e774c, type: 3}
   - Id: trash_bags
     Prefab: {fileID: 7636755505326480846, guid: 3c6a4d6012a3e80459222c0bdeee2f25, type: 3}
   - Id: tv
@@ -241,6 +255,8 @@ MonoBehaviour:
     Prefab: {fileID: 6540940203717959552, guid: ceb7b179c4f0439458ac15de9669f436, type: 3}
   - Id: tyre_stack
     Prefab: {fileID: 4723675796527023484, guid: b9d880b8ec72fc74d87d833e06fb98e3, type: 3}
+  - Id: utility_trailer
+    Prefab: {fileID: 7823045387930810092, guid: 01285c20eb6bf7a448808f5588e56c5b, type: 3}
   - Id: vending
     Prefab: {fileID: 1458024044299864905, guid: ef08910cac3e50d4792978f7af67e028, type: 3}
   - Id: waiting_chairs

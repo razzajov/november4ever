@@ -935,7 +935,7 @@ namespace NovemberForever.Town
             if (model != null)
             {
                 var rv = LotDice(it.X, it.Z, 3);
-                float yawV = it.Yaw - 90f + (model == "camper" || model == "utility_trailer" || model == "boat_trailer" ? 0f : rv.NextDouble() < 0.5 ? 180f : 0f);
+                float yawV = it.Yaw - 90f + (model == "camper" || model == "utility_trailer" || model == "boat_trailer" || model == "motorcycle" ? 0f : rv.NextDouble() < 0.5 ? 180f : 0f);
                 var keepRng = _rng; _rng = rv;
                 try
                 {
@@ -1014,6 +1014,7 @@ namespace NovemberForever.Town
                 case "cruiser": case "tow_truck": case "box_truck": case "backhoe": case "camper":
                     return _kit.Piece(it.Kind) != null ? it.Kind : null;
                 case "boat_on_trailer": return _kit.Piece("boat_trailer") != null ? "boat_trailer" : null;
+                case "motorcycle": return _kit.Piece("motorcycle") != null ? "motorcycle" : null;
                 case "trailer":
                     // The dead house trailers stay as built (they are boxes); the freight boxes and flatbeds become the utility trailer.
                     return _kit.Piece("utility_trailer") != null && LotDice(it.X, it.Z, 5).NextDouble() >= 0.62 ? "utility_trailer" : null;

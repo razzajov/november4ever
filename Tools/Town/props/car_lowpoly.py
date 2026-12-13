@@ -29,6 +29,17 @@ CARS = {
     # full: the two sides differ (the bus door), so the whole body is kept instead of one mirrored half
     "bus": dict(wheels=((245, 632, 56), (720, 633, 56)), sill=0.157, paint=(0.76, 0.75, 0.69), full=True),
     "car_6": dict(wheels=((212, 593, 67), (749, 594, 68)), sill=0.195, paint=(0.15, 0.26, 0.20)),
+    # The yard vehicles (2026-12-13), read off vehicle_views.py's _measure.png. hang = sill keeps what reaches the
+    # ground ahead of or behind the wheels (the backhoe's bucket, a trailer's jack stand).
+    "backhoe": dict(wheels=((378, 650, 96), (735, 645, 107)), sill=0.24, hang=0.24, paint=(0.72, 0.62, 0.30)),
+    "cruiser": dict(wheels=((212, 590, 67), (755, 590, 68)), sill=0.19, hang=-0.02, paint=(0.80, 0.80, 0.79)),
+    "camper": dict(wheels=((632, 670, 45), (735, 670, 45)), sill=0.20, hang=0.20, paint=(0.82, 0.82, 0.80)),
+    "utility_trailer": dict(wheels=((512, 665, 63), (655, 665, 63)), sill=0.20, hang=0.20, paint=(0.62, 0.62, 0.60)),
+    "boat_trailer": dict(wheels=((512, 635, 62), (663, 635, 62)), sill=0.24, hang=0.24, paint=(0.60, 0.60, 0.58)),
+    "forklift": dict(wheels=((437, 720, 88), (875, 730, 80)), sill=0.08, hang=0.08, paint=(0.66, 0.58, 0.30)),
+    "motorcycle": dict(wheels=((170, 610, 130), (825, 620, 125)), sill=0.1, hang=0.1, paint=(0.20, 0.20, 0.21), full=True),
+    "box_truck": dict(wheels=((155, 675, 68), (742, 690, 72)), sill=0.19, hang=0.05, paint=(0.80, 0.80, 0.78)),
+    "tow_truck": dict(wheels=((145, 735, 67), (725, 735, 75)), sill=0.24, hang=0.05, paint=(0.80, 0.80, 0.78)),
 }
 C = dict(CARS[car]); FULL = C.get("full", False); PART = 1 if FULL else 2
 if tag != "raw": C.pop("flat_back", None)                        # only the single-picture mesh had the lumpy tailgate
@@ -256,7 +267,7 @@ def step(v, a, b): return np.clip((v - a) / (b - a), 0, 1)
 # What no view sees (bonnet, roof, bed) comes out of the generator stained. Plain car: painted things get the paint, the rest stays grey.
 og = red(own); mx = own.max(1)
 pw = (step(mx, .3 * og.max(), .5 * og.max()) * (step(unit(own) @ unit(ref), *HUE) if COLOURED else 1))[:, None]
-if car != "car_5":                                              # roof, bonnet and boot lid are always paint (the van has its rack there)
+if car not in ("car_5", "cruiser"):                              # roof, bonnet and boot lid are always paint (the van has its rack there; the cruiser's hood is black, its roof white)
     flatv = (N[:, 2] > 0.93) & (Q[:, 2] > sill + 0.3 * H); pw[flatv] = 1
     if FULL: pw[(Q[:, 2] > lo[2] + 0.94 * H) & (N[:, 2] > 0.5)] = 1           # the bus roof and what stands on it
 grey = own.mean(1); grey = np.where(grey < 0.3, np.minimum(grey, 0.07), grey)          # unseen glass and rubber: one dark tone

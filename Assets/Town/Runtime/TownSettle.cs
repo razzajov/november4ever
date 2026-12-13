@@ -13,7 +13,7 @@ namespace NovemberForever.Town
     /// </summary>
     public sealed partial class TownGenerator
     {
-        static readonly HashSet<string> OnWheels = new HashSet<string> { "car", "pickup", "cruiser", "van", "box_truck", "tow_truck", "camper", "utility_trailer", "boat_trailer", "backhoe", "school_bus" };
+        static readonly HashSet<string> OnWheels = new HashSet<string> { "car", "pickup", "cruiser", "van", "box_truck", "tow_truck", "camper", "utility_trailer", "boat_trailer", "backhoe", "school_bus", "forklift", "motorcycle" };
 
         /// <summary>Half the wheelbase and half the track of a model, by kind: where its tyres touch.</summary>
         static Vector2 WheelSpan(string kind)
@@ -23,6 +23,8 @@ namespace NovemberForever.Town
                 case "box_truck": case "school_bus": return new Vector2(2.6f, 0.9f);
                 case "tow_truck": case "camper": return new Vector2(2.0f, 0.85f);
                 case "backhoe": return new Vector2(1.2f, 0.9f);
+                case "forklift": return new Vector2(0.75f, 0.5f);
+                case "motorcycle": return new Vector2(0.7f, 0.12f);
                 default: return new Vector2(1.35f, 0.75f);
             }
         }

@@ -56,6 +56,28 @@ KIND = {
            " green lower skirt, black bumpers.",
     "car_6": "The vehicle is a late 1990s four-door sedan in plain dark green paint with black rubber bumpers.",
 }
+# The yard vehicles (2026-12-13): what each is, and per view what it shows where it is not a car.
+KIND.update({
+    "backhoe": "The vehicle is a 1990s backhoe loader tractor in plain faded yellow paint: front loader bucket down, small glass cab, big black rear tyres, the digging arm folded at the back.",
+    "tow_truck": "The vehicle is a 1990s wrecker tow truck: white truck cab, black steel wrecker body with a short boom and hook behind it.",
+    "box_truck": "The vehicle is a 1990s box truck: a white cab with a tall plain white rectangular cargo box behind it.",
+    "cruiser": "The vehicle is a late 1990s police patrol sedan: white with black front doors and black hood, a light bar on the roof, a push bar in front.",
+    "camper": "The vehicle is a 1980s travel trailer caravan: a white aluminium box with rounded front corners and one faded brown stripe, a tow hitch on a jack stand.",
+    "utility_trailer": "The vehicle is a small enclosed grey sheet-metal cargo trailer on one axle with a tow hitch on a jack stand.",
+    "boat_trailer": "The vehicle is a small aluminium fishing boat with an outboard motor tilted up, on a galvanised steel boat trailer with one axle and a tow hitch.",
+})
+OWN = {
+    "backhoe": {"front": "Exact front view, symmetrical. The wide loader bucket across the bottom, the engine hood, the glass cab above, two headlights.",
+                "back": "Exact rear view, symmetrical. The folded digging arm and its small bucket up against the back of the cab, two stabiliser legs raised, big black rear tyres at the sides."},
+    "tow_truck": {"back": "Exact rear view, symmetrical. The black wrecker body, the boom with its hook and cable, a folded wheel-lift bar low down, red tail lights at the corners."},
+    "box_truck": {"back": "Exact rear view, symmetrical. The tall plain white cargo box with a closed roll-up door, red tail lights low at the corners, a steel bumper."},
+    "camper": {"front": "Exact front view, symmetrical. The rounded white front of the trailer with one small dark window, the A-frame tow hitch on its jack stand below.",
+               "back": "Exact rear view, symmetrical. The flat white back of the trailer, one small dark window, red tail lights low at the corners, a spare wheel."},
+    "utility_trailer": {"front": "Exact front view, symmetrical. The grey V-nose of the box, the A-frame tow hitch on its jack stand below.",
+                        "back": "Exact rear view, symmetrical. The closed grey ramp door with two hinges, red tail lights low at the corners."},
+    "boat_trailer": {"front": "Exact front view, symmetrical. The pointed bow of the boat on the trailer, the winch post, the tow hitch on its jack stand below.",
+                     "back": "Exact rear view, symmetrical. The flat stern of the boat with the outboard motor tilted up, the trailer's two wheels and lights below."},
+}
 BACK = ("Exact rear view, symmetrical. A smooth closed boot lid or tail door, plain red tail lights at the outer corners, a straight"
         " black bumper, one blank light grey number plate, one dark rear window. No tow hitch, no machinery below the bumper.")
 
@@ -83,7 +105,7 @@ def clean(car, seeds, views, denoise=0.8):
             t = cf.load_template(PIPE / "workflows/qwen_edit_style_ref.api.json")
             cf.set_inputs(t, "LoadImage", image=up); t["12"]["inputs"]["steps"] = 8
             t["12"]["inputs"]["denoise"] = denoise          # below 1 it cannot wander off the guide's outline
-            cf.set_positive_prompt(t, CLEAN + KIND[car] + " " + (BUS[v] if car == "bus" else BACK if v == "back" and car != "car_3" else PART[v])); cf.set_seed(t, s)
+            cf.set_positive_prompt(t, CLEAN + KIND[car] + " " + (BUS[v] if car == "bus" else OWN[car][v] if v in OWN.get(car, {}) else BACK if v == "back" and car != "car_3" and car not in OWN else PART[v])); cf.set_seed(t, s)
             cf.set_inputs(t, "SaveImage", filename_prefix=f"assetpipe/november_town/{car}_clean_{v}")
             jobs.append((f"{v}_{s}_{int(denoise * 100)}", cl.queue(t)))
     for name, pid in jobs:
