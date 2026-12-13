@@ -2,11 +2,11 @@ annex: 11 anchors, back door at (-30.6, 11.9, -19.4)
   annex at (-33.1, 11.9, -13.4) facing 90: camera clear
   annex_board at (-24.7, 11.9, -11.7) facing 90: camera clear
   annex_car_park at (-45.8, 11.7, -9.5) facing 0: camera clear
-  annex_clinic at (-26.1, 11.9, -18.4) facing 0: camera pulled in to 0.86 m by Place_annex
-  annex_clinic_patient at (-26.1, 11.9, -16.9) facing 180: camera clear
+  annex_clinic at (-26.1, 11.9, -18.1) facing 0: camera pulled in to 1.17 m by Place_annex
+  annex_clinic_patient at (-26.1, 11.9, -16.7) facing 180: camera clear
   annex_counter at (-31.3, 11.9, -13.4) facing 270: camera clear
-  annex_deputy at (-33.4, 11.9, -18.3) facing 0: camera pulled in to 0.94 m by Place_annex
-  annex_deputy_visitor at (-33.4, 11.9, -16.7) facing 180: camera clear
+  annex_deputy at (-33.4, 11.9, -18.1) facing 0: camera clear
+  annex_deputy_visitor at (-33.4, 11.9, -16.5) facing 180: camera clear
   annex_inside at (-30.0, 11.9, -9.1) facing 180: camera pulled in to 1.44 m by Leaf_L
   annex_vault at (-37.2, 11.9, -14.2) facing 185: camera clear
   annex_waiting at (-28.9, 11.9, -17.4) facing 0: camera pulled in to 1.94 m by Place_annex
