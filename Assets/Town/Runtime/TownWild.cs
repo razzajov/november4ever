@@ -245,22 +245,36 @@ namespace NovemberForever.Town
             var mb = Chunk(_facadeChunks, pos);
             mb.Matrix = Matrix4x4.TRS(pos, rot, Vector3.one);
             float dx = p.Doors.Count > 0 ? p.Doors[0] : 0f;
+            // The works family (WorksBuilder) may set the shed back behind an apron with an office on the corner: the dock
+            // goes against the shed's own front and keeps clear of the office.
+            bool plain = BuildingBuilder.PlainWorks;
+            float zs = plain ? 0f : -BuildingBuilder.LastWorksSetback;
+            var office = BuildingBuilder.LastWorksOffice;
             // The dock: a concrete apron at truck-bed height along part of the front, bumpers, a steel edge, steps.
             float x0 = -hw + 0.6f, x1 = Mathf.Min(hw - 0.6f, x0 + Mathf.Max(6f, p.Width * 0.45f));
             if (Mathf.Abs(dx - (x0 + x1) * 0.5f) < (x1 - x0) * 0.5f + 1f) { x0 = Mathf.Max(-hw + 0.6f, dx + 1.6f); x1 = hw - 0.6f; }
+            if (!plain && office.y > office.x)
+            {
+                if (office.x <= -hw + 0.01f) x0 = Mathf.Max(x0, office.y + 1.4f);
+                else x1 = Mathf.Min(x1, office.x - 0.4f);
+            }
             if (x1 - x0 > 4f)
             {
-                mb.Box("concrete", new Vector3(x0, -0.4f, 0), new Vector3(x1, 1.2f, 2.2f));
-                mb.Box("metal_dark", new Vector3(x0, 1.12f, 2.18f), new Vector3(x1, 1.2f, 2.24f));
-                for (float x = x0 + 1f; x < x1 - 0.5f; x += 2.6f) mb.Box("tyre", new Vector3(x - 0.18f, 0.45f, 2.2f), new Vector3(x + 0.18f, 1.05f, 2.36f));
-                for (int i = 0; i < 4; i++) mb.Box("concrete", new Vector3(x0 - 1.1f, -0.4f, 2.2f - (i + 1) * 0.3f), new Vector3(x0, 1.2f - (i + 1) * 0.3f, 2.2f - i * 0.3f));
-                Solid(EmptyAt(pos, rot), new Vector3((x0 + x1) * 0.5f, 0.6f, 1.1f), new Vector3(x1 - x0, 1.6f, 2.2f));
+                mb.Box("concrete", new Vector3(x0, -0.4f, zs), new Vector3(x1, 1.2f, zs + 2.2f));
+                mb.Box("metal_dark", new Vector3(x0, 1.12f, zs + 2.18f), new Vector3(x1, 1.2f, zs + 2.24f));
+                for (float x = x0 + 1f; x < x1 - 0.5f; x += 2.6f) mb.Box("tyre", new Vector3(x - 0.18f, 0.45f, zs + 2.2f), new Vector3(x + 0.18f, 1.05f, zs + 2.36f));
+                for (int i = 0; i < 4; i++) mb.Box("concrete", new Vector3(x0 - 1.1f, -0.4f, zs + 2.2f - (i + 1) * 0.3f), new Vector3(x0, 1.2f - (i + 1) * 0.3f, zs + 2.2f - i * 0.3f));
+                Solid(EmptyAt(pos, rot), new Vector3((x0 + x1) * 0.5f, 0.6f, zs + 1.1f), new Vector3(x1 - x0, 1.6f, 2.2f));
             }
-            // Dents and rust on the roll doors' lower panels.
+            // Dents and rust on the plain sheds' roll doors (the works family marks its own doors).
             for (float x = -hw + 2f; x < hw - 2f; x += LotF(dice, 3f, 7f))
-                mb.QuadFacing(LotF(dice, 0f, 1f) < 0.5f ? "rust" : "metal_dark", new Vector3(x, 0.2f, 0.09f), new Vector3(x + LotF(dice, 0.4f, 1.1f), 0.25f, 0.09f), new Vector3(x + LotF(dice, 0.4f, 1.0f), LotF(dice, 0.6f, 1.4f), 0.09f), new Vector3(x, LotF(dice, 0.5f, 1.2f), 0.09f), Vector3.forward);
+            {
+                float a = LotF(dice, 0f, 1f), b1 = LotF(dice, 0.4f, 1.1f), b2 = LotF(dice, 0.4f, 1.0f), c = LotF(dice, 0.6f, 1.4f), e = LotF(dice, 0.5f, 1.2f);
+                if (plain) mb.QuadFacing(a < 0.5f ? "rust" : "metal_dark", new Vector3(x, 0.2f, 0.09f), new Vector3(x + b1, 0.25f, 0.09f), new Vector3(x + b2, c, 0.09f), new Vector3(x, e, 0.09f), Vector3.forward);
+            }
             // A lean-to down one side wall: posts, a corrugated roof falling away from the wall.
-            float side = LotF(dice, 0f, 1f) < 0.5f ? -1f : 1f, lx = side * hw, lw = 3.6f, lz0 = -Mathf.Min(d - 1f, LotF(dice, 8f, 14f)), lz1 = -1f;
+            float side = LotF(dice, 0f, 1f) < 0.5f ? -1f : 1f, lx = side * hw, lw = 3.6f, lz0 = -Mathf.Min(d - 1f, LotF(dice, 8f, 14f)), lz1 = Mathf.Min(-1f, zs - 0.5f);
+            lz0 = Mathf.Max(-d + 0.5f, Mathf.Min(lz0, lz1 - 3f));
             float ly0 = Mathf.Min(h - 0.5f, 3.6f), ly1 = ly0 - 1.0f;
             mb.QuadFacing("corrugated_rust", new Vector3(lx, ly0, lz0), new Vector3(lx, ly0, lz1), new Vector3(lx + side * lw, ly1, lz1), new Vector3(lx + side * lw, ly1, lz0), new Vector3(side * 0.3f, 1f, 0));
             mb.QuadFacing("corrugated_rust", new Vector3(lx, ly0 - 0.02f, lz0), new Vector3(lx, ly0 - 0.02f, lz1), new Vector3(lx + side * lw, ly1 - 0.02f, lz1), new Vector3(lx + side * lw, ly1 - 0.02f, lz0), new Vector3(-side * 0.3f, -1f, 0));

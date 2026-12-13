@@ -119,7 +119,7 @@ namespace NovemberForever.Town
         }
 
         /// <summary>After the streets are furnished: builds every lot, fence, alley and tree in the file.</summary>
-        void LotsBuild(Transform lots, Transform ground)
+        void LotsBuild(Transform lots)
         {
             var d = _l.Lots;
             if (d == null || _measure) return;
@@ -146,23 +146,39 @@ namespace NovemberForever.Town
             if (across > 0) Debug.LogWarning("Town: " + across + " fence pieces in the lots file stand on a street; left out: " + string.Join("; ", acrossAt));
             foreach (var t in d.Trees) LotTree(t);
             _cover.ToObject("LotCover", lots, _pal, false);
-            BackPaths(d, ground);
         }
 
-        /// <summary>How wide a back path is laid. The NavMesh keeps an agent's radius (0.5 m) off each edge where the
-        /// yard either side is kept off it, so 2.4 m leaves a way 1.4 m wide.</summary>
+        /// <summary>How wide a back path is laid. The NavMesh keeps an agent's radius (0.5 m) off each edge, so 2.4 m
+        /// leaves a way 1.4 m wide.</summary>
         const float BackPathWidth = 2.4f;
 
         /// <summary>
         /// The yards are kept off the NavMesh: nobody cuts across them. A back door is the exception, so from each one a
         /// path of old concrete runs across the yard along the lot's back route, through its open gate, to the alley.
-        /// It starts a metre out from the wall, where the back step is; built with the walkable ground, laid on the terrain
-        /// a little above the yard's cover, in pieces no longer than a metre so it follows the ground.
+        /// It starts a metre out from the wall, where the back step is, and is laid a few centimetres over the land itself
+        /// (found by casting down onto it), in pieces no longer than a metre, so it neither floats nor sinks.
         /// </summary>
-        void BackPaths(TownLotsData d, Transform ground)
+        void BackPaths(Transform ground)
         {
-            var mb = new MeshBuilder { Ground = true };
-            float y = _curb + 0.06f, half = BackPathWidth * 0.5f;
+            var d = _l.Lots;
+            if (d == null || _measure) return;
+            Physics.SyncTransforms();
+            var mb = new MeshBuilder();
+            float half = BackPathWidth * 0.5f;
+            System.Func<Vector2, Vector3> at = q =>
+            {
+                var world = _root.TransformPoint(new Vector3(q.x, 0f, q.y));
+                float best = float.NegativeInfinity;
+                foreach (var h in Physics.RaycastAll(world + Vector3.up * 60f, Vector3.down, 140f, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    var parent = h.collider.transform.parent;
+                    if (parent != _land && parent != ground) continue;
+                    if (h.collider.name == "BackPaths") continue;
+                    best = Mathf.Max(best, h.point.y);
+                }
+                float y = float.IsNegativeInfinity(best) ? _curb + 0.06f + TownTerrain.Height(q.x, q.y) : _root.InverseTransformPoint(new Vector3(world.x, best, world.z)).y + 0.04f;
+                return new Vector3(q.x, y, q.y);
+            };
             foreach (var lot in d.Lots)
             {
                 var r = lot.BackRoute;
@@ -188,13 +204,11 @@ namespace NovemberForever.Town
                     for (int k = 0; k < n; k++)
                     {
                         Vector2 p0 = Vector2.Lerp(a, b, (float)k / n), p1 = Vector2.Lerp(a, b, (float)(k + 1) / n);
-                        mb.QuadFacing("concrete_old", new Vector3(p0.x - side.x, y, p0.y - side.y), new Vector3(p1.x - side.x, y, p1.y - side.y),
-                            new Vector3(p1.x + side.x, y, p1.y + side.y), new Vector3(p0.x + side.x, y, p0.y + side.y), Vector3.up);
+                        mb.QuadFacing("concrete_old", at(p0 - side), at(p1 - side), at(p1 + side), at(p0 + side), Vector3.up);
                     }
                     // A square where the path turns, so the corner is not cut.
                     if (i + 2 < pts.Count)
-                        mb.QuadFacing("concrete_old", new Vector3(b.x - half, y, b.y - half), new Vector3(b.x + half, y, b.y - half),
-                            new Vector3(b.x + half, y, b.y + half), new Vector3(b.x - half, y, b.y + half), Vector3.up);
+                        mb.QuadFacing("concrete_old", at(b + new Vector2(-half, -half)), at(b + new Vector2(half, -half)), at(b + new Vector2(half, half)), at(b + new Vector2(-half, half)), Vector3.up);
                 }
             }
             if (!mb.IsEmpty) mb.ToObject("BackPaths", ground, _pal, true);

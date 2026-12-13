@@ -80,6 +80,9 @@ namespace NovemberForever.Town
         /// <summary>How far walls run on below the floor, so a building on a slope never shows a gap on its downhill side.</summary>
         const float Footing = 8f;
 
+        /// <summary>Build the works as the plain sheds they were before the works family (WorksBuilder), for before-and-after pictures.</summary>
+        public static bool PlainWorks;
+
         enum Fill { Glass, Door, OpenDoor, OpenWindow, Shop }
         static readonly Dictionary<string, string> SignPictures = new Dictionary<string, string>();
 
@@ -214,7 +217,12 @@ namespace NovemberForever.Town
             float groundH = unit * 1.13f, upperH = unit;
             bool house = p.Style == "house", civic = p.Style == "civic";
             if (p.Doors.Count == 0) p.Doors.Add(0);
-            if (p.Style == "warehouse") { Warehouse(mb, p, rng, anchors, signs); return; }
+            if (p.Style == "warehouse")
+            {
+                LastWorksSetback = 0f; LastWorksOffice = new Vector2(1, 0);
+                if (PlainWorks) Warehouse(mb, p, rng, anchors, signs); else Works(mb, p, rng, anchors, signs);
+                return;
+            }
             if (LivedIn(p))
             {
                 // The plain house is still worked out and thrown away, so it takes its usual turns at the town's dice.

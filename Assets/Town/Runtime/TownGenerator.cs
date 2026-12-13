@@ -79,7 +79,7 @@ namespace NovemberForever.Town
         readonly Dictionary<Color, Material> _signMats = new Dictionary<Color, Material>();
         /// <summary>How long the last NavMesh bake took, for the verify report.</summary>
         public static long LastNavMeshMs;
-        Transform _hubs, _facades, _props, _anchors, _blockers, _scenery, _lamps;
+        Transform _hubs, _facades, _props, _anchors, _blockers, _scenery, _lamps, _land;
         Font _font;
 
         TownGenerator(TownLayout layout, Transform root, TownKit kit)
@@ -144,8 +144,9 @@ namespace NovemberForever.Town
             }
             Pockets();
             DataAnchors();
-            LotsBuild(lots, ground);
+            LotsBuild(lots);
             if (DataStreets) StreetsBuild(ground);
+            if (lots != null) BackPaths(ground);
             Ground(ground, lots);
             Bus();
 
@@ -541,15 +542,24 @@ namespace NovemberForever.Town
                 float rc = Mathf.Clamp(doorLocal, -hw + rw * 0.5f, hw - rw * 0.5f);
                 var shell = new MeshBuilder();
                 string wall = plan.Wall;
-                shell.Box(wall, new Vector3(-hw, -_curb - 8f, -p.Depth), new Vector3(rc - rw * 0.5f, height, 0));
-                shell.Box(wall, new Vector3(rc + rw * 0.5f, -_curb - 8f, -p.Depth), new Vector3(hw, height, 0));
-                shell.Box(wall, new Vector3(rc - rw * 0.5f, -_curb - 8f, -p.Depth), new Vector3(rc + rw * 0.5f, height, -rd));
-                shell.Box(wall, new Vector3(rc - rw * 0.5f, rh, -rd), new Vector3(rc + rw * 0.5f, height, 0));
-                shell.Box("metal_dark", new Vector3(-hw - 0.05f, height, -p.Depth - 0.05f), new Vector3(hw + 0.05f, height + 0.12f, 0.05f));
-                for (float x = -hw + 5f; x + 3.6f < hw; x += 9f)
+                if (BuildingBuilder.PlainWorks)
                 {
-                    if (x < rc + rw * 0.5f + 0.5f && x + 3.6f > rc - rw * 0.5f - 0.5f) continue;
-                    shell.Box("metal_dark", new Vector3(x, 0, 0), new Vector3(x + 3.6f, 3.6f, 0.06f));
+                    shell.Box(wall, new Vector3(-hw, -_curb - 8f, -p.Depth), new Vector3(rc - rw * 0.5f, height, 0));
+                    shell.Box(wall, new Vector3(rc + rw * 0.5f, -_curb - 8f, -p.Depth), new Vector3(hw, height, 0));
+                    shell.Box(wall, new Vector3(rc - rw * 0.5f, -_curb - 8f, -p.Depth), new Vector3(rc + rw * 0.5f, height, -rd));
+                    shell.Box(wall, new Vector3(rc - rw * 0.5f, rh, -rd), new Vector3(rc + rw * 0.5f, height, 0));
+                    shell.Box("metal_dark", new Vector3(-hw - 0.05f, height, -p.Depth - 0.05f), new Vector3(hw + 0.05f, height + 0.12f, 0.05f));
+                    for (float x = -hw + 5f; x + 3.6f < hw; x += 9f)
+                    {
+                        if (x < rc + rw * 0.5f + 0.5f && x + 3.6f > rc - rw * 0.5f - 0.5f) continue;
+                        shell.Box("metal_dark", new Vector3(x, 0, 0), new Vector3(x + 3.6f, 3.6f, 0.06f));
+                    }
+                }
+                else
+                {
+                    // The works round the room, as any other works is built (WorksBuilder), less the room's notch.
+                    var shellPlan = new BuildingPlan { Id = p.Id, Width = p.Frontage, Depth = p.Depth, Height = height, Wall = wall, Curb = _curb, Style = "warehouse", Sign = p.Sign, Vacant = p.Vacant };
+                    BuildingBuilder.WorksShell(shell, shellPlan, rc - rw * 0.5f, rc + rw * 0.5f, rd, rh);
                 }
                 var pos = w.P3(u, n, w.Front, _curb);
                 pos.y += TownTerrain.Height(pos + rot * new Vector3(doorLocal, 0, 0.5f));
