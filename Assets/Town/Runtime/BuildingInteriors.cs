@@ -628,7 +628,7 @@ namespace NovemberForever.Town
             // Brandon's four tins of white, put by for him; Jonah's mug and the day book by the till.
             for (int k = 0; k < 4; k++)
                 r.Prism("paint_white", new Vector3(tillX - 1.1f + (k % 2) * 0.2f, 1.05f, zc1 - 0.2f - (k / 2) * 0.2f), 0.09f, 0.19f, 10);
-            r.Box("paint_white", tillX - 1.2f, 1.24f, zc1 - 0.42f, tillX - 0.7f, 1.245f, zc1 - 0.1f);
+            r.Box("paint_white", tillX - 1.06f, 1.24f, zc1 - 0.25f, tillX - 0.92f, 1.243f, zc1 - 0.15f);     // the slip with his name, on the near tin
             r.Prism("paint_white", new Vector3(tillX + 0.45f, 1.05f, zc0 + 0.18f), 0.045f, 0.1f, 8);
             r.Box("paint_green_faded", tillX + 0.6f, 1.05f, zc0 + 0.1f, tillX + 0.95f, 1.08f, zc0 + 0.42f);
             r.Box("paint_white", tillX + 0.62f, 1.08f, zc0 + 0.12f, tillX + 0.93f, 1.085f, zc0 + 0.4f);
