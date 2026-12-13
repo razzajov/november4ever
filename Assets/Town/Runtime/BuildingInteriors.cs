@@ -476,7 +476,8 @@ namespace NovemberForever.Town
             r.Box("trim_dark", sd0 - 0.07f, 0, zk + 0.07f, sd0, head + 0.07f, zk + 0.1f);
             r.Box("trim_dark", sd1, 0, zk + 0.07f, sd1 + 0.07f, head + 0.07f, zk + 0.1f);
             r.Box("trim_dark", sd0 - 0.07f, head, zk + 0.07f, sd1 + 0.07f, head + 0.07f, zk + 0.1f);
-            r.Box("trim_dark", shopX0, 0, zk + 0.07f, r.X1, 0.1f, zk + 0.1f);
+            r.Box("trim_dark", shopX0, 0, zk + 0.07f, sd0 - 0.07f, 0.1f, zk + 0.1f);      // skirting, stopping at the door frame
+            r.Box("trim_dark", sd1 + 0.07f, 0, zk + 0.07f, r.X1, 0.1f, zk + 0.1f);
             r.HangDoor((sd0 + sd1) * 0.5f, zk, 0, sd1 - sd0, head);
             // The partition stops at the ceiling's cornice; above the old plaster the line of the original back shows.
             r.Box("trim", shopX0, r.Ceil - 0.12f, zk + 0.07f, r.X1, r.Ceil, zk + 0.16f);
