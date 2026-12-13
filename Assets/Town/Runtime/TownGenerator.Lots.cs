@@ -81,6 +81,11 @@ namespace NovemberForever.Town
             TownPalette.Define("siding_red", "siding", 1.8f, 0.56f, 0.38f, 0.34f);
             TownPalette.Define("rust", "metal", 2f, 0.45f, 0.30f, 0.22f);
             TownPalette.Define("steel_dull", "metal", 2f, 0.46f, 0.46f, 0.44f);
+            TownPalette.Define("pumpkin", "plain", 2f, 0.72f, 0.40f, 0.16f);
+            TownPalette.Define("rot_orange", "plain", 2f, 0.42f, 0.30f, 0.18f);
+            TownPalette.Define("retaining_stone", "ashlar", 1.6f, 0.55f, 0.53f, 0.50f);
+            TownPalette.Define("retaining_block", "block", 1.6f, 0.52f, 0.52f, 0.50f);
+            TownPalette.Define("retaining_concrete", "slab", 2f, 0.56f, 0.55f, 0.52f);
             TownPalette.Define("tarp_blue", "plain", 2f, 0.27f, 0.37f, 0.52f);
             TownPalette.Define("tarp_brown", "plain", 2f, 0.38f, 0.33f, 0.26f);
             TownPalette.Define("evergreen", "grass", 2f, 0.19f, 0.25f, 0.21f);
@@ -145,12 +150,12 @@ namespace NovemberForever.Town
         /// <summary>An irregular round patch: a puddle, a dug-up square gone soft at the edges, a bare spot.</summary>
         void LotBlob(string mat, Vector2 c, float rx, float rz, float turn, System.Random r, float y)
         {
-            int n = 7;
+            int n = 11;
             var ring = new Vector3[n];
             float cs = Mathf.Cos(turn), sn = Mathf.Sin(turn);
             for (int i = 0; i < n; i++)
             {
-                float a = i * Mathf.PI * 2f / n, k = LotF(r, 0.7f, 1.15f);
+                float a = i * Mathf.PI * 2f / n, k = LotF(r, 0.82f, 1.1f);
                 float lx = Mathf.Cos(a) * rx * k, lz = Mathf.Sin(a) * rz * k;
                 ring[i] = new Vector3(c.x + lx * cs - lz * sn, y, c.y + lx * sn + lz * cs);
             }
@@ -187,7 +192,7 @@ namespace NovemberForever.Town
                     int patches = Mathf.RoundToInt((u1 - u0) / 6f);
                     for (int k = 0; k < patches; k++)
                     {
-                        float at = LotF(r, u0 + 1f, u1 - 1f), across = LotF(r, -h * 0.5f, h * 0.5f);
+                        float at = LotF(r, u0 + 1f, u1 - 1f), across = (r.NextDouble() < 0.5 ? -1f : 1f) * LotF(r, 0.4f, 1.0f);      // where the wheels have broken it
                         LotBlob(r.NextDouble() < 0.7 ? "asphalt_patch" : "gravel", p + dir * at + side * across, LotF(r, 0.5f, 1.6f), LotF(r, 0.35f, 0.9f), Mathf.Atan2(dir.y, dir.x) + LotF(r, -0.4f, 0.4f), r, y + 0.012f + k * 0.0004f);
                     }
                     // Weeds in the crack along each edge.
@@ -204,7 +209,7 @@ namespace NovemberForever.Town
                     LotStrip("ruts", p, dir, side, u0, u1, 1.0f, u => { float c = track + Wob(u, seed + 6, 0.12f, 6f), w = Mathf.Max(0f, 0.09f + Wob(u, seed + 8, 0.09f, 3f)); return new Vector2(c - w, c + w); }, y + 0.008f);
                     // Grass up the crown between them, thick in one stretch and gone in the next.
                     if (a.Width >= 2.6f)
-                        LotStrip("weeds", p, dir, side, u0, u1, 0.8f, u => { float c = Wob(u, seed + 9, 0.12f, 7f), w = Mathf.Max(0f, 0.16f + Wob(u, seed + 10, 0.3f, 2.2f)); return new Vector2(c - w, c + w); }, y + 0.012f);
+                        LotStrip("weeds", p, dir, side, u0, u1, 0.8f, u => { float c = Wob(u, seed + 9, 0.12f, 7f), w = Mathf.Max(0f, 0.2f + Wob(u, seed + 10, 0.17f, 3f)); return new Vector2(c - w, c + w); }, y + 0.012f);
                     // The yards' grass coming over each edge.
                     LotStrip("weeds", p, dir, side, u0, u1, 0.9f, u => new Vector2(-h - 0.3f, -h - 0.3f + Mathf.Max(0f, 0.25f + Wob(u, seed + 11, 0.55f, 2.8f))), y + 0.012f);
                     LotStrip("weeds", p, dir, side, u0, u1, 0.9f, u => new Vector2(h + 0.3f - Mathf.Max(0f, 0.25f + Wob(u, seed + 12, 0.55f, 2.8f)), h + 0.3f), y + 0.012f);
@@ -270,6 +275,7 @@ namespace NovemberForever.Town
                     Wall = !string.IsNullOrEmpty(b.Wall) ? b.Wall : PickWall(style == "house"),
                 };
                 if (!string.IsNullOrEmpty(b.Sign)) { plan.Sign = b.Sign; plan.SignMat = "sign_white"; }
+                if (!string.IsNullOrEmpty(b.Feature) && style == "house") plan.Feature = b.Feature;
                 float reach = Mathf.Max(0f, b.Width * 0.5f - 1.2f);
                 if (b.Doors != null) foreach (float door in b.Doors) plan.Doors.Add(Mathf.Clamp(door, -reach, reach));
                 if (plan.Doors.Count == 0) plan.Doors.Add(0f);
@@ -300,7 +306,139 @@ namespace NovemberForever.Town
                 box.size = new Vector3(Mathf.Abs(w.X1 - w.X0), Mathf.Max(0.3f, w.Height), Mathf.Abs(w.Z1 - w.Z0));
             }
 
+            if (lot.Terrace != null && bases.Count > 0) LotTerrace(lot, bases[0]);
             foreach (var it in lot.Items) LotItem(lot, it);
+        }
+
+        /// <summary>Lots whose front yard is levelled: the height of the yard's top, so what stands in it stands on it.</summary>
+        readonly Dictionary<LotSpec, float> _terraceTop = new Dictionary<LotSpec, float>();
+
+        static bool InTris(float[] t, float x, float z)
+        {
+            if (t == null) return false;
+            for (int i = 0; i + 5 < t.Length; i += 6)
+            {
+                float ax = t[i], az = t[i + 1], bx = t[i + 2], bz = t[i + 3], cx = t[i + 4], cz = t[i + 5];
+                float d1 = (x - bx) * (az - bz) - (ax - bx) * (z - bz), d2 = (x - cx) * (bz - cz) - (bx - cx) * (z - cz), d3 = (x - ax) * (cz - az) - (cx - ax) * (z - az);
+                bool neg = d1 < 0 || d2 < 0 || d3 < 0, pos = d1 > 0 || d2 > 0 || d3 > 0;
+                if (!(neg && pos)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// The front yard as the company graded it: level with the house, held up at the sidewalk by a wall, with steps
+        /// cut into the wall where the walk comes through and the side lines showing the step down to the neighbour.
+        /// </summary>
+        void LotTerrace(LotSpec lot, Vector3 houseBase)
+        {
+            var t = lot.Terrace;
+            if (t.Tris == null || t.Tris.Length < 6) return;
+            float top = houseBase.y + t.Lift;
+            _terraceTop[lot] = top;
+            var mb = Chunk(_facadeChunks, houseBase);
+            string wall = string.IsNullOrEmpty(t.Wall) ? "retaining_block" : t.Wall;
+            System.Func<float, float, float> ground = (x, z) => _curb + TownTerrain.Height(new Vector3(x, 0, z));
+            // The yard.
+            for (int i = 0; i + 5 < t.Tris.Length; i += 6)
+                mb.TriFacing(string.IsNullOrEmpty(t.Mat) ? "lawn" : t.Mat, new Vector3(t.Tris[i], top, t.Tris[i + 1]), new Vector3(t.Tris[i + 2], top, t.Tris[i + 3]), new Vector3(t.Tris[i + 4], top, t.Tris[i + 5]), Vector3.up);
+            float yawR = lot.Buildings[0].Yaw * Mathf.Deg2Rad;
+            var inward = new Vector3(-Mathf.Sin(yawR), 0, -Mathf.Cos(yawR));
+            var dice = LotDice(houseBase.x, houseBase.z, 13);
+            // The wall at the sidewalk, with a coping a little proud of it.
+            foreach (var s in t.Front)
+            {
+                if (s == null || s.Length < 4) continue;
+                Vector3 A = new Vector3(s[0], 0, s[1]), B = new Vector3(s[2], 0, s[3]);
+                var n = -inward;
+                float ga = ground(A.x, A.z) - 0.15f, gb = ground(B.x, B.z) - 0.15f;
+                var dir = (B - A).normalized;
+                var In = inward * 0.28f;
+                mb.QuadFacing(wall, A + Vector3.up * ga, B + Vector3.up * gb, B + Vector3.up * top, A + Vector3.up * top, n);
+                mb.QuadFacing(wall, A + In + Vector3.up * top, B + In + Vector3.up * top, B + Vector3.up * top, A + Vector3.up * top, Vector3.up);
+                if (wall != "retaining_concrete")
+                {
+                    // The coping: a slab along the top, standing a little proud of the face.
+                    var c0 = A - dir * 0.02f + n * 0.05f; var c1 = B + dir * 0.02f + n * 0.05f;
+                    mb.QuadFacing(wall == "retaining_stone" ? "stone" : "concrete", c0 + Vector3.up * (top + 0.07f), c1 + Vector3.up * (top + 0.07f), c1 + In + Vector3.up * (top + 0.07f), c0 + In + Vector3.up * (top + 0.07f), Vector3.up);
+                    mb.QuadFacing(wall == "retaining_stone" ? "stone" : "concrete", c0 + Vector3.up * top, c1 + Vector3.up * top, c1 + Vector3.up * (top + 0.07f), c0 + Vector3.up * (top + 0.07f), n);
+                }
+                // Weeds along the foot where the sidewalk meets it.
+                if (lot.Upkeep < 0.6f)
+                    mb.QuadFacing("weeds", A + n * 0.02f + Vector3.up * (ga + 0.15f), B + n * 0.02f + Vector3.up * (gb + 0.15f), B + n * 0.02f + Vector3.up * (gb + 0.15f + LotF(dice, 0.1f, 0.3f)), A + n * 0.02f + Vector3.up * (ga + 0.15f + LotF(dice, 0.05f, 0.25f)), n);
+            }
+            // Where it meets the neighbour's yard: a face from the ground up, seen from both sides.
+            foreach (var s in t.Sides)
+            {
+                if (s == null || s.Length < 4) continue;
+                Vector3 A = new Vector3(s[0], 0, s[1]), B = new Vector3(s[2], 0, s[3]);
+                float ga = ground(A.x, A.z) - 0.1f, gb = ground(B.x, B.z) - 0.1f;
+                if (top - Mathf.Min(ga, gb) < 0.12f) continue;
+                var side = Vector3.Cross(Vector3.up, (B - A).normalized);
+                mb.QuadFacing(wall, A + Vector3.up * ga, B + Vector3.up * gb, B + Vector3.up * top, A + Vector3.up * top, side);
+                mb.QuadFacing(wall, A + Vector3.up * ga, B + Vector3.up * gb, B + Vector3.up * top, A + Vector3.up * top, -side);
+            }
+            // The walks, and the steps where they come down through the wall.
+            foreach (var w in t.Walks)
+            {
+                if (w.A == null || w.B == null) continue;
+                Vector3 a = new Vector3(w.A[0], 0, w.A[1]), b = new Vector3(w.B[0], 0, w.B[1]);
+                float len = Vector3.Distance(a, b);
+                if (len < 1f) continue;
+                Vector3 u = (a - b) / len, sd = Vector3.Cross(Vector3.up, u) * (w.Width * 0.5f);
+                Vector3 s0 = b + u * 0.95f;                          // where the stairs end and the yard begins
+                float gb = ground(b.x, b.z);
+                float rise = top - gb;
+                int n = Mathf.Clamp(Mathf.CeilToInt(rise / 0.19f), 1, 4);
+                for (int i = 0; i < n; i++)
+                {
+                    // Each tread from its own front edge back to the top of the cut, so the flight is solid.
+                    float y = gb + rise * (i + 1) / n - 0.01f;
+                    Vector3 f0 = b + u * (0.95f * i / n - (i == 0 ? 0.3f : 0f)), f1 = s0;
+                    mb.QuadFacing("concrete", f0 - sd + Vector3.up * y, f1 - sd + Vector3.up * y, f1 + sd + Vector3.up * y, f0 + sd + Vector3.up * y, Vector3.up);
+                    mb.QuadFacing("concrete", f0 - sd + Vector3.up * (gb - 0.2f), f0 + sd + Vector3.up * (gb - 0.2f), f0 + sd + Vector3.up * y, f0 - sd + Vector3.up * y, -u);
+                }
+                // The cheeks of the cut.
+                foreach (float sg in new[] { -1f, 1f })
+                {
+                    Vector3 p0 = b + sd * sg * 1.05f - u * 0.3f, p1 = s0 + sd * sg * 1.05f;
+                    mb.QuadFacing(wall, p0 + Vector3.up * (gb - 0.15f), p1 + Vector3.up * (gb - 0.15f), p1 + Vector3.up * top, p0 + Vector3.up * top, -sd * sg);
+                }
+                // The walk across the yard to the porch steps.
+                float y0 = top + 0.012f;
+                switch (w.Kind)
+                {
+                    case "stones":
+                        for (float d = 0.3f; d < len - 1.2f; d += LotF(dice, 0.65f, 0.85f))
+                        {
+                            var c = s0 + u * (d + 0.25f) + Vector3.up * y0 + new Vector3(LotF(dice, -0.12f, 0.12f), 0, LotF(dice, -0.12f, 0.12f));
+                            mb.QuadFacing("concrete", c - u * 0.24f - sd * 0.55f, c + u * 0.24f - sd * 0.55f, c + u * 0.24f + sd * 0.55f, c - u * 0.24f + sd * 0.55f, Vector3.up);
+                        }
+                        break;
+                    case "broken":
+                    {
+                        float d = 0f, run = len - 0.95f;
+                        while (d < run)
+                        {
+                            float e = Mathf.Min(run, d + 0.9f);
+                            string m = LotF(dice, 0f, 1f) < 0.25f ? "dirt" : "concrete";
+                            float tilt = m == "concrete" ? LotF(dice, -0.03f, 0.05f) : -0.01f;
+                            var lift = Vector3.up * y0;
+                            mb.QuadFacing(m, s0 + u * d - sd + lift + Vector3.up * tilt, s0 + u * e - sd + lift, s0 + u * e + sd + lift, s0 + u * d + sd + lift + Vector3.up * tilt, Vector3.up);
+                            d = e + 0.03f;
+                        }
+                        break;
+                    }
+                    default:
+                    {
+                        string m = w.Kind == "worn" ? "worn" : w.Kind == "gravel" ? "gravel" : "concrete";
+                        float pinch = w.Kind == "worn" ? 0.3f : 0f;
+                        var lift = Vector3.up * y0;
+                        mb.QuadFacing(m, s0 - sd + lift, a - sd * (1f - pinch) + lift, a + sd * (1f - pinch) + lift, s0 + sd + lift, Vector3.up);
+                        break;
+                    }
+                }
+            }
         }
 
         /// <summary>Yard things the street already has a piece for.</summary>
@@ -325,7 +463,9 @@ namespace NovemberForever.Town
                     Prop(prop, pos + Quaternion.Euler(0, it.Yaw, 0) * new Vector3(0.75f, 0, 0.2f), yaw + 40f, null, false);
                 return;
             }
-            pos.y += TownTerrain.Height(pos);
+            float top;
+            if (_terraceTop.TryGetValue(lot, out top) && InTris(lot.Terrace.Tris, it.X, it.Z)) pos.y = top;
+            else pos.y += TownTerrain.Height(pos);
             float skew = it.Kind == "garage" || it.Kind == "shed" || it.Kind == "carriage_house" ? (float)(LotDice(it.X, it.Z, 9).NextDouble() - 0.5) * 5f : 0f;   // nobody squared them to the lot
             var rot = Quaternion.Euler(0, it.Yaw + skew, 0);
             var mb = Chunk(_propChunks, pos);

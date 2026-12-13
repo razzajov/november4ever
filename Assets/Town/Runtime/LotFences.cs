@@ -112,6 +112,12 @@ namespace NovemberForever.Town
                 }
                 float bl = lean * F(r, 0.6f, 1.1f);
                 bool patch = roll > 0.9f && keep < 0.7f;
+                // On a slope each bay is hung level and the tops step down at the posts, the way a fence is built on a hill.
+                float gA = TownTerrain.Height(posts[i]), gB = TownTerrain.Height(posts[i + 1]), level = Mathf.Max(gA, gB);
+                float stepA = level - gA, stepB = level - gB;
+                float tA = tops[i] + stepA, tB = tops[i + 1] + stepB;
+                if (stepA > 0.03f) mb.Beam(wood, posts[i] + Vector3.up * tops[i], posts[i] + Vector3.up * (tA + 0.06f), 0.1f);       // the post grows to meet the higher bay
+                if (stepB > 0.03f) mb.Beam(wood, posts[i + 1] + Vector3.up * tops[i + 1], posts[i + 1] + Vector3.up * (tB + 0.06f), 0.1f);
                 string face = patch ? (Chance(r, 0.5f) ? "plywood" : "corrugated_rust") : wood;
                 // Where boards are missing, and where one was replaced with whatever was in the garage.
                 var cuts = new System.Collections.Generic.List<Vector2>();
@@ -125,13 +131,13 @@ namespace NovemberForever.Town
                 int part = 0;
                 foreach (var c in cuts)
                 {
-                    if (c.x > u + 0.05f) { Run(mb, r, face, other, p + bdir * u, p + bdir * c.x, side, bl, tops[i], tops[i + 1], u / blen, c.x / blen, keep, part++); }
+                    if (c.x > u + 0.05f) { Run(mb, r, face, other, p + bdir * u, p + bdir * c.x, side, bl, tA, tB, u / blen, c.x / blen, keep, part++); }
                     u = Mathf.Max(u, c.y);
                 }
-                if (blen > u + 0.05f) Run(mb, r, face, other, p + bdir * u, q, side, bl, tops[i], tops[i + 1], u / blen, 1f, keep, part);
-                mb.Beam(wood, p + Vector3.up * 0.45f - side * 0.04f, q + Vector3.up * 0.45f - side * 0.04f, 0.07f);
+                if (blen > u + 0.05f) Run(mb, r, face, other, p + bdir * u, q, side, bl, tA, tB, u / blen, 1f, keep, part);
+                mb.Beam(wood, p + Vector3.up * (0.45f + stepA), q + Vector3.up * (0.45f + stepB), 0.07f);
                 float rail = Mathf.Min(tops[i], tops[i + 1]) - 0.35f;
-                mb.Beam(wood, p + Vector3.up * rail - side * 0.04f + side * bl * 0.8f, q + Vector3.up * rail - side * 0.04f + side * bl * 0.8f, 0.07f);
+                mb.Beam(wood, p + Vector3.up * (rail + stepA) - side * 0.04f + side * bl * 0.8f, q + Vector3.up * (rail + stepB) - side * 0.04f + side * bl * 0.8f, 0.07f);
                 // One of the missing boards is still there, hanging off a nail or lying at the foot.
                 if (cuts.Count > 0 && Chance(r, 0.4f))
                 {
@@ -225,21 +231,21 @@ namespace NovemberForever.Town
             float u = F(r, 0.15f, 0.35f);
             while (u < len - 0.15f)
             {
-                float rad = clipped ? F(r, 0.32f, 0.38f) : F(r, 0.24f, 0.42f);
+                float rad = clipped ? F(r, 0.27f, 0.33f) : F(r, 0.22f, 0.38f);
                 if (!clipped && Chance(r, (1f - keep) * 0.2f)) { u += rad * 1.8f; continue; }      // a gap where one died
                 float top = h * (clipped ? F(r, 0.94f, 1.02f) : F(r, 0.65f, 1.25f));
-                string leaf = Chance(r, clipped ? 0.15f : 0.45f) ? "hedge_brown" : "hedge";
+                string leaf = Chance(r, clipped ? 0.06f : 0.22f) ? "hedge_brown" : "hedge";
                 var c = a + dir * u + side * F(r, -0.1f, 0.1f);
                 // A clump: stems at the foot, leaf from the knee up, thinning to a ragged top.
-                mb.Prism(leaf, c + Vector3.up * 0.3f, rad * 0.75f, (top - 0.3f) * 0.55f, 5, rad);
-                mb.Prism(leaf, c + Vector3.up * (0.3f + (top - 0.3f) * 0.55f), rad, (top - 0.3f) * 0.45f, 5, rad * (clipped ? 0.85f : F(r, 0.25f, 0.5f)));
-                for (int k = 0; k < 3; k++)
+                mb.Prism(leaf, c + Vector3.up * 0.3f, rad * 0.75f, (top - 0.3f) * 0.55f, 7, rad);
+                mb.Prism(leaf, c + Vector3.up * (0.3f + (top - 0.3f) * 0.55f), rad, (top - 0.3f) * 0.45f, 7, rad * (clipped ? 0.8f : F(r, 0.3f, 0.6f)));
+                for (int k = 0; k < 2; k++)
                 {
                     var s = c + new Vector3(F(r, -0.18f, 0.18f), 0, F(r, -0.18f, 0.18f));
                     mb.Beam("bark", s, s + Vector3.up * 0.4f + side * F(r, -0.06f, 0.06f), 0.03f, 0.02f);
                 }
                 // Bare whips out of the top and the sides: November has taken the leaf off the outside.
-                int whips = clipped ? 1 : 3 + r.Next(3);
+                int whips = clipped ? (Chance(r, 0.4f) ? 1 : 0) : 1 + r.Next(3);
                 for (int k = 0; k < whips; k++)
                 {
                     float ang = F(r, 0f, Mathf.PI * 2f);
@@ -247,7 +253,7 @@ namespace NovemberForever.Town
                     var w = c + Vector3.up * (top * F(r, 0.6f, 0.95f)) + out1 * rad * 0.7f;
                     mb.Beam("bark", w, w + Vector3.up * F(r, 0.25f, 0.6f) + out1 * F(r, 0.15f, 0.35f), 0.014f, 0.004f);
                 }
-                u += rad * F(r, 1.3f, 1.6f);
+                u += rad * F(r, 0.8f, 1.05f);                                  // the clumps grow into each other
             }
         }
 

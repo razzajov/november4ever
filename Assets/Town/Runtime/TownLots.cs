@@ -74,6 +74,35 @@ namespace NovemberForever.Town
         public List<LotWingSpec> Wings = new List<LotWingSpec>();
         public List<LotGroundSpec> Ground = new List<LotGroundSpec>();
         public List<LotItemSpec> Items = new List<LotItemSpec>();
+        /// <summary>The front yard levelled behind a wall at the sidewalk, or null where the yard just follows the ground.</summary>
+        public LotTerraceSpec Terrace;
+    }
+
+    /// <summary>
+    /// A front yard the company levelled when it built the row: the yard as triangles, the run of wall along the sidewalk,
+    /// the side lines where it meets the neighbours, and the walks with their steps cut into the wall.
+    /// </summary>
+    public class LotTerraceSpec
+    {
+        public float[] Tris;
+        public string Mat;
+        public string Wall;
+        /// <summary>Points along the sidewalk edge, in order.</summary>
+        public List<float[]> Front = new List<float[]>();
+        /// <summary>Each side edge as two points.</summary>
+        public List<float[]> Sides = new List<float[]>();
+        public List<TerraceWalkSpec> Walks = new List<TerraceWalkSpec>();
+        /// <summary>How far the yard stands above the ground at the house's front door.</summary>
+        public float Lift = 0.15f;
+    }
+
+    public class TerraceWalkSpec
+    {
+        /// <summary>concrete, broken, worn, gravel or stones.</summary>
+        public string Kind;
+        /// <summary>From the porch steps to the sidewalk: start and end of its middle line.</summary>
+        public float[] A, B;
+        public float Width = 1f;
     }
 
     public class LotBuildingSpec
@@ -90,6 +119,8 @@ namespace NovemberForever.Town
         public string Sign;
         public bool Vacant;
         public float[] Doors;
+        /// <summary>For a house: its porch, floor height and what stands on the porch, as "porch=0;floor=0.6;things=rocker,flag".</summary>
+        public string Feature;
     }
 
     /// <summary>Something built on to a building, in that building's own space: x to its right, z out of its front, so the back is negative z.</summary>

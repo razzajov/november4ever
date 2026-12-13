@@ -69,6 +69,44 @@ namespace NovemberForever.Town
                     mb.Box("rust", V(-0.16f, 0.95f, -0.03f), V(0.16f, 1.05f, 0.03f));
                     size = V(0.25f, 1.5f, 0.25f); return true;
                 case "sign_pole": case "light_pole": mb.Prism(Chance(r, 0.5f) ? "rust" : "steel", Vector3.zero, 0.08f, 5.5f, 6, 0.06f); if (it.Kind == "sign_pole") { mb.Beam("rust", V(-0.9f, 5.4f, 0), V(0.9f, 5.4f, 0), 0.05f); mb.Beam("rust", V(-0.9f, 4.3f, 0), V(0.9f, 4.3f, 0), 0.05f); mb.Beam("rust", V(-0.9f, 4.3f, 0), V(-0.9f, 5.4f, 0), 0.05f); mb.Beam("rust", V(0.9f, 4.3f, 0), V(0.9f, 5.4f, 0), 0.05f); } else mb.Box("metal_dark", V(-0.3f, 5.5f, -0.15f), V(0.3f, 5.62f, 0.5f)); size = V(0.3f, 3f, 0.3f); return true;
+                case "madonna_shell":
+                    // The Virgin in a bathtub stood on end and half buried, painted blue inside.
+                    mb.Prism("concrete", Vector3.zero, 0.55f, 0.12f, 10, 0.55f);
+                    for (int i = 0; i < 7; i++)
+                    {
+                        float a0 = Mathf.PI * (0.05f + i / 7f * 0.9f), a1 = Mathf.PI * (0.05f + (i + 1) / 7f * 0.9f);
+                        var p0 = V(Mathf.Cos(a0) * 0.42f, 0.1f, -Mathf.Sin(a0) * 0.3f); var p1 = V(Mathf.Cos(a1) * 0.42f, 0.1f, -Mathf.Sin(a1) * 0.3f);
+                        mb.QuadFacing("sheet_blue", p0, p1, p1 + V(0, 1.15f - Mathf.Abs(p1.x) * 0.6f, 0), p0 + V(0, 1.15f - Mathf.Abs(p0.x) * 0.6f, 0), V(-p0.x, 0, -p0.z));
+                        mb.QuadFacing("plastic_white", p1 + V(0, 0, -0.04f), p0 + V(0, 0, -0.04f), p0 + V(0, 1.15f - Mathf.Abs(p0.x) * 0.6f, -0.04f), p1 + V(0, 1.15f - Mathf.Abs(p1.x) * 0.6f, -0.04f), V(p0.x, 0, p0.z));
+                    }
+                    mb.Prism("plastic_white", V(0, 0.12f, -0.1f), 0.1f, 0.62f, 6, 0.07f);
+                    mb.Prism("sheet_blue", V(0, 0.5f, -0.1f), 0.1f, 0.2f, 6, 0.08f);
+                    mb.Prism("sheet_pink", V(0, 0.74f, -0.1f), 0.07f, 0.13f, 6, 0.05f);
+                    size = V(0.9f, 1.2f, 0.6f); return true;
+                case "painted_rocks":
+                    // White-painted stones edging the walk, one every half metre along its length.
+                    for (float z = -hd; z <= hd; z += F(r, 0.4f, 0.6f))
+                        mb.Prism("plastic_white", V(F(r, -0.05f, 0.05f), 0, z), F(r, 0.09f, 0.14f), F(r, 0.08f, 0.14f), 5, 0.05f);
+                    return true;
+                case "sign_stake":
+                    // A board on a stake at the sidewalk, lettered by hand.
+                    mb.Beam("wood_grey", V(0, -0.3f, 0), V(0, 1.2f, 0), 0.06f);
+                    mb.Box("plywood", V(-0.45f, 0.75f, 0.035f), V(0.45f, 1.25f, 0.06f));
+                    for (int i = 0; i < 3; i++) mb.Box("plain_dark", V(-0.36f + i * 0.06f, 1.08f - i * 0.11f, 0.062f), V(0.3f - i * 0.1f, 1.12f - i * 0.11f, 0.066f));
+                    size = V(0.9f, 1.25f, 0.1f); return true;
+                case "tomato_cages":
+                    for (int i = 0; i < 4; i++)
+                    {
+                        var c = V((i % 2 - 0.5f) * hw, 0, (i / 2 - 0.5f) * hd);
+                        for (int j = 0; j < 3; j++) { float a0 = j * 2.09f; mb.Beam("rust", c + V(Mathf.Cos(a0) * 0.22f, 0, Mathf.Sin(a0) * 0.22f), c + V(Mathf.Cos(a0) * 0.18f, 1.0f, Mathf.Sin(a0) * 0.18f), 0.015f); }
+                        mb.Beam("bark", c, c + V(0.05f, 0.7f, 0.03f), 0.02f, 0.008f);       // what is left of the plant
+                    }
+                    return true;
+                case "shrub":
+                    // A foundation yew that has outgrown the window.
+                    mb.Prism("evergreen", V(0, 0, 0), hw * 0.7f, 0.35f, 6, hw);
+                    mb.Prism("evergreen", V(0, 0.35f, 0), hw, F(r, 0.6f, 1.1f), 6, hw * F(r, 0.45f, 0.7f));
+                    size.y = 1.2f; return true;
                 case "fridge": Fridge(mb, r); size = V(0.75f, Chance(r, 0f) ? 0 : 0.7f, 1.7f); return true;
                 case "oil_tank": OilTank(mb, r); size = V(0.75f, 1.2f, 1.6f); return true;
                 case "mattress": mb.Box("sheet_white", V(-hw, 0, -hd), V(hw, 0.2f, hd)); mb.Box("sheet_blue", V(-hw + 0.1f, 0.2f, -hd + 0.2f), V(hw - 0.3f, 0.21f, hd * 0.2f)); return true;

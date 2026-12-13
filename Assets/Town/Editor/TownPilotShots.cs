@@ -105,6 +105,9 @@ namespace NovemberForever.Town.Editor
                 Eye(cam, new Vector3(3.5f, 1.7f, -84f), new Vector3(-14f, 3.5f, -58f), outDir, "23_court_street_side", true);
                 Eye(cam, new Vector3(-58f, 1.7f, 3.0f), new Vector3(-84f, 4.5f, -10f), outDir, "24_mill_street_south_side", true);
                 Eye(cam, new Vector3(-108f, 1.7f, -124f), new Vector3(-70f, 4f, -90f), outDir, "25_corner_garrow_and_tanner", true);
+                Eye(cam, new Vector3(-1.5f, 1.7f, -3.5f), new Vector3(-11f, 3.5f, -24f), outDir, "26_the_ruin_from_court_street", true);
+                Eye(cam, new Vector3(-58f, 1.7f, -116.4f), new Vector3(-74f, 1.6f, -111f), outDir, "27_porches_on_tanner", true);
+                Eye(cam, new Vector3(2.6f, 1.7f, -56f), new Vector3(-6f, 1.8f, -72f), outDir, "28_court_street_fronts", true);
                 Eye(cam, new Vector3(-51.5f, 1.8f, -62f), new Vector3(-75f, 1.2f, -65f), outDir, "30_over_the_fence_west", true);
                 Eye(cam, new Vector3(-51.5f, 1.8f, -75f), new Vector3(-28f, 1.6f, -72f), outDir, "31_over_the_fence_east", true);
                 Eye(cam, new Vector3(-45f, 1.7f, -82f), new Vector3(-45.5f, 1.4f, -100f), outDir, "32_garages_on_water_alley", true);

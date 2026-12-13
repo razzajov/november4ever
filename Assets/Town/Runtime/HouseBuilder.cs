@@ -34,11 +34,14 @@ namespace NovemberForever.Town
             int storeys = Mathf.Max(1, Mathf.RoundToInt(h / 2.9f));
             bool brick = p.Wall.StartsWith("brick") || p.Wall == "stucco" || p.Wall == "stone";
             float fl = k.F(0.42f, 0.6f);                                   // first floor, up a few steps from the walk
+            var spec = HouseSpec.Parse(p.Feature);                          // what the lot data says about this one house
+            if (spec.Floor > 0f) fl = spec.Floor;
             float door = p.Doors[0];
 
             // ---- What kind of house ----
             bool sideGable = storeys == 1 ? k.Chance(0.75f) : k.Chance(p.Width > 10.5f ? 0.45f : 0.25f);
             int porchKind = k.Chance(0.55f) ? 0 : k.Chance(0.55f) ? 1 : k.Chance(0.55f) ? 2 : 3;   // full, part, closed in, stoop
+            if (spec.Porch >= 0) porchKind = spec.Porch;
             if (d < 8.5f && porchKind != 3) porchKind = 1;
             float pd = porchKind == 3 ? 0f : k.F(2.3f, 2.7f);              // porch depth, inside the footprint
             float zf = -pd;
@@ -149,6 +152,11 @@ namespace NovemberForever.Town
             // ---- Porch, steps and the strip of yard ----
             if (porchKind == 3) Stoop(mb, k, door, fl, p.Curb, trim);
             else FrontPorch(mb, k, p, hw, zf, fl, door, porchKind, wall, roofMat, trim, brick);
+
+            // The other half of a double: its own door, its own steps, its own mailbox.
+            for (int j = 1; j < p.Doors.Count; j++) SecondDoor(mb, k, p, p.Doors[j], zf, fl, porchKind, trim);
+            // What the household keeps on the porch or by the door.
+            PorchThings(mb, k, spec, hw, zf, fl, door, porchKind);
 
             // ---- Gutters and downspouts ----
             Gutters(mb, k, sideGable, hw, zf, zb, ye, o, fl);

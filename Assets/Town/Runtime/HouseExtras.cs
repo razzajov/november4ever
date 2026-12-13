@@ -1,0 +1,222 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace NovemberForever.Town
+{
+    /// <summary>
+    /// What makes one house somebody's: the second door of a double, and the things a household leaves on its porch.
+    /// The lot data names them (a house's Feature, "porch=0;floor=0.6;things=rocker,flag"), so a house is written, not rolled.
+    /// </summary>
+    public static partial class BuildingBuilder
+    {
+        sealed class HouseSpec
+        {
+            public int Porch = -1;
+            public float Floor = -1f;
+            public List<string> Things = new List<string>();
+
+            public static HouseSpec Parse(string feature)
+            {
+                var s = new HouseSpec();
+                if (string.IsNullOrEmpty(feature)) return s;
+                foreach (var part in feature.Split(';'))
+                {
+                    int eq = part.IndexOf('=');
+                    if (eq < 0) continue;
+                    string key = part.Substring(0, eq).Trim(), val = part.Substring(eq + 1).Trim();
+                    if (key == "porch") int.TryParse(val, out s.Porch);
+                    else if (key == "floor") float.TryParse(val, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out s.Floor);
+                    else if (key == "things") foreach (var t in val.Split(',')) if (t.Trim().Length > 0) s.Things.Add(t.Trim());
+                }
+                if (s.Porch > 3) s.Porch = 3;
+                return s;
+            }
+        }
+
+        static void SecondDoor(MeshBuilder mb, Look k, BuildingPlan p, float door, float zf, float fl, int porchKind, string trim)
+        {
+            float dw = 0.92f, hw = p.Width * 0.5f;
+            door = Mathf.Clamp(door, -hw + 0.7f, hw - 0.7f);
+            mb.PanelFront("door_house_" + (1 + Pick(door, p.Depth, p.Width, 2)), door - dw * 0.5f, door + dw * 0.5f, fl, fl + 2.08f, zf + 0.012f);
+            mb.Box(trim, new Vector3(door - dw * 0.5f - 0.1f, fl, zf), new Vector3(door - dw * 0.5f, fl + 2.18f, zf + 0.04f));
+            mb.Box(trim, new Vector3(door + dw * 0.5f, fl, zf), new Vector3(door + dw * 0.5f + 0.1f, fl + 2.18f, zf + 0.04f));
+            mb.Box(trim, new Vector3(door - dw * 0.5f - 0.12f, fl + 2.08f, zf), new Vector3(door + dw * 0.5f + 0.12f, fl + 2.2f, zf + 0.05f));
+            mb.Box("mailbox", new Vector3(door + dw * 0.5f + 0.2f, fl + 1.2f, zf), new Vector3(door + dw * 0.5f + 0.45f, fl + 1.5f, zf + 0.08f));
+            // Steps down from the porch's front edge, or from the door itself where the porch does not reach.
+            float z0 = porchKind == 0 || porchKind == 2 ? -0.9f : zf;
+            if (porchKind == 2) return;                                   // closed in: one door into the porch serves both
+            int steps = Mathf.Max(2, Mathf.RoundToInt(fl / 0.18f));
+            for (int i = 0; i < steps; i++)
+            {
+                float y = fl * (i + 1) / steps, z = z0 + 0.8f * (1f - (i + 1f) / steps);
+                mb.Box(porchKind == 0 ? "wood_grey" : "concrete", new Vector3(door - 0.55f, -p.Curb, z0 - 0.02f), new Vector3(door + 0.55f, y, z + 0.28f));
+            }
+        }
+
+        /// <summary>
+        /// The porch as the household keeps it. Things stand on the porch floor, either side of the door; with only a
+        /// stoop they stand on the ground beside it.
+        /// </summary>
+        static void PorchThings(MeshBuilder mb, Look k, HouseSpec spec, float hw, float zf, float fl, float door, int porchKind)
+        {
+            if (spec.Things.Count == 0) return;
+            bool porch = porchKind == 0 || porchKind == 1;
+            float reach = porchKind == 1 ? 1.7f : hw - 0.45f;
+            float y = porch ? fl : 0f;
+            float zBack = porch ? zf + 0.25f : 0.25f, zFront = porch ? -1.15f : 0.9f;
+            int slot = 0;
+            foreach (var t in spec.Things)
+            {
+                // Alternate sides of the door, working outward.
+                float side = slot % 2 == 0 ? -1f : 1f, off = 1.05f + (slot / 2) * 0.95f;
+                float x = Mathf.Clamp(door + side * off, door - reach, door + reach);
+                x = Mathf.Clamp(x, -hw + 0.4f, hw - 0.4f);
+                if (!porch && Mathf.Abs(x - door) < 0.9f) x = door + side * 0.95f;
+                slot++;
+                var at = new Vector3(x, y, zBack);
+                switch (t)
+                {
+                    case "chairs":
+                        for (int i = 0; i < 2; i++) Chair(mb, k, at + new Vector3(i * 0.6f - 0.3f, 0, 0.15f), k.F(-25f, 25f), "wood_grey");
+                        break;
+                    case "plastic_chairs":
+                        for (int i = 0; i < 2; i++) Chair(mb, k, at + new Vector3(i * 0.65f - 0.3f, 0, 0.2f), k.F(-35f, 35f), "plastic_white");
+                        break;
+                    case "rocker":
+                        Chair(mb, k, at + new Vector3(0, 0.06f, 0.2f), k.F(-15f, 15f), "wood");
+                        mb.Beam("wood", at + new Vector3(-0.24f, 0.03f, -0.1f), at + new Vector3(-0.24f, 0.03f, 0.55f), 0.05f);
+                        mb.Beam("wood", at + new Vector3(0.24f, 0.03f, -0.1f), at + new Vector3(0.24f, 0.03f, 0.55f), 0.05f);
+                        break;
+                    case "glider":
+                        mb.Box("metal_dark", at + new Vector3(-0.75f, 0.38f, 0f), at + new Vector3(0.75f, 0.46f, 0.55f));
+                        mb.Box("metal_dark", at + new Vector3(-0.75f, 0.46f, -0.02f), at + new Vector3(0.75f, 0.95f, 0.05f));
+                        mb.Box("upholstery", at + new Vector3(-0.7f, 0.46f, 0.05f), at + new Vector3(0.7f, 0.54f, 0.5f));
+                        foreach (float sx in new[] { -0.8f, 0.8f }) mb.Box("metal_dark", at + new Vector3(sx - 0.03f, 0, 0), at + new Vector3(sx + 0.03f, 0.6f, 0.55f));
+                        break;
+                    case "couch":
+                        mb.Box("upholstery", at + new Vector3(-0.9f, 0, 0f), at + new Vector3(0.9f, 0.45f, 0.8f));
+                        mb.Box("upholstery", at + new Vector3(-0.9f, 0.45f, -0.02f), at + new Vector3(0.9f, 0.85f, 0.22f));
+                        break;
+                    case "recliner":
+                        mb.Box("upholstery", at + new Vector3(-0.45f, 0, 0f), at + new Vector3(0.45f, 0.5f, 0.85f));
+                        mb.Box("upholstery", at + new Vector3(-0.45f, 0.5f, -0.1f), at + new Vector3(0.45f, 1.05f, 0.2f));
+                        break;
+                    case "firewood":
+                        for (int i = 0; i < 5; i++)
+                            mb.Box(i % 2 == 0 ? "wood" : "wood_grey", at + new Vector3(-0.9f, i * 0.22f, -0.05f), at + new Vector3(0.9f, i * 0.22f + 0.2f, 0.4f));
+                        mb.Box("tarp_blue", at + new Vector3(-0.95f, 1.1f, -0.08f), at + new Vector3(0.95f, 1.13f, 0.45f));
+                        break;
+                    case "flag":
+                    case "flag_steelers":
+                    {
+                        var foot = new Vector3(x, fl + 1.9f, zFront + 0.2f);
+                        var tip = foot + new Vector3(0, 0.85f, 0.8f);
+                        mb.Beam("trim", foot, tip, 0.03f);
+                        bool gold = t == "flag_steelers";
+                        mb.QuadFacing(gold ? "plain_dark" : "sign_red", tip, tip + new Vector3(0.85f, -0.05f, 0), tip + new Vector3(0.85f, -0.6f, -0.05f), tip + new Vector3(0, -0.55f, 0), Vector3.forward);
+                        mb.QuadFacing(gold ? "plain_dark" : "sign_red", tip + new Vector3(0, -0.55f, 0), tip + new Vector3(0.85f, -0.6f, -0.05f), tip + new Vector3(0.85f, -0.05f, 0), tip, Vector3.back);
+                        mb.QuadFacing(gold ? "plastic_yellow" : "plastic_white", tip + new Vector3(0, -0.2f, 0.01f), tip + new Vector3(0.85f, -0.25f, 0.01f), tip + new Vector3(0.85f, -0.38f, 0.01f), tip + new Vector3(0, -0.33f, 0.01f), Vector3.forward);
+                        break;
+                    }
+                    case "radio":
+                        mb.Box("plain_dark", new Vector3(x - 0.22f, fl + 0.95f, zFront + 0.02f), new Vector3(x + 0.22f, fl + 1.2f, zFront + 0.16f));
+                        mb.Beam("metal", new Vector3(x + 0.15f, fl + 1.2f, zFront + 0.1f), new Vector3(x + 0.3f, fl + 1.65f, zFront + 0.1f), 0.01f);
+                        break;
+                    case "ladder":
+                    {
+                        var foot = new Vector3(x, 0f, zFront + 0.9f);
+                        var top = new Vector3(x + 0.1f, fl + 2.7f, zFront + 0.1f);
+                        for (int i = 0; i < 2; i++)
+                            mb.Beam("metal", foot + Vector3.right * (i * 0.42f), top + Vector3.right * (i * 0.42f), 0.04f);
+                        for (int i = 1; i < 10; i++) { var r = Vector3.Lerp(foot, top, i / 10f); mb.Beam("metal", r, r + Vector3.right * 0.42f, 0.025f); }
+                        break;
+                    }
+                    case "buckets":
+                        for (int i = 0; i < 3; i++) mb.Prism(i == 1 ? "plastic_white" : "plastic_yellow", at + new Vector3(i * 0.32f - 0.3f, 0, 0.3f + (i % 2) * 0.2f), 0.15f, 0.36f, 8, 0.17f);
+                        break;
+                    case "bikes":
+                        for (int i = 0; i < 2; i++)
+                        {
+                            var c = at + new Vector3(i * 0.35f - 0.2f, 0, 0.3f);
+                            mb.Prism("tyre", c + new Vector3(0, 0.32f, -0.5f), 0.3f, 0.04f, 8);
+                            mb.Prism("tyre", c + new Vector3(0, 0.32f, 0.5f), 0.3f, 0.04f, 8);
+                            mb.Beam(i == 0 ? "sign_red" : "car_blue", c + new Vector3(0, 0.35f, -0.5f), c + new Vector3(0, 0.75f, 0.35f), 0.03f);
+                            mb.Beam(i == 0 ? "sign_red" : "car_blue", c + new Vector3(0, 0.35f, 0.5f), c + new Vector3(0, 0.78f, -0.25f), 0.03f);
+                        }
+                        break;
+                    case "stroller":
+                        mb.Box("plain_dark", at + new Vector3(-0.3f, 0.3f, 0.1f), at + new Vector3(0.3f, 0.75f, 0.85f));
+                        mb.Box("tarp_blue", at + new Vector3(-0.33f, 0.75f, 0.05f), at + new Vector3(0.33f, 0.79f, 0.9f));
+                        break;
+                    case "goose":
+                        // The concrete goose, dressed for the season in a little yellow slicker.
+                        mb.Box("plastic_white", at + new Vector3(-0.15f, 0, 0.3f), at + new Vector3(0.15f, 0.3f, 0.75f));
+                        mb.Box("plastic_yellow", at + new Vector3(-0.17f, 0.12f, 0.32f), at + new Vector3(0.17f, 0.32f, 0.7f));
+                        mb.Beam("plastic_white", at + new Vector3(0, 0.25f, 0.7f), at + new Vector3(0, 0.6f, 0.82f), 0.08f);
+                        break;
+                    case "antlers":
+                        foreach (float sx in new[] { -1f, 1f })
+                        {
+                            var b0 = new Vector3(door + sx * 0.08f, fl + 2.45f, zf + 0.06f);
+                            mb.Beam("trim", b0, b0 + new Vector3(sx * 0.3f, 0.25f, 0.05f), 0.025f);
+                            mb.Beam("trim", b0 + new Vector3(sx * 0.15f, 0.12f, 0.03f), b0 + new Vector3(sx * 0.2f, 0.35f, 0.05f), 0.02f);
+                        }
+                        mb.Box("wood", new Vector3(door - 0.12f, fl + 2.38f, zf + 0.02f), new Vector3(door + 0.12f, fl + 2.52f, zf + 0.06f));
+                        break;
+                    case "boots":
+                        mb.Box("plain_dark", new Vector3(door + 0.55f, fl, zf + 0.15f), new Vector3(door + 0.68f, fl + 0.3f, zf + 0.42f));
+                        mb.Box("plain_dark", new Vector3(door + 0.72f, fl, zf + 0.15f), new Vector3(door + 0.85f, fl + 0.3f, zf + 0.42f));
+                        break;
+                    case "barber_pole":
+                    {
+                        float bx = door - 0.75f;
+                        for (int i = 0; i < 6; i++) mb.Prism(i % 2 == 0 ? "sign_red" : "plastic_white", new Vector3(bx, fl + 1.3f + i * 0.12f, zf + 0.12f), 0.07f, 0.12f, 6);
+                        break;
+                    }
+                    case "for_rent":
+                        mb.PanelFront("sign_white", door + 1.2f, door + 1.75f, fl + 1.2f, fl + 1.55f, zf + 0.02f);
+                        mb.PanelFront("sign_red", door + 1.22f, door + 1.73f, fl + 1.45f, fl + 1.53f, zf + 0.025f);
+                        break;
+                    case "card_in_window":
+                        mb.PanelFront("sign_white", door - 1.6f, door - 1.2f, fl + 1.1f, fl + 1.35f, zf + 0.02f);
+                        break;
+                    case "pumpkins":
+                        for (int i = 0; i < 3; i++)
+                            mb.Prism(i == 2 ? "rot_orange" : "pumpkin", new Vector3(door + 0.4f + i * 0.08f, (porch ? fl : 0f) + (i == 2 ? -0.18f : 0f), (porch ? -1.0f : 0.5f) + i * 0.15f), 0.17f - i * 0.02f, 0.22f - i * 0.04f, 7, 0.12f);
+                        break;
+                    case "lights":
+                        for (int i = 0; i < 16; i++)
+                        {
+                            float lx = Mathf.Lerp(-reach + door, reach + door, i / 15f);
+                            string bulb = (i % 4) == 0 ? "sign_red" : (i % 4) == 1 ? "plastic_yellow" : (i % 4) == 2 ? "car_blue" : "car_green";
+                            mb.Box(bulb, new Vector3(lx - 0.03f, fl + 2.25f - Mathf.Sin(i * 0.9f) * 0.06f, zFront + 0.1f), new Vector3(lx + 0.03f, fl + 2.31f - Mathf.Sin(i * 0.9f) * 0.06f, zFront + 0.16f));
+                        }
+                        break;
+                    case "storm_door":
+                        // The storm door hanging off its bottom hinge.
+                        mb.QuadFacing("trim", new Vector3(door + 0.46f, fl + 0.05f, zf + 0.06f), new Vector3(door + 0.46f + 0.6f, fl + 0.02f, zf + 0.6f), new Vector3(door + 0.46f + 0.55f, fl + 2.0f, zf + 0.62f), new Vector3(door + 0.46f, fl + 2.05f, zf + 0.06f), new Vector3(-0.7f, 0, 0.7f));
+                        break;
+                    case "cooler":
+                        mb.Box("plastic_red", at + new Vector3(-0.35f, 0, 0.3f), at + new Vector3(0.35f, 0.4f, 0.75f));
+                        mb.Box("plastic_white", at + new Vector3(-0.36f, 0.4f, 0.29f), at + new Vector3(0.36f, 0.45f, 0.76f));
+                        break;
+                    case "coffee_can":
+                        mb.Prism("metal", at + new Vector3(0.1f, 0, 0.5f), 0.08f, 0.17f, 8);
+                        break;
+                }
+            }
+        }
+
+        static void Chair(MeshBuilder mb, Look k, Vector3 at, float turn, string mat)
+        {
+            var rot = Quaternion.Euler(0, turn, 0);
+            System.Func<float, float, float, Vector3> v = (x, y, z) => at + rot * new Vector3(x, y, z);
+            mb.Box(mat, at + new Vector3(-0.22f, 0.42f, -0.2f), at + new Vector3(0.22f, 0.47f, 0.22f));
+            mb.Beam(mat, v(-0.2f, 0.45f, -0.2f), v(-0.2f, 0.95f, -0.24f), 0.04f);
+            mb.Beam(mat, v(0.2f, 0.45f, -0.2f), v(0.2f, 0.95f, -0.24f), 0.04f);
+            mb.Beam(mat, v(-0.2f, 0.85f, -0.22f), v(0.2f, 0.85f, -0.22f), 0.06f);
+            foreach (var c in new[] { new Vector2(-0.19f, -0.18f), new Vector2(0.19f, -0.18f), new Vector2(-0.19f, 0.19f), new Vector2(0.19f, 0.19f) })
+                mb.Beam(mat, v(c.x, 0f, c.y), v(c.x, 0.43f, c.y), 0.035f);
+        }
+    }
+}
