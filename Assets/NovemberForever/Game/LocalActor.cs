@@ -181,6 +181,11 @@ namespace NovemberForever.Game
                 if (apart > StopShort + 0.25f) MoveToward(stopAt, WalkSpeed * 1.2f * MoodPace, dt);
                 else Face(player.position - transform.position, dt);
             }
+            else if (game.Session.Residents.IsAway(Id))
+            {
+                // In a hospital bed, in the lockup, or dead: not in town. Gone from sight at once, wherever they were standing.
+                SetVisible(false);
+            }
             else
             {
                 bool placeVisible;

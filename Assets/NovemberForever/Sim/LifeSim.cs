@@ -276,6 +276,10 @@ namespace NovemberForever.Sim
         {
             State.Fired.Add(key);
             if (Life != null && Life.Replaces.Contains(def.Id + "." + beat.Id)) return;
+            // Nothing more is written for someone who has died.
+            if (g.Residents.IsDead(def.Id)) return;
+            // A death the story holds is a death the town reacts to.
+            if (g.Stark != null) g.Stark.WrittenBeat(def.Id, beat.Id, beat.Day, Math.Max(0, TimeUtil.ParseHm(beat.Time)));
             string text = (beat.Default ?? "").Trim();
             // A beat that depends on an earlier outcome cannot be judged yet, so it is left out.
             if (text.Length == 0 || text.StartsWith("Only if", StringComparison.OrdinalIgnoreCase)) return;
