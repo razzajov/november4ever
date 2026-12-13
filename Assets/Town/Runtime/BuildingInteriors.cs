@@ -1289,6 +1289,9 @@ namespace NovemberForever.Town
                 r.Box("trim_dark", xs + T, 2.05f, pd - 0.49f, xs + T + 0.03f, 2.11f, pd + 0.49f);
                 r.Box("metal", xs + T, 0.98f, pd + 0.3f, xs + T + 0.06f, 1.02f, pd + 0.36f);
                 r.Box("paint_white", xs + T + 0.004f, 1.5f, pd - 0.15f, xs + T + 0.012f, 1.62f, pd + 0.15f);       // PRIVATE
+                r.PanelSide("poster_notice", xs + T + 0.01f, zS + 0.5f, zS + 1.6f, 1.15f, 2.05f, true);
+                r.PanelSide("poster_prices", xs + T + 0.01f, zS + 5.0f, zS + 5.9f, 1.2f, 2.0f, true);
+                r.Box("wood", xs + T, 0.86f, zS + 1.9f, xs + T + 0.03f, 0.92f, r.Z1 - 1.6f);                         // the old dado rail
             }
 
             // ---- The stockroom across the back: a cased opening at the stair end, the coolers against the rest ----
@@ -1299,13 +1302,32 @@ namespace NovemberForever.Town
             r.Box("trim_dark", od0 - 0.06f, 0, zS - T - 0.02f, od0, 2.36f, zS + T + 0.02f);
             r.Box("trim_dark", od1, 0, zS - T - 0.02f, od1 + 0.06f, 2.36f, zS + T + 0.02f);
             r.Box("trim_dark", od0 - 0.06f, 2.3f, zS - T - 0.02f, od1 + 0.06f, 2.36f, zS + T + 0.02f);
-            r.Box("paint_white", od0 + 0.5f, 2.42f, zS + T, od1 - 0.5f, 2.6f, zS + T + 0.012f);                 // EMPLOYEES ONLY
+            r.Box("paint_white", od0 + 0.5f, 2.42f, zS + T, od1 - 0.5f, 2.6f, zS + T + 0.012f);
+            r.HangDoor((od0 + od1) * 0.5f, zS, 0, od1 - od0 - 0.02f, 2.28f);                                   // the stockroom's swing doors                 // EMPLOYEES ONLY
             r.QuadFacing("concrete_floor", new Vector3(xs, 0.007f, r.Z0), new Vector3(xs, 0.007f, zS), new Vector3(r.X1, 0.007f, zS), new Vector3(r.X1, 0.007f, r.Z0), Vector3.up);
             // The coolers, a row of glass doors with a boxed soffit over them carrying their lights and pipes.
             float c0 = od1 + 0.5f, c1 = r.X1 - 0.15f;
             int coolers = Mathf.Max(1, Mathf.FloorToInt((c1 - c0) / 1.32f));
             float cw = (c1 - c0) / coolers;
-            for (int i = 0; i < coolers; i++) r.Prop("cooler", c0 + cw * (i + 0.5f), zS + T + 0.4f, 0);
+            for (int i = 1; i < coolers; i++) r.Prop("cooler", c0 + cw * (i + 0.5f), zS + T + 0.4f, 0);
+            // The dairy case, the old one nearest the stockroom: white enamel, open-fronted, milk in rows, its
+            // compressor grille along the bottom. It clicks.
+            float m0 = c0 + 0.04f, m1 = c0 + cw - 0.04f, mz = zS + T;
+            r.Box("paint_white", m0, 0, mz, m1, 1.95f, mz + 0.12f);
+            r.Box("paint_white", m0, 0, mz, m0 + 0.05f, 1.95f, mz + 0.72f);
+            r.Box("paint_white", m1 - 0.05f, 0, mz, m1, 1.95f, mz + 0.72f);
+            r.Box("paint_white", m0, 1.75f, mz, m1, 1.95f, mz + 0.76f);
+            r.Box("paint_white", m0, 0, mz, m1, 0.42f, mz + 0.76f);
+            r.Box("metal_dark", m0 + 0.1f, 0.08f, mz + 0.76f, m1 - 0.1f, 0.3f, mz + 0.765f);
+            r.Box("sign_red", m0 + 0.05f, 1.8f, mz + 0.76f, m1 - 0.05f, 1.92f, mz + 0.765f);
+            for (int k = 0; k < 3; k++)
+            {
+                float y = 0.42f + k * 0.44f;
+                r.Box("metal", m0 + 0.05f, y, mz + 0.12f, m1 - 0.05f, y + 0.02f, mz + 0.66f);
+                for (float x = m0 + 0.1f; x + 0.1f < m1 - 0.08f; x += 0.125f)
+                    r.Box(k == 1 && x > (m0 + m1) * 0.5f ? "sign_orange" : "sign_white", x, y + 0.02f, mz + 0.3f, x + 0.095f, y + (k == 2 ? 0.2f : 0.26f), mz + 0.62f);
+            }
+            r.Light("lamp", (m0 + m1) * 0.5f, 1.6f, mz + 0.6f);
             r.Box("partition", c0 - 0.05f, 2.0f, zS + T, c1 + 0.05f, r.Ceil, zS + 0.85f);
             r.Box("trim_dark", c0 - 0.05f, 2.0f, zS + 0.85f, c1 + 0.05f, 2.06f, zS + 0.87f);
             r.Light("lamp", (c0 + c1) * 0.5f, 1.7f, zS + 1.0f);
@@ -1313,6 +1335,7 @@ namespace NovemberForever.Town
             // In the stockroom: steel shelving down the back wall, cases on the floor, a mop sink, a bare bulb.
             WallShelfBack(r, "shelf_grocery", od1 + 0.3f, r.X1 - 1.6f, 2.0f);
             r.Prop("crates", r.X1 - 0.8f, r.Z0 + 0.7f, 0);
+            r.Prop("crates", r.X1 - 0.75f, zS - 0.7f, 8);
             r.Box("concrete", xs + T, 0, r.Z0 + 0.03f, xs + 0.75f, 0.3f, r.Z0 + 0.7f);                                // the mop sink
             r.Box("metal", xs + 0.15f, 0.3f, r.Z0 + 0.05f, xs + 0.19f, 1.1f, r.Z0 + 0.09f);
             r.Box("metal", xs + 0.15f, 1.06f, r.Z0 + 0.05f, xs + 0.19f, 1.1f, r.Z0 + 0.3f);
@@ -1330,13 +1353,20 @@ namespace NovemberForever.Town
             r.Box("panelling", r.X1 - 0.42f, 0, kz0 + 0.02f, r.X1, 0.9f, kz1 - 0.3f);
             r.Box("counter_top", r.X1 - 0.44f, 0.9f, kz0 + 0.02f, r.X1, 0.93f, kz1 - 0.3f);
             r.Box("trim_dark", r.X1 - 0.3f, 1.2f, kz0 + 0.2f, r.X1, 2.35f, kz1 - 0.5f);
-            r.PanelSide("shelf_cigarettes", r.X1 - 0.305f, kz0 + 0.25f, kz1 - 0.55f, 1.25f, 2.3f, false);
+            string[] brands = { "sign_red", "sign_white", "sign_green", "sign_orange", "sign_white", "plain_dark" };
+            int row = 0;
             foreach (float sy in new[] { 1.24f, 1.5f, 1.76f, 2.02f })
-                r.Box("metal", r.X1 - 0.36f, sy, kz0 + 0.2f, r.X1 - 0.3f, sy + 0.025f, kz1 - 0.5f);                      // the rack's rails
+            {
+                r.Box("metal", r.X1 - 0.38f, sy, kz0 + 0.2f, r.X1 - 0.3f, sy + 0.025f, kz1 - 0.5f);                      // the rack's rails
+                int n = 0;
+                for (float z = kz0 + 0.24f; z + 0.26f < kz1 - 0.52f; z += 0.29f, n++)
+                    r.Box(brands[(n + row * 2) % brands.Length], r.X1 - 0.36f, sy + 0.025f, z, r.X1 - 0.3f, sy + 0.2f, z + 0.26f);      // cartons face out, a brand to a slot
+                row++;
+            }
             r.Box("trim_dark", r.X1 - 0.4f, 2.3f, kz0 + 0.2f, r.X1, 2.36f, kz1 - 0.5f);
             // On the counter: the till, the lottery terminal at the door end, the coffee on the return.
             float km = kz0 + 1.6f;
-            r.Prop("register", (ka + kb) * 0.5f, km + 0.65f, 90, 1.05f);
+            r.Prop("register", (ka + kb) * 0.5f, km + 0.1f, 90, 1.05f);
             r.Box("plain_dark", ka + 0.08f, 1.05f, kz1 - 0.55f, kb - 0.08f, 1.4f, kz1 - 0.12f);
             r.Box("sign_orange", ka + 0.075f, 1.12f, kz1 - 0.5f, ka + 0.08f, 1.36f, kz1 - 0.17f);
             r.Prop("coffee_machine", r.X1 - 0.6f, kz0 - 0.3f, 180, 1.05f);
@@ -1387,10 +1417,19 @@ namespace NovemberForever.Town
             AroundHoles(xs + T, r.X1, 0, r.Ceil, fholes, (a0, a1, b0, b1) => r.PanelBack("wall_inside", a0, a1, b0, b1, r.Z1 - 0.012f, (a1 - a0) / 2f, (b1 - b0) / 2f));
             foreach (var w in FrontGlass(r)) if (w.x > xs) Radiator(r, w.x + 0.2f, Mathf.Min(w.y - 0.2f, w.x + 1.2f), r.Z1, -1f);
             float la = (f0 + f1) * 0.5f, lb = (f1 + ka) * 0.5f, ly = r.Ceil - 0.45f;
+            // One over the counter, so the till and whoever is at it are lit.
+            Troffer(r, (ka + kb) * 0.5f + 0.5f, km, ly, true, false, true);
+            foreach (float hz in new[] { km - 0.45f, km + 0.45f }) r.Box("metal_dark", (ka + kb) * 0.5f + 0.492f, ly, hz - 0.008f, (ka + kb) * 0.5f + 0.508f, r.Ceil, hz + 0.008f);
+            // The roller shutter over the shop door, outside: its box, its guides, the last slats showing.
+            float so = r.Z1 + Wall, sw = DoorWidth * 0.5f + 0.12f;
+            r.Box("metal_dark", dx - sw - 0.05f, ftop, so, dx + sw + 0.05f, ftop + 0.28f, so + 0.2f);
+            r.Box("corrugated_grey", dx - sw, ftop - 0.14f, so + 0.02f, dx + sw, ftop, so + 0.05f);
+            r.Box("metal", dx - sw - 0.04f, 0, so, dx - sw, ftop, so + 0.06f);
+            r.Box("metal", dx + sw, 0, so, dx + sw + 0.04f, ftop, so + 0.06f);
             foreach (float x in new[] { la, lb })
                 foreach (float z in new[] { zS + 2.6f, r.Z1 - 2.0f })
                 {
-                    bool dead = x < lb - 0.1f && z < r.MidZ;
+                    bool dead = x < lb - 0.1f && z < zS + 3f;
                     Troffer(r, x, z, ly, !dead, false, true);
                     foreach (float hz in new[] { z - 0.45f, z + 0.45f }) r.Box("metal_dark", x - 0.008f, ly, hz - 0.008f, x + 0.008f, r.Ceil, hz + 0.008f);
                 }

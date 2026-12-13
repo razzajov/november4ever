@@ -29,7 +29,7 @@ The ceiling is the building's ground storey height, with the original pressed ti
 - **Front windows**: two, in the second and fourth bays, the same glass as outside (`FrontGlass`). Sills at 0.7 m.
 - **The Gills' street door**: in the first bay, outside only. It opens to the stair hall, which the shop's wall closes off.
 - **The Gills' inside door**: a panelled door marked PRIVATE in the stair hall's wall, near the front. Sunny and Priya come down by it. It stays shut until the flat is built.
-- **Stockroom**: a cased opening with no door, marked EMPLOYEES ONLY. It is 1.9 m wide because the town's walking agent is 1 m across.
+- **Stockroom**: a pair of swing doors in a cased opening, marked EMPLOYEES ONLY. It is 1.9 m wide because the town's walking agent is 1 m across.
 - **No back door and no back windows**: the plan has none, so deliveries come through the front.
 
 ## How you move through it
@@ -49,11 +49,11 @@ The game still sends everyone at Sunny's to `bodega`. The others are there for w
 ## Built in
 
 1. The counter: panelled, with a return at its back end, a till, the lottery terminal at the door end and the coffee on the return.
-2. The back counter along the wall with the cigarette rack over it.
+2. The back counter along the wall with the cigarette rack over it: four rails of cartons, a brand to a slot.
 3. The sweets rack down the front of the counter, at a child's height.
 4. The stair hall's wall with the Gills' private door.
 5. The stockroom partition with its cased opening.
-6. The boxed soffit over the coolers.
+6. The boxed soffit over the coolers, and the old white dairy case at the stockroom end of the row, open-fronted, with the milk in it.
 7. Two low gondolas across the shop (1.4 m high, so Sunny can see over them).
 8. The mop sink in the stockroom.
 9. Window sills and a radiator under each front window.
@@ -62,15 +62,15 @@ The game still sends everyone at Sunny's to `bodega`. The others are there for w
 ## Light
 
 - **Daylight**: the two front windows and the glass of the door.
-- **Strips**: four hung below the tin ceiling, one of them dead (the back one on the stair side).
-- **Other lights**: the glow of the coolers, and a bare bulb in the stockroom.
+- **Strips**: five hung below the tin ceiling, one of them over the counter, and one dead (the back one on the stair side).
+- **Other lights**: the glow of the coolers and of the dairy case, and a bare bulb in the stockroom.
 - **Mood**: `bodega` in `daylight.json`.
 
 ## Time layers
 
 1. **1920s**: the shell, the tin ceiling, the stair hall, the stockroom, the panelled counter.
 2. **1980s**: the coolers and their soffit, the strip lights hung under the tin, lino over the boards.
-3. **Now**: the lottery terminal, the cash machine by the door.
+3. **Now**: the lottery terminal, the cash machine by the door, the roller shutter over the shop door outside.
 
 ## Who uses it
 
