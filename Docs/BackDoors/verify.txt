@@ -1,6 +1,6 @@
-Town verify: built in 19159 ms
-Meshes: 2685, triangles: 11234310
-NavMesh built in 5453 ms. Anchors: 223
+Town verify: built in 19845 ms
+Meshes: 2687, triangles: 11235294
+NavMesh built in 6216 ms. Anchors: 223
 anchor diner                  at (  -35.6,12.62,   15.5)  ok
 anchor diner_door             at (  -42.0,12.62,    6.5)  reachable         25 m from the fryer, 0.3 min on foot
 anchor library                at (   47.0,12.42,  -12.6)  reachable        120 m from the fryer, 1.4 min on foot
@@ -231,5 +231,5 @@ back door back_door_hardware       staff     in to out  13.0 m (straight 12.7), 
 back door back_door_annex          anyone    in to out  13.4 m (straight 12.2), out to the alley  15.9 m (plan 17.5)  ok
 back door back_door_library        staff     in to out  14.7 m (straight 12.2), out to the alley  10.2 m (plan 13.5), without keys the way round is 288 m  ok
 Back doors: 6, keyed areas: 4
-Doors: 29, 11 of them entrances, for 10 enterable places (plus the care home)
+Doors: 30, 11 of them entrances, for 10 enterable places (plus the care home)
 RESULT: PASS
