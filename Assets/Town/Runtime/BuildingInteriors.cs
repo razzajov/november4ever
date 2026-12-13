@@ -1282,7 +1282,7 @@ namespace NovemberForever.Town
             {
                 r.Box("partition", xs - T, 0, r.Z0, xs + T, r.Ceil, r.Z1);
                 r.Box("trim_dark", xs + T, 0, zS, xs + T + 0.02f, 0.1f, r.Z1);
-                float pd = r.Z1 - 1.7f;
+                float pd = r.Z1 - 0.95f;      // at the foot of their stair, by the street, clear of the gondolas
                 r.PanelSide("door_flat", xs + T + 0.004f, pd - 0.43f, pd + 0.43f, 0.01f, 2.05f, true);
                 r.Box("trim_dark", xs + T, 0, pd - 0.49f, xs + T + 0.03f, 2.11f, pd - 0.43f);
                 r.Box("trim_dark", xs + T, 0, pd + 0.43f, xs + T + 0.03f, 2.11f, pd + 0.49f);
