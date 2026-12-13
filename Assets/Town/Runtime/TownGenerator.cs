@@ -682,6 +682,7 @@ namespace NovemberForever.Town
             }
 
             GameObject go;
+            var backDoors = new List<LocalDoor>();
             if (plan.Enterable)
             {
                 RoomFootprint(pos, rot, plan.Width, plan.Depth);
@@ -692,7 +693,7 @@ namespace NovemberForever.Town
                 foreach (var d in doors)
                 {
                     TownDoor.Make(go.transform, d, _pal, _kit, d.Entrance || d.Back ? plan.Id : null);
-                    if (d.Back) BackDoorWay(go.transform, plan, d);
+                    if (d.Back) backDoors.Add(d);
                 }
                 // A solid cap over the room, so the roof never bakes as a walkable island.
                 float groundH = plan.Height / (1.13f + (Mathf.Max(1, Mathf.RoundToInt(plan.Height / 3.1f)) - 1)) * 1.13f;
@@ -721,6 +722,8 @@ namespace NovemberForever.Town
             }
             go.transform.localPosition = pos;
             go.transform.localRotation = rot;
+            // A NavMeshLink takes its ends in the world when it is added, so the back doors' go in once the building stands.
+            foreach (var d in backDoors) BackDoorWay(go.transform, plan, d);
             if (named && !plan.Enterable && plan.Feature == "steeple" && plan.Style == "civic") ChurchDress(go.transform, plan);
             else if (plan.Style != "house") RearDress(plan, pos, rot);
             if (plan.Style == "warehouse") WorksFront(plan, pos, rot, named ? plan.Id + " " + plan.Sign : _works);

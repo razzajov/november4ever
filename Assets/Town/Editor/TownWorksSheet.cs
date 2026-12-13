@@ -122,6 +122,18 @@ namespace NovemberForever.Town.Editor
                     Shot(cam, from, a.position - a.forward * 6f + Vector3.up * 3.5f, Path.Combine(outDir, "town_" + id + ".png"));
                 }
 
+                // St. Brigid's (TownWild.ChurchDress), from the street, the corner, the side and close at the door.
+                var church = root.Anchors.Find("church");
+                if (church != null)
+                {
+                    var cp = church.position; var cf = church.forward; var cr = church.right;
+                    Shot(cam, cp + cf * 24f + cr * 9f + Vector3.up * 1.7f, cp - cf * 8f + Vector3.up * 9f, Path.Combine(outDir, "church_street.png"));
+                    Shot(cam, cp + cf * 9f - cr * 16f + Vector3.up * 1.7f, cp - cf * 10f + Vector3.up * 6f, Path.Combine(outDir, "church_corner.png"));
+                    Shot(cam, cp - cf * 14f + cr * 22f + Vector3.up * 1.7f, cp - cf * 14f + Vector3.up * 5f, Path.Combine(outDir, "church_side.png"));
+                    Shot(cam, cp + cf * 5f + cr * 1.5f + Vector3.up * 1.7f, cp - cf * 1f + Vector3.up * 3f, Path.Combine(outDir, "church_door.png"));
+                    Shot(cam, cp + cf * 120f + cr * 40f + Vector3.up * 6f, cp + Vector3.up * 14f, Path.Combine(outDir, "church_far.png"));
+                }
+
                 File.WriteAllText(Path.Combine(outDir, "works.txt"), report.ToString());
                 Debug.Log(report.ToString());
                 UnityEngine.Object.DestroyImmediate(camGo);
