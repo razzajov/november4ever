@@ -94,6 +94,7 @@ namespace NovemberForever.SimCli
             await TownLifeChecks();
             TownWatchChecks();
             Survival();
+            OtherJobs();
             await StarkChecks();
             Console.WriteLine(passed + " checks passed, " + failed + " failed.");
             return failed == 0 ? 0 : 1;
