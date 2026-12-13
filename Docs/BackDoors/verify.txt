@@ -1,6 +1,6 @@
-Town verify: built in 18973 ms
-Meshes: 2685, triangles: 11234324
-NavMesh built in 5470 ms. Anchors: 223
+Town verify: built in 20229 ms
+Meshes: 2685, triangles: 11234310
+NavMesh built in 6485 ms. Anchors: 223
 anchor diner                  at (  -35.6,12.62,   15.5)  ok
 anchor diner_door             at (  -42.0,12.62,    6.5)  reachable         25 m from the fryer, 0.3 min on foot
 anchor library                at (   47.0,12.42,  -12.6)  reachable        120 m from the fryer, 1.4 min on foot
@@ -170,7 +170,7 @@ anchor bodega_inside          at (  -89.1, 6.35, -127.6)  reachable        209 m
 anchor bodega_coolers         at (  -88.2, 6.35, -131.6)  reachable        213 m from the fryer, 2.5 min on foot
 anchor bodega_stock           at (  -92.3, 6.35, -134.5)  reachable        217 m from the fryer, 2.6 min on foot
 anchor bodega_counter         at (  -87.8, 6.35, -128.8)  reachable        210 m from the fryer, 2.5 min on foot
-anchor bodega_homework        at (  -87.4, 6.35, -130.1)  reachable        212 m from the fryer, 2.5 min on foot
+anchor bodega_homework        at (  -87.4, 6.35, -130.1)  reachable        211 m from the fryer, 2.5 min on foot
 anchor bodega_priya           at (  -85.8, 6.35, -129.9)  reachable        213 m from the fryer, 2.5 min on foot
 anchor park_gate              at (    2.0,31.92,  185.5)  reachable        225 m from the fryer, 2.7 min on foot
 anchor park_court             at (  -58.5,34.61,  203.0)  reachable        286 m from the fryer, 3.4 min on foot
