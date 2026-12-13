@@ -51,7 +51,7 @@ From the door, straight up the walk between the gondolas to the counter. Staff g
 
 - **Daylight**: the two front windows; the stockroom's one window over Arnie's desk.
 - **Pendants**: three schoolhouse globes over the counter, the middle one dead.
-- **Strips**: three on chains over the floor, two lit over the gondolas, one dead over the stove.
+- **Strips**: three on chains over the floor, two lit over the gondolas, one dead beside the stove.
 - **Stockroom**: one bare strip.
 - **Mood**: its own warm `hardware` mood in `daylight.json` (warmer and dimmer than the fluorescent shops). Closed at 18:00.
 
@@ -64,3 +64,5 @@ From the door, straight up the walk between the gondolas to the counter. Staff g
 ## Who uses it
 
 From the locals' files: Jonah Kessler behind the counter; Arnie, his father, in the back with the books and the letter of intent he has not told Jonah about; Walt selling his tools one at a time (they go in the chest at the end of the counter); Brandon, in twice a week for the house, buying four tins of white; Chloe, whose flat is up the stair.
+
+What is built in for them: Brandon's four tins of white put by at the end of the counter with a slip on them; Jonah's mug and the day book by the till, its keys toward him; Walt's tools in the chest at the counter's end; on Arnie's desk the ledger, with a long lawyer's envelope squared up under it. By the door, a pallet of rock salt for the season, one sack slit and leaking. The dead end of the stockroom past the back door holds cartons of stock, a hand truck and the brooms for sale.

@@ -342,7 +342,7 @@ namespace NovemberForever.Town
                         _neonHung = true;
                         float nx = (x0 + x1) * 0.5f, ny = Mathf.Min(windowTop - 0.75f, 1.75f);
                         mb.PanelFront(neon, nx - 0.55f, nx + 0.55f, ny, ny + 0.55f, -0.05f);
-                        mb.PanelBack(neon, nx - 0.55f, nx + 0.55f, ny, ny + 0.55f, -0.07f);
+                        mb.PanelBackMirrored(neon, nx - 0.55f, nx + 0.55f, ny, ny + 0.55f, -0.07f);     // backwards from inside, as a real one is
                     }
                     if (!civic) mb.Box("bulkhead", new Vector3(x0 + inset - 0.05f, 0, 0), new Vector3(x1 - inset + 0.05f, sill - 0.08f, 0.05f));
                 }

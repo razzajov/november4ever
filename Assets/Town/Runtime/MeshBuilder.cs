@@ -127,6 +127,17 @@ namespace NovemberForever.Town
             Panel(mat, new Vector3(x0, y0, z), new Vector3(x1, y0, z), new Vector3(x1, y1, z), new Vector3(x0, y1, z), uMax, vMax);
         }
 
+        /// <summary>
+        /// PanelBack with the picture mirrored left to right: the back of something you see through, like a neon sign
+        /// in a window, which reads backwards from inside.
+        /// </summary>
+        public void PanelBackMirrored(string mat, float x0, float x1, float y0, float y1, float z)
+        {
+            int i = _uvs.Count;
+            PanelBack(mat, x0, x1, y0, y1, z);
+            for (int k = 0; k < 4; k++) _uvs[i + k] = new Vector2(1f - _uvs[i + k].x, _uvs[i + k].y);
+        }
+
         /// <summary>A panel on a plane of constant x. facingPlusX picks which way it looks.</summary>
         public void PanelSide(string mat, float x, float z0, float z1, float y0, float y1, bool facingPlusX, float uMax = 1f, float vMax = 1f)
         {

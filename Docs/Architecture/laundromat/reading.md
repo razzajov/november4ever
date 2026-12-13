@@ -8,7 +8,7 @@ The two-storey "taxpayer" block found on every small-town main street: a ground 
 
 - dryers built into a stud **bulkhead** across the back wall, loaded from the shop and serviced from a **corridor behind** (lint traps, gas and ducts), with the ducts run out through the back wall;
 - washers in a row on one wall and an **island** of washers back to back on a low curb, with the supply and drain pipes in a **chase** between them;
-- a **folding counter**, a row of chairs, a change machine, a soap vending machine, a pay phone;
+- a **folding table**, a row of chairs, a change machine, a soap vending machine, a pay phone;
 - a **suspended tile ceiling** under the old plaster, to hide the new wiring and pipes, with fluorescent troffers in it.
 
 That is what is built here.
@@ -51,7 +51,7 @@ Door, then straight down the aisle between the washer island and the folding cou
 
 1. The dryer bulkhead, with a doorway whose door came off (the hinges are still on the jamb).
 2. The washer island on its concrete curb, with the supply and drain chase between the rows.
-3. The folding counter, a built-in cabinet with a laminate top.
+3. The folding table: a laminate top on steel legs, a shelf under it for baskets. The chase between the island's rows stops at the washers' lids, with the supply pipes rising out of it to the ceiling.
 4. The boxed stair to the room upstairs, with the under-stair cupboard and the fuse board opening onto the corridor.
 5. The suspended tile ceiling and its grid, with troffers.
 6. The header duct, each dryer's round duct rising off its back and elbowing into the header, and the four stubs through the back wall.
@@ -78,3 +78,5 @@ One dryer is gone, two tubes are dead, the radiator is cold, and the bulkhead do
 ## Who uses it
 
 From the locals' files: Riley lives above it. Deb (Tyler's mother) washes her work tunics here and sits on the folding table with a word search; Tyler waits on a load of Cody's school clothes; Rick folds the diner's towels here at half past two; Elena is quiet here on day 4, and Chloe sits with her in full make-up for nobody. All of that happens on the public floor; the corridor is the back way out.
+
+What is built in for them: at Deb's end of the folding table, her word-search book left face down with a pen in it and a pile of her folded work tunics. On the washer wall, one machine with a paper sign taped across its door that nobody has taken down.
