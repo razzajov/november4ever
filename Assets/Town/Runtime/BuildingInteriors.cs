@@ -314,7 +314,7 @@ namespace NovemberForever.Town
         {
             float hx = alongX ? 0.6f : 0.3f, hz = alongX ? 0.3f : 0.6f;
             r.Box("metal", x - hx - 0.03f, y - 0.03f, z - hz - 0.03f, x + hx + 0.03f, y + 0.005f, z + hz + 0.03f);
-            r.Box(lit ? "light" : "plain_dark", x - hx, y - 0.035f, z - hz, x + hx, y - 0.025f, z + hz);
+            r.Box(lit ? "light" : "metal", x - hx, y - 0.035f, z - hz, x + hx, y - 0.025f, z + hz);     // a dead tube's diffuser is grey, not a hole
             if (lit) r.Light(pool ? "pendant" : "ceiling", x, y - 0.1f, z);
         }
 
@@ -390,7 +390,13 @@ namespace NovemberForever.Town
                     r.Box("plywood_grey", x - dw * 0.5f, 0, zCor, x + dw * 0.5f, 1.95f, zBulk - 0.02f);
                     r.Box("trim_dark", x - dw * 0.5f, 1.95f, zBulk - 0.04f, x + dw * 0.5f, 2.0f, zBulk);
                 }
-                else r.Prop("dryer", x, zCor + 0.4f, 0);
+                else
+                {
+                    r.Prop("dryer", x, zCor + 0.4f, 0);
+                    // Its sheet-metal back, seen from the corridor: a service panel with screws and the exhaust collar.
+                    r.Box("metal", x - dw * 0.5f + 0.01f, 0.02f, zCor - 0.025f, x + dw * 0.5f - 0.01f, 1.94f, zCor);
+                    r.Box("metal_dark", x - 0.3f, 0.3f, zCor - 0.03f, x + 0.3f, 0.9f, zCor - 0.025f);
+                }
             }
             // Solid stud wall wherever there is no dryer and no doorway; over the dryers and the doorway, up to the plaster.
             float dl = bx - 0.7f, dr = bx + 0.7f, head = 2.2f;          // as wide as the back door, so the NavMesh bakes through
