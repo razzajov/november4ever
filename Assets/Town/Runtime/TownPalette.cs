@@ -166,6 +166,7 @@ namespace NovemberForever.Town
             // The Millrace (MillraceFront.cs; tiles from Tools/Town/gen_bar.py).
             { "glass_block", new Def("glassblock", 0.8f, 0.80f, 0.86f, 0.84f) },
             { "ceiling_tin", new Def("tin", 0.6f, 0.46f, 0.27f, 0.17f) },
+            { "ceiling_tin_cream", new Def("tin", 0.6f, 0.78f, 0.75f, 0.66f) },
             { "bar_panel", new Def("paintboard", 2.4f, 0.55f, 0.61f, 0.64f) },
             { "bar_base", new Def("paintboard", 2.4f, 0.22f, 0.31f, 0.27f) },
             { "bar_top", new Def("wood", 1.4f, 0.40f, 0.25f, 0.17f) },
