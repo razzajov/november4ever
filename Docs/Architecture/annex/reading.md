@@ -54,7 +54,7 @@ From the street door, through the vestibule, and straight down the hall to the b
 Anchors:
 - `annex`: Chloe at her window at the counter, facing the hall;
 - `annex_counter`: the public side of that window;
-- `annex_waiting`: the bench at the back of the hall;
+- `annex_waiting`: by the bench at the back of the hall, looking up to the counter;
 - `annex_deputy`: Alicia at her desk under the back window;
 - `annex_clinic`: May at her desk;
 - `annex_clinic_patient`: by the couch;
@@ -65,13 +65,13 @@ The game still sends everyone at the Annex to `annex`. The others are there for 
 
 ## Built in
 
-1. The walnut counter: kick plinth, brass edge, and the security glass on it (a see-through pane, `glass_pane`), with a paper slot along the bottom and a speaking grille at each window.
+1. The walnut counter at 0.92 m: kick plinth, brass edge, and the security glass on it (a see-through pane, `glass_pane`), with a paper slot along the bottom.
 2. The vestibule's aluminium and glass screen, with a transom.
 3. The records vault: concrete walls, a steel door with its wheel and handle, and steel shelving with the deed books.
 4. The deputy's partition, glazed above the dado, and her gun locker.
 5. The drinking fountain, recessed into the hall wall.
 6. The clinic's sink on a run of cabinets, with its pipes boxed up the corner.
-7. The dog-leg stair with its half landing and handrail.
+7. The dog-leg stair with its half landing and handrail, going up into its well in the ceiling, with a chain and a county notice across its foot.
 8. Convectors under the front windows, sills at 0.9 m, and the acoustic tile ceiling with its troffers.
 
 ## Light
