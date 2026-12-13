@@ -726,6 +726,7 @@ namespace NovemberForever.Town
             foreach (var d in backDoors) BackDoorWay(go.transform, plan, d);
             if (named && !plan.Enterable && plan.Feature == "steeple" && plan.Style == "civic") ChurchDress(go.transform, plan);
             else if (plan.Style != "house") RearDress(plan, pos, rot);
+            if (plan.Interior == "garage" && plan.Style != "house" && plan.Style != "warehouse") GarageDress(go.transform, plan);
             if (plan.Style == "warehouse") WorksFront(plan, pos, rot, named ? plan.Id + " " + plan.Sign : _works);
             if (plan.Enterable)
             {

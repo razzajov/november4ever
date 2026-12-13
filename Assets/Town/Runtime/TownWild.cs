@@ -1069,6 +1069,53 @@ namespace NovemberForever.Town
         /// nave under a pitched slate roof the tower rises through, lancets and buttresses down the sides, a landing
         /// and steps up from Ridge Avenue, louvres in the belfry and a cross on the spire, and a notice board.
         /// </summary>
+        /// <summary>
+        /// Dale's: a 1950s service garage of painted block, the kind on every Route 88 and Route 40 town edge. Its front is
+        /// a false front: the parapet steps up over the middle to carry the name, block piers between the bays, a flat
+        /// tin canopy on rods over the office door, and the roll doors' frames painted out in a darker colour.
+        /// Reading: Docs/Architecture/garage/reading.md.
+        /// </summary>
+        void GarageDress(Transform garage, BuildingPlan plan)
+        {
+            float hw = plan.Width * 0.5f, h = plan.Height;
+            int bays = Mathf.Max(2, Mathf.RoundToInt(plan.Width / 3.4f));
+            float bw = plan.Width / bays;
+            var mb = new MeshBuilder();
+            string wall = plan.Wall ?? "stucco";
+            // The false front: shoulders a half metre up across three quarters of it, the middle a metre up, coped.
+            float sh = hw * 0.75f, mid = Mathf.Min(hw * 0.42f, 4.2f);
+            mb.Box(wall, new Vector3(-sh, h, -0.25f), new Vector3(sh, h + 0.5f, 0.02f));
+            mb.Box(wall, new Vector3(-mid, h + 0.5f, -0.25f), new Vector3(mid, h + 1.05f, 0.02f));
+            mb.Box("trim_dark", new Vector3(-sh - 0.05f, h + 0.5f, -0.3f), new Vector3(-mid, h + 0.58f, 0.07f));
+            mb.Box("trim_dark", new Vector3(mid, h + 0.5f, -0.3f), new Vector3(sh + 0.05f, h + 0.58f, 0.07f));
+            mb.Box("trim_dark", new Vector3(-mid - 0.05f, h + 1.05f, -0.3f), new Vector3(mid + 0.05f, h + 1.13f, 0.07f));
+            // Its back is bare block seen from the roof, with the braces that hold it up.
+            mb.QuadFacing("block", new Vector3(-sh, h, -0.26f), new Vector3(sh, h, -0.26f), new Vector3(sh, h + 0.5f, -0.26f), new Vector3(-sh, h + 0.5f, -0.26f), Vector3.back);
+            foreach (float bx in new[] { -sh * 0.6f, sh * 0.6f, -mid * 0.5f, mid * 0.5f })
+                mb.Beam("metal_dark", new Vector3(bx, h + (Mathf.Abs(bx) < mid ? 0.9f : 0.4f), -0.26f), new Vector3(bx, h - 0.35f, -1.3f), 0.05f);
+            // Block piers between the bays, standing proud, up to the cornice.
+            for (int i = 1; i < bays; i++)
+            {
+                float x = -hw + i * bw;
+                mb.Box("concrete", new Vector3(x - 0.18f, 0, 0), new Vector3(x + 0.18f, h - 0.42f, 0.13f));
+                mb.Box("trim_dark", new Vector3(x - 0.2f, h - 0.5f, 0), new Vector3(x + 0.2f, h - 0.42f, 0.16f));
+            }
+            // A painted band at the foot, where the slush and the oil splash.
+            mb.Box("trim_dark", new Vector3(-hw - 0.02f, 0, 0), new Vector3(hw + 0.02f, 0.45f, 0.04f));
+            // The canopy over the office door: a flat of tin on two rods back to the wall.
+            if (plan.Doors.Count > 0)
+            {
+                float dx = plan.Doors[0], y = BuildingBuilder.DoorHeight + 0.55f;
+                mb.Box("metal", new Vector3(dx - 1.4f, y, 0), new Vector3(dx + 1.4f, y + 0.08f, 1.3f));
+                mb.Box("trim_dark", new Vector3(dx - 1.42f, y - 0.12f, 1.25f), new Vector3(dx + 1.42f, y + 0.1f, 1.33f));
+                foreach (float s in new[] { -1f, 1f })
+                    mb.Beam("metal_dark", new Vector3(dx + s * 1.2f, y + 0.08f, 1.2f), new Vector3(dx + s * 1.2f, y + 0.9f, 0.02f), 0.03f);
+                // A lamp under it.
+                mb.Box("metal_dark", new Vector3(dx - 0.12f, y - 0.14f, 0.55f), new Vector3(dx + 0.12f, y, 0.75f));
+            }
+            mb.ToObject("GarageFront", garage, _pal, false);
+        }
+
         void ChurchDress(Transform church, BuildingPlan plan)
         {
             // St. Brigid's, after the river-stone Gothic Revival parishes of the Monongahela towns (St. Peter's, Church

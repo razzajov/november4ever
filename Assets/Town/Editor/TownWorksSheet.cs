@@ -122,6 +122,16 @@ namespace NovemberForever.Town.Editor
                     Shot(cam, from, a.position - a.forward * 6f + Vector3.up * 3.5f, Path.Combine(outDir, "town_" + id + ".png"));
                 }
 
+                // Dale's (TownWild.GarageDress): from across Depot Street, and close at the office door.
+                foreach (Transform hub in root.GetComponentsInChildren<Transform>(true))
+                {
+                    if (hub.name != "Place_dales_garage") continue;
+                    var f = hub.forward; var r = hub.right; var c = hub.position;
+                    Shot(cam, c + f * 18f + r * 8f + Vector3.up * 1.7f, c - f * 4f + Vector3.up * 3f, Path.Combine(outDir, "garage_street.png"));
+                    Shot(cam, c + f * 9f - r * 9f + Vector3.up * 1.7f, c + Vector3.up * 2.6f, Path.Combine(outDir, "garage_corner.png"));
+                    break;
+                }
+
                 // St. Brigid's (TownWild.ChurchDress), from the street, the corner, the side and close at the door.
                 var church = root.Anchors.Find("church");
                 if (church != null)

@@ -272,10 +272,22 @@ namespace NovemberForever.Town
                 int bay = Mathf.Clamp(Mathf.FloorToInt((p.Doors[k] + hw) / bw), 0, bays - 1);
                 if (doorOfBay[bay] < 0) doorOfBay[bay] = k;
             }
+            // A garage's front follows its inside (GarageRoom): the office's plate glass by the door, a roll door in
+            // front of each of its two working bays, and plain block between with a strip of high glass.
+            float lift1 = float.NaN, lift2 = float.NaN, gside = 1f;
+            bool garage = p.Interior == "garage" && p.Doors.Count > 0;
+            if (garage)
+            {
+                float gx0 = -hw + Wall, gx1 = hw - Wall, gd = p.Doors[0];
+                float side = gd > (gx0 + gx1) * 0.5f ? 1f : -1f, ox = gd - side * 1.6f, far = side > 0 ? gx0 : gx1, span = Mathf.Abs(ox - far);
+                lift1 = far + side * span * 0.28f; lift2 = far + side * span * 0.72f; gside = side;
+            }
             for (int i = 0; i < bays && !carnegie; i++)
             {
                 float x0 = -hw + i * bw, x1 = x0 + bw;
                 int door = doorOfBay[i];
+                bool rollBay = !garage || (lift1 >= x0 && lift1 < x1) || (lift2 >= x0 && lift2 < x1);
+                bool officeBay = garage && !rollBay && ((x0 + x1) * 0.5f - lift2) * gside > 0f;     // the door's side of the work bays
                 if (door >= 0)
                 {
                     float cx = Mathf.Clamp(p.Doors[door], x0 + DoorWidth * 0.5f + 0.2f, x1 - DoorWidth * 0.5f - 0.2f);
@@ -291,7 +303,14 @@ namespace NovemberForever.Town
                     if (house) Porch(mb, cx, p.Curb);
                     else if (door == 0 && !civic) mb.Box("concrete", new Vector3(cx - 0.9f, -p.Curb, 0), new Vector3(cx + 0.9f, 0.03f, 0.25f));
                 }
-                else if (p.Interior == "garage")
+                else if (garage && !rollBay && !officeBay)
+                {
+                    // Block between the bays, a strip of wired glass up high.
+                    float gy0 = Mathf.Min(2.3f, groundH - 1.2f);
+                    Bay(mb, p.Wall, x0, x1, 0, groundH, x0 + 0.45f, x1 - 0.45f, gy0, gy0 + 0.6f, Fill.Glass, null, "glass");
+                    mb.Box("concrete", new Vector3(x0 + 0.4f, gy0 - 0.08f, 0), new Vector3(x1 - 0.4f, gy0, 0.1f));
+                }
+                else if (p.Interior == "garage" && rollBay)
                 {
                     // Closed bay doors, seen from both sides.
                     float top = Mathf.Min(3.3f, groundH - 0.6f);
