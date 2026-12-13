@@ -40,31 +40,34 @@ namespace NovemberForever.Town
         }
 
         static Spot S(float x, float height, float z, float yaw = 0f) { var back = Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0, 0.6f); return new Spot(Sit, x, height, z, yaw, x + back.x, z + back.z); }
+        /// <summary>A seat with a table in front, such as a picnic table's: got onto from behind, where there is room.</summary>
+        static Spot T(float x, float height, float z, float yaw = 0f) { var back = Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0, -0.55f); return new Spot(Sit, x, height, z, yaw, x + back.x, z + back.z); }
         static Spot Stool(float height) { return new Spot(Sit, 0, height, 0, 0, 0, -0.6f); }   // climbed onto from behind: the counter is in front
         static Spot Bed(float height, float halfWidth) { return new Spot(Lie, 0, height, 0, 0, halfWidth + 0.45f, 0); }
 
         /// <summary>
-        /// Prop kind to the places on it. A kind ending in _1, _2 and so on uses its plain name.
+        /// Prop kind to the places on it. Heights and spots were measured on the kit models with the Probe Seats tool
+        /// (NovemberForever.EditorTools.SeatProbe). Wheelchairs are left out on purpose: nobody who walks in takes one. A kind ending in _1, _2 and so on uses its plain name.
         /// "seat:..." kinds are places with no prop of their own, for seats built into a room's mesh.
         /// </summary>
         static readonly Dictionary<string, Spot[]> Kinds = new Dictionary<string, Spot[]>
         {
-            { "bench", new[] { S(-0.42f, 0.46f, 0.02f), S(0.42f, 0.46f, 0.02f) } },
+            { "bench", new[] { S(-0.42f, 0.44f, 0.04f), S(0.42f, 0.44f, 0.04f) } },
             { "bus_shelter", new[] { S(-0.6f, 0.48f, -0.3f), S(0.6f, 0.48f, -0.3f) } },
-            { "picnic_table", new[] { S(-0.45f, 0.45f, 0.6f, 180f), S(0.45f, 0.45f, 0.6f, 180f), S(-0.45f, 0.45f, -0.6f), S(0.45f, 0.45f, -0.6f) } },
-            { "bar_stool", new[] { Stool(0.76f) } },
-            { "waiting_chairs", new[] { S(-0.73f, 0.45f, 0.05f), S(0f, 0.45f, 0.05f), S(0.73f, 0.45f, 0.05f) } },
-            { "armchair", new[] { S(0f, 0.44f, 0.05f) } },
+            { "picnic_table", new[] { T(-0.45f, 0.43f, 0.55f, 180f), T(0.45f, 0.43f, 0.55f, 180f), T(-0.45f, 0.43f, -0.55f), T(0.45f, 0.43f, -0.55f) } },
+            { "bar_stool", new[] { Stool(0.74f) } },
+            { "lunch_table", new[] { T(-0.27f, 0.44f, 0.52f, 180f), T(0.4f, 0.44f, 0.52f, 180f), T(-0.25f, 0.44f, -0.52f), T(0.33f, 0.44f, -0.52f) } },   // four chairs pushed in
+            { "waiting_chairs", new[] { S(-0.7f, 0.44f, 0.06f), S(-0.2f, 0.44f, 0.06f), S(0.3f, 0.44f, 0.06f), S(0.8f, 0.44f, 0.06f) } },
+            { "armchair", new[] { S(0f, 0.43f, 0.06f) } },
             { "recliner", new[] { S(0f, 0.44f, 0.05f) } },
             { "salon_chair", new[] { S(0f, 0.5f, 0.05f) } },
             { "sheet_chair", new[] { S(0f, 0.44f, 0.05f) } },
-            { "wheelchair", new[] { S(0f, 0.5f, 0f) } },
             { "kitchen_chair", new[] { S(0f, 0.45f, 0.02f) } },
-            { "sofa", new[] { S(-0.5f, 0.44f, 0.08f), S(0.5f, 0.44f, 0.08f) } },
+            { "sofa", new[] { S(-0.5f, 0.44f, 0.1f), S(0.5f, 0.44f, 0.1f) } },
             { "couch", new[] { S(-0.5f, 0.44f, 0.08f), S(0.5f, 0.44f, 0.08f) } },
             { "sheet_sofa", new[] { S(-0.5f, 0.44f, 0.08f), S(0.5f, 0.44f, 0.08f) } },
             { "futon", new[] { S(-0.5f, 0.4f, 0.08f), S(0.5f, 0.4f, 0.08f) } },
-            { "bus_seat", new[] { S(-0.24f, 0.45f, 0.03f), S(0.24f, 0.45f, 0.03f) } },
+            { "bus_seat", new[] { S(-0.24f, 0.48f, 0.04f), S(0.24f, 0.48f, 0.04f) } },
             { "hospital_bed", new[] { Bed(0.62f, 0.5f) } },
             { "bed_single", new[] { Bed(0.5f, 0.5f) } },
             { "bed_double", new[] { Bed(0.5f, 0.72f) } },
@@ -76,10 +79,23 @@ namespace NovemberForever.Town
             { "seat:booth_left", new[] { new Spot(Sit, 0, 0.45f, 0, 0, -0.8f, 0.1f), new Spot(Sit, 0.55f, 0.45f, 0, 0, -0.8f, 0.1f) } },
         };
 
+        /// <summary>The places on a prop kind in its own space, for checking them against the model: pose, where the sitter is (y = seat height), their yaw, where they get on.</summary>
+        public static List<KeyValuePair<string, Vector4>> Layout(string kind, out List<Vector3> approaches)
+        {
+            var list = new List<KeyValuePair<string, Vector4>>();
+            approaches = new List<Vector3>();
+            var spots = SpotsOf(kind);
+            if (spots == null) return list;
+            foreach (var s in spots) { list.Add(new KeyValuePair<string, Vector4>(s.Pose, new Vector4(s.X, s.Height, s.Z, s.Yaw))); approaches.Add(s.Approach); }
+            return list;
+        }
+
         /// <summary>The town that was built last. Null with no town.</summary>
         public static TownSeats Current { get; private set; }
 
         public readonly List<Seat> Seats = new List<Seat>();
+        /// <summary>Every prop kind set down in town and how many, seats or not: for finding kinds that should be seats.</summary>
+        public readonly SortedDictionary<string, int> PropKinds = new SortedDictionary<string, int>();
 
         void OnEnable() { Current = this; }
         /// <summary>For the generator: these are the town's seats from now on, in the editor too, where OnEnable does not run.</summary>
@@ -107,6 +123,7 @@ namespace NovemberForever.Town
         /// </summary>
         public void Note(string kind, Vector3 position, Quaternion rotation)
         {
+            if (kind != null) { int n; PropKinds[kind] = PropKinds.TryGetValue(kind, out n) ? n + 1 : 1; }
             var spots = SpotsOf(kind);
             if (spots == null) return;
             var space = transform.parent != null ? transform.parent : transform;
