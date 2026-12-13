@@ -993,15 +993,15 @@ namespace NovemberForever.Town
             float dd1 = hx0 - 0.3f, dd0 = dd1 - 1.9f;      // 1.9 m: the glazing either side bakes as solid to the agent's height
             r.Box("partition", xDep0 - 0.3f, 0, zB - T, dd0, 1.0f, zB + T);
             r.Box("partition", dd1, 0, zB - T, hx0, 1.0f, zB + T);
-            r.Box("partition", xDep0 - 0.3f, 2.1f, zB - T, hx0, r.Ceil, zB + T);
+            r.Box("partition", xDep0 - 0.3f, 2.2f, zB - T, hx0, r.Ceil, zB + T);
             foreach (var seg in new[] { new Vector2(xDep0, dd0), new Vector2(dd1, hx0 - T) })
             {
-                r.Box("glass_screen", seg.x, 1.0f, zB - 0.01f, seg.y, 2.1f, zB + 0.01f);
+                r.Box("glass_screen", seg.x, 1.0f, zB - 0.01f, seg.y, 2.2f, zB + 0.01f);
                 r.Box("trim_dark", seg.x, 0.98f, zB - T - 0.02f, seg.y, 1.03f, zB + T + 0.02f);
             }
-            r.Box("trim_dark", dd0 - 0.06f, 0, zB - T - 0.02f, dd0, 2.16f, zB + T + 0.02f);
-            r.Box("trim_dark", dd1, 0, zB - T - 0.02f, dd1 + 0.06f, 2.16f, zB + T + 0.02f);
-            r.HangDoor((dd0 + dd1) * 0.5f, zB, 0, dd1 - dd0, 2.1f);
+            r.Box("trim_dark", dd0 - 0.06f, 0, zB - T - 0.02f, dd0, 2.26f, zB + T + 0.02f);
+            r.Box("trim_dark", dd1, 0, zB - T - 0.02f, dd1 + 0.06f, 2.26f, zB + T + 0.02f);
+            r.HangDoor((dd0 + dd1) * 0.5f, zB, 0, dd1 - dd0, 2.2f);
             BackWindows(r);
             var glass = BackGlass(p);
             float dwx = r.X((glass[0].x + glass[0].y) * 0.5f), cwx = r.X((glass[1].x + glass[1].y) * 0.5f);
