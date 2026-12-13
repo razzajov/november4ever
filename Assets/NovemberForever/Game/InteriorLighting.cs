@@ -146,6 +146,9 @@ namespace NovemberForever.Game
         /// Sets every room's lights for the moment. <paramref name="snap"/> skips the fades, for pictures.
         /// Call before reading Inside and InsideAmbient.
         /// </summary>
+        /// <summary>False while the town has no power: every room goes dark, open or not.</summary>
+        public bool PowerOn = true;
+
         public void Update(double minute, Daylight.Sample s, Vector3 camera, bool snap)
         {
             float dt = snap ? 1f : Mathf.Clamp(Time.unscaledDeltaTime, 0f, 0.1f);
@@ -162,7 +165,7 @@ namespace NovemberForever.Game
             {
                 if (r.Room == null) continue;
                 if (pick) r.Near = (r.Center - camera).sqrMagnitude < Sq(daylight.Rooms.LitWithin + r.Radius);
-                bool open = daylight.RoomOpen(r.Room.Id, minute) && (!r.Mood.DuskOnly || dark > 0.35f);
+                bool open = PowerOn && daylight.RoomOpen(r.Room.Id, minute) && (!r.Mood.DuskOnly || dark > 0.35f);
                 r.Level = snap ? (open ? 1f : 0f) : Mathf.MoveTowards(r.Level, open ? 1f : 0f, dt * 1.5f);
                 if (inRoom == null && r.Room.Contains(camera, 0.05f)) inRoom = r;
 
