@@ -480,6 +480,9 @@ namespace NovemberForever.Game
         int endingShown;
         float endingNextAt;
 
+        /// <summary>True once every line of the ending is on the screen.</summary>
+        public bool EndingFinished { get { return Session.Ending != null && endingSince >= 0f && endingShown >= Session.Ending.Lines.Count; } }
+
         void UpdateEnding(Keyboard keys)
         {
             if (endingSince < 0f)

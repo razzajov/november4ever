@@ -49,6 +49,7 @@ namespace NovemberForever.Game
         {
             Application.runInBackground = true;
             bool autoplay = Arg("-nf-autoplay");
+            bool goalShots = Arg("-nf-goalshots");
             string dataDir = Path.Combine(Application.streamingAssetsPath, "Data");
             // A build that sits inside the project reads the project's own data files, so edits made
             // there (by hand or in the Brain Editor) reach the game without a rebuild.
@@ -63,7 +64,7 @@ namespace NovemberForever.Game
                 }
             }
             string envFile = EnvFile.FindUpwards(Path.GetDirectoryName(Application.dataPath), ".env.local", 5);
-            string savePath = Path.Combine(Application.persistentDataPath, autoplay ? "autoplay-save.json" : "save.json");
+            string savePath = Path.Combine(Application.persistentDataPath, autoplay ? "autoplay-save.json" : goalShots ? "goalshots-save.json" : "save.json");
 
             try
             {
@@ -75,7 +76,7 @@ namespace NovemberForever.Game
                 Debug.LogError(startError);
                 yield break;
             }
-            if (autoplay || Arg("-nf-newgame")) { if (File.Exists(savePath)) File.Delete(savePath); }
+            if (autoplay || goalShots || Arg("-nf-newgame")) { if (File.Exists(savePath)) File.Delete(savePath); }
             bool loaded = Session.TryLoadSave();
             StartLife(loaded);
             Session.Residents.Noted += Toast;
@@ -181,6 +182,7 @@ namespace NovemberForever.Game
 
             Ready = true;
             if (autoplay) gameObject.AddComponent<Autoplay>().Run(this);
+            else if (goalShots) gameObject.AddComponent<GoalShots>().Run(this);
         }
 
         void Update()
