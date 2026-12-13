@@ -49,3 +49,15 @@ instead of from rect zones. Without that flag it builds the old town as before, 
 2. Tracks, river and areas as polygons: rail yard, mill, salvage, overpass, cemetery, water tower in their plan places.
 3. Street wear and kerb cuts; alleys given the plan's jogs and closed ends.
 4. Two independent reviews of the whole town. The phone map draws polylines.
+
+## Decisions recorded in the fix round (after reviews A and B)
+
+- **Walk times outside 15 percent, accepted.** Measured from the fryer against dab175d, the last build before the street pass.
+  - The cemetery is 21 percent further and the memorial 18 percent. The plan moved the cemetery up the hill behind St. Brigid's: its anchor now stands inside the gate at the top of the cemetery path, 52 m north of the old anchor, which stood on Ridge at the gate. The walk uses the park's south and north gates and Ridge, and no shorter public way exists. No daily schedule goes there.
+  - exit_corbin_road is 23 percent further, because the plan puts the county line further east.
+  - Dale's garage is 16 to 17 percent nearer, and end_tower_lane 16 percent nearer: the plan's streets are shorter there.
+  - All the walks in the plan's own walk_times table, and every trip between named places on a schedule, are within 15 percent.
+- **Bus stops.** stop_park, stop_school, stop_pell and stop_depot are back on their old street, side and spot.
+- **Back doors (the Lamplight's kitchen door, the library staff door and the others in the plan's back_doors).** These need a second door in a building's wall, and BuildingBuilder is the architecture thread's. They are handed to that thread, which starts when this map merges; the plan's back_doors list is its brief. Until then, the alleys are reached from the street ends and through the yard gates.
+- **Alley ends.** Nine alleys have one end fenced, each with a gate the neighbours still use (build_lots.py, ALLEY_CLOSED_ENDS, with the reason for each). Lamplight, Annex, Library Lane and the Cut stay open at both ends, because they are the back routes the schedules use.
+- **Hills.** The layout's terrain has rises (Tanner Hill to the south, the far bank's bluff west of the river, the north woods behind Ridge, a gentle farm ridge east) and the branch embankment. These are not faded at the map's edge, so each side ends differently.
