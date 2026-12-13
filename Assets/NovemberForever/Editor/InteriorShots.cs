@@ -200,8 +200,17 @@ namespace NovemberForever.EditorTools
                             back.Pose(0f);          // shut, so the open leaf is not in the way of the views along the back wall
                             foreach (var side in new[] { -1f, 1f })
                             {
-                                cam.transform.position = bt.TransformPoint(new Vector3(side * 0.4f, 1.6f, -0.9f));
-                                cam.transform.LookAt(bt.TransformPoint(new Vector3(side * 5f, 1.3f, -0.7f)));
+                                // Further into the room and angled back at the wall, so a window in it is seen
+                                // nearly face on; skipped when something solid is right in front of the lens.
+                                var bFrom = bt.TransformPoint(new Vector3(side * 0.4f, 1.6f, -2.2f));
+                                var bAt = bt.TransformPoint(new Vector3(side * 4f, 1.4f, -0.3f));
+                                if (Physics.Raycast(bFrom, (bAt - bFrom).normalized, out var bHit, 1.0f))
+                                {
+                                    log.AppendLine("  behind_" + (side < 0 ? "a" : "b") + ": skipped, " + bHit.collider.name + " " + bHit.distance.ToString("0.00") + " m from the lens");
+                                    continue;
+                                }
+                                cam.transform.position = bFrom;
+                                cam.transform.LookAt(bAt);
                                 dayNight.ApplyAt(minute);
                                 Capture(cam, 1280, 720, Path.Combine(outDir, stamp + "_" + id + "_behind_" + (side < 0 ? "a" : "b") + ".png"));
                             }

@@ -55,6 +55,7 @@ namespace NovemberForever.Town
             public void PanelSide(string mat, float x, float z0, float z1, float y0, float y1, bool facingPlusX, float u = 1f) { Mb.PanelSide(mat, X(x), z0, z1, y0, y1, Flip ? !facingPlusX : facingPlusX, u); }
             public void QuadFacing(string mat, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outward) { Mb.QuadFacing(mat, V(a), V(b), V(c), V(d), D(outward)); }
             public void Prism(string mat, Vector3 baseCentre, float radius, float height, int sides = 6, float topRadius = -1) { Mb.Prism(mat, V(baseCentre), radius, height, sides, topRadius); }
+            public void Pipe(string mat, Vector3 from, Vector3 to, float radius, int sides = 8) { Mb.Pipe(mat, V(from), V(to), radius, sides); }
             public void Beam(string mat, Vector3 from, Vector3 to, float thickness) { Mb.Beam(mat, V(from), V(to), thickness); }
         }
 
@@ -425,17 +426,25 @@ namespace NovemberForever.Town
                 float hx0 = vents[0], hx1 = vents[0];
                 foreach (float x in dryers) { hx0 = Mathf.Min(hx0, x); hx1 = Mathf.Max(hx1, x); }
                 foreach (float x in vents) { hx0 = Mathf.Min(hx0, x); hx1 = Mathf.Max(hx1, x); }
-                r.Box("metal", hx0 - 0.13f, hy, hz - 0.13f, hx1 + 0.13f, hy + 0.26f, hz + 0.13f);
-                foreach (float x in vents) r.Box("metal", x - 0.11f, hy + 0.02f, r.Z0, x + 0.11f, hy + 0.24f, hz);
+                // The header: one round run under the ceiling, out through the back wall at each vent.
+                float hc = hy + 0.13f;
+                r.Pipe("metal", new Vector3(hx0 - 0.13f, hc, hz), new Vector3(hx1 + 0.13f, hc, hz), 0.13f, 10);
+                foreach (float x in new[] { hx0 - 0.13f, hx1 + 0.13f })
+                {
+                    r.Box("metal", x - 0.012f, hc - 0.135f, hz - 0.135f, x + 0.012f, hc + 0.135f, hz + 0.135f);
+                    r.Box("metal_dark", x - 0.02f, hc + 0.12f, hz - 0.015f, x + 0.02f, r.Ceil, hz + 0.015f);
+                }
+                foreach (float x in vents) r.Pipe("metal", new Vector3(x, hc, r.Z0), new Vector3(x, hc, hz), 0.11f, 10);
                 for (int i = 0; i < dryers.Count; i++)
                     if (i != blank)
                     {
                         // Each dryer's round duct straight up off its back, then an elbow back into the header.
                         r.Prism("metal", new Vector3(dryers[i], 1.6f, zCor - 0.12f), 0.08f, hy + 0.13f - 1.6f, 8);
-                        r.Box("metal", dryers[i] - 0.08f, hy + 0.05f, hz, dryers[i] + 0.08f, hy + 0.21f, zCor - 0.04f);
+                        r.Pipe("metal", new Vector3(dryers[i], hc, zCor - 0.12f), new Vector3(dryers[i], hc, hz), 0.08f, 8);
+                        r.Pipe("metal_dark", new Vector3(dryers[i], hc, zCor - 0.2f), new Vector3(dryers[i], hc, zCor - 0.16f), 0.095f, 8);
                     }
                 // Lint caught in the joints, and the duct taped where it split.
-                r.Box("metal_dark", hx0 + 1.1f, hy - 0.01f, hz - 0.14f, hx0 + 1.25f, hy + 0.27f, hz + 0.14f);
+                r.Pipe("metal_dark", new Vector3(hx0 + 1.1f, hc, hz), new Vector3(hx0 + 1.25f, hc, hz), 0.145f, 10);
             }
             // East end, behind the stair: the water heater on its stand, its flue up into the ceiling, the mop sink.
             float eh = r.X1 - 0.45f;
@@ -619,6 +628,13 @@ namespace NovemberForever.Town
                 if (gx - 0.35f < shopX0 + 1.3f) continue;
                 r.Prop("hardware_shelf", gx, gz, 90);
                 r.Box("plain_dark", gx - 0.35f, 2.0f, gz - 0.95f, gx + 0.35f, 2.03f, gz + 0.95f);
+                // Painted steel end caps over the prop's own ends, with a price-card holder strip.
+                foreach (float ez in new[] { gz - 0.955f, gz + 0.925f })
+                {
+                    r.Box("metal_green", gx - 0.355f, 0.12f, ez, gx + 0.355f, 2.0f, ez + 0.03f);
+                    r.Box("metal_dark", gx - 0.355f, 0, ez, gx + 0.355f, 0.12f, ez + 0.03f);
+                    r.Box("metal", gx - 0.2f, 1.25f, ez - 0.004f, gx + 0.2f, 1.3f, ez + 0.034f);
+                }
             }
             // The paint wall on the stair's partition, the tinting machine at its back end; shelving down the far side wall.
             r.PanelSide("shelf_paint", shopX0 + 0.305f, zk + 0.6f, r.Z1 - 1.3f, 0.1f, 2.2f, true, Mathf.Round((r.Z1 - 1.9f - zk) / 2.4f));

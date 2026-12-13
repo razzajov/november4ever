@@ -155,6 +155,24 @@ namespace NovemberForever.Town
             }
         }
 
+        /// <summary>A round pipe between two points, open-ended, for ducts and flues that do not run straight up.</summary>
+        public void Pipe(string mat, Vector3 from, Vector3 to, float radius, int sides = 8)
+        {
+            var dir = to - from;
+            if (dir.sqrMagnitude < 1e-8f) return;
+            dir.Normalize();
+            var up = Mathf.Abs(dir.y) > 0.9f ? Vector3.right : Vector3.up;
+            var side = Vector3.Cross(up, dir).normalized;
+            up = Vector3.Cross(dir, side).normalized;
+            for (int i = 0; i < sides; i++)
+            {
+                float a0 = i * Mathf.PI * 2f / sides, a1 = (i + 1) * Mathf.PI * 2f / sides;
+                var d0 = side * Mathf.Cos(a0) + up * Mathf.Sin(a0);
+                var d1 = side * Mathf.Cos(a1) + up * Mathf.Sin(a1);
+                QuadFacing(mat, from + d0 * radius, to + d0 * radius, to + d1 * radius, from + d1 * radius, d0 + d1);
+            }
+        }
+
         /// <summary>A square bar between two points, for arms, wires and branches.</summary>
         public void Beam(string mat, Vector3 from, Vector3 to, float thickness, float endThickness = -1)
         {
