@@ -51,6 +51,11 @@ namespace NovemberForever.SimCli
             Check(!g.Shift.CanSkipShift, "the first shift cannot be skipped whole");
             Check(g.Shift.Steps().Count == 0 && g.Shift.Do("ticket:dani_hash") != null, "nothing can be done off the clock");
 
+            string fryer = g.Life.Job.ShiftWork;
+            g.Life.Job.ShiftWork = null;
+            Check(!g.Shift.Has && g.Shift.Scheduled(1).Count == 0, "a job that names no work has no orders, even with the fryer's file loaded");
+            g.Life.Job.ShiftWork = fryer;
+
             var none = GameSession.Load(DataRoot(), null, null, new ScriptedLlm(), GameSession.NoLife);
             Check(none.Shift != null && !none.Shift.Has && none.Shift.Steps().Count == 0, "with no life there is no shift work and nothing breaks");
         }

@@ -145,11 +145,13 @@ namespace NovemberForever.Sim
         readonly GameSession g;
         /// <summary>The work of the played character's job, or null when the job has none written.</summary>
         public ShiftWorkDef Def;
+        /// <summary>The name of the file Def was read from. The work only applies while the job still names it.</summary>
+        public string DefId;
         bool headDown;
 
         public ShiftWork(GameSession session) { g = session; }
 
-        public bool Has { get { return Def != null && g.Life != null && g.Life.Job != null; } }
+        public bool Has { get { return Def != null && g.Life != null && g.Life.Job != null && g.Life.Job.ShiftWork == DefId; } }
 
         ShiftState Today { get { return Has && g.Economy.OnShift ? g.Economy.Shift(g.Clock.Day) : null; } }
 

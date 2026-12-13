@@ -133,6 +133,7 @@ namespace NovemberForever.Sim
                 string workPath = Path.Combine(dataDir, "shiftwork", g.Life.Job.ShiftWork + ".json");
                 if (!File.Exists(workPath)) throw new InvalidDataException("shiftwork/" + g.Life.Job.ShiftWork + ".json is missing. lives/" + lifeId + ".json names it as the job's work");
                 g.Shift.Def = Json.Parse<ShiftWorkDef>(File.ReadAllText(workPath));
+                g.Shift.DefId = g.Life.Job.ShiftWork;
                 string workProblem = ShiftWork.Validate(g.Shift.Def);
                 if (workProblem != null) throw new InvalidDataException("shiftwork/" + g.Life.Job.ShiftWork + ".json: " + workProblem);
             }
