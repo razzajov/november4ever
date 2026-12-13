@@ -127,12 +127,21 @@ namespace NovemberForever.Town
             foreach (var a in d.Alleys) AlleyDress(a);
             foreach (var lot in d.Lots) LotBuild(lot);
             int across = 0; var acrossAt = new System.Collections.Generic.SortedSet<string>();
+            var scrapLots = new HashSet<string>();
+            foreach (var l in d.Lots) if (!string.IsNullOrEmpty(l.Household) && (l.Household.Contains("Salvage") || l.Household.Contains("wreck") || l.Household.Contains("scrap"))) scrapLots.Add(l.Id);
             foreach (var f in d.Fences)
             {
                 // A lot's fence never crosses a road: where the data runs one over the carriageway (a field's corner
                 // rounded across Corbin Road), that piece is left out.
                 if (DataStreets && f.A != null && f.B != null && OnStreet(new Vector2((f.A[0] + f.B[0]) * 0.5f, (f.A[1] + f.B[1]) * 0.5f), -0.6f)) { across++; acrossAt.Add(f.Lot + " near (" + Mathf.Round(f.A[0]) + ", " + Mathf.Round(f.A[1]) + ")"); continue; }
-                LotFences.Build(_lots, f, _curb - 0.03f); LeafDrift(f); if (f.Kind == "gate") AlleyGateLink(f);
+                var built = f;
+                if (f.Kind == "board" && f.Lot != null && scrapLots.Contains(f.Lot))
+                {
+                    // A salvage yard's wall is whatever came in: boards, sheets of tin, a run of chain-link.
+                    double roll = LotDice(f.A[0], f.A[1], 91).NextDouble();
+                    built = new LotFenceSpec { Kind = roll < 0.4 ? "board" : roll < 0.75 ? "tin" : "chain_link", A = f.A, B = f.B, Height = roll < 0.75 ? Mathf.Max(f.Height, 2.4f) : 2.1f, Upkeep = f.Upkeep, Lot = f.Lot };
+                }
+                LotFences.Build(_lots, built, _curb - 0.03f); LeafDrift(f); if (f.Kind == "gate") AlleyGateLink(f);
             }
             if (across > 0) Debug.LogWarning("Town: " + across + " fence pieces in the lots file stand on a street; left out: " + string.Join("; ", acrossAt));
             foreach (var t in d.Trees) LotTree(t);
@@ -323,7 +332,9 @@ namespace NovemberForever.Town
                 if (plan.Doors.Count == 0) plan.Doors.Add(0f);
                 var pos = new Vector3(b.X, _curb, b.Z);
                 var rot = Quaternion.Euler(0, b.Yaw, 0);
+                _works = lot.Household;
                 Building(plan, pos, rot, false);
+                _works = null;
                 pos.y += TownTerrain.Height(pos + rot * new Vector3(plan.Doors[0], 0, 0.5f));
                 bases.Add(pos);
                 rots.Add(rot);

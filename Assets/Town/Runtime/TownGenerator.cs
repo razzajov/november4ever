@@ -688,6 +688,7 @@ namespace NovemberForever.Town
             go.transform.localRotation = rot;
             if (named && !plan.Enterable && plan.Feature == "steeple" && plan.Style == "civic") ChurchDress(go.transform, plan);
             else if (plan.Style != "house") RearDress(plan, pos, rot);
+            if (plan.Style == "warehouse") WorksFront(plan, pos, rot, named ? plan.Id + " " + plan.Sign : _works);
             if (plan.Enterable)
             {
                 // A link through each door, from the sidewalk to the floor inside. A 1.4 m door less the agent's 0.5 m

@@ -280,11 +280,15 @@ namespace NovemberForever.Town
         void Mill(Rect r, AreaSpec a)
         {
             FenceRect(r, 2.4f, "metal", null);
-            var hall = Rect.MinMaxRect(r.xMin + 4f, r.yMin + 10f, r.xMax - 14f, r.yMin + 100f);
-            Solid("brick_red", hall, 14f);
-            for (float z = hall.yMin + 4f; z + 5f < hall.yMax; z += 9f)
-                _sceneryMb.Box("glass_blind", new Vector3(hall.xMax, 7.5f, z), new Vector3(hall.xMax + 0.06f, 11.5f, z + 5f));
-            Solid("brick_brown", Rect.MinMaxRect(r.xMin + 8f, r.yMax - 42f, r.xMax - 10f, r.yMax - 8f), 9f);
+            if (DataStreets) MillWorks(r);
+            else
+            {
+                var hall = Rect.MinMaxRect(r.xMin + 4f, r.yMin + 10f, r.xMax - 14f, r.yMin + 100f);
+                Solid("brick_red", hall, 14f);
+                for (float z = hall.yMin + 4f; z + 5f < hall.yMax; z += 9f)
+                    _sceneryMb.Box("glass_blind", new Vector3(hall.xMax, 7.5f, z), new Vector3(hall.xMax + 0.06f, 11.5f, z + 5f));
+                Solid("brick_brown", Rect.MinMaxRect(r.xMin + 8f, r.yMax - 42f, r.xMax - 10f, r.yMax - 8f), 9f);
+            }
             // The stack is a far landmark: its fog is capped so it shows down Mill Street as a dim shape.
             // In data mode it stands where the plan puts it, dead on Mill Street's line behind the gates, so the street
             // closes on it.
@@ -498,7 +502,7 @@ namespace NovemberForever.Town
 
         void Salvage(Rect r)
         {
-            FenceRect(r, 2.4f, "fence", null);
+            SalvageWall(r);
             for (int i = 0; i < 18; i++)
             {
                 var p = new Vector3(Mathf.Lerp(r.xMin + 5f, r.xMax - 5f, Rnd()), 0.05f, Mathf.Lerp(r.yMin + 5f, r.yMax - 5f, Rnd()));

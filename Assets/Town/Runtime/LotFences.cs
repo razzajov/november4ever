@@ -49,7 +49,24 @@ namespace NovemberForever.Town
                     case "stone_wall": Wall(mb, r, a, dir, side, len, h, "stone", 0.42f, keep); break;
                     case "brick_wall": Wall(mb, r, a, dir, side, len, h, "brick_red", 0.24f, keep); break;
                     case "gate": Gate(mb, r, a, dir, side, len, h, f.Of ?? "board", keep); break;
+                    case "tin": Tin(mb, r, a, dir, side, len, h); break;
                 }
+            }
+        }
+
+        /// <summary>Sheets of corrugated tin nailed to posts and rails, rusted, overlapping, not quite level.</summary>
+        static void Tin(MeshBuilder mb, System.Random r, Vector3 a, Vector3 dir, Vector3 side, float len, float h)
+        {
+            int bays = Mathf.Max(1, Mathf.RoundToInt(len / 2.4f));
+            float bay = len / bays;
+            for (int i = 0; i <= bays; i++) Post(mb, "wood_grey", a + dir * (i * bay), h + 0.1f, 0.1f);
+            for (float u = 0f; u < len - 0.05f; u += 0.85f)
+            {
+                float e = Mathf.Min(len, u + 0.95f), top = h - F(r, 0f, 0.35f);
+                var p = a + dir * u + side * 0.06f; var q = a + dir * e + side * 0.06f;
+                string mat = Chance(r, 0.65f) ? "corrugated_rust" : "corrugated_grey";
+                mb.Panel(mat, p + Vector3.up * F(r, 0.02f, 0.15f), q + Vector3.up * F(r, 0.02f, 0.15f), q + Vector3.up * top, p + Vector3.up * top, (e - u) / 2.4f, top / 2.4f);
+                mb.Panel(mat, q + Vector3.up * 0.05f, p + Vector3.up * 0.05f, p + Vector3.up * top, q + Vector3.up * top, (e - u) / 2.4f, top / 2.4f);
             }
         }
 

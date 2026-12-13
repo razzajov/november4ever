@@ -212,6 +212,255 @@ namespace NovemberForever.Town
             return res;
         }
 
+        // ---- Works ----
+
+        /// <summary>The business of the lot whose building is being built, for the works' dressing.</summary>
+        string _works;
+
+        /// <summary>A low-poly wreck: a body, a cab, black wheels; dented and stripped. At the origin, long along z.</summary>
+        static void Wreck(MeshBuilder mb, System.Random r)
+        {
+            string paint = new[] { "car_blue", "car_green", "car_red", "car_beige", "car_grey", "rust", "rust" }[r.Next(7)];
+            float lean = LotF(r, -0.08f, 0.08f);
+            mb.Box(paint, new Vector3(-0.85f, 0.35f, -2.2f), new Vector3(0.85f, 0.95f + lean, 2.2f));
+            mb.Box(LotF(r, 0f, 1f) < 0.5f ? paint : "rust", new Vector3(-0.75f, 0.95f, -1.0f), new Vector3(0.75f, 1.42f, 0.9f));
+            mb.Box("glass_screen", new Vector3(-0.76f, 1.0f, -0.9f), new Vector3(0.76f, 1.35f, 0.8f));
+            foreach (float z in new[] { -1.4f, 1.4f })
+                foreach (float x in new[] { -0.8f, 0.8f })
+                    if (LotF(r, 0f, 1f) < 0.75f) mb.Box("tyre", new Vector3(x - 0.12f, 0, z - 0.32f), new Vector3(x + 0.12f, 0.62f, z + 0.32f));
+        }
+
+        /// <summary>
+        /// The front and yard of a works on the rail side, so it shows its business: a loading dock with bumpers in front
+        /// of the roll doors, dents and rust on them, a lean-to on one side wall, its stock against the walls (tyres for
+        /// the tyre yard, stone for the monument works, pallets, pipe, wrecks for salvage, drums for the rest), and a
+        /// signboard on posts at the gate. In the building's own space: the front is the plane z = 0, facing +z.
+        /// </summary>
+        void WorksFront(BuildingPlan p, Vector3 pos, Quaternion rot, string what)
+        {
+            what = (what ?? "").ToLowerInvariant();
+            float hw = p.Width * 0.5f, d = p.Depth, h = p.Height;
+            if (p.Width < 8f) return;
+            var dice = LotDice(pos.x * 1.3f, pos.z * 0.7f, 97);
+            var mb = Chunk(_facadeChunks, pos);
+            mb.Matrix = Matrix4x4.TRS(pos, rot, Vector3.one);
+            float dx = p.Doors.Count > 0 ? p.Doors[0] : 0f;
+            // The dock: a concrete apron at truck-bed height along part of the front, bumpers, a steel edge, steps.
+            float x0 = -hw + 0.6f, x1 = Mathf.Min(hw - 0.6f, x0 + Mathf.Max(6f, p.Width * 0.45f));
+            if (Mathf.Abs(dx - (x0 + x1) * 0.5f) < (x1 - x0) * 0.5f + 1f) { x0 = Mathf.Max(-hw + 0.6f, dx + 1.6f); x1 = hw - 0.6f; }
+            if (x1 - x0 > 4f)
+            {
+                mb.Box("concrete", new Vector3(x0, -0.4f, 0), new Vector3(x1, 1.2f, 2.2f));
+                mb.Box("metal_dark", new Vector3(x0, 1.12f, 2.18f), new Vector3(x1, 1.2f, 2.24f));
+                for (float x = x0 + 1f; x < x1 - 0.5f; x += 2.6f) mb.Box("tyre", new Vector3(x - 0.18f, 0.45f, 2.2f), new Vector3(x + 0.18f, 1.05f, 2.36f));
+                for (int i = 0; i < 4; i++) mb.Box("concrete", new Vector3(x0 - 1.1f, -0.4f, 2.2f - (i + 1) * 0.3f), new Vector3(x0, 1.2f - (i + 1) * 0.3f, 2.2f - i * 0.3f));
+                Solid(EmptyAt(pos, rot), new Vector3((x0 + x1) * 0.5f, 0.6f, 1.1f), new Vector3(x1 - x0, 1.6f, 2.2f));
+            }
+            // Dents and rust on the roll doors' lower panels.
+            for (float x = -hw + 2f; x < hw - 2f; x += LotF(dice, 3f, 7f))
+                mb.QuadFacing(LotF(dice, 0f, 1f) < 0.5f ? "rust" : "metal_dark", new Vector3(x, 0.2f, 0.09f), new Vector3(x + LotF(dice, 0.4f, 1.1f), 0.25f, 0.09f), new Vector3(x + LotF(dice, 0.4f, 1.0f), LotF(dice, 0.6f, 1.4f), 0.09f), new Vector3(x, LotF(dice, 0.5f, 1.2f), 0.09f), Vector3.forward);
+            // A lean-to down one side wall: posts, a corrugated roof falling away from the wall.
+            float side = LotF(dice, 0f, 1f) < 0.5f ? -1f : 1f, lx = side * hw, lw = 3.6f, lz0 = -Mathf.Min(d - 1f, LotF(dice, 8f, 14f)), lz1 = -1f;
+            float ly0 = Mathf.Min(h - 0.5f, 3.6f), ly1 = ly0 - 1.0f;
+            mb.QuadFacing("corrugated_rust", new Vector3(lx, ly0, lz0), new Vector3(lx, ly0, lz1), new Vector3(lx + side * lw, ly1, lz1), new Vector3(lx + side * lw, ly1, lz0), new Vector3(side * 0.3f, 1f, 0));
+            mb.QuadFacing("corrugated_rust", new Vector3(lx, ly0 - 0.02f, lz0), new Vector3(lx, ly0 - 0.02f, lz1), new Vector3(lx + side * lw, ly1 - 0.02f, lz1), new Vector3(lx + side * lw, ly1 - 0.02f, lz0), new Vector3(-side * 0.3f, -1f, 0));
+            foreach (float z in new[] { lz0 + 0.2f, (lz0 + lz1) * 0.5f, lz1 - 0.2f }) mb.Beam("wood_grey", new Vector3(lx + side * (lw - 0.2f), 0, z), new Vector3(lx + side * (lw - 0.2f), ly1, z), 0.14f);
+            // The stock, under the lean-to and along the front.
+            string kind = what.Contains("tyre") || what.Contains("tire") ? "tyres" : what.Contains("monument") || what.Contains("stone") ? "stone"
+                : what.Contains("pallet") || what.Contains("lumber") ? "pallets" : what.Contains("plumb") || what.Contains("pipe") ? "pipe"
+                : what.Contains("salvage") || what.Contains("wreck") ? "wrecks" : what.Contains("bus") || what.Contains("transit") ? "drums" : what.Contains("freight") ? "pallets" : "drums";
+            for (int i = 0; i < 7; i++)
+            {
+                bool under = i < 4;
+                var at = under ? new Vector3(lx + side * LotF(dice, 0.6f, lw - 0.8f), 0, LotF(dice, lz0 + 0.8f, lz1 - 0.8f))
+                               : new Vector3(LotF(dice, -hw + 1f, hw - 1f), 0, LotF(dice, 2.8f, 4.2f));
+                if (!under && at.x > x0 - 1.5f && at.x < x1 + 0.5f) continue;
+                var keep = mb.Matrix;
+                mb.Matrix = keep * Matrix4x4.TRS(at, Quaternion.Euler(0, LotF(dice, 0f, 360f), 0), Vector3.one);
+                switch (kind)
+                {
+                    case "tyres": { int n = 3 + (int)LotF(dice, 0f, 5f); for (int k = 0; k < n; k++) mb.Prism("tyre", new Vector3(LotF(dice, -0.03f, 0.03f), k * 0.22f, LotF(dice, -0.03f, 0.03f)), 0.36f, 0.21f, 8, 0.36f); break; }
+                    case "stone": mb.Box("wood_grey", new Vector3(-0.8f, 0, -0.5f), new Vector3(0.8f, 0.12f, 0.5f)); mb.Box(LotF(dice, 0f, 1f) < 0.3f ? "trim_dark" : "stone", new Vector3(-0.6f, 0.12f, -0.25f), new Vector3(0.6f, 0.12f + LotF(dice, 0.5f, 1.1f), 0.25f)); break;
+                    case "pallets": { int n = 3 + (int)LotF(dice, 0f, 6f); for (int k = 0; k < n; k++) mb.Box("wood_grey", new Vector3(-0.6f, k * 0.145f, -0.5f), new Vector3(0.6f, k * 0.145f + 0.13f, 0.5f)); break; }
+                    case "pipe": for (int k = 0; k < 5; k++) mb.Beam(LotF(dice, 0f, 1f) < 0.5f ? "rust" : "metal", new Vector3(-0.2f + k * 0.1f, 0.1f + (k % 2) * 0.1f, -2f), new Vector3(-0.2f + k * 0.1f, 0.1f + (k % 2) * 0.1f, 2f), 0.1f); break;
+                    case "wrecks": Wreck(mb, dice); break;
+                    default: for (int k = 0; k < 3; k++) mb.Prism(LotF(dice, 0f, 1f) < 0.5f ? "rust" : "metal_green", new Vector3(k * 0.62f - 0.6f, 0, 0), 0.29f, 0.9f, 8); break;
+                }
+                mb.Matrix = keep;
+            }
+            // A signboard on two posts at the front corner, by the gate.
+            float sx = side < 0 ? hw - 1.2f : -hw + 1.2f, sz = 5.5f;
+            mb.Box("wood_grey", new Vector3(sx - 1.3f, 0, sz), new Vector3(sx - 1.15f, 2.6f, sz + 0.15f));
+            mb.Box("wood_grey", new Vector3(sx + 1.15f, 0, sz), new Vector3(sx + 1.3f, 2.6f, sz + 0.15f));
+            mb.Box("sign_white", new Vector3(sx - 1.4f, 1.6f, sz + 0.15f), new Vector3(sx + 1.4f, 2.5f, sz + 0.22f));
+            mb.Matrix = Matrix4x4.identity;
+            string text = BoardText(what, p.Sign);
+            if (!string.IsNullOrEmpty(text))
+            {
+                var holder = EmptyAt(pos, rot);
+                Sign(holder, new SignLabel { Text = text, Position = new Vector3(sx, 2.05f, sz + 0.24f), Height = 0.3f, MaxWidth = 2.6f, Color = new Color(0.2f, 0.18f, 0.17f) });
+            }
+        }
+
+        /// <summary>The name on a works' gate board: its sign, or the business named in the lot's line.</summary>
+        static string BoardText(string what, string sign)
+        {
+            if (!string.IsNullOrEmpty(sign)) return sign;
+            if (string.IsNullOrEmpty(what)) return null;
+            int colon = what.IndexOf(':');
+            if (colon > 3 && colon < 40) return what.Substring(0, colon).ToUpperInvariant();
+            if (what.Contains("pallet")) return "PALLETS BOUGHT & SOLD";
+            if (what.Contains("plumb")) return "STOLTZ PLUMBING SUPPLY";
+            return null;
+        }
+
+        Transform EmptyAt(Vector3 pos, Quaternion rot)
+        {
+            var go = new GameObject("WorksFront");
+            go.transform.SetParent(_props, false);
+            go.transform.localPosition = pos;
+            go.transform.localRotation = rot;
+            return go.transform;
+        }
+
+        // ---- Pruitt Salvage ----
+
+        /// <summary>
+        /// The salvage yard's wall, three metres a bay, of whatever came in: boards, sheets of rusted tin, a run of
+        /// chain-link; and inside it the wrecks stacked two and three high against the wall, so they show over it.
+        /// </summary>
+        void SalvageWall(Rect r)
+        {
+            var dice = LotDice(r.xMin, r.yMax, 101);
+            var c = new[] { new Vector2(r.xMin, r.yMin), new Vector2(r.xMax, r.yMin), new Vector2(r.xMax, r.yMax), new Vector2(r.xMin, r.yMax) };
+            for (int e = 0; e < 4; e++)
+            {
+                Vector2 a = c[e], b = c[(e + 1) % 4];
+                float len = (b - a).magnitude;
+                var d = (b - a) / len;
+                int run = 0; string kind = "board";
+                for (float u = 0f; u < len - 0.1f; u += 3f)
+                {
+                    if (run-- <= 0) { double roll = dice.NextDouble(); kind = roll < 0.45 ? "board" : roll < 0.8 ? "tin" : "chain_link"; run = 1 + dice.Next(4); }
+                    var p = a + d * u; var q = a + d * Mathf.Min(len, u + 3f);
+                    var f = new LotFenceSpec { Kind = kind, A = new[] { p.x, p.y }, B = new[] { q.x, q.y }, Height = kind == "chain_link" ? 2.2f : LotF(dice, 2.2f, 2.7f), Upkeep = 0.25f, Lot = "salvage" };
+                    LotFences.Build(_lots, f, _curb - 0.03f);
+                }
+            }
+            // Wrecks stacked against the inside of the wall.
+            for (int i = 0; i < 10; i++)
+            {
+                int e = dice.Next(4);
+                Vector2 a = c[e], b = c[(e + 1) % 4];
+                var d = (b - a).normalized; var inward = new Vector2(-d.y, d.x);
+                if (Vector2.Dot(inward, r.center - a) < 0) inward = -inward;
+                var at = Vector2.Lerp(a, b, LotF(dice, 0.1f, 0.9f)) + inward * 2.6f;
+                var pos = new Vector3(at.x, _curb + TownTerrain.Height(at.x, at.y), at.y);
+                var mb = Chunk(_propChunks, pos);
+                float yaw = Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg;
+                int high = 2 + dice.Next(2);
+                for (int k = 0; k < high; k++)
+                {
+                    mb.Matrix = Matrix4x4.TRS(pos + Vector3.up * (k * 1.25f), Quaternion.Euler(LotF(dice, -4f, 4f), yaw + LotF(dice, -12f, 12f), LotF(dice, -4f, 4f)), Vector3.one * (k == 0 ? 1f : 0.97f));
+                    Wreck(mb, dice);
+                }
+                mb.Matrix = Matrix4x4.identity;
+                var go = new GameObject("wreck_stack");
+                go.transform.SetParent(_props, false);
+                go.transform.localPosition = pos + Vector3.up * (high * 0.65f);
+                go.transform.localRotation = Quaternion.Euler(0, yaw, 0);
+                go.AddComponent<BoxCollider>().size = new Vector3(1.8f, high * 1.3f, 4.5f);
+            }
+        }
+
+        // ---- The paper mill ----
+
+        /// <summary>
+        /// The paper mill as a works, not two boxes: the machine hall to the south under a sawtooth roof, the beater house
+        /// to the north, tall and gabled, a low finishing house beyond the machine hall, the boiler house against the
+        /// river behind the stack, a covered conveyor bridge from the beater house across the yard to the machine hall,
+        /// a tank on legs, and the gatehouse at the end of Mill Street west. The yard in front of the stack stays open,
+        /// so the street ends on it.
+        /// </summary>
+        void MillWorks(Rect r)
+        {
+            var mb = _sceneryMb;
+            float xa = r.xMin + 3f, xb = r.xMax - 4f;
+            // The machine hall: south of the yard, a sawtooth roof whose glass faces north.
+            var machine = Rect.MinMaxRect(xa, -118f, xb, -22f);
+            Hall(mb, machine, "brick_red", 12f);
+            for (float z = machine.yMin; z < machine.yMax - 0.5f; z += 8f)
+            {
+                float z1 = Mathf.Min(machine.yMax, z + 8f);
+                mb.QuadFacing("roof", new Vector3(machine.xMin, 12f, z), new Vector3(machine.xMax, 12f, z), new Vector3(machine.xMax, 15f, z1), new Vector3(machine.xMin, 15f, z1), new Vector3(0, 1, -0.4f));
+                mb.QuadFacing("glass_blind", new Vector3(machine.xMin, 12f, z1), new Vector3(machine.xMax, 12f, z1), new Vector3(machine.xMax, 15f, z1), new Vector3(machine.xMin, 15f, z1), Vector3.forward);
+                mb.TriFacing("brick_red", new Vector3(machine.xMin, 12f, z), new Vector3(machine.xMin, 12f, z1), new Vector3(machine.xMin, 15f, z1), Vector3.left);
+                mb.TriFacing("brick_red", new Vector3(machine.xMax, 12f, z), new Vector3(machine.xMax, 12f, z1), new Vector3(machine.xMax, 15f, z1), Vector3.right);
+            }
+            Windows(mb, machine, 6f, 10f);
+            // The finishing and shipping house beyond it, low, gabled across.
+            var finish = Rect.MinMaxRect(xa + 6f, Mathf.Max(r.yMin + 4f, -160f), xb - 6f, -126f);
+            if (finish.height > 8f) { Hall(mb, finish, "brick_brown", 8f); Gable(mb, null, "roof_brown", finish.xMin, finish.xMax, finish.yMin, finish.yMax, 8f, 12f, false, 0.4f); Windows(mb, finish, 3f, 6f); }
+            // The beater house: north of the yard, the tallest, gabled along the street.
+            var beater = Rect.MinMaxRect(xa + 4f, 14f, xb - 8f, 58f);
+            Hall(mb, beater, "brick_red", 16f);
+            Gable(mb, null, "roof", beater.xMin, beater.xMax, beater.yMin, beater.yMax, 16f, 22f, true, 0.4f);
+            mb.TriFacing("brick_red", new Vector3(beater.xMin, 16f, beater.yMin), new Vector3(beater.xMax, 16f, beater.yMin), new Vector3((beater.xMin + beater.xMax) * 0.5f, 22f, beater.yMin), Vector3.back);
+            mb.TriFacing("brick_red", new Vector3(beater.xMin, 16f, beater.yMax), new Vector3(beater.xMax, 16f, beater.yMax), new Vector3((beater.xMin + beater.xMax) * 0.5f, 22f, beater.yMax), Vector3.forward);
+            Windows(mb, beater, 8f, 14f);
+            // The boiler house by the river, north-west of the stack and clear of the street's line.
+            var boiler = Rect.MinMaxRect(r.xMin + 2f, 16f, r.xMin + 14f, 36f);
+            Hall(mb, boiler, "brick_brown", 10f);
+            Gable(mb, null, "roof", boiler.xMin, boiler.xMax, boiler.yMin, boiler.yMax, 10f, 13f, true, 0.3f);
+            mb.TriFacing("brick_brown", new Vector3(boiler.xMin, 10f, boiler.yMin), new Vector3(boiler.xMax, 10f, boiler.yMin), new Vector3((boiler.xMin + boiler.xMax) * 0.5f, 13f, boiler.yMin), Vector3.back);
+            mb.TriFacing("brick_brown", new Vector3(boiler.xMin, 10f, boiler.yMax), new Vector3(boiler.xMax, 10f, boiler.yMax), new Vector3((boiler.xMin + boiler.xMax) * 0.5f, 13f, boiler.yMax), Vector3.forward);
+            // A covered conveyor bridge, high across the yard behind the stack, from the beater house to the machine hall.
+            // (The beater house starts 4 m in from the river side, so the bridge lands on its west end.)
+            float cx = r.xMin + 8f;               // west of the stack, so it never crosses the street's view of it
+            mb.Box("corrugated_grey", new Vector3(cx - 1.4f, 9f, machine.yMax - 1f), new Vector3(cx + 1.4f, 11.6f, beater.yMin + 1f));
+            mb.Box("roof_flat", new Vector3(cx - 1.55f, 11.6f, machine.yMax - 1f), new Vector3(cx + 1.55f, 11.8f, beater.yMin + 1f));
+            foreach (float z in new[] { -12f, 4f }) foreach (float s in new[] { -1.2f, 1.2f }) mb.Beam("metal_dark", new Vector3(cx + s, 0, z), new Vector3(cx + s, 9f, z), 0.25f);
+            // A tank on legs over the north yard.
+            var tk = new Vector3(xb - 2.5f, 0, 34f);
+            foreach (float s in new[] { -1f, 1f }) foreach (float t in new[] { -1f, 1f }) mb.Beam("metal_dark", tk + new Vector3(s * 2.4f, 0, t * 2.4f), tk + new Vector3(s * 2f, 12f, t * 2f), 0.3f);
+            mb.Prism("rust", tk + Vector3.up * 12f, 3.4f, 4.5f, 10);
+            mb.Prism("metal_dark", tk + Vector3.up * 16.5f, 3.5f, 0.9f, 10, 0.4f);
+            // The gatehouse by the gates at the end of Mill Street west.
+            var g = new Vector3(r.xMax - 1f, 0, -16f);
+            mb.Box("brick_brown", g + new Vector3(-4.5f, 0, -2.5f), g + new Vector3(-0.5f, 3.2f, 2.5f));
+            Gable(mb, null, "roof", g.x - 4.8f, g.x - 0.2f, g.z - 2.8f, g.z + 2.8f, 3.2f, 4.6f, true, 0.25f);
+            mb.Box("glass", new Vector3(g.x - 0.48f, 1.1f, g.z - 1.2f), new Vector3(g.x - 0.44f, 2.3f, g.z + 1.2f));
+            mb.Box("door", new Vector3(g.x - 3.2f, 0, g.z + 2.5f), new Vector3(g.x - 2.2f, 2.1f, g.z + 2.55f));
+        }
+
+        void Hall(MeshBuilder mb, Rect r, string wall, float height)
+        {
+            mb.Box(wall, new Vector3(r.xMin, -0.5f, r.yMin), new Vector3(r.xMax, height, r.yMax));
+            mb.Box("stone", new Vector3(r.xMin - 0.05f, height - 0.4f, r.yMin - 0.05f), new Vector3(r.xMax + 0.05f, height, r.yMax + 0.05f));
+        }
+
+        /// <summary>Tall arched mill windows down both long sides, half of them blinded or boarded.</summary>
+        void Windows(MeshBuilder mb, Rect r, float y0, float y1)
+        {
+            var dice = LotDice(r.xMin, r.yMin, 103);
+            bool alongZ = r.height >= r.width;
+            float len = alongZ ? r.height : r.width;
+            for (float u = 3f; u < len - 3f; u += 4.5f)
+            {
+                string mat = LotF(dice, 0f, 1f) < 0.5f ? "glass_blind" : LotF(dice, 0f, 1f) < 0.5f ? "plywood_old" : "glass";
+                if (alongZ)
+                {
+                    Lancet(mb, mat, new Vector3(r.xMax + 0.01f, y0, r.yMin + u), Vector3.forward, Vector3.right, 1.8f, y1 - y0);
+                    Lancet(mb, mat, new Vector3(r.xMin - 0.01f, y0, r.yMin + u), Vector3.back, Vector3.left, 1.8f, y1 - y0);
+                }
+                else
+                {
+                    Lancet(mb, mat, new Vector3(r.xMin + u, y0, r.yMax + 0.01f), Vector3.right, Vector3.forward, 1.8f, y1 - y0);
+                    Lancet(mb, mat, new Vector3(r.xMin + u, y0, r.yMin - 0.01f), Vector3.left, Vector3.back, 1.8f, y1 - y0);
+                }
+            }
+        }
+
         // ---- Backs ----
 
         /// <summary>
