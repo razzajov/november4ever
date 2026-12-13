@@ -33,6 +33,15 @@ namespace NovemberForever.Town
             Vector3 D(Vector3 d) { return Flip ? new Vector3(-d.x, d.y, d.z) : d; }
             public void Prop(string kind, float x, float z, float yaw, float y = 0) { Props.Add(new LocalProp(kind, new Vector3(X(x), y, z), Yaw(yaw))); }
             public void Anchor(string name, float x, float z, float yaw) { Anchors.Add(new LocalAnchor(name, new Vector3(X(x), 0, z), Yaw(yaw))); }
+            /// <summary>A prop that is loose furniture: out of the NavMesh bake, an obstacle the locals steer round.</summary>
+            public void LooseProp(string kind, float x, float z, float yaw) { Props.Add(new LocalProp(kind, new Vector3(X(x), 0, z), Yaw(yaw)) { Home = true }); }
+            /// <summary>Draws a piece of loose furniture with the room's own calls, as a piece of its own left out of the bake.</summary>
+            public void Loose(System.Action build)
+            {
+                var keep = Mb;
+                Mb = new MeshBuilder { Matrix = keep.Matrix, Warp = keep.Warp };
+                try { build(); } finally { if (!Mb.IsEmpty && !_plainPass) LastLoose.Add(Mb); Mb = keep; }
+            }
             public void Box(string mat, float x0, float y0, float z0, float x1, float y1, float z1)
             {
                 float a = X(x0), b = X(x1);
@@ -1022,7 +1031,7 @@ namespace NovemberForever.Town
             // Alicia's desk faces her door, her back to the window, a chair across it for whoever comes in;
             // the way round to her chair is on the west side, the filing cabinet tucked in the east corner.
             float ax = dwx + 0.15f, adz = r.Z0 + 1.6f;
-            r.Prop("office_desk", ax, adz, 180);
+            r.LooseProp("office_desk", ax, adz, 180);
             AnnexChair(r, ax, r.Z0 + 0.5f, 0f);
             AnnexChair(r, ax, adz + 1.0f, 180f);
             r.Prop("filing_cabinet", hx0 - T - 0.26f, r.Z0 + 0.36f, 0);
@@ -1081,10 +1090,13 @@ namespace NovemberForever.Town
             // No desk between May and whoever comes in: a small writing table against the back wall with the
             // day's cards and the cuff, her chair turned from it into the room, the patient's chair facing hers.
             float mx = (cd0 + cd1) * 0.5f, tx0 = hx1 + 0.75f, tx1 = mx - 0.45f;
-            r.Box("wood", tx0, 0.7f, r.Z0 + 0.02f, tx1, 0.74f, r.Z0 + 0.6f);
-            foreach (float x in new[] { tx0 + 0.04f, tx1 - 0.04f })
-                foreach (float z in new[] { r.Z0 + 0.06f, r.Z0 + 0.56f })
-                    r.Box("metal", x - 0.015f, 0, z - 0.015f, x + 0.015f, 0.7f, z + 0.015f);
+            r.Loose(() =>
+            {
+                r.Box("wood", tx0, 0.7f, r.Z0 + 0.02f, tx1, 0.74f, r.Z0 + 0.6f);
+                foreach (float x in new[] { tx0 + 0.04f, tx1 - 0.04f })
+                    foreach (float z in new[] { r.Z0 + 0.06f, r.Z0 + 0.56f })
+                        r.Box("metal", x - 0.015f, 0, z - 0.015f, x + 0.015f, 0.7f, z + 0.015f);
+            });
             r.Box("paint_white", tx0 + 0.1f, 0.74f, r.Z0 + 0.12f, tx0 + 0.4f, 0.86f, r.Z0 + 0.32f);          // the card box
             r.Box("metal_dark", tx1 - 0.35f, 0.74f, r.Z0 + 0.15f, tx1 - 0.1f, 0.8f, r.Z0 + 0.35f);           // the cuff in its case
             AnnexChair(r, mx, r.Z0 + 0.62f, 0f);
@@ -1181,7 +1193,9 @@ namespace NovemberForever.Town
         static void AnnexChair(Room r, float x, float z, bool facingPlusX) { AnnexChair(r, x, z, facingPlusX ? 90f : 270f); }
 
         /// <summary>The same chair facing any of the four ways: yaw 0 faces +z, 90 faces +x.</summary>
-        static void AnnexChair(Room r, float x, float z, float yaw)
+        static void AnnexChair(Room r, float x, float z, float yaw) { r.Loose(() => AnnexChairPiece(r, x, z, yaw)); }
+
+        static void AnnexChairPiece(Room r, float x, float z, float yaw)
         {
             float fx = Mathf.Round(Mathf.Sin(yaw * Mathf.Deg2Rad)), fz = Mathf.Round(Mathf.Cos(yaw * Mathf.Deg2Rad));
             float bx = x - fx * 0.2f, bz = z - fz * 0.2f;
@@ -1196,7 +1210,9 @@ namespace NovemberForever.Town
         }
 
         /// <summary>A tall counter stool: a weighted foot, a chrome stem with a foot ring, a padded round seat.</summary>
-        static void Stool(Room r, float x, float z, float seat)
+        static void Stool(Room r, float x, float z, float seat) { r.Loose(() => StoolPiece(r, x, z, seat)); }
+
+        static void StoolPiece(Room r, float x, float z, float seat)
         {
             r.Prism("metal_dark", new Vector3(x, 0, z), 0.2f, 0.03f, 8);
             r.Pipe("metal", new Vector3(x, 0.03f, z), new Vector3(x, seat - 0.05f, z), 0.025f, 6);

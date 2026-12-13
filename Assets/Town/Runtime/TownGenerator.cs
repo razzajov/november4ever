@@ -765,6 +765,14 @@ namespace NovemberForever.Town
                 if (f.Home && made != null) HomeFurniture(made);
             }
             _indoorProps = false;
+            if (plan.Enterable)
+                for (int i = 0; i < BuildingBuilder.LastLoose.Count; i++)
+                {
+                    var piece = BuildingBuilder.LastLoose[i].ToObject(name + "_Loose" + i, go.transform, _pal, true);
+                    piece.transform.localPosition = Vector3.zero;
+                    piece.transform.localRotation = Quaternion.identity;
+                    HomeFurniture(piece);
+                }
         }
 
         /// <summary>

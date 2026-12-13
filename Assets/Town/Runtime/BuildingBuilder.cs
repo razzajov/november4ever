@@ -149,6 +149,13 @@ namespace NovemberForever.Town
             _doorsOut.Add(new LocalDoor { Centre = c, Yaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg, Width = width, Height = height, Mat = mat, Entrance = entrance, Back = back, Who = backWho, Propped = propped });
         }
 
+        /// <summary>
+        /// Loose furniture the last Build drew in its rooms (chairs, stools, small tables), each its own piece in the
+        /// building's space. Like a home's furniture it stops the player but stays out of the NavMesh bake, or a three
+        /// metre office with a desk and two chairs in it has nothing left to walk on.
+        /// </summary>
+        public static readonly List<MeshBuilder> LastLoose = new List<MeshBuilder>();
+
         /// <summary>The room the last Build fitted out, for the lighting: null when the building has no inside.</summary>
         public sealed class InteriorPlan
         {
@@ -208,7 +215,7 @@ namespace NovemberForever.Town
 
         public static void Build(MeshBuilder mb, BuildingPlan p, System.Random rng, List<LocalAnchor> anchors, List<SignLabel> signs, List<LocalProp> props = null, List<LocalDoor> doors = null)
         {
-            if (!_plainPass) { LastInterior = null; _windowBays.Clear(); LastStairs.Clear(); }
+            if (!_plainPass) { LastInterior = null; _windowBays.Clear(); LastStairs.Clear(); LastLoose.Clear(); }
             if (props == null) props = new List<LocalProp>();
             _doorsOut = doors;
             _entranceDone = false;
