@@ -580,14 +580,17 @@ namespace NovemberForever.Town
                 mb.Prism("brick_brown", h0 + Vector3.down * 0.2f, LotF(dice, 1.2f, 2.4f), LotF(dice, 0.4f, 1.0f), 6, 0.4f);
                 mb.Beam("wood_grey", h0 + new Vector3(-2f, 0.1f, LotF(dice, -1f, 1f)), h0 + new Vector3(2.2f, LotF(dice, 0.8f, 2.4f), LotF(dice, -1f, 1f)), 0.3f);
             }
-            // The stack, behind the south wall on Garrow Street's line.
+            // The stack, behind the south wall on Garrow Street's line: a far landmark, its fog capped.
             float sx = -104f - cx, sz = -hz - 2.4f;
             var s0 = new Vector3(sx, 0, sz);
-            mb.Box("brick_red", s0 + new Vector3(-1.9f, 0, -1.9f), s0 + new Vector3(1.9f, 3.2f, 1.9f));
-            mb.Box("stone", s0 + new Vector3(-2.0f, 3.2f, -2.0f), s0 + new Vector3(2.0f, 3.45f, 2.0f));
-            StackShaft(mb, s0 + Vector3.up * 3.45f, 1.6f, 1.05f, 26.5f);
-            mb.Box("brick_brown", s0 + new Vector3(-1.3f, 29.3f, -1.3f), s0 + new Vector3(1.3f, 29.9f, 1.3f));
-            mb.Box("soot", s0 + new Vector3(-1.2f, 29.9f, -1.2f), s0 + new Vector3(1.2f, 30.3f, 1.2f));
+            var stack = new MeshBuilder();
+            stack.Box("brick_red", s0 + new Vector3(-1.9f, 0, -1.9f), s0 + new Vector3(1.9f, 3.2f, 1.9f));
+            stack.Box("stone", s0 + new Vector3(-2.0f, 3.2f, -2.0f), s0 + new Vector3(2.0f, 3.45f, 2.0f));
+            StackShaft(stack, s0 + Vector3.up * 3.45f, 1.6f, 1.05f, 26.5f);
+            stack.Box("brick_brown", s0 + new Vector3(-1.3f, 29.3f, -1.3f), s0 + new Vector3(1.3f, 29.9f, 1.3f));
+            stack.Box("soot", s0 + new Vector3(-1.2f, 29.9f, -1.2f), s0 + new Vector3(1.2f, 30.3f, 1.2f));
+            stack.Suffix(TownPalette.Far);
+            stack.ToObject("TanneryStack", go.transform, _pal, false);
             mb.Box("metal_dark", s0 + new Vector3(-1.5f, 1.2f, 1.9f), s0 + new Vector3(-0.3f, 2.4f, 1.95f));
             var built = mb.ToObject("TanneryRuin_Walls", go.transform, _pal, false);
             Solid(go.transform, new Vector3(sx, 2f, sz), new Vector3(3.8f, 4f, 3.8f));
@@ -755,15 +758,21 @@ namespace NovemberForever.Town
                     if (bz > -d + 0.5f) mb.Box("stone", new Vector3(Mathf.Min(x, x + s * 0.6f), 0, bz - 0.3f), new Vector3(Mathf.Max(x, x + s * 0.6f), h * 0.6f, bz + 0.3f));
                 }
             }
-            // The belfry's louvres where the tower clears the roof, and a cross on the spire.
-            foreach (var face in new[] { (new Vector3(0, 0, -0.18f), Vector3.right, Vector3.forward), (new Vector3(-2.21f, 0, -2.4f), Vector3.forward, Vector3.left), (new Vector3(2.21f, 0, -2.4f), Vector3.back, Vector3.right) })
+            // The tower above the roof, its spire and cross, as a far landmark: a skin just over the tower and spire the
+            // building already has, in materials whose fog is capped, so the spire shows as a dim shape from far off.
+            var far = new MeshBuilder();
+            far.Box(plan.Wall ?? "stone", new Vector3(-2.25f, h + rise - 2f, -4.65f), new Vector3(2.25f, h + 9.04f, -0.15f));
+            far.Prism("roof", new Vector3(0, h + 9.02f, -2.4f), 3.16f, 9.08f, 4, 0.1f);
+            foreach (var face in new[] { (new Vector3(0, 0, -0.13f), Vector3.right, Vector3.forward), (new Vector3(-2.27f, 0, -2.4f), Vector3.forward, Vector3.left), (new Vector3(2.27f, 0, -2.4f), Vector3.back, Vector3.right) })
                 for (int k = 0; k < 3; k++)
                 {
                     var c = face.Item1 + Vector3.up * (h + rise + 0.2f + k * 0.4f);
-                    mb.QuadFacing("louvre", c - face.Item2 * 1.1f, c + face.Item2 * 1.1f, c + face.Item2 * 1.1f + Vector3.up * 0.28f + face.Item3 * 0.08f, c - face.Item2 * 1.1f + Vector3.up * 0.28f + face.Item3 * 0.08f, face.Item3);
+                    far.QuadFacing("louvre", c - face.Item2 * 1.1f, c + face.Item2 * 1.1f, c + face.Item2 * 1.1f + Vector3.up * 0.28f + face.Item3 * 0.08f, c - face.Item2 * 1.1f + Vector3.up * 0.28f + face.Item3 * 0.08f, face.Item3);
                 }
-            mb.Beam("metal_dark", new Vector3(0, h + 17.6f, -2.4f), new Vector3(0, h + 19.8f, -2.4f), 0.12f);
-            mb.Beam("metal_dark", new Vector3(-0.6f, h + 19.0f, -2.4f), new Vector3(0.6f, h + 19.0f, -2.4f), 0.1f);
+            far.Beam("metal_dark", new Vector3(0, h + 17.6f, -2.4f), new Vector3(0, h + 19.8f, -2.4f), 0.12f);
+            far.Beam("metal_dark", new Vector3(-0.6f, h + 19.0f, -2.4f), new Vector3(0.6f, h + 19.0f, -2.4f), 0.1f);
+            far.Suffix(TownPalette.Far);
+            far.ToObject("ChurchSpire", church, _pal, false);
             // A landing at the door and steps down to the street, stood on footings in case the ground falls away.
             mb.Box("stone", new Vector3(-4f, -1f, f), new Vector3(4f, 0.45f, f + 1.4f));
             mb.Box("stone", new Vector3(-4.4f, -1f, f + 1.4f), new Vector3(4.4f, 0.3f, f + 1.8f));

@@ -207,8 +207,29 @@ namespace NovemberForever.Town
             return m;
         }
 
+        /// <summary>A key ending in this is the same surface on a far landmark: Town/Landmark, the fog capped.</summary>
+        public const string Far = "@far";
+        public static float FarFogCap = 0.75f;
+        static Shader _landmark;
+
+        Material MakeFar(string key)
+        {
+            var baseKey = key.Substring(0, key.Length - Far.Length);
+            var near = Get(baseKey);
+            if (_landmark == null) _landmark = Resources.Load<Shader>("TownLandmark") ?? Shader.Find("Town/Landmark");
+            if (_landmark == null) return near;
+            var m = new Material(_landmark) { name = "Town_" + key, hideFlags = HideFlags.DontSave };
+            var tex = near.HasProperty("_BaseMap") ? near.GetTexture("_BaseMap") : near.mainTexture;
+            m.SetTexture("_BaseMap", tex);
+            if (near.HasProperty("_BaseMap")) m.SetTextureScale("_BaseMap", near.GetTextureScale("_BaseMap"));
+            m.SetColor("_BaseColor", near.HasProperty("_BaseColor") ? near.GetColor("_BaseColor") : near.color);
+            m.SetFloat("_FogCap", FarFogCap);
+            return m;
+        }
+
         Material Make(string key)
         {
+            if (key.EndsWith(Far)) return MakeFar(key);
             Def def;
             if (!Defs.TryGetValue(key, out def)) def = IsPicture(key) ? new Def(key, 1f, 0.90f, 0.90f, 0.90f) : new Def("plain", 2f, 0.55f, 0.55f, 0.55f);
             Material m;

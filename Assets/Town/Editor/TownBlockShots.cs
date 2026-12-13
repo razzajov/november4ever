@@ -216,6 +216,8 @@ namespace NovemberForever.Town.Editor
             // Down Kessler Alley to its closed end on Pell: the Kesslers' board fence and the gate in it (96.75, 38.4).
             // Mill Street looking west from the Lamplight's door at the mill stack, 300 m off at the west end.
             ("outer_mill_street_west", "Mill Street looking west from the Lamplight at the mill stack", new Vector3(-42f, Eye, 4.5f), new Vector3(-258f, 9f, -2f)),
+            // Up Garrow Street from Ash, 450 m to St. Brigid's spire, which closes the street at its north end.
+            ("outer_garrow_north_spire", "Garrow Street looking north to St. Brigid's spire", new Vector3(-107f, Eye, -150f), new Vector3(-105f, 22f, 300f)),
             ("alley_kessler_closed_end", "Kessler Alley looking east at its fenced end", new Vector3(72f, Eye, 37.5f), new Vector3(97f, 1.1f, 38.4f)),
         };
 

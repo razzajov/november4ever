@@ -285,7 +285,8 @@ namespace NovemberForever.Town
             for (float z = hall.yMin + 4f; z + 5f < hall.yMax; z += 9f)
                 _sceneryMb.Box("glass_blind", new Vector3(hall.xMax, 7.5f, z), new Vector3(hall.xMax + 0.06f, 11.5f, z + 5f));
             Solid("brick_brown", Rect.MinMaxRect(r.xMin + 8f, r.yMax - 42f, r.xMax - 10f, r.yMax - 8f), 9f);
-            _sceneryMb.Prism("brick_red", new Vector3(r.xMax - 9f, 0, r.yMin + 109f), 3.2f, 45f, 10, 2.0f);
+            // The stack is a far landmark: its fog is capped so it shows down Mill Street as a dim shape.
+            _sceneryMb.Prism("brick_red" + TownPalette.Far, new Vector3(r.xMax - 9f, 0, r.yMin + 109f), 3.2f, 45f, 10, 2.0f);
         }
 
         /// <summary>
@@ -529,7 +530,13 @@ namespace NovemberForever.Town
         void WaterTower(Rect r)
         {
             var at = new Vector3(r.center.x, _curb - 0.03f, r.center.y);
-            Prop("water_tower", at, 180f, null, false);
+            // Built as the prop would be (the same throw of the dice), but on its own, in the far-landmark materials.
+            var tower = new MeshBuilder();
+            PropBuilder.Build(tower, "water_tower", _rng, null);
+            tower.Suffix(TownPalette.Far);
+            var tgo = tower.ToObject("WaterTower", _scenery, _pal, false);
+            tgo.transform.localPosition = at + Vector3.up * TownTerrain.Height(at);
+            tgo.transform.localRotation = Quaternion.Euler(0, 180f, 0);
             FenceRect(r, 2.4f, "metal", null);
             var holder = new GameObject("WaterTowerSign");
             holder.transform.SetParent(_scenery, false);
