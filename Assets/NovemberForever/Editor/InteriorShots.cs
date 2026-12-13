@@ -237,9 +237,9 @@ namespace NovemberForever.EditorTools
                             // Back across the street, then nearer if that spot is inside something (a bus, a shelter).
                             var fAt = door.position + into * 1.5f + Vector3.up * 1.2f;
                             var fFrom = door.position - into * 7f + Vector3.up * 1.7f + Vector3.Cross(Vector3.up, into) * 2.5f;
-                            foreach (float back in new[] { 7f, 5.5f, 4f, 3f })
+                            foreach (float dist in new[] { 7f, 5.5f, 4f, 3f })
                             {
-                                fFrom = door.position - into * back + Vector3.up * 1.7f + Vector3.Cross(Vector3.up, into) * (back * 0.36f);
+                                fFrom = door.position - into * dist + Vector3.up * 1.7f + Vector3.Cross(Vector3.up, into) * (dist * 0.36f);
                                 if (Physics.OverlapSphere(fFrom, 0.3f).Length == 0 && !Physics.Linecast(fFrom, fAt - into * 1.4f)) break;
                             }
                             cam.transform.position = fFrom;
