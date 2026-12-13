@@ -743,8 +743,12 @@ namespace NovemberForever.Town
             { "crates", "crates" }, { "hydrant", "hydrant" }, { "mailbox", "mailbox" },
         };
 
+        static readonly HashSet<string> Movable = new HashSet<string> { "bins", "dumpster", "trash_bags", "oil_drums", "tyres", "tyre_stack", "pallets", "crates", "burn_barrel", "plastic_chairs" };
+
         void LotItem(LotSpec lot, LotItemSpec it)
         {
+            // Bins and the like are never left standing in front of a back door or on its path to the alley.
+            if (Movable.Contains(it.Kind) && OnBackRoute(new Vector2(it.X, it.Z), 1.7f)) return;
             var pos = new Vector3(it.X, _curb - 0.03f, it.Z);
             string prop;
             if (LotProps.TryGetValue(it.Kind, out prop))
