@@ -129,6 +129,57 @@ namespace NovemberForever.Town
             ChainLinkRect(r, height, gap);
         }
 
+        // ---- Rooms ----
+
+        /// <summary>The floor plans of the rooms that can be walked into: where, which way, how wide and deep.</summary>
+        readonly List<(Vector3 pos, Quaternion inv, float hw, float d)> _rooms = new List<(Vector3, Quaternion, float, float)>();
+
+        void RoomFootprint(Vector3 pos, Quaternion rot, float width, float depth) { _rooms.Add((pos, Quaternion.Inverse(rot), width * 0.5f, depth)); }
+
+        bool InRoom(Vector3 p, float margin)
+        {
+            foreach (var r in _rooms)
+            {
+                var l = r.inv * new Vector3(p.x - r.pos.x, 0, p.z - r.pos.z);
+                if (Mathf.Abs(l.x) < r.hw - margin && l.z < -margin && l.z > -r.d + margin) return true;
+            }
+            return false;
+        }
+
+        bool NearRoom(Vector3 a, Vector3 b, Vector3 c)
+        {
+            float x0 = Mathf.Min(a.x, Mathf.Min(b.x, c.x)), x1 = Mathf.Max(a.x, Mathf.Max(b.x, c.x));
+            float z0 = Mathf.Min(a.z, Mathf.Min(b.z, c.z)), z1 = Mathf.Max(a.z, Mathf.Max(b.z, c.z));
+            foreach (var r in _rooms)
+            {
+                float reach = r.hw + r.d;
+                if (r.pos.x + reach < x0 || r.pos.x - reach > x1 || r.pos.z + reach < z0 || r.pos.z - reach > z1) continue;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// A triangle of a lot's ground cover, kept out of rooms: the lots file lays its gravel or grass right across a
+        /// shop's footprint, and laid over the terrain it stood above the room's floor and showed through the door as
+        /// gravel. Near a room the triangle is cut small and the pieces inside are dropped.
+        /// </summary>
+        void CoverTri(string mat, Vector3 a, Vector3 b, Vector3 c, int depth)
+        {
+            if (_rooms.Count == 0 || !NearRoom(a, b, c)) { _cover.TriFacing(mat, a, b, c, Vector3.up); return; }
+            float longest = Mathf.Max((a - b).sqrMagnitude, Mathf.Max((b - c).sqrMagnitude, (c - a).sqrMagnitude));
+            if (longest < 0.16f || depth > 12)
+            {
+                if (!InRoom((a + b + c) / 3f, -0.05f)) _cover.TriFacing(mat, a, b, c, Vector3.up);
+                return;
+            }
+            bool ia = InRoom(a, 0.05f), ib = InRoom(b, 0.05f), ic = InRoom(c, 0.05f);
+            if (ia && ib && ic) return;                                  // wholly inside a room
+            var ab = (a + b) * 0.5f; var bc = (b + c) * 0.5f; var ca = (c + a) * 0.5f;
+            CoverTri(mat, a, ab, ca, depth + 1); CoverTri(mat, ab, b, bc, depth + 1);
+            CoverTri(mat, ca, bc, c, depth + 1); CoverTri(mat, ab, bc, ca, depth + 1);
+        }
+
         // ---- Backs ----
 
         /// <summary>

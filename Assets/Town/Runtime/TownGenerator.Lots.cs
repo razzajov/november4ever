@@ -144,7 +144,7 @@ namespace NovemberForever.Town
             if (t == null) return;
             float y = _curb - 0.03f + 0.035f + 0.03f * layer;
             for (int i = 0; i + 5 < t.Length; i += 6)
-                _cover.TriFacing(string.IsNullOrEmpty(mat) ? "ground" : mat, new Vector3(t[i], y, t[i + 1]), new Vector3(t[i + 2], y, t[i + 3]), new Vector3(t[i + 4], y, t[i + 5]), Vector3.up);
+                CoverTri(string.IsNullOrEmpty(mat) ? "ground" : mat, new Vector3(t[i], y, t[i + 1]), new Vector3(t[i + 2], y, t[i + 3]), new Vector3(t[i + 4], y, t[i + 5]), 0);
         }
 
         void LotQuad(string mat, Vector2 a, Vector2 b, Vector2 c, Vector2 d, float y)

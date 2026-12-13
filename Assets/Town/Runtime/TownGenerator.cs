@@ -656,6 +656,7 @@ namespace NovemberForever.Town
             GameObject go;
             if (plan.Enterable)
             {
+                RoomFootprint(pos, rot, plan.Width, plan.Depth);
                 var mb = new MeshBuilder();
                 BuildingBuilder.Build(mb, plan, _rng, anchors, signs, props);
                 go = mb.ToObject(name, _hubs, _pal, true);
