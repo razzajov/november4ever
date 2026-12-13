@@ -247,7 +247,7 @@ namespace NovemberForever.Town
                 {
                     // One over the deputy's desk and one in the clinic, either side of the hall (AnnexPlan).
                     var a = AnnexPlan(p);
-                    float xd = (a.x + a.y) * 0.5f + 0.3f, xc = (a.z + a.w) * 0.5f;
+                    float xd = (a.x + a.y) * 0.5f + 0.3f, xc = (a.z + a.w) * 0.5f - 0.6f;     // the clinic's beside May's chair, not behind it
                     return new List<Vector4> { new Vector4(xd - 0.7f, xd + 0.7f, 1.0f, 2.4f), new Vector4(xc - 0.7f, xc + 0.7f, 1.2f, 2.4f) };
                 }
             }
@@ -1030,9 +1030,9 @@ namespace NovemberForever.Town
             float dwx = r.X((glass[0].x + glass[0].y) * 0.5f);
             // Alicia's desk faces her door, her back to the window, a chair across it for whoever comes in;
             // the way round to her chair is on the west side, the filing cabinet tucked in the east corner.
-            float ax = dwx + 0.15f, adz = r.Z0 + 1.6f;
+            float ax = dwx + 0.15f, adz = r.Z0 + 1.75f;
             r.LooseProp("office_desk", ax, adz, 180);
-            AnnexChair(r, ax, r.Z0 + 0.5f, 0f);
+            AnnexChair(r, ax, r.Z0 + 0.65f, 0f);
             AnnexChair(r, ax, adz + 1.0f, 180f);
             r.Prop("filing_cabinet", hx0 - T - 0.26f, r.Z0 + 0.36f, 0);
             r.Box("metal_dark", xDep0 + 0.05f, 0, zB - T - 0.5f, xDep0 + 0.65f, 1.85f, zB - T);           // the gun locker
@@ -1048,7 +1048,7 @@ namespace NovemberForever.Town
             r.Box("paint_white", ax - 0.3f, 0.751f, adz - 0.3f, ax + 0.15f, 0.755f, adz);                // the blotter, a report on it
             r.PanelSide("poster_notice", xDep0 + 0.01f, r.Z0 + 1.4f, r.Z0 + 2.4f, 1.2f, 2.0f, true);
             r.Light("lamp", lx, 0.98f, lz + 0.1f);
-            r.Anchor(p.Id + "_deputy", ax, r.Z0 + 0.75f, 0);                     // Alicia at her desk, facing the door
+            r.Anchor(p.Id + "_deputy", ax, r.Z0 + 0.95f, 0);                     // Alicia at her desk, facing the door
             r.Anchor(p.Id + "_deputy_visitor", ax, adz + 0.85f, 180);           // across it from her, the door behind
 
             // ---- East: the clinic, the stair, the corridor, the board room ----

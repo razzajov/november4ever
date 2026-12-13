@@ -38,7 +38,7 @@ Sides are given as seen from the street.
 - **Back door**: at the end of the hall, for anyone, out to the car park.
 - **Back windows**: two, both real openings in the wall inside and out (`BackGlass`, `AnnexPlan`):
   - one over the deputy's desk, sill 1.0 m;
-  - one in the clinic, sill 1.2 m.
+  - one in the clinic, sill 1.2 m, over May's writing table and to one side of her chair.
 - **Inside doors**:
   - a pair of waist-high gates through the hall wall for staff, wooden rails and spindles you can see through, between posts;
   - a pair each to the board room, the deputy's room and the clinic (the deputy's and the clinic's stand open in hours);
