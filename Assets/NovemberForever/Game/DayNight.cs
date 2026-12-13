@@ -60,6 +60,7 @@ namespace NovemberForever.Game
         }
         MaterialPropertyBlock block;
         Transform holder;
+        InteriorLighting interiors;
         float nextPick;
 
         static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -93,9 +94,10 @@ namespace NovemberForever.Game
             if (sky != null && !sky.HasProperty("_Horizon")) sky = null;
 
             BuildLamps();
+            if (anchors != null) interiors = new InteriorLighting(daylight, anchors.root, holder);
             if (anchors != null) BuildRooms(anchors);
             FindGlass(anchors != null ? anchors.root : null);
-            Debug.Log("[light] " + lamps.Count + " street lamps, " + rooms.Count + " lit rooms, " + glass.Count + " window materials, " + decals.Count + " painted signs.");
+            Debug.Log("[light] " + lamps.Count + " street lamps, " + (interiors != null ? interiors.RoomCount + " rooms with " + interiors.LightCount + " interior lights, " : "") + rooms.Count + " plain lit rooms, " + glass.Count + " window materials, " + decals.Count + " painted signs.");
             Apply(true);
         }
 
@@ -141,6 +143,18 @@ namespace NovemberForever.Game
             RenderSettings.ambientLight = ambient;
             if (sky != null) { sky.SetColor("_Horizon", fog); sky.SetColor("_Zenith", skyTop); }
             if (cam != null) cam.backgroundColor = fog;
+
+            if (interiors != null)
+            {
+                // Indoors the sky is not the ambient: the room's own light is, with a share of the day at the windows.
+                interiors.Update(minute, s, cam != null ? cam.transform.position : Vector3.zero, first);
+                float w = interiors.Inside;
+                if (w > 0f)
+                {
+                    RenderSettings.ambientLight = Color.Lerp(ambient, interiors.InsideAmbient(ambient), w);
+                    RenderSettings.fogDensity = s.FogDensity * Mathf.Lerp(1f, 0.15f, w);
+                }
+            }
 
             sun.color = Rgb(s.Sun);
             sun.intensity = s.SunIntensity;
@@ -284,6 +298,7 @@ namespace NovemberForever.Game
             {
                 if (!a.name.EndsWith("_inside")) continue;
                 string id = a.name.Substring(0, a.name.Length - "_inside".Length);
+                if (interiors != null && interiors.Has(id)) continue;      // lit fitting by fitting instead
                 var door = anchors.Find(id + "_door");
                 // The inside anchor stands near the back wall and the door anchor on the pavement, so halfway is mid-room.
                 Vector3 at = door != null ? Vector3.Lerp(a.position, new Vector3(door.position.x, a.position.y, door.position.z), 0.45f) : a.position;
@@ -332,9 +347,10 @@ namespace NovemberForever.Game
                 {
                     if (m == null || !seen.Add(m)) continue;
                     string n = m.name;
-                    // Unlit pictures that are not lights (faded painted ads, chain-link) would glow in the dark:
+                    // Unlit pictures that are not lights (faded painted ads, chain-link, the daylight through a home's
+                    // window seen from inside) would glow in the dark:
                     // they are dimmed with the light instead. Shop signs and neon keep glowing like lit signs.
-                    if (m.shader != null && m.shader.name == "Town/Decal" && (n.Contains("ghost_") || n.Contains("chainlink")) && m.HasProperty(ColorId))
+                    if (m.shader != null && m.shader.name == "Town/Decal" && (n.Contains("ghost_") || n.Contains("chainlink") || n.Contains("home_pane_")) && m.HasProperty(ColorId))
                     {
                         decals.Add(new Decal { Material = m, Day = m.GetColor(ColorId) });
                         continue;
@@ -368,7 +384,7 @@ namespace NovemberForever.Game
             foreach (var g in glass)
             {
                 Color c;
-                if (g.Fitting) c = Color.white * (0.9f * rooms);
+                if (g.Fitting) c = Color.white * 1.15f;      // a lit tube reads blown-out white, day or night
                 else
                 {
                     // Lit once the evening passes this window's own point, with a short fade.

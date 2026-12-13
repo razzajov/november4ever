@@ -121,6 +121,7 @@ namespace NovemberForever.Game
             controller.skinWidth = 0.03f;
             controller.minMoveDistance = 0f;
             Player = playerObject.AddComponent<PlayerController>();
+            playerObject.AddComponent<NovemberForever.Town.DoorUser>();   // doors open as the player walks up; the player carries no keys
             // The controller rides its skin width above the ground, so the body is sunk by that much to stand on it.
             var body = new GameObject("Body");
             body.transform.SetParent(playerObject.transform, false);
@@ -192,6 +193,7 @@ namespace NovemberForever.Game
             Session.Advance(Time.deltaTime);
 
             UpdateLife();
+            UpdateDoors();
 
             Player.InputEnabled = !Observing && !Typing && !menuOpen && !sleeping && WaitPlace == null && !ListOpen && !PhoneOpen && !MapOpen && payDue == null;
             Player.Coast = Typing;
@@ -451,6 +453,16 @@ namespace NovemberForever.Game
         /// there is nowhere, and then the local must not be sent anywhere at all. A spot that turns
         /// out to be in a carriageway is moved to the kerb, so nobody is stood in the road.
         /// </summary>
+        /// <summary>Where a local stands in their own home, when the home is built inside (anchor home_&lt;local&gt;).</summary>
+        public bool HomeSpot(string localId, out Vector3 spot)
+        {
+            spot = Vector3.zero;
+            string anchor = "home_" + localId;
+            if (!HasAnchor(anchor)) return false;
+            spot = AnchorPosition(anchor);
+            return true;
+        }
+
         public bool StandSpot(string placeId, out Vector3 spot)
         {
             spot = Vector3.zero;

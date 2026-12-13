@@ -176,6 +176,33 @@ namespace NovemberForever.Town.Editor
                         + (complete && legs > 1 ? ", in " + legs + " legs (re-planned on the way, as a walker does)" : ""));
                     if (!complete) ok = false;
                 }
+                // Doors: each one's leaves are left out of the bake, so the way runs straight through the doorway.
+                var doors = root.GetComponentsInChildren<TownDoor>(true);
+                int entrances = 0;
+                foreach (var door in doors)
+                {
+                    if (door.Entrance) entrances++;
+                    var dt = door.transform;
+                    Vector3 outside = dt.TransformPoint(new Vector3(0, 0, 0.9f)), inside = dt.TransformPoint(new Vector3(0, 0, -0.9f));
+                    NavMeshHit a, b;
+                    var through = new NavMeshPath();
+                    bool outOk = NavMesh.SamplePosition(outside, out a, 0.6f, NavMesh.AllAreas), inOk = NavMesh.SamplePosition(inside, out b, 0.6f, NavMesh.AllAreas);
+                    bool walk = outOk && inOk && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, through) && through.status == NavMeshPathStatus.PathComplete;
+                    float len = 0;
+                    for (int i = 1; walk && i < through.corners.Length; i++) len += Vector3.Distance(through.corners[i - 1], through.corners[i]);
+                    string where = dt.parent != null ? dt.parent.name + "/" + dt.name : dt.name;
+                    if (!walk || len > 3.5f)
+                    {
+                        string why = !outOk ? "no NavMesh 0.9 m outside" : !inOk ? "no NavMesh 0.9 m inside" : walk ? "the way round is " + len.ToString("0") + " m" : "path " + through.status + ", ends at " + (through.corners.Length > 0 ? through.corners[through.corners.Length - 1].ToString("0.00") : "-");
+                        report.AppendLine("door " + where + " at " + dt.position.ToString("0.00") + " BLOCKED: " + why + (outOk ? ", out " + a.position.ToString("0.00") : "") + (inOk ? ", in " + b.position.ToString("0.00") : ""));
+                        ok = false;
+                    }
+                }
+                int enterable = 0;
+                foreach (var place in root.Layout.Places) if (place.Enterable && place.Kind != "spot") enterable++;
+                report.AppendLine("Doors: " + doors.Length + ", " + entrances + " of them entrances, for " + enterable + " enterable places (plus the care home)");
+                if (entrances < enterable) { report.AppendLine("Some enterable place has no front door"); ok = false; }
+
                 report.AppendLine(ok ? "RESULT: PASS" : "RESULT: FAIL");
                 File.WriteAllText(Path.Combine(outDir, "verify.txt"), report.ToString());
                 Debug.Log(report.ToString());

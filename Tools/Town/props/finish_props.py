@@ -31,6 +31,9 @@ SKIP = {"shrub", "car_lift", "fryer", "ac_unit", "pallets", "tree", "tree_2"}
 # Boxy furniture the generator crumpled: built by hand in furniture.py instead. Left as they are, not deleted.
 HANDMADE = {"grocery_shelf", "laundry_cart", "register", "washer", "dryer", "fridge", "filing_cabinet", "lockers", "lunch_table", "bus_seat", "cooler",
             "vending", "water_cooler", "arcade", "crates", "oil_drum"}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from home_furniture import HOME as _HOME          # the homes' furniture, home_furniture.py
+HANDMADE |= set(_HOME)
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 out_dir = Path(argv[0]) if argv else HERE.parents[2] / "Assets" / "Town" / "Props"

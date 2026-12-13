@@ -658,8 +658,10 @@ namespace NovemberForever.Town
             {
                 RoomFootprint(pos, rot, plan.Width, plan.Depth);
                 var mb = new MeshBuilder();
-                BuildingBuilder.Build(mb, plan, _rng, anchors, signs, props);
+                var doors = new List<LocalDoor>();
+                BuildingBuilder.Build(mb, plan, _rng, anchors, signs, props, doors);
                 go = mb.ToObject(name, _hubs, _pal, true);
+                foreach (var d in doors) TownDoor.Make(go.transform, d, _pal, _kit, d.Entrance ? plan.Id : null);
                 // A solid cap over the room, so the roof never bakes as a walkable island.
                 float groundH = plan.Height / (1.13f + (Mathf.Max(1, Mathf.RoundToInt(plan.Height / 3.1f)) - 1)) * 1.13f;
                 var cap = new GameObject(name + "_Cap");
@@ -668,8 +670,9 @@ namespace NovemberForever.Town
                 cap.transform.localRotation = rot;
                 var box = cap.AddComponent<BoxCollider>();
                 float top = plan.Height + 1.5f;
-                box.center = new Vector3(0, (groundH + top) * 0.5f, -plan.Depth * 0.5f);
-                box.size = new Vector3(plan.Width + 0.8f, top - groundH, plan.Depth + 0.8f);
+                float capBase = Mathf.Max(groundH, plan.RoomTop);     // a home's upper floors are inside it
+                box.center = new Vector3(0, (capBase + top) * 0.5f, -plan.Depth * 0.5f);
+                box.size = new Vector3(plan.Width + 0.8f, top - capBase, plan.Depth + 0.8f);
             }
             else
             {
@@ -704,10 +707,25 @@ namespace NovemberForever.Town
                     link.bidirectional = true;
                 }
             }
+            var inside = plan.Enterable ? BuildingBuilder.LastInterior : null;
+            if (inside != null) Interior(go.transform, inside);
             foreach (var s in signs) Sign(go.transform, s);
             // Anchors and props find the ground themselves. Indoors that is the levelled pad, which is the floor.
             foreach (var a in anchors) Anchor(a.Name, ground + rot * a.Position, rot * Quaternion.Euler(0, a.Yaw, 0));
             foreach (var f in props) Prop(f.Kind, ground + rot * f.Position, rot.eulerAngles.y + f.Yaw, null, true);
+        }
+
+        /// <summary>The room's box and light fittings, for the game's interior lighting to light.</summary>
+        static void Interior(Transform building, BuildingBuilder.InteriorPlan plan)
+        {
+            var go = new GameObject("Interior_" + plan.Id);
+            go.transform.SetParent(building, false);
+            var room = go.AddComponent<InteriorRoom>();
+            room.Id = plan.Id;
+            room.Mood = plan.Mood;
+            room.Min = plan.Min;
+            room.Max = plan.Max;
+            room.Fixtures = new List<LocalLight>(plan.Fixtures);
         }
 
         void Sign(Transform parent, SignLabel label)

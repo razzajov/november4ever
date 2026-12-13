@@ -38,6 +38,7 @@ namespace NovemberForever.Game
         Animator animator;
         Renderer[] renderers;
         NavMeshPath path;
+        NovemberForever.Town.DoorUser doorUser;
         Vector3 pathTarget;
         float pathAge = 99f;
         int corner;
@@ -75,6 +76,10 @@ namespace NovemberForever.Game
             AttachProp(def.Prop);
             renderers = GetComponentsInChildren<Renderer>();
             path = new NavMeshPath();
+            // Doors open ahead of them as they walk their routes. Locals have keys to where they work and live.
+            doorUser = gameObject.AddComponent<NovemberForever.Town.DoorUser>();
+            doorUser.HasKeys = true;
+            doorUser.enabled = Visible;
         }
 
         /// <summary>
@@ -103,6 +108,15 @@ namespace NovemberForever.Game
             var place = game.Session.World.Place(where.Place);
             placeVisible = place == null || place.Visible;
             Vector3 spot;
+            // At home, in a home that has been built inside: their own spot in it, in plain view, walked to through
+            // the street door and up the stairs like anyone else. Homes not built yet still swallow them at the door.
+            if (where.Place == Def.Home && game.HomeSpot(Id, out spot))
+            {
+                placeVisible = true;
+                NavMeshHit home;
+                if (NavMesh.SamplePosition(spot, out home, 0.6f, NavMesh.AllAreas)) return home.position;
+                return spot;
+            }
             if (!game.StandSpot(where.Place, out spot))
             {
                 // The town has nowhere for this. They go home and out of sight, or stay put: never off to the middle of the map.
@@ -282,6 +296,7 @@ namespace NovemberForever.Game
             if (Visible == visible) return;
             Visible = visible;
             foreach (var r in renderers) if (r != null) r.enabled = visible;
+            if (doorUser != null) doorUser.enabled = visible;   // nobody out of sight opens a door
         }
     }
 }
