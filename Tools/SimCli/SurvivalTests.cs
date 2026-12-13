@@ -57,6 +57,7 @@ namespace NovemberForever.SimCli
             SleepingRough();
             HungerAndTheHospital();
             ARentedRoom();
+            LosingTheJob();
             SavingAllOfIt();
             AnOrdinaryWeekIsUntouched();
         }
@@ -427,6 +428,76 @@ namespace NovemberForever.SimCli
             Check(!g.Housing.Housed && Told(g, "The locks have been changed at the room above the laundromat"), "a second week missed and the locks change at once");
         }
 
+        static void LosingTheJob()
+        {
+            var g = Out();
+            Check(g.Employment.Employed, "Tyler starts with the job");
+            RunTo(g, 1, 15 * 60, false);
+            Check(g.Story.Flag("job") == null, "one no-show is a no-show");
+            int interrupts = g.Story.Interrupts;
+            RunTo(g, 2, 14 * 60 + 5, false);
+            Check(g.Story.Is("job", "warned") && LastFrom(g, "rick").Contains("a third and i put the card in the window"), "two with no call, and Rick texts a warning");
+            RunTo(g, 3, 13 * 60 + 55, false);
+            Check(g.Employment.Employed, "until the third shift ends he still has it");
+            int trust = g.Residents.States["rick"].Trust;
+            RunTo(g, 3, 14 * 60 + 5, false);
+            Check(!g.Employment.Employed && g.Story.Is("job", "lost") && Told(g, "HELP WANTED, FRYER, MORNINGS"), "three inside two weeks and the card goes in the window");
+            Check(g.Residents.States["rick"].Trust <= trust - 10 - 8, "Rick thinks less of him: " + trust + " to " + g.Residents.States["rick"].Trust);
+            Check(Knows(g, "rick", "off the rota on day 3"), "Rick remembers");
+            Check(Knows(g, "deb", "lost the job at the Lamplight"), "Deb knows");
+            Check(LastFrom(g, "rick").Contains("last cheque"), "and Rick says so in a text");
+            int from, to;
+            Check(!g.Economy.ShiftOn(4, out from, out to) && g.Economy.ShiftOn(3, out from, out to), "there is no shift on Thursday; there was one on Wednesday");
+            Go(g, 4, 6 * 60, "diner");
+            Check(g.Economy.CannotClockIn() == "You do not work here any more." && g.Economy.ClockIn() != null, "he cannot clock in");
+            RunTo(g, 8, 12 * 60, false);
+            Check(g.Story.State.Journal.Count(e => e.Text.StartsWith("You missed your shift")) == 3 && !Told(g, "Payday"), "no more shifts are missed, and with no hours owed there is no payday");
+            Check(g.Body.Hunger < 55 && g.Body.State.Collapses.Count == 0, "at home he still eats");
+
+            // Asking for it back.
+            var no = g.Employment.AskBack();
+            Check(!no.Yes && no.Why == "trust" && no.Line.Contains("cannot run a kitchen on maybe"), "Rick will not have him back while he trusts him this little");
+            g.Residents.States["rick"].Trust = 45;
+            var yes = g.Employment.AskBack();
+            int day = g.Clock.Day;
+            Check(yes.Yes && g.Story.Is("job", "back") && g.Employment.Employed && Knows(g, "rick", "no third time"), "with enough trust left, he will, once: " + yes.Line);
+            Check(!g.Economy.ShiftOn(day, out from, out to) && g.Economy.ShiftOn(day + 1, out from, out to), "the fryer is his again from tomorrow");
+            RunTo(g, day + 1, 15 * 60, false);
+            Check(!g.Employment.Employed && g.Story.Is("job", "lost"), "and the next no-show is the last");
+            g.Residents.States["rick"].Trust = 90;
+            Check(g.Employment.AskBack().Why == "once", "there is no third time");
+
+            // The last cheque.
+            var h = Out();
+            RunTo(h, 1, 15 * 60, true);
+            RunTo(h, 4, 15 * 60, false);
+            Check(!h.Employment.Employed, "worked Monday, then three no-shows: gone by Thursday");
+            long cents = h.Economy.Cents;
+            RunTo(h, 5, 15 * 60, false);
+            Check(h.Economy.Cents == cents + 6400 && Told(h, "Payday. $64.00 for 8 hours."), "Friday still pays the eight hours he worked");
+            RunTo(h, 12, 15 * 60, false);
+            Check(h.Story.State.Journal.Count(e => e.Text.StartsWith("Payday")) == 1, "and that is the last payday");
+
+            // Walking out.
+            string path = Path.Combine(Path.GetTempPath(), "nf-job-" + Guid.NewGuid().ToString("N") + ".json");
+            var q = Out(path);
+            RunTo(q, 1, 9 * 60, true);
+            Check(q.Economy.OnShift && q.Employment.Quit() == null && !q.Economy.OnShift, "he can hang up the apron in the middle of a shift");
+            Check(q.Story.Is("job", "quit") && !q.Employment.Employed && Told(q, "The door is not locked") == false && Told(q, "the door is not locked") && Knows(q, "rick", "said he was done"), "Rick remembers how it went");
+            Check(q.Employment.Quit() != null, "there is no quitting twice");
+            q.Save();
+            var r = Out(path);
+            Check(r.TryLoadSave() && !r.Employment.Employed && r.Story.Is("job", "quit") && !r.Economy.ShiftOn(2, out from, out to), "the lost job is saved");
+            Check(r.Employment.AskBack().Yes && r.Economy.ShiftOn(2, out from, out to), "having quit on good terms, Rick takes him back");
+            File.Delete(path);
+
+            // In the ending.
+            g.PlayerPlace = "library_door";
+            g.Residents.States["rick"].Warmth = 95;
+            g.Leaving.Leave("walk");
+            Check(EndSays(g, "Rick hears it at the register. He takes the card out of the window"), "leaving after the sack, Rick's line is the one about the card");
+        }
+
         static void SavingAllOfIt()
         {
             string path = Path.Combine(Path.GetTempPath(), "nf-out-" + Guid.NewGuid().ToString("N") + ".json");
@@ -490,6 +561,7 @@ namespace NovemberForever.SimCli
             RunTo(g, 7, 23 * 60 + 30, true);
             Check(g.Body.State.Collapses.Count == 0 && g.Body.Hunger < 55 && g.Body.Cold == 0, "a week of turning up to work: fed and well, without a thought");
             Check(g.Housing.State.Status == "home" && g.Ending == null && g.Leaving.State.Along == null, "housed, and still in town");
+            Check(g.Employment.Employed && g.Story.Flag("job") == null, "and still on Rick's rota");
             Check(!Told(g, "eaten") && !Told(g, "notice to quit") && g.Economy.DueDef("hospital.1") == null, "and nothing new in the journal");
         }
     }

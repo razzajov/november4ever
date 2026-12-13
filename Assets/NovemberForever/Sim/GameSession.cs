@@ -51,6 +51,8 @@ namespace NovemberForever.Sim
         public Housing Housing;
         /// <summary>Hunger, cold and the hospital.</summary>
         public Body Body;
+        /// <summary>Whether the player still has their job.</summary>
+        public Employment Employment;
         /// <summary>Set once the character has left town or died. Nothing happens after it.</summary>
         public EndingState Ending;
         /// <summary>The locals' lives with each other, by rules. Never null once loaded.</summary>
@@ -126,6 +128,7 @@ namespace NovemberForever.Sim
             g.Leaving = new WaysOut(g, WaysOutDef.Load(dataDir));
             g.Housing = new Housing(g, HousingDef.Load(dataDir));
             g.Body = new Body(g, BodyDef.Load(dataDir));
+            g.Employment = new Employment(g, WorkDef.Load(dataDir));
             string townProblem;
             g.Town = new TownLife(g, TownLifeSettings.Load(dataDir, out townProblem));
             g.Town.Happened += e => g.Residents.NoteTown(e.Text);
@@ -257,6 +260,7 @@ namespace NovemberForever.Sim
                 var run = pending.ToArray();
                 foreach (var p in run) p.Run();
             }
+            Employment.Advance(now);
             Housing.Advance(now);
             Leaving.Advance(now);
             Body.Advance(now);
@@ -426,6 +430,7 @@ namespace NovemberForever.Sim
             data.Leaving = Leaving.State;
             data.Housing = Housing.State;
             data.Body = Body.State;
+            data.Work = Employment.State;
             data.Ending = Ending;
             data.PlayerX = PlayerX; data.PlayerZ = PlayerZ; data.HasPlayerPosition = HasPlayerPosition;
             SaveSystem.Save(SavePath, data);
@@ -453,6 +458,7 @@ namespace NovemberForever.Sim
                 if (Leaving.State.StoodUp == null) Leaving.State.StoodUp = new List<string>();
                 Housing.Restore(data.Housing);
                 Body.Restore(data.Body);
+                Employment.State = data.Work ?? new WorkState();
                 Ending = data.Ending;
                 lifeTickedAt = Clock.AbsMinute;
             }

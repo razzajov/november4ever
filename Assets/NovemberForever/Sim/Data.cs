@@ -269,6 +269,7 @@ namespace NovemberForever.Sim
         public LeavingState Leaving;
         public HousingState Housing;
         public BodyState Body;
+        public WorkState Work;
         public EndingState Ending;
     }
 

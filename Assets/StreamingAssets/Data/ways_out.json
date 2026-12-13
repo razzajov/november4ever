@@ -240,6 +240,19 @@
         ],
         "rick": [
           {
+            "if": [
+              "job=lost"
+            ],
+            "told": "Rick said he was sorry about the rota. He put a wrapped sandwich on the counter and went back to the grill.",
+            "untold": "Rick hears it at the register. He takes the card out of the window a week later and does not say who for."
+          },
+          {
+            "if": [
+              "job=quit"
+            ],
+            "untold": "Rick hears it at the register. Your apron is still on its hook."
+          },
+          {
             "told": "Rick said the fryer would be there if it did not work out. He meant it as a kindness.",
             "untold": "Rick opens at 4:45 and works the fryer himself. He leaves your name on the rota until Friday.",
             "died": "Rick shuts the Lamplight for an afternoon. There is a handwritten sign. It does not say why."
