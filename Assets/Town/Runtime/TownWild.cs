@@ -162,22 +162,54 @@ namespace NovemberForever.Town
         /// <summary>
         /// A triangle of a lot's ground cover, kept out of rooms: the lots file lays its gravel or grass right across a
         /// shop's footprint, and laid over the terrain it stood above the room's floor and showed through the door as
-        /// gravel. Near a room the triangle is cut small and the pieces inside are dropped.
+        /// gravel. The room's rectangle is cut out of the triangle exactly, leaving at most four pieces round it.
         /// </summary>
         void CoverTri(string mat, Vector3 a, Vector3 b, Vector3 c, int depth)
         {
-            if (_rooms.Count == 0 || !NearRoom(a, b, c)) { _cover.TriFacing(mat, a, b, c, Vector3.up); return; }
-            float longest = Mathf.Max((a - b).sqrMagnitude, Mathf.Max((b - c).sqrMagnitude, (c - a).sqrMagnitude));
-            if (longest < 0.16f || depth > 12)
+            var pieces = new List<List<Vector3>> { new List<Vector3> { a, b, c } };
+            if (NearRoom(a, b, c))
+                foreach (var r in _rooms)
+                {
+                    var next = new List<List<Vector3>>();
+                    foreach (var poly in pieces) Subtract(poly, r, next);
+                    pieces = next;
+                    if (pieces.Count == 0) return;
+                }
+            foreach (var poly in pieces)
+                for (int i = 1; i + 1 < poly.Count; i++) _cover.TriFacing(mat, poly[0], poly[i], poly[i + 1], Vector3.up);
+        }
+
+        /// <summary>A convex polygon less a room's rectangle, as convex pieces added to output.</summary>
+        static void Subtract(List<Vector3> poly, (Vector3 pos, Quaternion inv, float hw, float d) r, List<List<Vector3>> output)
+        {
+            var rot = Quaternion.Inverse(r.inv);
+            // The room's four edges as half-planes in its own space: x > -hw, x < hw, z < 0, z > -d (inside).
+            var axes = new[] { (Vector3.right, -r.hw), (Vector3.left, -r.hw), (Vector3.back, 0f), (Vector3.forward, -r.d) };
+            var rest = poly;
+            foreach (var (n, off) in axes)
             {
-                if (!InRoom((a + b + c) / 3f, -0.05f)) _cover.TriFacing(mat, a, b, c, Vector3.up);
-                return;
+                // Inside the room is where dot(local, n) > off. The part of rest outside this edge is kept whole.
+                var wn = rot * n; float wo = off + Vector3.Dot(wn, new Vector3(r.pos.x, 0, r.pos.z));
+                var outside = Clip(rest, wn, wo, false);
+                if (outside.Count >= 3) output.Add(outside);
+                rest = Clip(rest, wn, wo, true);
+                if (rest.Count < 3) return;
             }
-            bool ia = InRoom(a, 0.05f), ib = InRoom(b, 0.05f), ic = InRoom(c, 0.05f);
-            if (ia && ib && ic) return;                                  // wholly inside a room
-            var ab = (a + b) * 0.5f; var bc = (b + c) * 0.5f; var ca = (c + a) * 0.5f;
-            CoverTri(mat, a, ab, ca, depth + 1); CoverTri(mat, ab, b, bc, depth + 1);
-            CoverTri(mat, ca, bc, c, depth + 1); CoverTri(mat, ab, bc, ca, depth + 1);
+            // What is left of rest lies in the room: dropped.
+        }
+
+        /// <summary>Sutherland-Hodgman against the plane dot(p, n) = off (x and z only): keep the side above when above.</summary>
+        static List<Vector3> Clip(List<Vector3> poly, Vector3 n, float off, bool above)
+        {
+            var res = new List<Vector3>();
+            for (int i = 0; i < poly.Count; i++)
+            {
+                var p = poly[i]; var q = poly[(i + 1) % poly.Count];
+                float dp = (p.x * n.x + p.z * n.z - off) * (above ? 1f : -1f), dq = (q.x * n.x + q.z * n.z - off) * (above ? 1f : -1f);
+                if (dp >= 0) res.Add(p);
+                if ((dp >= 0) != (dq >= 0)) res.Add(Vector3.Lerp(p, q, dp / (dp - dq)));
+            }
+            return res;
         }
 
         // ---- Backs ----
