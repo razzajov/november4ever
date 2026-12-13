@@ -1,9 +1,9 @@
-Error and exception lines in the Unity logs of the third pilot run (case-insensitive match on "error" or "exception").
+Error and exception lines in the Unity logs of the fourth pilot run (case-insensitive match on "error" or "exception").
 
-pilot_after3.log: 1 line(s)
+pilot_after4.log: 1 line(s)
   [Licensing::Module] Error: Access token is unavailable; failed to update
 
-verify3.log: 1 line(s)
+verify4.log: 1 line(s)
   [Licensing::Module] Error: Access token is unavailable; failed to update
 
 C# compile errors ("error CS"): 0 in both logs.
