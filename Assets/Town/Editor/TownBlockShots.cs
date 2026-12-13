@@ -144,7 +144,7 @@ namespace NovemberForever.Town.Editor
                     var near = (bestA - mid).sqrMagnitude <= (bestB - mid).sqrMagnitude ? bestA : bestB;
                     var farEnd = near == bestA ? bestB : bestA;
                     var dir = (farEnd - near).normalized;
-                    var stand = near + dir * 4f;
+                    var stand = near + dir * (AlleyStandIn.TryGetValue(b.Id, out var standIn) ? standIn : 4f);
                     var from = new Vector3(stand.x, Eye, stand.y);
                     var at = new Vector3(farEnd.x, 1.9f, farEnd.y);
                     string moved = Clear(cam, others, cars, ref from, at, dir);      // steps back toward the alley mouth
@@ -214,7 +214,16 @@ namespace NovemberForever.Town.Editor
             ("outer_substation", "the substation by the papermill", new Vector3(-308f, Eye, -112f), new Vector3(-332f, 3f, -131f)),
             ("outer_east_fields", "the fields east of Lowell Street", new Vector3(242f, Eye, -150f), new Vector3(330f, 1f, -175f)),
             // Down Kessler Alley to its closed end on Pell: the Kesslers' board fence and the gate in it (96.75, 38.4).
+            // Mill Street looking west from the Lamplight's door at the mill stack, 300 m off at the west end.
+            ("outer_mill_street_west", "Mill Street looking west from the Lamplight at the mill stack", new Vector3(-42f, Eye, 4.5f), new Vector3(-258f, 9f, -2f)),
             ("alley_kessler_closed_end", "Kessler Alley looking east at its fenced end", new Vector3(72f, Eye, 37.5f), new Vector3(97f, 1.1f, 38.4f)),
+        };
+
+        /// <summary>How far into the alley the camera stands, where 4 m puts it behind a fence or gate at the mouth.</summary>
+        static readonly Dictionary<string, float> AlleyStandIn = new Dictionary<string, float>
+        {
+            // Cinder Lane 1 opens past a chain-link gate: from 4 m in the view was stepped back through the fence.
+            { "rail_1", 14f },
         };
 
         /// <summary>Blocks whose camera is set by hand, not by the rule.</summary>

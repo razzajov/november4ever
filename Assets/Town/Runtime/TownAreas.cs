@@ -87,6 +87,7 @@ namespace NovemberForever.Town
                     case "overpass": Overpass(r); break;
                     case "landmark": Landmark(a, r); break;
                     case "ruin": Ruin(a, r); break;
+                    case "tip": AshTip(a, r); break;
                     case "field": case "meadow": FieldTrack(a, r); break;
                     case "lot": BackLot(a, r); break;
                     case "car_park": CarPark(a, r); break;

@@ -99,60 +99,30 @@ namespace NovemberForever.Town
             var top = Vector3.up * fork + lean;
             mb.Prism("bark", Vector3.zero, thick * 0.5f, fork, 4, thick * 0.32f);
             int limbs = size == "small" ? 2 : 3;
-            float turn = F(r, 0f, 6.28f), spread = kind == "birch" || kind == "poplar" ? 0.16f : 0.26f;
+            float turn = F(r, 0f, 6.28f), spread = kind == "birch" || kind == "poplar" ? 0.16f : 0.24f;
             for (int i = 0; i < limbs; i++)
             {
                 float a = turn + i * 6.28f / limbs + F(r, -0.5f, 0.5f);
-                var tip = top + new Vector3(Mathf.Cos(a) * tall * spread, tall * F(r, 0.3f, 0.45f), Mathf.Sin(a) * tall * spread);
+                var tip = top + new Vector3(Mathf.Cos(a) * tall * spread, tall * F(r, 0.25f, 0.4f), Mathf.Sin(a) * tall * spread);
                 Stick(mb, "bark", top, tip, thick * 0.45f);
             }
-            if (size == "small") return thick;
-            // The crown: twigs too fine to draw, seen as a haze in two or three loose lumps, so it reads as a crown and
-            // not as one solid shape. Oaks and beeches hold their brown leaves into November.
-            bool brown = (kind == "oak" || kind == "beech") && r.NextDouble() < 0.6;
-            string mat = brown ? "leaves_held" : "twigs";
-            float rad = tall * (kind == "birch" || kind == "poplar" ? F(r, 0.12f, 0.16f) : F(r, 0.16f, 0.22f));
-            // Lumps of every size at every height, leaning out, each with a ragged outline: no two crowns alike.
-            int lumps = 2 + r.Next(3);
-            for (int i = 0; i < lumps; i++)
+            // The crown in November: bare twigs on two or three crossed cards, see-through, grey-brown with a thin haze;
+            // a few oaks and beeches still hold brown leaves. Narrow on birch and poplar.
+            bool leafy = (kind == "oak" || kind == "beech") && r.NextDouble() < 0.5;
+            string card = leafy ? "twigs_leaves" : "twigs_bare";
+            float wide = tall * (kind == "birch" || kind == "poplar" ? F(r, 0.38f, 0.5f) : F(r, 0.55f, 0.8f));
+            float y0 = fork * 0.45f, y1 = tall * F(r, 0.95f, 1.05f);
+            int planes = r.NextDouble() < 0.5 ? 2 : 3;
+            for (int i = 0; i < planes; i++)
             {
-                float a = turn + i * 6.28f / lumps + F(r, -0.8f, 0.8f);
-                float lr = rad * F(r, 0.5f, 1.1f);
-                var c = top + lean + new Vector3(Mathf.Cos(a) * rad * F(r, 0.3f, 1.1f), (tall - fork) * F(r, 0.2f, 0.75f), Mathf.Sin(a) * rad * F(r, 0.3f, 1.1f));
-                var tilt = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * F(r, 0f, 0.45f);
-                Lump(mb, mat, c, lr, lr * F(r, 0.8f, 1.6f), tilt, r);
+                float a = turn + i * Mathf.PI / planes + F(r, -0.2f, 0.2f);
+                var across = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (wide * 0.5f);
+                var foot = lean * 0.5f + Vector3.up * y0;
+                var head = lean * 1.4f + Vector3.up * y1;
+                mb.Panel(card, foot - across, foot + across, head + across, head - across);
+                mb.Panel(card, foot + across, foot - across, head - across, head + across);
             }
             return thick;
-        }
-
-        /// <summary>
-        /// A ragged lump of crown: a spindle of five sides on two rings, every corner pushed in or out at random and the
-        /// whole leaning out along tilt. Twenty triangles.
-        /// </summary>
-        static void Lump(MeshBuilder mb, string mat, Vector3 c, float rad, float height, Vector3 tilt, System.Random r)
-        {
-            var up = (Vector3.up + tilt).normalized;
-            var side = Vector3.Cross(up, Vector3.forward).normalized;
-            var fwd = Vector3.Cross(side, up);
-            var bottom = c - up * height * 0.45f + new Vector3(F(r, -0.2f, 0.2f), 0, F(r, -0.2f, 0.2f)) * rad;
-            var top = c + up * height * 0.55f + new Vector3(F(r, -0.3f, 0.3f), 0, F(r, -0.3f, 0.3f)) * rad;
-            var lo = new Vector3[5]; var hi = new Vector3[5];
-            float turn = F(r, 0f, 1.26f);
-            for (int i = 0; i < 5; i++)
-            {
-                float a = turn + i * 1.2566f;
-                var dir = side * Mathf.Cos(a) + fwd * Mathf.Sin(a);
-                lo[i] = c - up * height * 0.15f + dir * rad * F(r, 0.6f, 1.05f);
-                hi[i] = c + up * height * F(r, 0.12f, 0.3f) + dir * rad * F(r, 0.55f, 0.95f);
-            }
-            for (int i = 0; i < 5; i++)
-            {
-                int j = (i + 1) % 5;
-                var outward = (lo[i] + lo[j] - 2f * c).normalized;
-                mb.TriFacing(mat, bottom, lo[i], lo[j], (outward - up).normalized);
-                mb.QuadFacing(mat, lo[i], lo[j], hi[j], hi[i], outward);
-                mb.TriFacing(mat, hi[i], hi[j], top, (outward + up).normalized);
-            }
         }
 
         /// <summary>A three-sided limb with no ends: six triangles.</summary>

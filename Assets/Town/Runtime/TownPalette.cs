@@ -101,7 +101,9 @@ namespace NovemberForever.Town
             { "car_grey", new Def("plain", 2f, 0.52f, 0.53f, 0.54f) },
             { "car_white", new Def("plain", 2f, 0.80f, 0.80f, 0.78f) },
 
-            { "lino", new Def("lino", 1.2f, 0.80f, 0.78f, 0.72f) },
+            // Plain pale lino in 30 cm squares: the old speckled tile read as gravel through a door.
+            { "lino", new Def("lino_tiles", 1.2f, 0.82f, 0.80f, 0.74f) },
+            { "garage_floor", new Def("concrete_stained", 3f, 0.58f, 0.57f, 0.55f) },
             { "carpet", new Def("carpet", 2f, 0.44f, 0.43f, 0.52f) },
             { "wall_inside", new Def("plain", 2f, 0.74f, 0.72f, 0.64f) },
             { "counter", new Def("plain", 2f, 0.55f, 0.30f, 0.26f) },
@@ -178,7 +180,7 @@ namespace NovemberForever.Town
         }
 
         /// <summary>Pictures with see-through parts: painted advertisements worn off a wall, lit signs in a window.</summary>
-        static bool IsDecal(string key) { return key.StartsWith("chainlink") || key.StartsWith("wear_") || key.StartsWith("moss_") || key.StartsWith("ghost_") || key.StartsWith("neon_") || key.StartsWith("signcut_") || key.StartsWith("signblade_"); }
+        static bool IsDecal(string key) { return key.StartsWith("chainlink") || key.StartsWith("twigs_") || key.StartsWith("wear_") || key.StartsWith("moss_") || key.StartsWith("ghost_") || key.StartsWith("neon_") || key.StartsWith("signcut_") || key.StartsWith("signblade_"); }
 
         public static readonly string[] BrickWalls = { "brick_red", "brick_brown", "brick_tan", "brick_grey", "stucco" };
         public static readonly string[] SidingWalls = { "siding_cream", "siding_grey", "siding_green", "siding_blue", "siding_white" };

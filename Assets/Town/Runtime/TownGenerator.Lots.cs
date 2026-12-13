@@ -676,6 +676,17 @@ namespace NovemberForever.Town
             if (_terraceTop.TryGetValue(lot, out top) && InTris(lot.Terrace.Tris, it.X, it.Z)) pos.y = top;
             else pos.y += TownTerrain.Height(pos);
             float skew = it.Kind == "garage" || it.Kind == "shed" || it.Kind == "carriage_house" ? (float)(LotDice(it.X, it.Z, 9).NextDouble() - 0.5) * 5f : 0f;   // nobody squared them to the lot
+            if (it.Kind == "trailer")
+            {
+                // Dead trailers were dropped where there was room, one at a time, years apart: never a row. Where the data
+                // has more than four on a lot, some have since been hauled off; the rest stand turned and staggered.
+                var td = LotDice(it.X, it.Z, 13);
+                int n = 0;
+                foreach (var o in lot.Items) if (o.Kind == "trailer") n++;
+                if (n > 4 && td.NextDouble() < (n - 4f) / n + 0.1f) return;
+                skew = (float)(td.NextDouble() - 0.5) * 36f;
+                pos += Quaternion.Euler(0, it.Yaw, 0) * new Vector3(0, 0, (float)(td.NextDouble() - 0.5) * 4f);
+            }
             var rot = Quaternion.Euler(0, it.Yaw + skew, 0);
             var mb = Chunk(_propChunks, pos);
             mb.Matrix = Matrix4x4.TRS(pos, rot, Vector3.one);

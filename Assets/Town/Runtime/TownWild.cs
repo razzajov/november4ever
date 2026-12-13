@@ -32,7 +32,7 @@ namespace NovemberForever.Town
         void WoodsTree(LotTreeSpec t, Vector3 pos, System.Random r)
         {
             var mb = Chunk(_woodsChunks, pos);
-            mb.Matrix = Matrix4x4.TRS(pos, Quaternion.Euler(LotF(r, -3f, 3f), LotF(r, 0, 360f), LotF(r, -3f, 3f)), Vector3.one);
+            mb.Matrix = Matrix4x4.TRS(pos, Quaternion.Euler(LotF(r, -7f, 7f), LotF(r, 0, 360f), LotF(r, -7f, 7f)), Vector3.one * LotF(r, 0.8f, 1.15f));
             float trunk = LotTrees.BuildWoods(mb, t.Kind, t.Size, r);
             mb.Matrix = Matrix4x4.identity;
             // Only the first row, the trees that stand where someone can walk up to them, is solid.
@@ -127,6 +127,108 @@ namespace NovemberForever.Town
                 ? Rect.MinMaxRect(gapAt - gapWidth * 0.5f, r.yMax - 0.5f, gapAt + gapWidth * 0.5f, r.yMax + 0.5f)
                 : Rect.MinMaxRect(gapAt - gapWidth * 0.5f, r.yMin - 0.5f, gapAt + gapWidth * 0.5f, r.yMin + 0.5f);
             ChainLinkRect(r, height, gap);
+        }
+
+        // ---- Backs ----
+
+        /// <summary>
+        /// The back of a shop, a works or the school, where the street never looks: downpipes at the corners, the back
+        /// door on a concrete step, windows in rows (some boarded), a fire escape down the taller ones, a window AC unit
+        /// or two, vents, stains under the roof line, and a dumpster by the door. In the building's own space: the back
+        /// wall is the plane z = -Depth, facing -z.
+        /// </summary>
+        void RearDress(BuildingPlan p, Vector3 pos, Quaternion rot)
+        {
+            float hw = p.Width * 0.5f, d = p.Depth, h = p.Height;
+            if (p.Width < 5f || h < 2.5f) return;
+            var dice = LotDice(pos.x * 1.7f, pos.z * 1.3f, 71);
+            int storeys = Mathf.Max(1, Mathf.RoundToInt(h / 3.1f));
+            float unit = h / (1.13f + (storeys - 1)), groundH = unit * 1.13f;
+            var mb = Chunk(_facadeChunks, pos);
+            mb.Matrix = Matrix4x4.TRS(pos, rot, Vector3.one);
+            float z = -d - 0.02f;
+            var back = Vector3.back;
+            foreach (float s in new[] { -1f, 1f })
+            {
+                float x = s * (hw - 0.25f);
+                mb.Box("metal_dark", new Vector3(x - 0.05f, 0, -d - 0.12f), new Vector3(x + 0.05f, h - 0.25f, -d));
+                mb.Box("metal_dark", new Vector3(x - 0.05f, h - 0.35f, -d - 0.12f), new Vector3(x + 0.05f, h - 0.25f, -d + 0.02f));
+            }
+            // Stains run down from the roof line and the downpipes' joints.
+            for (int i = 0; i < 2 + (int)(p.Width / 12f); i++)
+            {
+                float x = LotF(dice, -hw + 0.5f, hw - 1.5f), len = LotF(dice, 1.2f, Mathf.Min(4f, h - 0.5f)), wd = LotF(dice, 0.4f, 1.4f);
+                mb.QuadFacing("roof_patch", new Vector3(x, h - len, z), new Vector3(x + wd, h - len * 0.7f, z), new Vector3(x + wd, h - 0.3f, z), new Vector3(x, h - 0.3f, z), back);
+            }
+            // The back door and its step, a little off centre, and a light over it.
+            float dx = LotF(dice, -hw + 1.5f, hw - 2.5f);
+            float sill = 0.3f;
+            mb.QuadFacing(LotF(dice, 0f, 1f) < 0.5f ? "door_green" : "metal_dark", new Vector3(dx, sill, z - 0.01f), new Vector3(dx + 1.0f, sill, z - 0.01f), new Vector3(dx + 1.0f, sill + 2.1f, z - 0.01f), new Vector3(dx, sill + 2.1f, z - 0.01f), back);
+            mb.Box("trim_dark", new Vector3(dx - 0.08f, sill, -d - 0.05f), new Vector3(dx + 1.08f, sill + 2.2f, -d - 0.02f));
+            mb.Box("concrete", new Vector3(dx - 0.3f, -0.4f, -d - 0.9f), new Vector3(dx + 1.3f, sill - 0.15f, -d));
+            mb.Box("concrete", new Vector3(dx - 0.3f, -0.4f, -d - 0.45f), new Vector3(dx + 1.3f, sill, -d));
+            mb.Box("metal_dark", new Vector3(dx + 0.35f, sill + 2.35f, -d - 0.25f), new Vector3(dx + 0.65f, sill + 2.5f, -d));
+            // Windows in rows, dark behind old glass; a few boarded. Ground floor windows only now and then.
+            for (int k = 0; k < storeys; k++)
+            {
+                float y0 = k == 0 ? 1.0f : groundH + (k - 1) * unit + 0.8f, wh = k == 0 ? 1.2f : Mathf.Min(1.4f, unit - 1.1f);
+                if (wh < 0.6f) continue;
+                for (float x = -hw + 1.4f; x + 1f < hw - 0.8f; x += LotF(dice, 2.8f, 3.6f))
+                {
+                    if (x + 1.0f > dx - 0.4f && x < dx + 1.4f && k == 0) continue;
+                    if (k == 0 && LotF(dice, 0f, 1f) < 0.5f) continue;
+                    string glass = LotF(dice, 0f, 1f) < 0.18f ? "plywood_old" : "glass_screen";
+                    mb.QuadFacing(glass, new Vector3(x, y0, z), new Vector3(x + 1.0f, y0, z), new Vector3(x + 1.0f, y0 + wh, z), new Vector3(x, y0 + wh, z), back);
+                    mb.Box("trim", new Vector3(x - 0.06f, y0 - 0.08f, -d - 0.07f), new Vector3(x + 1.06f, y0, -d));
+                    if (k > 0 && LotF(dice, 0f, 1f) < 0.12f)
+                        mb.Box("metal", new Vector3(x + 0.15f, y0 - 0.02f, -d - 0.55f), new Vector3(x + 0.85f, y0 + 0.42f, -d));
+                }
+            }
+            for (int i = 0; i < 1 + (int)(p.Width / 15f); i++)
+            {
+                float x = LotF(dice, -hw + 0.8f, hw - 1.2f);
+                mb.Box("metal", new Vector3(x, h - 1.2f, -d - 0.14f), new Vector3(x + 0.45f, h - 0.8f, -d));
+            }
+            // A fire escape down the back of anything three storeys or more, or two on a wide front.
+            if (storeys >= 3 || (storeys == 2 && p.Width >= 10f && LotF(dice, 0f, 1f) < 0.5f))
+            {
+                float xa = Mathf.Clamp(dx + 2f, -hw + 0.6f, hw - 3.4f), xb = xa + 2.8f, out0 = -d - 1.15f;
+                for (int k = 1; k < storeys; k++)
+                {
+                    float y = groundH + (k - 1) * unit;
+                    mb.Box("metal_dark", new Vector3(xa, y - 0.06f, out0), new Vector3(xb, y, -d));
+                    mb.Box("metal_dark", new Vector3(xa, y + 0.95f, out0), new Vector3(xb, y + 1.0f, out0 + 0.04f));
+                    foreach (float x in new[] { xa, xb }) mb.Box("metal_dark", new Vector3(x, y, out0), new Vector3(x + 0.04f, y + 1.0f, out0 + 0.04f));
+                    float yn = k + 1 < storeys ? y + unit : -1f;
+                    if (yn > 0)
+                    {
+                        mb.Beam("metal_dark", new Vector3(xa + 0.2f, y, out0 + 0.55f), new Vector3(xb - 0.2f, yn, out0 + 0.55f), 0.08f);
+                        mb.Beam("metal_dark", new Vector3(xa + 0.2f, y, out0 + 1.0f), new Vector3(xb - 0.2f, yn, out0 + 1.0f), 0.08f);
+                        for (int t = 1; t < 7; t++)
+                        {
+                            var c = Vector3.Lerp(new Vector3(xa + 0.2f, y, 0), new Vector3(xb - 0.2f, yn, 0), t / 7f);
+                            mb.Box("metal_dark", new Vector3(c.x - 0.12f, c.y - 0.03f, out0 + 0.55f), new Vector3(c.x + 0.12f, c.y, out0 + 1.0f));
+                        }
+                    }
+                    else
+                    {
+                        // The drop ladder from the lowest landing, hooked up out of reach.
+                        mb.Beam("metal_dark", new Vector3(xa + 0.3f, y, out0 + 0.1f), new Vector3(xa + 0.3f, 2.3f, out0 + 0.1f), 0.04f);
+                        mb.Beam("metal_dark", new Vector3(xa + 0.75f, y, out0 + 0.1f), new Vector3(xa + 0.75f, 2.3f, out0 + 0.1f), 0.04f);
+                    }
+                }
+            }
+            // A dumpster by the door.
+            if (p.Style != "warehouse" && LotF(dice, 0f, 1f) < 0.55f)
+            {
+                float bx = dx + (dx > 0 ? -2.6f : 1.8f);
+                if (bx > -hw && bx + 1.9f < hw)
+                {
+                    mb.Box("metal_green", new Vector3(bx, 0, -d - 1.5f), new Vector3(bx + 1.9f, 1.1f, -d - 0.35f));
+                    mb.Box("plain_dark", new Vector3(bx - 0.02f, 1.1f, -d - 1.52f), new Vector3(bx + 1.92f, 1.16f, -d - 0.33f));
+                }
+            }
+            mb.Matrix = Matrix4x4.identity;
         }
 
         // ---- Alley ends ----
@@ -443,6 +545,45 @@ namespace NovemberForever.Town
             OBox(mb, mat, b0, d, n, u0, u1, -0.45f, 0f, y0 <= 0f ? -0.6f : y0, y1);
         }
 
+        // ---- The ash tip ----
+
+        /// <summary>
+        /// The mill's ash tip: not a flat black floor but heaps of cinder and clinker tipped one after another, slumped
+        /// and grassed over at the edges, birch and sumac on the old ones, a few dumped things on top.
+        /// </summary>
+        void AshTip(AreaSpec a, Rect r)
+        {
+            var dice = LotDice(r.xMin, r.yMin, 81);
+            var mb = _sceneryMb;
+            for (int i = 0; i < 9; i++)
+            {
+                var c = new Vector3(LotF(dice, r.xMin + 4f, r.xMax - 4f), -0.3f, LotF(dice, r.yMin + 4f, r.yMax - 4f));
+                float rad = LotF(dice, 4f, 9f), ht = LotF(dice, 1.2f, 3.5f);
+                bool old = LotF(dice, 0f, 1f) < 0.4f;
+                mb.Prism(old ? "weeds" : "cinder", c, rad, ht, 8, rad * LotF(dice, 0.2f, 0.45f));
+                if (old)
+                    for (int k = 0; k < 3; k++)
+                        LotTree(new LotTreeSpec { X = c.x + LotF(dice, -rad, rad) * 0.5f, Z = c.z + LotF(dice, -rad, rad) * 0.5f, Kind = k == 0 ? "birch" : "sumac", Size = k == 0 ? "small" : "scrub" });
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                // A rough ring of weeds round the foot, so the tip has no hard edge.
+                var c = new Vector3(LotF(dice, r.xMin, r.xMax), -0.1f, LotF(dice, 0f, 1f) < 0.5f ? r.yMin + LotF(dice, 0f, 3f) : r.yMax - LotF(dice, 0f, 3f));
+                mb.Prism("weeds", c, LotF(dice, 3f, 6f), 0.5f, 7, LotF(dice, 1f, 2f));
+            }
+            var junk = new LotItemSpec { Kind = "junk", W = 2f, D = 3f };
+            for (int i = 0; i < 2; i++)
+            {
+                var c = new Vector3(LotF(dice, r.xMin + 6f, r.xMax - 6f), 0, LotF(dice, r.yMin + 6f, r.yMax - 6f));
+                c.y = _curb + TownTerrain.Height(c);
+                var jb = Chunk(_propChunks, c);
+                jb.Matrix = Matrix4x4.TRS(c, Quaternion.Euler(0, LotF(dice, 0f, 360f), 0), Vector3.one);
+                Vector3 size;
+                YardThings.Build(jb, junk, null, dice, out size);
+                jb.Matrix = Matrix4x4.identity;
+            }
+        }
+
         // ---- Farm land ----
 
         Dictionary<string, string> _areaKinds;
@@ -460,6 +601,7 @@ namespace NovemberForever.Town
             if (!_areaKinds.TryGetValue(g.Area, out kind)) return g.Mat;
             if (kind == "field") return g.Area == "kraus_paddock" ? g.Mat : g.Area == "kraus_farm" ? "stubble" : "furrow";
             if (kind == "meadow") return "stubble_meadow";
+            if (kind == "tip") return "weeds";               // the old tip grassed over between the heaps
             return g.Mat;
         }
 

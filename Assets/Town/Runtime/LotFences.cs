@@ -182,6 +182,8 @@ namespace NovemberForever.Town
                 var lean = (i == 0 || i == bays) ? Vector3.zero : new Vector3(F(r, -1f, 1f), 0, F(r, -1f, 1f)) * (0.09f * (1.1f - keep));
                 post[i] = a + dir * (i * bay);
                 Post(mb, steel, post[i], h + 0.06f, 0.06f, lean);
+                // Barbed wire runs on an extension above each post; it ends at the last one.
+                if (wire) mb.Beam(steel, post[i] + Vector3.up * h, post[i] + Vector3.up * (h + 0.42f), 0.04f);
             }
             for (int i = 0; i < bays; i++)
             {

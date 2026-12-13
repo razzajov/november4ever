@@ -29,7 +29,7 @@ namespace NovemberForever.Town
             {
                 case "library": case "annex": return "carpet";
                 case "hardware": case "bar": return "floorboards";
-                case "garage": return "concrete_floor";
+                case "garage": return "garage_floor";
                 default: return "lino";
             }
         }

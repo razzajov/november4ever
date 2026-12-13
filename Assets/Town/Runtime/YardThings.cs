@@ -36,7 +36,7 @@ namespace NovemberForever.Town
                 case "bins": Bins(mb, r, hd); size.y = 0.9f; return true;
                 case "camper": size.y = Camper(mb, r, hw, hd); return true;
                 case "boat_on_trailer": size.y = Boat(mb, r, hw, hd); return true;
-                case "trailer": mb.Box("rust", V(-hw, 0.55f, -hd), V(hw, 0.7f, hd)); Wheels(mb, hw, -hd * 0.5f, 0.35f); mb.Beam("rust", V(0, 0.6f, hd), V(0, 0.45f, hd + 1.2f), 0.08f); size.y = 0.7f; return true;
+                case "trailer": size.y = Trailer(mb, r, hw, hd); return true;
                 case "kids_toys": Toys(mb, r, hw, hd); return true;
                 case "tarp_pile": size.y = TarpPile(mb, r, hw, hd); return true;
                 case "scrub": for (int i = 0; i < 3; i++) { mb.Matrix *= Matrix4x4.Translate(V(F(r, -hw, hw) * 0.6f, 0, F(r, -hd, hd) * 0.6f)); LotTrees.Build(mb, Pick(r, "ailanthus", "sumac", "mulberry"), "scrub", r); } return true;
@@ -292,6 +292,71 @@ namespace NovemberForever.Town
                     return true;
             }
             return false;
+        }
+
+        /// <summary>
+        /// A trailer nobody has moved: most are old house trailers, sided, with windows and a door, up on blocks or sunk
+        /// on flat tyres, the hitch on its A-frame at the front; some are freight boxes with their landing legs down, and
+        /// a few flatbeds rusting. Long side along z, the hitch at +z.
+        /// </summary>
+        static float Trailer(MeshBuilder mb, System.Random r, float hw, float hd)
+        {
+            float roll = F(r, 0f, 1f);
+            float bw = Mathf.Min(hw, 1.3f), front = hd - 0.4f, back = -hd;
+            if (roll < 0.62f)
+            {
+                // A house trailer: siding on a steel frame, the floor 0.7 m up.
+                string skin = Pick(r, "siding_white", "siding_cream", "siding_tan", "siding_green", "siding_asbestos");
+                float y0 = 0.7f, y1 = 3.0f;
+                mb.Box("rust", V(-bw + 0.15f, 0.45f, back + 0.3f), V(bw - 0.15f, y0, front - 0.3f));
+                mb.Box(skin, V(-bw, y0, back), V(bw, y1, front));
+                mb.Box("trim", V(-bw - 0.03f, y1 - 0.12f, back - 0.03f), V(bw + 0.03f, y1 + 0.05f, front + 0.03f));
+                mb.Box("roof_flat", V(-bw + 0.05f, y1, back + 0.05f), V(bw - 0.05f, y1 + 0.12f, front - 0.05f));
+                foreach (float s in new[] { -1f, 1f })
+                {
+                    float x = s * (bw + 0.01f);
+                    for (float z = back + 1.2f; z < front - 1.5f; z += F(r, 2.6f, 3.6f))
+                    {
+                        bool board = Chance(r, 0.3f);
+                        mb.Box(board ? "plywood_old" : "glass", V(Mathf.Min(x, x + s * 0.02f), 1.5f, z), V(Mathf.Max(x, x + s * 0.02f), 2.4f, z + 1.1f));
+                        mb.Box("trim", V(Mathf.Min(x, x + s * 0.04f), 1.42f, z - 0.05f), V(Mathf.Max(x, x + s * 0.04f), 1.5f, z + 1.15f));
+                    }
+                }
+                float dz = F(r, back + 2f, front - 3f);
+                mb.Box("door", V(bw, y0 + 0.05f, dz), V(bw + 0.03f, y0 + 2.0f, dz + 0.85f));
+                for (int i = 0; i < 3; i++) mb.Box("wood_grey", V(bw + 0.05f, 0, dz - 0.1f + i * 0.0f), V(bw + 0.6f - i * 0.18f, y0 - i * 0.22f, dz + 0.95f));
+                // Up on concrete blocks, or sunk on its tyres, skirting half gone.
+                if (Chance(r, 0.6f))
+                    foreach (float z in new[] { back + 1f, back * 0.3f, front * 0.3f, front - 1f })
+                        foreach (float s in new[] { -0.8f, 0.8f }) mb.BoxAt("block", s * bw, 0, z, 0.4f, 0.45f, 0.4f);
+                else { Wheels(mb, bw - 0.1f, back * 0.25f, 0.33f); Wheels(mb, bw - 0.1f, back * 0.25f - 0.8f, 0.33f); }
+                if (Chance(r, 0.5f)) mb.Box("plywood_old", V(-bw - 0.02f, 0, back), V(-bw, y0, F(r, back + 2f, front)));
+                // The hitch on its A-frame.
+                mb.Beam("rust", V(-0.6f, 0.5f, front - 0.3f), V(0, 0.4f, hd + 1.2f), 0.09f);
+                mb.Beam("rust", V(0.6f, 0.5f, front - 0.3f), V(0, 0.4f, hd + 1.2f), 0.09f);
+                mb.Box("block", V(-0.15f, 0, hd + 0.9f), V(0.15f, 0.38f, hd + 1.3f));
+                return y1;
+            }
+            if (roll < 0.86f)
+            {
+                // A freight box on its landing legs.
+                string skin = Pick(r, "corrugated_grey", "corrugated_rust", "siding_white");
+                mb.Box("metal_dark", V(-0.5f, 0.85f, back), V(0.5f, 1.05f, front));
+                mb.Box(skin, V(-bw, 1.05f, back), V(bw, 3.9f, front));
+                mb.Box("metal_dark", V(-bw, 1.05f, back - 0.05f), V(bw, 3.9f, back));
+                foreach (float x in new[] { -0.35f, 0.35f }) mb.Beam("steel", V(x, 1.15f, back - 0.07f), V(x, 3.8f, back - 0.07f), 0.05f);
+                Wheels(mb, bw - 0.05f, back + 1.6f, 0.5f); Wheels(mb, bw - 0.05f, back + 2.8f, 0.5f);
+                foreach (float x in new[] { -0.8f, 0.8f }) mb.Beam("metal_dark", V(x, 0, front - 3f), V(x, 0.9f, front - 3f), 0.12f);
+                return 3.9f;
+            }
+            // A flatbed, the deck boards rotting, a few on the ground under it.
+            mb.Box("metal_dark", V(-0.5f, 0.85f, back), V(0.5f, 1.05f, front));
+            mb.Box("wood_grey", V(-bw, 1.05f, back), V(bw, 1.15f, front));
+            mb.Box("rust", V(-bw, 0.95f, back), V(-bw + 0.1f, 1.2f, front));
+            mb.Box("rust", V(bw - 0.1f, 0.95f, back), V(bw, 1.2f, front));
+            Wheels(mb, bw - 0.05f, back + 1.6f, 0.5f); Wheels(mb, bw - 0.05f, back + 2.8f, 0.5f);
+            foreach (float x in new[] { -0.8f, 0.8f }) mb.Beam("metal_dark", V(x, 0, front - 3f), V(x, 0.9f, front - 3f), 0.12f);
+            return 1.2f;
         }
 
         static void Wheels(MeshBuilder mb, float hw, float z, float rad)
