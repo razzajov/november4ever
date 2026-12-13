@@ -144,6 +144,7 @@ WORN_AROUND = {"kids_toys": 0.8, "swing_set": 1.0, "chopping_block": 0.9, "woodp
 # Trees planted where a lived-in yard still has a long empty stretch: a fruit tree in a kept yard, a weed tree in one let go.
 YARD_TREES = []
 HAND_TREES = []                                  # trees a household planted, written in by hand
+HANDS = {}                                       # every lot's hand entry, written or ruled
 
 
 def blob(c, rx, rz, turn, rng, n=8):
@@ -318,6 +319,89 @@ def owner_lengths(q, kind, h, rng):
     return out
 
 
+# ---- The pilot's rules, for every lot nobody has written by hand ----
+# What a household's line in the plan says about what you would see from the sidewalk: (words, porch things, sign).
+TELLS = [
+    (("sells bait", "bait"), ["cooler", "chairs"], "NIGHTCRAWLERS|BAIT"),
+    (("firewood", "heats with wood", "cord"), ["firewood"], "FIREWOOD"),
+    (("eggs", "chickens", "hens"), ["buckets"], "EGGS $2"),
+    (("alterations", "sews", "sewing", "seamstress"), ["rocker"], "ALTERATIONS"),
+    (("cuts hair", "barber"), ["chairs", "chairs", "barber_pole"], "HAIRCUTS"),
+    (("roofing", "roofer", "gutters"), ["ladder", "buckets"], "ROOFS  GUTTERS"),
+    (("tax", "notary"), [], "NOTARY|TAXES DONE"),
+    (("hunts", "deer", "hunter"), ["antlers", "boots"], None),
+    (("kids", "children", "boys", "girls", "baby", "young family"), ["bikes", "plastic_chairs"], None),
+    (("retired", "widow", "widower", "thirty years", "forty years"), ["glider", "pumpkins"], None),
+    (("steelers", "football"), ["flag_steelers"], None),
+    (("army", "marine", "navy", "veteran"), ["flag"], None),
+    (("radio",), ["radio"], None),
+    (("tenants come and go", "renting", "voucher", "behind on the rent"), ["couch"], None),
+    (("motorcycle",), ["boots"], None),
+    (("nurse", "shift", "nights", "gone by"), ["boots"], None),
+]
+EMPTY_WORDS = ("empty", "vacant", "for rent", "boarded", "tenants left", "foreclos")
+_face_counts = {}
+
+
+def auto_hand(l, rng):
+    """
+    A hand entry written from the plan's line about the household, by the rules the pilot block was judged on:
+    one telling thing you can see from the sidewalk, a sign where the household sells or offers something, a front
+    that differs from its neighbours, garages and wash lines on about half a block face, shrubs where the yard is kept.
+    """
+    hh = (l.get("household") or "").lower()
+    up = l.get("upkeep", 0.5)
+    if l.get("kind") != "front" or hh.startswith("nobody") or l.get("use"):
+        return {}
+    if (l.get("building") or {}).get("kind") not in ("double", "house", "cottage", "foursquare", "victorian", "small_house", "odd"):
+        return {}                                    # shops, flats and the named places have their own fronts
+    h = {"auto": True}
+    things, sign = [], None
+    for words, th, sg in TELLS:
+        if any(w in hh for w in words):
+            things += [t for t in th if t not in things]
+            if sg and sign is None:
+                sign = sg
+    if any(w in hh for w in EMPTY_WORDS):
+        h["vacant"] = True
+        things = ["storm_door", "for_rent"]
+        sign = sign or "FOR RENT"
+    # The same tell is never kept the same way twice running: a glider here, a rocker or kitchen chairs there.
+    swaps = {"glider": ["glider", "rocker", "chairs", "recliner"], "plastic_chairs": ["plastic_chairs", "chairs"], "couch": ["couch", "recliner", "plastic_chairs"]}
+    things = [rng.choice(swaps[t]) if t in swaps else t for t in things]
+    if "pumpkins" in things and rng.random() < 0.55:
+        things.remove("pumpkins")
+    if not things and up > 0.45:
+        things = [rng.choice(["chairs", "plastic_chairs", "rocker", "glider", "pumpkins"])]
+    h["things"] = things[:4]
+    h["porch"] = rng.choice([0, 0, 0, 1, 1, 2, 3])
+    h["walk"] = (rng.choice(["concrete", "concrete", "branch", "stones"]) if up > 0.7 else
+                 rng.choice(["concrete", "gravel", "branch", "diagonal"]) if up > 0.4 else rng.choice(["broken", "worn", "gravel"]))
+    h["wall"] = rng.choice(list(WALL_KINDS))
+    h["terrace"] = rng.random() > 0.22
+    h["lift"] = round(rng.uniform(0.2, 0.9), 2)
+    h["shrubs"] = (rng.choice([1, 2, 2, 3]) if up > 0.65 else rng.choice([0, 0, 1]) if up > 0.4 else 0)
+    h["front_trees"] = rng.choice([0, 0, 1])
+    if up > 0.8 and any(w in hh for w in ("widow", "alone", "lives alone")):
+        h["light"] = True
+    # Garages and wash lines on about half the lots of a block face, the rest of the yard left to other things.
+    face = (l.get("block"), l.get("street"))
+    c = _face_counts.setdefault(face, {"garage": 0, "washline": 0, "n": 0})
+    c["n"] += 1
+    rem = []
+    for k in ("garage", "washline"):
+        if any(it["kind"] == k for it in l.get("items", [])):
+            if c[k] + 1 > (c["n"] + 1) // 2:
+                rem.append(k)
+            else:
+                c[k] += 1
+    if rem:
+        h["remove"] = rem
+    if sign:
+        h["add"] = [{"kind": "sign_stake", "x": rng.choice([-1, 1]) * rng.uniform(1.8, 2.6), "z": 1.2, "w": 0.2, "d": 0.9, "yaw": 0, "what": sign}]
+    return h
+
+
 def terrace(o, l, lp, main, street, hand, rng):
     """
     The front yard as the company graded it: level with the house, held up at the sidewalk by a low wall of stone,
@@ -465,7 +549,8 @@ def build(plan, block_ids):
         o = {"id": l["id"], "kind": l["kind"], "use": l.get("use") or "", "fence": l.get("fence") or "none", "upkeep": l.get("upkeep", 0.5),
              "vacant": bool(l.get("vacant")), "household": l.get("household", ""), "outline": [[r2(x), r2(z)] for x, z in l["outline"]],
              "buildings": [], "wings": [], "ground": [], "items": []}
-        hand = BY_HAND.get(l["id"], {})
+        hand = BY_HAND.get(l["id"]) or auto_hand(l, rng_for("auto_hand", l["id"]))
+        HANDS[l["id"]] = hand
         if hand.get("household"):
             o["household"] = hand["household"]
         items = [it for it in l.get("items", []) if it["kind"] not in hand.get("remove", [])]
@@ -837,7 +922,7 @@ def build(plan, block_ids):
     mains = {o["id"]: o["buildings"][0] for o in out["lots"] if o["buildings"]}
     def front_lot(x, z):
         for lid, poly in lot_poly.items():
-            if poly.contains(Point(x, z)) and lid in mains and BY_HAND.get(lid, {}).get("front_trees") is not None:
+            if poly.contains(Point(x, z)) and lid in mains and HANDS.get(lid, {}).get("front_trees") is not None:
                 m = mains[lid]
                 if local(x, z, m["x"], m["z"], m["yaw"])[1] > 0:
                     return lid
@@ -870,7 +955,7 @@ def build(plan, block_ids):
         fl_ = front_lot(x, z) if t not in HAND_TREES else None
         if fl_ is not None:
             keep_front[fl_] = keep_front.get(fl_, 0) + 1
-            if keep_front[fl_] > BY_HAND[fl_]["front_trees"]:
+            if keep_front[fl_] > HANDS[fl_]["front_trees"]:
                 continue
         if area.contains(Point(x, z)):
             # A trunk does not grow up through a fence: keep it a little off the lot line, on its own side.
@@ -885,11 +970,13 @@ def build(plan, block_ids):
             out["trees"].append(tr)
     YARD_TREES.clear()
     HAND_TREES.clear()
+    HANDS.clear()
+    _face_counts.clear()
     return out
 
 
 def main():
-    blocks = sys.argv[1:] or ["pilot"]
+    blocks = sys.argv[1:] or [b["id"] for b in json.loads(PLAN.read_text())["blocks"]]   # the whole town; name blocks to export only those
     plan = json.loads(PLAN.read_text())
     out = build(plan, blocks)
     OUT.write_text(json.dumps(out, separators=(",", ":")) + "\n")
