@@ -343,8 +343,8 @@ namespace NovemberForever.Town
             for (float z = bz0 + 0.5f; z < bz1 - 0.1f; z += 0.84f, n++)
                 if (n != 4) r.LooseProp("bar_stool", bx + 0.82f + Mathf.Max(-0.06f, nudge[n % nudge.Length]), z + nudge[(n + 3) % nudge.Length] * 0.15f, 270 + nudge[(n + 5) % nudge.Length] * 190f);
             // Taps, the register, and what collects on a bar top.
-            float tapZ = midZ - 1.3f, az = bz0 + 3.86f;      // the taps to one side of where the bartender and a customer face each other
-            foreach (float tz0 in new[] { tapZ, tapZ - 1.9f })
+            float tapZ = midZ - 0.85f, az = bz0 + 3.86f;      // the taps to one side of where the bartender and a customer face each other
+            foreach (float tz0 in new[] { tapZ, tapZ - 2.1f })
             {
                 r.Box("metal_dark", bx - 0.16f, top + 0.06f, tz0 - 0.22f, bx - 0.04f, top + 0.36f, tz0 + 0.22f);
                 foreach (float o in new[] { -0.15f, 0f, 0.15f })
@@ -362,7 +362,7 @@ namespace NovemberForever.Town
                 mb.Prism("glass_screen", new Vector3(bx + 0.12f - (i % 2) * 0.12f, top + 0.06f, z + 0.3f), 0.035f, 0.13f, 6, 0.04f);     // a glass
                 if (i % 2 == 1) mb.Prism("counter_top", new Vector3(bx + 0.18f, top + 0.06f, z - 0.25f), 0.07f, 0.025f, 8);                 // an ashtray
             }
-            r.Box("steel", bx - 0.05f, top + 0.06f, tapZ + 0.9f, bx + 0.07f, top + 0.2f, tapZ + 1.06f);           // napkins
+            r.Box("steel", bx - 0.05f, top + 0.06f, tapZ + 0.45f, bx + 0.07f, top + 0.2f, tapZ + 0.61f);           // napkins
             mb.Prism("glass_block", new Vector3(elbow + 0.3f, top + 0.06f, bz1 + 0.3f), 0.09f, 0.24f, 8);         // the jar of eggs
             mb.Prism("glass_screen", new Vector3(bx + 0.1f, top + 0.06f, bz1 + 0.3f), 0.08f, 0.16f, 8);           // the tip jar
             r.Anchor(r.P.Id, bx - 0.8f, az, 90);
@@ -401,7 +401,7 @@ namespace NovemberForever.Town
                 float zb = wz - 0.45f - i * 2.02f;
                 if (zb - 1.9f < z0 + 0.1f) break;
                 mb.Matrix = keep * Matrix4x4.TRS(new Vector3(wx - 0.03f, 0, zb), Quaternion.Euler(0, 90f + lean[i], 0), Vector3.one);
-                if (i == 0) r.Loose(() => BarBooth(r.Mb, 0, 0));     // loose: the lamp inside the door and this booth closed the way into the bar room
+                if (i == 0) r.Loose(() => BarBooth(r.Mb, 0, 0));     // loose furniture: its two benches are seat anchors (bar_booth, bar_booth_across), and the way in from the door passes it
                 else BarBooth(mb, 0, 0);
             }
             mb.Matrix = keep;

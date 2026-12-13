@@ -1201,9 +1201,23 @@ namespace NovemberForever.Town
                 mb.Box("trim_dark", new Vector3(x - 0.2f, h - 0.5f, 0), new Vector3(x + 0.2f, h - 0.42f, 0.16f));
             }
             // A painted band at the foot, where the slush and the oil splash.
-            mb.Box("trim_dark", new Vector3(-hw - 0.02f, 0, 0), new Vector3(hw + 0.02f, 0.45f, 0.04f));
+            // Both stop at the openings (BuildingBuilder.GaragePlan): the overhead doors, the street door, the office glass.
+            var gaps = new List<Vector4>();
+            if (plan.Doors.Count > 0)
+            {
+                float gs, gp, l1, l2, gd = plan.Doors[0];
+                BuildingBuilder.GaragePlan(plan, out gs, out gp, out l1, out l2);
+                foreach (float l in new[] { l1, l2 }) gaps.Add(new Vector4(l - bw * 0.5f + 0.3f, l + bw * 0.5f - 0.3f, 0f, 3.3f));
+                gaps.Add(new Vector4(gd - BuildingBuilder.DoorWidth * 0.5f - 0.02f, gd + BuildingBuilder.DoorWidth * 0.5f + 0.02f, 0f, BuildingBuilder.DoorHeight));
+                for (int i = 0; i < bays; i++)
+                {
+                    float c = -hw + (i + 0.5f) * bw;
+                    if ((c - gp) * gs > 0f && Mathf.Abs(c - gd) > bw * 0.5f) gaps.Add(new Vector4(c - bw * 0.5f + 0.35f, c + bw * 0.5f - 0.35f, 0.62f, 2.7f));
+                }
+            }
+            BuildingBuilder.AroundHoles(-hw - 0.02f, hw + 0.02f, 0, 0.45f, gaps, (a0, a1, b0, b1) => mb.Box("trim_dark", new Vector3(a0, b0, 0), new Vector3(a1, b1, 0.04f)));
             // Seventy Novembers on it: grime up the foot, run-off under the coping, rust from the canopy's rods.
-            mb.PanelFront("wear_base", -hw, hw, 0.45f, 1.4f, 0.05f, plan.Width / 3f);
+            BuildingBuilder.AroundHoles(-hw, hw, 0.45f, 1.4f, gaps, (a0, a1, b0, b1) => mb.PanelFront("wear_base", a0, a1, b0, b1, 0.05f, Mathf.Max(1f, (a1 - a0) / 3f)));
             for (int i = 0; i < bays; i++)
             {
                 float x = -hw + i * bw + bw * (0.2f + 0.5f * Hash01(i, h));

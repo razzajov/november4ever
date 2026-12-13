@@ -1670,7 +1670,7 @@ namespace NovemberForever.Town
             r.QuadFacing("lino", new Vector3(px, 0.006f, zO), new Vector3(r.X1, 0.006f, zO), new Vector3(r.X1, 0.006f, r.Z1), new Vector3(px, 0.006f, r.Z1), Vector3.up);
             Counter(r, cx0, kz0, r.X1, kz1, "panelling");
             r.Box("trim_dark", cx0, 0, kz1, r.X1, 0.1f, kz1 + 0.02f);
-            r.Prop("register", km + 1.3f, (kz0 + kz1) * 0.5f, 0, 1.05f);
+            r.Prop("register", km + 1.3f, (kz0 + kz1) * 0.5f, 180, 1.05f);
             r.Box("paint_maroon", km - 0.55f, 1.05f, kz0 + 0.1f, km - 0.15f, 1.09f, kz0 + 0.42f);                 // the tab book
             r.Box("plain_dark", r.X1 - 1.3f, 1.05f, kz0 + 0.1f, r.X1 - 0.5f, 1.5f, kz0 + 0.5f);                   // the parts catalogues on their rack
             r.Box("sign_orange", r.X1 - 1.28f, 1.07f, kz0 + 0.5f, r.X1 - 0.52f, 1.48f, kz0 + 0.505f);
