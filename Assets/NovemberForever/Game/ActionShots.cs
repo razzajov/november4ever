@@ -166,8 +166,45 @@ namespace NovemberForever.Game
             }
             Free();
 
+            // Getting up and leaving: people seated at the diner at 12:30 whose day moves on by 13:45 walk out through the
+            // door on their own, with no warp. Each should cover ground and not stick at a seat, a table or the door.
+            yield return At(day + 1, 12 * 60 + 30);
+            var seatedAt1230 = game.Locals.Where(x => x.Visible && x.Seated).ToList();
+            var seatOf = seatedAt1230.ToDictionary(x => x, x => x.SeatNow);
+            g.Clock.SkipTo(day + 1, 13 * 60 + 45);
+            g.Tick();
+            var leaving = seatedAt1230.Where(x => g.Residents.WhereIs(x.Id).Place != x.DoingPlaceForChecks).ToList();
+            Log("=== leaving: " + leaving.Count + " of " + seatedAt1230.Count + " seated get up: " + string.Join(", ", leaving.Select(x => x.Id).ToArray()));
+            var leftFrom = leaving.ToDictionary(x => x, x => x.transform.position);
+            for (int sec = 1; sec <= 12; sec++)
+            {
+                yield return new WaitForSecondsRealtime(1f);
+                if (sec % 3 == 0)
+                    Log("  after " + sec + " s: " + string.Join(", ", leaving.Select(x => x.Id + " " + (x.transform.position - leftFrom[x]).magnitude.ToString("0.0") + " m" + (x.Seated ? " (seated)" : "") + (x.InConversation ? " (talking)" : "") + (x.Approaching ? " (approaching)" : "")).ToArray()));
+                if (sec == 6)
+                    foreach (var stuck in leaving.Where(x => (x.transform.position - leftFrom[x]).magnitude < 2f).Take(3))
+                    {
+                        Vector3 q = stuck.transform.position;
+                        var was = seatOf[stuck];
+                        Log("  stuck " + stuck.Id + " at " + q + " facing " + stuck.transform.eulerAngles.y.ToString("0") + "; its seat " + was.Kind + " at " + was.Position + ", get-on point " + was.Approach
+                            + "; on the navmesh " + UnityEngine.AI.NavMesh.SamplePosition(q, out UnityEngine.AI.NavMeshHit nh, 0.3f, UnityEngine.AI.NavMesh.AllAreas));
+                        yield return Look(q + Vector3.up * 1.9f - stuck.transform.forward * 2.6f + stuck.transform.right * 0.8f, q + Vector3.up * 0.8f);
+                        yield return Shot("stuck-" + stuck.Id);
+                    }
+                if (leaving.Count > 0 && (sec == 2 || sec == 5 || sec == 9))
+                {
+                    var a = leaving[0];
+                    Vector3 p = a.transform.position;
+                    yield return Look(p - a.transform.forward * 3.2f + a.transform.right * 1.2f + Vector3.up * 1.9f, p + Vector3.up * 0.9f);
+                    yield return Shot("leaving-" + a.Id + "-" + sec + "s");
+                }
+            }
+            foreach (var a in leaving)
+                Log("  " + a.Id + ": " + (a.Seated ? "STILL SEATED" : a.BodyNow) + ", " + (a.transform.position - leftFrom[a]).magnitude.ToString("0.0") + " m from the seat after 12 s, visible " + a.Visible + ", now heading for " + g.Residents.WhereIs(a.Id).Place);
+            Free();
+
             // The player sits on a bench and a bar stool, and gets up again, by day.
-            yield return At(day + 1, 11 * 60);
+            yield return At(day + 2, 11 * 60);
             var player = game.Player;
             foreach (var kind in new[] { "bench", "bar_stool", "seat:stool", "seat:booth_right" })
             {
@@ -214,26 +251,49 @@ namespace NovemberForever.Game
             Log("run start " + start + " yaw " + runYaw + (found ? "" : " (no clear stretch found)"));
             player.Teleport(start + Vector3.up * 0.2f, runYaw);
             yield return new WaitForSecondsRealtime(0.5f);
-            Vector3 from = player.transform.position;
-            float t0 = Time.time;
-            player.ScriptedBrisk = true;
-            player.ScriptedMove = new Vector2(0, 1);
-            for (int i = 0; i < 3; i++) { yield return new WaitForSecondsRealtime(0.45f); yield return Shot("player-run-" + (i + 1)); }
+            // Someone walks with the player, as when a conversation says walk_with: Rick, from the diner.
+            var with = game.Locals.FirstOrDefault(x => x.Id == "rick" && x.Visible && !x.Seated) ?? game.Locals.FirstOrDefault(x => x.Visible && !x.Seated && x.Def.Age >= 13);
+            if (with != null)
+            {
+                with.transform.position = player.transform.position + player.transform.right * 0.95f;
+                with.transform.rotation = player.transform.rotation;
+                with.InConversation = true;
+                with.MoveTag = "walk_with";
+                Log("walking with " + with.Id);
+            }
             var body = player.GetComponentInChildren<Animator>();
-            if (body != null) Log("player running: Running " + body.GetBool("Running") + ", speed " + body.GetFloat("Speed").ToString("0.0") + ", animator x" + body.speed.ToString("0.00")
-                + ", covered " + ((player.transform.position - from).magnitude / Mathf.Max(0.01f, Time.time - t0)).ToString("0.0") + " m/s");
-            from = player.transform.position; t0 = Time.time;
+            var withBody = with != null ? with.GetComponentInChildren<Animator>() : null;
+            player.ScriptedMove = new Vector2(0, 1);
+            // Walk, run (Shift), walk again: the run should start and stop cleanly, and the companion keep beside.
+            string[] legs = { "walk", "run", "walk" };
+            foreach (var leg in legs)
+            {
+                player.ScriptedBrisk = leg == "run";
+                Vector3 from = player.transform.position;
+                float t0 = Time.time;
+                for (int i = 0; i < 6; i++)
+                {
+                    yield return new WaitForSecondsRealtime(0.25f);
+                    string line = "  " + leg + " t+" + (Time.time - t0).ToString("0.00") + ": player Running " + body.GetBool("Running") + " speed " + body.GetFloat("Speed").ToString("0.0") + " x" + body.speed.ToString("0.00");
+                    if (with != null)
+                    {
+                        Vector3 beside = player.transform.position + player.transform.right * 0.95f;
+                        line += "; " + with.Id + " " + Vector3.Distance(with.transform.position, beside).ToString("0.00") + " m off beside, Running " + withBody.GetBool("Running") + " speed " + withBody.GetFloat("Speed").ToString("0.0");
+                    }
+                    Log(line);
+                    if (i % 2 == 1) yield return Shot("player-" + leg + "-" + (i / 2 + 1));
+                }
+                Log("player " + leg + ": covered " + ((player.transform.position - from).magnitude / Mathf.Max(0.01f, Time.time - t0)).ToString("0.0") + " m/s");
+            }
             player.ScriptedBrisk = false;
-            for (int i = 0; i < 2; i++) { yield return new WaitForSecondsRealtime(0.6f); yield return Shot("player-walk-" + (i + 1)); }
-            if (body != null) Log("player walking: Running " + body.GetBool("Running") + ", speed " + body.GetFloat("Speed").ToString("0.0") + ", animator x" + body.speed.ToString("0.00")
-                + ", covered " + ((player.transform.position - from).magnitude / Mathf.Max(0.01f, Time.time - t0)).ToString("0.0") + " m/s");
+            if (with != null) { with.InConversation = false; with.MoveTag = "stop"; }
             player.ScriptedMove = null;
 
             // A child runs when there is far to go: put Cody well away from where he is going and watch.
             var cody = game.Locals.FirstOrDefault(a => a.Id == "cody");
             if (cody != null)
             {
-                yield return At(day + 1, 15 * 60 + 30);
+                yield return At(day + 2, 15 * 60 + 30);
                 Vector3 spot;
                 if (cody.Visible && game.StandSpot(g.Residents.WhereIs("cody").Place, out spot))
                 {
@@ -250,7 +310,7 @@ namespace NovemberForever.Game
                         yield return Shot("cody-run-" + (i + 1));
                     }
                 }
-                else Log("cody not visible at 15:30 day " + (day + 1));
+                else Log("cody not visible at 15:30 day " + (day + 2));
                 Free();
             }
             Log("DONE");
