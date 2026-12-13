@@ -5,7 +5,7 @@ laundromat: 5 anchors, back door at (-14.0, 12.8, 17.4)
   laundromat_machines at (-9.8, 12.8, 12.3) facing 90: camera clear
   laundromat_table at (-13.9, 12.8, 11.6) facing 270: camera clear
 hardware: 4 anchors, back door at (37.5, 12.8, 19.4)
-  hardware at (36.4, 12.8, 12.0) facing 90: camera pulled in to 0.82 m by Place_hardware
+  hardware at (36.6, 12.8, 12.0) facing 90: camera pulled in to 0.97 m by Place_hardware
   hardware_back at (46.8, 12.8, 17.8) facing 0: camera clear
-  hardware_counter at (38.6, 12.8, 11.1) facing 270: camera clear
+  hardware_counter at (38.9, 12.8, 11.1) facing 270: camera clear
   hardware_inside at (41.1, 12.8, 9.1) facing 0: camera pulled in to 1.44 m by Leaf_R
