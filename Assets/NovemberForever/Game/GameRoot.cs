@@ -232,7 +232,11 @@ namespace NovemberForever.Game
             }
             if (keys.tabKey.wasPressedThisFrame && !Typing) OpenPhone();
             if (keys.mKey.wasPressedThisFrame && !Typing) OpenMap();
-            if (keys.gKey.wasPressedThisFrame && !Typing && !Waiting && OwedToPartner() != null) OpenPay(OwedToPartner());
+            if (keys.gKey.wasPressedThisFrame && !Typing && !Waiting)
+            {
+                if (Carrying) OpenHands();
+                else if (OwedToPartner() != null) OpenPay(OwedToPartner());
+            }
             if (keys.f5Key.wasPressedThisFrame) { SaveNow(); Toast("Saved."); }
         }
 

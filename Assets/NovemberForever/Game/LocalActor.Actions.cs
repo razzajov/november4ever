@@ -55,7 +55,7 @@ namespace NovemberForever.Game
             var where = game.Session.Residents.WhereIs(Id);
             doingPlace = where.Place;
             forPlan = where.ForPlan;
-            doing = game.Session.Body.For(where.Activity, where.Place, where.Body, where.Hands);
+            doing = game.Session.Things.Held(Id, game.Session.Body.For(where.Activity, where.Place, where.Body, where.Hands));
         }
 
         /// <summary>
