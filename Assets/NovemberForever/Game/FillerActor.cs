@@ -212,7 +212,11 @@ namespace NovemberForever.Game
             if (Physics.Raycast(pos + Vector3.up * 1.5f, Vector3.down, out ground, 4f, ~0, QueryTriggerInteraction.Ignore) && ground.collider.GetComponentInParent<PlayerController>() == null)
                 pos.y = ground.point.y;
             else
+            {
                 pos.y = Mathf.MoveTowards(pos.y, next.y, speed * dt);
+                // A lawn has nothing to stand on that a ray can find. The town's own ground height keeps them out of a raised yard.
+                if (!NovemberForever.Town.TownTerrain.Flat) pos.y = Mathf.Max(pos.y, NovemberForever.Town.TownTerrain.Height(pos));
+            }
 
             transform.position = pos;
             Face(step, dt);
