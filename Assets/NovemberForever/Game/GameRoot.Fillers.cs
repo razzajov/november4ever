@@ -1,0 +1,246 @@
+using System.Collections.Generic;
+using NovemberForever.Sim;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace NovemberForever.Game
+{
+    /// <summary>
+    /// The rest of the town in the world. Sim.Fillers knows where all of them are at every minute; this
+    /// gives a body to the few who are near the camera and takes it away when they are not, so sixty
+    /// people cost a handful of walkers. They are not locals: the player cannot start a conversation
+    /// with one, the map and the observer do not list them, and no model is ever called for them.
+    /// </summary>
+    public sealed partial class GameRoot
+    {
+        public readonly List<FillerActor> FillerBodies = new List<FillerActor>();
+        FillerActor[] fillerBody;
+        readonly Dictionary<string, bool> fillerSpotKnown = new Dictionary<string, bool>();
+        readonly Dictionary<string, Vector3> fillerSpots = new Dictionary<string, Vector3>();
+        readonly Dictionary<string, Quaternion> fillerFacings = new Dictionary<string, Quaternion>();
+        float fillersCheckedAt = -10f, fillerSpokeAt = -10f;
+        double fillersClock = -1;
+
+        /// <summary>How close the camera must be, in metres, before someone already in view may simply appear. Nearer than this they wait until nobody is looking.</summary>
+        const float FillerPopRange = 22f;
+        const float FillerEarshot = 9f, FillerLineGap = 3.5f;
+
+        /// <summary>Raised for every line a filler says where it can be heard: their name and the line.</summary>
+        public event System.Action<string, string> FillerSpoke;
+
+        /// <summary>Whether the town has this anchor, for the scripted check.</summary>
+        public bool HasFillerSpot(string id) { Vector3 spot; return FillerSpot(id, out spot); }
+
+        void StartFillers()
+        {
+            var fillers = Session.Fillers;
+            if (fillers == null || fillers.Count == 0) return;
+            fillerBody = new FillerActor[fillers.Count];
+            // Walks take as long as the town is wide.
+            fillers.Distance = (a, b) =>
+            {
+                Vector3 pa, pb;
+                return FillerSpot(a, out pa) && FillerSpot(b, out pb) ? Vector3.Distance(pa, pb) : -1;
+            };
+            fillers.Forget();
+        }
+
+        /// <summary>Where an anchor is, for fillers. An anchor the town does not have is reported once and then nobody is sent there.</summary>
+        bool FillerSpot(string id, out Vector3 spot)
+        {
+            spot = Vector3.zero;
+            bool known;
+            if (id == null) return false;
+            if (fillerSpotKnown.TryGetValue(id, out known)) { if (known) spot = fillerSpots[id]; return known; }
+            known = HasAnchor(id);
+            if (!known && Session.World.Place(id) != null) known = StandSpot(id, out spot);
+            else if (known) spot = AnchorPosition(id);
+            fillerSpotKnown[id] = known;
+            if (!known) { Debug.LogWarning("[fillers] The town has no anchor called '" + id + "'. Fillers due there stay out of sight."); return false; }
+            fillerSpots[id] = spot;
+            var anchor = townAnchors != null ? townAnchors.Find(id) : null;
+            if (anchor != null) fillerFacings[id] = anchor.rotation;
+            return true;
+        }
+
+        /// <summary>People sharing a spot stand in a small ring round it, each on ground they can stand on.</summary>
+        Vector3 FillerPlace(Vector3 spot, int slot, int index)
+        {
+            float turn = (slot * 137.5f + index * 23f) * Mathf.Deg2Rad, reach = 0.55f + 0.28f * (slot % 4);
+            NavMeshHit hit;
+            Vector3 want = spot + new Vector3(Mathf.Cos(turn) * reach, 0, Mathf.Sin(turn) * reach);
+            if (NavMesh.SamplePosition(want, out hit, 1.2f, NavMesh.AllAreas)) return hit.position;
+            return NavMesh.SamplePosition(spot, out hit, 2f, NavMesh.AllAreas) ? hit.position : spot;
+        }
+
+        void UpdateFillers()
+        {
+            var fillers = Session.Fillers;
+            if (fillerBody == null || cam == null) return;
+            if (Time.unscaledTime - fillersCheckedAt < 0.25f) return;
+            fillersCheckedAt = Time.unscaledTime;
+
+            double now = Session.Clock.AbsMinute;
+            // After a sleep or a long wait everyone is somewhere else: start again, with nobody caught walking through a wall.
+            bool jumped = fillersClock < 0 || System.Math.Abs(now - fillersClock) > 10;
+            fillersClock = now;
+            if (jumped) ClearFillers();
+
+            Vector3 eye = cam.transform.position;
+            float show = fillers.Settings.ShowWithin, hide = fillers.Settings.HideBeyond;
+            for (int i = 0; i < fillerBody.Length; i++)
+            {
+                var step = fillers.At(i, now);
+                var body = fillerBody[i];
+                Vector3 spot;
+                if (step == null || !FillerSpot(step.Spot, out spot)) { if (body != null) RemoveFiller(i); continue; }
+
+                if (body != null)
+                {
+                    if (body.Step != step)
+                    {
+                        body.Step = step;
+                        body.Target = step.Visible ? FillerPlace(spot, step.Slot, i) : spot;
+                        body.HasFacing = step.Kind != "walk" && fillerFacings.TryGetValue(step.Spot, out body.Facing);
+                    }
+                    bool far = (body.transform.position - eye).sqrMagnitude > hide * hide;
+                    // Home, through the gate, onto the bus: gone once they have got there.
+                    if (far || (!step.Visible && body.Arrived)) RemoveFiller(i);
+                    continue;
+                }
+
+                if (!step.Visible || FillerBodies.Count >= fillers.Settings.MaxBodies) continue;
+                Vector3 at = FillerPlace(spot, step.Slot, i);
+                if (step.Kind == "walk")
+                {
+                    // Part of the way there already.
+                    Vector3 from;
+                    if (!FillerSpot(step.FromSpot, out from)) from = spot;
+                    float done = step.To > step.From ? Mathf.Clamp01((float)((now - step.From) / (step.To - step.From))) : 1f;
+                    NavMeshHit hit;
+                    Vector3 along = Vector3.Lerp(from, at, done);
+                    if (!NavMesh.SamplePosition(along, out hit, 6f, NavMesh.AllAreas)) continue;
+                    along = hit.position;
+                    if ((along - eye).sqrMagnitude > show * show) continue;
+                    if (!jumped && InView(along, eye)) continue;
+                    AddFiller(i, step, along, at);
+                }
+                else
+                {
+                    if ((at - eye).sqrMagnitude > show * show) continue;
+                    // Someone who has just come out of a door may appear at it. Anyone else waits until nobody is looking.
+                    bool justOut = now - step.From < 2;
+                    if (!jumped && !justOut && InView(at, eye)) continue;
+                    AddFiller(i, step, at, at);
+                }
+            }
+        }
+
+        /// <summary>Close enough and on screen, so that appearing there would be seen.</summary>
+        bool InView(Vector3 point, Vector3 eye)
+        {
+            if ((point - eye).sqrMagnitude > FillerPopRange * FillerPopRange) return false;
+            Vector3 v = cam.WorldToViewportPoint(point + Vector3.up);
+            return v.z > 0 && v.x > -0.05f && v.x < 1.05f && v.y > -0.05f && v.y < 1.05f;
+        }
+
+        void AddFiller(int i, FillerStep step, Vector3 at, Vector3 target)
+        {
+            var fillers = Session.Fillers;
+            var actor = new GameObject().AddComponent<FillerActor>();
+            actor.Init(this, i, fillers.Def(i), at);
+            actor.Step = step;
+            actor.Target = target;
+            actor.HasFacing = step.Kind != "walk" && fillerFacings.TryGetValue(step.Spot, out actor.Facing);
+            if (actor.HasFacing && step.Kind != "walk") actor.transform.rotation = actor.Facing;
+            // Nobody walks at quite the same pace.
+            actor.Pace = (float)fillers.Settings.Pace * (0.9f + 0.05f * (i % 6));
+            fillerBody[i] = actor;
+            FillerBodies.Add(actor);
+        }
+
+        void RemoveFiller(int i)
+        {
+            var actor = fillerBody[i];
+            if (actor == null) return;
+            fillerBody[i] = null;
+            FillerBodies.Remove(actor);
+            Destroy(actor.gameObject);
+        }
+
+        void ClearFillers()
+        {
+            if (fillerBody == null) return;
+            for (int i = 0; i < fillerBody.Length; i++) RemoveFiller(i);
+        }
+
+        /// <summary>The nearest filler body within the player's reach, or null.</summary>
+        public FillerActor NearestFiller()
+        {
+            FillerActor best = null;
+            float bestGap = TalkRange;
+            foreach (var actor in FillerBodies)
+            {
+                float gap = Vector3.Distance(Player.transform.position, actor.transform.position);
+                if (gap < bestGap) { bestGap = gap; best = actor; }
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// The player tried to talk to one of them. They turn, say their one line, and that is the whole of it:
+        /// no text box opens and nothing is remembered.
+        /// </summary>
+        public void SpeakToFiller(FillerActor actor)
+        {
+            actor.LookAt(Player.transform.position, 2.5f);
+            string line = Session.Fillers.BrushOff(actor.Index, Session.Clock.AbsMinute);
+            ShowSubtitle(actor.Def.Name, line, false);
+            fillerSpokeAt = Time.unscaledTime;
+            if (FillerSpoke != null) FillerSpoke(actor.Def.Name, line);
+        }
+
+        /// <summary>A filler says something out loud. It is only put on screen when it is in earshot and nobody with more to say is talking.</summary>
+        public void FillerSays(FillerActor actor, string line)
+        {
+            if (string.IsNullOrEmpty(line) || sleeping) return;
+            if (Partner != null || Greeter != null || Typing || Waiting) return;
+            if (Time.unscaledTime - fillerSpokeAt < FillerLineGap) return;
+            if (subtitleLine != null && Time.unscaledTime < subtitleUntil) return;
+            if (Vector3.Distance(ListenPoint, actor.transform.position) > FillerEarshot) return;
+            fillerSpokeAt = Time.unscaledTime;
+            ShowSubtitle(actor.Def.Name, line, false);
+            if (FillerSpoke != null) FillerSpoke(actor.Def.Name, line);
+        }
+
+        /// <summary>
+        /// Who a filler is passing: the player, a local in view or another filler, whichever is nearest within range.
+        /// id is what the filler's "knows" list goes by ("player", a local's id, a filler's id); called is their first name.
+        /// </summary>
+        public bool NearestPerson(FillerActor self, float range, out string id, out string called, out Vector3 where)
+        {
+            id = called = null;
+            where = Vector3.zero;
+            float best = range * range;
+            Vector3 me = self.transform.position;
+            if (!Observing && Player != null)
+            {
+                float d = (Player.transform.position - me).sqrMagnitude;
+                if (d < best) { best = d; id = "player"; called = Session.Player != null ? Session.Player.Name : null; where = Player.transform.position; }
+            }
+            foreach (var local in Locals)
+            {
+                if (!local.Visible) continue;
+                float d = (local.transform.position - me).sqrMagnitude;
+                if (d < best) { best = d; id = local.Id; called = local.Def.Name; where = local.transform.position; }
+            }
+            foreach (var other in FillerBodies)
+            {
+                if (other == self) continue;
+                float d = (other.transform.position - me).sqrMagnitude;
+                if (d < best) { best = d; id = other.Def.Id; called = other.Def.Name; where = other.transform.position; }
+            }
+            return id != null;
+        }
+    }
+}

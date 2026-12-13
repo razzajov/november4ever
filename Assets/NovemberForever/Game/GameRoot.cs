@@ -48,7 +48,7 @@ namespace NovemberForever.Game
         IEnumerator Start()
         {
             Application.runInBackground = true;
-            bool autoplay = Arg("-nf-autoplay");
+            bool autoplay = Arg("-nf-autoplay") || Arg("-nf-fillershots");
             string dataDir = Path.Combine(Application.streamingAssetsPath, "Data");
             // A build that sits inside the project reads the project's own data files, so edits made
             // there (by hand or in the Brain Editor) reach the game without a rebuild.
@@ -179,8 +179,11 @@ namespace NovemberForever.Game
                 Locals.Add(actor);
             }
 
+            StartFillers();
+
             Ready = true;
-            if (autoplay) gameObject.AddComponent<Autoplay>().Run(this);
+            if (Arg("-nf-fillershots")) gameObject.AddComponent<FillerShots>().Run(this);
+            else if (autoplay) gameObject.AddComponent<Autoplay>().Run(this);
         }
 
         void Update()
@@ -194,10 +197,11 @@ namespace NovemberForever.Game
 
             UpdateLife();
             UpdateDoors();
+            if (!sleeping) UpdateFillers();
 
             Player.InputEnabled = !Observing && !Typing && !menuOpen && !sleeping && WaitPlace == null && !ListOpen && !PhoneOpen && !MapOpen && payDue == null;
             Player.Coast = Typing;
-            if (GetComponent<Autoplay>() == null)
+            if (GetComponent<Autoplay>() == null && GetComponent<FillerShots>() == null)
                 Cursor.lockState = Player.InputEnabled || (Observing && !MapOpen && !menuOpen) ? CursorLockMode.Locked : CursorLockMode.None;
 
             if (Partner != null && !sleeping)
@@ -288,6 +292,9 @@ namespace NovemberForever.Game
             if (Partner != null || Waiting || sleeping) return;
             var near = NearestLocal();
             if (near != null) { BeginConversation(near); return; }
+            // One of the rest of the town: one line back, and no conversation.
+            var filler = NearestFiller();
+            if (filler != null) { SpeakToFiller(filler); return; }
             if (HasPlaceMenu()) { OpenPlaceMenu(); return; }
             if (NearHome()) { StartCoroutine(SleepRoutine()); return; }
             var spot = NearWaitSpot();
