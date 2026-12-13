@@ -49,6 +49,8 @@ namespace NovemberForever.Sim
         public TownLife Town;
         /// <summary>The observer's feed: what the town does and how moods move, for watching. Reads only.</summary>
         public TownWatch Watch;
+        /// <summary>How written activities become sitting, lying, leaning and things in the hand. Never null once loaded.</summary>
+        public BodyActionSettings Body = new BodyActionSettings();
         /// <summary>Counts every model call, for the debug view. Wraps whichever client is in use.</summary>
         public LlmMeter Meter;
         /// <summary>
@@ -56,6 +58,15 @@ namespace NovemberForever.Sim
         /// keeps it up to date; waiting and working set it themselves.
         /// </summary>
         public string PlayerPlace;
+        /// <summary>Why body_actions.json could not be read, or null.</summary>
+        public string BodyProblem;
+
+        /// <summary>What a local's body is doing right now, from where their day has them and what they are doing there.</summary>
+        public Doing DoingOf(string localId)
+        {
+            var where = Residents.WhereIs(localId);
+            return Body.For(where.Activity, where.Place, where.Body, where.Hands);
+        }
 
         /// <summary>The life name that means "no life: play the placeholder in player.json".</summary>
         public const string NoLife = "none";
@@ -119,6 +130,9 @@ namespace NovemberForever.Sim
             g.Town = new TownLife(g, TownLifeSettings.Load(dataDir, out townProblem));
             g.Town.Happened += e => g.Residents.NoteTown(e.Text);
             g.Watch = new TownWatch(g);
+            string bodyProblem;
+            g.Body = BodyActionSettings.Load(dataDir, out bodyProblem);
+            g.BodyProblem = bodyProblem;
             if (g.Life != null) g.StartLife();
 
             if (llm == null)

@@ -1,9 +1,11 @@
+using NovemberForever.Sim;
+using NovemberForever.Town;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace NovemberForever.Game
 {
-    /// <summary>Grey-box player: a capsule that walks, with the camera over its shoulder.</summary>
+    /// <summary>The player's body: walks, runs with Shift held, and sits where there is a seat. The camera is over its shoulder.</summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerController : MonoBehaviour
     {
@@ -27,17 +29,68 @@ namespace NovemberForever.Game
         public bool IsWalking { get; private set; }
         public float LastWalkTime { get; private set; } = -100f;
 
+        /// <summary>The seat the player is on, or null when on their feet.</summary>
+        public TownSeats.Seat Seat { get; private set; }
+        public bool Seated { get { return Seat != null; } }
+
         CharacterController body;
         Vector3 lastMove;
         float fall;
+        BodyHold hold;
+        Animator heldFor;
 
         void Awake()
         {
             body = GetComponent<CharacterController>();
         }
 
+        /// <summary>Take a seat. The game has already claimed it for the player.</summary>
+        public void SitDown(TownSeats.Seat seat)
+        {
+            if (seat == null) return;
+            LeaveSeat();
+            Seat = seat;
+            body.enabled = false;
+            lastMove = Vector3.zero;
+            IsWalking = false;
+        }
+
+        /// <summary>Get up, onto the floor beside the seat.</summary>
+        public void StandUp()
+        {
+            if (Seat == null) return;
+            Vector3 at = Seat.Approach + Vector3.up * 0.1f;
+            float yaw = Seat.Rotation.eulerAngles.y;
+            LeaveSeat();
+            body.enabled = false;
+            transform.position = at;
+            transform.rotation = Quaternion.Euler(0, yaw, 0);
+            body.enabled = true;
+        }
+
+        void LeaveSeat()
+        {
+            if (Seat == null) return;
+            if (Seat.Occupant == this) Seat.Occupant = null;
+            Seat = null;
+            if (hold != null) hold.Release();
+            body.enabled = true;
+        }
+
+        BodyHold Hold()
+        {
+            if (hold == null || heldFor != Body) { hold = Body != null ? new BodyHold(Body) : null; heldFor = Body; }
+            return hold;
+        }
+
+        void LateUpdate()
+        {
+            if (Seat != null && Hold() != null) hold.Seat(Seat);
+        }
+
         public void Teleport(Vector3 position, float yaw)
         {
+            LeaveSeat();
             body.enabled = false;
             transform.position = position;
             body.enabled = true;
@@ -56,6 +109,24 @@ namespace NovemberForever.Game
                 Vector2 delta = mouse.delta.ReadValue();
                 Yaw += delta.x * MouseSensitivity;
                 Pitch = Mathf.Clamp(Pitch - delta.y * MouseSensitivity, -15f, 40f);
+            }
+
+            if (Seat != null)
+            {
+                // Seated: stay put until a step is asked for. Looking around stays free.
+                bool step = InputEnabled && (ScriptedMove.HasValue ? ScriptedMove.Value.sqrMagnitude > 0.01f
+                    : keys != null && (keys.wKey.wasPressedThisFrame || keys.sKey.wasPressedThisFrame || keys.aKey.wasPressedThisFrame || keys.dKey.wasPressedThisFrame
+                        || keys.upArrowKey.wasPressedThisFrame || keys.downArrowKey.wasPressedThisFrame || keys.leftArrowKey.wasPressedThisFrame || keys.rightArrowKey.wasPressedThisFrame));
+                if (step) StandUp();
+                else
+                {
+                    IsWalking = false;
+                    transform.position = Vector3.MoveTowards(transform.position, Seat.Position, 2.5f * Time.deltaTime);
+                    transform.rotation = Quaternion.Slerp(transform.rotation, Seat.Rotation, 1f - Mathf.Exp(-10f * Time.deltaTime));
+                    speedShown = 0f;
+                    BodyAnimation.Drive(Body, 0f, false, Seat.Pose, BodyActions.NoHands);
+                    return;
+                }
             }
 
             Vector3 move;

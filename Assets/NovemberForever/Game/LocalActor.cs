@@ -9,7 +9,7 @@ namespace NovemberForever.Game
     /// walks it there, and during a conversation follows the movement tag.
     /// Uses the character prefab at Resources/Characters/&lt;id&gt; when there is one, else a capsule.
     /// </summary>
-    public sealed class LocalActor : MonoBehaviour
+    public sealed partial class LocalActor : MonoBehaviour
     {
         public string Id;
         public LocalDef Def;
@@ -75,6 +75,7 @@ namespace NovemberForever.Game
             AttachProp(def.Prop);
             renderers = GetComponentsInChildren<Renderer>();
             path = new NavMeshPath();
+            InitActions();
         }
 
         /// <summary>
@@ -123,6 +124,7 @@ namespace NovemberForever.Game
             transform.position = ScheduleTarget(out placeVisible);
             SetVisible(placeVisible);
             pathAge = 99f;
+            SettleAction(placeVisible);
         }
 
         void Update()
@@ -139,7 +141,12 @@ namespace NovemberForever.Game
                 playerSpeed = Mathf.Lerp(playerSpeed, v, 1f - Mathf.Exp(-8f * dt));
             }
 
-            if (InConversation)
+            if (InConversation || Approaching) leaning = false;
+            if (UpdateSeated(dt))
+            {
+                // In a seat or a bed: they stay in it, and talk from it.
+            }
+            else if (InConversation)
             {
                 SetVisible(true);
                 Vector3 toPlayer = player.position - transform.position;
@@ -181,20 +188,21 @@ namespace NovemberForever.Game
                 Vector3 target = ScheduleTarget(out placeVisible);
                 if (Stance == "avoid" && placeVisible) target = KeepAway(target, player.position);
                 else hasAwaySpot = false;
+                target = ActionTarget(target, placeVisible);   // a seat or a wall, when that is what they are here for
                 // Measured flat: a spot whose height is off the ground by a little must still count as reached.
                 float gap = Flat(target - transform.position).magnitude;
                 if (gap > 0.3f)
                 {
                     SetVisible(true);
-                    MoveToward(target, WalkSpeed * MoodPace, dt);
+                    MoveToward(target, PaceTo(gap), dt);
                 }
                 else if (!placeVisible) SetVisible(false);
-                else Glance(player.position, dt);
+                else if (!ArriveAction(dt)) Glance(player.position, dt);
             }
 
             float moved = dt > 0 ? Vector3.Distance(before, transform.position) / dt : 0;
             speedNow = Mathf.Lerp(speedNow, moved, 1f - Mathf.Exp(-8f * dt));
-            BodyAnimation.Drive(animator, speedNow, InConversation);
+            DriveBody(speedNow);
         }
 
         /// <summary>

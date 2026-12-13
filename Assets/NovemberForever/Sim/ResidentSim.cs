@@ -11,6 +11,8 @@ namespace NovemberForever.Sim
         /// <summary>True when the local is here because of a plan with the player.</summary>
         public bool ForPlan;
         public List<string> Happening;
+        /// <summary>What the schedule block says outright about the body and the hands, when it does. See BodyActions.</summary>
+        public string Body, Hands;
     }
 
     public class PlanProposal
@@ -92,7 +94,7 @@ namespace NovemberForever.Sim
             }
 
             var block = BlockAt(def, GameClock.MinuteOf(abs));
-            if (block != null) return new Whereabouts { Place = block.Place, Activity = block.Activity, Fixed = block.Fixed, Happening = block.Happening };
+            if (block != null) return new Whereabouts { Place = block.Place, Activity = block.Activity, Fixed = block.Fixed, Happening = block.Happening, Body = block.Body, Hands = block.Hands };
             return new Whereabouts { Place = def.Home, Activity = "at home" };
         }
 

@@ -289,6 +289,9 @@ namespace NovemberForever.Game
             if (HasPlaceMenu()) { OpenPlaceMenu(); return; }
             if (NearHome()) { StartCoroutine(SleepRoutine()); return; }
             var spot = NearWaitSpot();
+            // On a seat already: E waits where that means something, and otherwise gets up. On foot: sit first.
+            if (Player.Seated) { if (spot != null) OpenWait(spot); else Player.StandUp(); return; }
+            if (SitDown()) return;
             if (spot != null) OpenWait(spot);
         }
 

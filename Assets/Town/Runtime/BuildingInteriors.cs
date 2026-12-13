@@ -255,6 +255,7 @@ namespace NovemberForever.Town
             {
                 if (x < r.Door + 1.5f && x + 1.9f > r.Door - 1.5f) continue;
                 Booth(r.Mb, x, r.Z1);
+                BuildingBuilder.BoothSeats(r.Props, x, r.Z1);
                 if (!anchored) { r.Anchor(r.P.Id + "_booth", x + 0.95f, r.Z1 - 1.9f, 0); anchored = true; }
             }
         }

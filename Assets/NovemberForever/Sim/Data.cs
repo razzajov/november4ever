@@ -179,6 +179,10 @@ namespace NovemberForever.Sim
         public bool Fixed;
         /// <summary>Small things going on around the local during this block. One is picked per conversation to give them something to talk about.</summary>
         public List<string> Happening = new List<string>();
+        /// <summary>What their body does here, said outright: "stand", "sit", "lie" or "lean". Left out, body_actions.json works it out from the activity.</summary>
+        public string Body;
+        /// <summary>What their hands do here, said outright: "smoke", "drink", "eat", "phone", "read", "carry" or "none". Left out, worked out the same way.</summary>
+        public string Hands;
     }
 
     // ---- State: changes during play and is saved. ----
