@@ -1087,7 +1087,7 @@ namespace NovemberForever.Town
                 foreach (float o in new[] { -1.05f, 1.05f })
                     r.Prop("waiting_chairs", x, bm + o, 90);
             r.Anchor(p.Id + "_board", hx1 + 1.0f, bm + 1.0f, 90);
-            r.Anchor(p.Id + "_vault", vd + 0.6f, zB + 1.4f, 180);       // at the vault door, where a deed is pulled
+            r.Anchor(p.Id + "_vault", vd + vw + 0.9f, zB + 1.7f, 215);   // past the swung door, looking in at the deed books
             WindowSills(r);
             foreach (var w in FrontGlass(r)) Radiator(r, w.x + 0.1f, w.y - 0.1f, r.Z1, -1f);
 
