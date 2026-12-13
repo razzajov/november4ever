@@ -23,7 +23,11 @@ namespace NovemberForever.Town
                     if (DataAreaRect(a, out inner)) { _areaRects[a.Id] = inner; AddBlock(inner, BArea); }
                     continue;
                 }
-                if (a.Walkable) r = Snap(r, a.Kind == "park" ? 30f : 12f);
+                // In data mode the lots file gives the rectangle, already stretched to the sidewalks where it should be
+                // and cleared of lots; the grid's own Snap knows only the straight streets.
+                Rect given;
+                if (DataStreets && DataAreaRect(a, out given)) r = given;
+                else if (a.Walkable) r = Snap(r, a.Kind == "park" ? 30f : 12f);
                 _areaRects[a.Id] = r;
                 switch (a.Kind)
                 {
@@ -138,7 +142,7 @@ namespace NovemberForever.Town
             float gx = a.Gates.Count > 0 ? a.Gates[0][0] : r.center.x, gz = r.center.y;
             AddZone(Rect.MinMaxRect(gx - 1.5f, r.yMin, gx + 1.5f, r.yMax), Path);
             AddZone(Rect.MinMaxRect(r.xMin, gz - 1.5f, r.xMax, gz + 1.5f), Path);
-            FenceRect(r, 1.1f, "metal_dark", new List<Rect> { Around(gx, r.yMin, 2.2f), Around(gx, r.yMax, 2.2f), Around(r.xMin, gz, 2.2f), Around(r.xMax, gz, 2.2f) });
+            FenceRect(r, 1.1f, "metal_green", new List<Rect> { Around(gx, r.yMin, 2.2f), Around(gx, r.yMax, 2.2f), Around(r.xMin, gz, 2.2f), Around(r.xMax, gz, 2.2f) });
 
             var court = Rect.MinMaxRect(o.xMin + 4f, o.yMin + 5f, o.xMin + 19f, Mathf.Min(o.yMin + 33f, gz - 4f));
             AddZone(court, Yard);

@@ -656,6 +656,29 @@ def fit_to_layout(plan):
                       and Polygon(it["geom"]).buffer(0).intersection(roads).area < 0.2]
         lots.append(l)
     print("  narrow arms trimmed off %d lots (%s)" % (len(trimmed), ", ".join(trimmed)))
+    # The park, the back lot and the gate paths are walked on; a lot's ground over them is not walkable and shuts
+    # them off from the street. Every lot, named ones too, gives that ground up.
+    from build_streets import kept_clear
+    clear = unary_union(kept_clear(dict(plan, lots=lots), layout))
+    cut, gone = [], []
+    for i, l in enumerate(lots):
+        P = Polygon(l["outline"]).buffer(0)
+        if P.intersection(clear).area < 2.0:
+            continue
+        rest = P.difference(clear.buffer(0.05, join_style=2))
+        pieces = [g for g in getattr(rest, "geoms", [rest]) if g.geom_type == "Polygon" and not g.is_empty]
+        big = max(pieces, key=lambda g: g.area) if pieces else None
+        if big is None or big.area < 40 or big.area < 0.3 * P.area:
+            gone.append(l["id"]); lots[i] = None; continue
+        l = json.loads(json.dumps(l))
+        l["outline"] = [[r2(x), r2(z)] for x, z in big.simplify(0.05).exterior.coords[:-1]]
+        b = l.get("building")
+        if b and Polygon(b["footprint"]).buffer(0).intersection(clear).area > 1.0:
+            l["building"] = None; l["vacant"] = True
+        l["items"] = [it for it in l.get("items", []) if big.contains(Polygon(it["geom"]).buffer(0).centroid)]
+        lots[i] = l; cut.append(l["id"])
+    lots = [l for l in lots if l is not None]
+    print("  kept off the walked areas: %d lots cut (%s), %d gone (%s)" % (len(cut), ", ".join(cut), len(gone), ", ".join(gone)))
     plan = dict(plan, lots=lots, trees=[t for t in plan["trees"] if not roads.contains(Point(t["x"], t["z"]))])
     print("  fitted to the layout's streets: %d lots shaved, %d houses set back off it, %d houses standing in a street not built, %d lots gone (%s)"
           % (shaved, set_back[0], cleared, len(dropped), ", ".join(dropped)))

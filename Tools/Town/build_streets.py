@@ -156,14 +156,10 @@ def inscribed_rect(poly, step=2.0):
     return [R2(v) for v in best] if best else None
 
 
-def build_streets(plan, layout, lots_out, door_ways, lots_out_alleys=()):
-    curb = layout.get("curb_height", 0.15)
-    lot_y = curb - 0.03
+def street_shapes(plan, layout):
+    """The centre lines (run on past the exits into the fog), half widths, road, full sidewalk band and sidewalk."""
     overrun = layout.get("overrun", 120)
-    rng = random.Random(1108)
     streets = [s for s in plan["streets"] if len(s.get("points", [])) >= 2]
-
-    # ---- Centre lines, run on past the exits into the fog ----
     centre = {}
     for s in streets:
         pts = [tuple(p) for p in s["points"]]
@@ -186,21 +182,94 @@ def build_streets(plan, layout, lots_out, door_ways, lots_out_alleys=()):
                              for s in streets if widths[s["id"]][1] > 0])
     walk_full = walk_full.buffer(1.0, join_style=1).buffer(-1.0, join_style=1)
     walk = walk_full.difference(road)
+    return streets, centre, widths, road, walk_full, walk
+
+
+def walkable_grid_rects(plan, layout, walk_full=None):
+    """The rectangles the generator grounds walkable areas on (park, back lot, car parks), stretched to the sidewalks
+    as its Snap does. Nothing else may lie on them: a lot's ground there is not walkable and would close them off."""
+    if walk_full is None:
+        walk_full = street_shapes(plan, layout)[4]
+    layout_areas = {a["id"]: a for a in layout.get("areas", [])}
+    out = {}
+    for a in plan["areas"]:
+        o = a.get("outline")
+        if not o or len(o) < 3 or not (a["kind"] in GRID_AREAS or a["id"] in GRID_AREA_IDS):
+            continue
+        r = list(Polygon(o).buffer(0).bounds)
+        if layout_areas.get(a["id"], {}).get("walkable"):
+            # The park keeps the plan's own railings, with its gates walked to (gate_paths): stretched to the far
+            # sidewalks it would swallow the houses and verges round it.
+            if a["kind"] != "park":
+                r = snap(r, walk_full, 12.0)
+            out[a["id"]] = box(*r)
+    return out
+
+
+def gate_paths(plan, layout, walk=None, road=None):
+    """A walkable path from each gate of a walkable area out to the sidewalk, where the area's own ground stops short
+    of the street (the cemetery lies up the hill behind its gate on Ridge)."""
+    if walk is None or road is None:
+        _, _, _, road, _, walk = street_shapes(plan, layout)
+    outlines = {a["id"]: Polygon(a["outline"]).buffer(0) for a in plan["areas"] if len(a.get("outline") or []) >= 3}
+    out = {}
+    for a in layout.get("areas", []):
+        P = outlines.get(a["id"])
+        if P is None or not a.get("walkable") or not a.get("gates"):
+            continue
+        if a.get("kind") in GRID_AREAS or a["id"] in GRID_AREA_IDS:
+            P = box(*P.bounds)                                   # the generator rails the rectangle round it
+        paths = []
+        for gx, gz in a["gates"]:
+            g = Point(gx, gz)
+            if P.buffer(-1.0).contains(g) or g.distance(walk) > 12.0:
+                continue                                         # a gate onto back yards: no path is cut through them
+            s0 = nearest_points(g, walk)[1]
+            # Straight on from the sidewalk through the gate, as a path is laid; across to the nearest edge if that misses.
+            r0 = nearest_points(g, road)[1]                      # away from the road, through the gate
+            dx, dz = gx - r0.x, gz - r0.y
+            dl = math.hypot(dx, dz)
+            e = None
+            if dl > 0.3 and g.distance(e0 := nearest_points(g, P.buffer(-1.5))[1]) < 60:
+                ray = LineString([(gx, gz), (gx + dx / dl * 120, gz + dz / dl * 120)]).intersection(P.buffer(-1.5))
+                if not ray.is_empty:
+                    e = min((Point(c) for gg in getattr(ray, "geoms", [ray]) for c in gg.coords), key=g.distance)
+            if e is None:
+                e = nearest_points(g, P.buffer(-1.5))[1]
+            pts = [(s0.x, s0.y)] + ([(gx, gz)] if g.distance(s0) > 0.5 and g.distance(e) > 0.5 else []) + [(e.x, e.y)]
+            paths.append(LineString(pts).buffer(1.3, cap_style=2, join_style=2))
+        if paths:
+            out[a["id"]] = unary_union(paths)
+    return out
+
+
+def kept_clear(plan, layout):
+    """Ground no lot may lie on: the walkable grid rectangles and the gate paths."""
+    _, _, _, road, walk_full, walk = street_shapes(plan, layout)
+    return list(walkable_grid_rects(plan, layout, walk_full).values()) + list(gate_paths(plan, layout, walk, road).values())
+
+
+def build_streets(plan, layout, lots_out, door_ways, lots_out_alleys=()):
+    curb = layout.get("curb_height", 0.15)
+    lot_y = curb - 0.03
+    rng = random.Random(1108)
+
+    streets, centre, widths, road, walk_full, walk = street_shapes(plan, layout)
     streetscape = unary_union([road, walk])
 
     # ---- Areas ----
     layout_areas = {a["id"]: a for a in layout.get("areas", [])}
     area_ground, area_rects, grid_rects = [], {}, []
+    grid = walkable_grid_rects(plan, layout, walk_full)
     for a in plan["areas"]:
         o = a.get("outline")
         if not o or len(o) < 3:
             continue
         P = Polygon(o).buffer(0)
         if a["kind"] in GRID_AREAS or a["id"] in GRID_AREA_IDS:
-            r = list(P.bounds)
-            if layout_areas.get(a["id"], {}).get("walkable"):
-                r = snap(r, walk_full, 30.0 if a["kind"] == "park" else 12.0)   # as the generator stretches it to the sidewalks
-            grid_rects.append(box(*r))
+            g = grid.get(a["id"]) or box(*P.bounds)
+            grid_rects.append(g)
+            area_rects[a["id"]] = [R2(v) for v in g.bounds]
             continue
         mat, y = AREA_GROUND.get(a["kind"], ("rough_grass", None))
         area_rects[a["id"]] = inscribed_rect(P.difference(streetscape.buffer(1.0)) if a["kind"] != "water" else P)
@@ -232,7 +301,9 @@ def build_streets(plan, layout, lots_out, door_ways, lots_out_alleys=()):
         fx, fz = p["facing"]; fl = math.hypot(fx, fz) or 1.0
         fx, fz = fx / fl, fz / fl
         cx, cz = p["center"]; dx, dz = p["door"]
-        k = (dx - cx) * fx + (dz - cz) * fz
+        # The game stands the building on its footprint's front edge (PlanFrame), not on the door, which may sit
+        # on a step a metre out from it; the hole follows the building.
+        k = max((x - cx) * fx + (z - cz) * fz for x, z in p["footprint"])
         mx, mz = cx + fx * k, cz + fz * k                       # the middle of the front
         tx, tz = -fz, fx
         hw, dp = q.get("frontage", 14) / 2, q.get("depth", 10)
@@ -245,6 +316,10 @@ def build_streets(plan, layout, lots_out, door_ways, lots_out_alleys=()):
         g = LineString(a["points"]).buffer(a["width"] / 2 + 0.25, cap_style=2).difference(streetscape)
         mat = "asphalt_old" if a.get("surface") == "patched_asphalt" else "gravel"
         alley_ground[mat] = unary_union([alley_ground[mat], g]) if mat in alley_ground else g
+    paths = gate_paths(plan, layout, walk, road)
+    for aid, g in paths.items():
+        g = g.difference(claimed)
+        alley_ground["gravel"] = unary_union([alley_ground["gravel"], g]) if "gravel" in alley_ground else g
     alleys_u = unary_union(list(alley_ground.values())) if alley_ground else Polygon()
     land = world.difference(claimed).difference(alleys_u).difference(unary_union(enter) if enter else Polygon())
 

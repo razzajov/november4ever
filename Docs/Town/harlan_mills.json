@@ -4333,12 +4333,12 @@
    "note": "Chained gates at the west end of Mill Street. The end of Nadia's daily run.",
    "enterable": false,
    "center": [
-    -326.76,
-    -4.05
+    -325.57,
+    -3.88
    ],
    "door": [
-    -326.76,
-    -4.05
+    -325.57,
+    -3.88
    ],
    "facing": [
     0.138,
@@ -6132,7 +6132,7 @@
      175
     ]
    ],
-   "walkable": false,
+   "walkable": true,
    "anchor": "rail_yard",
    "contents": [
     "six sidings fanning off the mainline",
