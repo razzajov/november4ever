@@ -148,10 +148,99 @@ namespace NovemberForever.Game
                     yield return Shot(view.Label + "_spoken_to");
                 }
             }
+            yield return Homecoming(day + 2);
             log.WriteLine("Model calls: " + game.Session.Meter.Calls);
             log.WriteLine("done");
             log.Close();
             Application.Quit();
+        }
+
+        /// <summary>
+        /// One person with a house, watched from their own street: out of the front door in the morning, and
+        /// back in through it later. The door must swallow them: a body left standing on the step is a fault.
+        /// </summary>
+        IEnumerator Homecoming(int day)
+        {
+            var fillers = game.Session.Fillers;
+            int housed = 0, found = 0;
+            for (int i = 0; i < fillers.Count; i++)
+            {
+                Vector3 at;
+                if (fillers.HomeOf(i) == null) continue;
+                housed++;
+                if (game.FillerSpotAt(fillers.Def(i).Home, out at)) found++;
+            }
+            log.WriteLine("--- homes: " + housed + " of " + fillers.Count + " have a house, " + found + " of those doorsteps found in the town");
+
+            int shown = 0;
+            for (int i = 0; i < fillers.Count && shown < 2; i++)
+            {
+                var house = fillers.HomeOf(i);
+                if (house == null) continue;
+                FillerStep leave = null, back = null;
+                var steps = fillers.Day(i, day);
+                for (int k = 0; k < steps.Count; k++)
+                {
+                    var s = steps[k];
+                    if (s.Kind != "walk") continue;
+                    double minute = GameClock.MinuteOf(s.From);
+                    if (leave == null && !s.Home && s.FromSpot == fillers.Def(i).Home && minute >= 7 * 60 && minute <= 16 * 60) leave = s;
+                    if (leave != null && s.Home && s.To - s.From >= 3) { back = s; break; }
+                }
+                if (leave == null || back == null) continue;
+                shown++;
+
+                Vector3 step;
+                game.FillerSpotAt(fillers.Def(i).Home, out step);
+                // Stood out in front of the house and a little to one side, looking at the door.
+                Quaternion front = Quaternion.Euler(0, house.Yaw, 0);
+                Vector3 stand = step + front * new Vector3(3.5f, 0, 8f);
+                UnityEngine.AI.NavMeshHit ground;
+                if (UnityEngine.AI.NavMesh.SamplePosition(stand, out ground, 10f, UnityEngine.AI.NavMesh.AllAreas)) stand = ground.position;
+                Vector3 to = step - stand; to.y = 0;
+                float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+                string who = fillers.Def(i).Name + " (" + fillers.Def(i).Home + (house.Household.Length > 0 ? ", " + house.Household : "") + ")";
+
+                // Out of the door.
+                game.Session.Clock.SkipTo(GameClock.DayOf(leave.From - 1), GameClock.MinuteOf(leave.From - 1));
+                game.Session.Tick();
+                game.Player.Teleport(stand + Vector3.up * 0.2f, yaw);
+                log.WriteLine("--- leaving_home  " + who + "  " + game.Session.Clock.Label + ", standing " + to.magnitude.ToString("0.0") + " m from the step");
+                float began = Time.realtimeSinceStartup; bool seen = false; float first = -1f;
+                while (Time.realtimeSinceStartup - began < 30f)
+                {
+                    var body = game.FillerBody(i);
+                    if (body != null && !seen) { seen = true; first = Vector3.Distance(body.transform.position, step); yield return new WaitForSecondsRealtime(1.5f); break; }
+                    yield return null;
+                }
+                log.WriteLine("    " + (seen ? "came out, first seen " + first.ToString("0.0") + " m from the step" : "NOT SEEN coming out within 30 s"));
+                yield return Shot("home_leaving_" + fillers.Def(i).Id);
+
+                // Back in through it.
+                double lead = System.Math.Min(2.5, back.To - back.From);
+                game.Session.Clock.SkipTo(GameClock.DayOf(back.To - lead), GameClock.MinuteOf(back.To - lead));
+                game.Session.Tick();
+                game.Player.Teleport(stand + Vector3.up * 0.2f, yaw);
+                log.WriteLine("--- coming_home  " + who + "  " + game.Session.Clock.Label);
+                began = Time.realtimeSinceStartup; seen = false; bool shotTaken = false; float nearest = 999f, gone = -1f;
+                while (Time.realtimeSinceStartup - began < 75f)
+                {
+                    var body = game.FillerBody(i);
+                    if (body != null)
+                    {
+                        seen = true;
+                        float d = Vector3.Distance(body.transform.position, step);
+                        nearest = Mathf.Min(nearest, d);
+                        if (!shotTaken && d < 7f) { shotTaken = true; yield return Shot("home_coming_" + fillers.Def(i).Id); }
+                    }
+                    else if (seen) { gone = Time.realtimeSinceStartup - began; break; }
+                    yield return null;
+                }
+                log.WriteLine("    " + (!seen ? "NOT SEEN coming home" : "seen; nearest they got to the step " + nearest.ToString("0.0") + " m; " + (gone >= 0 ? "gone in after " + gone.ToString("0") + " s" : "STILL STANDING THERE after 75 s")));
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Shot("home_gone_in_" + fillers.Def(i).Id);
+            }
+            if (shown == 0) log.WriteLine("    nobody with a house leaves it and comes back on that day");
         }
 
         IEnumerator Shot(string label)

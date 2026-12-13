@@ -30,6 +30,10 @@ namespace NovemberForever.Game
 
         /// <summary>Whether the town has this anchor, for the scripted check.</summary>
         public bool HasFillerSpot(string id) { Vector3 spot; return FillerSpot(id, out spot); }
+        /// <summary>Where a filler's spot is in the town, for the scripted check.</summary>
+        public bool FillerSpotAt(string id, out Vector3 spot) { return FillerSpot(id, out spot); }
+        /// <summary>The body a filler has just now, or null while they are out of sight.</summary>
+        public FillerActor FillerBody(int i) { return fillerBody != null && i >= 0 && i < fillerBody.Length ? fillerBody[i] : null; }
 
         void StartFillers()
         {
