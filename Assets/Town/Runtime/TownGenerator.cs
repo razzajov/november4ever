@@ -1090,7 +1090,7 @@ namespace NovemberForever.Town
             var rot = Quaternion.Euler(0, yaw, 0);
             // Anything to sit or lie on is noted for the people of the town. A "seat:" kind is only that.
             if (_seats != null) _seats.Note(kind, pos, rot);
-            if (TownSeats.OnlyASeat(kind)) return null;
+            if (TownSeats.OnlyASeat(kind)) { TownSeats.BlockBuiltIn(kind, _props, pos, rot); return null; }
             // Things on wheels and things that sit flat lie on the slope. Everything else stands plumb.
             if (kind == "car" || kind == "dumpster" || kind == "bench" || kind == "picnic_table")
             {

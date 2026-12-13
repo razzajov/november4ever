@@ -48,6 +48,8 @@ namespace NovemberForever.Game
         public string PropNow { get; private set; } = "";
         /// <summary>What the simulation says they are doing.</summary>
         public Doing DoingNow { get { return doing; } }
+        /// <summary>The place they were last seen doing something at, for checks.</summary>
+        public string DoingPlaceForChecks { get { return doingPlace; } }
         /// <summary>Running right now.</summary>
         public bool RunningNow { get { return running; } }
 
@@ -135,9 +137,9 @@ namespace NovemberForever.Game
         {
             if (seat != null && Seated)
             {
-                Vector3 at = seat.Approach;
-                NavMeshHit hit;
-                if (NavMesh.SamplePosition(at, out hit, 1.0f, NavMesh.AllAreas)) at = new Vector3(hit.position.x, at.y, hit.position.z);
+                Vector3 at;
+                if (!FloorNear(seat.Approach, out at, 3f)) { at = seat.Approach; Debug.Log("[seats] " + Id + ": no floor by the get-on point of " + seat.Kind + " at " + seat.Approach); }
+                else if (Flat(at - seat.Approach).magnitude > 0.4f) Debug.Log("[seats] " + Id + ": floor for " + seat.Kind + " found " + Flat(at - seat.Approach).magnitude.ToString("0.0") + " m from its get-on point");
                 transform.position = at;
                 pathAge = 99f;
             }
@@ -146,9 +148,30 @@ namespace NovemberForever.Game
             DropSeat();
         }
 
+        /// <summary>
+        /// Walkable floor by a point, on the same level: the nearest navmesh point can be the top of a booth table or a
+        /// counter, which bakes as walkable, and a body put there is stuck on it. Looks outward in rings for floor within a
+        /// hand's height of the point's own.
+        /// </summary>
+        static bool FloorNear(Vector3 at, out Vector3 floor, float reach = 1.5f)
+        {
+            floor = at;
+            NavMeshHit hit;
+            if (NavMesh.SamplePosition(at, out hit, 0.25f, NavMesh.AllAreas) && Mathf.Abs(hit.position.y - at.y) < 0.25f) { floor = new Vector3(hit.position.x, at.y, hit.position.z); return true; }
+            for (float r = 0.3f; r <= reach; r += 0.3f)
+                for (int i = 0; i < 12; i++)
+                {
+                    Vector3 p = at + Quaternion.Euler(0, i * 30f, 0) * Vector3.forward * r;
+                    if (NavMesh.SamplePosition(p, out hit, 0.2f, NavMesh.AllAreas) && Mathf.Abs(hit.position.y - at.y) < 0.25f) { floor = new Vector3(hit.position.x, at.y, hit.position.z); return true; }
+                }
+            return false;
+        }
+
         void DropSeat()
         {
             if (seat == null) return;
+            // Let go of a seat they are sitting on: they get up onto the floor beside it, not where the seat is (in the bench).
+            if (Seated) { StandUp(); return; }
             var seats = TownSeats.Current;
             if (seats != null) seats.Release(seat, this);
             else seat.Occupant = null;
