@@ -52,6 +52,21 @@ namespace NovemberForever.Game
             bool known;
             if (id == null) return false;
             if (fillerSpotKnown.TryGetValue(id, out known)) { if (known) spot = fillerSpots[id]; return known; }
+            var house = Session.Fillers != null ? Session.Fillers.House(id) : null;
+            if (house != null)
+            {
+                // A front door on one of the seeded streets: the step in front of it, at the height of the nearest ground a person can walk on.
+                spot = new Vector3(house.StepX, 0, house.StepZ);
+                NavMeshHit near;
+                RaycastHit ground;
+                if (NavMesh.SamplePosition(spot, out near, 12f, NavMesh.AllAreas)) spot.y = near.position.y;
+                if (Physics.Raycast(spot + Vector3.up * 1.6f, Vector3.down, out ground, 4f, ~0, QueryTriggerInteraction.Ignore)) spot.y = ground.point.y;
+                fillerSpotKnown[id] = true;
+                fillerSpots[id] = spot;
+                // Facing the door they are about to go in by.
+                fillerFacings[id] = Quaternion.Euler(0, house.Yaw + 180f, 0);
+                return true;
+            }
             known = HasAnchor(id);
             if (!known && Session.World.Place(id) != null) known = StandSpot(id, out spot);
             else if (known) spot = AnchorPosition(id);
@@ -71,6 +86,8 @@ namespace NovemberForever.Game
         Vector3 FillerPlace(string spotId, Vector3 spot, int rank, int index)
         {
             NavMeshHit hit;
+            // A doorstep is where it is, path or no path: they walk the last of it across their own yard.
+            if (Session.Fillers.House(spotId) != null) return spot;
             if (rank > 0)
             {
                 Quaternion facing;
@@ -133,6 +150,12 @@ namespace NovemberForever.Game
                     if (!FillerSpot(step.FromSpot, out from)) from = spot;
                     float done = step.To > step.From ? Mathf.Clamp01((float)((now - step.From) / (step.To - step.From))) : 1f;
                     NavMeshHit hit;
+                    // Just out of their own front door: that is where they are, seen or not.
+                    if (now - step.From < 2 && fillers.House(step.FromSpot) != null)
+                    {
+                        if ((from - eye).sqrMagnitude <= show * show) AddFiller(i, step, from, at);
+                        continue;
+                    }
                     Vector3 along = Vector3.Lerp(from, at, done);
                     if (!NavMesh.SamplePosition(along, out hit, 6f, NavMesh.AllAreas)) continue;
                     along = hit.position;

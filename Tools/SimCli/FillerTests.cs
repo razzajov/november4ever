@@ -36,6 +36,45 @@ namespace NovemberForever.SimCli
             Check(f.Settings.Venues.Keys.All(v => places.Contains(v) || places.Contains(f.Settings.Venues[v].Place)), "every venue is a place the world knows");
             Check(f.Settings.Venues.Keys.All(v => g.Daylight.Rooms.Hours.ContainsKey(v)), "every venue has opening hours in daylight.json");
 
+            // ---- Where they live ----
+            var homes = f.Settings.Homes;
+            Check(homes.Count >= 100, "the town plan has houses to live in: " + homes.Count + " front doors");
+            var lost = Enumerable.Range(0, f.Count).Where(i => f.HomeOf(i) == null && !f.Def(i).Home.StartsWith("flats_")).Select(i => f.Def(i).Id + " at " + f.Def(i).Home).ToList();
+            Check(lost.Count == 0, "everyone lives behind a real front door, a house or the flats: " + string.Join(", ", lost));
+            var housed = Enumerable.Range(0, f.Count).Where(i => f.HomeOf(i) != null).ToList();
+            Check(housed.Count >= f.Count / 2, "at least half of them have a house of their own: " + housed.Count + " of " + f.Count);
+            Check(housed.Select(i => f.Def(i).Home).Distinct().Count() == housed.Count, "no two of them have the same house");
+            Check(f.Settings.People.GroupBy(p => p.Home).All(grp => !grp.Key.StartsWith("flats_") || grp.Count() <= 4), "no flats door has more than four of them behind it");
+            Check(housed.All(i => { var h = f.HomeOf(i); double d = Math.Sqrt(Math.Pow(h.StepX - h.DoorX, 2) + Math.Pow(h.StepZ - h.DoorZ, 2)); return Math.Abs(d - FillerHomes.StepOut) < 0.01; }), "each doorstep is a pace in front of its door");
+            {
+                // A house the lots file gives outright: lot_272 faces down the map (yaw about 180), so its step is on the low-z side of its wall.
+                var h = homes.Find("lot_272");
+                Check(h != null && Math.Abs(h.DoorZ - 95.3) < 0.1 && h.StepZ < h.DoorZ - 1.0 && Math.Abs(h.DoorX - (-60.03 + 1.43)) < 0.1, "a door is worked out the way the town builds it: " + (h == null ? "no lot_272" : h.DoorX.ToString("0.00") + ", " + h.DoorZ.ToString("0.00") + " step " + h.StepZ.ToString("0.00")));
+            }
+            {
+                int ends = 0, walksHome = 0, wrongDoor = 0, barNights = 0, homeNights = 0, both = 0;
+                for (int i = 0; i < f.Count; i++)
+                {
+                    bool bar = false, straight = false;
+                    for (int d = g.Clock.Day; d < g.Clock.Day + 14; d++)
+                    {
+                        var steps = f.Day(i, d);
+                        if (steps.Any(s => s.Kind == "home" && s.To - s.From >= 120)) ends++;
+                        foreach (var s in steps)
+                        {
+                            if (s.Kind == "walk" && s.Home) { walksHome++; if (s.Spot != f.Def(i).Home) wrongDoor++; }
+                            if (s.Kind == "home" && (s.Spot != f.Def(i).Home || s.Visible)) wrongDoor++;
+                        }
+                        bool drank = steps.Any(s => s.Place == "bar" && s.Kind == "drink");
+                        if (drank) { barNights++; bar = true; } else { homeNights++; straight = true; }
+                    }
+                    if (bar && straight) both++;
+                }
+                Check(ends == f.Count * 14, "everyone is home for a good stretch of every day of a fortnight, night shift included: " + ends + " of " + f.Count * 14);
+                Check(walksHome > f.Count * 14 && wrongDoor == 0, "every walk home is to their own door, and once in they are not seen: " + walksHome + " walks, " + wrongDoor + " wrong");
+                Check(both >= 10 && barNights > 0 && homeNights > barNights, "some nights the bar, more nights straight home, the same people doing both: " + both + " people, " + barNights + " bar nights, " + homeNights + " nights in");
+            }
+
             // ---- A week, minute by minute ----
             int day0 = g.Clock.Day;
             double from = GameClock.Abs(day0, Fillers.DayStartsAt), to = from + 7 * GameClock.MinutesPerDay;

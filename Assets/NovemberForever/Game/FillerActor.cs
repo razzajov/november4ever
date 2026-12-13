@@ -177,11 +177,13 @@ namespace NovemberForever.Game
                 pathTarget = target;
                 corner = 1;
                 NavMeshHit a, b;
-                bool ok = NavMesh.SamplePosition(transform.position, out a, 2f, NavMesh.AllAreas)
-                       && NavMesh.SamplePosition(target, out b, 2f, NavMesh.AllAreas)
+                // From a doorstep or to one, the nearest walkable ground can be a yard away.
+                bool ok = (NavMesh.SamplePosition(transform.position, out a, 2f, NavMesh.AllAreas) || NavMesh.SamplePosition(transform.position, out a, 12f, NavMesh.AllAreas))
+                       && (NavMesh.SamplePosition(target, out b, 2f, NavMesh.AllAreas) || NavMesh.SamplePosition(target, out b, 12f, NavMesh.AllAreas))
                        && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path)
                        && path.status != NavMeshPathStatus.PathInvalid && path.corners.Length > 1;
                 if (!ok) path.ClearCorners();
+                else if (Flat(a.position - transform.position).magnitude > 0.5f) corner = 0;   // walk to the path first
             }
 
             Vector3 next = target;

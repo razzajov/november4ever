@@ -1,6 +1,7 @@
 {
-  "about": "The rest of the population: everyone in Harlan Mills who is not one of the written locals. Each has a name, a job, a look and a routine, and nothing else: no history, no memory, no feelings about anyone. The player cannot talk to them. They say hello, they order, and if spoken to they answer with one line and that is the end of it. Their day is worked out from seed, day and routine, so the same day always goes the same way and the model is never called. Adding one is a writing task: a row under people. A filler's day runs 04:00 to 04:00, so times before 04:00 are after midnight. venues are keyed by the place whose opening hours (daylight.json rooms.hours) they keep; room is the most people inside before fillers stop coming, counting locals first. A routine entry is skipped when the place is shut or full or they are running too late. look.base is a character under Resources/Characters, tinted and resized until fillers have bodies of their own. manner picks which hello and which one-liner a person has; own is theirs alone.",
+  "about": "The rest of the population: everyone in Harlan Mills who is not one of the written locals. Each has a name, a job, a look and a routine, and nothing else: no history, no memory, no feelings about anyone. The player cannot talk to them. They say hello, they order, and if spoken to they answer with one line and that is the end of it. Their day is worked out from seed, day and routine, so the same day always goes the same way and the model is never called. Adding one is a writing task: a row under people. A filler's day runs 04:00 to 04:00, so times before 04:00 are after midnight. venues are keyed by the place whose opening hours (daylight.json rooms.hours) they keep; room is the most people inside before fillers stop coming, counting locals first. A routine entry is skipped when the place is shut or full or they are running too late. look.base is a character under Resources/Characters, tinted and resized until fillers have bodies of their own. home is where they live and where their day starts and ends: a lot id from the town's lots file (lots_file) for the front door of that house, with /2 for the second door of a double, or a named anchor such as a flats door. They walk to it, go in and are gone; nobody else can open it. manner picks which hello and which one-liner a person has; own is theirs alone.",
   "enabled": true,
+  "lots_file": "town/harlan_mills_lots.json",
   "seed": 1977,
   "max_bodies": 24,
   "show_within": 70,
@@ -2610,7 +2611,7 @@
         "height": 0.97,
         "width": 0.96
       },
-      "home": "exit_corbin_road",
+      "home": "lot_353",
       "manner": "dry",
       "card": "Counts the cars on every freight out loud, under his breath.",
       "own": [
@@ -2672,7 +2673,7 @@
         "height": 1.0,
         "width": 0.95
       },
-      "home": "exit_depot",
+      "home": "lot_279",
       "manner": "weary",
       "card": "Drives in from past the overpass and parks facing out.",
       "knows": [
@@ -2701,7 +2702,7 @@
         "height": 0.96,
         "width": 0.97
       },
-      "home": "exit_depot",
+      "home": "lot_346",
       "manner": "gruff",
       "card": "Has the corner stool at the Lamplight at five, and nobody sits in it at four fifty.",
       "own": [
@@ -2768,7 +2769,7 @@
         "height": 0.97,
         "width": 0.97
       },
-      "home": "end_lowell",
+      "home": "lot_186",
       "manner": "shy",
       "card": "Eats lunch alone at the same table and reads the box scores.",
       "knows": [
@@ -2797,7 +2798,7 @@
         "height": 1.01,
         "width": 0.98
       },
-      "home": "exit_depot",
+      "home": "lot_379",
       "manner": "dry",
       "card": "Has been two years from retiring for six years.",
       "own": [
@@ -2860,7 +2861,7 @@
         "height": 1.02,
         "width": 1.06
       },
-      "home": "exit_depot",
+      "home": "lot_028",
       "manner": "weary",
       "card": "Walks the long way to the gate so he passes the Millrace first.",
       "knows": [
@@ -2951,7 +2952,7 @@
         "height": 0.95,
         "width": 0.96
       },
-      "home": "end_lowell",
+      "home": "lot_393",
       "manner": "weary",
       "card": "Carries the same lunch pail his father carried to the mill.",
       "knows": [
@@ -2980,7 +2981,7 @@
         "height": 0.96,
         "width": 1.05
       },
-      "home": "end_lowell",
+      "home": "lot_133",
       "manner": "dry",
       "card": "Does the crossword on his break in pen.",
       "own": [
@@ -3125,7 +3126,7 @@
         "height": 1.03,
         "width": 1.05
       },
-      "home": "end_lowell",
+      "home": "lot_132",
       "manner": "dry",
       "card": "Calls everybody 'hon' and means it about half the time.",
       "own": [
@@ -3217,7 +3218,7 @@
         "height": 1.04,
         "width": 1.0
       },
-      "home": "exit_depot",
+      "home": "lot_387",
       "manner": "gruff",
       "card": "Has not seen a November afternoon in four years.",
       "own": [
@@ -3247,7 +3248,7 @@
         "height": 0.98,
         "width": 0.96
       },
-      "home": "exit_corbin_road",
+      "home": "lot_212",
       "manner": "proper",
       "card": "Wears a cardigan over the hi-vis and nobody has said a word.",
       "knows": [
@@ -3276,7 +3277,7 @@
         "height": 1.02,
         "width": 1.05
       },
-      "home": "end_ridge",
+      "home": "lot_265",
       "manner": "proper",
       "card": "Winds his watch on the library bench at ten every morning.",
       "own": [
@@ -3304,7 +3305,7 @@
         "height": 1.02,
         "width": 0.98
       },
-      "home": "end_tower_lane",
+      "home": "lot_235",
       "manner": "proper",
       "card": "Feeds the park pigeons from a bag she pretends is not bread.",
       "own": [
@@ -3362,7 +3363,7 @@
         "height": 0.95,
         "width": 1.04
       },
-      "home": "end_ridge",
+      "home": "lot_437",
       "manner": "sunny",
       "card": "Has a library card with a two-digit number on it.",
       "own": [
@@ -3390,7 +3391,7 @@
         "height": 0.94,
         "width": 0.97
       },
-      "home": "end_tower_lane",
+      "home": "lot_122",
       "manner": "dry",
       "card": "Reads the Corbin Falls paper front to back and disagrees with it.",
       "own": [
@@ -3417,7 +3418,7 @@
         "height": 1.04,
         "width": 0.96
       },
-      "home": "flats_elena_door",
+      "home": "lot_211",
       "manner": "weary",
       "card": "Sits in the shelter for the company and lets the bus go.",
       "knows": [
@@ -3440,7 +3441,7 @@
         "height": 1.03,
         "width": 1.06
       },
-      "home": "flats_tyler_door",
+      "home": "lot_241",
       "manner": "loud",
       "card": "Knows the price of everything at Sunny's and what it was last year.",
       "own": [
@@ -3469,7 +3470,7 @@
         "height": 0.96,
         "width": 0.95
       },
-      "home": "end_lowell",
+      "home": "lot_307",
       "manner": "proper",
       "card": "Irons on Tuesdays and can be found nowhere else on a Tuesday.",
       "knows": [
@@ -3520,7 +3521,7 @@
         "height": 0.96,
         "width": 1.06
       },
-      "home": "end_lowell",
+      "home": "lot_168",
       "manner": "sunny",
       "card": "Buys one more can than she needs, for the church box.",
       "own": [
@@ -3548,7 +3549,7 @@
         "height": 1.04,
         "width": 1.02
       },
-      "home": "flats_luis_door",
+      "home": "lot_131",
       "manner": "dry",
       "card": "Has returned the same paint to Kessler's three times.",
       "own": [
@@ -3576,7 +3577,7 @@
         "height": 1.03,
         "width": 1.08
       },
-      "home": "end_ridge",
+      "home": "lot_333",
       "manner": "proper",
       "card": "Stamps things at the Annex and squares the stack afterwards.",
       "own": [
@@ -3605,7 +3606,7 @@
         "height": 0.96,
         "width": 1.07
       },
-      "home": "end_tower_lane",
+      "home": "lot_227",
       "manner": "weary",
       "card": "Twenty-two years at the same desk, which is closing in February with the rest.",
       "own": [
@@ -3634,7 +3635,7 @@
         "height": 0.95,
         "width": 0.93
       },
-      "home": "end_lowell",
+      "home": "lot_022",
       "manner": "shy",
       "card": "Eats lunch at the counter facing the pie case.",
       "knows": [
@@ -3658,7 +3659,7 @@
         "height": 1.04,
         "width": 1.05
       },
-      "home": "flats_elena_door",
+      "home": "lot_380",
       "manner": "gruff",
       "card": "Has the exact fare in her glove before the bus is in sight.",
       "own": [
@@ -3685,7 +3686,7 @@
         "height": 1.02,
         "width": 0.95
       },
-      "home": "end_lowell",
+      "home": "lot_194",
       "manner": "weary",
       "card": "Sleeps on the bus both ways and has never missed the stop.",
       "knows": [
@@ -3708,7 +3709,7 @@
         "height": 1.03,
         "width": 1.04
       },
-      "home": "flats_tyler_door",
+      "home": "lot_261",
       "manner": "sunny",
       "card": "Types at the county offices in the Falls and reads on the shelter bench.",
       "own": [
@@ -3736,7 +3737,7 @@
         "height": 1.03,
         "width": 0.94
       },
-      "home": "end_tower_lane",
+      "home": "lot_201",
       "manner": "dry",
       "card": "Followed his job to the Falls and comes home every night out of spite.",
       "own": [
@@ -3765,7 +3766,7 @@
         "height": 1.01,
         "width": 0.93
       },
-      "home": "end_lowell",
+      "home": "lot_113",
       "manner": "sunny",
       "card": "Carries the mail and knows whose envelope has a window in it.",
       "own": [
@@ -3800,7 +3801,7 @@
         "height": 0.95,
         "width": 1.03
       },
-      "home": "exit_corbin_road",
+      "home": "lot_172",
       "manner": "gruff",
       "card": "Sweeps Mill Street for the county and takes the leaves personally.",
       "own": [
@@ -3830,7 +3831,7 @@
         "height": 0.97,
         "width": 0.95
       },
-      "home": "flats_tyler_door",
+      "home": "lot_473",
       "manner": "dry",
       "card": "Has the stool nearest the door at the Millrace and the first one of the day.",
       "own": [
@@ -3860,7 +3861,7 @@
         "height": 0.97,
         "width": 0.96
       },
-      "home": "flats_luis_door",
+      "home": "lot_308",
       "manner": "weary",
       "card": "Walks to the mill gates most days, looks, and walks back.",
       "own": [
@@ -3890,7 +3891,7 @@
         "height": 1.02,
         "width": 0.93
       },
-      "home": "exit_corbin_road",
+      "home": "lot_341",
       "manner": "loud",
       "card": "Was going to open a pizza place in the Halloran's building, any year now.",
       "own": [
@@ -3949,7 +3950,7 @@
         "height": 0.96,
         "width": 0.92
       },
-      "home": "flats_tyler_door",
+      "home": "lot_233",
       "manner": "loud",
       "card": "Shoots at the park hoop with a ball that is going flat.",
       "own": [
@@ -3976,7 +3977,7 @@
         "height": 0.97,
         "width": 0.95
       },
-      "home": "flats_elena_door",
+      "home": "lot_382",
       "manner": "dry",
       "card": "Buys one soda at Sunny's and makes it last till dark.",
       "own": [
@@ -4004,7 +4005,7 @@
         "height": 0.95,
         "width": 0.9
       },
-      "home": "end_lowell",
+      "home": "lot_173",
       "manner": "shy",
       "card": "Stands with the others and says about four words an afternoon.",
       "knows": [
@@ -4027,7 +4028,7 @@
         "height": 0.97,
         "width": 1.04
       },
-      "home": "flats_elena_door",
+      "home": "lot_067",
       "manner": "dry",
       "card": "Buys the paper at Sunny's at seven and has an opinion by seven ten.",
       "own": [
@@ -4055,7 +4056,7 @@
         "height": 0.95,
         "width": 1.06
       },
-      "home": "end_ridge",
+      "home": "lot_470",
       "manner": "sunny",
       "card": "Knits in the laundromat because it is warmer than her kitchen.",
       "own": [
@@ -4083,7 +4084,7 @@
         "height": 0.95,
         "width": 1.03
       },
-      "home": "flats_hana_door",
+      "home": "lot_273",
       "manner": "loud",
       "card": "Was the mill's union man and still shakes hands like it.",
       "own": [
@@ -4112,7 +4113,7 @@
         "height": 0.96,
         "width": 1.05
       },
-      "home": "flats_tyler_door",
+      "home": "lot_257",
       "manner": "gruff",
       "card": "Counts her change at the counter, twice, out loud.",
       "own": [
@@ -4140,7 +4141,7 @@
         "height": 1.02,
         "width": 1.08
       },
-      "home": "exit_corbin_road",
+      "home": "lot_123",
       "manner": "sunny",
       "card": "Takes in sewing, and carries it up Mill Street in a pillowcase.",
       "own": [
@@ -4168,7 +4169,7 @@
         "height": 0.94,
         "width": 1.02
       },
-      "home": "exit_depot",
+      "home": "lot_263",
       "manner": "dry",
       "card": "Reads the notices in the Annex window as if they might have changed.",
       "own": [
@@ -4196,7 +4197,7 @@
         "height": 0.98,
         "width": 0.95
       },
-      "home": "flats_luis_door",
+      "home": "lot_222",
       "manner": "weary",
       "card": "Does the washing for three households and is paid for two.",
       "knows": [
@@ -4219,7 +4220,7 @@
         "height": 0.97,
         "width": 1.07
       },
-      "home": "exit_depot",
+      "home": "lot_381",
       "manner": "proper",
       "card": "Keeps the books for a feed store in the Falls and his own to the penny.",
       "own": [
@@ -4247,7 +4248,7 @@
         "height": 0.93,
         "width": 0.92
       },
-      "home": "end_ridge",
+      "home": "lot_359",
       "manner": "shy",
       "card": "Stands at the same crack in the shelter's pavement every morning.",
       "knows": [
@@ -4270,7 +4271,7 @@
         "height": 1.0,
         "width": 0.92
       },
-      "home": "end_lowell",
+      "home": "lot_062",
       "manner": "gruff",
       "card": "Still carries his mill badge in his wallet behind the licence.",
       "own": [
@@ -4300,7 +4301,7 @@
         "height": 1.06,
         "width": 1.05
       },
-      "home": "flats_elena_door",
+      "home": "lot_358",
       "manner": "loud",
       "card": "Sings along to the Millrace jukebox whether or not it is on.",
       "own": [
@@ -4328,7 +4329,7 @@
         "height": 0.93,
         "width": 0.95
       },
-      "home": "flats_luis_door",
+      "home": "lot_364",
       "manner": "sunny",
       "card": "Rides nobody's bicycle around the bandstand until dark.",
       "own": [
@@ -4355,7 +4356,7 @@
         "height": 1.03,
         "width": 1.03
       },
-      "home": "flats_hana_door",
+      "home": "lot_206",
       "manner": "gruff",
       "card": "Waits for the bus with her hood up and one earphone in.",
       "own": [
@@ -4382,7 +4383,7 @@
         "height": 0.98,
         "width": 0.9
       },
-      "home": "end_lowell",
+      "home": "lot_377",
       "manner": "weary",
       "card": "Empties the Mill Street bins and reads what people threw out.",
       "own": [

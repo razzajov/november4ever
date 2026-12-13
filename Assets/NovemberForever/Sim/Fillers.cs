@@ -155,6 +155,10 @@ namespace NovemberForever.Sim
         public Dictionary<string, FillerRoleDef> Roles = new Dictionary<string, FillerRoleDef>();
         public List<FillerDef> People = new List<FillerDef>();
         public FillerLines Lines = new FillerLines();
+        /// <summary>The town's lots file, under the data folder. A person whose home is a lot id lives behind that lot's front door.</summary>
+        public string LotsFile = "town/harlan_mills_lots.json";
+        /// <summary>The houses read from it. Not part of fillers.json.</summary>
+        [Newtonsoft.Json.JsonIgnore] public FillerHomes Homes = new FillerHomes();
 
         public const string FileName = "fillers.json";
 
@@ -168,6 +172,7 @@ namespace NovemberForever.Sim
             {
                 var s = Json.Parse<FillerSettings>(File.ReadAllText(path)) ?? new FillerSettings { Enabled = false };
                 s.Fill();
+                s.Homes = FillerHomes.Load(Path.Combine(dataDir, s.LotsFile ?? ""));
                 problem = s.Problem();
                 if (problem != null) { problem = FileName + ": " + problem; s.Enabled = false; }
                 return s;
@@ -228,6 +233,7 @@ namespace NovemberForever.Sim
                 if (!ids.Add(p.Id)) return "two people share the id '" + p.Id + "'";
                 if (string.IsNullOrEmpty(p.Role) || !Roles.ContainsKey(p.Role)) return p.Id + ": no role called '" + p.Role + "'";
                 if (string.IsNullOrEmpty(p.Home)) return p.Id + ": needs a home";
+                if (FillerHomes.IsLot(p.Home) && Homes.Find(p.Home) == null) return p.Id + ": '" + p.Home + "' is not a lived-in house in " + LotsFile;
                 if (p.Look == null || string.IsNullOrEmpty(p.Look.Base)) return p.Id + ": needs a look with a base";
                 if (!string.IsNullOrEmpty(p.Manner) && (Lines.Manners == null || !Lines.Manners.ContainsKey(p.Manner))) return p.Id + ": no manner called '" + p.Manner + "'";
             }
@@ -328,6 +334,10 @@ namespace NovemberForever.Sim
         public int Count { get { return Settings.Enabled ? Settings.People.Count : 0; } }
         public FillerDef Def(int i) { return Settings.People[i]; }
         public int IndexOf(string id) { int i; return id != null && index.TryGetValue(id, out i) ? i : -1; }
+        /// <summary>The house they live in, or null for someone whose home is a named anchor: a flat, or a road out of town.</summary>
+        public FillerHome HomeOf(int i) { return Settings.Homes.Find(Def(i).Home); }
+        /// <summary>A front door somebody lives behind, by the id a step carries as its spot.</summary>
+        public FillerHome House(string spot) { return FillerHomes.IsLot(spot) ? Settings.Homes.Find(spot) : null; }
         public string JobOf(int i) { FillerRoleDef role; return Settings.Roles.TryGetValue(Def(i).Role, out role) ? role.Job : ""; }
 
         /// <summary>Throw away the days worked out so far. For after Distance is set.</summary>
@@ -558,14 +568,10 @@ namespace NovemberForever.Sim
         {
             if (!b.AtHome && b.Cursor < end)
             {
-                bool seen = b.Steps.Count == 0 || b.Steps[b.Steps.Count - 1].Visible;
-                // Someone who ends the day through the gate stays through it: the next day picks them up there.
-                if (seen)
-                {
-                    double arrive = Math.Min(end, b.Cursor + WalkMinutes(b.Here, def.Home));
-                    Walk(b, def.Home, def.Home, 0, arrive);
-                    b.AtHome = true; b.Carry = false;
-                }
+                // Out of the gate or off the bus with nothing else on: home. (A shift that runs past the end of the day never gets here.)
+                double arrive = Math.Min(end, b.Cursor + WalkMinutes(b.Here, def.Home));
+                Walk(b, def.Home, def.Home, 0, arrive);
+                b.AtHome = true; b.Carry = false;
             }
             if (b.Cursor < end)
             {

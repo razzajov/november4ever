@@ -63,6 +63,8 @@ namespace NovemberForever.SimCli
                 int i = f.IndexOf(who);
                 if (i < 0) { Console.WriteLine("Nobody called " + who + "."); return 1; }
                 Console.WriteLine(f.Def(i).FullName + ", " + f.Def(i).Age + ", " + f.JobOf(i) + ". " + f.Def(i).Card + " (" + g.Clock.Weekdays[(day - 1) % 7] + ")");
+                var house = f.HomeOf(i);
+                Console.WriteLine("  Lives at " + f.Def(i).Home + (house == null ? "" : ", door at " + house.DoorX.ToString("0") + ", " + house.DoorZ.ToString("0") + (house.Household.Length > 0 ? " (" + house.Household + ")" : "")) + ".");
                 foreach (var s in f.Day(i, day))
                 {
                     string says = f.Says(i, s);

@@ -5,6 +5,8 @@ Harlan Mills has about eighteen hundred people and forty-two of them are written
 ## What a filler is
 
 - A name, an age, a job, a look, a home and a routine. One line about them (`card`) that nothing in the game uses yet.
+- An address. `home` is a lot id from the town's lots file (`lot_241`, or `lot_241/2` for the second door of a double) or a flats door. Forty-nine have a house of their own and sixteen live four to a flats door. They leave by that door, walk back to it, go in and are gone. Nobody else can open it. Houses are matched loosely to what the town plan says of each household: nobody is put in a house the plan gives to named people, and the retired go where the plan has someone retired or widowed.
+- Each day is decided fresh from the seed, the date and the weekday: some nights the Millrace, more nights straight home. Everyone gets home every day.
 - **No history, no memory, no feelings about anyone.** Nothing about them is saved.
 - **The player cannot talk to them.** There is no talk prompt and no text box. Pressing talk at one gets a single line back ("Six to two, then I'm nobody's problem.") and that is the end of it.
 - They say hello to people they pass, by name if they know them. They order by name of the dish. Now and then they remark on the weather or the late freight. Every line is fixed text from `fillers.json`.
