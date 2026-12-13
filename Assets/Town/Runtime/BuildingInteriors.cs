@@ -967,7 +967,7 @@ namespace NovemberForever.Town
             r.Anchor(p.Id, hx0 - 0.95f, zChloe, 90);                                  // Chloe, at her window
             r.Anchor(p.Id + "_counter", hx0 + 0.85f, zChloe, 270);
             // A tall stool at each window but the last, so a clerk sitting is level with whoever stands at the glass.
-            for (int i = 0; i < places - 1; i++) Stool(r, hx0 - 1.2f, zG1 + pw * (i + 0.5f), 0.66f);
+            for (int i = 0; i < places - 1; i++) Stool(r, hx0 - 0.95f, zG1 + pw * (i + 0.5f), 0.66f);
             // Behind the counter: the clerks' desks facing it, Chloe's nearest her window; files down the outside wall.
             for (int i = 1; i < Mathf.Min(places, 3); i++)
             {
@@ -1000,6 +1000,10 @@ namespace NovemberForever.Town
             r.Box("metal_dark", vd - 0.35f, 0.02f, zB + 0.05f, vd - 0.33f, 2.08f, zB + 1.2f);
             for (int k = 0; k < 4; k++) r.Box("metal", vd - 0.07f, 0.4f + k * 0.4f, zB + 0.2f, vd - 0.06f, 0.44f + k * 0.4f, zB + 1.05f);
             r.Box("metal", vd - 0.06f, 0.95f, zB + 0.5f, vd - 0.02f, 1.05f, zB + 0.75f);
+            // The bolt wheel: four spokes on a hub.
+            r.Box("metal", vd - 0.08f, 1.33f, zB + 0.45f, vd - 0.03f, 1.37f, zB + 0.81f);
+            r.Box("metal", vd - 0.08f, 1.17f, zB + 0.61f, vd - 0.03f, 1.53f, zB + 0.65f);
+            r.Box("metal_dark", vd - 0.08f, 1.3f, zB + 0.58f, vd - 0.01f, 1.4f, zB + 0.68f);
             // Deed books on steel shelving round the vault, in their canvas spines.
             for (int k = 0; k < 5; k++)
             {
@@ -1027,13 +1031,15 @@ namespace NovemberForever.Town
             r.HangDoor((dd0 + dd1) * 0.5f, zB, 0, dd1 - dd0, 2.2f, "door_flat", true);      // open in hours: she keeps it so
             BackWindows(r);
             var glass = BackGlass(p);
+            // Glass in the back windows, in the middle of the wall: it keeps the weather and the camera out.
+            foreach (var g in glass) r.Box("glass_pane", r.X(g.x), g.z, r.Z0 - 0.13f, r.X(g.y), g.w, r.Z0 - 0.11f);
             float dwx = r.X((glass[0].x + glass[0].y) * 0.5f);
             // Alicia's desk faces her door, her back to the window, a chair across it for whoever comes in;
             // the way round to her chair is on the west side, the filing cabinet tucked in the east corner.
             float ax = dwx + 0.15f, adz = r.Z0 + 1.95f;
             AnnexDesk(r, ax, adz, 0f, 1f, true);          // her screen at one end, so nothing stands between her and her visitor
-            AnnexChair(r, ax, r.Z0 + 0.9f, 0f);
-            AnnexChair(r, ax, adz + 1.0f, 180f);
+            AnnexChair(r, ax, r.Z0 + 1.15f, 0f);
+            AnnexChair(r, ax, adz + 0.85f, 180f);
             r.Prop("filing_cabinet", hx0 - T - 0.26f, r.Z0 + 0.36f, 0);
             r.Box("metal_dark", xDep0 + 0.05f, 0, zB - T - 0.5f, xDep0 + 0.65f, 1.85f, zB - T);           // the gun locker
             r.Box("metal", xDep0 + 0.55f, 0.9f, zB - T - 0.51f, xDep0 + 0.6f, 1.0f, zB - T - 0.5f);
@@ -1089,7 +1095,7 @@ namespace NovemberForever.Town
             r.QuadFacing("upholstery", new Vector3(xCl1 - 1.185f, 0.4f, r.Z0 + 0.4f), new Vector3(xCl1 - 1.185f, 2.2f, r.Z0 + 0.4f), new Vector3(xCl1 - 1.185f, 2.2f, r.Z0 + 0.95f), new Vector3(xCl1 - 1.185f, 0.4f, r.Z0 + 0.95f), Vector3.left);     // drawn back to the head end
             // No desk between May and whoever comes in: a small writing table against the back wall with the
             // day's cards and the cuff, her chair turned from it into the room, the patient's chair facing hers.
-            float mx = (cd0 + cd1) * 0.5f, tx0 = hx1 + 0.75f, tx1 = mx - 0.45f;
+            float mx = (cd0 + cd1) * 0.5f + 0.35f, tx0 = hx1 + 0.75f, tx1 = mx - 0.8f;      // off the door's line, toward the couch
             r.Loose(() =>
             {
                 r.Box("wood", tx0, 0.7f, r.Z0 + 0.02f, tx1, 0.74f, r.Z0 + 0.6f);
@@ -1099,8 +1105,8 @@ namespace NovemberForever.Town
             });
             r.Box("paint_white", tx0 + 0.1f, 0.74f, r.Z0 + 0.12f, tx0 + 0.4f, 0.86f, r.Z0 + 0.32f);          // the card box
             r.Box("metal_dark", tx1 - 0.35f, 0.74f, r.Z0 + 0.15f, tx1 - 0.1f, 0.8f, r.Z0 + 0.35f);           // the cuff in its case
-            AnnexChair(r, mx, r.Z0 + 0.9f, 0f);
-            AnnexChair(r, mx, r.Z0 + 2.8f, 180f);
+            AnnexChair(r, mx, r.Z0 + 1.15f, 0f);
+            AnnexChair(r, mx, r.Z0 + 2.6f, 180f);
             r.PanelSide("poster_health", xCl1 - T - 0.01f, r.Z0 + 2.9f, zCl - 0.2f, 1.2f, 2.1f, false);
             r.Anchor(p.Id + "_clinic", mx, r.Z0 + 1.15f, 0);                    // May on her chair, turned to the patient
             r.Anchor(p.Id + "_clinic_patient", mx, r.Z0 + 2.6f, 180);         // on the patient's chair, the door behind
@@ -1179,7 +1185,7 @@ namespace NovemberForever.Town
             foreach (float z in new[] { r.Z0 + 1.8f, (zB + zV) * 0.5f, zV - 0.9f }) Troffer(r, hc, z, r.Ceil, true, false, true);
             foreach (float x in new[] { (r.X0 + cx0) * 0.5f - 1.2f, (r.X0 + cx0) * 0.5f + 1.2f })
                 foreach (float z in new[] { zG1 + 0.6f, r.Z1 - 2.0f })
-                    Troffer(r, x, z, r.Ceil, !(x < hc - 4f && z > zG1 + 1f), false, true);
+                    Troffer(r, x, z, r.Ceil, !(x < (r.X0 + cx0) * 0.5f && z > zG1 + 1f), false, true);
             Troffer(r, (xDep0 + hx0) * 0.5f, r.Z0 + 1.9f, r.Ceil, true, true, true);
             Troffer(r, (hx1 + xCl1) * 0.5f, r.Z0 + 2.0f, r.Ceil, true, true, true);
             Troffer(r, (hx1 + r.X1) * 0.5f, (zCl + zBr) * 0.5f, r.Ceil, true, true, true);
