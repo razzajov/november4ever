@@ -159,6 +159,11 @@ namespace NovemberForever.Town
                 if (surface == null) surface = _root.gameObject.AddComponent<NavMeshSurface>();
                 surface.collectObjects = CollectObjects.Children;
                 surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+                // Voxels finer than the default (radius / 3 = 0.167 m): a 1.4 m door less the agent's 0.5 m either side leaves
+                // a 0.4 m way through, and in a building turned off the grid (Dale's garage, 4.6 degrees) the default voxels
+                // lose it. 0.125 m keeps it, for about 2 s more on the whole town's navmesh.
+                surface.overrideVoxelSize = true;
+                surface.voxelSize = 0.125f;
                 surface.layerMask = ~0;
                 Physics.SyncTransforms();
                 var clock = System.Diagnostics.Stopwatch.StartNew();
