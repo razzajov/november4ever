@@ -39,6 +39,13 @@ namespace NovemberForever.Game
             return Here() == Session.Life.Job.Place;
         }
 
+        /// <summary>At the job's place, on the clock or able to clock in. E opens the place menu there before it talks to anyone.</summary>
+        public bool AtWork()
+        {
+            if (!HasLife || Session.Life.Job == null || Here() != Session.Life.Job.Place) return false;
+            return Session.Economy.OnShift || Session.Economy.CannotClockIn() == null;
+        }
+
         /// <summary>F: do the step the player is standing at.</summary>
         public void DoWork()
         {

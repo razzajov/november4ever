@@ -35,6 +35,8 @@ namespace NovemberForever.Game
             {
                 if (!HasAnchor(place.Id)) continue;
                 float gap = Vector3.Distance(Player.transform.position, AnchorPosition(place.Id));
+                // A place with a kitchen is its kitchen too.
+                if (HasAnchor(place.Id + "_kitchen")) gap = Mathf.Min(gap, Vector3.Distance(Player.transform.position, AnchorPosition(place.Id + "_kitchen")));
                 if (gap < best) { best = gap; here = place.Id; }
             }
             return here;
@@ -163,6 +165,14 @@ namespace NovemberForever.Game
             {
                 int from, to;
                 economy.ShiftOn(Session.Clock.Day, out from, out to);
+                // At work E opens this menu even with people in reach, so they are offered here.
+                if (def.Visible && AtWork())
+                    foreach (var actor in Locals)
+                    {
+                        if (!actor.Visible || Vector3.Distance(Player.transform.position, actor.transform.position) > TalkRange) continue;
+                        var who = actor;
+                        list.Add(new ListItem { Label = "Talk to " + actor.Def.Name, Do = () => BeginConversation(who) });
+                    }
                 if (economy.OnShift)
                 {
                     AddShiftRows(list, to);
@@ -393,7 +403,7 @@ namespace NovemberForever.Game
         string LifeHint(LocalActor near)
         {
             if (!HasLife) return null;
-            if (near == null && HasPlaceMenu())
+            if ((near == null || AtWork()) && HasPlaceMenu())
             {
                 string place = Here();
                 if (place == Session.Player.Home) return "E   Home";
