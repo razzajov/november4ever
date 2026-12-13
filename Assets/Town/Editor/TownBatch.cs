@@ -173,7 +173,8 @@ namespace NovemberForever.Town.Editor
                         complete = path.status == NavMeshPathStatus.PathComplete;
                     }
                     report.AppendLine(line + string.Format("{0,-13} {1,6:0} m from the fryer, {2:0.0} min on foot", complete ? "reachable" : path.status.ToString(), length, length / 1.4f / 60f)
-                        + (complete && legs > 1 ? ", in " + legs + " legs (re-planned on the way, as a walker does)" : ""));
+                        + (complete && legs > 1 ? ", in " + legs + " legs (re-planned on the way, as a walker does)" : "")
+                        + (!complete && path.corners.Length > 0 ? ", stops at " + path.corners[path.corners.Length - 1].ToString("0.00") : ""));
                     if (!complete) ok = false;
                 }
                 // Doors: each one's leaves are left out of the bake, so the way runs straight through the doorway.
@@ -282,7 +283,10 @@ namespace NovemberForever.Town.Editor
                 {
                     RaycastHit s;
                     if (!Physics.Raycast(from, Vector3.down, out s, 200f, ~0, QueryTriggerInteraction.Collide)) break;
-                    report.AppendLine(string.Format(ci, "    surface y {0,7:0.00}  {1}  (collider spans y {2:0.00} to {3:0.00})", s.point.y, s.collider.name, s.collider.bounds.min.y, s.collider.bounds.max.y));
+                    NavMeshHit sn;
+                    string nav = NavMesh.SamplePosition(s.point, out sn, 0.3f, NavMesh.AllAreas) && Mathf.Abs(sn.position.y - s.point.y) < 0.3f
+                        ? string.Format(ci, "NavMesh at y {0:0.00} area {1}", sn.position.y, IndexOfArea(sn.mask)) : "no NavMesh";
+                    report.AppendLine(string.Format(ci, "    surface y {0,7:0.00}  {1}  (collider spans y {2:0.00} to {3:0.00})  {4}", s.point.y, s.collider.name, s.collider.bounds.min.y, s.collider.bounds.max.y, nav));
                     from = s.point + Vector3.down * 0.02f;
                 }
                 foreach (var h in hits)
