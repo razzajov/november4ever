@@ -27,19 +27,21 @@ namespace NovemberForever.Game
             public View(string label, string time, string stand, string look, float back = 0f) { Label = label; Time = time; Stand = stand; Look = look; Back = back; }
         }
 
+        /// <summary>In the order of the day: the clock only goes forward.</summary>
         static readonly View[] Views =
         {
             new View("diner_breakfast", "05:08", "diner_inside", "diner_counter"),
-            new View("diner_from_street", "05:12", "diner_door", "diner_counter", 5f),
             new View("yard_gate_going_in", "05:44", "rail_yard_gate", "bar_door", -9f),
+            new View("library_bench", "10:00", "library_door", "bench"),
             new View("mill_street_morning", "10:40", "bus_stop", "diner_door"),
             new View("bodega", "10:55", "bodega_inside", "bodega_counter"),
-            new View("library_bench", "10:05", "library_door", "bench"),
+            new View("mill_street_noon", "11:45", "hardware_door", "bus_stop"),
             new View("bar_lunchtime", "12:20", "bar_inside", "bar_counter"),
             new View("yard_gate_coming_out", "14:03", "rail_yard_gate", "bar_door", -9f),
             new View("bar_after_shift", "14:35", "bar_inside", "bar_counter"),
             new View("park", "15:55", "park_gate", "park_bench"),
-            new View("mill_street_dusk", "16:40", "laundromat_door", "diner_door"),
+            new View("mill_street_dusk", "16:35", "library_door", "bus_stop"),
+            new View("diner_supper", "18:50", "diner_inside", "diner_counter"),
             new View("bar_night", "22:35", "bar_inside", "bar_counter"),
             new View("mill_street_small_hours", "03:10", "bus_stop", "diner_door"),
         };
@@ -100,21 +102,39 @@ namespace NovemberForever.Game
                 // A negative Back stands the player out in front of Stand, looking back at it.
                 game.Player.Teleport(at, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg + (view.Back < 0 ? 180f : 0f));
 
+                log.WriteLine("--- " + view.Label + "  " + game.Session.Clock.Label);
                 // Let them be given bodies and get on with it, and time the frames meanwhile.
                 float began = Time.realtimeSinceStartup; int frames = 0; float worst = 0f;
                 while (Time.realtimeSinceStartup - began < 6f) { frames++; worst = Mathf.Max(worst, Time.unscaledDeltaTime); yield return null; }
                 float average = (Time.realtimeSinceStartup - began) / Mathf.Max(1, frames);
 
                 double now = game.Session.Clock.AbsMinute;
-                log.WriteLine("--- " + view.Label + "  " + game.Session.Clock.Label + "  out " + fillers.Out(now) + ", bodies " + game.FillerBodies.Count
+                log.WriteLine("    out " + fillers.Out(now) + ", bodies " + game.FillerBodies.Count + ", walking " + game.FillerBodies.FindAll(f => f.Step.Kind == "walk").Count
                     + ", locals in view " + game.Locals.FindAll(l => l.Visible).Count + ", frame " + (average * 1000f).ToString("0.0") + " ms (worst " + (worst * 1000f).ToString("0.0") + ")");
                 foreach (var body in game.FillerBodies)
                 {
                     float gap = Vector3.Distance(body.transform.position, game.Player.transform.position);
-                    log.WriteLine("    " + body.Def.Name.PadRight(9) + fillers.Describe(body.Step).PadRight(52) + (body.Arrived ? "there  " : "on way ") + gap.ToString("0") + " m"
+                    log.WriteLine("    " + body.Def.Name.PadRight(9) + fillers.Describe(body.Step).PadRight(54) + (body.Arrived ? " there  " : " on way ") + gap.ToString("0") + " m"
                         + (body.Step.Sit ? "  sitting" : "") + (body.Step.Carry ? "  carrying" : ""));
                 }
+                // The view as the player has it from where they were stood.
                 yield return Shot(view.Label);
+
+                // Then walk over to whoever is nearest the thing being looked at, so the shot has them in it.
+                FillerActor subject = null; float nearest = 45f;
+                foreach (var body in game.FillerBodies)
+                {
+                    float d = Vector3.Distance(body.transform.position, look);
+                    if (d < nearest) { nearest = d; subject = body; }
+                }
+                if (subject != null && Vector3.Distance(subject.transform.position, game.Player.transform.position) >= 6f)
+                {
+                    Vector3 line = subject.transform.position - game.Player.transform.position; line.y = 0;
+                    game.Player.Teleport(subject.transform.position - line.normalized * 4.5f + Vector3.up * 0.2f, Mathf.Atan2(line.x, line.z) * Mathf.Rad2Deg);
+                    yield return new WaitForSecondsRealtime(1.2f);
+                    log.WriteLine("    close on " + subject.Def.Name);
+                    yield return Shot(view.Label + "_close");
+                }
 
                 // Try to talk to whoever is nearest: one line back, and no conversation opened.
                 var near = game.NearestFiller();

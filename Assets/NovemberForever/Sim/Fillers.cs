@@ -40,7 +40,7 @@ namespace NovemberForever.Sim
         public string At;
         /// <summary>Up to this many minutes later, different for each person and each day.</summary>
         public int Spread = 15;
-        /// <summary>eat, drink, shop, laundry, read, work, stand, sit, bus or round.</summary>
+        /// <summary>eat, drink, shop, laundry, read, work, stand, sit, bus, round or stroll.</summary>
         public string Do;
         /// <summary>Where: venue ids for eat, drink, shop, laundry and read; anchors for the rest. One is picked; a round visits them all.</summary>
         public List<string> Where = new List<string>();
@@ -50,7 +50,7 @@ namespace NovemberForever.Sim
         public string Until = "";
         /// <summary>Chance in 100 that they do this today.</summary>
         public int Chance = 100;
-        /// <summary>For drink: how many, least and most.</summary>
+        /// <summary>For drink: how many, least and most. For stroll: how many of the places they pass.</summary>
         public int[] Rounds;
         /// <summary>Through a gate and gone: they are seen arriving and leaving, not in between.</summary>
         public bool OutOfSight;
@@ -192,7 +192,7 @@ namespace NovemberForever.Sim
             if (HideBeyond < ShowWithin + 5f) HideBeyond = ShowWithin + 5f;
         }
 
-        static readonly HashSet<string> Kinds = new HashSet<string> { "eat", "drink", "shop", "laundry", "read", "work", "stand", "sit", "bus", "round" };
+        static readonly HashSet<string> Kinds = new HashSet<string> { "eat", "drink", "shop", "laundry", "read", "work", "stand", "sit", "bus", "round", "stroll" };
         static readonly HashSet<string> VenueKinds = new HashSet<string> { "eat", "drink", "shop", "laundry", "read" };
 
         /// <summary>What is wrong with the file, or null. Checked once at load so a typo is a clear message, not a person standing in a wall.</summary>
@@ -212,7 +212,7 @@ namespace NovemberForever.Sim
                     foreach (var r in list)
                     {
                         string where = "role '" + kv.Key + "', " + (r == null ? "?" : r.At + " " + r.Do) + ": ";
-                        if (r == null || !Kinds.Contains(r.Do ?? "")) return where + "do must be one of eat, drink, shop, laundry, read, work, stand, sit, bus, round";
+                        if (r == null || !Kinds.Contains(r.Do ?? "")) return where + "do must be one of eat, drink, shop, laundry, read, work, stand, sit, bus, round, stroll";
                         if (Fillers.DayMinute(r.At) < 0) return where + "at is not a time";
                         if (r.Where == null || r.Where.Count == 0) return where + "needs a where";
                         if (VenueKinds.Contains(r.Do)) foreach (var v in r.Where) if (!Venues.ContainsKey(v)) return where + "'" + v + "' is not a venue";
@@ -248,8 +248,10 @@ namespace NovemberForever.Sim
         public string Spot;
         /// <summary>For a walk: the anchor they set off from.</summary>
         public string FromSpot;
-        /// <summary>Which of the people sharing the spot they are, so the game can stand them apart.</summary>
+        /// <summary>Which of the people in the room they are.</summary>
         public int Slot;
+        /// <summary>Which of the people sharing this one spot they are, so the game can stand them apart: 0 is on the spot itself.</summary>
+        public int Rank;
         public string Item = "";
         /// <summary>In the world to be seen. False at home, through the yard gate, away on the bus.</summary>
         public bool Visible = true;
@@ -258,6 +260,8 @@ namespace NovemberForever.Sim
         public bool Carry;
         /// <summary>Indoors at a venue, so its opening hours and its room apply.</summary>
         public bool Inside;
+        /// <summary>At home, or on the way there.</summary>
+        public bool Home;
     }
 
     /// <summary>
@@ -466,6 +470,7 @@ namespace NovemberForever.Sim
             public double Cursor;
             public string Here;
             public bool AtHome = true, Carry;
+            public string HomeSpot;
         }
 
         List<FillerStep>[] Build(int day)
@@ -482,7 +487,7 @@ namespace NovemberForever.Sim
                 var rng = new Rng(Settings.Seed, Hash(def.Id), day);
                 bool working = role.Days == null || role.Days.Count == 0 || role.Days.Contains(weekday);
                 var routine = working ? role.Routine : role.DayOff;
-                var b = new Builder { Cursor = start, Here = def.Home };
+                var b = new Builder { Cursor = start, Here = def.Home, HomeSpot = def.Home };
 
                 if (routine != null)
                     foreach (var r in routine)
@@ -531,10 +536,11 @@ namespace NovemberForever.Sim
         FillerStep Add(Builder b, string kind, string place, string spot, double from, double to, bool visible, int slot = 0)
         {
             if (to <= from) return null;
-            var s = new FillerStep { From = from, To = to, Kind = kind, Place = place, Spot = spot, Visible = visible, Slot = slot, Carry = b.Carry };
+            var s = new FillerStep { From = from, To = to, Kind = kind, Place = place, Spot = spot, Visible = visible, Slot = slot, Rank = slot, Carry = b.Carry };
             b.Steps.Add(s);
             b.Cursor = to;
             if (kind != "walk") b.Here = spot;
+            s.Home = kind == "home";
             return s;
         }
 
@@ -543,6 +549,7 @@ namespace NovemberForever.Sim
             if (arrive <= b.Cursor) { b.Here = spot; return; }
             var s = Add(b, "walk", place, spot, b.Cursor, arrive, true, slot);
             s.FromSpot = b.Here;
+            s.Home = s.Rank == 0 && b.HomeSpot == spot;
             b.Here = spot;
             b.AtHome = false;
         }
@@ -640,7 +647,26 @@ namespace NovemberForever.Sim
                     WaitUntil(b, def, leave, spot);
                     Walk(b, spot, spot, 0, b.Cursor + WalkMinutes(b.Here, spot));
                     var s = Add(b, r.Do, spot, spot, b.Cursor, Math.Min(end, b.Cursor + rng.Between(r.For, 10, 25)), true, rng.Below(4));
-                    if (s != null) s.Sit = r.Do == "sit";
+                    // One person to a bench: whoever else is there stands by it.
+                    if (s != null) s.Sit = r.Do == "sit" && s.Rank == 0;
+                    return;
+                }
+                case "stroll":
+                {
+                    // Up the street and back: past a few of the places named, in the order they are written, a pause at some.
+                    int count = Math.Min(r.Where.Count, rng.Between(r.Rounds, 3, 5));
+                    bool back = rng.Chance(50);
+                    WaitUntil(b, def, leave, r.Where[first]);
+                    for (int k = 0; k < count; k++)
+                    {
+                        int n = r.Where.Count, at = back ? first - k : first + k;
+                        string spot = r.Where[((at % n) + n) % n];
+                        double arrive = b.Cursor + WalkMinutes(b.Here, spot);
+                        if (arrive >= end - 5) break;
+                        Walk(b, spot, spot, 0, arrive);
+                        int pause = rng.Between(r.For, 0, 2);
+                        if (pause > 0) Add(b, "stand", spot, spot, b.Cursor, Math.Min(end, b.Cursor + pause), true, 1 + rng.Below(4));
+                    }
                     return;
                 }
                 case "round":
@@ -690,7 +716,8 @@ namespace NovemberForever.Sim
                 bool seat = venue.Seats.Contains(spotAt);
                 string item = venue.Menu.Count > 0 ? Pick(venue, arrive, ref rng) : "";
                 WaitUntil(b, def, leave, door);
-                Walk(b, id, r.Do == "read" || r.Do == "laundry" ? spotAt : (r.Do == "shop" ? spotAt : door), slot, arrive);
+                Walk(b, id, r.Do == "eat" || r.Do == "drink" ? door : spotAt, slot, arrive);
+                int firstStep = b.Steps.Count - 1;
                 double t = b.Cursor;
                 if (r.Do == "eat")
                 {
@@ -723,6 +750,9 @@ namespace NovemberForever.Sim
                     b.Carry = true;
                 }
                 else In(Add(b, "read", id, spotAt, t, t += each[0], true, slot), "", seat);
+                Ranks(b.Steps, Math.Max(0, firstStep), venue, door, spotAt, slot);
+                // The walk in ends where the first thing happens.
+                if (firstStep >= 0 && firstStep + 1 < b.Steps.Count && b.Steps[firstStep].Kind == "walk") b.Steps[firstStep].Rank = b.Steps[firstStep + 1].Rank;
                 // Done: they are out on the sidewalk, not standing in the room after their time.
                 b.Here = string.IsNullOrEmpty(venue.Door) ? id + "_door" : venue.Door;
                 return;
@@ -732,7 +762,24 @@ namespace NovemberForever.Sim
         static void In(FillerStep s, string item, bool sit)
         {
             if (s == null) return;
-            s.Inside = true; s.Item = item ?? ""; s.Sit = sit;
+            s.Inside = true; s.Item = item ?? ""; s.Sit = sit && s.Rank == 0;
+        }
+
+        /// <summary>
+        /// Where along a spot each person in the room stands. Spots are dealt out in turn, so the people sharing one
+        /// are a spot-count apart in slot. At the counter they keep the place they will eat or drink at when that is
+        /// the counter too; otherwise the counter has a short queue.
+        /// </summary>
+        static void Ranks(List<FillerStep> steps, int from, FillerVenueDef venue, string door, string spotAt, int slot)
+        {
+            int spots = Math.Max(1, venue.Spots.Count), rank = slot / spots;
+            for (int k = from; k < steps.Count; k++)
+            {
+                var s = steps[k];
+                if (!s.Inside) { s.Rank = 1 + slot % 4; continue; }          // out for a smoke, beside the door
+                s.Rank = s.Spot == door && door != spotAt ? slot % 3 : (s.Spot == spotAt ? rank : slot % 3);
+                if (s.Rank != 0) s.Sit = false;
+            }
         }
 
         // ---- What they say. Fixed lines only: the same person at the same moment always says the same thing. ----
@@ -828,10 +875,11 @@ namespace NovemberForever.Sim
         {
             if (s == null) return "";
             string text;
+            if (s.Kind == "walk" && s.Home) return "walking home";
             if (!Settings.Wording.TryGetValue(s.Kind, out text) || string.IsNullOrEmpty(text)) text = s.Kind + " at {place}";
             var place = g.World.Place(s.Place);
             return text.Replace("{item}", string.IsNullOrEmpty(s.Item) ? "something" : s.Item)
-                       .Replace("{place}", place != null && !string.IsNullOrEmpty(place.Name) ? place.Name : s.Place);
+                       .Replace("{place}", place != null && !string.IsNullOrEmpty(place.Name) ? place.Name : "the " + (s.Place ?? "").Replace("_door", "").Replace('_', ' '));
         }
     }
 }

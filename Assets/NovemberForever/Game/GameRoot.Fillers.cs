@@ -63,13 +63,28 @@ namespace NovemberForever.Game
             return true;
         }
 
-        /// <summary>People sharing a spot stand in a small ring round it, each on ground they can stand on.</summary>
-        Vector3 FillerPlace(Vector3 spot, int slot, int index)
+        /// <summary>
+        /// Where the people sharing a spot stand. The first is on it. The rest line up to either side of it,
+        /// square to the way the spot faces (along a counter, along a kerb), then a second row behind. Each is
+        /// put on ground a person can stand on; where there is none to the side, they close up in a ring.
+        /// </summary>
+        Vector3 FillerPlace(string spotId, Vector3 spot, int rank, int index)
         {
-            float turn = (slot * 137.5f + index * 23f) * Mathf.Deg2Rad, reach = 0.55f + 0.28f * (slot % 4);
             NavMeshHit hit;
-            Vector3 want = spot + new Vector3(Mathf.Cos(turn) * reach, 0, Mathf.Sin(turn) * reach);
-            if (NavMesh.SamplePosition(want, out hit, 1.2f, NavMesh.AllAreas)) return hit.position;
+            if (rank > 0)
+            {
+                Quaternion facing;
+                if (fillerFacings.TryGetValue(spotId, out facing))
+                {
+                    int place = (rank - 1) % 6, row = (rank - 1) / 6;
+                    float side = (place / 2 + 1) * 0.85f * (place % 2 == 0 ? 1f : -1f);
+                    Vector3 want = spot + facing * new Vector3(side + row * 0.4f, 0, -row * 0.95f);
+                    if (NavMesh.SamplePosition(want, out hit, 0.45f, NavMesh.AllAreas)) return hit.position;
+                }
+                float turn = (rank * 137.5f + index * 23f) * Mathf.Deg2Rad, reach = 0.7f + 0.3f * (rank % 4);
+                Vector3 ring = spot + new Vector3(Mathf.Cos(turn) * reach, 0, Mathf.Sin(turn) * reach);
+                if (NavMesh.SamplePosition(ring, out hit, 1.0f, NavMesh.AllAreas)) return hit.position;
+            }
             return NavMesh.SamplePosition(spot, out hit, 2f, NavMesh.AllAreas) ? hit.position : spot;
         }
 
@@ -100,7 +115,7 @@ namespace NovemberForever.Game
                     if (body.Step != step)
                     {
                         body.Step = step;
-                        body.Target = step.Visible ? FillerPlace(spot, step.Slot, i) : spot;
+                        body.Target = step.Visible ? FillerPlace(step.Spot, spot, step.Rank, i) : spot;
                         body.HasFacing = step.Kind != "walk" && fillerFacings.TryGetValue(step.Spot, out body.Facing);
                     }
                     bool far = (body.transform.position - eye).sqrMagnitude > hide * hide;
@@ -110,7 +125,7 @@ namespace NovemberForever.Game
                 }
 
                 if (!step.Visible || FillerBodies.Count >= fillers.Settings.MaxBodies) continue;
-                Vector3 at = FillerPlace(spot, step.Slot, i);
+                Vector3 at = FillerPlace(step.Spot, spot, step.Rank, i);
                 if (step.Kind == "walk")
                 {
                     // Part of the way there already.

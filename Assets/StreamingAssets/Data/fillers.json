@@ -35,9 +35,7 @@
       "room": 14,
       "order_at": "diner_counter",
       "spots": [
-        "diner_counter",
-        "diner_table",
-        "diner_table_b"
+        "diner_counter"
       ],
       "seats": [],
       "menu": [
@@ -285,6 +283,33 @@
           "chance": 35
         },
         {
+          "at": "15:15",
+          "spread": 30,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 45,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
+          ]
+        },
+        {
           "at": "16:00",
           "spread": 30,
           "do": "shop",
@@ -367,6 +392,33 @@
           ]
         },
         {
+          "at": "15:40",
+          "spread": 30,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 50,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
+          ]
+        },
+        {
           "at": "16:30",
           "spread": 60,
           "do": "drink",
@@ -419,6 +471,33 @@
             "hardware"
           ],
           "chance": 45
+        },
+        {
+          "at": "11:40",
+          "spread": 20,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 50,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
+          ]
         },
         {
           "at": "12:30",
@@ -529,6 +608,33 @@
           ]
         },
         {
+          "at": "15:40",
+          "spread": 30,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 50,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
+          ]
+        },
+        {
           "at": "16:30",
           "spread": 60,
           "do": "drink",
@@ -622,6 +728,33 @@
           "chance": 40
         },
         {
+          "at": "15:00",
+          "spread": 30,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 45,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
+          ]
+        },
+        {
           "at": "15:30",
           "spread": 30,
           "do": "laundry",
@@ -699,6 +832,33 @@
           ]
         },
         {
+          "at": "15:40",
+          "spread": 30,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 50,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
+          ]
+        },
+        {
           "at": "16:30",
           "spread": 60,
           "do": "drink",
@@ -733,6 +893,33 @@
         "Sat"
       ],
       "routine": [
+        {
+          "at": "09:15",
+          "spread": 30,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 45,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
+          ]
+        },
         {
           "at": "10:00",
           "spread": 40,
@@ -861,6 +1048,33 @@
           ]
         },
         {
+          "at": "15:40",
+          "spread": 30,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 50,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
+          ]
+        },
+        {
           "at": "16:30",
           "spread": 60,
           "do": "drink",
@@ -923,6 +1137,33 @@
           "for": [
             15,
             30
+          ]
+        },
+        {
+          "at": "16:20",
+          "spread": 20,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 55,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
           ]
         },
         {
@@ -990,6 +1231,33 @@
             "diner"
           ],
           "chance": 60
+        },
+        {
+          "at": "09:05",
+          "spread": 15,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 60,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
+          ]
         },
         {
           "at": "09:30",
@@ -1070,6 +1338,33 @@
           ]
         },
         {
+          "at": "16:30",
+          "spread": 30,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 60,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
+          ]
+        },
+        {
           "at": "17:15",
           "spread": 30,
           "do": "drink",
@@ -1132,6 +1427,33 @@
           "chance": 75
         },
         {
+          "at": "11:00",
+          "spread": 20,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 55,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
+          ]
+        },
+        {
           "at": "11:30",
           "spread": 30,
           "do": "shop",
@@ -1174,6 +1496,33 @@
           "for": [
             15,
             30
+          ]
+        },
+        {
+          "at": "15:50",
+          "spread": 20,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 60,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
           ]
         },
         {
@@ -1250,6 +1599,33 @@
             "annex"
           ],
           "until": "17:10"
+        },
+        {
+          "at": "17:12",
+          "spread": 5,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 50,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
+          ]
         },
         {
           "at": "17:20",
@@ -1330,6 +1706,33 @@
           "for": [
             10,
             25
+          ]
+        },
+        {
+          "at": "15:40",
+          "spread": 30,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 50,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
           ]
         },
         {
@@ -1467,6 +1870,33 @@
           "for": [
             10,
             25
+          ]
+        },
+        {
+          "at": "15:40",
+          "spread": 30,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 50,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
           ]
         },
         {
@@ -1608,6 +2038,33 @@
           ]
         },
         {
+          "at": "15:40",
+          "spread": 30,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 50,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
+          ]
+        },
+        {
           "at": "16:30",
           "spread": 60,
           "do": "drink",
@@ -1742,6 +2199,33 @@
           ]
         },
         {
+          "at": "15:40",
+          "spread": 30,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 50,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
+          ]
+        },
+        {
           "at": "16:30",
           "spread": 60,
           "do": "drink",
@@ -1818,6 +2302,33 @@
           "for": [
             15,
             35
+          ]
+        },
+        {
+          "at": "15:40",
+          "spread": 20,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 60,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
           ]
         },
         {
@@ -1902,6 +2413,33 @@
           "for": [
             20,
             45
+          ]
+        },
+        {
+          "at": "16:20",
+          "spread": 15,
+          "do": "stroll",
+          "where": [
+            "flats_tyler_door",
+            "diner_door",
+            "laundromat_door",
+            "annex_door",
+            "bus_stop",
+            "savings_and_loan",
+            "hardware_door",
+            "library_door",
+            "bench",
+            "flats_elena_door",
+            "halloran_door"
+          ],
+          "chance": 60,
+          "rounds": [
+            3,
+            6
+          ],
+          "for": [
+            0,
+            2
           ]
         },
         {
@@ -1999,9 +2537,9 @@
       "look": {
         "base": "gene",
         "tint": [
+          0.7,
           0.8,
-          0.86,
-          0.96
+          1.0
         ],
         "height": 0.98,
         "width": 1.04
@@ -2032,14 +2570,14 @@
       "look": {
         "base": "luis",
         "tint": [
-          0.84,
-          0.92,
-          0.8
+          0.78,
+          0.95,
+          0.68
         ],
         "height": 1.03,
         "width": 0.98
       },
-      "home": "end_tanner",
+      "home": "flats_hana_door",
       "manner": "sunny",
       "card": "Whistles on the walk to the yard. Nobody has asked him to stop.",
       "own": [
@@ -2065,14 +2603,14 @@
       "look": {
         "base": "ed",
         "tint": [
-          0.78,
-          0.78,
-          0.8
+          0.6,
+          0.6,
+          0.64
         ],
         "height": 0.97,
         "width": 0.96
       },
-      "home": "end_ash",
+      "home": "exit_corbin_road",
       "manner": "dry",
       "card": "Counts the cars on every freight out loud, under his breath.",
       "own": [
@@ -2098,8 +2636,8 @@
         "base": "wes",
         "tint": [
           1.0,
-          0.86,
-          0.78
+          0.74,
+          0.6
         ],
         "height": 1.02,
         "width": 1.03
@@ -2127,9 +2665,9 @@
       "look": {
         "base": "dale",
         "tint": [
-          0.78,
+          0.66,
           0.88,
-          0.84
+          0.8
         ],
         "height": 1.0,
         "width": 0.95
@@ -2156,14 +2694,14 @@
       "look": {
         "base": "rick",
         "tint": [
+          0.7,
           0.8,
-          0.86,
-          0.96
+          1.0
         ],
         "height": 0.96,
         "width": 0.97
       },
-      "home": "end_furnace",
+      "home": "exit_depot",
       "manner": "gruff",
       "card": "Has the corner stool at the Lamplight at five, and nobody sits in it at four fifty.",
       "own": [
@@ -2192,8 +2730,8 @@
         "base": "sam",
         "tint": [
           1.0,
-          0.86,
-          0.78
+          0.74,
+          0.6
         ],
         "height": 0.97,
         "width": 1.05
@@ -2224,13 +2762,13 @@
         "base": "devon",
         "tint": [
           1.0,
-          0.93,
-          0.8
+          0.9,
+          0.66
         ],
         "height": 0.97,
         "width": 0.97
       },
-      "home": "end_ash",
+      "home": "end_lowell",
       "manner": "shy",
       "card": "Eats lunch alone at the same table and reads the box scores.",
       "knows": [
@@ -2252,14 +2790,14 @@
       "look": {
         "base": "gene",
         "tint": [
-          0.78,
+          0.66,
           0.88,
-          0.84
+          0.8
         ],
         "height": 1.01,
         "width": 0.98
       },
-      "home": "end_tanner",
+      "home": "exit_depot",
       "manner": "dry",
       "card": "Has been two years from retiring for six years.",
       "own": [
@@ -2284,9 +2822,9 @@
       "look": {
         "base": "kyle",
         "tint": [
+          0.7,
           0.8,
-          0.86,
-          0.96
+          1.0
         ],
         "height": 1.03,
         "width": 1.04
@@ -2315,9 +2853,9 @@
       "look": {
         "base": "arnie",
         "tint": [
-          0.78,
-          0.78,
-          0.8
+          0.6,
+          0.6,
+          0.64
         ],
         "height": 1.02,
         "width": 1.06
@@ -2343,8 +2881,8 @@
       "look": {
         "base": "jo",
         "tint": [
-          0.92,
-          0.82,
+          0.95,
+          0.72,
           0.9
         ],
         "height": 1.02,
@@ -2377,8 +2915,8 @@
         "base": "dani",
         "tint": [
           1.0,
-          0.93,
-          0.8
+          0.9,
+          0.66
         ],
         "height": 1.03,
         "width": 1.0
@@ -2406,14 +2944,14 @@
       "look": {
         "base": "brandon",
         "tint": [
-          0.78,
-          0.78,
-          0.8
+          0.6,
+          0.6,
+          0.64
         ],
         "height": 0.95,
         "width": 0.96
       },
-      "home": "end_furnace",
+      "home": "end_lowell",
       "manner": "weary",
       "card": "Carries the same lunch pail his father carried to the mill.",
       "knows": [
@@ -2435,9 +2973,9 @@
       "look": {
         "base": "andre",
         "tint": [
+          0.7,
           0.8,
-          0.86,
-          0.96
+          1.0
         ],
         "height": 0.96,
         "width": 1.05
@@ -2466,13 +3004,13 @@
         "base": "ingrid",
         "tint": [
           1.0,
-          0.86,
-          0.78
+          0.74,
+          0.6
         ],
         "height": 0.95,
         "width": 0.98
       },
-      "home": "end_ash",
+      "home": "flats_elena_door",
       "manner": "proper",
       "card": "Has the bodega keep back a paper for her every day.",
       "knows": [
@@ -2492,9 +3030,9 @@
       "look": {
         "base": "marcus",
         "tint": [
-          0.78,
+          0.66,
           0.88,
-          0.84
+          0.8
         ],
         "height": 0.96,
         "width": 0.95
@@ -2522,14 +3060,14 @@
       "look": {
         "base": "tasha",
         "tint": [
-          0.92,
-          0.82,
+          0.95,
+          0.72,
           0.9
         ],
         "height": 0.97,
         "width": 0.97
       },
-      "home": "end_tanner",
+      "home": "flats_luis_door",
       "manner": "shy",
       "card": "Takes her break outside whatever the weather.",
       "knows": [
@@ -2548,9 +3086,9 @@
       "look": {
         "base": "wes",
         "tint": [
+          0.7,
           0.8,
-          0.86,
-          0.96
+          1.0
         ],
         "height": 0.97,
         "width": 0.96
@@ -2580,9 +3118,9 @@
       "look": {
         "base": "deb",
         "tint": [
-          0.84,
-          0.92,
-          0.8
+          0.78,
+          0.95,
+          0.68
         ],
         "height": 1.03,
         "width": 1.05
@@ -2613,14 +3151,14 @@
       "look": {
         "base": "ken",
         "tint": [
-          0.78,
-          0.78,
-          0.8
+          0.6,
+          0.6,
+          0.64
         ],
         "height": 1.03,
         "width": 1.06
       },
-      "home": "end_furnace",
+      "home": "flats_hana_door",
       "manner": "weary",
       "card": "Eats breakfast when the day shift eats breakfast, then goes to bed.",
       "own": [
@@ -2647,8 +3185,8 @@
         "base": "may",
         "tint": [
           1.0,
-          0.86,
-          0.78
+          0.74,
+          0.6
         ],
         "height": 1.02,
         "width": 1.04
@@ -2672,9 +3210,9 @@
       "look": {
         "base": "dale",
         "tint": [
+          0.7,
           0.8,
-          0.86,
-          0.96
+          1.0
         ],
         "height": 1.04,
         "width": 1.0
@@ -2702,14 +3240,14 @@
       "look": {
         "base": "deb",
         "tint": [
-          0.92,
-          0.82,
+          0.95,
+          0.72,
           0.9
         ],
         "height": 0.98,
         "width": 0.96
       },
-      "home": "end_ash",
+      "home": "exit_corbin_road",
       "manner": "proper",
       "card": "Wears a cardigan over the hi-vis and nobody has said a word.",
       "knows": [
@@ -2731,9 +3269,9 @@
       "look": {
         "base": "howard",
         "tint": [
-          0.78,
+          0.66,
           0.88,
-          0.84
+          0.8
         ],
         "height": 1.02,
         "width": 1.05
@@ -2759,9 +3297,9 @@
       "look": {
         "base": "linda",
         "tint": [
-          0.78,
-          0.78,
-          0.8
+          0.6,
+          0.6,
+          0.64
         ],
         "height": 1.02,
         "width": 0.98
@@ -2787,9 +3325,9 @@
       "look": {
         "base": "hank",
         "tint": [
-          0.84,
-          0.92,
-          0.8
+          0.78,
+          0.95,
+          0.68
         ],
         "height": 1.0,
         "width": 1.06
@@ -2817,8 +3355,8 @@
       "look": {
         "base": "ruth",
         "tint": [
-          0.92,
-          0.82,
+          0.95,
+          0.72,
           0.9
         ],
         "height": 0.95,
@@ -2845,9 +3383,9 @@
       "look": {
         "base": "vic",
         "tint": [
-          0.78,
-          0.78,
-          0.8
+          0.6,
+          0.6,
+          0.64
         ],
         "height": 0.94,
         "width": 0.97
@@ -2873,8 +3411,8 @@
         "base": "dot",
         "tint": [
           1.0,
-          0.93,
-          0.8
+          0.9,
+          0.66
         ],
         "height": 1.04,
         "width": 0.96
@@ -2896,8 +3434,8 @@
         "base": "tasha",
         "tint": [
           1.0,
-          0.93,
-          0.8
+          0.9,
+          0.66
         ],
         "height": 1.03,
         "width": 1.06
@@ -2924,8 +3462,8 @@
       "look": {
         "base": "ingrid",
         "tint": [
-          0.92,
-          0.82,
+          0.95,
+          0.72,
           0.9
         ],
         "height": 0.96,
@@ -2948,14 +3486,14 @@
       "look": {
         "base": "chloe",
         "tint": [
-          0.78,
-          0.78,
-          0.8
+          0.6,
+          0.6,
+          0.64
         ],
         "height": 0.97,
         "width": 1.05
       },
-      "home": "end_tanner",
+      "home": "flats_hana_door",
       "manner": "weary",
       "card": "Three loads a week at the Wash-O-Mat and the same chair for all of them.",
       "own": [
@@ -2975,14 +3513,14 @@
       "look": {
         "base": "jo",
         "tint": [
-          0.78,
+          0.66,
           0.88,
-          0.84
+          0.8
         ],
         "height": 0.96,
         "width": 1.06
       },
-      "home": "end_ash",
+      "home": "end_lowell",
       "manner": "sunny",
       "card": "Buys one more can than she needs, for the church box.",
       "own": [
@@ -3004,8 +3542,8 @@
         "base": "deb",
         "tint": [
           1.0,
-          0.86,
-          0.78
+          0.74,
+          0.6
         ],
         "height": 1.04,
         "width": 1.02
@@ -3031,9 +3569,9 @@
       "look": {
         "base": "howard",
         "tint": [
+          0.7,
           0.8,
-          0.86,
-          0.96
+          1.0
         ],
         "height": 1.03,
         "width": 1.08
@@ -3061,8 +3599,8 @@
         "base": "ruth",
         "tint": [
           1.0,
-          0.93,
-          0.8
+          0.9,
+          0.66
         ],
         "height": 0.96,
         "width": 1.07
@@ -3089,9 +3627,9 @@
       "look": {
         "base": "jonah",
         "tint": [
-          0.78,
-          0.78,
-          0.8
+          0.6,
+          0.6,
+          0.64
         ],
         "height": 0.95,
         "width": 0.93
@@ -3113,8 +3651,8 @@
       "look": {
         "base": "may",
         "tint": [
-          0.92,
-          0.82,
+          0.95,
+          0.72,
           0.9
         ],
         "height": 1.04,
@@ -3140,9 +3678,9 @@
       "look": {
         "base": "sunny",
         "tint": [
+          0.7,
           0.8,
-          0.86,
-          0.96
+          1.0
         ],
         "height": 1.02,
         "width": 0.95
@@ -3164,8 +3702,8 @@
         "base": "hana",
         "tint": [
           1.0,
-          0.93,
-          0.8
+          0.9,
+          0.66
         ],
         "height": 1.03,
         "width": 1.04
@@ -3191,9 +3729,9 @@
       "look": {
         "base": "ed",
         "tint": [
-          0.84,
-          0.92,
-          0.8
+          0.78,
+          0.95,
+          0.68
         ],
         "height": 1.03,
         "width": 0.94
@@ -3220,9 +3758,9 @@
       "look": {
         "base": "sam",
         "tint": [
+          0.7,
           0.8,
-          0.86,
-          0.96
+          1.0
         ],
         "height": 1.01,
         "width": 0.93
@@ -3255,14 +3793,14 @@
       "look": {
         "base": "gene",
         "tint": [
-          0.84,
-          0.92,
-          0.8
+          0.78,
+          0.95,
+          0.68
         ],
         "height": 0.95,
         "width": 1.03
       },
-      "home": "end_furnace",
+      "home": "exit_corbin_road",
       "manner": "gruff",
       "card": "Sweeps Mill Street for the county and takes the leaves personally.",
       "own": [
@@ -3286,8 +3824,8 @@
         "base": "hank",
         "tint": [
           1.0,
-          0.86,
-          0.78
+          0.74,
+          0.6
         ],
         "height": 0.97,
         "width": 0.95
@@ -3315,9 +3853,9 @@
       "look": {
         "base": "arnie",
         "tint": [
-          0.78,
+          0.66,
           0.88,
-          0.84
+          0.8
         ],
         "height": 0.97,
         "width": 0.96
@@ -3345,14 +3883,14 @@
       "look": {
         "base": "rick",
         "tint": [
-          0.78,
-          0.78,
-          0.8
+          0.6,
+          0.6,
+          0.64
         ],
         "height": 1.02,
         "width": 0.93
       },
-      "home": "end_tanner",
+      "home": "exit_corbin_road",
       "manner": "loud",
       "card": "Was going to open a pizza place in the Halloran's building, any year now.",
       "own": [
@@ -3374,14 +3912,14 @@
       "look": {
         "base": "jo",
         "tint": [
+          0.7,
           0.8,
-          0.86,
-          0.96
+          1.0
         ],
         "height": 1.04,
         "width": 0.97
       },
-      "home": "end_ash",
+      "home": "flats_hana_door",
       "manner": "gruff",
       "card": "Ran the mill canteen, and still watches how other people pour coffee.",
       "own": [
@@ -3404,9 +3942,9 @@
       "look": {
         "base": "kyle",
         "tint": [
-          0.84,
-          0.92,
-          0.8
+          0.78,
+          0.95,
+          0.68
         ],
         "height": 0.96,
         "width": 0.92
@@ -3431,9 +3969,9 @@
       "look": {
         "base": "tess",
         "tint": [
-          0.78,
-          0.78,
-          0.8
+          0.6,
+          0.6,
+          0.64
         ],
         "height": 0.97,
         "width": 0.95
@@ -3460,8 +3998,8 @@
         "base": "wes",
         "tint": [
           1.0,
-          0.93,
-          0.8
+          0.9,
+          0.66
         ],
         "height": 0.95,
         "width": 0.9
@@ -3483,8 +4021,8 @@
         "base": "hal",
         "tint": [
           1.0,
-          0.93,
-          0.8
+          0.9,
+          0.66
         ],
         "height": 0.97,
         "width": 1.04
@@ -3511,8 +4049,8 @@
         "base": "evelyn",
         "tint": [
           1.0,
-          0.86,
-          0.78
+          0.74,
+          0.6
         ],
         "height": 0.95,
         "width": 1.06
@@ -3538,14 +4076,14 @@
       "look": {
         "base": "arnie",
         "tint": [
-          0.92,
-          0.82,
+          0.95,
+          0.72,
           0.9
         ],
         "height": 0.95,
         "width": 1.03
       },
-      "home": "end_tanner",
+      "home": "flats_hana_door",
       "manner": "loud",
       "card": "Was the mill's union man and still shakes hands like it.",
       "own": [
@@ -3567,9 +4105,9 @@
       "look": {
         "base": "dot",
         "tint": [
-          0.78,
-          0.78,
-          0.8
+          0.6,
+          0.6,
+          0.64
         ],
         "height": 0.96,
         "width": 1.05
@@ -3595,14 +4133,14 @@
       "look": {
         "base": "brooke",
         "tint": [
-          0.78,
+          0.66,
           0.88,
-          0.84
+          0.8
         ],
         "height": 1.02,
         "width": 1.08
       },
-      "home": "end_ash",
+      "home": "exit_corbin_road",
       "manner": "sunny",
       "card": "Takes in sewing, and carries it up Mill Street in a pillowcase.",
       "own": [
@@ -3624,13 +4162,13 @@
         "base": "ingrid",
         "tint": [
           1.0,
-          0.93,
-          0.8
+          0.9,
+          0.66
         ],
         "height": 0.94,
         "width": 1.02
       },
-      "home": "end_furnace",
+      "home": "exit_depot",
       "manner": "dry",
       "card": "Reads the notices in the Annex window as if they might have changed.",
       "own": [
@@ -3651,8 +4189,8 @@
       "look": {
         "base": "dani",
         "tint": [
-          0.92,
-          0.82,
+          0.95,
+          0.72,
           0.9
         ],
         "height": 0.98,
@@ -3674,14 +4212,14 @@
       "look": {
         "base": "luis",
         "tint": [
-          0.78,
-          0.78,
-          0.8
+          0.6,
+          0.6,
+          0.64
         ],
         "height": 0.97,
         "width": 1.07
       },
-      "home": "end_tanner",
+      "home": "exit_depot",
       "manner": "proper",
       "card": "Keeps the books for a feed store in the Falls and his own to the penny.",
       "own": [
@@ -3702,14 +4240,14 @@
       "look": {
         "base": "brandon",
         "tint": [
-          0.78,
+          0.66,
           0.88,
-          0.84
+          0.8
         ],
         "height": 0.93,
         "width": 0.92
       },
-      "home": "end_ash",
+      "home": "end_ridge",
       "manner": "shy",
       "card": "Stands at the same crack in the shelter's pavement every morning.",
       "knows": [
@@ -3725,14 +4263,14 @@
       "look": {
         "base": "ed",
         "tint": [
+          0.7,
           0.8,
-          0.86,
-          0.96
+          1.0
         ],
         "height": 1.0,
         "width": 0.92
       },
-      "home": "end_furnace",
+      "home": "end_lowell",
       "manner": "gruff",
       "card": "Still carries his mill badge in his wallet behind the licence.",
       "own": [
@@ -3755,9 +4293,9 @@
       "look": {
         "base": "linda",
         "tint": [
-          0.84,
-          0.92,
-          0.8
+          0.78,
+          0.95,
+          0.68
         ],
         "height": 1.06,
         "width": 1.05
@@ -3784,8 +4322,8 @@
         "base": "andre",
         "tint": [
           1.0,
-          0.86,
-          0.78
+          0.74,
+          0.6
         ],
         "height": 0.93,
         "width": 0.95
@@ -3810,14 +4348,14 @@
       "look": {
         "base": "priya",
         "tint": [
-          0.78,
+          0.66,
           0.88,
-          0.84
+          0.8
         ],
         "height": 1.03,
         "width": 1.03
       },
-      "home": "end_tanner",
+      "home": "flats_hana_door",
       "manner": "gruff",
       "card": "Waits for the bus with her hood up and one earphone in.",
       "own": [
@@ -3837,8 +4375,8 @@
       "look": {
         "base": "devon",
         "tint": [
-          0.92,
-          0.82,
+          0.95,
+          0.72,
           0.9
         ],
         "height": 0.98,

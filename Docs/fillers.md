@@ -27,6 +27,7 @@ Worked out by `Sim/Fillers.cs` from the seed, the day and the weekday, so the sa
 | `work` | At a spot until a time. `out_of_sight` means through a gate: seen going in and coming out |
 | `round` | A list of spots in turn, a few minutes at each: the mail, the street sweeper |
 | `stand`, `sit` | Somewhere out of doors for a while |
+| `stroll` | Up Mill Street and back past a few doors, pausing at some |
 | `bus` | Wait in the shelter, then gone until evening |
 
 A routine entry is skipped when the place is shut, when it is full, or when they are running too late. So:
@@ -61,6 +62,6 @@ dotnet run -- test             # all offline checks
 ## Not done
 
 - Bodies of their own (above).
-- Carrying a bag, and proper sitting at tables and stools: the sim marks both (`carry`, `sit`), waiting on the action clips.
+- Carrying a bag, and sitting on stools and in booths. Like the locals, fillers stand at the counter. The sim marks `carry` and `sit`, waiting on the action clips and seat anchors.
 - Their orders do not reach the fryer shift. `Fillers.Day` has every order with its time, ready for it.
 - Fillers use any door on their route. Once staff back doors have key areas, `FillerActor` should path with no keys.
