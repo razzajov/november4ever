@@ -1847,7 +1847,7 @@ namespace NovemberForever.Town
             r.Box("paint_yellow", r.X0 + 0.02f, 2.4f, fd0 + 0.2f, r.X0 + 0.035f, 2.62f, fd1 - 0.2f);              // HARD HATS BEYOND THIS POINT
             r.Box("plain_dark", r.X0 + 0.035f, 2.47f, fd0 + 0.3f, r.X0 + 0.04f, 2.55f, fd1 - 0.3f);
             // The time clock by the street door, and the card racks either side of it: in and out.
-            float tc = r.Z1 - 1.15f;
+            float tc = r.Z1 - 0.9f;                                       // clear of the floor doors' frame
             r.Box("plain_dark", r.X0 + 0.02f, 1.25f, tc - 0.15f, r.X0 + 0.2f, 1.6f, tc + 0.15f);
             r.Box("paint_white", r.X0 + 0.2f, 1.42f, tc - 0.09f, r.X0 + 0.205f, 1.56f, tc + 0.09f);
             foreach (float cz in new[] { tc - 0.65f, tc + 0.4f })
@@ -1863,7 +1863,7 @@ namespace NovemberForever.Town
             float dd0 = gx + 0.15f, dd1 = dd0 + 1.8f;                                   // its door, in the wall that faces the street
             r.Box("block_inside", gx, 0, r.Z0, gx + T, 1.0f, gz);
             r.Box("block_inside", gx, 2.1f, r.Z0, gx + T, r.Ceil, gz);
-            float hz0 = r.Z0 + 1.1f, hz1 = gz - 0.35f;                                   // the hatch
+            float hz0 = r.Z0 + 0.9f, hz1 = gz - 1.1f;                                    // the hatch, short of where the door leaf folds back
             r.Box("block_inside", gx, 1.0f, r.Z0, gx + T, 2.1f, hz0);
             r.Box("block_inside", gx, 1.0f, hz1, gx + T, 2.1f, gz);
             r.Box("glass_pane", gx + 0.03f, 1.32f, hz0, gx + 0.05f, 2.1f, hz1);
@@ -1883,32 +1883,44 @@ namespace NovemberForever.Town
             r.Box("metal_dark", dd1, 0, gz - T - 0.01f, dd1 + 0.05f, head + 0.05f, gz + 0.01f);
             r.Box("metal_dark", dd0 - 0.05f, head, gz - T - 0.01f, dd1 + 0.05f, head + 0.05f, gz + 0.01f);
             r.Box("sign_green", dd0 + 0.3f, head + 0.14f, gz, dd1 - 0.3f, head + 0.34f, gz + 0.012f);             // DISPATCH
-            // Its door, a half-glazed leaf, stands open back against the office wall inside.
-            r.Box("trim_dark", dd0 - 0.045f, 0.01f, gz - T - 0.92f, dd0, head - 0.03f, gz - T);
-            r.PanelSide("door_flat", dd0 - 0.05f, gz - T - 0.92f, gz - T, 0.01f, head - 0.03f, false);
-            r.PanelSide("door_flat", dd0 + 0.005f, gz - T - 0.92f, gz - T, 0.01f, head - 0.03f, true);
+            // Its doors, a pair of 0.9 m leaves that meet in the middle, both hooked open inside: one folded back
+            // along the hatch wall, short of the hatch; the other flat against the glazed screen.
+            r.Box("trim_dark", dd0 - 0.045f, 0.01f, gz - T - 0.9f, dd0, head - 0.03f, gz - T);
+            r.PanelSide("door_flat", dd0 - 0.05f, gz - T - 0.9f, gz - T, 0.01f, head - 0.03f, false);
+            r.PanelSide("door_flat", dd0 + 0.005f, gz - T - 0.9f, gz - T, 0.01f, head - 0.03f, true);
+            r.Box("trim_dark", dd1 + 0.05f, 0.01f, gz - T - 0.05f, dd1 + 0.95f, head - 0.03f, gz - T - 0.005f);
+            r.PanelBack("door_flat", dd1 + 0.05f, dd1 + 0.95f, 0.01f, head - 0.03f, gz - T - 0.055f);
+            r.Box("metal", dd1 + 0.85f, 1.0f, gz - T - 0.1f, dd1 + 0.88f, 1.03f, gz - T - 0.055f);                // its handle
+            r.Box("metal", dd0 + 0.005f, 1.0f, gz - T - 0.84f, dd0 + 0.05f, 1.03f, gz - T - 0.81f);
             // The shed's own steel column comes down at the office corner, boxed and striped to head height.
             r.Box("paint_yellow", gx - 0.14f, 0, gz - 0.14f, gx + 0.14f, 1.2f, gz + 0.14f);
             r.Box("metal_dark", gx - 0.14f, 1.2f, gz - 0.14f, gx + 0.14f, r.Ceil, gz + 0.14f);
             // Inside: Ken's desk facing the room, the window on the warehouse floor behind him, the keys, the cabinet.
             float kx = r.X1 - 2.2f;                                     // in line with the door, so whoever stands at the desk has the doorway behind them
-            AnnexDesk(r, kx, r.Z0 + 1.5f, 0, 1, true);
-            AnnexChair(r, kx, r.Z0 + 0.72f, 0f);
+            AnnexDesk(r, kx, r.Z0 + 1.65f, 0, 1, true);
+            AnnexChair(r, kx, r.Z0 + 0.86f, 0f);
             r.Box("metal_dark", gx + 0.5f, 0.95f, r.Z0 + 0.012f, r.X1 - 0.5f, 2.05f, r.Z0 + 0.05f);
             r.PanelFront("glass", gx + 0.56f, r.X1 - 0.56f, 1.0f, 2.0f, r.Z0 + 0.052f, 2f);                        // wired glass on the floor: racking, a light a long way down it
             foreach (float mx in new[] { gx + 1.3f, gx + 2.1f }) r.Box("metal_dark", mx - 0.02f, 1.0f, r.Z0 + 0.05f, mx + 0.02f, 2.0f, r.Z0 + 0.07f);
             r.Box("metal_dark", gx + 0.5f, 1.48f, r.Z0 + 0.05f, r.X1 - 0.5f, 1.52f, r.Z0 + 0.07f);
+            // What shows through it at any hour: the near racking's frames, and two lamps a long way down the shed.
+            foreach (float ux in new[] { gx + 0.72f, gx + 1.62f, gx + 2.52f }) r.Box("metal", ux - 0.025f, 1.0f, r.Z0 + 0.053f, ux + 0.025f, 2.0f, r.Z0 + 0.056f);
+            foreach (float uy in new[] { 1.22f, 1.78f }) r.Box("metal", gx + 0.72f, uy - 0.02f, r.Z0 + 0.053f, gx + 2.52f, uy + 0.02f, r.Z0 + 0.056f);
+            r.Box("plywood_old", gx + 0.8f, 1.24f, r.Z0 + 0.053f, gx + 1.25f, 1.5f, r.Z0 + 0.055f);
+            r.Box("paint_cream", gx + 1.75f, 1.24f, r.Z0 + 0.053f, gx + 2.05f, 1.42f, r.Z0 + 0.055f);
+            r.Box("light", gx + 1.4f, 1.9f, r.Z0 + 0.053f, gx + 1.47f, 1.93f, r.Z0 + 0.055f);
+            r.Box("light", gx + 2.72f, 1.84f, r.Z0 + 0.053f, gx + 2.82f, 1.88f, r.Z0 + 0.055f);
             r.Box("trim", gx + 0.45f, 0.9f, r.Z0 + 0.012f, r.X1 - 0.45f, 0.95f, r.Z0 + 0.16f);                     // its sill, a mug on it
             r.Prism("paint_white", new Vector3(gx + 0.8f, 0.95f, r.Z0 + 0.1f), 0.04f, 0.09f, 6);
-            r.Prop("filing_cabinet", r.X1 - 0.35f, gz - T - 0.45f, 270);
-            r.Box("plywood_old", r.X1 - 0.03f, 1.3f, r.Z0 + 0.4f, r.X1 - 0.012f, 1.8f, r.Z0 + 1.2f);                // truck keys on hooks
-            for (int i = 0; i < 7; i++) r.Box(i % 3 == 1 ? "sign_red" : "metal", r.X1 - 0.045f, 1.45f + (i % 2) * 0.16f, r.Z0 + 0.47f + i * 0.1f, r.X1 - 0.03f, 1.55f + (i % 2) * 0.16f, r.Z0 + 0.51f + i * 0.1f);
-            r.Anchor("breakroom_dispatch", kx, r.Z0 + 0.72f, 0);                         // Ken at the desk
-            r.Anchor("breakroom_desk_front", kx, r.Z0 + 2.2f, 180);             // across the desk from him
-            r.Anchor("breakroom_hatch", gx - 0.95f, (hz0 + hz1) * 0.5f + 0.2f, 90);            // at the hatch, where a form is handed in
+            r.Prop("filing_cabinet", r.X1 - 0.35f, r.Z0 + 0.3f, 270);                   // in the back corner, out of the way to the chair
+            r.Box("plywood_old", r.X1 - 0.03f, 1.3f, r.Z0 + 0.8f, r.X1 - 0.012f, 1.8f, r.Z0 + 1.6f);                // truck keys on hooks
+            for (int i = 0; i < 7; i++) r.Box(i % 3 == 1 ? "sign_red" : "metal", r.X1 - 0.045f, 1.45f + (i % 2) * 0.16f, r.Z0 + 0.87f + i * 0.1f, r.X1 - 0.03f, 1.55f + (i % 2) * 0.16f, r.Z0 + 0.91f + i * 0.1f);
+            r.Anchor("breakroom_dispatch", kx, r.Z0 + 0.86f, 0);                         // Ken at the desk
+            r.Anchor("breakroom_desk_front", kx, r.Z0 + 2.5f, 180);             // across the desk from him
+            r.Anchor("breakroom_hatch", gx - 0.95f, (hz0 + hz1) * 0.5f, 90);            // at the hatch, where a form is handed in
 
             // ---- The kitchenette across the back: counter, sink, cupboards over, the fridge, the machine that eats dollars ----
-            float k0 = r.X0 + 0.5f, k1 = r.X0 + 2.7f;
+            float k0 = r.X0 + 0.02f, k1 = r.X0 + 2.7f;
             Counter(r, k0, r.Z0, k1, r.Z0 + 0.6f, "wall_inside");
             r.Box("trim_dark", k0, 0, r.Z0 + 0.6f, k1, 0.1f, r.Z0 + 0.62f);
             r.Box("steel", k0 + 0.3f, 1.035f, r.Z0 + 0.1f, k0 + 0.9f, 1.055f, r.Z0 + 0.5f);                        // the sink
@@ -1940,11 +1952,12 @@ namespace NovemberForever.Town
             // ---- The floor: two lunch tables, loose, one pushed out of line ----
             float t1x = r.X0 + 2.7f, t1z = r.Z0 + 3.15f;
             r.LooseProp("lunch_table", t1x, t1z, 0);
-            r.LooseProp("lunch_table", r.X0 + 3.7f, r.Z1 - 1.3f, 9);
-            r.Anchor(p.Id, t1x + 1.5f, t1z + 0.1f, 270);                                // standing at the end of the first table
-            r.Anchor("breakroom", t1x + 1.5f, t1z + 0.1f, 270);                         // the place the schedules name: the same spot, inside
-            r.Anchor("breakroom_table", t1x, t1z - 0.72f, 0);                           // on its bench, back to the kitchenette
-            r.Anchor("breakroom_table_across", t1x, t1z + 0.72f, 180);
+            float t2x = r.X0 + 6.0f, t2z = r.Z1 - 1.35f;                                // the second by the far window, clear of the street door
+            r.LooseProp("lunch_table", t2x, t2z, 6);
+            r.Anchor(p.Id, t1x + 0.9f, t1z + 1.25f, 230);                               // standing off the first table's corner, on the street side, out of the way through
+            r.Anchor("breakroom", t1x + 0.9f, t1z + 1.25f, 230);                        // the place the schedules name: the same spot, inside
+            r.Anchor("breakroom_table", t1x + 0.33f, t1z - 0.45f, 0);                   // on a chair of the first table, back to the kitchenette
+            r.Anchor("breakroom_table_across", t1x + 0.33f, t1z + 0.45f, 180);          // on the chair facing it
 
             // ---- Overhead: the sprinkler main and its heads, strip lights hung under the tiles, the clock, the horn ----
             float sy = r.Ceil - 0.14f, sz = r.Z0 + 4.3f;
@@ -1955,8 +1968,8 @@ namespace NovemberForever.Town
                 r.Prism("metal", new Vector3(x, sy - 0.17f, sz), 0.04f, 0.03f, 6);
             }
             ShopStrip(r, t1x, t1z, r.Ceil - 0.2f, 2);
-            ShopStrip(r, r.X0 + 3.7f, r.Z1 - 1.3f, r.Ceil - 0.2f, 1);                   // one tube out by the windows
-            ShopStrip(r, kx, r.Z0 + 1.5f, r.Ceil - 0.2f, 2);
+            ShopStrip(r, t2x, t2z, r.Ceil - 0.2f, 1);                   // one tube out by the windows
+            ShopStrip(r, kx, r.Z0 + 1.65f, r.Ceil - 0.2f, 2);
             r.Box("paint_white", dd1 + 0.9f, 2.3f, gz, dd1 + 1.22f, 2.62f, gz + 0.03f);                            // the clock
             r.Box("plain_dark", dd1 + 1.05f, 2.45f, gz + 0.03f, dd1 + 1.07f, 2.58f, gz + 0.034f);
             r.Box("metal", dd1 + 0.2f, 2.35f, gz, dd1 + 0.5f, 2.6f, gz + 0.22f);                                   // the PA horn
@@ -1979,7 +1992,7 @@ namespace NovemberForever.Town
             r.Box("sign_green", sbx + 0.03f, 1.85f, r.Z1 - 0.034f, sbx + 0.47f, 1.97f, r.Z1 - 0.03f);
             r.Box("plain_dark", sbx + 0.14f, 1.45f, r.Z1 - 0.034f, sbx + 0.36f, 1.75f, r.Z1 - 0.03f);
             r.Anchors.RemoveAll(a => a.Name == p.Id + "_inside");
-            r.Anchor(p.Id + "_inside", dx, r.Z1 - 1.5f, 200);                            // in at the door: the tables, the office glass beyond
+            r.Anchor(p.Id + "_inside", dx, r.Z1 - 1.5f, 185);                            // in at the door, on open floor: the first table ahead, the office glass to one side
         }
 
         // ---- Birchwood House: the day room, the front desk, and the east wing's three rooms ----

@@ -27,16 +27,17 @@ The room is 9 m by 7 m in a notch at the front of Tri-County Freight (44 m by 30
 - **Street door**: the room's own door in the middle bay.
 - **Two front windows**: the bays either side, the same glass as outside (`FrontGlass`), sills at 0.7 m, with panes so the camera stays in.
 - **Double doors to the floor**: in the brick side wall, shut, each with a small wired light. The floor beyond is the shed's shell, not a room.
-- **The office's back window**: looks on the warehouse floor. Dark, with one light far off.
-- **Inside**: the office door, 1.8 m wide, its leaf open back against the wall; the hatch in the office's side wall; the toilet door, shut.
+- **The office's back window**: looks on the warehouse floor. Dark, with the near racking's frames and two lamps far off.
+- **Inside**: the office doorway, 1.8 m wide, with a pair of 0.9 m leaves hooked open inside (one along the hatch wall, short of the hatch; one flat against the glazed screen); the hatch in the office's side wall, 0.9 m wide; the toilet door, shut.
 
 ## How you move through it
 
-In at the street door. The time clock is on the brick wall beside you. The two lunch tables are ahead, and past them the office glass with Ken behind it. The kitchenette is across the back on the brick side. The way to the office door runs down the far side past the lockers.
+In at the street door. The time clock is on the brick wall beside you. The floor inside the door is open. The first lunch table is ahead toward the brick side, the second is by the far window, and the office glass with Ken behind it is beyond. The kitchenette is across the back on the brick side. The way to the office door runs down the far side past the lockers.
 
 Anchors:
-- `warehouse` and `breakroom`: standing at the end of the first table. `breakroom` is the name the schedules use; it used to sit outside on the pavement at the door;
-- `breakroom_table` and `breakroom_table_across`: the two benches of the first table;
+- `warehouse_inside`: just in at the street door, on open floor;
+- `warehouse` and `breakroom`: standing off the street-side corner of the first table, out of the way through. `breakroom` is the name the schedules use; it used to sit outside on the pavement at the door;
+- `breakroom_table` and `breakroom_table_across`: two chairs of the first table that face each other across it (the table has two chairs a side, not benches);
 - `breakroom_counter`: at the kitchenette;
 - `breakroom_hatch`: at the office hatch, where a form is handed in;
 - `breakroom_dispatch`: Ken's chair;
@@ -74,4 +75,6 @@ In the game's data the place `breakroom` is marked not visible, so locals here a
 ## Known limits
 
 - The warehouse floor and the toilet are doors only.
-- The lunch tables are loose furniture, so their bench anchors can be reached.
+- The lunch tables are loose furniture, so their chair anchors can be reached.
+- Four lockers and about sixteen cards stand for forty people; Ken has a sitting desk only. Both are for the dressing pass.
+- The floor doors and the toilet door have no reveal, and the brick wall does not show on the street front (the shell is the works builder's).
