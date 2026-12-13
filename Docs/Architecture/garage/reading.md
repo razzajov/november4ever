@@ -73,8 +73,8 @@ The plan is one function (`GaragePlan`) that the front and the room both read, s
 - **Office glass**: the two bays beyond the door, the same glass as outside (`FrontGlass`), sills at 0.7 m.
 - **Two overhead doors**: the first and second bays, shut, 3.1 m wide and 3.3 m high, seen from inside with their tracks.
 - **High strip of wired glass**: the third bay, between the overhead doors and the office, 2.3 to 2.9 m up. The same opening as outside.
-- **Back windows**: a high strip over the benches (2.0 to 2.8 m) and a small one over the cot (1.5 to 2.3 m). The back of the building draws the same two (`BackGlass`).
-- **Inside**: a cased opening from the office to the shop (the door is gone, the hinges are not); one from the shop to the parts room; one from behind the counter to the parts room; Dale's door from the parts room, left open; the toilet door off the shop, shut.
+- **No back windows.** The back wall is blank block outside and in, as the architecture reading has it.
+- **Inside**: a cased opening from the office to the shop (the door is gone, the hinges are not); one from the shop to the parts room; one from behind the counter to the parts room; Dale's door from the parts room, one leaf of an old pair, open back against his wall; the toilet door off the shop, shut.
 - **No back door.** Parts and cars come in at the front.
 
 ## How you move through it
@@ -117,11 +117,10 @@ The game still sends everyone at the garage to `dales_garage`.
 
 ## Light
 
-- **Daylight:** the office glass; the high strip in the third bay; the back strip over the benches; the small window over the cot.
+- **Daylight:** the office glass and the high strip in the third bay. The back of the shop and Dale's room have none.
 - **Lamps:** five twin-tube battens in the shop (one dead over the back, one with a tube out by the walkway); two in the office (one with a tube out); one in the parts room; a lamp on a crate by the cot.
 
 ## Known limits
 
 - The overhead doors are shut and do not open.
 - The toilet is a door only.
-- The lift is down. The car on it sits on the arms.

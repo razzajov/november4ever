@@ -244,15 +244,6 @@ namespace NovemberForever.Town
                     float x = Mathf.Clamp(p.BackDoor + side * 9.3f, -hw + 1.2f, hw - 1.2f);
                     return new List<Vector4> { new Vector4(x - 0.55f, x + 0.55f, 1.4f, 2.4f) };
                 }
-                case "garage":
-                {
-                    // A high strip of wired glass over the benches in the shop, and a small one over the cot (GarageRoom).
-                    if (p.Doors.Count == 0) return null;
-                    float side, part, l1, l2, hw = p.Width * 0.5f;
-                    GaragePlan(p, out side, out part, out l1, out l2);
-                    float xs = l2 + side * 1.2f, xc = side * (hw - 1.55f);
-                    return new List<Vector4> { new Vector4(xs - 1.3f, xs + 1.3f, 2.0f, 2.8f), new Vector4(xc - 0.45f, xc + 0.45f, 1.5f, 2.3f) };
-                }
                 case "annex":
                 {
                     // One over the deputy's desk and one in the clinic, either side of the hall (AnnexPlan).
@@ -1543,7 +1534,10 @@ namespace NovemberForever.Town
             r.Box("trim_dark", d0 - 0.06f, 0, zP - 0.12f, d0, head + 0.06f, zP + 0.02f);
             r.Box("trim_dark", d1, 0, zP - 0.12f, d1 + 0.06f, head + 0.06f, zP + 0.02f);
             r.Box("trim_dark", d0 - 0.06f, head, zP - 0.12f, d1 + 0.06f, head + 0.06f, zP + 0.02f);
-            r.HangDoor(d0 + 0.02f + 0.45f, zP - 0.05f, 0, 0.9f, head - 0.02f, "door_flat", true);       // his door, one leaf of an old pair, left open
+            // His door: one leaf of an old pair, open back into the room and never shut.
+            r.Box("trim_dark", d1 - 0.045f, 0.01f, zP - 1.0f, d1, head - 0.03f, zP - 0.1f);
+            r.PanelSide("door_flat", d1 - 0.05f, zP - 1.0f, zP - 0.1f, 0.01f, head - 0.03f, false);
+            r.PanelSide("door_flat", d1 + 0.005f, zP - 1.0f, zP - 0.1f, 0.01f, head - 0.03f, true);
             r.Box("block_inside", tx - 0.1f, 0, r.Z0, tx, low, zP - 0.1f);
             r.Box("ceiling", px, low, r.Z0, r.X1, low + 0.08f, r.Z1);
             r.Box("block_inside", px, low + 0.08f, r.Z0, px + 0.02f, r.Ceil, r.Z1);
@@ -1578,8 +1572,21 @@ namespace NovemberForever.Town
             }
             // Bay one, the outer: the two-post lift, a car on it with the arms down. Bay two: a car on the floor.
             float cz = r.Z1 - 5.8f;
-            r.Prop("car_lift", L1, cz, 0);
-            r.Prop("car", L1, cz, 90, 0.34f);
+            // Bay one's car is up at working height.
+            foreach (float s in new[] { -1f, 1f })
+            {
+                float lx = L1 + s * 1.45f;
+                r.Box("sign_orange", lx - 0.12f, 0, cz - 0.15f, lx + 0.12f, 2.9f, cz + 0.15f);
+                r.Box("metal_dark", lx - 0.3f, 0, cz - 0.3f, lx + 0.3f, 0.04f, cz + 0.3f);
+                r.Box("metal_dark", lx - 0.17f, 1.0f, cz - 0.2f, lx + 0.17f, 1.4f, cz + 0.2f);                    // the carriage
+                foreach (float e in new[] { -1f, 1f })
+                {
+                    r.Beam("metal_dark", new Vector3(lx - s * 0.12f, 1.19f, cz + e * 0.12f), new Vector3(L1 + s * 0.62f, 1.19f, cz + e * 0.95f), 0.09f);
+                    r.Prism("plain_dark", new Vector3(L1 + s * 0.62f, 1.22f, cz + e * 0.95f), 0.08f, 0.04f, 8);     // the pad
+                }
+            }
+            r.Box("metal_dark", L1 - 1.45f, 2.9f, cz - 0.08f, L1 + 1.45f, 3.0f, cz + 0.08f);
+            r.Prop("car", L1, cz, 90, 1.06f);
             r.Prop("car", L2, cz + 0.4f, 90);
             // The one that has been waiting on a part since spring, across the back under the beam.
             r.Prop("car", (L1 + L2) * 0.5f + 0.4f, r.Z0 + 4.3f, 4);
@@ -1652,7 +1659,9 @@ namespace NovemberForever.Town
             // The customers' side: chairs under the glass, a machine, the rates on the wall you face coming in.
             r.Prop("waiting_chairs", px + 8.1f, r.Z1 - 0.5f, 180);
             r.Prop("vending", r.X1 - 0.5f, r.Z1 - 1.15f, 270);
-            r.PanelFront("poster_prices", px + 0.5f, px + 1.3f, 1.3f, 2.2f, zO + 0.012f);
+            r.Box("sign_white", px + 0.5f, 1.3f, zO, px + 1.3f, 2.2f, zO + 0.02f);                                 // the labour rates, hand-lettered
+            r.Box("sign_red", px + 0.55f, 2.02f, zO + 0.02f, px + 1.25f, 2.14f, zO + 0.024f);
+            for (int i = 0; i < 5; i++) r.Box("plain_dark", px + 0.58f, 1.42f + i * 0.11f, zO + 0.02f, px + 1.22f - (i % 3) * 0.12f, 1.46f + i * 0.11f, zO + 0.024f);
             r.PanelFront("poster_notice", px + 1.6f, px + 2.6f, 1.25f, 2.05f, zO + 0.012f);
             r.PanelSide("poster_calendar", px + 0.026f, r.Z1 - 2.6f, r.Z1 - 2.0f, 1.4f, 2.2f, true);
             // The gas wall heater at the end of the room, vented out through the block.
@@ -1660,6 +1669,7 @@ namespace NovemberForever.Town
             r.Box("metal_dark", r.X1 - 0.25f, 0.2f, r.Z1 - 2.44f, r.X1 - 0.24f, 0.7f, r.Z1 - 1.96f);
             r.Pipe("metal", new Vector3(r.X1 - 0.1f, 0.85f, r.Z1 - 2.2f), new Vector3(r.X1 - 0.1f, 1.5f, r.Z1 - 2.2f), 0.05f, 6);
             WindowSills(r);
+            foreach (var w in FrontGlass(r)) r.Box("glass_pane", w.x, FrontSill(r), r.Z1 + 0.1f, w.y, w.z, r.Z1 + 0.12f);      // plate glass, so the camera stays in
             // Block on the inside of the front wall, round the glass, the door and the overhead doors.
             var fholes = new List<Vector4>();
             foreach (var w in FrontGlass(r)) fholes.Add(new Vector4(w.x, w.y, FrontSill(r), w.z));
@@ -1681,7 +1691,7 @@ namespace NovemberForever.Town
             r.PanelSide("shelf_parts", r.X1 - 0.405f, zP + 0.4f, zO - 2.4f, 0.08f, 2.2f, false, 2f);
             r.Prop("pallets", px + 0.95f, zP + 1.3f, 0);
             r.Box("metal_dark", px + 0.55f, 1.0f, zP + 0.95f, px + 1.35f, 1.55f, zP + 1.65f);                      // an engine block on the pallets
-            r.Prop("crates", o0 - 1.1f, zO - 0.75f, 6);
+            r.Prop("crates", r.X1 - 1.3f, zO - 0.8f, 6);
             r.Anchor(p.Id + "_parts", px + 4.0f, zO - 1.5f, 180);
 
             // ---- Dale's room, the old tyre store: a cot under the window, what he owns, a heater ----
@@ -1720,7 +1730,7 @@ namespace NovemberForever.Town
 
             // ---- Where people are ----
             r.Anchors.RemoveAll(a => a.Name == p.Id + "_inside");
-            r.Anchor(p.Id + "_inside", dx, r.Z1 - 1.3f, 120);                            // in at the door, turned to the counter
+            r.Anchor(p.Id + "_inside", dx + 1.0f, r.Z1 - 1.9f, 125);                            // in at the door, turned to the counter
             r.Anchor(p.Id, sx1 - 2.3f, cz - 0.9f, 270);                                 // Dale, by the car on the floor
             r.Anchor(p.Id + "_bay", L1, r.Z1 - 1.9f, 180);                              // in front of the car on the lift
             r.Anchor(p.Id + "_bench", L2 + 1.2f, r.Z0 + 1.7f, 180);
