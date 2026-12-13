@@ -81,6 +81,8 @@ namespace NovemberForever.Town
             { "tyre", new Def("plain", 2f, 0.10f, 0.10f, 0.10f) },
             // The school yard's paint, all of it years old.
             { "paint_yellow", new Def("plain", 2f, 0.66f, 0.58f, 0.30f) },
+            { "paint_white", new Def("plain", 2f, 0.70f, 0.69f, 0.64f) },
+            { "fence_steel", new Def("metal", 2f, 0.50f, 0.50f, 0.48f) },
             { "paint_faded", new Def("plain", 2f, 0.52f, 0.51f, 0.47f) },
             { "paint_red_faded", new Def("plain", 2f, 0.50f, 0.34f, 0.31f) },
             { "paint_blue_faded", new Def("plain", 2f, 0.34f, 0.40f, 0.48f) },

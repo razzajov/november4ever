@@ -210,7 +210,7 @@ namespace NovemberForever.Town
                     for (int k = 0; k < patches; k++)
                     {
                         float at = LotF(r, u0 + 1.5f, u1 - 1.5f), across = (r.NextDouble() < 0.5 ? -1f : 1f) * LotF(r, 0.45f, 0.9f);
-                        LotBlob(r.NextDouble() < 0.75 ? "asphalt_mend" : "gravel", p + dir * at + side * across, LotF(r, 1.2f, 3.2f), LotF(r, 0.3f, 0.6f), Mathf.Atan2(dir.y, dir.x) + LotF(r, -0.12f, 0.12f), r, y + 0.012f + k * 0.0004f, 0.55f);
+                        LotBlob(r.NextDouble() < 0.75 ? "asphalt_mend" : "gravel", p + dir * at + side * across, LotF(r, 1.2f, 3.2f), LotF(r, 0.3f, 0.6f), Mathf.Atan2(dir.y, dir.x) + LotF(r, -0.12f, 0.12f), r, y + 0.012f + k * 0.0004f, 0.22f);
                     }
                     int cracks = Mathf.RoundToInt((u1 - u0) / 3f);
                     for (int k = 0; k < cracks; k++)
