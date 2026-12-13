@@ -308,7 +308,7 @@ namespace NovemberForever.Town
             r.Box("plain_dark", r.X0 + 0.6f, 0.004f, bz0 + 0.1f, bx - 0.3f, 0.02f, bz1 - 0.05f);                  // duckboard mat behind
             // Under the counter on the working side: the speed rail, the sink, the ice.
             r.Box("steel", bx - 0.42f, 0.62f, bz0 + 0.5f, bx - 0.3f, 0.66f, bz1 - 0.4f);
-            r.Box("steel", bx - 0.46f, 0, midZ + 0.5f, bx - 0.3f, 0.86f, midZ + 1.3f);
+            r.Box("steel", bx - 0.46f, 0, midZ - 2.3f, bx - 0.3f, 0.86f, midZ - 1.5f);
             for (int i = 0; i < 9; i++)
                 mb.Prism(i % 2 == 0 ? "bottle_brown" : "glass_screen", new Vector3(bx - 0.36f, 0.66f, bz0 + 0.7f + i * 0.34f + (i % 3) * 0.05f), 0.03f, 0.2f, 6, 0.013f);
 
@@ -328,9 +328,10 @@ namespace NovemberForever.Town
                     new Vector3(kx + 0.2f + (i % 4) * 0.07f, 0.98f, z), 0.036f, 0.2f + (i % 5) * 0.025f, 6, 0.014f);
             }
             // The television, on a bracket up in the corner where the whole bar can see it.
-            r.Box("plain_dark", kx, 2.0f, bz1 + 0.15f, kx + 0.55f, 2.52f, bz1 + 0.8f);
-            mb.PanelSide("glass_screen", kx + 0.555f, bz1 + 0.21f, bz1 + 0.74f, 2.06f, 2.46f, true);
-            r.Box("metal_dark", kx, 1.9f, bz1 + 0.4f, kx + 0.4f, 2.0f, bz1 + 0.55f);
+            // It hangs at the back end, over the dead end of the working side, so nobody has to walk under it.
+            r.Box("plain_dark", kx, 2.0f, z0 + 0.08f, kx + 0.55f, 2.52f, z0 + 0.73f);
+            mb.PanelSide("glass_screen", kx + 0.555f, z0 + 0.14f, z0 + 0.67f, 2.06f, 2.46f, true);
+            r.Box("metal_dark", kx, 1.9f, z0 + 0.33f, kx + 0.4f, 2.0f, z0 + 0.48f);
             // The door to the stock room and the cellar stair, in the back wall at the end of the working side.
             r.Box("trim_dark", r.X0 + 0.68f, 0, z0 + 0.035f, r.X0 + 1.72f, 2.12f, z0 + 0.06f);
             mb.PanelFront("door_flat", r.X0 + 0.75f, r.X0 + 1.65f, 0, 2.05f, z0 + 0.065f);
@@ -340,7 +341,7 @@ namespace NovemberForever.Town
             float[] nudge = { 0.05f, -0.16f, 0.24f, 0f, 0.62f, -0.1f, 0.14f, -0.2f, 0.08f };
             int n = 0;
             for (float z = bz0 + 0.5f; z < bz1 - 0.1f; z += 0.84f, n++)
-                r.Prop("bar_stool", bx + 0.82f + Mathf.Max(-0.06f, nudge[n % nudge.Length]), z + nudge[(n + 3) % nudge.Length] * 0.3f, 270 + nudge[(n + 5) % nudge.Length] * 190f);
+                r.LooseProp("bar_stool", bx + 0.82f + Mathf.Max(-0.06f, nudge[n % nudge.Length]), z + nudge[(n + 3) % nudge.Length] * 0.15f, 270 + nudge[(n + 5) % nudge.Length] * 190f);
             // Taps, the register, and what collects on a bar top.
             float tapZ = midZ - 0.9f, az = midZ + 0.6f;      // the taps to one side of where the bartender and a customer face each other
             foreach (float tz0 in new[] { tapZ, tapZ - 1.9f })
@@ -368,7 +369,7 @@ namespace NovemberForever.Town
             r.Anchor(r.P.Id + "_counter", bx + 1.5f, az, 270);
             // In at the door, turned to the bar.
             r.Anchors.RemoveAll(a => a.Name == r.P.Id + "_inside");
-            r.Anchor(r.P.Id + "_inside", dx - 0.5f, r.Z1 - 2.6f, 245);
+            r.Anchor(r.P.Id + "_inside", dx, r.Z1 - 3.3f, 250);
             r.Anchor(r.P.Id + "_stool", bx + 1.25f, bz0 + 1.35f, 270);
             // The corner by the far window: the cigarette machine.
             r.Prop("vending", r.X0 + 0.5f, r.Z1 - 0.65f, 90);
@@ -386,8 +387,8 @@ namespace NovemberForever.Town
             }
             mb.Matrix = keep;
             r.Anchor(r.P.Id + "_booth", wx - 1.9f, wz - 1.2f, 90);
-            BarTable(mb, bx + 3.1f, z0 + 2.7f, 8f, 0.1f);
-            BarTable(mb, bx + 3.2f, z0 + 5.5f, -12f, 0.16f);
+            r.Loose(() => BarTable(r.Mb, bx + 3.1f, z0 + 2.7f, 8f, 0.1f));          // loose, so people walk round them
+            r.Loose(() => BarTable(r.Mb, bx + 3.2f, z0 + 5.5f, -12f, 0.16f));
 
             // ---- Along the back wall of the bar room: the jukebox, a game, the door to the toilets ----
             r.Prop("jukebox", r.X0 + 5.5f, z0 + 0.5f, 4);
@@ -410,12 +411,12 @@ namespace NovemberForever.Town
             mb.Beam("metal_dark", new Vector3(tx, ceil - 0.75f, tz + 0.45f), new Vector3(tx, ceil, tz + 0.4f), 0.02f);
             r.Anchor(r.P.Id + "_pool", tx - 0.2f, tz + 2.25f, 180);      // at the street end of the table
             BarBooth(mb, dx + 2.95f, r.Z1 - 0.04f);
-            BarTable(mb, sx - 0.85f, r.Z1 - 3.3f, -14f, 0.14f);
+            r.Loose(() => BarTable(r.Mb, sx - 0.85f, r.Z1 - 3.3f, -14f, 0.14f));
             // A drinks ledge down the middle wall with a couple of stools, a second game, and the empties by the back wall.
             r.Box("bar_top", px0 + 0.035f, 1.04f, z0 + 2.4f, px0 + 0.3f, 1.09f, wz - 0.5f);
             foreach (float z in new[] { z0 + 2.6f, wz - 0.7f }) r.Box("metal_dark", px0 + 0.035f, 0.8f, z, px0 + 0.28f, 1.04f, z + 0.04f);
-            r.Prop("bar_stool", px0 + 1.7f, z0 + 0.5f, 80);
-            r.Prop("bar_stool", px0 + 0.45f, z0 + 2.0f, 130);
+            r.LooseProp("bar_stool", px0 + 1.7f, z0 + 0.5f, 80);
+            r.LooseProp("bar_stool", px0 + 0.45f, z0 + 2.0f, 130);
             mb.Prism("bottle_green", new Vector3(px0 + 0.16f, 1.09f, z0 + 3.4f), 0.033f, 0.2f, 6, 0.014f);
             mb.Prism("glass_screen", new Vector3(px0 + 0.18f, 1.09f, wz - 1.1f), 0.035f, 0.13f, 6, 0.04f);
             r.Prop("arcade", px0 + 0.5f, z0 + 0.5f, 6);
