@@ -235,9 +235,9 @@ namespace NovemberForever.Town.Editor
             { "flats_w2", (new Vector3(-52f, Eye, -328f), new Vector3(-52f, 1.6f, -290f), "street furnace (fixed camera)") },
             // The rail blocks from Depot Road's west sidewalk, looking south-west down the road, the rail-side yards and the mainline beyond on the right:
             // from Garrow they read as the East.
-            // rail_1 from Mill Street west, short of the level crossing (6 m east of where a billboard's back filled the frame), looking
-            // south down the mainline past the block's back.
-            { "rail_1", (new Vector3(-245f, Eye, -5f), new Vector3(-268f, 1.2f, -90f), "street mill_west by the crossing (fixed camera)") },
+            // rail_1 from Mill Street west's south sidewalk at the level crossing, looking south down the mainline past the block's
+            // back (from the north side a billboard's back filled the frame; from 6 m east a trailer did).
+            { "rail_1", (new Vector3(-255f, Eye, -8f), new Vector3(-265f, 1.2f, -95f), "street mill_west by the crossing (fixed camera)") },
             { "rail_2", (new Vector3(-229f, Eye, -140f), new Vector3(-268f, 2f, -215f), "street depot (fixed camera)") },
             { "rail_3", (new Vector3(-257f, Eye, -248f), new Vector3(-300f, 2f, -300f), "street depot (fixed camera)") },
         };
