@@ -1,6 +1,6 @@
-Town verify: built in 16322 ms
-Meshes: 2693, triangles: 11032945
-NavMesh built in 4201 ms. Anchors: 217
+Town verify: built in 16312 ms
+Meshes: 2810, triangles: 11157695
+NavMesh built in 4150 ms. Anchors: 217
 anchor diner                  at (  -35.6,12.62,   15.5)  ok
 anchor diner_door             at (  -42.0,12.62,    6.5)  reachable         25 m from the fryer, 0.3 min on foot
 anchor library                at (   47.0,12.42,  -12.6)  reachable        121 m from the fryer, 1.4 min on foot
@@ -60,7 +60,7 @@ anchor flats_dani_door        at (  130.0,11.77,    5.5)  reachable        198 m
 anchor marcus_duplex          at ( -236.0, 0.15,   -5.5)  reachable        221 m from the fryer, 2.6 min on foot
 anchor marcus_duplex_door     at ( -236.0, 0.15,   -5.5)  reachable        221 m from the fryer, 2.6 min on foot
 anchor flats_marcus_door      at ( -236.0, 0.15,   -5.5)  reachable        221 m from the fryer, 2.6 min on foot
-anchor level_crossing         at ( -258.0, 0.15,    5.5)  reachable        243 m from the fryer, 2.9 min on foot
+anchor level_crossing         at ( -258.0, 0.15,    5.5)  reachable        242 m from the fryer, 2.9 min on foot
 anchor bus_depot_door         at ( -211.0, 0.15,   60.3)  reachable        228 m from the fryer, 2.7 min on foot
 anchor dales_garage_door      at ( -215.2, 0.15,  113.2)  reachable        228 m from the fryer, 2.7 min on foot
 anchor warehouse              at ( -209.3, 0.15,  -69.5)  reachable        265 m from the fryer, 3.1 min on foot

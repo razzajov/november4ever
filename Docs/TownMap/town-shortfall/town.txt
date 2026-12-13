@@ -1,36 +1,36 @@
-Town shots: built in 16303 ms, NavMesh 4174 ms, blocks 30
-Triangles: whole town 11032945 (all meshes, all LODs); LOD0 only 10536229
-  core_nw           194633  (2776 per 100 m2)
-  core_ne           193355  (2871 per 100 m2)
-  core_n2w          162468  (2473 per 100 m2)
-  core_n2e          195343  (2809 per 100 m2)
-  pilot             287234  (2885 per 100 m2)
-  library_block     241160  (2530 per 100 m2)
-  flats_w1          248247  (2709 per 100 m2)
-  flats_e1          210700  (2402 per 100 m2)
-  flats_w2          105962  (1273 per 100 m2)
-  flats_e2          183188  (2300 per 100 m2)
-  east_1            427375  (2891 per 100 m2)
-  east_2            447626  (3229 per 100 m2)
-  east_3            429377  (3215 per 100 m2)
-  orchard_low       164559  (2178 per 100 m2)
-  orchard_hill      877272  (2962 per 100 m2)
-  laurel_top         63422  (686 per 100 m2)
-  depot_north       771863  (1652 per 100 m2)
-  rail_1            226529  (1950 per 100 m2)
-  rail_2            436409  (2855 per 100 m2)
-  rail_3            265834  (2014 per 100 m2)
-  park_block        320333  (1364 per 100 m2)
-  loose_depot       569002  (1000 per 100 m2)
+Town shots: built in 16661 ms, NavMesh 4426 ms, blocks 30
+Triangles: whole town 11157695 (all meshes, all LODs); LOD0 only 10609200
+  core_nw           200529  (2860 per 100 m2)
+  core_ne           199251  (2958 per 100 m2)
+  core_n2w          174368  (2655 per 100 m2)
+  core_n2e          207243  (2980 per 100 m2)
+  pilot             289857  (2911 per 100 m2)
+  library_block     241612  (2535 per 100 m2)
+  flats_w1          251217  (2742 per 100 m2)
+  flats_e1          209464  (2388 per 100 m2)
+  flats_w2          108937  (1309 per 100 m2)
+  flats_e2          183178  (2300 per 100 m2)
+  east_1            427552  (2892 per 100 m2)
+  east_2            453672  (3272 per 100 m2)
+  east_3            429591  (3217 per 100 m2)
+  orchard_low       173236  (2293 per 100 m2)
+  orchard_hill      877257  (2962 per 100 m2)
+  laurel_top         63405  (686 per 100 m2)
+  depot_north       773071  (1655 per 100 m2)
+  rail_1            241875  (2082 per 100 m2)
+  rail_2            436407  (2855 per 100 m2)
+  rail_3            269148  (2039 per 100 m2)
+  park_block        320327  (1364 per 100 m2)
+  loose_depot       576575  (1013 per 100 m2)
   loose_edge        282414  (2570 per 100 m2)
   loose_furnace          0  (0 per 100 m2)
   loose_hill_lane      5293  (223 per 100 m2)
   loose_lowell         277  (375 per 100 m2)
-  loose_mill_west     41476  (339 per 100 m2)
+  loose_mill_west     41494  (339 per 100 m2)
   loose_orchard       3730  (1568 per 100 m2)
-  loose_ridge       746741  (2380 per 100 m2)
+  loose_ridge       745332  (2376 per 100 m2)
   loose_tower_lane         0  (0 per 100 m2)
-  outside blocks   2434407  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
+  outside blocks   2422888  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
 Game hour: 16:30 on a weekday in November (the locals' schedules in Data/locals)
 People at 16:30: 16 locals out of doors, 26 indoors or out of town; extras from the households are listed at the end
   alicia   walk  at park (parked by the park in the county car while the kids come out of school)
@@ -49,6 +49,7 @@ People at 16:30: 16 locals out of doors, 26 indoors or out of town; extras from 
   vic      stand at darrow_house_door (at home on the Ridge while Brooke is on the rent round, not going out)
   walt     stand at flats_elena_door (at home with the scanner, the cards and the window over Pell Street)
   wes      stand at laundromat_door (at the Wash-O-Mat with his one other set of clothes, sitting on the bench by the dryers for the heat)
+Vehicles set down on their four wheels (SettleVehicles): 498, of them 488 raised out of the ground they had sunk into, 8 left out where the data had them parked across a bank steeper than 20 degrees
 Town extent x -396.36..275.81, z -344.68..341; middle (-60.3, -1.8)
 town_air_from_south_west: from (-485.4, 46.0, -427.0) at (-60.3, 13.9, -1.8)
 town_air_from_south_east: from (364.8, 33.8, -427.0) at (-60.3, 13.9, -1.8)
@@ -88,8 +89,8 @@ town_laurel_top: on street ridge
 town_laurel_top: from (137.4, 45.5, 277.5) at (166.9, 43.9, 271.4)
 town_depot_north: on street garrow, stepped back 6 m
 town_depot_north: from (-110.1, 25.2, 131.1) at (-112.6, 30.7, 167.1)  clearance, newspaper_box stands 8.0 m off in the middle of the frame: moved -1.4 m to the side
-town_rail_1: on street mill_west by the crossing (fixed camera), stepped back 3 m
-town_rail_1: from (-254.7, 1.7, -5.0) at (-265.0, 1.2, -95.0)
+town_rail_1: on street mill_west by the crossing (fixed camera)
+town_rail_1: from (-255.0, 1.7, -8.0) at (-265.0, 1.2, -95.0)
 town_rail_2: on street depot (fixed camera), stepped back 6 m
 town_rail_2: from (-224.9, 1.7, -133.7) at (-266.7, 2.0, -214.0)  clearance, something within 4.5 m covers 14% of the middle of the frame: moved -0.7 m to the side and 1.5 m back
 town_rail_3: on street depot (fixed camera)
@@ -194,7 +195,29 @@ close_farm_fence_1: the farm wire fence of east_fields at (255.0, 2.8)
 close_farm_fence_1: from (261.6, 7.9, 0.6) at (241.3, 7.1, 0.1)
 close_farm_fence_2: the farm wire fence of east_fields at (420.4, 33.0)
 close_farm_fence_2: from (425.7, 8.6, 37.4) at (406.6, 7.8, 30.5)
-Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 2.97 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
+close_car_slope: car at (-106.5, 37.20, 221.1)
+close_car_slope: from (-100.0, 38.4, 218.7) at (-106.5, 37.9, 221.1)
+close_car_terrace: pickup at (-94.9, 35.02, 201.2)
+close_car_terrace: from (-101.4, 35.9, 201.2) at (-94.9, 35.7, 201.2)  clearance, tree stands 5.4 m off in the middle of the frame: NO CLEAR PLACE within 4 m
+close_pickup: pickup at (-237.1, 0.16, 58.1)
+close_pickup: from (-243.6, 1.3, 60.6) at (-237.1, 0.9, 58.1)
+close_car_on_blocks: car on blocks (built in code) at (-165.8, 7.97, 161.3)
+close_car_on_blocks: from (-165.8, 8.9, 154.8) at (-165.8, 8.7, 161.3)  clearance, something within 4.5 m covers 18% of the middle of the frame: NO CLEAR PLACE within 4 m
+close_backhoe: backhoe at (-179.9, 3.46, 177.0)
+close_backhoe: from (-173.4, 6.7, 174.5) at (-179.9, 4.2, 177.0)
+close_tow_truck: tow_truck at (-195.0, 0.33, 114.3)
+close_tow_truck: from (-188.5, 2.1, 111.8) at (-195.0, 1.0, 114.3)
+close_school_bus: school_bus at (-274.1, 0.16, 185.7)
+close_school_bus: from (-283.4, 1.3, 187.0) at (-274.1, 0.9, 185.7)
+close_cruiser: cruiser at (24.1, 3.32, -182.7)
+close_cruiser: from (17.6, 4.5, -182.7) at (24.1, 4.0, -182.7)  clearance, the lens is inside Place_deputy_house: NO CLEAR PLACE within 4 m
+close_camper: camper at (-76.7, 10.12, -42.2)
+close_camper: from (-73.7, 11.6, -33.3) at (-76.7, 10.8, -42.2)
+close_utility_trailer: utility_trailer at (-219.5, 0.19, 193.8)
+close_utility_trailer: from (-226.0, 1.3, 196.3) at (-219.5, 0.9, 193.8)
+close_boat_trailer: boat_trailer at (63.1, 25.42, 135.2)
+close_boat_trailer: from (56.6, 26.9, 137.7) at (63.1, 26.1, 135.2)
+Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 3.32 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
   extra    walk  at lot_283 (yard foreman, fishes; in the house since 1963), in andre's body
   extra    walk  at lot_315 (Tara and Josh Plesko, renting; both drive forty mi), in arnie's body
   extra    walk  at lot_439 (yard foreman; in the house since 1958), in brandon's body
@@ -203,5 +226,3 @@ Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 2.97 ms a 
   extra    walk  at lot_362 (corner shop, shut; a faded bread sign), in dale's body
   extra    walk  at lot_016 (freight shed hand and family; came in 2007), in dani's body
   extra    walk  at lot_232 (railway pensioner; born in the cottage next door), in dot's body
-  extra    walk  at lot_410 (young family, renting; the landlord is Vic Darrow), in ed's body
-  extra    walk  at lot_195 (young family, renting; a motorcycle under a tarp s), in elena's body
