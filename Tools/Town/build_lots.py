@@ -597,7 +597,7 @@ def fit_to_layout(plan):
     So every lot gives up the road and sidewalk it would cover there: the outline loses that ground, a house standing
     in it is not built (the lot goes to grass), and the yard things and plan trees on it are dropped."""
     layout = json.loads(LAYOUT.read_text())
-    roads = unary_union([LineString([s["start"], s["end"]]).buffer(s["road_width"] / 2 + s.get("sidewalk_width", 0), cap_style=2)
+    roads = unary_union([LineString(s.get("points") or [s["start"], s["end"]]).buffer(s["road_width"] / 2 + s.get("sidewalk_width", 0), cap_style=2)
                          for s in layout["streets"]])
     lots, shaved, cleared, dropped = [], 0, 0, []
     set_back = [0]
@@ -668,7 +668,7 @@ def ready_blocks(plan):
     (Depot Road on the river, Lowell and the east cross streets off the grid, Alder's slant, Ridge, Laurel, Orchard)."""
     layout = json.loads(LAYOUT.read_text())
     have = {s["id"] for s in layout["streets"]}
-    roads = unary_union([LineString([s["start"], s["end"]]).buffer(s["road_width"] / 2 + s.get("sidewalk_width", 0), cap_style=2)
+    roads = unary_union([LineString(s.get("points") or [s["start"], s["end"]]).buffer(s["road_width"] / 2 + s.get("sidewalk_width", 0), cap_style=2)
                          for s in layout["streets"]])
     ready, wait = [], []
     for b in plan["blocks"]:
@@ -1162,6 +1162,13 @@ def main():
     plan = json.loads(PLAN.read_text())
     blocks = sys.argv[1:] or ready_blocks(plan)       # every block the game's streets can carry; name blocks to export only those
     out = build(plan, blocks)
+    layout = json.loads(LAYOUT.read_text())
+    if layout.get("streets_from_lots"):
+        from build_streets import build_streets
+        out["streets"] = build_streets(plan, layout, out["lots"], door_ways(out), out["alleys"])
+        st = out["streets"]
+        print("  streets: %d ground pieces (%d triangles), %d upright faces, %d paint pieces, %d things" % (
+            len(st["ground"]), sum(len(g["tris"]) for g in st["ground"]) // 6, len(st["walls"]), len(st["paint"]), len(st["things"])))
     OUT.write_text(json.dumps(out, separators=(",", ":")) + "\n")
     n = lambda k: sum(len(l[k]) for l in out["lots"])
     print("%s: %d lots, %d buildings, %d wings, %d yard things, %d ground pieces, %d fences, %d trees, %d alleys; %d KB" % (

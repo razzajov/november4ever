@@ -19,6 +19,8 @@ namespace NovemberForever.Town
         public List<LotSpec> Lots = new List<LotSpec>();
         public List<LotFenceSpec> Fences = new List<LotFenceSpec>();
         public List<LotTreeSpec> Trees = new List<LotTreeSpec>();
+        /// <summary>The town's ground and streets, drawn from the plan, when the layout says streets_from_lots.</summary>
+        public StreetsData Streets;
 
         static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
         {
@@ -48,6 +50,51 @@ namespace NovemberForever.Town
         public string Id;
         /// <summary>x0, z0, x1, z1: the ground inside the sidewalks.</summary>
         public float[] Rect = { 0, 0, 0, 0 };
+    }
+
+    /// <summary>Ground, kerbs, street wear and street things for the whole town (Tools/Town/build_streets.py).</summary>
+    public class StreetsData
+    {
+        public List<StreetGround> Ground = new List<StreetGround>();
+        public List<StreetWall> Walls = new List<StreetWall>();
+        public List<StreetGround> Paint = new List<StreetGround>();
+        public List<StreetThing> Things = new List<StreetThing>();
+        /// <summary>For areas that are not rectangles: a rectangle inside each, [x0, z0, x1, z1], for the code that dresses them.</summary>
+        public Dictionary<string, float[]> AreaRects = new Dictionary<string, float[]>();
+    }
+
+    /// <summary>Flat ground of one material at one height above the terrain, as triangles: x, z, x, z, x, z, ...</summary>
+    public class StreetGround
+    {
+        public string Mat;
+        public float Y;
+        public float[] Tris;
+        public string Area;
+        /// <summary>People walk on it: roads, sidewalks, alleys, walkable areas. Everything else is kept off the NavMesh.</summary>
+        public bool Walk;
+    }
+
+    /// <summary>An upright face from a to b, between two heights: a kerb, or the drop to lower ground.</summary>
+    public class StreetWall
+    {
+        public float[] A;
+        public float[] B;
+        public float Y0;
+        public float Y1;
+        public string Mat;
+    }
+
+    /// <summary>A thing that stands in the street: pole, streetlight, car, hydrant, sign post, bin and so on.</summary>
+    public class StreetThing
+    {
+        public string Kind;
+        public float X;
+        public float Z;
+        public float Y;
+        public float Yaw;
+        /// <summary>Poles with the same chain are strung together with wires, in order.</summary>
+        public string Chain;
+        public bool Collide;
     }
 
     public class AlleySpec

@@ -18,207 +18,587 @@
    "name": "Mill Street",
    "district": "rail",
    "start": [
-    -330,
-    0
+    -104.0,
+    0.0
    ],
    "end": [
-    -104,
-    0
+    -326.0,
+    -9.5
    ],
    "road_width": 8,
-   "sidewalk_width": 2.5
+   "sidewalk_width": 2.5,
+   "points": [
+    [
+     -104.0,
+     0.0
+    ],
+    [
+     -258.0,
+     0.0
+    ],
+    [
+     -326.0,
+     -9.5
+    ]
+   ]
   },
   {
    "id": "mill",
    "name": "Mill Street",
    "district": "core",
    "start": [
-    -104,
-    0
+    -104.0,
+    0.0
    ],
    "end": [
-    104,
-    0
+    104.0,
+    0.0
    ],
    "road_width": 8,
-   "sidewalk_width": 3.5
+   "sidewalk_width": 3.5,
+   "points": [
+    [
+     -104.0,
+     0.0
+    ],
+    [
+     104.0,
+     0.0
+    ]
+   ]
   },
   {
    "id": "mill_east",
    "name": "Mill Street",
    "district": "flats",
    "start": [
-    104,
-    0
+    104.0,
+    0.0
    ],
    "end": [
-    230,
-    0
+    230.0,
+    6.0
    ],
    "road_width": 8,
-   "sidewalk_width": 2.5
+   "sidewalk_width": 2.5,
+   "points": [
+    [
+     104.0,
+     0.0
+    ],
+    [
+     168.0,
+     0.0
+    ],
+    [
+     230.0,
+     6.0
+    ]
+   ]
   },
   {
    "id": "corbin_road",
    "name": "Corbin Road",
    "district": "flats",
    "start": [
-    230,
-    0
+    230.0,
+    6.0
    ],
    "end": [
-    300,
-    0
+    380.0,
+    34.0
    ],
    "road_width": 7,
-   "sidewalk_width": 0
+   "sidewalk_width": 0,
+   "points": [
+    [
+     230.0,
+     6.0
+    ],
+    [
+     268.0,
+     13.6
+    ],
+    [
+     300.0,
+     20.0
+    ],
+    [
+     380.0,
+     34.0
+    ]
+   ]
   },
   {
    "id": "garrow",
    "name": "Garrow Street",
    "district": "flats",
    "start": [
-    -104,
-    280
+    -104.0,
+    275.2
    ],
    "end": [
-    -104,
-    -330
+    -104.0,
+    -330.0
    ],
    "road_width": 7,
-   "sidewalk_width": 2.5
+   "sidewalk_width": 2.5,
+   "points": [
+    [
+     -104.0,
+     275.2
+    ],
+    [
+     -104.0,
+     -330.0
+    ]
+   ]
   },
   {
    "id": "court",
    "name": "Court Street",
    "district": "core",
    "start": [
-    2,
-    170
+    2.0,
+    170.0
    ],
    "end": [
-    2,
-    -330
+    2.0,
+    -330.0
    ],
    "road_width": 7,
-   "sidewalk_width": 3
+   "sidewalk_width": 3,
+   "points": [
+    [
+     2.0,
+     170.0
+    ],
+    [
+     2.0,
+     -330.0
+    ]
+   ]
   },
   {
    "id": "pell",
    "name": "Pell Street",
    "district": "flats",
    "start": [
-    104,
-    0
+    104.0,
+    0.0
    ],
    "end": [
-    104,
-    -330
+    104.0,
+    -338.0
    ],
    "road_width": 7,
-   "sidewalk_width": 2.5
+   "sidewalk_width": 2.5,
+   "points": [
+    [
+     104.0,
+     0.0
+    ],
+    [
+     104.0,
+     -338.0
+    ]
+   ]
   },
   {
    "id": "alder",
    "name": "Alder Road",
    "district": "ridge",
    "start": [
-    104,
-    280
+    104.0,
+    0.0
    ],
    "end": [
-    104,
-    0
+    132.0,
+    283.16
    ],
    "road_width": 7,
-   "sidewalk_width": 2.5
+   "sidewalk_width": 2.5,
+   "points": [
+    [
+     104.0,
+     0.0
+    ],
+    [
+     104.0,
+     100.0
+    ],
+    [
+     114.7,
+     170.0
+    ],
+    [
+     116.99,
+     185.0
+    ],
+    [
+     132.0,
+     283.16
+    ]
+   ]
   },
   {
    "id": "lowell",
    "name": "Lowell Street",
    "district": "flats",
    "start": [
-    230,
-    0
+    230.0,
+    6.0
    ],
    "end": [
-    230,
-    -330
+    254.0,
+    -338.0
    ],
    "road_width": 7,
-   "sidewalk_width": 2
+   "sidewalk_width": 2,
+   "points": [
+    [
+     230.0,
+     6.0
+    ],
+    [
+     238.72,
+     -119.0
+    ],
+    [
+     246.4,
+     -229.0
+    ],
+    [
+     253.37,
+     -329.0
+    ],
+    [
+     254.0,
+     -338.0
+    ]
+   ]
   },
   {
    "id": "depot",
    "name": "Depot Road",
    "district": "rail",
    "start": [
-    -214,
-    240
+    -236.0,
+    252.0
    ],
    "end": [
-    -214,
-    -300
+    -270.0,
+    -292.0
    ],
    "road_width": 7,
-   "sidewalk_width": 1.5
+   "sidewalk_width": 1.5,
+   "points": [
+    [
+     -236.0,
+     252.0
+    ],
+    [
+     -222.0,
+     150.0
+    ],
+    [
+     -215.0,
+     60.0
+    ],
+    [
+     -214.0,
+     0.0
+    ],
+    [
+     -217.0,
+     -60.0
+    ],
+    [
+     -223.81,
+     -113.0
+    ],
+    [
+     -226.0,
+     -130.0
+    ],
+    [
+     -248.0,
+     -220.0
+    ],
+    [
+     -253.5,
+     -238.0
+    ],
+    [
+     -267.56,
+     -284.0
+    ],
+    [
+     -270.0,
+     -292.0
+    ]
+   ]
   },
   {
    "id": "ridge",
    "name": "Ridge Avenue",
    "district": "ridge",
    "start": [
-    -104,
-    280
+    -160.0,
+    258.0
    ],
    "end": [
-    230,
-    280
+    242.0,
+    260.0
    ],
    "road_width": 7,
-   "sidewalk_width": 3
+   "sidewalk_width": 3,
+   "points": [
+    [
+     -160.0,
+     258.0
+    ],
+    [
+     -120.0,
+     272.0
+    ],
+    [
+     -104.0,
+     275.2
+    ],
+    [
+     -60.0,
+     284.0
+    ],
+    [
+     30.0,
+     290.0
+    ],
+    [
+     100.0,
+     287.0
+    ],
+    [
+     132.0,
+     283.16
+    ],
+    [
+     150.0,
+     281.0
+    ],
+    [
+     190.0,
+     272.0
+    ],
+    [
+     242.0,
+     260.0
+    ]
+   ]
   },
   {
    "id": "linden",
    "name": "Linden Street",
    "district": "ridge",
    "start": [
-    -104,
-    170
+    -104.0,
+    170.0
    ],
    "end": [
-    104,
-    170
+    114.7,
+    170.0
    ],
    "road_width": 7,
-   "sidewalk_width": 3
+   "sidewalk_width": 3,
+   "points": [
+    [
+     -104.0,
+     170.0
+    ],
+    [
+     114.7,
+     170.0
+    ]
+   ]
   },
   {
    "id": "spring",
    "name": "Spring Street",
    "district": "core",
    "start": [
-    -104,
-    88
+    -104.0,
+    88.0
    ],
    "end": [
-    104,
-    88
+    104.0,
+    88.0
+   ],
+   "road_width": 6.5,
+   "sidewalk_width": 2,
+   "points": [
+    [
+     -104.0,
+     88.0
+    ],
+    [
+     104.0,
+     88.0
+    ]
+   ]
+  },
+  {
+   "id": "orchard",
+   "name": "Orchard Street",
+   "district": "ridge",
+   "start": [
+    104.0,
+    52.0
+   ],
+   "end": [
+    268.0,
+    13.6
+   ],
+   "points": [
+    [
+     104.0,
+     52.0
+    ],
+    [
+     160.0,
+     60.0
+    ],
+    [
+     214.0,
+     62.0
+    ],
+    [
+     250.0,
+     45.0
+    ],
+    [
+     268.0,
+     13.6
+    ]
    ],
    "road_width": 6.5,
    "sidewalk_width": 2
+  },
+  {
+   "id": "laurel",
+   "name": "Laurel Street",
+   "district": "ridge",
+   "start": [
+    116.99,
+    185.0
+   ],
+   "end": [
+    242.0,
+    260.0
+   ],
+   "points": [
+    [
+     116.99,
+     185.0
+    ],
+    [
+     175.0,
+     196.0
+    ],
+    [
+     222.0,
+     214.0
+    ],
+    [
+     242.0,
+     260.0
+    ]
+   ],
+   "road_width": 6.5,
+   "sidewalk_width": 2
+  },
+  {
+   "id": "hill_lane",
+   "name": "Kraus Lane",
+   "district": "ridge",
+   "start": [
+    242.0,
+    260.0
+   ],
+   "end": [
+    250.0,
+    45.0
+   ],
+   "points": [
+    [
+     242.0,
+     260.0
+    ],
+    [
+     258.0,
+     200.0
+    ],
+    [
+     264.0,
+     130.0
+    ],
+    [
+     250.0,
+     45.0
+    ]
+   ],
+   "road_width": 4.5,
+   "sidewalk_width": 0
   },
   {
    "id": "tanner",
    "name": "Tanner Street",
    "district": "flats",
    "start": [
-    -214,
-    -120
+    -223.81,
+    -113.0
    ],
    "end": [
-    230,
-    -120
+    104.0,
+    -120.0
+   ],
+   "road_width": 7,
+   "sidewalk_width": 2.5,
+   "points": [
+    [
+     -223.81,
+     -113.0
+    ],
+    [
+     -104.0,
+     -120.0
+    ],
+    [
+     104.0,
+     -120.0
+    ]
+   ]
+  },
+  {
+   "id": "tanner_east",
+   "name": "Tanner Street",
+   "district": "flats",
+   "start": [
+    104.0,
+    -128.0
+   ],
+   "end": [
+    238.72,
+    -119.0
+   ],
+   "points": [
+    [
+     104.0,
+     -128.0
+    ],
+    [
+     238.72,
+     -119.0
+    ]
    ],
    "road_width": 7,
    "sidewalk_width": 2.5
@@ -228,12 +608,51 @@
    "name": "Ash Street",
    "district": "flats",
    "start": [
-    -214,
-    -230
+    -253.5,
+    -238.0
    ],
    "end": [
-    230,
-    -230
+    104.0,
+    -230.0
+   ],
+   "road_width": 7,
+   "sidewalk_width": 2.5,
+   "points": [
+    [
+     -253.5,
+     -238.0
+    ],
+    [
+     -104.0,
+     -230.0
+    ],
+    [
+     104.0,
+     -230.0
+    ]
+   ]
+  },
+  {
+   "id": "ash_east",
+   "name": "Ash Street",
+   "district": "flats",
+   "start": [
+    104.0,
+    -238.0
+   ],
+   "end": [
+    246.4,
+    -229.0
+   ],
+   "points": [
+    [
+     104.0,
+     -238.0
+    ],
+    [
+     246.4,
+     -229.0
+    ]
    ],
    "road_width": 7,
    "sidewalk_width": 2.5
@@ -243,12 +662,55 @@
    "name": "Furnace Street",
    "district": "flats",
    "start": [
-    -104,
-    -330
+    -267.56,
+    -284.0
    ],
    "end": [
-    230,
-    -330
+    104.0,
+    -330.0
+   ],
+   "road_width": 6,
+   "sidewalk_width": 2,
+   "points": [
+    [
+     -267.56,
+     -284.0
+    ],
+    [
+     -190.0,
+     -312.0
+    ],
+    [
+     -104.0,
+     -330.0
+    ],
+    [
+     104.0,
+     -330.0
+    ]
+   ]
+  },
+  {
+   "id": "furnace_east",
+   "name": "Furnace Street",
+   "district": "flats",
+   "start": [
+    104.0,
+    -338.0
+   ],
+   "end": [
+    253.37,
+    -329.0
+   ],
+   "points": [
+    [
+     104.0,
+     -338.0
+    ],
+    [
+     253.37,
+     -329.0
+    ]
    ],
    "road_width": 6,
    "sidewalk_width": 2
@@ -258,15 +720,25 @@
    "name": "Tower Lane",
    "district": "ridge",
    "start": [
-    230,
-    280
+    100.0,
+    287.0
    ],
    "end": [
-    230,
-    318
+    106.0,
+    326.0
    ],
    "road_width": 4,
-   "sidewalk_width": 0
+   "sidewalk_width": 0,
+   "points": [
+    [
+     100.0,
+     287.0
+    ],
+    [
+     106.0,
+     326.0
+    ]
+   ]
   }
  ],
  "districts": [
@@ -405,64 +877,80 @@
   {
    "street": "corbin_road",
    "at": [
-    300,
-    0
+    380.0,
+    34.0
    ],
    "kind": "exit"
   },
   {
    "street": "depot",
    "at": [
-    -214,
-    240
+    -236.0,
+    252.0
    ],
    "kind": "exit"
   },
   {
    "street": "mill_west",
    "at": [
-    -330,
-    0
+    -326.0,
+    -9.5
    ],
    "kind": "dead_end"
   },
   {
    "street": "depot",
    "at": [
-    -214,
-    -300
+    -270.0,
+    -292.0
+   ],
+   "kind": "dead_end"
+  },
+  {
+   "street": "tanner",
+   "at": [
+    -224.71,
+    -120.0
+   ],
+   "kind": "dead_end"
+  },
+  {
+   "street": "ash",
+   "at": [
+    -251.06,
+    -230.0
    ],
    "kind": "dead_end"
   },
   {
    "street": "furnace",
    "at": [
-    -104,
-    -330
+    -104.0,
+    -330.0
    ],
    "kind": "edge"
   },
   {
    "street": "lowell",
    "at": [
-    230,
-    -330
+    254.0,
+    -338.0
    ],
    "kind": "edge"
   },
   {
    "street": "ridge",
    "at": [
-    -104,
-    280
+    -160.0,
+    258.0
    ],
    "kind": "edge"
   },
   {
    "street": "tower_lane",
    "at": [
-    230,
-    318
+    106.0,
+    326.0
    ],
    "kind": "dead_end"
   },
@@ -492,7 +980,37 @@
    "anchor": "flats_tyler_door",
    "doors": [],
    "style": "civic",
-   "wall": "brick_brown"
+   "wall": "brick_brown",
+   "center": [
+    -86.0,
+    13.5
+   ],
+   "door": [
+    -86.0,
+    6.5
+   ],
+   "facing": [
+    0.0,
+    -1.0
+   ],
+   "footprint": [
+    [
+     -94.0,
+     7.5
+    ],
+    [
+     -78.0,
+     7.5
+    ],
+    [
+     -78.0,
+     19.5
+    ],
+    [
+     -94.0,
+     19.5
+    ]
+   ]
   },
   {
    "id": "diner",
@@ -519,7 +1037,37 @@
    "sign": "LAMPLIGHT DINER",
    "awning": "awning_red",
    "height": 7.2,
-   "wait": true
+   "wait": true,
+   "center": [
+    -42.0,
+    12.5
+   ],
+   "door": [
+    -42.0,
+    6.5
+   ],
+   "facing": [
+    0.0,
+    -1.0
+   ],
+   "footprint": [
+    [
+     -50.0,
+     7.5
+    ],
+    [
+     -34.0,
+     7.5
+    ],
+    [
+     -34.0,
+     17.5
+    ],
+    [
+     -50.0,
+     17.5
+    ]
+   ]
   },
   {
    "id": "laundromat",
@@ -546,7 +1094,37 @@
    "wall": "brick_red",
    "sign": "WASH-O-MAT",
    "door_offset": -1.5,
-   "wait": true
+   "wait": true,
+   "center": [
+    -14.0,
+    12.5
+   ],
+   "door": [
+    -14.0,
+    6.5
+   ],
+   "facing": [
+    0.0,
+    -1.0
+   ],
+   "footprint": [
+    [
+     -20.0,
+     7.5
+    ],
+    [
+     -8.0,
+     7.5
+    ],
+    [
+     -8.0,
+     17.5
+    ],
+    [
+     -20.0,
+     17.5
+    ]
+   ]
   },
   {
    "id": "bus_stop",
@@ -560,7 +1138,19 @@
    "public": true,
    "prop": "bus_shelter",
    "doors": [],
-   "wait": true
+   "wait": true,
+   "center": [
+    14.0,
+    6.1
+   ],
+   "door": [
+    14.0,
+    6.1
+   ],
+   "facing": [
+    0.0,
+    -1.0
+   ]
   },
   {
    "id": "hardware",
@@ -589,7 +1179,37 @@
    "style": "shop",
    "wall": "brick_grey",
    "sign": "KESSLER'S HARDWARE",
-   "awning": "awning_green"
+   "awning": "awning_green",
+   "center": [
+    42.0,
+    13.5
+   ],
+   "door": [
+    42.0,
+    6.5
+   ],
+   "facing": [
+    0.0,
+    -1.0
+   ],
+   "footprint": [
+    [
+     35.0,
+     7.5
+    ],
+    [
+     49.0,
+     7.5
+    ],
+    [
+     49.0,
+     19.5
+    ],
+    [
+     35.0,
+     19.5
+    ]
+   ]
   },
   {
    "id": "sam_house",
@@ -607,7 +1227,37 @@
    "anchor": "sam_home_door",
    "doors": [],
    "style": "house",
-   "wall": "siding_grey"
+   "wall": "siding_grey",
+   "center": [
+    62.0,
+    12.5
+   ],
+   "door": [
+    62.0,
+    6.5
+   ],
+   "facing": [
+    0.0,
+    -1.0
+   ],
+   "footprint": [
+    [
+     57.0,
+     7.5
+    ],
+    [
+     67.0,
+     7.5
+    ],
+    [
+     67.0,
+     17.5
+    ],
+    [
+     57.0,
+     17.5
+    ]
+   ]
   },
   {
    "id": "annex",
@@ -627,7 +1277,37 @@
    "doors": [],
    "style": "civic",
    "wall": "stone",
-   "sign": "CORBIN COUNTY ANNEX"
+   "sign": "CORBIN COUNTY ANNEX",
+   "center": [
+    -30.0,
+    -13.5
+   ],
+   "door": [
+    -30.0,
+    -6.5
+   ],
+   "facing": [
+    -0.0,
+    1.0
+   ],
+   "footprint": [
+    [
+     -39.0,
+     -7.5
+    ],
+    [
+     -21.0,
+     -7.5
+    ],
+    [
+     -21.0,
+     -19.5
+    ],
+    [
+     -39.0,
+     -19.5
+    ]
+   ]
   },
   {
    "id": "savings_loan",
@@ -646,7 +1326,37 @@
    "style": "civic",
    "wall": "stone",
    "sign": "SAVINGS AND LOAN",
-   "anchor": "savings_and_loan"
+   "anchor": "savings_and_loan",
+   "center": [
+    20.0,
+    -13.5
+   ],
+   "door": [
+    20.0,
+    -6.5
+   ],
+   "facing": [
+    -0.0,
+    1.0
+   ],
+   "footprint": [
+    [
+     13.0,
+     -7.5
+    ],
+    [
+     27.0,
+     -7.5
+    ],
+    [
+     27.0,
+     -19.5
+    ],
+    [
+     13.0,
+     -19.5
+    ]
+   ]
   },
   {
    "id": "library",
@@ -668,7 +1378,37 @@
    "wall": "brick_red",
    "sign": "HARLAN MILLS PUBLIC LIBRARY",
    "height": 4.4,
-   "wait": true
+   "wait": true,
+   "center": [
+    44.0,
+    -13.5
+   ],
+   "door": [
+    44.0,
+    -6.5
+   ],
+   "facing": [
+    -0.0,
+    1.0
+   ],
+   "footprint": [
+    [
+     35.0,
+     -7.5
+    ],
+    [
+     53.0,
+     -7.5
+    ],
+    [
+     53.0,
+     -19.5
+    ],
+    [
+     35.0,
+     -19.5
+    ]
+   ]
   },
   {
    "id": "bench",
@@ -682,7 +1422,19 @@
    "public": true,
    "prop": "bench",
    "doors": [],
-   "wait": true
+   "wait": true,
+   "center": [
+    57.0,
+    -6.1
+   ],
+   "door": [
+    57.0,
+    -6.1
+   ],
+   "facing": [
+    -0.0,
+    1.0
+   ]
   },
   {
    "id": "flats_elena",
@@ -700,7 +1452,37 @@
    "anchor": "flats_elena_door",
    "doors": [],
    "style": "civic",
-   "wall": "brick_red"
+   "wall": "brick_red",
+   "center": [
+    84.0,
+    -13.5
+   ],
+   "door": [
+    84.0,
+    -6.5
+   ],
+   "facing": [
+    -0.0,
+    1.0
+   ],
+   "footprint": [
+    [
+     76.0,
+     -7.5
+    ],
+    [
+     92.0,
+     -7.5
+    ],
+    [
+     92.0,
+     -19.5
+    ],
+    [
+     76.0,
+     -19.5
+    ]
+   ]
   },
   {
    "id": "rialto",
@@ -720,7 +1502,37 @@
    "wall": "stucco",
    "sign": "RIALTO",
    "vacant": true,
-   "height": 9.5
+   "height": 9.5,
+   "center": [
+    -130.0,
+    -18.5
+   ],
+   "door": [
+    -130.0,
+    -5.5
+   ],
+   "facing": [
+    0.0,
+    1.0
+   ],
+   "footprint": [
+    [
+     -140.0,
+     -6.5
+    ],
+    [
+     -120.0,
+     -6.5
+    ],
+    [
+     -120.0,
+     -30.5
+    ],
+    [
+     -140.0,
+     -30.5
+    ]
+   ]
   },
   {
    "id": "ames_house",
@@ -737,7 +1549,37 @@
    "public": false,
    "doors": [],
    "style": "house",
-   "wall": "siding_cream"
+   "wall": "siding_cream",
+   "center": [
+    93.0,
+    -28.0
+   ],
+   "door": [
+    99.0,
+    -28.0
+   ],
+   "facing": [
+    1.0,
+    0.0
+   ],
+   "footprint": [
+    [
+     98.0,
+     -33.0
+    ],
+    [
+     98.0,
+     -23.0
+    ],
+    [
+     88.0,
+     -23.0
+    ],
+    [
+     88.0,
+     -33.0
+    ]
+   ]
   },
   {
    "id": "kessler_house",
@@ -755,7 +1597,37 @@
    "anchor": "kessler_house_door",
    "doors": [],
    "style": "house",
-   "wall": "siding_green"
+   "wall": "siding_green",
+   "center": [
+    92.5,
+    -52.0
+   ],
+   "door": [
+    99.0,
+    -52.0
+   ],
+   "facing": [
+    1.0,
+    0.0
+   ],
+   "footprint": [
+    [
+     98.0,
+     -57.5
+    ],
+    [
+     98.0,
+     -46.5
+    ],
+    [
+     87.0,
+     -46.5
+    ],
+    [
+     87.0,
+     -57.5
+    ]
+   ]
   },
   {
    "id": "okafor_house",
@@ -773,7 +1645,37 @@
    "anchor": "okafor_house_door",
    "doors": [],
    "style": "house",
-   "wall": "siding_blue"
+   "wall": "siding_blue",
+   "center": [
+    116.0,
+    -22.0
+   ],
+   "door": [
+    109.0,
+    -22.0
+   ],
+   "facing": [
+    -1.0,
+    -0.0
+   ],
+   "footprint": [
+    [
+     110.0,
+     -26.0
+    ],
+    [
+     110.0,
+     -18.0
+    ],
+    [
+     122.0,
+     -18.0
+    ],
+    [
+     122.0,
+     -26.0
+    ]
+   ]
   },
   {
    "id": "dani_flat",
@@ -792,7 +1694,37 @@
    "doors": [],
    "style": "shop",
    "wall": "brick_brown",
-   "vacant": true
+   "vacant": true,
+   "center": [
+    130.0,
+    11.5
+   ],
+   "door": [
+    130.0,
+    5.5
+   ],
+   "facing": [
+    0.0,
+    -1.0
+   ],
+   "footprint": [
+    [
+     125.0,
+     6.5
+    ],
+    [
+     135.0,
+     6.5
+    ],
+    [
+     135.0,
+     16.5
+    ],
+    [
+     125.0,
+     16.5
+    ]
+   ]
   },
   {
    "id": "bar",
@@ -813,7 +1745,37 @@
    "style": "shop",
    "wall": "brick_brown",
    "sign": "THE MILLRACE",
-   "wait": true
+   "wait": true,
+   "center": [
+    -197.0,
+    12.5
+   ],
+   "door": [
+    -197.0,
+    5.5
+   ],
+   "facing": [
+    -0.0,
+    -1.0
+   ],
+   "footprint": [
+    [
+     -205.0,
+     6.5
+    ],
+    [
+     -189.0,
+     6.5
+    ],
+    [
+     -189.0,
+     18.5
+    ],
+    [
+     -205.0,
+     18.5
+    ]
+   ]
   },
   {
    "id": "marcus_duplex",
@@ -831,7 +1793,37 @@
    "anchor": "flats_marcus_door",
    "doors": [],
    "style": "house",
-   "wall": "siding_white"
+   "wall": "siding_white",
+   "center": [
+    -236.0,
+    -12.0
+   ],
+   "door": [
+    -236.0,
+    -5.5
+   ],
+   "facing": [
+    0.0,
+    1.0
+   ],
+   "footprint": [
+    [
+     -243.0,
+     -6.5
+    ],
+    [
+     -229.0,
+     -6.5
+    ],
+    [
+     -229.0,
+     -17.5
+    ],
+    [
+     -243.0,
+     -17.5
+    ]
+   ]
   },
   {
    "id": "level_crossing",
@@ -844,7 +1836,19 @@
    "enterable": false,
    "public": true,
    "doors": [],
-   "prop": "crossing"
+   "prop": "crossing",
+   "center": [
+    -258.0,
+    5.5
+   ],
+   "door": [
+    -258.0,
+    5.5
+   ],
+   "facing": [
+    -0.0,
+    -1.0
+   ]
   },
   {
    "id": "mill_gate",
@@ -856,7 +1860,19 @@
    "kind": "spot",
    "enterable": false,
    "public": true,
-   "doors": []
+   "doors": [],
+   "center": [
+    -326.76,
+    -4.05
+   ],
+   "door": [
+    -326.76,
+    -4.05
+   ],
+   "facing": [
+    0.14,
+    -0.99
+   ]
   },
   {
    "id": "bus_depot",
@@ -877,7 +1893,37 @@
    "wall": "siding_grey",
    "sign": "COUNTY TRANSIT",
    "height": 6.5,
-   "feature": "bus"
+   "feature": "bus",
+   "center": [
+    -198.05,
+    61.32
+   ],
+   "door": [
+    -211.01,
+    60.31
+   ],
+   "facing": [
+    -1.0,
+    -0.08
+   ],
+   "footprint": [
+    [
+     -208.85,
+     45.43
+    ],
+    [
+     -211.18,
+     75.34
+    ],
+    [
+     -187.25,
+     77.2
+    ],
+    [
+     -184.92,
+     47.29
+    ]
+   ]
   },
   {
    "id": "rail_yard_gate",
@@ -889,7 +1935,19 @@
    "kind": "spot",
    "enterable": false,
    "public": true,
-   "doors": []
+   "doors": [],
+   "center": [
+    -223.43,
+    111.66
+   ],
+   "door": [
+    -223.43,
+    111.66
+   ],
+   "facing": [
+    1.0,
+    0.08
+   ]
   },
   {
    "id": "dales_garage",
@@ -909,7 +1967,37 @@
    "style": "shop",
    "wall": "stucco",
    "sign": "DALE'S AUTO AND PARTS",
-   "height": 4.6
+   "height": 4.6,
+   "center": [
+    -206.08,
+    113.01
+   ],
+   "door": [
+    -215.06,
+    112.31
+   ],
+   "facing": [
+    -1.0,
+    -0.08
+   ],
+   "footprint": [
+    [
+     -213.21,
+     101.42
+    ],
+    [
+     -214.91,
+     123.35
+    ],
+    [
+     -198.96,
+     124.6
+    ],
+    [
+     -197.25,
+     102.66
+    ]
+   ]
   },
   {
    "id": "warehouse",
@@ -932,7 +2020,37 @@
    "sign": "TRI-COUNTY FREIGHT",
    "height": 9.0,
    "room_width": 9,
-   "room_depth": 7
+   "room_depth": 7,
+   "center": [
+    -198.45,
+    -72.55
+   ],
+   "door": [
+    -214.32,
+    -70.51
+   ],
+   "facing": [
+    -0.99,
+    0.13
+   ],
+   "footprint": [
+    [
+     -216.13,
+     -92.46
+    ],
+    [
+     -210.52,
+     -48.82
+    ],
+    [
+     -180.77,
+     -52.64
+    ],
+    [
+     -186.38,
+     -96.28
+    ]
+   ]
   },
   {
    "id": "footbridge",
@@ -945,7 +2063,19 @@
    "enterable": false,
    "public": true,
    "doors": [],
-   "prop": "footbridge"
+   "prop": "footbridge",
+   "center": [
+    -229.08,
+    -119.44
+   ],
+   "door": [
+    -229.08,
+    -119.44
+   ],
+   "facing": [
+    0.99,
+    -0.13
+   ]
   },
   {
    "id": "salvage_gate",
@@ -957,7 +2087,19 @@
    "kind": "spot",
    "enterable": false,
    "public": true,
-   "doors": []
+   "doors": [],
+   "center": [
+    -270.54,
+    -278.71
+   ],
+   "door": [
+    -270.54,
+    -278.71
+   ],
+   "facing": [
+    0.96,
+    -0.29
+   ]
   },
   {
    "id": "stop_depot",
@@ -965,13 +2107,25 @@
    "district": "rail",
    "street": "depot",
    "at": -15,
-   "side": "east",
+   "side": "west",
    "kind": "spot",
    "enterable": false,
    "public": true,
    "prop": "bus_shelter",
    "doors": [],
-   "wait": true
+   "wait": true,
+   "center": [
+    -219.14,
+    -14.78
+   ],
+   "door": [
+    -219.14,
+    -14.78
+   ],
+   "facing": [
+    1.0,
+    -0.05
+   ]
   },
   {
    "id": "bodega",
@@ -996,7 +2150,37 @@
    "style": "shop",
    "wall": "brick_tan",
    "sign": "SUNNY'S CORNER MARKET",
-   "awning": "awning_green"
+   "awning": "awning_green",
+   "center": [
+    -90.0,
+    -131.0
+   ],
+   "door": [
+    -90.0,
+    -125.0
+   ],
+   "facing": [
+    -0.0,
+    1.0
+   ],
+   "footprint": [
+    [
+     -96.0,
+     -126.0
+    ],
+    [
+     -84.0,
+     -126.0
+    ],
+    [
+     -84.0,
+     -136.0
+    ],
+    [
+     -96.0,
+     -136.0
+    ]
+   ]
   },
   {
    "id": "school",
@@ -1014,7 +2198,37 @@
    "doors": [],
    "style": "civic",
    "wall": "brick_red",
-   "sign": "HARLAN MILLS CONSOLIDATED SCHOOL"
+   "sign": "HARLAN MILLS CONSOLIDATED SCHOOL",
+   "center": [
+    -52.0,
+    -248.0
+   ],
+   "door": [
+    -52.0,
+    -235.0
+   ],
+   "facing": [
+    -0.0,
+    1.0
+   ],
+   "footprint": [
+    [
+     -80.0,
+     -236.0
+    ],
+    [
+     -24.0,
+     -236.0
+    ],
+    [
+     -24.0,
+     -260.0
+    ],
+    [
+     -80.0,
+     -260.0
+    ]
+   ]
   },
   {
    "id": "stop_school",
@@ -1022,48 +2236,84 @@
    "district": "flats",
    "street": "ash",
    "at": -80,
-   "side": "north",
+   "side": "south",
    "kind": "spot",
    "enterable": false,
    "public": true,
    "prop": "bus_shelter",
    "doors": [],
-   "wait": true
+   "wait": true,
+   "center": [
+    -80.0,
+    -235.0
+   ],
+   "door": [
+    -80.0,
+    -235.0
+   ],
+   "facing": [
+    -0.0,
+    1.0
+   ]
   },
   {
    "id": "stop_pell",
    "name": "Ash and Pell stop",
    "district": "flats",
-   "street": "ash",
-   "at": 84,
-   "side": "north",
+   "street": "ash_east",
+   "at": 120,
+   "side": "south",
    "kind": "spot",
    "enterable": false,
    "public": true,
    "prop": "bus_shelter",
    "doors": [],
-   "wait": true
+   "wait": true,
+   "center": [
+    120.32,
+    -241.98
+   ],
+   "door": [
+    120.32,
+    -241.98
+   ],
+   "facing": [
+    -0.06,
+    1.0
+   ]
   },
   {
    "id": "stop_park",
    "name": "Park gate stop",
    "district": "ridge",
    "street": "linden",
-   "at": -20,
+   "at": 20,
    "side": "north",
    "kind": "spot",
    "enterable": false,
    "public": true,
    "prop": "bus_shelter",
    "doors": [],
-   "wait": true
+   "wait": true,
+   "center": [
+    20.0,
+    175.3
+   ],
+   "door": [
+    20.0,
+    175.3
+   ],
+   "facing": [
+    0.0,
+    -1.0
+   ]
   },
   {
    "id": "church",
    "name": "St. Brigid's",
    "district": "ridge",
    "street": "ridge",
-   "at": -60,
+   "at": -104,
    "side": "north",
    "kind": "building",
    "frontage": 18,
@@ -1076,14 +2326,44 @@
    "wall": "stone",
    "sign": "ST. BRIGID'S",
    "feature": "steeple",
-   "height": 9.0
+   "height": 9.0,
+   "center": [
+    -108.22,
+    296.28
+   ],
+   "door": [
+    -105.08,
+    280.59
+   ],
+   "facing": [
+    0.2,
+    -0.98
+   ],
+   "footprint": [
+    [
+     -114.1,
+     279.81
+    ],
+    [
+     -96.45,
+     283.34
+    ],
+    [
+     -102.33,
+     312.76
+    ],
+    [
+     -119.98,
+     309.23
+    ]
+   ]
   },
   {
    "id": "rectory",
    "name": "St. Brigid's parish house",
    "district": "ridge",
    "street": "ridge",
-   "at": -42,
+   "at": -84,
    "side": "north",
    "kind": "building",
    "frontage": 10,
@@ -1093,7 +2373,37 @@
    "public": false,
    "doors": [],
    "style": "house",
-   "wall": "brick_red"
+   "wall": "brick_red",
+   "center": [
+    -86.26,
+    290.48
+   ],
+   "door": [
+    -85.08,
+    284.59
+   ],
+   "facing": [
+    0.2,
+    -0.98
+   ],
+   "footprint": [
+    [
+     -90.18,
+     284.59
+    ],
+    [
+     -80.37,
+     286.55
+    ],
+    [
+     -82.33,
+     296.36
+    ],
+    [
+     -92.14,
+     294.4
+    ]
+   ]
   },
   {
    "id": "ishida_house",
@@ -1111,7 +2421,37 @@
    "anchor": "ishida_house_door",
    "doors": [],
    "style": "house",
-   "wall": "siding_white"
+   "wall": "siding_white",
+   "center": [
+    40.49,
+    301.06
+   ],
+   "door": [
+    40.24,
+    295.07
+   ],
+   "facing": [
+    -0.04,
+    -1.0
+   ],
+   "footprint": [
+    [
+     34.28,
+     296.32
+    ],
+    [
+     46.27,
+     295.81
+    ],
+    [
+     46.7,
+     305.8
+    ],
+    [
+     34.71,
+     306.31
+    ]
+   ]
   },
   {
    "id": "jo_home",
@@ -1128,7 +2468,37 @@
    "public": false,
    "doors": [],
    "style": "house",
-   "wall": "siding_cream"
+   "wall": "siding_cream",
+   "center": [
+    13.5,
+    -80.0
+   ],
+   "door": [
+    7.5,
+    -80.0
+   ],
+   "facing": [
+    -1.0,
+    -0.0
+   ],
+   "footprint": [
+    [
+     8.5,
+     -85.0
+    ],
+    [
+     8.5,
+     -75.0
+    ],
+    [
+     18.5,
+     -75.0
+    ],
+    [
+     18.5,
+     -85.0
+    ]
+   ]
   },
   {
    "id": "tran_house",
@@ -1145,7 +2515,37 @@
    "public": false,
    "doors": [],
    "style": "house",
-   "wall": "siding_white"
+   "wall": "siding_white",
+   "center": [
+    13.5,
+    -40.0
+   ],
+   "door": [
+    7.5,
+    -40.0
+   ],
+   "facing": [
+    -1.0,
+    -0.0
+   ],
+   "footprint": [
+    [
+     8.5,
+     -44.5
+    ],
+    [
+     8.5,
+     -35.5
+    ],
+    [
+     18.5,
+     -35.5
+    ],
+    [
+     18.5,
+     -44.5
+    ]
+   ]
   },
   {
    "id": "darrow_rental",
@@ -1163,7 +2563,37 @@
    "anchor": "flats_hana_door",
    "doors": [],
    "style": "house",
-   "wall": "siding_white"
+   "wall": "siding_white",
+   "center": [
+    -93.0,
+    -170.0
+   ],
+   "door": [
+    -99.0,
+    -170.0
+   ],
+   "facing": [
+    -1.0,
+    -0.0
+   ],
+   "footprint": [
+    [
+     -98.0,
+     -175.0
+    ],
+    [
+     -98.0,
+     -165.0
+    ],
+    [
+     -88.0,
+     -165.0
+    ],
+    [
+     -88.0,
+     -175.0
+    ]
+   ]
   },
   {
    "id": "darrow_house",
@@ -1180,7 +2610,37 @@
    "public": false,
    "doors": [],
    "style": "house",
-   "wall": "brick_tan"
+   "wall": "brick_tan",
+   "center": [
+    151.49,
+    293.41
+   ],
+   "door": [
+    150.66,
+    286.46
+   ],
+   "facing": [
+    -0.12,
+    -0.99
+   ],
+   "footprint": [
+    [
+     142.83,
+     288.41
+    ],
+    [
+     158.72,
+     286.5
+    ],
+    [
+     160.15,
+     298.42
+    ],
+    [
+     144.26,
+     300.32
+    ]
+   ]
   },
   {
    "id": "ridge_lookout",
@@ -1194,7 +2654,19 @@
    "public": true,
    "prop": "bench",
    "doors": [],
-   "wait": true
+   "wait": true,
+   "center": [
+    198.81,
+    264.53
+   ],
+   "door": [
+    198.81,
+    264.53
+   ],
+   "facing": [
+    0.23,
+    0.97
+   ]
   },
   {
    "id": "last_streetlight",
@@ -1207,7 +2679,19 @@
    "enterable": false,
    "public": true,
    "doors": [],
-   "prop": "streetlight"
+   "prop": "streetlight",
+   "center": [
+    296.69,
+    15.77
+   ],
+   "door": [
+    296.69,
+    15.77
+   ],
+   "facing": [
+    -0.2,
+    0.98
+   ]
   },
   {
    "id": "pruitt_house",
@@ -1224,7 +2708,37 @@
    "public": false,
    "doors": [],
    "style": "house",
-   "wall": "siding_cream"
+   "wall": "siding_cream",
+   "center": [
+    -252.97,
+    -268.78
+   ],
+   "door": [
+    -258.23,
+    -267.17
+   ],
+   "facing": [
+    -0.96,
+    0.29
+   ],
+   "footprint": [
+    [
+     -258.74,
+     -272.24
+    ],
+    [
+     -255.81,
+     -262.68
+    ],
+    [
+     -247.21,
+     -265.31
+    ],
+    [
+     -250.13,
+     -274.87
+    ]
+   ]
   },
   {
    "id": "harlan_house",
@@ -1241,13 +2755,43 @@
    "public": false,
    "doors": [],
    "style": "house",
-   "wall": "brick_red"
+   "wall": "brick_red",
+   "center": [
+    74.62,
+    302.6
+   ],
+   "door": [
+    74.24,
+    293.61
+   ],
+   "facing": [
+    -0.04,
+    -1.0
+   ],
+   "footprint": [
+    [
+     64.29,
+     295.04
+    ],
+    [
+     84.27,
+     294.18
+    ],
+    [
+     84.95,
+     310.17
+    ],
+    [
+     64.97,
+     311.02
+    ]
+   ]
   },
   {
    "id": "pike_house",
    "name": "The Pike house",
    "district": "flats",
-   "street": "ash",
+   "street": "ash_east",
    "at": 170,
    "side": "north",
    "kind": "building",
@@ -1258,7 +2802,37 @@
    "public": false,
    "doors": [],
    "style": "house",
-   "wall": "siding_white"
+   "wall": "siding_white",
+   "center": [
+    169.31,
+    -222.85
+   ],
+   "door": [
+    169.68,
+    -228.84
+   ],
+   "facing": [
+    0.06,
+    -1.0
+   ],
+   "footprint": [
+    [
+     164.63,
+     -228.16
+    ],
+    [
+     174.61,
+     -227.53
+    ],
+    [
+     173.98,
+     -217.54
+    ],
+    [
+     164.0,
+     -218.18
+    ]
+   ]
   },
   {
    "id": "overpass",
@@ -1270,7 +2844,19 @@
    "kind": "spot",
    "enterable": false,
    "public": false,
-   "doors": []
+   "doors": [],
+   "center": [
+    -221.21,
+    176.6
+   ],
+   "door": [
+    -221.21,
+    176.6
+   ],
+   "facing": [
+    -0.99,
+    -0.14
+   ]
   },
   {
    "id": "novak_house",
@@ -1287,7 +2873,37 @@
    "public": false,
    "doors": [],
    "style": "house",
-   "wall": "siding_cream"
+   "wall": "siding_cream",
+   "center": [
+    60.0,
+    158.0
+   ],
+   "door": [
+    60.0,
+    164.5
+   ],
+   "facing": [
+    -0.0,
+    1.0
+   ],
+   "footprint": [
+    [
+     53.0,
+     163.5
+    ],
+    [
+     67.0,
+     163.5
+    ],
+    [
+     67.0,
+     152.5
+    ],
+    [
+     53.0,
+     152.5
+    ]
+   ]
   },
   {
    "id": "greene_house",
@@ -1304,7 +2920,37 @@
    "public": false,
    "doors": [],
    "style": "house",
-   "wall": "brick_tan"
+   "wall": "brick_tan",
+   "center": [
+    50.0,
+    -131.0
+   ],
+   "door": [
+    50.0,
+    -125.0
+   ],
+   "facing": [
+    -0.0,
+    1.0
+   ],
+   "footprint": [
+    [
+     45.0,
+     -126.0
+    ],
+    [
+     55.0,
+     -126.0
+    ],
+    [
+     55.0,
+     -136.0
+    ],
+    [
+     45.0,
+     -136.0
+    ]
+   ]
   },
   {
    "id": "halloran",
@@ -1322,7 +2968,37 @@
    "doors": [],
    "style": "shop",
    "wall": "brick_red",
-   "sign": "HALLORAN'S"
+   "sign": "HALLORAN'S",
+   "center": [
+    143.0,
+    12.5
+   ],
+   "door": [
+    143.0,
+    5.5
+   ],
+   "facing": [
+    0.0,
+    -1.0
+   ],
+   "footprint": [
+    [
+     137.0,
+     6.5
+    ],
+    [
+     149.0,
+     6.5
+    ],
+    [
+     149.0,
+     18.5
+    ],
+    [
+     137.0,
+     18.5
+    ]
+   ]
   },
   {
    "id": "vang_flat",
@@ -1339,7 +3015,37 @@
    "enterable": false,
    "public": false,
    "doors": [],
-   "style": "house"
+   "style": "house",
+   "center": [
+    13.5,
+    -145.0
+   ],
+   "door": [
+    7.5,
+    -145.0
+   ],
+   "facing": [
+    -1.0,
+    -0.0
+   ],
+   "footprint": [
+    [
+     8.5,
+     -150.0
+    ],
+    [
+     8.5,
+     -140.0
+    ],
+    [
+     18.5,
+     -140.0
+    ],
+    [
+     18.5,
+     -150.0
+    ]
+   ]
   },
   {
    "id": "deputy_house",
@@ -1356,7 +3062,37 @@
    "enterable": false,
    "public": false,
    "doors": [],
-   "style": "house"
+   "style": "house",
+   "center": [
+    13.5,
+    -185.0
+   ],
+   "door": [
+    7.5,
+    -185.0
+   ],
+   "facing": [
+    -1.0,
+    -0.0
+   ],
+   "footprint": [
+    [
+     8.5,
+     -189.5
+    ],
+    [
+     8.5,
+     -180.5
+    ],
+    [
+     18.5,
+     -180.5
+    ],
+    [
+     18.5,
+     -189.5
+    ]
+   ]
   },
   {
    "id": "pell_walkup",
@@ -1374,7 +3110,37 @@
    "enterable": false,
    "public": false,
    "doors": [],
-   "style": "house"
+   "style": "house",
+   "center": [
+    92.0,
+    -90.0
+   ],
+   "door": [
+    99.0,
+    -90.0
+   ],
+   "facing": [
+    1.0,
+    0.0
+   ],
+   "footprint": [
+    [
+     98.0,
+     -96.0
+    ],
+    [
+     98.0,
+     -84.0
+    ],
+    [
+     86.0,
+     -84.0
+    ],
+    [
+     86.0,
+     -96.0
+    ]
+   ]
   },
   {
    "id": "finch_house",
@@ -1391,13 +3157,43 @@
    "enterable": false,
    "public": false,
    "doors": [],
-   "style": "house"
+   "style": "house",
+   "center": [
+    -50.0,
+    158.5
+   ],
+   "door": [
+    -50.0,
+    164.5
+   ],
+   "facing": [
+    -0.0,
+    1.0
+   ],
+   "footprint": [
+    [
+     -55.5,
+     163.5
+    ],
+    [
+     -44.5,
+     163.5
+    ],
+    [
+     -44.5,
+     153.5
+    ],
+    [
+     -55.5,
+     153.5
+    ]
+   ]
   },
   {
    "id": "hanrahan_house",
    "name": "The Hanrahan house",
    "district": "flats",
-   "street": "ash",
+   "street": "ash_east",
    "at": 140,
    "side": "north",
    "frontage": 9,
@@ -1408,7 +3204,37 @@
    "enterable": false,
    "public": false,
    "doors": [],
-   "style": "house"
+   "style": "house",
+   "center": [
+    139.34,
+    -225.25
+   ],
+   "door": [
+    139.68,
+    -230.73
+   ],
+   "facing": [
+    0.06,
+    -1.0
+   ],
+   "footprint": [
+    [
+     135.13,
+     -230.02
+    ],
+    [
+     144.11,
+     -229.45
+    ],
+    [
+     143.54,
+     -220.47
+    ],
+    [
+     134.56,
+     -221.04
+    ]
+   ]
   }
  ],
  "areas": [
@@ -1418,20 +3244,20 @@
    "kind": "park",
    "outline": [
     [
-     -70,
-     184
+     -70.0,
+     184.0
     ],
     [
-     70,
-     184
+     70.0,
+     184.0
     ],
     [
-     70,
-     266
+     70.0,
+     266.0
     ],
     [
-     -70,
-     266
+     -70.0,
+     266.0
     ]
    ],
    "walkable": true,
@@ -1461,20 +3287,28 @@
    "kind": "cemetery",
    "outline": [
     [
-     -40,
-     290
+     -92.0,
+     300.0
     ],
     [
-     60,
-     290
+     -68.0,
+     303.0
     ],
     [
-     60,
-     345
+     -64.0,
+     331.0
     ],
     [
-     -40,
-     345
+     16.0,
+     339.0
+    ],
+    [
+     18.0,
+     392.0
+    ],
+    [
+     -94.0,
+     388.0
     ]
    ],
    "walkable": true,
@@ -1491,20 +3325,20 @@
    "kind": "rail_yard",
    "outline": [
     [
-     -300,
-     62
+     -261.0,
+     62.0
     ],
     [
-     -226,
-     62
+     -222.0,
+     62.0
     ],
     [
-     -226,
-     175
+     -232.0,
+     175.0
     ],
     [
-     -300,
-     175
+     -276.0,
+     175.0
     ]
    ],
    "walkable": false
@@ -1515,23 +3349,187 @@
    "kind": "tracks",
    "outline": [
     [
-     -268,
-     -450
+     -306.0,
+     380.7
     ],
     [
-     -248,
-     -450
+     -286.1,
+     240.9
     ],
     [
-     -248,
-     350
+     -264.1,
+     100.9
     ],
     [
-     -268,
-     350
+     -264.0,
+     100.6
+    ],
+    [
+     -254.0,
+     0.6
+    ],
+    [
+     -254.0,
+     0.1
+    ],
+    [
+     -254.0,
+     -0.4
+    ],
+    [
+     -260.0,
+     -100.4
+    ],
+    [
+     -260.1,
+     -101.0
+    ],
+    [
+     -260.3,
+     -101.7
+    ],
+    [
+     -290.3,
+     -201.7
+    ],
+    [
+     -290.5,
+     -202.5
+    ],
+    [
+     -336.5,
+     -302.5
+    ],
+    [
+     -336.7,
+     -302.8
+    ],
+    [
+     -388.7,
+     -402.7
+    ],
+    [
+     -438.6,
+     -502.6
+    ],
+    [
+     -474.5,
+     -582.5
+    ],
+    [
+     -485.5,
+     -577.5
+    ],
+    [
+     -449.5,
+     -497.5
+    ],
+    [
+     -449.4,
+     -497.3
+    ],
+    [
+     -399.4,
+     -397.3
+    ],
+    [
+     -399.3,
+     -397.2
+    ],
+    [
+     -347.4,
+     -297.4
+    ],
+    [
+     -301.6,
+     -197.9
+    ],
+    [
+     -271.9,
+     -98.9
+    ],
+    [
+     -266.0,
+     -0.1
+    ],
+    [
+     -276.0,
+     99.2
+    ],
+    [
+     -297.9,
+     239.1
+    ],
+    [
+     -297.9,
+     239.2
+    ],
+    [
+     -317.9,
+     379.2
+    ],
+    [
+     -318.0,
+     379.4
+    ],
+    [
+     -336.0,
+     559.4
+    ],
+    [
+     -324.0,
+     560.6
     ]
    ],
-   "walkable": false
+   "walkable": false,
+   "line": [
+    [
+     -330.0,
+     560.0
+    ],
+    [
+     -312.0,
+     380.0
+    ],
+    [
+     -292.0,
+     240.0
+    ],
+    [
+     -270.0,
+     100.0
+    ],
+    [
+     -260.0,
+     0.0
+    ],
+    [
+     -266.0,
+     -100.0
+    ],
+    [
+     -296.0,
+     -200.0
+    ],
+    [
+     -342.0,
+     -300.0
+    ],
+    [
+     -394.0,
+     -400.0
+    ],
+    [
+     -444.0,
+     -500.0
+    ],
+    [
+     -480.0,
+     -580.0
+    ]
+   ],
+   "line_width": 12,
+   "tracks": 2
   },
   {
    "id": "papermill",
@@ -1539,23 +3537,67 @@
    "kind": "industrial",
    "outline": [
     [
-     -400,
-     -90
+     -336.0,
+     74.0
     ],
     [
-     -338,
-     -90
+     -300.0,
+     60.0
     ],
     [
-     -338,
-     70
+     -281.0,
+     24.0
     ],
     [
-     -400,
-     70
+     -278.3,
+     3.7
+    ],
+    [
+     -326.9,
+     -3.1
+    ],
+    [
+     -325.1,
+     -15.9
+    ],
+    [
+     -277.2,
+     -9.2
+    ],
+    [
+     -280.0,
+     -60.0
+    ],
+    [
+     -292.0,
+     -120.0
+    ],
+    [
+     -312.0,
+     -168.0
+    ],
+    [
+     -420.0,
+     -168.0
+    ],
+    [
+     -412.0,
+     -100.0
+    ],
+    [
+     -400.0,
+     -20.0
+    ],
+    [
+     -394.0,
+     76.0
     ]
    ],
-   "walkable": false
+   "walkable": false,
+   "stack": [
+    -372,
+    0
+   ]
   },
   {
    "id": "river",
@@ -1563,23 +3605,357 @@
    "kind": "water",
    "outline": [
     [
-     -440,
-     -450
+     -450.1,
+     561.7
     ],
     [
-     -405,
-     -450
+     -437.1,
+     422.2
     ],
     [
-     -405,
-     350
+     -417.7,
+     282.7
     ],
     [
-     -440,
-     350
+     -402.1,
+     172.7
+    ],
+    [
+     -391.2,
+     88.1
+    ],
+    [
+     -392.0,
+     20.3
+    ],
+    [
+     -401.2,
+     -62.8
+    ],
+    [
+     -422.6,
+     -154.8
+    ],
+    [
+     -451.1,
+     -256.5
+    ],
+    [
+     -492.4,
+     -367.7
+    ],
+    [
+     -539.6,
+     -488.2
+    ],
+    [
+     -579.1,
+     -588.4
+    ],
+    [
+     -620.9,
+     -571.6
+    ],
+    [
+     -580.4,
+     -471.8
+    ],
+    [
+     -531.6,
+     -352.3
+    ],
+    [
+     -488.9,
+     -243.5
+    ],
+    [
+     -457.4,
+     -145.2
+    ],
+    [
+     -434.8,
+     -57.2
+    ],
+    [
+     -432.0,
+     19.7
+    ],
+    [
+     -448.8,
+     81.9
+    ],
+    [
+     -453.9,
+     167.3
+    ],
+    [
+     -462.3,
+     277.3
+    ],
+    [
+     -478.9,
+     417.8
+    ],
+    [
+     -489.9,
+     558.3
     ]
    ],
-   "walkable": false
+   "walkable": false,
+   "line": [
+    [
+     -470.0,
+     560.0
+    ],
+    [
+     -458.0,
+     420.0
+    ],
+    [
+     -440.0,
+     280.0
+    ],
+    [
+     -428.0,
+     170.0
+    ],
+    [
+     -420.0,
+     85.0
+    ],
+    [
+     -412.0,
+     20.0
+    ],
+    [
+     -418.0,
+     -60.0
+    ],
+    [
+     -440.0,
+     -150.0
+    ],
+    [
+     -470.0,
+     -250.0
+    ],
+    [
+     -512.0,
+     -360.0
+    ],
+    [
+     -560.0,
+     -480.0
+    ],
+    [
+     -600.0,
+     -580.0
+    ]
+   ]
+  },
+  {
+   "id": "riverbank",
+   "name": "The river bank",
+   "kind": "bank",
+   "outline": [
+    [
+     -430.2,
+     423.0
+    ],
+    [
+     -410.7,
+     283.5
+    ],
+    [
+     -395.2,
+     173.4
+    ],
+    [
+     -384.2,
+     88.8
+    ],
+    [
+     -385.0,
+     20.4
+    ],
+    [
+     -394.3,
+     -63.9
+    ],
+    [
+     -415.9,
+     -156.6
+    ],
+    [
+     -444.5,
+     -258.8
+    ],
+    [
+     -485.9,
+     -370.2
+    ],
+    [
+     -533.1,
+     -490.8
+    ],
+    [
+     -572.6,
+     -591.0
+    ],
+    [
+     -600.0,
+     -580.0
+    ],
+    [
+     -579.1,
+     -588.4
+    ],
+    [
+     -539.6,
+     -488.2
+    ],
+    [
+     -492.4,
+     -367.7
+    ],
+    [
+     -451.1,
+     -256.5
+    ],
+    [
+     -422.6,
+     -154.8
+    ],
+    [
+     -401.2,
+     -62.8
+    ],
+    [
+     -392.0,
+     20.3
+    ],
+    [
+     -391.2,
+     88.1
+    ],
+    [
+     -402.1,
+     172.7
+    ],
+    [
+     -417.7,
+     282.7
+    ],
+    [
+     -437.1,
+     422.2
+    ],
+    [
+     -450.1,
+     561.7
+    ],
+    [
+     -470.0,
+     560.0
+    ],
+    [
+     -443.1,
+     562.3
+    ]
+   ],
+   "walkable": true
+  },
+  {
+   "id": "flood_plain",
+   "name": "The flood plain",
+   "kind": "flood_plain",
+   "outline": [
+    [
+     -900.0,
+     -112.0
+    ],
+    [
+     -474.0,
+     -174.1
+    ],
+    [
+     -495.5,
+     -241.2
+    ],
+    [
+     -538.1,
+     -349.8
+    ],
+    [
+     -586.9,
+     -469.2
+    ],
+    [
+     -608.2,
+     -521.6
+    ],
+    [
+     -900.0,
+     -560.0
+    ]
+   ],
+   "walkable": true
+  },
+  {
+   "id": "ball_field",
+   "name": "Mill League field",
+   "kind": "ball_field",
+   "outline": [
+    [
+     -392.0,
+     -228.0
+    ],
+    [
+     -340.0,
+     -214.0
+    ],
+    [
+     -322.0,
+     -262.0
+    ],
+    [
+     -350.0,
+     -292.0
+    ],
+    [
+     -394.0,
+     -280.0
+    ]
+   ],
+   "walkable": true
+  },
+  {
+   "id": "ash_tip",
+   "name": "The ash tip",
+   "kind": "tip",
+   "outline": [
+    [
+     -430.0,
+     -312.0
+    ],
+    [
+     -392.0,
+     -304.0
+    ],
+    [
+     -376.0,
+     -346.0
+    ],
+    [
+     -404.0,
+     -380.0
+    ],
+    [
+     -440.0,
+     -358.0
+    ]
+   ],
+   "walkable": true
   },
   {
    "id": "salvage",
@@ -1587,119 +3963,302 @@
    "kind": "yard",
    "outline": [
     [
-     -300,
-     -320
+     -264.0,
+     -240.0
     ],
     [
-     -222,
-     -320
+     -271.0,
+     -268.0
     ],
     [
-     -222,
-     -245
+     -280.0,
+     -300.0
     ],
     [
-     -300,
-     -245
+     -330.0,
+     -300.0
+    ],
+    [
+     -312.0,
+     -262.0
+    ],
+    [
+     -298.0,
+     -240.0
     ]
    ],
    "walkable": false
   },
   {
    "id": "overpass",
-   "name": "Route 9 bypass overpass",
+   "name": "Route 9 bypass",
    "kind": "overpass",
    "outline": [
     [
-     -420,
-     184
+     -561.2,
+     131.9
     ],
     [
-     -130,
-     184
+     -431.3,
+     156.9
     ],
     [
-     -130,
-     196
+     -431.2,
+     156.9
     ],
     [
-     -420,
-     196
+     -301.2,
+     178.9
+    ],
+    [
+     -203.1,
+     196.6
+    ],
+    [
+     -158.3,
+     233.8
+    ],
+    [
+     -139.0,
+     320.9
+    ],
+    [
+     -135.0,
+     440.2
+    ],
+    [
+     -121.0,
+     439.8
+    ],
+    [
+     -125.0,
+     319.8
+    ],
+    [
+     -125.1,
+     319.1
+    ],
+    [
+     -125.2,
+     318.5
+    ],
+    [
+     -145.2,
+     228.5
+    ],
+    [
+     -145.3,
+     227.8
+    ],
+    [
+     -145.6,
+     227.2
+    ],
+    [
+     -145.9,
+     226.6
+    ],
+    [
+     -146.2,
+     226.1
+    ],
+    [
+     -146.6,
+     225.6
+    ],
+    [
+     -147.0,
+     225.1
+    ],
+    [
+     -147.5,
+     224.6
+    ],
+    [
+     -195.5,
+     184.6
+    ],
+    [
+     -196.1,
+     184.2
+    ],
+    [
+     -196.7,
+     183.8
+    ],
+    [
+     -197.4,
+     183.5
+    ],
+    [
+     -198.1,
+     183.3
+    ],
+    [
+     -198.8,
+     183.1
+    ],
+    [
+     -298.8,
+     165.1
+    ],
+    [
+     -298.8,
+     165.1
+    ],
+    [
+     -428.8,
+     143.1
+    ],
+    [
+     -558.7,
+     118.1
+    ],
+    [
+     -558.9,
+     118.1
+    ],
+    [
+     -718.9,
+     93.1
+    ],
+    [
+     -721.1,
+     106.9
     ]
    ],
-   "walkable": false
-  },
-  {
-   "id": "schoolyard",
-   "name": "School yard",
-   "kind": "yard",
-   "outline": [
+   "walkable": false,
+   "line": [
     [
-     -78,
-     -322
+     -720.0,
+     100.0
     ],
     [
-     -26,
-     -322
+     -560.0,
+     125.0
     ],
     [
-     -26,
-     -262
+     -430.0,
+     150.0
     ],
     [
-     -78,
-     -262
+     -300.0,
+     172.0
+    ],
+    [
+     -200.0,
+     190.0
+    ],
+    [
+     -152.0,
+     230.0
+    ],
+    [
+     -132.0,
+     320.0
+    ],
+    [
+     -128.0,
+     440.0
     ]
    ],
-   "walkable": false
+   "line_width": 14
   },
   {
-   "id": "water_tower",
-   "name": "Water tower",
-   "kind": "landmark",
+   "id": "under_bypass",
+   "name": "Under the bypass",
+   "kind": "waste",
    "outline": [
     [
-     222,
-     318
+     -218.0,
+     176.0
     ],
     [
-     250,
-     318
+     -170.0,
+     186.0
     ],
     [
-     250,
-     340
+     -158.0,
+     204.0
     ],
     [
-     222,
-     340
-    ]
-   ],
-   "walkable": false
-  },
-  {
-   "id": "back_lot",
-   "name": "Back lot behind the Garrow Street flats",
-   "kind": "lot",
-   "outline": [
-    [
-     -94,
-     20.5
-    ],
-    [
-     -78,
-     20.5
-    ],
-    [
-     -78,
-     34
-    ],
-    [
-     -94,
-     34
+     -216.0,
+     198.0
     ]
    ],
    "walkable": true
+  },
+  {
+   "id": "coal_lumber",
+   "name": "Voss Coal and Lumber (closed)",
+   "kind": "yard",
+   "outline": [
+    [
+     -184.0,
+     79.0
+    ],
+    [
+     -211.5,
+     79.0
+    ],
+    [
+     -212.9,
+     97.0
+    ],
+    [
+     -184.0,
+     97.0
+    ],
+    [
+     -184.0,
+     150.0
+    ],
+    [
+     -150.0,
+     158.0
+    ],
+    [
+     -110.0,
+     150.4
+    ],
+    [
+     -110.0,
+     44.0
+    ],
+    [
+     -184.0,
+     44.0
+    ]
+   ],
+   "walkable": true
+  },
+  {
+   "id": "wood_yard",
+   "name": "The wood yard",
+   "kind": "yard",
+   "outline": [
+    [
+     -392.0,
+     80.0
+    ],
+    [
+     -336.0,
+     76.0
+    ],
+    [
+     -276.0,
+     100.0
+    ],
+    [
+     -286.0,
+     168.0
+    ],
+    [
+     -404.0,
+     150.0
+    ]
+   ],
+   "walkable": false
   },
   {
    "id": "annex_car_park",
@@ -1707,7 +4266,7 @@
    "kind": "car_park",
    "outline": [
     [
-     -52,
+     -52.0,
      -19.5
     ],
     [
@@ -1719,7 +4278,7 @@
      -7.5
     ],
     [
-     -52,
+     -52.0,
      -7.5
     ]
    ],
@@ -1732,24 +4291,1031 @@
    "kind": "apron",
    "outline": [
     [
-     -233,
-     107
+     -236.0,
+     107.0
     ],
     [
-     -222,
-     107
+     -224.5,
+     107.0
     ],
     [
-     -222,
-     117
+     -224.5,
+     117.0
     ],
     [
-     -233,
-     117
+     -236.0,
+     117.0
     ]
    ],
    "walkable": true,
    "anchor": "rail_yard"
+  },
+  {
+   "id": "river_woods",
+   "name": "The river woods",
+   "kind": "woods",
+   "outline": [
+    [
+     -436.0,
+     176.0
+    ],
+    [
+     -300.0,
+     196.0
+    ],
+    [
+     -306.0,
+     300.0
+    ],
+    [
+     -318.0,
+     440.0
+    ],
+    [
+     -440.0,
+     440.0
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "spoil_woods",
+   "name": "The spoil bank",
+   "kind": "woods",
+   "outline": [
+    [
+     -286.0,
+     262.0
+    ],
+    [
+     -238.0,
+     262.0
+    ],
+    [
+     -168.0,
+     232.0
+    ],
+    [
+     -156.0,
+     262.0
+    ],
+    [
+     -146.0,
+     330.0
+    ],
+    [
+     -140.0,
+     440.0
+    ],
+    [
+     -312.0,
+     440.0
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "schoolyard",
+   "name": "School yard",
+   "kind": "yard",
+   "outline": [
+    [
+     -78.0,
+     -322.0
+    ],
+    [
+     -26.0,
+     -322.0
+    ],
+    [
+     -26.0,
+     -262.0
+    ],
+    [
+     -78.0,
+     -262.0
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "water_tower",
+   "name": "Water tower",
+   "kind": "landmark",
+   "outline": [
+    [
+     94.0,
+     328.0
+    ],
+    [
+     118.0,
+     328.0
+    ],
+    [
+     118.0,
+     348.0
+    ],
+    [
+     94.0,
+     348.0
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "back_lot",
+   "name": "Back lot behind the Garrow Street flats",
+   "kind": "lot",
+   "outline": [
+    [
+     -94.0,
+     20.5
+    ],
+    [
+     -78.0,
+     20.5
+    ],
+    [
+     -78.0,
+     34.0
+    ],
+    [
+     -94.0,
+     34.0
+    ]
+   ],
+   "walkable": true
+  },
+  {
+   "id": "south_meadow",
+   "name": "The bottoms",
+   "kind": "meadow",
+   "outline": [
+    [
+     -104.0,
+     -335.0
+    ],
+    [
+     104.0,
+     -335.0
+    ],
+    [
+     104.0,
+     -343.0
+    ],
+    [
+     258.0,
+     -334.0
+    ],
+    [
+     282.0,
+     -400.0
+    ],
+    [
+     270.0,
+     -416.0
+    ],
+    [
+     -160.0,
+     -424.0
+    ],
+    [
+     -250.0,
+     -396.0
+    ],
+    [
+     -272.0,
+     -300.0
+    ],
+    [
+     -190.0,
+     -317.0
+    ]
+   ],
+   "walkable": true
+  },
+  {
+   "id": "east_fields",
+   "name": "Kraus farm fields",
+   "kind": "field",
+   "outline": [
+    [
+     236.0,
+     2.0
+    ],
+    [
+     276.0,
+     22.0
+    ],
+    [
+     460.0,
+     50.0
+    ],
+    [
+     460.0,
+     -430.0
+    ],
+    [
+     282.0,
+     -400.0
+    ],
+    [
+     260.0,
+     -336.0
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "kraus_farm",
+   "name": "The Kraus farm",
+   "kind": "field",
+   "outline": [
+    [
+     276.0,
+     22.0
+    ],
+    [
+     460.0,
+     50.0
+    ],
+    [
+     460.0,
+     180.0
+    ],
+    [
+     340.0,
+     150.0
+    ],
+    [
+     300.0,
+     140.0
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "north_woods",
+   "name": "The ridge woods",
+   "kind": "woods",
+   "outline": [
+    [
+     -126.0,
+     322.0
+    ],
+    [
+     -97.0,
+     322.0
+    ],
+    [
+     -96.0,
+     394.0
+    ],
+    [
+     20.0,
+     396.0
+    ],
+    [
+     24.0,
+     341.0
+    ],
+    [
+     84.0,
+     334.0
+    ],
+    [
+     92.0,
+     327.0
+    ],
+    [
+     120.0,
+     327.0
+    ],
+    [
+     138.0,
+     329.0
+    ],
+    [
+     196.0,
+     319.0
+    ],
+    [
+     238.0,
+     303.0
+    ],
+    [
+     250.0,
+     276.0
+    ],
+    [
+     280.0,
+     210.0
+    ],
+    [
+     300.0,
+     140.0
+    ],
+    [
+     340.0,
+     150.0
+    ],
+    [
+     460.0,
+     180.0
+    ],
+    [
+     460.0,
+     440.0
+    ],
+    [
+     -128.0,
+     440.0
+    ],
+    [
+     -134.0,
+     330.0
+    ],
+    [
+     -150.0,
+     262.0
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "overlook",
+   "name": "The overlook",
+   "kind": "open",
+   "outline": [
+    [
+     221.0,
+     226.0
+    ],
+    [
+     200.0,
+     212.0
+    ],
+    [
+     181.0,
+     205.0
+    ],
+    [
+     158.0,
+     214.0
+    ],
+    [
+     149.0,
+     240.0
+    ],
+    [
+     150.0,
+     274.3
+    ],
+    [
+     188.6,
+     265.7
+    ],
+    [
+     222.0,
+     257.9
+    ]
+   ],
+   "walkable": true
+  },
+  {
+   "id": "tannery_ruin",
+   "name": "The tannery ruin",
+   "kind": "ruin",
+   "outline": [
+    [
+     -122.0,
+     -352.0
+    ],
+    [
+     -92.0,
+     -350.0
+    ],
+    [
+     -90.0,
+     -372.0
+    ],
+    [
+     -120.0,
+     -376.0
+    ]
+   ],
+   "walkable": true
+  },
+  {
+   "id": "waterworks",
+   "name": "The old waterworks",
+   "kind": "landmark",
+   "outline": [
+    [
+     -12.0,
+     -364.0
+    ],
+    [
+     15.0,
+     -362.0
+    ],
+    [
+     16.0,
+     -343.0
+    ],
+    [
+     -11.0,
+     -344.0
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "salt_shed",
+   "name": "County salt shed",
+   "kind": "landmark",
+   "outline": [
+    [
+     99.0,
+     -404.0
+    ],
+    [
+     126.0,
+     -400.0
+    ],
+    [
+     123.0,
+     -378.0
+    ],
+    [
+     97.0,
+     -381.0
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "park_bank",
+   "name": "The park bank",
+   "kind": "open",
+   "outline": [
+    [
+     -70.0,
+     275.4
+    ],
+    [
+     -59.1,
+     277.5
+    ],
+    [
+     30.1,
+     283.5
+    ],
+    [
+     70.0,
+     281.8
+    ],
+    [
+     70.0,
+     266.0
+    ],
+    [
+     -70.0,
+     266.0
+    ]
+   ],
+   "walkable": true
+  },
+  {
+   "id": "kraus_paddock",
+   "name": "Kraus's top pasture",
+   "kind": "field",
+   "outline": [
+    [
+     252.0,
+     276.0
+    ],
+    [
+     280.0,
+     210.0
+    ],
+    [
+     300.0,
+     140.0
+    ],
+    [
+     276.0,
+     22.0
+    ],
+    [
+     256.4,
+     44.4
+    ],
+    [
+     255.1,
+     46.7
+    ],
+    [
+     268.0,
+     130.0
+    ],
+    [
+     262.0,
+     200.0
+    ],
+    [
+     246.0,
+     262.0
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "allotments",
+   "name": "The Furnace Street gardens",
+   "kind": "allotments",
+   "outline": [
+    [
+     26.0,
+     -343.0
+    ],
+    [
+     90.0,
+     -343.0
+    ],
+    [
+     92.0,
+     -372.0
+    ],
+    [
+     60.0,
+     -378.0
+    ],
+    [
+     24.0,
+     -368.0
+    ]
+   ],
+   "walkable": true
+  },
+  {
+   "id": "branch_bank",
+   "name": "The old branch line",
+   "kind": "embankment",
+   "outline": [
+    [
+     -296.5,
+     -367.7
+    ],
+    [
+     -227.9,
+     -412.8
+    ],
+    [
+     -119.5,
+     -432.5
+    ],
+    [
+     19.9,
+     -434.5
+    ],
+    [
+     149.4,
+     -428.5
+    ],
+    [
+     288.6,
+     -406.6
+    ],
+    [
+     398.1,
+     -366.8
+    ],
+    [
+     398.4,
+     -366.8
+    ],
+    [
+     468.4,
+     -344.8
+    ],
+    [
+     471.6,
+     -355.2
+    ],
+    [
+     401.8,
+     -377.2
+    ],
+    [
+     291.9,
+     -417.2
+    ],
+    [
+     291.4,
+     -417.3
+    ],
+    [
+     290.9,
+     -417.4
+    ],
+    [
+     150.9,
+     -439.4
+    ],
+    [
+     150.3,
+     -439.5
+    ],
+    [
+     20.3,
+     -445.5
+    ],
+    [
+     19.9,
+     -445.5
+    ],
+    [
+     -120.1,
+     -443.5
+    ],
+    [
+     -120.5,
+     -443.5
+    ],
+    [
+     -121.0,
+     -443.4
+    ],
+    [
+     -231.0,
+     -423.4
+    ],
+    [
+     -231.5,
+     -423.3
+    ],
+    [
+     -232.0,
+     -423.1
+    ],
+    [
+     -232.5,
+     -422.9
+    ],
+    [
+     -233.0,
+     -422.6
+    ],
+    [
+     -303.0,
+     -376.6
+    ],
+    [
+     -303.5,
+     -376.2
+    ],
+    [
+     -304.0,
+     -375.8
+    ],
+    [
+     -356.0,
+     -321.8
+    ],
+    [
+     -348.0,
+     -314.2
+    ]
+   ],
+   "walkable": true,
+   "line": [
+    [
+     -352.0,
+     -318.0
+    ],
+    [
+     -300.0,
+     -372.0
+    ],
+    [
+     -230.0,
+     -418.0
+    ],
+    [
+     -120.0,
+     -438.0
+    ],
+    [
+     20.0,
+     -440.0
+    ],
+    [
+     150.0,
+     -434.0
+    ],
+    [
+     290.0,
+     -412.0
+    ],
+    [
+     400.0,
+     -372.0
+    ],
+    [
+     470.0,
+     -350.0
+    ]
+   ],
+   "line_width": 11
+  },
+  {
+   "id": "south_hill",
+   "name": "Tanner Hill",
+   "kind": "woods",
+   "outline": [
+    [
+     -250.0,
+     -452.0
+    ],
+    [
+     -60.0,
+     -460.0
+    ],
+    [
+     140.0,
+     -456.0
+    ],
+    [
+     320.0,
+     -430.0
+    ],
+    [
+     460.0,
+     -400.0
+    ],
+    [
+     460.0,
+     -600.0
+    ],
+    [
+     -340.0,
+     -600.0
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "settling_ponds",
+   "name": "The settling ponds",
+   "kind": "ponds",
+   "outline": [
+    [
+     -398.0,
+     -186.0
+    ],
+    [
+     -336.0,
+     -180.0
+    ],
+    [
+     -330.0,
+     -206.0
+    ],
+    [
+     -396.0,
+     -214.0
+    ]
+   ],
+   "walkable": true
+  },
+  {
+   "id": "substation",
+   "name": "Mill substation",
+   "kind": "landmark",
+   "outline": [
+    [
+     -344.0,
+     -122.0
+    ],
+    [
+     -322.0,
+     -120.0
+    ],
+    [
+     -320.0,
+     -140.0
+    ],
+    [
+     -342.0,
+     -142.0
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "far_bank",
+   "name": "The far bank",
+   "kind": "woods",
+   "outline": [
+    [
+     -497.0,
+     560.0
+    ],
+    [
+     -486.0,
+     420.0
+    ],
+    [
+     -469.5,
+     280.0
+    ],
+    [
+     -461.0,
+     170.0
+    ],
+    [
+     -456.0,
+     85.0
+    ],
+    [
+     -439.0,
+     20.0
+    ],
+    [
+     -442.0,
+     -60.0
+    ],
+    [
+     -465.0,
+     -150.0
+    ],
+    [
+     -497.0,
+     -250.0
+    ],
+    [
+     -540.0,
+     -360.0
+    ],
+    [
+     -589.0,
+     -480.0
+    ],
+    [
+     -629.5,
+     -580.0
+    ],
+    [
+     -900.0,
+     -580.0
+    ],
+    [
+     -900.0,
+     560.0
+    ]
+   ],
+   "walkable": false
+  },
+  {
+   "id": "works_ground_1",
+   "name": "Mill ground by the tracks",
+   "kind": "industrial_margin",
+   "outline": [
+    [
+     -278.3,
+     3.73
+    ],
+    [
+     -281.0,
+     24.0
+    ],
+    [
+     -300.0,
+     60.0
+    ],
+    [
+     -336.0,
+     74.0
+    ],
+    [
+     -384.36,
+     75.67
+    ],
+    [
+     -384.31,
+     79.45
+    ],
+    [
+     -336.0,
+     76.0
+    ],
+    [
+     -276.07,
+     99.97
+    ],
+    [
+     -266.57,
+     5.37
+    ]
+   ],
+   "walkable": true
+  },
+  {
+   "id": "works_ground_2",
+   "name": "Mill ground by the tracks",
+   "kind": "industrial_margin",
+   "outline": [
+    [
+     -340.0,
+     -214.0
+    ],
+    [
+     -374.03,
+     -223.16
+    ],
+    [
+     -382.98,
+     -212.42
+    ],
+    [
+     -330.0,
+     -206.0
+    ],
+    [
+     -336.0,
+     -180.0
+    ],
+    [
+     -398.0,
+     -186.0
+    ],
+    [
+     -397.34,
+     -195.19
+    ],
+    [
+     -419.31,
+     -168.83
+    ],
+    [
+     -419.08,
+     -168.0
+    ],
+    [
+     -312.0,
+     -168.0
+    ],
+    [
+     -292.0,
+     -120.0
+    ],
+    [
+     -280.0,
+     -60.0
+    ],
+    [
+     -277.18,
+     -9.24
+    ],
+    [
+     -266.48,
+     -7.75
+    ],
+    [
+     -271.95,
+     -98.94
+    ],
+    [
+     -301.63,
+     -197.87
+    ],
+    [
+     -326.1,
+     -251.07
+    ]
+   ],
+   "walkable": true
+  },
+  {
+   "id": "works_ground_3",
+   "name": "Mill ground by the tracks",
+   "kind": "industrial_margin",
+   "outline": [
+    [
+     -439.0,
+     19.63
+    ],
+    [
+     -441.88,
+     -56.89
+    ],
+    [
+     -439.01,
+     19.68
+    ]
+   ],
+   "walkable": true
   }
  ],
  "anchors": [
@@ -1947,5 +5513,6 @@
    }
   ],
   "ripple": 0.8
- }
+ },
+ "streets_from_lots": true
 }

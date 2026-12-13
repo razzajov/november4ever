@@ -34,6 +34,7 @@ namespace NovemberForever.Town
                 if (b.Rect != null && b.Rect.Length >= 4) AddBlock(Rect.MinMaxRect(b.Rect[0], b.Rect[1], b.Rect[2], b.Rect[3]), BLots);
             foreach (var a in d.Alleys)
             {
+                if (DataStreets) break;                      // the lots file lays the alleys' ground itself
                 for (int i = 0; i + 1 < a.Points.Count; i++)
                 {
                     var r = AlleyRect(LotV(a.Points[i]), LotV(a.Points[i + 1]), a.Width);
@@ -53,6 +54,7 @@ namespace NovemberForever.Town
 
         bool InCorridor(Vector2 at)
         {
+            if (DataStreets) return OnStreet(at);
             foreach (var w in _ways) if (w.Corridor.Contains(at)) return true;
             return false;
         }

@@ -35,6 +35,8 @@ namespace NovemberForever.Town
         /// <summary>Places that are not on the map: built far off in the fog, each on its own patch of ground.</summary>
         public List<PocketSpec> Pockets = new List<PocketSpec>();
         public AtmosphereSpec Atmosphere = new AtmosphereSpec();
+        /// <summary>The ground, kerbs, street wear and street furniture come from the lots file, drawn from the town plan, not from the grid.</summary>
+        public bool StreetsFromLots;
         /// <summary>Blocks laid out lot by lot, from the lots file beside the layout. Null when the town has none.</summary>
         [JsonIgnore] public TownLotsData Lots;
 
@@ -92,6 +94,17 @@ namespace NovemberForever.Town
         public float[] End = { 0, 0 };
         public float RoadWidth = 8;
         public float SidewalkWidth = 3;
+        /// <summary>The centre line as the plan draws it, start to end, when the street bends or runs off the grid. Left out, start to end.</summary>
+        public List<float[]> Points;
+
+        /// <summary>The centre line as a list of points: Points when given, else start and end.</summary>
+        public List<Vector2> Line()
+        {
+            var l = new List<Vector2>();
+            if (Points != null && Points.Count >= 2) foreach (var p in Points) l.Add(new Vector2(p[0], p[1]));
+            else { l.Add(new Vector2(Start[0], Start[1])); l.Add(new Vector2(End[0], End[1])); }
+            return l;
+        }
     }
 
     public class DistrictSpec
@@ -157,6 +170,10 @@ namespace NovemberForever.Town
         public string Prop;
         /// <summary>More doors on the same front, each with its own anchor, such as a flat above a shop.</summary>
         public List<DoorSpec> Doors = new List<DoorSpec>();
+        /// <summary>From the town plan: the middle of the building or spot, its door on the street, and the way its front faces (out to the street).</summary>
+        public float[] Center;
+        public float[] Door;
+        public float[] Facing;
 
         public float BuiltHeight { get { return Height > 0 ? Height : (Storeys <= 1 ? 4.0f : Storeys * 3.1f + 0.5f); } }
     }
@@ -178,6 +195,10 @@ namespace NovemberForever.Town
         public bool Walkable;
         public List<float[]> Gates = new List<float[]>();
         public string Anchor;
+        /// <summary>For tracks and the bypass: the centre line it follows, and how wide it is.</summary>
+        public List<float[]> Line;
+        public float LineWidth;
+        public int Tracks;
     }
 
     public class AnchorSpec

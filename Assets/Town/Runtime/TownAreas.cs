@@ -16,6 +16,13 @@ namespace NovemberForever.Town
             {
                 var r = Outline(a.Outline);
                 if (r.width < 0.5f || r.height < 0.5f) continue;
+                if (DataStreets && !(a.Kind == "park" || a.Kind == "lot" || a.Kind == "car_park" || a.Kind == "apron" || a.Id == "schoolyard"))
+                {
+                    // The lots file lays this area's ground; the dressing gets a rectangle inside its outline, if it has one.
+                    Rect inner;
+                    if (DataAreaRect(a, out inner)) { _areaRects[a.Id] = inner; AddBlock(inner, BArea); }
+                    continue;
+                }
                 if (a.Walkable) r = Snap(r, a.Kind == "park" ? 30f : 12f);
                 _areaRects[a.Id] = r;
                 switch (a.Kind)
@@ -41,6 +48,7 @@ namespace NovemberForever.Town
             float x0 = float.MinValue, x1 = float.MaxValue, z0 = float.MinValue, z1 = float.MaxValue;
             foreach (var w in _ways)
             {
+                if (w.Slanted) continue;
                 var c = w.Corridor;
                 bool zOver = c.yMin < r.yMax && c.yMax > r.yMin, xOver = c.xMin < r.xMax && c.xMax > r.xMin;
                 if (zOver && c.xMax <= r.xMin + 0.01f && r.xMin - c.xMax <= max) x0 = Mathf.Max(x0, c.xMax);
@@ -55,6 +63,14 @@ namespace NovemberForever.Town
         {
             foreach (var a in _l.Areas)
             {
+                if (DataStreets && a.Kind == "tracks") { TrackLine(a.Line, a.Tracks > 0 ? a.Tracks : 2, 4.2f); continue; }
+                if (DataStreets && a.Kind == "overpass")
+                {
+                    List<float[]> rails = null;
+                    foreach (var t in _l.Areas) if (t.Kind == "tracks" && t.Line != null) rails = t.Line;
+                    OverpassLine(a.Line, a.LineWidth > 0 ? a.LineWidth : 14f, rails);
+                    continue;
+                }
                 Rect r;
                 if (!_areaRects.TryGetValue(a.Id, out r)) continue;
                 switch (a.Kind)
@@ -533,25 +549,19 @@ namespace NovemberForever.Town
         void Footbridge(Way w, Vector2 n, float u)
         {
             float f = w.Front, y = 6f;
-            Vector2 a = w.P(u - 1.2f, n, f + 3f), b = w.P(u + 1.2f, n, f + 66f);
-            var deck = Span(a, b);
-            _sceneryMb.Box("metal", new Vector3(deck.xMin, y, deck.yMin), new Vector3(deck.xMax, y + 0.25f, deck.yMax));
+            OBox(_sceneryMb, "metal", w.A, w.D, n, u - 1.2f, u + 1.2f, f + 3f, f + 66f, y, y + 0.25f);
             foreach (float du in new[] { -1.2f, 1.2f })
-            {
-                var rail = Span(w.P(u + du - 0.04f, n, f + 3f), w.P(u + du + 0.04f, n, f + 66f));
-                _sceneryMb.Box("metal_dark", new Vector3(rail.xMin, y + 0.25f, rail.yMin), new Vector3(rail.xMax, y + 1.35f, rail.yMax));
-            }
+                OBox(_sceneryMb, "metal_dark", w.A, w.D, n, u + du - 0.04f, u + du + 0.04f, f + 3f, f + 66f, y + 0.25f, y + 1.35f);
+            List<float[]> rails = null;
+            foreach (var t in _l.Areas) if (t.Kind == "tracks" && t.Line != null) rails = t.Line;
             foreach (float v in new[] { f + 3.4f, f + 22f, f + 48f, f + 65.6f })
             {
-                var leg = Span(w.P(u - 1.1f, n, v - 0.2f), w.P(u + 1.1f, n, v + 0.2f));
-                if ((Hits(Grow(leg, 2.5f)) & BTracks) != 0) continue;
-                _sceneryMb.Box("metal_dark", new Vector3(leg.xMin, 0, leg.yMin), new Vector3(leg.xMax, y, leg.yMax));
+                var c = w.P(u, n, v);
+                if (DataStreets ? NearLine(c, rails, 3.6f) : (Hits(Grow(Span(w.P(u - 1.1f, n, v - 0.2f), w.P(u + 1.1f, n, v + 0.2f)), 2.5f)) & BTracks) != 0) continue;
+                OBox(_sceneryMb, "metal_dark", w.A, w.D, n, u - 1.1f, u + 1.1f, v - 0.2f, v + 0.2f, 0, y);
             }
             for (int i = 0; i < 12; i++)
-            {
-                var step = Span(w.P(u + 1.2f + i * 0.6f, n, f + 3f), w.P(u + 1.8f + i * 0.6f, n, f + 5.2f));
-                _sceneryMb.Box("metal", new Vector3(step.xMin, 0, step.yMin), new Vector3(step.xMax, y - i * 0.5f, step.yMax));
-            }
+                OBox(_sceneryMb, "metal", w.A, w.D, n, u + 1.2f + i * 0.6f, u + 1.8f + i * 0.6f, f + 3f, f + 5.2f, 0, y - i * 0.5f);
         }
     }
 }
