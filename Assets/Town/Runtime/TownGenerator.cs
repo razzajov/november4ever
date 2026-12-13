@@ -149,6 +149,7 @@ namespace NovemberForever.Town
             if (lots != null) BackPaths(ground);
             Ground(ground, lots);
             Bus();
+            SettleVehicles(ground);
 
             _lots.ToObject("Fences", lots, _pal, true);
             Flush(_facadeChunks, "Facades", _facades);
@@ -1248,6 +1249,17 @@ namespace NovemberForever.Town
             obstacle.size = new Vector3(Mathf.Abs(local.x), Mathf.Abs(local.y), Mathf.Abs(local.z));
         }
 
+        /// <summary>When set, Prop uses this model instead of picking one of its kind's (a pickup is the pickup car).</summary>
+        GameObject _forcePrefab;
+
+        /// <summary>A kit model by its own name (car_3 is the pickup), or null.</summary>
+        GameObject KitPrefabNamed(string name)
+        {
+            if (_kit == null) return null;
+            foreach (var p in _kit.Pieces) if (p.Prefab != null && p.Prefab.name == name) return p.Prefab;
+            return null;
+        }
+
         /// <summary>A prop that throws its own dice, not the town's, so adding it never reshuffles the rest of the town.</summary>
         GameObject OwnProp(string kind, Vector3 pos, float yaw, string color, bool collide, System.Random dice)
         {
@@ -1283,7 +1295,7 @@ namespace NovemberForever.Town
                 marker.localPosition = pos;
                 marker.localRotation = rot;
             }
-            var prefab = _kit != null ? _kit.Piece(kind, Mathf.RoundToInt(pos.x * 7.3f) * 31 + Mathf.RoundToInt(pos.z * 3.7f)) : null;
+            var prefab = _forcePrefab != null ? _forcePrefab : _kit != null ? _kit.Piece(kind, Mathf.RoundToInt(pos.x * 7.3f) * 31 + Mathf.RoundToInt(pos.z * 3.7f)) : null;
             if (prefab != null)
             {
                 // The hand-built piece still takes its turns at the dice, so swapping in a model never reshuffles the town.

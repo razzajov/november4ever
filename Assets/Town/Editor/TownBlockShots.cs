@@ -61,6 +61,7 @@ namespace NovemberForever.Town.Editor
                 report.AppendLine(string.Format("Game hour: {0:00}:{1:00} on a weekday in November (the locals' schedules in Data/locals)", Mathf.FloorToInt(hour), Mathf.RoundToInt((hour % 1f) * 60f)));
                 var people = TownShotPeople.Place(root, hour, report);
                 _people = people;
+                report.AppendLine(string.Format("Vehicles set down on their four wheels (SettleVehicles): {0}, of them {1} raised out of the ground they had sunk into", TownGenerator.LastSettled, TownGenerator.LastSettledLift) + ", " + TownGenerator.LastSettledDropped + " left out where the data had them parked across a bank steeper than 20 degrees");
 
                 var cam = new GameObject("TownCamera") { hideFlags = HideFlags.DontSave }.AddComponent<Camera>();
                 cam.nearClipPlane = 0.1f;
@@ -204,6 +205,43 @@ namespace NovemberForever.Town.Editor
                     Shot(cam, ffrom, fat, outDir, "close_farm_fence_" + (k + 1), true, report);
                 }
 
+                // Close views of vehicles standing on their wheels (Jov: "cars also sink into the ground"): the street car on
+                // the steepest ground, a yard car on a terraced lot, a pickup, a car on blocks, and each of the yard vehicles
+                // the asset pipeline made, low and from the side so the tyres and the ground meet in the picture.
+                var vehicles = new List<Transform>();
+                foreach (Transform vt0 in root.transform.Find("Props")) if (vt0.name == "car" || vt0.name == "pickup" || vt0.name == "cruiser" || vt0.name == "tow_truck" || vt0.name == "box_truck" || vt0.name == "backhoe" || vt0.name == "camper" || vt0.name == "utility_trailer" || vt0.name == "boat_trailer" || vt0.name == "school_bus") vehicles.Add(vt0);
+                System.Func<Vector3, Transform> nearestVehicle = p => vehicles.OrderBy(v => (new Vector2(v.position.x - p.x, v.position.z - p.z)).sqrMagnitude).FirstOrDefault();
+                var close = new List<(string name, Transform t, Vector3 at)>();
+                var steep = vehicles.Where(v => v.name == "car" && v.up.y > 0.97f).OrderByDescending(v => Mathf.Abs(TownTerrain.Height(v.position.x + 1.5f, v.position.z) - TownTerrain.Height(v.position.x - 1.5f, v.position.z)) + Mathf.Abs(TownTerrain.Height(v.position.x, v.position.z + 1.5f) - TownTerrain.Height(v.position.x, v.position.z - 1.5f))).FirstOrDefault();
+                if (steep != null) close.Add(("close_car_slope", steep, steep.position));
+                var lotsData = root.Layout.Lots;
+                var terr = lotsData.Lots.Where(l => l.Terrace != null).SelectMany(l => l.Items.Where(i => i.Kind == "parked_car" || i.Kind == "pickup")).FirstOrDefault();
+                if (terr != null) { var v = nearestVehicle(new Vector3(terr.X, 0, terr.Z)); if (v != null) close.Add(("close_car_terrace", v, v.position)); }
+                var pk = lotsData.Lots.SelectMany(l => l.Items.Where(i => i.Kind == "pickup")).FirstOrDefault();
+                if (pk != null) { var v = nearestVehicle(new Vector3(pk.X, 0, pk.Z)); if (v != null) close.Add(("close_pickup", v, v.position)); }
+                var blocksCar = lotsData.Lots.SelectMany(l => l.Items.Where(i => i.Kind == "car_on_blocks")).FirstOrDefault();
+                if (blocksCar != null) close.Add(("close_car_on_blocks", null, new Vector3(blocksCar.X, TownTerrain.Height(blocksCar.X, blocksCar.Z) + root.Layout.CurbHeight, blocksCar.Z)));
+                foreach (var kind in new[] { "backhoe", "tow_truck", "box_truck", "school_bus", "cruiser", "camper", "utility_trailer", "boat_trailer" })
+                {
+                    var v = vehicles.FirstOrDefault(x => x.name == kind);
+                    if (v != null) close.Add(("close_" + kind, v, v.position));
+                }
+                foreach (var (cname, vt, vat) in close)
+                {
+                    var side = vt != null ? Quaternion.Euler(0, vt.eulerAngles.y, 0) * Vector3.forward : Vector3.forward;
+                    float vreach = vt != null && (vt.name == "box_truck" || vt.name == "school_bus" || vt.name == "camper") ? 9f : 6.5f;
+                    // From the side and a little ahead, low, looking at the wheels.
+                    Vector3 cf = vat + side * vreach + Quaternion.Euler(0, vt != null ? vt.eulerAngles.y : 0, 0) * Vector3.right * 2.5f;
+                    cf.y = TownTerrain.Height(cf.x, cf.z) + 1.3f;
+                    var ca = vat + Vector3.up * 0.7f;
+                    if (TownBatch.ClearCamera(cam, ref cf, ref ca).Contains("NO CLEAR"))
+                    {
+                        cf = vat - side * vreach; cf.y = TownTerrain.Height(cf.x, cf.z) + 1.3f;
+                    }
+                    report.AppendLine(string.Format("{0}: {1} at ({2:0.0}, {3:0.00}, {4:0.0})", cname, vt != null ? vt.name : "car on blocks (built in code)", vat.x, vat.y, vat.z));
+                    Shot(cam, cf, ca, outDir, cname, false, report);
+                }
+
                 // A rough frame time: the editor rendering one 1376 x 768 frame looking west down Mill Street, fog on.
                 cam.targetTexture = new RenderTexture(1376, 768, 24);
                 var eye = new Vector3(-10f, Eye, 1f); eye.y += TownTerrain.Height(eye);
@@ -232,7 +270,7 @@ namespace NovemberForever.Town.Editor
             if (onGround) { from.y += TownTerrain.Height(from); at.y += TownTerrain.Height(at); }
             // The clearance rule: nothing within 1 m of the lens, no pole, post or trunk filling the middle of the frame.
             string cleared = TownBatch.ClearCamera(cam, ref from, ref at);
-            if (_people != null && from.y - TownTerrain.Height(from) < 4f) _people.ForView(from, at);
+            if (_people != null && !name.StartsWith("close_") && from.y - TownTerrain.Height(from) < 4f) _people.ForView(from, at);
             cam.transform.position = from;
             cam.transform.LookAt(at);
             TownBatch.Capture(cam, 1376, 768, Path.Combine(outDir, name + ".png"));

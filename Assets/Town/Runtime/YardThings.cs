@@ -1032,15 +1032,17 @@ namespace NovemberForever.Town
             mb.QuadFacing("plain_dark", V(-0.35f, 0.01f, -0.5f), V(-0.35f, 0.01f, 0.6f), V(0.4f, 0.01f, 0.7f), V(0.45f, 0.01f, -0.4f), Vector3.up);     // the stain under it
         }
 
+        /// <summary>
+        /// A car up on cinder blocks with its wheels gone, the hood open: the same wreck body as the salvage stacks (not
+        /// a box), its sills resting on a block under each corner, one tyre lying in the grass beside it.
+        /// </summary>
         static void CarOnBlocks(MeshBuilder mb, System.Random r)
         {
-            string paint = Pick(r, TownPalette.CarPaints);
-            mb.Box(paint, V(-0.86f, 0.42f, -2.2f), V(0.86f, 1.0f, 2.2f));
-            mb.Box("glass", V(-0.78f, 1.0f, -1.3f), V(0.78f, 1.42f, 0.6f));
-            mb.Box(paint, V(-0.76f, 1.42f, -1.2f), V(0.76f, 1.48f, 0.45f));
-            foreach (float x in new[] { -0.7f, 0.7f }) foreach (float z in new[] { -1.4f, 1.4f }) mb.BoxAt("block", x, 0, z, 0.4f, 0.42f, 0.2f);
-            if (Chance(r, 0.6f)) mb.QuadFacing("rust", V(-0.8f, 1.02f, 1.2f), V(0.8f, 1.02f, 1.2f), V(0.8f, 1.6f, 2.0f), V(-0.8f, 1.6f, 2.0f), Vector3.up);   // the hood up
-            mb.Prism("tyre", V(1.2f, 0, 0.5f), 0.33f, 0.2f, 8);
+            WreckDefs();
+            foreach (float x in new[] { -0.7f, 0.7f }) foreach (float z in new[] { -1.4f, 1.4f }) { mb.BoxAt("block", x, 0, z, 0.4f, 0.2f, 0.2f); mb.BoxAt("block", x, 0.2f, z, 0.4f, 0.2f, 0.2f); }
+            WreckCar(mb, r, 0.12f, false, false);
+            if (Chance(r, 0.6f)) mb.QuadFacing("rust", V(-0.8f, 0.95f, 0.85f), V(0.8f, 0.95f, 0.85f), V(0.8f, 1.65f, 1.45f), V(-0.8f, 1.65f, 1.45f), Vector3.up);   // the hood up
+            mb.Prism("tyre", V(1.35f, 0, 0.5f), 0.33f, 0.2f, 8);
         }
 
         static void SwingSet(MeshBuilder mb, System.Random r)

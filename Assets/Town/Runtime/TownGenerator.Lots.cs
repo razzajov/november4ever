@@ -927,6 +927,24 @@ namespace NovemberForever.Town
             if (Movable.Contains(it.Kind) && OnBackRoute(new Vector2(it.X, it.Z), 1.7f)) return;
             var pos = new Vector3(it.X, _curb - 0.03f, it.Z);
             string prop;
+            // Vehicles with a model of their own in the kit (Tools/Town/props: the asset pipeline's backhoe, tow truck, box
+            // truck, cruiser, camper, utility trailer and boat on its trailer; the pickup is car_3; the school bus is the
+            // bus): placed as the street's cars are, and set on their wheels after (SettleVehicles). The code-built ones in
+            // YardThings stay only for when no model is listed.
+            string model = KitVehicle(it);
+            if (model != null)
+            {
+                var rv = LotDice(it.X, it.Z, 3);
+                float yawV = it.Yaw - 90f + (model == "camper" || model == "utility_trailer" || model == "boat_trailer" ? 0f : rv.NextDouble() < 0.5 ? 180f : 0f);
+                var keepRng = _rng; _rng = rv;
+                try
+                {
+                    _forcePrefab = model == "pickup" ? KitPrefabNamed("car_3") : model == "school_bus" ? _kit.Piece("bus") : null;
+                    Prop(model == "school_bus" ? "school_bus" : model, pos, yawV, null, true);
+                }
+                finally { _forcePrefab = null; _rng = keepRng; }
+                return;
+            }
             if (LotProps.TryGetValue(it.Kind, out prop))
             {
                 var r0 = LotDice(it.X, it.Z, 3);
@@ -940,6 +958,9 @@ namespace NovemberForever.Town
             float top;
             if (_terraceTop.TryGetValue(lot, out top) && InTris(lot.Terrace.Tris, it.X, it.Z)) pos.y = top;
             else pos.y += TownTerrain.Height(pos);
+            // Things on wheels built here stand on the lot's pad or drive, not in it.
+            if (it.Kind == "camper" || it.Kind == "trailer" || it.Kind == "boat_on_trailer" || it.Kind == "box_truck" || it.Kind == "tow_truck" || it.Kind == "backhoe" || it.Kind == "car_on_blocks" || it.Kind == "bus")
+                pos.y = Mathf.Max(pos.y, GroundUnder(pos, null, _l.Lots));
             float skew = it.Kind == "garage" || it.Kind == "shed" || it.Kind == "carriage_house" ? (float)(LotDice(it.X, it.Z, 9).NextDouble() - 0.5) * 5f : 0f;   // nobody squared them to the lot
             if (it.Kind == "trailer")
             {
@@ -980,6 +1001,24 @@ namespace NovemberForever.Town
                     Sign(go.transform, new SignLabel { Text = lines[i], Position = new Vector3(0, y, -0.016f), Height = hgt, MaxWidth = 0.8f, Color = ink, Yaw = 180f });
                 }
             }
+        }
+
+        /// <summary>The kit model a yard vehicle is drawn with, or null to build it in code.</summary>
+        string KitVehicle(LotItemSpec it)
+        {
+            if (_kit == null) return null;
+            switch (it.Kind)
+            {
+                case "pickup": return KitPrefabNamed("car_3") != null ? "pickup" : null;
+                case "bus": return _kit.Piece("bus") != null ? "school_bus" : null;
+                case "cruiser": case "tow_truck": case "box_truck": case "backhoe": case "camper":
+                    return _kit.Piece(it.Kind) != null ? it.Kind : null;
+                case "boat_on_trailer": return _kit.Piece("boat_trailer") != null ? "boat_trailer" : null;
+                case "trailer":
+                    // The dead house trailers stay as built (they are boxes); the freight boxes and flatbeds become the utility trailer.
+                    return _kit.Piece("utility_trailer") != null && LotDice(it.X, it.Z, 5).NextDouble() >= 0.62 ? "utility_trailer" : null;
+            }
+            return null;
         }
 
         readonly HashSet<string> _lotUnknown = new HashSet<string>();
