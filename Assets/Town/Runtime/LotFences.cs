@@ -148,7 +148,10 @@ namespace NovemberForever.Town
                 float thick = keep > 0.7f ? F(r, 0.62f, 0.7f) : F(r, 0.5f, 0.95f);
                 var p = a + dir * u + side * F(r, -0.04f, 0.04f);
                 var q = a + dir * (u + run) + side * F(r, -0.04f, 0.04f);
-                Slab(mb, "hedge", p, q, side, thick, 0.12f, top);
+                // Wide at the hip and narrower at the top, so it is not a green wall. Some lengths have gone brown.
+                string leaf = keep < 0.6f && Chance(r, 0.2f) ? "hedge_brown" : "hedge";
+                Slab(mb, leaf, p, q, side, thick, 0.12f, top * 0.72f);
+                Slab(mb, leaf, p + dir * 0.06f, q - dir * 0.06f, side, thick * F(r, 0.55f, 0.75f), top * 0.72f, top);
                 // Bare stems show at the foot.
                 for (int k = 0; k < 3; k++)
                 {

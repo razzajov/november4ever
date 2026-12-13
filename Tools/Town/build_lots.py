@@ -33,11 +33,14 @@ GROUND = {
 ALSO_THING = {"vegetable_garden", "flower_bed", "rose_bed"}
 # Not drawn as a yard thing: they are part of the house (see wings) or of the fence.
 PART_OF_HOUSE = {"porch", "rear_addition", "back_steps", "alley_house", "outside_stair"}
-FENCE_HEIGHT = {"board": 1.8, "broken_board": 1.7, "chain_link": 1.5, "chain_link_wire": 2.1, "picket": 0.95, "hedge": 1.35, "iron": 1.2,
+FENCE_HEIGHT = {"board": 1.8, "broken_board": 1.7, "chain_link": 1.5, "chain_link_wire": 2.1, "picket": 0.95, "hedge": 1.25, "iron": 1.2,
                 "stone_wall": 0.9, "brick_wall": 2.0}
 FENCE_RANK = ["stone_wall", "brick_wall", "iron", "board", "chain_link_wire", "chain_link", "broken_board", "hedge", "picket"]
-LOW_IN_FRONT = {"picket": 0.95, "hedge": 1.0, "iron": 1.2, "stone_wall": 0.9, "chain_link": 1.1}
-SIDING = ["siding_cream", "siding_grey", "siding_green", "siding_blue", "siding_white", "siding_asbestos", "siding_grey", "siding_cream"]
+LOW_IN_FRONT = {"picket": 0.95, "hedge": 0.85, "iron": 1.2, "stone_wall": 0.9, "chain_link": 1.1}
+SIDING = ["siding_cream", "siding_grey", "siding_green", "siding_blue", "siding_white", "siding_yellow", "siding_tan", "siding_red", "siding_cream",
+          "siding_white", "siding_green", "siding_asbestos"]
+# Things on wheels: the models are bigger than the plan's box, so they keep off the lot line and its fence.
+VEHICLES = {"parked_car", "pickup", "towed_car", "cruiser", "camper", "boat_on_trailer", "box_truck", "trailer", "van"}
 BRICK = ["brick_red", "brick_brown", "brick_tan", "brick_grey", "brick_red", "stucco"]
 
 
@@ -146,6 +149,7 @@ def build(plan, block_ids):
 
     fenced = []                                      # lines already given a fence, so a shared lot line gets one fence and one owner
     fence_jobs = []
+    last_wall = [None]
     for l in lots:
         lp = Polygon(l["outline"])
         rng = rng_for("lot", l["id"])
@@ -182,7 +186,8 @@ def build(plan, block_ids):
             style = {"shop": "shop", "shop_flats": "shop", "walkup": "civic", "tenement": "civic", "warehouse": "warehouse", "shed_long": "warehouse"}.get(kind, "house")
             if style == "house":
                 height = 3.3 + rng.uniform(0, 0.3) if storeys <= 1 else storeys * 2.9 - 0.2 + rng.uniform(0.0, 0.7)
-                wall = rng.choice(SIDING)
+                wall = rng.choice([w for w in SIDING if w != last_wall[0]])     # no two neighbours the same
+                last_wall[0] = wall
             else:
                 height = storeys * 3.1 + 0.4 + rng.uniform(0, 0.7)
                 wall = rng.choice(BRICK if style != "warehouse" else ["corrugated_grey", "corrugated_rust", "brick_brown"])
@@ -304,6 +309,22 @@ def build(plan, block_ids):
             if k in PART_OF_HOUSE:
                 continue
             cx, cz, short_l, long_l, yaw_l = oriented(it["geom"])
+            if k in VEHICLES:
+                # In from the lot line until a door can open beside it, as long as it stays off the buildings.
+                need = short_l * 0.5 + 0.9
+                solid = unary_union([Polygon(i2["geom"]) for i2 in items if i2 is not it and i2["kind"] not in GROUND] + ([fp] if (b and b.get("footprint")) else []))
+                cen = lp.centroid
+                for _ in range(12):
+                    if lp.exterior.distance(Point(cx, cz)) >= need or not lp.contains(Point(cx, cz)):
+                        break
+                    dx, dz = cen.x - cx, cen.y - cz
+                    n = math.hypot(dx, dz)
+                    if n < 0.3:
+                        break
+                    nx, nz = cx + dx / n * 0.25, cz + dz / n * 0.25
+                    if solid.distance(Point(nx, nz)) < short_l * 0.5 + 0.4:
+                        break
+                    cx, cz = nx, nz
             e = {"kind": k, "x": r2(cx), "z": r2(cz), "w": r2(short_l), "d": r2(long_l), "yaw": r2(yaw_l)}
             if k in ("garage", "carriage_house") and not alleys_u.is_empty and it.get("door") == "alley":
                 q = nearest_points(alleys_u, Point(cx, cz))[0]

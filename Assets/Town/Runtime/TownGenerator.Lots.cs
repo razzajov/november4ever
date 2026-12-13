@@ -66,10 +66,15 @@ namespace NovemberForever.Town
             _lotPalette = true;
             TownPalette.Define("lawn", "grass", 4f, 0.37f, 0.41f, 0.30f);
             TownPalette.Define("rough_grass", "grass", 5f, 0.47f, 0.45f, 0.33f);
-            TownPalette.Define("weeds", "grass", 3f, 0.42f, 0.39f, 0.30f);
+            TownPalette.Define("weeds", "grass", 3f, 0.38f, 0.38f, 0.30f);
             TownPalette.Define("cinder", "gravel", 3f, 0.30f, 0.29f, 0.29f);
             TownPalette.Define("soil", "dirt", 3f, 0.30f, 0.26f, 0.22f);
-            TownPalette.Define("hedge", "grass", 1.5f, 0.24f, 0.27f, 0.20f);
+            TownPalette.Define("hedge", "grass", 1.5f, 0.36f, 0.40f, 0.29f);
+            TownPalette.Define("hedge_brown", "grass", 1.5f, 0.40f, 0.36f, 0.27f);
+            TownPalette.Define("puddle", "plain", 2f, 0.24f, 0.26f, 0.27f);
+            TownPalette.Define("siding_yellow", "siding", 1.8f, 0.74f, 0.69f, 0.48f);
+            TownPalette.Define("siding_tan", "siding", 1.8f, 0.64f, 0.57f, 0.46f);
+            TownPalette.Define("siding_red", "siding", 1.8f, 0.56f, 0.38f, 0.34f);
             TownPalette.Define("rust", "metal", 2f, 0.45f, 0.30f, 0.22f);
             TownPalette.Define("tarp_blue", "plain", 2f, 0.27f, 0.37f, 0.52f);
             TownPalette.Define("tarp_brown", "plain", 2f, 0.38f, 0.33f, 0.26f);
@@ -152,11 +157,14 @@ namespace NovemberForever.Town
                 for (int k = 0; k < patches; k++)
                 {
                     float at = LotF(r, u0 + 1f, u1 - 3f), across = LotF(r, -h * 0.6f, h * 0.6f), pl = LotF(r, 1.0f, 3.2f), pw = LotF(r, 0.5f, 1.3f);
-                    string mat = paved ? (r.NextDouble() < 0.45 ? "asphalt" : r.NextDouble() < 0.5 ? "gravel" : "concrete") : (r.NextDouble() < 0.5 ? "water" : "dirt");
+                    // Paved: darker squares where the gas company dug, and gravel where nobody came back. Cinder: ruts worn to dirt, some holding water.
+                    string mat = paved ? (r.NextDouble() < 0.65 ? "asphalt_patch" : "gravel") : (r.NextDouble() < 0.35 ? "puddle" : "dirt");
+                    if (mat == "puddle") { pl = LotF(r, 0.7f, 1.6f); pw = LotF(r, 0.25f, 0.5f); }
+                    else if (!paved) { pl = LotF(r, 2.5f, 7f); pw = LotF(r, 0.22f, 0.4f); across = (r.NextDouble() < 0.5 ? -1f : 1f) * h * 0.5f; }   // a wheel track
                     pw = Mathf.Min(pw, h - Mathf.Abs(across) - 0.1f);
                     if (pw < 0.25f) continue;
                     float skew = LotF(r, -0.25f, 0.25f);
-                    LotQuad(mat, p + dir * at + side * (across - pw), p + dir * (at + pl) + side * (across - pw * 0.8f + skew), p + dir * (at + pl * 0.9f) + side * (across + pw + skew), p + dir * (at + 0.1f) + side * (across + pw * 0.9f), y + 0.024f);
+                    LotQuad(mat, p + dir * at + side * (across - pw), p + dir * (at + pl) + side * (across - pw * 0.8f + skew), p + dir * (at + pl * 0.9f) + side * (across + pw + skew), p + dir * (at + 0.1f) + side * (across + pw * 0.9f), y + 0.016f);
                 }
                 // The pole line, on one edge, with the wires sagging between.
                 if (len > 40f)

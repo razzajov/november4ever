@@ -94,19 +94,19 @@ namespace NovemberForever.Town.Editor
                 Eye(cam, new Vector3(-97f, 1.7f, -37f), new Vector3(-40f, 1.9f, -37f), outDir, "10_annex_alley_east", true);
                 Eye(cam, new Vector3(-7f, 1.7f, -37f), new Vector3(-60f, 1.9f, -37f), outDir, "11_annex_alley_west", true);
                 Eye(cam, new Vector3(-66f, 1.7f, -38.5f), new Vector3(-80f, 4.5f, -24f), outDir, "12_backs_of_mill_street", true);
-                Eye(cam, new Vector3(-51.5f, 1.7f, -40f), new Vector3(-51.5f, 1.6f, -80f), outDir, "13_the_cut_south", true);
+                Eye(cam, new Vector3(-51.3f, 1.7f, -37.5f), new Vector3(-51.6f, 1.5f, -80f), outDir, "13_the_cut_south", true);
                 Eye(cam, new Vector3(-51.5f, 1.7f, -79f), new Vector3(-51.5f, 2.2f, -40f), outDir, "14_the_cut_north", true);
                 Eye(cam, new Vector3(-97f, 1.7f, -82f), new Vector3(-40f, 1.9f, -82f), outDir, "15_water_alley_east", true);
                 Eye(cam, new Vector3(-7f, 1.7f, -82f), new Vector3(-60f, 1.9f, -82f), outDir, "16_water_alley_west", true);
                 Eye(cam, new Vector3(-30f, 1.7f, -82.5f), new Vector3(-42f, 2.4f, -95f), outDir, "17_water_alley_into_a_yard", true);
-                Eye(cam, new Vector3(-84f, 1.7f, -121.5f), new Vector3(-50f, 3.5f, -108f), outDir, "20_tanner_street_fronts", true);
+                Eye(cam, new Vector3(-88f, 1.7f, -116.2f), new Vector3(-50f, 3.2f, -110f), outDir, "20_tanner_street_fronts", true);
                 Eye(cam, new Vector3(-20f, 1.7f, -119f), new Vector3(-55f, 3.5f, -109f), outDir, "21_tanner_street_fronts_west", true);
                 Eye(cam, new Vector3(-105.5f, 1.7f, -84f), new Vector3(-90f, 3.5f, -58f), outDir, "22_garrow_street_side", true);
                 Eye(cam, new Vector3(3.5f, 1.7f, -84f), new Vector3(-14f, 3.5f, -58f), outDir, "23_court_street_side", true);
                 Eye(cam, new Vector3(-58f, 1.7f, 3.0f), new Vector3(-84f, 4.5f, -10f), outDir, "24_mill_street_south_side", true);
                 Eye(cam, new Vector3(-108f, 1.7f, -124f), new Vector3(-70f, 4f, -90f), outDir, "25_corner_garrow_and_tanner", true);
                 Eye(cam, new Vector3(-51.5f, 1.8f, -62f), new Vector3(-75f, 1.2f, -65f), outDir, "30_over_the_fence_west", true);
-                Eye(cam, new Vector3(-51.5f, 1.8f, -57f), new Vector3(-28f, 1.2f, -56f), outDir, "31_over_the_fence_east", true);
+                Eye(cam, new Vector3(-51.5f, 1.8f, -75f), new Vector3(-28f, 1.6f, -72f), outDir, "31_over_the_fence_east", true);
                 Eye(cam, new Vector3(-45f, 1.7f, -82f), new Vector3(-45.5f, 1.4f, -100f), outDir, "32_garages_on_water_alley", true);
 
                 File.WriteAllText(Path.Combine(outDir, "pilot.txt"), report.ToString());

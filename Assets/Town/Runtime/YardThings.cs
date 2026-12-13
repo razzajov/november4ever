@@ -208,8 +208,55 @@ namespace NovemberForever.Town
             // A small window in one side, a side door in the other.
             mb.PanelSide(Chance(r, 0.3f) ? "win_board" : "win_5", -hw - 0.012f, -0.35f, 0.35f, 1.1f, 1.8f, false);
             if (hd > 2.4f && Chance(r, 0.6f)) mb.PanelSide("door_house_1", hw + 0.012f, -hd + 0.4f, -hd + 1.25f, 0.02f, 1.98f, true);
+            // No wall is left bare: what will not fit inside leans against the back and the blind side.
+            LeanTo(mb, r, new Vector3(F(r, -hw * 0.6f, hw * 0.6f), 0, -hd), Vector3.back, eave);
+            if (Chance(r, 0.7f)) LeanTo(mb, r, new Vector3(-hw, 0, F(r, 0.8f, hd - 0.6f) * (Chance(r, 0.5f) ? 1f : -1f)), Vector3.left, eave);
+            if (!it.DoorSide && Chance(r, 0.5f)) LeanTo(mb, r, new Vector3(hw, 0, F(r, 0.2f, hd - 0.6f)), Vector3.right, eave);
             mb.Warp = null;
             return eave + (flat ? 0.3f : rise);
+        }
+
+        /// <summary>Something stood against a wall at <paramref name="at"/>, which faces <paramref name="outward"/>: a ladder, an old door, boards, a sheet of tin, a drum.</summary>
+        static void LeanTo(MeshBuilder mb, System.Random r, Vector3 at, Vector3 outward, float eave)
+        {
+            var along = new Vector3(outward.z, 0, -outward.x);
+            switch (r.Next(6))
+            {
+                case 0:     // a ladder hung flat on two hooks
+                {
+                    float len = F(r, 2.4f, 3.4f), y = F(r, 1.1f, 1.5f);
+                    var a = at + outward * 0.06f - along * len * 0.5f;
+                    mb.Beam("wood_grey", a + Vector3.up * y, a + along * len + Vector3.up * y, 0.05f);
+                    mb.Beam("wood_grey", a + Vector3.up * (y + 0.36f), a + along * len + Vector3.up * (y + 0.36f), 0.05f);
+                    for (float u = 0.2f; u < len; u += 0.3f) mb.Beam("wood_grey", a + along * u + Vector3.up * y, a + along * u + Vector3.up * (y + 0.36f), 0.03f);
+                    break;
+                }
+                case 1:     // an old door, leaning
+                {
+                    var a = at - along * 0.42f;
+                    mb.QuadFacing(Pick(r, "door_green", "siding_white", "wood_grey"), a + outward * 0.45f, a + along * 0.84f + outward * 0.45f, a + along * 0.84f + outward * 0.05f + Vector3.up * 1.95f, a + outward * 0.05f + Vector3.up * 1.95f, outward + Vector3.up * 0.3f);
+                    break;
+                }
+                case 2:     // boards, stood on end
+                    for (int i = 0; i < 5; i++)
+                    {
+                        var a = at + along * (i * 0.17f - 0.4f);
+                        mb.Beam(Pick(r, "wood_grey", "fence", "wood"), a + outward * F(r, 0.3f, 0.5f), a + outward * 0.04f + Vector3.up * F(r, 1.6f, Mathf.Max(1.7f, eave - 0.1f)), 0.11f);
+                    }
+                    break;
+                case 3:     // a sheet of roofing tin
+                {
+                    var a = at - along * 0.5f;
+                    mb.QuadFacing("corrugated_rust", a + outward * 0.4f, a + along * 1.0f + outward * 0.4f, a + along * 1.0f + outward * 0.04f + Vector3.up * 1.8f, a + outward * 0.04f + Vector3.up * 1.8f, outward + Vector3.up * 0.3f);
+                    break;
+                }
+                case 4:     // a drum for the rain, under where the gutter was
+                    mb.Prism("rust", at + outward * 0.4f, 0.29f, 0.88f, 8, 0.29f);
+                    break;
+                default:    // a second window, long since painted over
+                    mb.Box("trim", at + along * -0.4f + Vector3.up * 1.15f, at + along * 0.4f + Vector3.up * 1.8f + outward * 0.03f);
+                    break;
+            }
         }
 
         static float Shed(MeshBuilder mb, System.Random r, float hw, float hd, float keep, string kind)
