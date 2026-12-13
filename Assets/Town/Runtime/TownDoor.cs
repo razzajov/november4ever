@@ -22,6 +22,10 @@ namespace NovemberForever.Town
         public string Who;
         /// <summary>For a back door: held open while the place is open.</summary>
         public bool Propped;
+        /// <summary>For a back door: how far out from the doorway the ground of the yard starts, past the step and its stairs.</summary>
+        public float Reach;
+        /// <summary>For a back door: how far below the doorway's floor that ground lies.</summary>
+        public float ReachDown;
     }
 
     /// <summary>

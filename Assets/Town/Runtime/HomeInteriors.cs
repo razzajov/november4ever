@@ -123,8 +123,23 @@ namespace NovemberForever.Town
                 anchors.Add(new LocalAnchor("home_" + spot.Key, at, -spot.Value.Yaw));
             }
             // The middle of each room, facing the street: for the preview shots, and for anything that wants a room by name.
+            // A stair room's is in the clear floor at the foot of the flight, not under it.
             foreach (var r in plan.Rooms)
-                anchors.Add(new LocalAnchor(p.Id + "_room_" + r.Id, RoomPoint(hb, r, (r.X[1] - r.X[0]) * 0.5f, (r.Z[1] - r.Z[0]) * 0.5f), 0));
+            {
+                float mx = (r.X[1] - r.X[0]) * 0.5f, mz = (r.Z[1] - r.Z[0]) * 0.5f;
+                if (r.Stair != null)
+                {
+                    float clear = StairClear(hb, r) * 0.5f;
+                    switch (r.Stair.Toward)
+                    {
+                        case "back": mz = clear; break;
+                        case "front": mz = r.Z[1] - r.Z[0] - clear; break;
+                        case "right": mx = clear; break;
+                        default: mx = r.X[1] - r.X[0] - clear; break;
+                    }
+                }
+                anchors.Add(new LocalAnchor(p.Id + "_room_" + r.Id, RoomPoint(hb, r, mx, mz), 0));
+            }
             // Just inside the street door.
             float dx = p.Doors.Count > 0 ? p.Doors[0] : 0f;
             anchors.Add(new LocalAnchor(p.Id + "_inside", new Vector3(dx, hb.Base, hb.Zf - 1.3f), 180));
@@ -489,6 +504,18 @@ namespace NovemberForever.Town
                 if (o.Level == level && fx > o.X[0] && fx < o.X[1] && fz > o.Z[0] && fz < o.Z[1]) return true;
             Debug.LogWarning("Homes: " + hb.P.Id + ": the stair in " + r.Id + " comes up into no room on level " + level + ".");
             return false;
+        }
+
+        /// <summary>How much of a stair room's length lies clear before its first step.</summary>
+        static float StairClear(HomeBuild hb, HomeRoom r)
+        {
+            var s = r.Stair;
+            float dy = hb.LevelY(s.To) - hb.LevelY(r.Level);
+            if (dy <= 0) return 0f;
+            int n = Mathf.Max(1, Mathf.CeilToInt(dy / Rise));
+            bool alongZ = s.Toward == "back" || s.Toward == "front";
+            float len = alongZ ? r.Z[1] - r.Z[0] : r.X[1] - r.X[0];
+            return Mathf.Max(0f, len - n * Mathf.Min(Run, (len - 0.3f) / n));
         }
 
         /// <summary>A point in a stair room: t along the climb from the room's near side, w across in file space.</summary>

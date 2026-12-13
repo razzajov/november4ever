@@ -796,7 +796,7 @@ namespace NovemberForever.Town
                 vol.area = area;
             }
             var link = building.gameObject.AddComponent<NavMeshLink>();
-            link.startPoint = d.Centre + turn * new Vector3(0, 0, 1.2f);
+            link.startPoint = d.Centre + turn * new Vector3(0, -d.ReachDown, d.Reach > 0f ? d.Reach : 1.2f);     // out in the yard, past the step
             link.endPoint = d.Centre + turn * new Vector3(0, 0, -1.4f);
             link.width = 0.6f;
             link.bidirectional = true;

@@ -184,7 +184,7 @@ namespace NovemberForever.Town.Editor
                 {
                     if (door.Entrance) entrances++;
                     var dt = door.transform;
-                    Vector3 outside = dt.TransformPoint(new Vector3(0, 0, 0.9f)), inside = dt.TransformPoint(new Vector3(0, 0, -0.9f));
+                    Vector3 outside = dt.TransformPoint(new Vector3(0, 0, door.Back ? 2.0f : 0.9f)), inside = dt.TransformPoint(new Vector3(0, 0, -0.9f));
                     NavMeshHit a, b;
                     var through = new NavMeshPath();
                     bool outOk = NavMesh.SamplePosition(outside, out a, 0.6f, NavMesh.AllAreas), inOk = NavMesh.SamplePosition(inside, out b, 0.6f, NavMesh.AllAreas);
@@ -192,9 +192,9 @@ namespace NovemberForever.Town.Editor
                     float len = 0;
                     for (int i = 1; walk && i < through.corners.Length; i++) len += Vector3.Distance(through.corners[i - 1], through.corners[i]);
                     string where = dt.parent != null ? dt.parent.name + "/" + dt.name : dt.name;
-                    if (!walk || len > (door.Back ? 4.5f : 3.5f))      // a back door's link starts out on its step
+                    if (!walk || len > (door.Back ? 5.5f : 3.5f))      // a back door is tried from the yard past its step
                     {
-                        string why = !outOk ? "no NavMesh 0.9 m outside" : !inOk ? "no NavMesh 0.9 m inside" : walk ? "the way round is " + len.ToString("0") + " m" : "path " + through.status + ", ends at " + (through.corners.Length > 0 ? through.corners[through.corners.Length - 1].ToString("0.00") : "-");
+                        string why = !outOk ? "no NavMesh " + (door.Back ? "2" : "0.9") + " m outside" : !inOk ? "no NavMesh 0.9 m inside" : walk ? "the way round is " + len.ToString("0") + " m" : "path " + through.status + ", ends at " + (through.corners.Length > 0 ? through.corners[through.corners.Length - 1].ToString("0.00") : "-");
                         report.AppendLine("door " + where + " at " + dt.position.ToString("0.00") + " BLOCKED: " + why + (outOk ? ", out " + a.position.ToString("0.00") : "") + (inOk ? ", in " + b.position.ToString("0.00") : ""));
                         ok = false;
                     }

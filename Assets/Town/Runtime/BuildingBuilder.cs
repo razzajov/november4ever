@@ -649,6 +649,14 @@ namespace NovemberForever.Town
                 float top = -drop * i / steps;
                 mb.Box("concrete", new Vector3(sw0, -drop - 0.3f, zb - BackStepOut - 0.3f * i), new Vector3(sw1, top, zb - BackStepOut - 0.3f * (i - 1)));
             }
+            // The door's NavMesh link reaches past the step and its stairs to the yard, where the back door's anchor stands.
+            if (_doorsOut != null && _doorsOut.Count > 0 && _doorsOut[_doorsOut.Count - 1].Back)
+            {
+                var last = _doorsOut[_doorsOut.Count - 1];
+                last.Reach = Wall * 0.5f + BackStepOut + 0.3f * Mathf.Max(0, steps - 1) + 0.6f;
+                last.ReachDown = drop;
+                _doorsOut[_doorsOut.Count - 1] = last;
+            }
             // A caged bulb over the door.
             mb.Box("metal_dark", new Vector3(x - 0.11f, oy1 + 0.32f, zb - 0.2f), new Vector3(x + 0.11f, oy1 + 0.36f, zb));
             mb.Box("light", new Vector3(x - 0.07f, oy1 + 0.2f, zb - 0.17f), new Vector3(x + 0.07f, oy1 + 0.32f, zb - 0.05f));
