@@ -144,7 +144,7 @@ namespace NovemberForever.Town
             }
             Pockets();
             DataAnchors();
-            LotsBuild(lots);
+            LotsBuild(lots, ground);
             if (DataStreets) StreetsBuild(ground);
             Ground(ground, lots);
             Bus();
@@ -577,6 +577,10 @@ namespace NovemberForever.Town
                 plan.BackDoorAnchor = string.IsNullOrEmpty(p.BackDoor.Id) ? p.Id + "_back_door" : p.BackDoor.Id;
                 plan.BackDoorWho = string.IsNullOrEmpty(p.BackDoor.Who) ? "anyone" : p.BackDoor.Who;
                 plan.BackDoorPropped = p.BackDoor.Propped;
+                // How far down the yard is from the floor: the building is set at the height of the ground at its front door.
+                var frontAt = origin + rot * new Vector3(plan.Doors[0], 0, 0.5f);
+                var yardAt = origin + rot * new Vector3(local.x, 0, -plan.Depth - 1.8f);
+                plan.BackDrop = TownTerrain.Height(frontAt) - TownTerrain.Height(yardAt) + 0.03f;
                 if (Mathf.Abs(local.z + plan.Depth) > 1.5f)
                     Debug.LogWarning("Town: " + p.Id + "'s back door in the plan is " + Mathf.Abs(local.z + plan.Depth).ToString("0.0") + " m off its back wall.");
             }
