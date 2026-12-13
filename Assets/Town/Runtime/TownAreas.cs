@@ -568,7 +568,8 @@ namespace NovemberForever.Town
                     open.Add(Rect.MinMaxRect(at.x - g, at.y - g, at.x + g, at.y + g));
                 }
             FenceRect(r, 1.8f, "fence", open);
-            Prop("car", new Vector3(r.center.x + 3f, _curb, r.center.y + 1.5f), 20f, "car_beige", true);
+            // The dead Corolla, on the far side of the lot from the flats' back door and its path.
+            Prop("car", new Vector3(r.xMin + 3.6f, _curb, r.center.y + 1.5f), 20f, "car_beige", true);
             for (int i = 0; i < 3; i++) Prop("bin", new Vector3(r.xMax - 1f, _curb, r.yMin + 1.5f + i * 0.9f), 0f, null, true);
             Prop("dumpster", new Vector3(r.xMax - 1.3f, _curb, r.yMax - 1.8f), 270f, null, true);
             Prop("trash_bags", new Vector3(r.xMax - 2.8f, _curb, r.yMax - 1.0f), 30f, null, true);

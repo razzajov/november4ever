@@ -66,6 +66,13 @@ namespace NovemberForever.Town
             WorksBody(mb, p, null, x0, x1, nd, nh);
         }
 
+        /// <summary>A fixed 0..1 from two numbers, for age marks that must not take the seed's draws.</summary>
+        static float WorksH(float a, float b)
+        {
+            float v = Mathf.Sin(a * 12.9898f + b * 78.233f) * 43758.5453f;
+            return v - Mathf.Floor(v);
+        }
+
         static int WorksHash(string s)
         {
             int v = 17;
@@ -217,10 +224,22 @@ namespace NovemberForever.Town
                 if (stop - cur > 0.05f)
                 {
                     mb.Box("concrete", new Vector3(cur, -0.4f, zf - 0.02f), new Vector3(stop, brick ? 0.5f : 0.6f, zf + (brick ? 0.07f : 0.05f)));
-                    if (brick && stop - cur > 0.8f) mb.PanelFront("wear_base", cur, stop, 0.5f, 1.5f, zf + 0.012f, (stop - cur) / 3f);
+                    if (stop - cur > 0.8f) mb.PanelFront("wear_base", cur, stop, brick ? 0.5f : 0.6f, brick ? 1.5f : 1.7f, zf + 0.012f, (stop - cur) / 3f);
                 }
                 if (i < holes.Count) cur = holes[i].X1;
             }
+
+            // Age that the seed's draws do not decide (so the rest of the look stays as it was): rust run down the wall
+            // from the steel head of each big opening, and dirty run-off from the eaves.
+            foreach (var o in holes)
+            {
+                if (o.Y1 > h - 0.5f || o.X1 - o.X0 < 1.6f) continue;
+                foreach (float x in new[] { o.X0 - 0.62f, o.X1 + 0.12f })
+                    if (WorksH(x, o.Y1 + p.Width) < 0.7f && Solid(holes, x, x + 0.5f, o.Y1 - 1.6f, o.Y1 + 0.3f))
+                        mb.PanelFront("wear_rust", x, x + 0.5f, o.Y1 - WorksH(o.Y1, x) * 1.4f - 0.6f, o.Y1 + 0.25f, zf + 0.014f);
+            }
+            for (float x = -hw + 0.6f; x < hw - 1.4f; x += 2.2f + WorksH(x, h) * 2.4f)
+                if (Solid(holes, x, x + 1.0f, h - 2.6f, h)) mb.PanelFront(brick ? "wear_streak" : "wear_rust", x, x + 1.0f, h - 1.2f - WorksH(h, x) * 1.8f, h - 0.15f, zf + 0.013f);
 
             // Brick: piers between the openings, a corbelled band at the eaves. Tin: corner trims, streaks, a patched sheet.
             if (brick)
@@ -242,7 +261,7 @@ namespace NovemberForever.Town
                 {
                     float x = k.F(-hw + 0.4f, hw - 1.3f);
                     if (!Solid(holes, x, x + 0.9f, h - 3f, h)) continue;
-                    mb.PanelFront("wear_streak", x, x + 0.9f, h - k.F(1.6f, 3.0f), h - 0.15f, zf + 0.012f);
+                    mb.PanelFront("wear_rust", x, x + 0.9f, h - k.F(1.6f, 3.0f), h - 0.15f, zf + 0.012f);
                 }
                 if (k.Chance(0.6f))
                 {

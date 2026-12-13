@@ -2,7 +2,7 @@
 
 Landmark job under `Docs/playbooks/architecture.md`. One building, so no seed sheet. Builders: the front bays in `BuildingBuilder.Build` (interior `garage`), the false front, piers and canopy in `TownWild.GarageDress`. The inside is `BuildingInteriors.GarageRoom`, and the front now follows it.
 
-**Story line.** A block service garage put up around 1955 across from the yard gate on Depot Street, when the county road still brought cars past. The pumps came out in the 80s. Dale's father kept the bays, and Dale kept the tab book.
+**Story line.** A block service garage put up around 1955 across from the yard gate on Depot Street, when the county road still brought cars past. The pumps came out in the 80s, all but one dead pump left on its island because pulling it cost more than leaving it. Dale's father kept the bays, and Dale kept the tab book.
 
 ## Real buildings (pegs)
 
@@ -32,7 +32,7 @@ The front faces Depot Street. The sides and back are plain wall with stains and 
 
 ## Time layers
 
-The paint band at the foot is darkened by slush and oil. The roll doors are the newest thing on it.
+The paint band at the foot is darkened by slush and oil, grime splashes up the block above it, run-off streaks hang under the coping and rust bleeds from the canopy rods. The roll doors are the newest thing on it. The one dead pump out front is the loss.
 
 ## Budget
 

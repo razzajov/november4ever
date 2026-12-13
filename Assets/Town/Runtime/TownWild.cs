@@ -572,7 +572,9 @@ namespace NovemberForever.Town
             for (int i = 0; i < 2 + (int)(p.Width / 12f); i++)
             {
                 float x = LotF(dice, -hw + 0.5f, hw - 1.5f), len = LotF(dice, 1.2f, Mathf.Min(4f, h - 0.5f)), wd = LotF(dice, 0.4f, 1.4f);
-                mb.QuadFacing("roof_patch", new Vector3(x, h - len, z), new Vector3(x + wd, h - len * 0.7f, z), new Vector3(x + wd, h - 0.3f, z), new Vector3(x, h - 0.3f, z), back);
+                // Soft run-off under the coping (a see-through decal, not a hard dark patch); rust where a steel lintel or
+                // tin flashing drips.
+                mb.PanelBack(Hash01(x, h) < 0.35f ? "wear_rust" : "wear_streak", x, x + wd + 0.4f, h - len, h - 0.3f, z - 0.005f);
             }
             // The back door and its step, a little off centre, and a light over it. A building the plan gives a real
             // back door has it built in its wall (BuildingBuilder.BackWall): the rest of the back is dressed round that.
@@ -602,6 +604,11 @@ namespace NovemberForever.Town
                     string glass = LotF(dice, 0f, 1f) < 0.18f ? "plywood_old" : "glass_screen";
                     mb.QuadFacing(glass, new Vector3(x, y0, z), new Vector3(x + 1.0f, y0, z), new Vector3(x + 1.0f, y0 + wh, z), new Vector3(x, y0 + wh, z), back);
                     mb.Box("trim", new Vector3(x - 0.06f, y0 - 0.08f, -d - 0.07f), new Vector3(x + 1.06f, y0, -d));
+                    // A frame and a lintel standing proud, so the window reads as set into the wall and not painted on it.
+                    mb.Box("trim_dark", new Vector3(x - 0.05f, y0, -d - 0.06f), new Vector3(x, y0 + wh, -d));
+                    mb.Box("trim_dark", new Vector3(x + 1.0f, y0, -d - 0.06f), new Vector3(x + 1.05f, y0 + wh, -d));
+                    mb.Box(Hash01(x, y0) < 0.5f ? "concrete" : "metal_dark", new Vector3(x - 0.12f, y0 + wh, -d - 0.08f), new Vector3(x + 1.12f, y0 + wh + 0.16f, -d));
+                    if (Hash01(y0, x) < 0.45f) mb.PanelBack("wear_streak", x - 0.05f, x + 1.05f, y0 - 1.3f, y0 - 0.08f, -d - 0.012f);
                     if (k > 0 && LotF(dice, 0f, 1f) < 0.12f)
                         mb.Box("metal", new Vector3(x + 0.15f, y0 - 0.02f, -d - 0.55f), new Vector3(x + 0.85f, y0 + 0.42f, -d));
                 }
@@ -640,6 +647,8 @@ namespace NovemberForever.Town
                     }
                 }
             }
+            // Each real back door has the one thing its place leaves out back (the plan's back_doors sentences).
+            if (real) BackOfPlace(mb, p, pos, rot, p.BackDoor, d, h);
             // A dumpster by the door.
             if (p.Style != "warehouse" && LotF(dice, 0f, 1f) < 0.55f)
             {
@@ -651,6 +660,84 @@ namespace NovemberForever.Town
                 }
             }
             mb.Matrix = Matrix4x4.identity;
+        }
+
+        /// <summary>
+        /// What each place keeps behind its back door, so the six backs are told apart: the Lamplight's grease drum and
+        /// the milk crate the cook sits on to smoke; the Wash-O-Mat's dryer vents, furred with lint; Kessler's lumber rack;
+        /// the library's book drop and a bike rack; the Annex's car park bollards. In building space, back wall at -d.
+        /// Loose things stand 2.6 m or more to the side of the door, off the way out.
+        /// </summary>
+        void BackOfPlace(MeshBuilder mb, BuildingPlan p, Vector3 pos, Quaternion rot, float bx, float d, float h)
+        {
+            System.Func<float, float, Vector3> at = (x, z) => { var w = pos + rot * new Vector3(x, 0, z); w.y = _curb - 0.03f; return w; };
+            float yaw = rot.eulerAngles.y;
+            float side = bx > 0f ? -1f : 1f;           // toward the middle of the wall
+            switch (p.Id)
+            {
+                case "diner":
+                    Prop("oil_drum", at(bx + side * 2.7f, -d - 0.6f), yaw, null, true);
+                    Prop("oil_drum", at(bx + side * 3.4f, -d - 0.7f), yaw + 30f, null, true);
+                    Prop("crates", at(bx + side * 2.8f, -d - 1.6f), yaw + 12f, null, true);
+                    mb.PanelBack("wear_rust", bx + side * 2.7f - 0.6f, bx + side * 2.7f + 0.6f, 0.2f, 1.6f, -d - 0.012f);
+                    // The kitchen's extract fan high on the wall, and the grease it has run down the brick.
+                    mb.Box("metal", new Vector3(bx + side * 1.6f - 0.35f, 2.6f, -d - 0.3f), new Vector3(bx + side * 1.6f + 0.35f, 3.3f, -d));
+                    mb.Box("metal_dark", new Vector3(bx + side * 1.6f - 0.28f, 2.67f, -d - 0.31f), new Vector3(bx + side * 1.6f + 0.28f, 3.23f, -d - 0.3f));
+                    mb.PanelBack("wear_streak", bx + side * 1.6f - 0.5f, bx + side * 1.6f + 0.5f, 0.9f, 2.6f, -d - 0.012f);
+                    break;
+                case "laundromat":
+                    // A row of dryer vents, each with its hood and a grey fur of lint under it.
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float x = bx + side * (1.6f + i * 0.9f);
+                        if (Mathf.Abs(x) > p.Width * 0.5f - 0.5f) break;
+                        mb.Box("metal", new Vector3(x - 0.2f, 2.3f, -d - 0.22f), new Vector3(x + 0.2f, 2.62f, -d));
+                        mb.Box("metal_dark", new Vector3(x - 0.16f, 2.3f, -d - 0.23f), new Vector3(x + 0.16f, 2.34f, -d - 0.02f));
+                        mb.PanelBack("wear_base", x - 0.35f, x + 0.35f, 1.4f, 2.3f, -d - 0.012f);
+                    }
+                    break;
+                case "hardware":
+                {
+                    // The lumber rack: three uprights with arms, boards stacked on them under a tin lean-to.
+                    float x0 = bx + side * 2.6f, x1 = bx + side * 7.6f, a = Mathf.Min(x0, x1), b = Mathf.Max(x0, x1);
+                    if (b > p.Width * 0.5f) { b = p.Width * 0.5f - 0.2f; a = Mathf.Min(a, b - 3f); }
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float x = Mathf.Lerp(a + 0.2f, b - 0.2f, i / 2f);
+                        mb.Box("metal_dark", new Vector3(x - 0.06f, 0f, -d - 1.3f), new Vector3(x + 0.06f, 2.4f, -d - 1.18f));
+                        for (int k = 0; k < 3; k++)
+                            mb.Box("metal_dark", new Vector3(x - 0.04f, 0.5f + k * 0.65f, -d - 1.2f), new Vector3(x + 0.04f, 0.56f + k * 0.65f, -d - 0.1f));
+                    }
+                    for (int k = 0; k < 3; k++)
+                        mb.Box(k == 1 ? "wood_grey" : "wood", new Vector3(a, 0.56f + k * 0.65f, -d - 1.15f), new Vector3(b, 0.56f + k * 0.65f + 0.22f - k * 0.05f, -d - 0.15f));
+                    mb.QuadFacing("corrugated_rust", new Vector3(a - 0.2f, 2.9f, -d), new Vector3(b + 0.2f, 2.9f, -d), new Vector3(b + 0.2f, 2.5f, -d - 1.6f), new Vector3(a - 0.2f, 2.5f, -d - 1.6f), new Vector3(0, 1, -0.25f));
+                    Prop("pallets", at(bx - side * 2.8f, -d - 1.0f), yaw + 5f, null, true);
+                    break;
+                }
+                case "library":
+                    // The staff side: a book drop by the door, and a bike rack with one bike that is always there.
+                    mb.Box("metal_green", new Vector3(bx + side * 2.7f - 0.35f, 0f, -d - 0.75f), new Vector3(bx + side * 2.7f + 0.35f, 1.05f, -d - 0.15f));
+                    mb.Box("metal_dark", new Vector3(bx + side * 2.7f - 0.25f, 0.85f, -d - 0.76f), new Vector3(bx + side * 2.7f + 0.25f, 0.95f, -d - 0.74f));
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float x = bx - side * (2.8f + i * 0.5f);
+                        mb.Beam("metal", new Vector3(x, 0f, -d - 0.6f), new Vector3(x, 0.75f, -d - 0.6f), 0.03f);
+                        mb.Beam("metal", new Vector3(x, 0.75f, -d - 0.6f), new Vector3(x, 0.75f, -d - 1.3f), 0.03f);
+                        mb.Beam("metal", new Vector3(x, 0.75f, -d - 1.3f), new Vector3(x, 0f, -d - 1.3f), 0.03f);
+                    }
+                    break;
+                case "annex":
+                    // Where the car park meets the back: concrete bollards, one knocked crooked, and a pallet of salt bags.
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float x = bx + side * (2.6f + i * 1.4f);
+                        var lean = i == 1 ? 0.12f : 0f;
+                        mb.Beam("concrete", new Vector3(x, 0f, -d - 1.8f), new Vector3(x + lean, 0.9f, -d - 1.8f), 0.24f);
+                        mb.Beam("paint_yellow", new Vector3(x + lean * 0.8f, 0.7f, -d - 1.8f), new Vector3(x + lean, 0.8f, -d - 1.8f), 0.25f);
+                    }
+                    Prop("pallets", at(bx - side * 2.9f, -d - 0.9f), yaw, null, true);
+                    break;
+            }
         }
 
         // ---- Alley ends ----
@@ -1102,6 +1189,13 @@ namespace NovemberForever.Town
             }
             // A painted band at the foot, where the slush and the oil splash.
             mb.Box("trim_dark", new Vector3(-hw - 0.02f, 0, 0), new Vector3(hw + 0.02f, 0.45f, 0.04f));
+            // Seventy Novembers on it: grime up the foot, run-off under the coping, rust from the canopy's rods.
+            mb.PanelFront("wear_base", -hw, hw, 0.45f, 1.4f, 0.05f, plan.Width / 3f);
+            for (int i = 0; i < bays; i++)
+            {
+                float x = -hw + i * bw + bw * (0.2f + 0.5f * Hash01(i, h));
+                mb.PanelFront(i % 3 == 1 ? "wear_rust" : "wear_streak", x, x + 0.9f, h - 1.1f - Hash01(h, i) * 0.9f, h - 0.15f, 0.015f);
+            }
             // The canopy over the office door: a flat of tin on two rods back to the wall.
             if (plan.Doors.Count > 0)
             {

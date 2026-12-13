@@ -346,7 +346,23 @@ namespace NovemberForever.Town
                 mb.Box("metal_dark", V(-bw, 1.05f, back - 0.05f), V(bw, 3.9f, back));
                 foreach (float x in new[] { -0.35f, 0.35f }) mb.Beam("steel", V(x, 1.15f, back - 0.07f), V(x, 3.8f, back - 0.07f), 0.05f);
                 Wheels(mb, bw - 0.05f, back + 1.6f, 0.5f); Wheels(mb, bw - 0.05f, back + 2.8f, 0.5f);
-                foreach (float x in new[] { -0.8f, 0.8f }) mb.Beam("metal_dark", V(x, 0, front - 3f), V(x, 0.9f, front - 3f), 0.12f);
+                // Dropped where it was: the landing gear wound down on to sand shoes, braced, the crank hanging; mud
+                // flaps behind the axles and a bumper bar, so it stands on something and does not float.
+                foreach (float x in new[] { -0.8f, 0.8f })
+                {
+                    mb.Box("metal_dark", V(x - 0.09f, 0.08f, front - 3.09f), V(x + 0.09f, 1.0f, front - 2.91f));
+                    mb.Box("rust", V(x - 0.22f, 0f, front - 3.2f), V(x + 0.22f, 0.08f, front - 2.8f));
+                }
+                mb.Beam("metal_dark", V(-0.8f, 0.3f, front - 3f), V(0.8f, 0.9f, front - 3f), 0.06f);
+                mb.Beam("metal_dark", V(0.8f, 0.3f, front - 3f), V(-0.8f, 0.9f, front - 3f), 0.06f);
+                mb.Beam("metal", V(bw - 0.1f, 0.75f, front - 3f), V(bw + 0.15f, 0.55f, front - 3.1f), 0.03f);
+                mb.Box("metal_dark", V(-bw + 0.05f, 0.25f, back + 0.15f), V(bw - 0.05f, 0.45f, back + 0.3f));
+                foreach (float x in new[] { -0.7f, 0.7f }) mb.Beam("metal_dark", V(x, 0.45f, back + 0.22f), V(x, 1.0f, back + 0.22f), 0.08f);
+                mb.Box("plain_dark", V(-bw + 0.05f, 0.15f, back + 0.95f), V(-bw + 0.6f, 0.95f, back + 0.98f));
+                mb.Box("plain_dark", V(bw - 0.6f, 0.15f, back + 0.95f), V(bw - 0.05f, 0.95f, back + 0.98f));
+                // Side skirting along the frame between the gear and the wheels.
+                mb.Box("metal_dark", V(-bw + 0.02f, 0.75f, back + 3.5f), V(-bw + 0.06f, 1.05f, front - 3.4f));
+                mb.Box("metal_dark", V(bw - 0.06f, 0.75f, back + 3.5f), V(bw - 0.02f, 1.05f, front - 3.4f));
                 return 3.9f;
             }
             // A flatbed, the deck boards rotting, a few on the ground under it.
