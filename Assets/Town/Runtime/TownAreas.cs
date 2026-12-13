@@ -83,7 +83,7 @@ namespace NovemberForever.Town
                     case "cemetery": Cemetery(a, r); break;
                     case "rail_yard": RailYard(r); break;
                     case "tracks": Track(r.center.x - 3.5f, r.yMin, r.yMax); Track(r.center.x + 3.5f, r.yMin, r.yMax); break;
-                    case "industrial": Mill(r); break;
+                    case "industrial": Mill(r, a); break;
                     case "overpass": Overpass(r); break;
                     case "landmark": Landmark(a, r); break;
                     case "ruin": Ruin(a, r); break;
@@ -277,7 +277,7 @@ namespace NovemberForever.Town
             _sceneryMb.Box("roof_flat", new Vector3(r.xMin - 0.1f, height, r.yMin - 0.1f), new Vector3(r.xMax + 0.1f, height + 0.15f, r.yMax + 0.1f));
         }
 
-        void Mill(Rect r)
+        void Mill(Rect r, AreaSpec a)
         {
             FenceRect(r, 2.4f, "metal", null);
             var hall = Rect.MinMaxRect(r.xMin + 4f, r.yMin + 10f, r.xMax - 14f, r.yMin + 100f);
@@ -286,7 +286,11 @@ namespace NovemberForever.Town
                 _sceneryMb.Box("glass_blind", new Vector3(hall.xMax, 7.5f, z), new Vector3(hall.xMax + 0.06f, 11.5f, z + 5f));
             Solid("brick_brown", Rect.MinMaxRect(r.xMin + 8f, r.yMax - 42f, r.xMax - 10f, r.yMax - 8f), 9f);
             // The stack is a far landmark: its fog is capped so it shows down Mill Street as a dim shape.
-            _sceneryMb.Prism("brick_red" + TownPalette.Far, new Vector3(r.xMax - 9f, 0, r.yMin + 109f), 3.2f, 45f, 10, 2.0f);
+            // In data mode it stands where the plan puts it, dead on Mill Street's line behind the gates, so the street
+            // closes on it.
+            var stackAt = DataStreets && a != null && a.Stack != null && a.Stack.Length >= 2
+                ? new Vector3(a.Stack[0], 0, a.Stack[1]) : new Vector3(r.xMax - 9f, 0, r.yMin + 109f);
+            _sceneryMb.Prism("brick_red" + TownPalette.Far, stackAt, 3.2f, 45f, 10, 2.0f);
         }
 
         /// <summary>

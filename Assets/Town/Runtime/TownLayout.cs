@@ -198,6 +198,8 @@ namespace NovemberForever.Town
         public string Anchor;
         /// <summary>For tracks and the bypass: the centre line it follows, and how wide it is.</summary>
         public List<float[]> Line;
+        /// <summary>Where a works' stack stands, [x, z], when the plan says (the mill's, on Mill Street's line).</summary>
+        public float[] Stack;
         public float LineWidth;
         public int Tracks;
     }
