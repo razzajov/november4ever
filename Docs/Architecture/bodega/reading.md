@@ -63,7 +63,8 @@ The game still sends everyone at Sunny's to `bodega`. The others are there for w
 ## Light
 
 - **Daylight**: the two front windows and the glass of the door.
-- **Strips**: five hung below the tin ceiling, one of them over the counter, and one dead (the back one on the stair side).
+- **Strips**: five twin-tube fluorescent battens hung on rods below the tin ceiling. The back one on the stair side is dead. The one over the counter has one tube out, so the light at the counter is poor, as Priya says.
+- **Cooler soffit**: a tube under its lip.
 - **Other lights**: the glow of the coolers and of the dairy case, and a bare bulb in the stockroom.
 - **Mood**: `bodega` in `daylight.json`.
 

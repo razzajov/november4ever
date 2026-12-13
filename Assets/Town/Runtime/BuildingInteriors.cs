@@ -1329,6 +1329,7 @@ namespace NovemberForever.Town
             r.Light("lamp", (m0 + m1) * 0.5f, 1.6f, mz + 0.6f);
             r.Box("partition", c0 - 0.05f, 2.0f, zS + T, c1 + 0.05f, r.Ceil, zS + 0.85f);
             r.Box("trim_dark", c0 - 0.05f, 2.0f, zS + 0.85f, c1 + 0.05f, 2.06f, zS + 0.87f);
+            r.Box("light", c0 + cw + 0.1f, 1.96f, zS + 0.78f, c1 - 0.1f, 1.995f, zS + 0.83f);                      // the tube under the soffit's lip
             r.Light("lamp", (c0 + c1) * 0.5f, 1.7f, zS + 1.0f);
             r.Anchor(p.Id + "_coolers", (c0 + c1) * 0.5f - 0.6f, zS + 1.75f, 180);
             // In the stockroom: steel shelving down the back wall, cases on the floor, a mop sink, a bare bulb.
@@ -1384,7 +1385,7 @@ namespace NovemberForever.Town
 
             // ---- The floor: two low gondolas across the shop on the stair side, the way from the door straight
             // back to the coolers left clear. Aisles of 1.6 m: the walking agent is 1 m across. ----
-            float f0 = xs + 1.5f, f1 = Mathf.Min(dx - 0.8f, ka - 2.6f);
+            float f0 = xs + 1.9f, f1 = Mathf.Min(dx - 0.8f, ka - 2.6f);
             foreach (float gz in new[] { zS + 2.83f, zS + 5.09f })
             {
                 r.Box("metal_dark", f0, 0, gz - 0.33f, f1, 0.12f, gz + 0.33f);
@@ -1406,7 +1407,7 @@ namespace NovemberForever.Town
             r.Box("paint_white", ix - 0.32f, 0, iz - 0.7f, ix + 0.32f, 0.82f, iz + 0.7f);
             r.Box("metal", ix - 0.34f, 0.82f, iz - 0.72f, ix + 0.34f, 0.86f, iz + 0.72f);
             r.Box("glass_pane", ix - 0.27f, 0.86f, iz - 0.64f, ix + 0.27f, 0.87f, iz + 0.64f);
-            r.Prop("atm", dx - 1.35f, r.Z1 - 0.45f, 180);
+            r.Prop("atm", dx - 1.2f, r.Z1 - 0.4f, 180);
             r.Prop("magazine_rack", Mathf.Max(xs + 2.2f, dx - 2.9f), r.Z1 - 0.32f, 180);
 
             // ---- Built in: sills and the radiator under the windows, the old tin ceiling, strip lights hung from it ----
@@ -1422,8 +1423,7 @@ namespace NovemberForever.Town
             foreach (var w in FrontGlass(r)) if (w.x > xs) Radiator(r, w.x + 0.2f, Mathf.Min(w.y - 0.2f, w.x + 1.2f), r.Z1, -1f);
             float la = (f0 + f1) * 0.5f, lb = (f1 + ka) * 0.5f, ly = r.Ceil - 0.45f;
             // One over the counter, so the till and whoever is at it are lit.
-            Troffer(r, (ka + kb) * 0.5f + 0.5f, km, ly, true, false, true);
-            foreach (float hz in new[] { km - 0.45f, km + 0.45f }) r.Box("metal_dark", (ka + kb) * 0.5f + 0.492f, ly, hz - 0.008f, (ka + kb) * 0.5f + 0.508f, r.Ceil, hz + 0.008f);
+            ShopStrip(r, (ka + kb) * 0.5f + 0.5f, km, ly, 1);                    // one of its two tubes is out: the light at the counter is poor
             // The roller shutter over the shop door, outside: its box, its guides, the last slats showing.
             float so = r.Z1 + Wall, sw = DoorWidth * 0.5f + 0.12f;
             r.Box("metal_dark", dx - sw - 0.05f, ftop, so, dx + sw + 0.05f, ftop + 0.28f, so + 0.2f);
@@ -1434,9 +1434,26 @@ namespace NovemberForever.Town
                 foreach (float z in new[] { zS + 2.6f, r.Z1 - 2.0f })
                 {
                     bool dead = x < lb - 0.1f && z < zS + 3f;
-                    Troffer(r, x, z, ly, !dead, false, true);
-                    foreach (float hz in new[] { z - 0.45f, z + 0.45f }) r.Box("metal_dark", x - 0.008f, ly, hz - 0.008f, x + 0.008f, r.Ceil, hz + 0.008f);
+                    ShopStrip(r, x, z, ly, dead ? 0 : 2);
                 }
+        }
+
+        /// <summary>
+        /// A twin-tube fluorescent batten of the eighties hung on two rods below an old ceiling: a white steel
+        /// channel 1.25 m long with two bare tubes under it. lit is how many tubes burn (0, 1 or 2).
+        /// </summary>
+        static void ShopStrip(Room r, float x, float z, float y, int lit)
+        {
+            r.Box("paint_white", x - 0.09f, y, z - 0.63f, x + 0.09f, y + 0.06f, z + 0.63f);
+            r.Box("paint_white", x - 0.1f, y - 0.03f, z - 0.63f, x + 0.1f, y, z - 0.6f);
+            r.Box("paint_white", x - 0.1f, y - 0.03f, z + 0.6f, x + 0.1f, y, z + 0.63f);
+            for (int k = 0; k < 2; k++)
+            {
+                float tx = x + (k == 0 ? -0.045f : 0.045f);
+                r.Box(k < lit ? "light" : "metal", tx - 0.016f, y - 0.034f, z - 0.6f, tx + 0.016f, y - 0.002f, z + 0.6f);
+            }
+            foreach (float hz in new[] { z - 0.45f, z + 0.45f }) r.Box("metal_dark", x - 0.008f, y + 0.06f, hz - 0.008f, x + 0.008f, r.Ceil, hz + 0.008f);
+            if (lit > 0) r.Light("pendant", x, y - 0.1f, z);
         }
 
         // ---- Dale's Auto and Parts ----
