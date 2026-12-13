@@ -100,7 +100,10 @@ namespace NovemberForever.Town
                 var a = new Vector3(w.A[0], 0, w.A[1]);
                 var b = new Vector3(w.B[0], 0, w.B[1]);
                 var side = Vector3.Cross(Vector3.up, b - a).normalized;
-                var mb = Chunk(rest, a);
+                // A kerb is stepped over, so it goes in with the walkable street ground; built with the lots' ground it would be
+                // marked not walkable and the navmesh would split along every kerb, road from sidewalk. Walls too high to step
+                // stay with the lots.
+                var mb = Chunk(w.Y1 - w.Y0 < 0.3f ? walk : rest, a);
                 mb.Ground = true;
                 // Seen from both sides: a kerb from the road, a bank from below.
                 mb.QuadFacing(w.Mat, a + Vector3.up * w.Y0, b + Vector3.up * w.Y0, b + Vector3.up * w.Y1, a + Vector3.up * w.Y1, side);

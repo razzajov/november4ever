@@ -15,10 +15,10 @@ namespace NovemberForever.Town.Editor
     ///   Unity -batchmode -projectPath . -executeMethod NovemberForever.Town.Editor.TownBlockShots.Shoot -townShotsOut Logs/town_shots
     /// Only the blocks in the lots file are shot; the pilot block also keeps its own 33 cameras in TownPilotShots.
     ///
-    /// The rule for a block: find the streets in the layout that run along a side of the block's rect (the side lies at the
-    /// street's centre line plus half the road and the sidewalk), and take the one that runs along it for the longest
-    /// stretch; with no street, the alley that runs along a side. Stand in the middle of that sidewalk (or alley) at the
-    /// middle of the stretch, 1.7 m up, and look along it toward the end farther from the middle of the town, aiming 1 m
+    /// The rule for a block: walk each street's centre line as the layout draws it (StreetSpec.Line, bends and all) and
+    /// find where the far edge of its sidewalk runs along the block's rect; take the street with the longest such run.
+    /// Stand in the middle of that sidewalk at the middle of the run, 1.7 m up, and look along it toward the end of the
+    /// run farther from the middle of the town, aiming 1 m
     /// inside the block's corner at 2.2 m so the fronts are in view. Then, if a prop stands within 3.5 m in the lower two
     /// thirds of the picture (a parked car, a pole, a mailbox, a tree; buildings, fences and ground do not count), step back
     /// along the street 3 m at a time, up to five times, and if that does not clear it, lift the eye to 3 m and try again.
@@ -145,6 +145,16 @@ namespace NovemberForever.Town.Editor
                     Shot(cam, from, at, outDir, "alley_" + b.Id, true, report);
                 }
 
+                // The outer town at eye level, placed by hand from the layout's lines (street points, the church door, the bypass).
+                foreach (var v in OuterViews)
+                {
+                    var from = v.from; var at = v.at;
+                    var dir = new Vector2(at.x - from.x, at.z - from.z).normalized;
+                    string moved = Clear(cam, others, ref from, at, dir);
+                    report.AppendLine($"{v.name}: {v.what}" + moved);
+                    Shot(cam, from, at, outDir, v.name, true, report);
+                }
+
                 // A rough frame time: the editor rendering one 1376 x 768 frame looking west down Mill Street, fog on.
                 cam.targetTexture = new RenderTexture(1376, 768, 24);
                 var eye = new Vector3(-10f, Eye, 1f); eye.y += TownTerrain.Height(eye);
@@ -173,6 +183,19 @@ namespace NovemberForever.Town.Editor
             TownBatch.Capture(cam, 1376, 768, Path.Combine(outDir, name + ".png"));
             report.AppendLine($"{name}: from ({from.x:0.0}, {from.y:0.0}, {from.z:0.0}) at ({at.x:0.0}, {at.y:0.0}, {at.z:0.0})");
         }
+
+        /// <summary>Eye-level views of the outer town, set by hand from the layout's lines.</summary>
+        static readonly (string name, string what, Vector3 from, Vector3 at)[] OuterViews =
+        {
+            // Depot Road beside the rail yard gate (-222.8, 111.7), on its west sidewalk, looking south down the road.
+            ("outer_depot_road_south", "Depot Road by the rail yard, looking south", new Vector3(-224f, Eye, 125f), new Vector3(-216f, 1.6f, 60f)),
+            // Lowell Street, on its west sidewalk between Tanner East and Ash East, looking north toward Mill.
+            ("outer_lowell_north", "Lowell Street looking north", new Vector3(235.7f, Eye, -140f), new Vector3(231f, 1.7f, -10f)),
+            // Ridge Avenue 15 m east of the church door (-104.8, 279.6), on the church's side, looking back at it.
+            ("outer_ridge_church", "Ridge Avenue at the church", new Vector3(-90.3f, Eye, 283f), new Vector3(-104.8f, 3f, 279.6f)),
+            // Under the Route 9 overpass where it crosses Depot Road (the overpass anchor), looking north-west along the road.
+            ("outer_under_overpass", "under the Route 9 overpass on Depot Road", new Vector3(-221.8f, Eye, 176.5f), new Vector3(-232f, 6f, 230f)),
+        };
 
         /// <summary>Blocks whose camera is set by hand, not by the rule.</summary>
         static readonly Dictionary<string, (Vector3 from, Vector3 at, string on)> FixedCameras = new Dictionary<string, (Vector3, Vector3, string)>
@@ -225,69 +248,74 @@ namespace NovemberForever.Town.Editor
             return true;
         }
 
-        /// <summary>The longest stretch of street (else alley) along a side of the block, and where to stand on it.</summary>
+        /// <summary>
+        /// The longest stretch of street along the block, and where to stand on it. Each street's centre line (bent or
+        /// straight, from StreetSpec.Line) is walked in 2 m steps; a step fronts the block on one side when the far edge of
+        /// its sidewalk on that side (half the road plus the sidewalk out from the centre line) lies within 1.5 m of the
+        /// block's rect. The longest unbroken run of such steps wins.
+        /// </summary>
         static bool PickFront(LotBlockSpec b, List<StreetSpec> streets, List<AlleySpec> alleys, Vector2 mid,
             out Vector2 stand, out Vector2 along, out Vector2 outward, out Vector2 far, out string on)
         {
             stand = along = outward = far = Vector2.zero; on = null;
             float x0 = b.Rect[0], z0 = b.Rect[1], x1 = b.Rect[2], z1 = b.Rect[3];
             float best = 0f;
-            // Candidate lines: (fixed coordinate, runs along x?, from, to, sidewalk centre offset from the block side, name)
-            var lines = new List<(float c, bool alongX, float s0, float s1, float half, float width, string name)>();
             foreach (var st in streets)
             {
-                bool alongX = Mathf.Abs(st.Start[1] - st.End[1]) < 0.01f;
-                bool alongZ = Mathf.Abs(st.Start[0] - st.End[0]) < 0.01f;
-                if (!alongX && !alongZ) continue;
-                float c = alongX ? st.Start[1] : st.Start[0];
-                float a0 = alongX ? Mathf.Min(st.Start[0], st.End[0]) : Mathf.Min(st.Start[1], st.End[1]);
-                float a1 = alongX ? Mathf.Max(st.Start[0], st.End[0]) : Mathf.Max(st.Start[1], st.End[1]);
-                lines.Add((c, alongX, a0, a1, st.RoadWidth * 0.5f + st.SidewalkWidth, st.SidewalkWidth, "street " + st.Id));
-            }
-            foreach (var al in alleys)
-                for (int i = 1; i < al.Points.Count; i++)
+                var line = st.Line();
+                float edge = st.RoadWidth * 0.5f + st.SidewalkWidth, walkMid = st.RoadWidth * 0.5f + st.SidewalkWidth * 0.5f;
+                // The samples along the line, each with its point and its direction.
+                var pts = new List<(Vector2 p, Vector2 t)>();
+                for (int i = 1; i < line.Count; i++)
                 {
-                    var p = al.Points[i - 1]; var q = al.Points[i];
-                    bool alongX = Mathf.Abs(p[1] - q[1]) < 0.3f, alongZ = Mathf.Abs(p[0] - q[0]) < 0.3f;
-                    if (!alongX && !alongZ) continue;
-                    float c = alongX ? (p[1] + q[1]) * 0.5f : (p[0] + q[0]) * 0.5f;
-                    lines.Add((c, alongX, Mathf.Min(alongX ? p[0] : p[1], alongX ? q[0] : q[1]), Mathf.Max(alongX ? p[0] : p[1], alongX ? q[0] : q[1]),
-                        al.Width * 0.5f, -al.Width, "alley " + al.Id));
+                    var a = line[i - 1]; var c = line[i]; var t = (c - a).normalized; float len = (c - a).magnitude;
+                    for (float u = 0f; u < len; u += 2f) pts.Add((a + t * u, t));
                 }
-            foreach (bool streetsFirst in new[] { true, false })
-            {
-                foreach (var ln in lines)
+                if (pts.Count == 0) continue;
+                foreach (float sideSign in new[] { 1f, -1f })
                 {
-                    bool isStreet = ln.width > 0;
-                    if (isStreet != streetsFirst) continue;
-                    // The four sides: (coordinate, along x?, outward sign)
-                    var sides = new[] { (z0, true, -1f), (z1, true, 1f), (x0, false, -1f), (x1, false, 1f) };
-                    foreach (var sd in sides)
+                    int runStart = -1;
+                    for (int i = 0; i <= pts.Count; i++)
                     {
-                        if (sd.Item2 != ln.alongX) continue;
-                        float side = sd.Item1, sign = sd.Item3;
-                        // The street's centre line must lie outside the side, at half the road plus the sidewalk (an alley's at half its width).
-                        float gap = (ln.c - side) * sign;
-                        if (Mathf.Abs(gap - ln.half) > 1.5f) continue;
-                        float s0 = Mathf.Max(ln.s0, sd.Item2 ? x0 : z0), s1 = Mathf.Min(ln.s1, sd.Item2 ? x1 : z1);
-                        float len = s1 - s0;
-                        if (len <= best) continue;
-                        best = len;
-                        float off = isStreet ? ln.width * 0.5f : ln.half;               // middle of the sidewalk, or the alley's middle
-                        float m = (s0 + s1) * 0.5f;
-                        outward = sd.Item2 ? new Vector2(0, sign) : new Vector2(sign, 0);
-                        var e0 = sd.Item2 ? new Vector2(s0, side) : new Vector2(side, s0);
-                        var e1 = sd.Item2 ? new Vector2(s1, side) : new Vector2(side, s1);
-                        far = (e0 - mid).sqrMagnitude >= (e1 - mid).sqrMagnitude ? e0 : e1;
-                        var centre = sd.Item2 ? new Vector2(m, side) : new Vector2(side, m);
-                        stand = centre + outward * off;
-                        along = (far - centre).normalized;
-                        on = ln.name;
+                        bool fronts = false;
+                        if (i < pts.Count)
+                        {
+                            var n = new Vector2(-pts[i].t.y, pts[i].t.x) * sideSign;
+                            fronts = NearRect(pts[i].p + n * edge, x0, z0, x1, z1) <= 1.5f;
+                        }
+                        if (fronts && runStart < 0) runStart = i;
+                        if ((!fronts || i == pts.Count) && runStart >= 0)
+                        {
+                            int runEnd = i - 1;
+                            float len = (runEnd - runStart) * 2f;
+                            if (len > best)
+                            {
+                                best = len;
+                                int m = (runStart + runEnd) / 2;
+                                var n = new Vector2(-pts[m].t.y, pts[m].t.x) * sideSign;
+                                stand = pts[m].p + n * walkMid;
+                                var nA = new Vector2(-pts[runStart].t.y, pts[runStart].t.x) * sideSign;
+                                var nB = new Vector2(-pts[runEnd].t.y, pts[runEnd].t.x) * sideSign;
+                                var e0 = pts[runStart].p + nA * edge; var e1 = pts[runEnd].p + nB * edge;
+                                far = (e0 - mid).sqrMagnitude >= (e1 - mid).sqrMagnitude ? e0 : e1;
+                                along = (far - stand).normalized;
+                                outward = -n;                                    // from the block toward the street
+                                on = "street " + st.Id;
+                            }
+                            runStart = -1;
+                        }
                     }
                 }
-                if (best > 0f) return true;
             }
-            return false;
+            return best > 0f;
+        }
+
+        /// <summary>How far a point lies from the rect's edge, inside or out.</summary>
+        static float NearRect(Vector2 p, float x0, float z0, float x1, float z1)
+        {
+            float dx = Mathf.Max(x0 - p.x, 0f, p.x - x1), dz = Mathf.Max(z0 - p.y, 0f, p.y - z1);
+            if (dx > 0f || dz > 0f) return Mathf.Sqrt(dx * dx + dz * dz);
+            return Mathf.Min(Mathf.Min(p.x - x0, x1 - p.x), Mathf.Min(p.y - z0, z1 - p.y));
         }
 
         /// <summary>

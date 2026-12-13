@@ -1,15 +1,27 @@
-Sixteenth build (77d30d7): the 9 exported blocks from the lots file, the rest generic.
-Built in 4.0 s. Editor render on Mill Street: 5.30 ms a frame (Camera.Render in batch mode, not play mode; it varies run to run).
+Seventeenth build (d716da4), the street pass: all 21 blocks from the lots file, streets and ground from data.
+Built in 10.3 s (NavMesh 3.4 s). 2,654 meshes. Editor render on Mill Street: 3.99 ms a frame (Camera.Render in batch mode, not play mode; it varies run to run).
 Counted by TownBlockShots: every triangle by where its centre lies, LOD0 only for the per-block split.
 
-Triangles: whole town 6429190 (all meshes, all LODs); LOD0 only 5962599
-  core_nw           178379  (2544 per 100 m2)
-  core_ne           182159  (2705 per 100 m2)
-  core_n2w          153435  (2336 per 100 m2)
-  pilot             294169  (2954 per 100 m2)
-  library_block     246065  (2582 per 100 m2)
-  flats_w1          267546  (2920 per 100 m2)
-  flats_e1          230582  (2629 per 100 m2)
-  flats_w2           98779  (1187 per 100 m2)
-  flats_e2          186015  (2335 per 100 m2)
-  outside blocks   4125470  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
+Triangles: whole town 10085959 (all meshes, all LODs); LOD0 only 9548918
+  core_nw           174949  (2495 per 100 m2)
+  core_ne           180355  (2678 per 100 m2)
+  core_n2w          152259  (2318 per 100 m2)
+  core_n2e          198208  (2850 per 100 m2)
+  pilot             290045  (2913 per 100 m2)
+  library_block     238264  (2500 per 100 m2)
+  flats_w1          264329  (2885 per 100 m2)
+  flats_e1          227287  (2591 per 100 m2)
+  flats_w2           95884  (1152 per 100 m2)
+  flats_e2          185421  (2328 per 100 m2)
+  east_1            430823  (2914 per 100 m2)
+  east_2            490857  (3541 per 100 m2)
+  east_3            444666  (3330 per 100 m2)
+  orchard_low       147928  (1958 per 100 m2)
+  orchard_hill      808974  (2731 per 100 m2)
+  laurel_top         69648  (753 per 100 m2)
+  depot_north       939724  (2012 per 100 m2)
+  rail_1            245133  (2110 per 100 m2)
+  rail_2            416821  (2727 per 100 m2)
+  rail_3            264527  (2004 per 100 m2)
+  park_block        304256  (1296 per 100 m2)
+  outside blocks   2978560  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
