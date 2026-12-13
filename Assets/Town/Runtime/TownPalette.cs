@@ -129,7 +129,7 @@ namespace NovemberForever.Town
             { "paint_brown", new Def("stucco", 3f, 0.36f, 0.29f, 0.24f) },
             { "paint_maroon", new Def("stucco", 3f, 0.42f, 0.24f, 0.23f) },
             { "paint_grey", new Def("stucco", 3f, 0.52f, 0.53f, 0.52f) },
-            { "paint_white", new Def("stucco", 3f, 0.78f, 0.78f, 0.75f) },
+            { "paint_whitewash", new Def("stucco", 3f, 0.78f, 0.78f, 0.75f) },
             { "permastone", new Def("ashlar", 1.4f, 0.55f, 0.50f, 0.45f) },
             { "brick_patch", new Def("brick", 2.4f, 0.62f, 0.44f, 0.37f) },
             { "brick_dark", new Def("brick", 2.4f, 0.36f, 0.25f, 0.22f) },

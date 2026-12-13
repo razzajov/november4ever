@@ -41,7 +41,7 @@ namespace NovemberForever.Town
         static FrontLook _front = new FrontLook();
 
         static readonly string[] Paints = { "paint_green", "paint_cream", "paint_brown", "paint_maroon", "trim_dark", "paint_grey" };
-        static readonly string[] GroundPaints = { "paint_cream", "paint_green", "paint_maroon", "paint_grey", "paint_white" };
+        static readonly string[] GroundPaints = { "paint_cream", "paint_green", "paint_maroon", "paint_grey", "paint_whitewash" };
         static readonly string[] Names = { "HAUSER", "KRAUSS", "LYNCH", "I.O.O.F.", "DOLAN", "SOKOL", "WEISS", "McCREADY", "BRANDT", "ORR", "F.O.E.", "KOVACH" };
 
         /// <summary>Works out the front's character, or switches the dressing off for buildings that have their own.</summary>
