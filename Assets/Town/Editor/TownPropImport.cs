@@ -68,13 +68,53 @@ namespace NovemberForever.Town.Editor
         static bool Vehicle(string name) { return PieceOf(name) == "car" || name == "bus" || YardVehicles.Contains(name); }
 
         /// <summary>The yard vehicles made the same way (2026-12-13): the yard kinds use these in place of their box-built stand-ins.</summary>
-        static readonly HashSet<string> YardVehicles = new HashSet<string> { "backhoe", "tow_truck", "box_truck", "cruiser", "camper", "utility_trailer", "boat_trailer", "forklift", "motorcycle" };
+        static readonly HashSet<string> YardVehicles = new HashSet<string> { "backhoe", "tow_truck", "box_truck", "cruiser", "camper", "utility_trailer", "boat_trailer", "forklift", "motorcycle", "school_bus" };
 
         static string PieceOf(string name)
         {
             int cut = name.LastIndexOf('_');
             int n;
             return cut > 0 && int.TryParse(name.Substring(cut + 1), out n) ? name.Substring(0, cut) : name;
+        }
+
+        /// <summary>
+        /// The four places a vehicle's tyres touch, from its mesh: the lowest points of its body, split into front and back
+        /// along its length and left and right across it, each the lowest vertex of that corner at the mean place of the
+        /// corner's lowest band. Stored on the prefab for SettleVehicles and Verify.
+        /// </summary>
+        static void Wheels(GameObject root, Transform model)
+        {
+            var pts = new List<Vector3>();
+            foreach (var mf in model.GetComponentsInChildren<MeshFilter>())
+            {
+                if (mf.sharedMesh == null || mf.name.EndsWith("_LOD1")) continue;
+                foreach (var v in mf.sharedMesh.vertices) pts.Add(root.transform.InverseTransformPoint(mf.transform.TransformPoint(v)));
+            }
+            if (pts.Count < 8) return;
+            float minY = float.MaxValue, x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+            foreach (var p in pts) { minY = Mathf.Min(minY, p.y); x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); z0 = Mathf.Min(z0, p.z); z1 = Mathf.Max(z1, p.z); }
+            bool longX = x1 - x0 >= z1 - z0;
+            float cx = (x0 + x1) * 0.5f, cz = (z0 + z1) * 0.5f;
+            var contacts = new Vector3[4];
+            for (int q = 0; q < 4; q++)
+            {
+                float sa = q < 2 ? 1f : -1f, sb = q % 2 == 0 ? 1f : -1f;
+                float lo = float.MaxValue; Vector3 sum = Vector3.zero; int n = 0;
+                foreach (var p in pts)
+                {
+                    float a = longX ? p.x - cx : p.z - cz, b = longX ? p.z - cz : p.x - cx;
+                    if (a * sa < 0f || b * sb < -0.02f) continue;
+                    lo = Mathf.Min(lo, p.y);
+                }
+                foreach (var p in pts)
+                {
+                    float a = longX ? p.x - cx : p.z - cz, b = longX ? p.z - cz : p.x - cx;
+                    if (a * sa < 0f || b * sb < -0.02f || p.y > lo + 0.06f) continue;
+                    sum += p; n++;
+                }
+                contacts[q] = n > 0 ? new Vector3(sum.x / n, lo, sum.z / n) : new Vector3(cx, minY, cz);
+            }
+            root.AddComponent<TownWheels>().Contacts = contacts;
         }
 
         static int Run()
@@ -89,11 +129,26 @@ namespace NovemberForever.Town.Editor
             var names = new List<string>();
             foreach (string file in Directory.GetFiles(Folder, "*.fbx")) names.Add(Path.GetFileNameWithoutExtension(file));
             names.Sort(StringComparer.Ordinal);
+            // Each street car again in other paints (props/vehicle_paint.py car_paints: car_N_p1.png, car_N_p2.png), as cars
+            // N+10 and N+20 of the same mesh, so no two alike need stand together (evaluations Q, S and T).
+            var srcOf = new Dictionary<string, string>(); var pngOf = new Dictionary<string, string>();
+            foreach (string nm in names.ToArray())
+            {
+                int num;
+                if (!nm.StartsWith("car_") || !int.TryParse(nm.Substring(4), out num)) continue;
+                for (int k = 1; k <= 2; k++)
+                {
+                    string png = Folder + "/" + nm + "_p" + k + ".png";
+                    if (!File.Exists(png)) continue;
+                    string v = "car_" + (num + 10 * k);
+                    srcOf[v] = nm; pngOf[v] = png; names.Add(v);
+                }
+            }
 
             // First pass: import settings. Second pass builds from the reimported assets.
             foreach (string name in names)
             {
-                var model = AssetImporter.GetAtPath(Folder + "/" + name + ".fbx") as ModelImporter;
+                var model = srcOf.ContainsKey(name) ? null : AssetImporter.GetAtPath(Folder + "/" + name + ".fbx") as ModelImporter;
                 if (model != null)
                 {
                     model.materialImportMode = ModelImporterMaterialImportMode.None;
@@ -105,7 +160,7 @@ namespace NovemberForever.Town.Editor
                     model.isReadable = false;
                     model.SaveAndReimport();
                 }
-                var tex = AssetImporter.GetAtPath(Folder + "/" + name + ".png") as TextureImporter;
+                var tex = AssetImporter.GetAtPath(pngOf.ContainsKey(name) ? pngOf[name] : Folder + "/" + name + ".png") as TextureImporter;
                 if (tex != null)
                 {
                     tex.maxTextureSize = Vehicle(name) ? 1024 : 512;
@@ -120,7 +175,7 @@ namespace NovemberForever.Town.Editor
             int made = 0;
             foreach (string name in names)
             {
-                var source = AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/" + name + ".fbx");
+                var source = AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/" + (srcOf.ContainsKey(name) ? srcOf[name] : name) + ".fbx");
                 if (source == null) continue;
                 string matPath = Folder + "/Materials/" + name + ".mat";
                 var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
@@ -130,7 +185,7 @@ namespace NovemberForever.Town.Editor
                     AssetDatabase.CreateAsset(mat, matPath);
                 }
                 TownPalette.Flatten(mat);
-                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + "/" + name + ".png");
+                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(pngOf.ContainsKey(name) ? pngOf[name] : Folder + "/" + name + ".png");
                 if (mat.HasProperty("_BaseMap")) { mat.SetTexture("_BaseMap", texture); mat.SetTextureScale("_BaseMap", Vector2.one); }
                 if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", new Color(0.86f, 0.86f, 0.86f, 1f));
                 EditorUtility.SetDirty(mat);
@@ -168,6 +223,7 @@ namespace NovemberForever.Town.Editor
                 {
                     // Feet on the ground, centred, whatever the file's own pivot was.
                     model.transform.position -= new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+                    if (Vehicle(name)) Wheels(root, model.transform);
                     var size = bounds.size;
                     if (Thin.Contains(PieceOf(name)))
                     {

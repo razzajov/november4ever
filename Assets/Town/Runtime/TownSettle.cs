@@ -29,7 +29,10 @@ namespace NovemberForever.Town
             }
         }
 
-        public static int LastSettled, LastSettledLift, LastSettledDropped;
+        public static int LastSettled, LastSettledLift, LastSettledDropped, LastWheelsOff, LastWheelsMeasured;
+        /// <summary>The widest gap left under any tyre after settling, in metres, and whose.</summary>
+        public static float LastWheelGap;
+        public static string LastWheelGapAt = "", LastWheelsOffList = "";
         readonly List<GameObject> _settleDropped = new List<GameObject>();
 
         void SettleVehicles(Transform ground)
@@ -37,6 +40,7 @@ namespace NovemberForever.Town
             if (_measure || _props == null) return;
             Physics.SyncTransforms();
             int settled = 0, lifted = 0;
+            LastWheelGap = 0f; LastWheelGapAt = ""; LastWheelsOffList = ""; LastWheelsOff = 0; LastWheelsMeasured = 0;
             var lots = _l.Lots;
             foreach (Transform t in _props)
             {
@@ -54,7 +58,13 @@ namespace NovemberForever.Town
                 var across = flat * (longX ? Vector3.forward : Vector3.right);
                 var span = WheelSpan(t.name);
                 var c = t.position;
-                var wheels = new[] { c + along * span.x + across * span.y, c + along * span.x - across * span.y, c - along * span.x + across * span.y, c - along * span.x - across * span.y };
+                var tw = t.GetComponent<TownWheels>();
+                bool measured = tw != null && tw.Contacts != null && tw.Contacts.Length == 4;
+                // Where each tyre touches: measured from the model when it was imported, or the kind's usual span.
+                var inv = Quaternion.Inverse(flat);
+                var local = measured ? tw.Contacts : new[] { inv * (along * span.x + across * span.y), inv * (along * span.x - across * span.y), inv * (-along * span.x + across * span.y), inv * (-along * span.x - across * span.y) };
+                var wheels = new Vector3[4];
+                for (int i = 0; i < 4; i++) wheels[i] = c + flat * new Vector3(local[i].x, 0f, local[i].z);
                 var h = new float[4];
                 for (int i = 0; i < 4; i++) h[i] = GroundUnder(wheels[i], ground, lots);
                 // The plane of the four contacts: its slope along and across the body, as a tilt from upright.
@@ -65,20 +75,42 @@ namespace NovemberForever.Town
                 if (upV.y < 0f) upV = -upV;
                 // Nobody parks across a bank steeper than about 20 degrees: a car the data left on one is taken away.
                 if (upV.y < 0.94f) { t.gameObject.SetActive(false); _settleDropped.Add(t.gameObject); continue; }
-                var tilt = Quaternion.FromToRotation(Vector3.up, upV);
-                float mid = (h[0] + h[1] + h[2] + h[3]) * 0.25f;
-                var centre = new Vector3(c.x, mid, c.z);
-                // Up by however far the worst wheel of the tilted body is still under its ground.
-                float sink = 0f;
-                for (int i = 0; i < 4; i++)
+                var lcs = new Vector3[4];
+                for (int i = 0; i < 4; i++) lcs[i] = measured ? local[i] : new Vector3(local[i].x, -below, local[i].z);
+                // The body comes to rest on the ground under its tyres: try the plane through the four, and each plane
+                // through three of them (a trailer stands on its jack and two wheels); keep the one that leaves the
+                // smallest gap under any tyre, set down until the lowest-sitting tyre just touches.
+                float lowest = Mathf.Min(Mathf.Min(lcs[0].y, lcs[1].y), Mathf.Min(lcs[2].y, lcs[3].y));
+                var tyre = new bool[4];
+                for (int i = 0; i < 4; i++) tyre[i] = !measured || lcs[i].y <= lowest + 0.03f;
+                Quaternion rot = flat; float y = 0f, worst = float.MaxValue;
+                var ups = new List<Vector3> { upV };
+                int[][] tri = { new[] { 0, 1, 2 }, new[] { 0, 1, 3 }, new[] { 0, 2, 3 }, new[] { 1, 2, 3 } };
+                foreach (var k in tri)
                 {
-                    var off = wheels[i] - new Vector3(c.x, wheels[i].y, c.z); off.y = 0;
-                    var under = centre + tilt * off;
-                    sink = Mathf.Max(sink, h[i] - under.y);
+                    var cw = new Vector3[3];
+                    for (int j = 0; j < 3; j++) cw[j] = new Vector3(c.x, 0, c.z) + flat * new Vector3(lcs[k[j]].x, 0, lcs[k[j]].z) + Vector3.up * h[k[j]];
+                    var nrm = Vector3.Cross(cw[1] - cw[0], cw[2] - cw[0]);
+                    if (nrm.sqrMagnitude < 1e-6f) continue;
+                    nrm.Normalize(); if (nrm.y < 0) nrm = -nrm;
+                    if (nrm.y > 0.94f) ups.Add(nrm);
                 }
-                float y = mid + sink + below;
+                foreach (var u in ups)
+                {
+                    var r_ = Quaternion.FromToRotation(Vector3.up, u) * flat;
+                    float yy = float.MinValue;
+                    for (int i = 0; i < 4; i++) yy = Mathf.Max(yy, h[i] - (r_ * lcs[i]).y);
+                    // The gap that counts is under the tyres: a trailer's hitch or a camper's jack stands a little
+                    // over the ground by its own build, and is not a tyre.
+                    float w_ = 0f;
+                    for (int i = 0; i < 4; i++) if (tyre[i]) w_ = Mathf.Max(w_, yy + (r_ * lcs[i]).y - h[i]);
+                    if (w_ < worst - 1e-4f) { worst = w_; rot = r_; y = yy; }
+                }
+                if (worst > LastWheelGap) { LastWheelGap = worst; LastWheelGapAt = t.name + " at (" + c.x.ToString("0") + ", " + c.z.ToString("0") + ")"; }
+                if (worst > 0.05f) { LastWheelsOff++; if (LastWheelsOffList.Length < 1500) LastWheelsOffList += t.name + " (" + c.x.ToString("0") + "," + c.z.ToString("0") + ") " + worst.ToString("0.00") + " h=" + string.Join("/", System.Array.ConvertAll(h, v => v.ToString("0.00"))) + "; "; }
+                if (measured) LastWheelsMeasured++;
                 if (y > c.y + 0.005f) lifted++;
-                t.SetPositionAndRotation(new Vector3(c.x, y, c.z), tilt * flat);
+                t.SetPositionAndRotation(new Vector3(c.x, y, c.z), rot);
                 settled++;
             }
             LastLeftOffRoad = _leftOffRoad;

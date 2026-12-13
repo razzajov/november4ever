@@ -99,6 +99,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3591226405865407549}
+  - component: {fileID: 8950064721003560661}
   - component: {fileID: 1320363824134296380}
   m_Layer: 0
   m_Name: bus
@@ -124,6 +125,23 @@ Transform:
   - {fileID: 6201088900289660968}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8950064721003560661
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7137229770834373845}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcf4c01d65d19b94987eca0aacfe477e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NovemberForever.Town::NovemberForever.Town.TownWheels
+  Contacts:
+  - {x: 2.8947294, y: 0, z: 1.4514252}
+  - {x: 2.8947294, y: 0, z: -1.4485642}
+  - {x: -2.2476523, y: 0.00000011920929, z: 1.4140216}
+  - {x: -2.2476523, y: 0.00000011920929, z: -1.4111599}
 --- !u!65 &1320363824134296380
 BoxCollider:
   m_ObjectHideFlags: 0

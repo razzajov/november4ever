@@ -99,6 +99,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1961658965476906307}
+  - component: {fileID: 4558775652330419171}
   - component: {fileID: 2093263574211188821}
   m_Layer: 0
   m_Name: cruiser
@@ -124,6 +125,23 @@ Transform:
   - {fileID: 3998749895288714087}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4558775652330419171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5362389111808488214}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcf4c01d65d19b94987eca0aacfe477e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NovemberForever.Town::NovemberForever.Town.TownWheels
+  Contacts:
+  - {x: 1.5886763, y: 0.00000017881393, z: 0.8410215}
+  - {x: 1.5886763, y: 0.00000017881393, z: -0.84102184}
+  - {x: -1.2686139, y: 0, z: 0.8907464}
+  - {x: -1.268614, y: 0, z: -0.89074624}
 --- !u!65 &2093263574211188821
 BoxCollider:
   m_ObjectHideFlags: 0

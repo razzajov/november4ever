@@ -99,6 +99,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1068676730947673559}
+  - component: {fileID: 2523511158087263929}
   - component: {fileID: 1874518124456727731}
   m_Layer: 0
   m_Name: box_truck
@@ -124,6 +125,23 @@ Transform:
   - {fileID: 1401971527027864543}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2523511158087263929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6285419817545881075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcf4c01d65d19b94987eca0aacfe477e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NovemberForever.Town::NovemberForever.Town.TownWheels
+  Contacts:
+  - {x: 2.4384363, y: 0.00000047683716, z: 1.0987059}
+  - {x: 2.4384363, y: 0.00000047683716, z: -1.0987059}
+  - {x: -1.6245551, y: 0, z: 1.3115368}
+  - {x: -1.6245555, y: 0, z: -1.311536}
 --- !u!65 &1874518124456727731
 BoxCollider:
   m_ObjectHideFlags: 0

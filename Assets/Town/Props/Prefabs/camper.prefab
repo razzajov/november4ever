@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7429220071312936022}
+  - component: {fileID: 8373473128577721662}
   - component: {fileID: 5042778679513310700}
   m_Layer: 0
   m_Name: camper
@@ -34,6 +35,23 @@ Transform:
   - {fileID: 5409059642732078234}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8373473128577721662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 259322628096764909}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcf4c01d65d19b94987eca0aacfe477e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NovemberForever.Town::NovemberForever.Town.TownWheels
+  Contacts:
+  - {x: 3.450484, y: 0.111436725, z: 0.012851145}
+  - {x: 3.450484, y: 0.111436725, z: -0.012851429}
+  - {x: -1.2823105, y: 0, z: 0.9923986}
+  - {x: -1.2823106, y: 0, z: -0.9923983}
 --- !u!65 &5042778679513310700
 BoxCollider:
   m_ObjectHideFlags: 0

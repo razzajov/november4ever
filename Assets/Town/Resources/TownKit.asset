@@ -271,3 +271,51 @@ MonoBehaviour:
     Prefab: {fileID: 373894514250210223, guid: 501e1c9ef0649d243825d631b0e53a60, type: 3}
   - Id: workbench
     Prefab: {fileID: 3280852161532598928, guid: 6711fff3946fc0c4dabfd9111c7b2a20, type: 3}
+  - Id: car
+    Prefab: {fileID: 5444337354959490216, guid: 15c902434880d8f489209acba818486c, type: 3}
+  - Id: car_11
+    Prefab: {fileID: 5444337354959490216, guid: 15c902434880d8f489209acba818486c, type: 3}
+  - Id: car
+    Prefab: {fileID: 534160240417727363, guid: 6c5a55a8db14e1242b8426dc7f87fca8, type: 3}
+  - Id: car_21
+    Prefab: {fileID: 534160240417727363, guid: 6c5a55a8db14e1242b8426dc7f87fca8, type: 3}
+  - Id: car
+    Prefab: {fileID: 2026266374436855767, guid: c08e56f1cd079354fa1f4f0bd7aa98b1, type: 3}
+  - Id: car_12
+    Prefab: {fileID: 2026266374436855767, guid: c08e56f1cd079354fa1f4f0bd7aa98b1, type: 3}
+  - Id: car
+    Prefab: {fileID: 3719011585616867026, guid: 4a6a6ae5ba391fb4d89b60f6710a8353, type: 3}
+  - Id: car_22
+    Prefab: {fileID: 3719011585616867026, guid: 4a6a6ae5ba391fb4d89b60f6710a8353, type: 3}
+  - Id: car
+    Prefab: {fileID: 4478171024532113944, guid: b419267529615c149a38442c427f5e69, type: 3}
+  - Id: car_13
+    Prefab: {fileID: 4478171024532113944, guid: b419267529615c149a38442c427f5e69, type: 3}
+  - Id: car
+    Prefab: {fileID: 1047084892451600814, guid: df8f6cbbda8864541aa26fac21f6e125, type: 3}
+  - Id: car_23
+    Prefab: {fileID: 1047084892451600814, guid: df8f6cbbda8864541aa26fac21f6e125, type: 3}
+  - Id: car
+    Prefab: {fileID: 6281302983350947890, guid: 10a4b51f136b0054ca5228bcd8d58c5b, type: 3}
+  - Id: car_14
+    Prefab: {fileID: 6281302983350947890, guid: 10a4b51f136b0054ca5228bcd8d58c5b, type: 3}
+  - Id: car
+    Prefab: {fileID: 8587565968370371509, guid: 5e98cf7398919d249833e73872124221, type: 3}
+  - Id: car_24
+    Prefab: {fileID: 8587565968370371509, guid: 5e98cf7398919d249833e73872124221, type: 3}
+  - Id: car
+    Prefab: {fileID: 7764049696491349114, guid: d67528e9a3a88014289ef05a449ca5d0, type: 3}
+  - Id: car_15
+    Prefab: {fileID: 7764049696491349114, guid: d67528e9a3a88014289ef05a449ca5d0, type: 3}
+  - Id: car
+    Prefab: {fileID: 2168433330778396617, guid: 53bd97437078bc548b6eaeef4c77f2d8, type: 3}
+  - Id: car_25
+    Prefab: {fileID: 2168433330778396617, guid: 53bd97437078bc548b6eaeef4c77f2d8, type: 3}
+  - Id: car
+    Prefab: {fileID: 3022450863054175038, guid: e3bc7731200a95548bfd5d2e80aae77c, type: 3}
+  - Id: car_16
+    Prefab: {fileID: 3022450863054175038, guid: e3bc7731200a95548bfd5d2e80aae77c, type: 3}
+  - Id: car
+    Prefab: {fileID: 4125981310547622277, guid: c56a4497dd8169a489dc8cf99a328c08, type: 3}
+  - Id: car_26
+    Prefab: {fileID: 4125981310547622277, guid: c56a4497dd8169a489dc8cf99a328c08, type: 3}

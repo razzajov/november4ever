@@ -99,6 +99,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5306004912137344550}
+  - component: {fileID: 5608901589830556035}
   - component: {fileID: 1460918688021066052}
   m_Layer: 0
   m_Name: car_3
@@ -124,6 +125,23 @@ Transform:
   - {fileID: 8560187598811823559}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5608901589830556035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5626905258274731014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcf4c01d65d19b94987eca0aacfe477e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NovemberForever.Town::NovemberForever.Town.TownWheels
+  Contacts:
+  - {x: 1.7413443, y: 0.00000023841858, z: 0.92916286}
+  - {x: 1.7413443, y: 0.00000023841858, z: -0.9291633}
+  - {x: -1.2273232, y: 0, z: 0.9488986}
+  - {x: -1.2273234, y: 0, z: -0.9488985}
 --- !u!65 &1460918688021066052
 BoxCollider:
   m_ObjectHideFlags: 0
