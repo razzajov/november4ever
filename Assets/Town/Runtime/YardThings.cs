@@ -218,6 +218,12 @@ namespace NovemberForever.Town
             LeanTo(mb, r, new Vector3(F(r, -hw * 0.6f, hw * 0.6f), 0, -hd), Vector3.back, eave);
             if (Chance(r, 0.7f)) LeanTo(mb, r, new Vector3(-hw, 0, F(r, 0.8f, hd - 0.6f) * (Chance(r, 0.5f) ? 1f : -1f)), Vector3.left, eave);
             if (!it.DoorSide && Chance(r, 0.5f)) LeanTo(mb, r, new Vector3(hw, 0, F(r, 0.2f, hd - 0.6f)), Vector3.right, eave);
+            if (it.DoorSide)
+            {
+                // The gable end with no door in it: a window someone boarded, and whatever is stood against it.
+                mb.PanelFront(Chance(r, 0.5f) ? "win_board" : "win_5", -0.4f, 0.4f, 1.1f, 1.8f, hd + 0.012f);
+                LeanTo(mb, r, new Vector3(F(r, -hw * 0.5f, hw * 0.5f), 0, hd), Vector3.forward, eave);
+            }
             mb.Warp = null;
             return eave + (flat ? 0.3f : rise);
         }
