@@ -153,7 +153,7 @@ namespace NovemberForever.Sim
 
         public bool Has { get { return Def != null && g.Life != null && g.Life.Job != null && g.Life.Job.ShiftWork == DefId; } }
 
-        ShiftState Today { get { return Has && g.Economy.OnShift ? g.Economy.Shift(g.Clock.Day) : null; } }
+        ShiftState Today { get { return Has && g.Economy.OnShift ? g.Economy.Shift(g.Economy.WorkingDay) : null; } }
 
         /// <summary>Whether a whole shift can be skipped today. Not in the first days: the player does the job before they are let off it.</summary>
         public bool CanSkipShift

@@ -289,8 +289,12 @@ namespace NovemberForever.Sim
         public void SleepUntilMorning()
         {
             int wake = Math.Max(0, TimeUtil.ParseHm(Life != null ? Life.WakeTime : World.Clock.WakeTime));
+            // Off a night shift, the day is what gets slept through.
+            int afterNight = Employment.WakeAfterNight();
+            if (afterNight >= 0) wake = afterNight;
             int day = Clock.MinuteOfDay < wake ? Clock.Day : Clock.Day + 1;
             if (Ending != null) return;
+            Employment.State.SleptAbs = Clock.AbsMinute;
             string bed = Housing.Bed();
             int collapses = Body.State.Collapses.Count;
             Clock.SkipTo(day, wake);
@@ -356,18 +360,20 @@ namespace NovemberForever.Sim
         }
 
         /// <summary>
-        /// Work the shift until the given minute of today, or its end. Stops early for a text or
-        /// something on the calendar. The player has to be clocked in. The orders and chores of
-        /// that stretch are done unseen, unless byHand: then it also stops when an order comes in,
-        /// a basket is done or a chore is wanted, and leaves them for the player.
+        /// Work the shift until the given time of day, or its end. Stops early for a text or
+        /// something on the calendar. The player has to be clocked in. On a night shift a time
+        /// before the shift's start means the next morning. The orders and chores of that stretch
+        /// are done unseen, unless byHand: then it also stops when an order comes in, a basket is
+        /// done or a chore is wanted, and leaves them for the player.
         /// </summary>
         public WaitResult Work(int untilMinute, bool byHand = false)
         {
-            int from, to;
-            if (Life == null || Life.Job == null || !Economy.OnShift || !Economy.ShiftOn(Clock.Day, out from, out to))
+            int from, to, day = Economy.WorkingDay;
+            if (Life == null || Life.Job == null || day == 0 || !Economy.ShiftOn(day, out from, out to))
                 return new WaitResult { Reason = "time" };
+            if (to > GameClock.MinutesPerDay && untilMinute <= from) untilMinute += GameClock.MinutesPerDay;
             if (!byHand) Shift.Lower();
-            try { return WaitUntil(Clock.Day, Math.Min(untilMinute, to), Life.Job.Place, false); }
+            try { return WaitUntil(day, Math.Min(untilMinute, to), Life.Job.Place, false); }
             finally { Shift.Raise(); }
         }
 
@@ -474,7 +480,7 @@ namespace NovemberForever.Sim
                 if (Leaving.State.StoodUp == null) Leaving.State.StoodUp = new List<string>();
                 Housing.Restore(data.Housing);
                 Body.Restore(data.Body);
-                Employment.State = data.Work ?? new WorkState();
+                Employment.Restore(data.Work);
                 Ending = data.Ending;
                 lifeTickedAt = Clock.AbsMinute;
             }

@@ -33,6 +33,11 @@ namespace NovemberForever.Sim
 
         /// <summary>Dollars in hand on the first morning, cash and bank together.</summary>
         public double Money;
+        /// <summary>
+        /// The job held now. It starts as the one written in the life file, and it is the one part
+        /// of a life that changes in play: Employment swaps it when another job is taken, and
+        /// keeps the first so it can be gone back to. Null for a life with no work.
+        /// </summary>
         public JobDef Job;
         public List<DueDef> Owed = new List<DueDef>();
         public List<string> Contacts = new List<string>();

@@ -67,7 +67,7 @@ namespace NovemberForever.Game
         void DrawRail(float W, ref float y, GUIStyle small)
         {
             if (!Session.Economy.OnShift || !Session.Shift.Has) return;
-            var shift = Session.Economy.Shift(Session.Clock.Day);
+            var shift = Session.Economy.Shift(Session.Economy.WorkingDay);
             double now = Session.Clock.AbsMinute;
             foreach (var t in Session.Shift.Open())
             {
@@ -94,7 +94,7 @@ namespace NovemberForever.Game
             var work = Session.Shift;
             if (!work.Has)
             {
-                rows.Add(new ListItem { Label = "Back to the fryer, until something happens", Do = () => StartCoroutine(SkipRoutine(() => Session.Work(to))) });
+                rows.Add(new ListItem { Label = "Back to work, until something happens", Do = () => StartCoroutine(SkipRoutine(() => Session.Work(to))) });
                 return;
             }
             // An order on the rail or in the hand is the player's to do; walking away from it is a choice, not a menu row.
