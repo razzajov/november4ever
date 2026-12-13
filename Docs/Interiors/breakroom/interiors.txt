@@ -1,14 +1,13 @@
 warehouse: 2 anchors, no back door
-  warehouse at (-210.1, 0.2, -71.1) facing 187: camera clear
+  warehouse at (-209.9, 0.2, -71.1) facing 187: camera clear
   warehouse_inside at (-211.6, 0.2, -70.8) facing 117: camera pulled in to 1.63 m by Leaf_R
-breakroom: 10 anchors, no back door
-  breakroom at (-214.4, 0.2, -70.5) facing 277: camera pulled in to 1.13 m by Leaf_R
+breakroom: 9 anchors, no back door
+  breakroom at (-209.9, 0.2, -71.1) facing 187: camera clear
   breakroom_clock at (-212.4, 0.2, -74.0) facing 187: camera clear
   breakroom_counter at (-208.5, 0.2, -73.9) facing 97: camera clear
-  breakroom_desk_front at (-208.7, 0.2, -68.2) facing 97: camera pulled in to 0.40 m by Place_warehouse
-  breakroom_dispatch at (-207.2, 0.2, -68.4) facing 277: camera pulled in to 0.92 m by Place_warehouse
-  breakroom_hatch at (-208.5, 0.2, -71.3) facing 7: camera clear
+  breakroom_desk_front at (-208.6, 0.2, -69.1) facing 97: camera clear
+  breakroom_dispatch at (-207.1, 0.2, -69.3) facing 277: camera pulled in to 0.69 m by Place_warehouse
+  breakroom_hatch at (-208.7, 0.2, -71.3) facing 7: camera clear
   breakroom_lockers at (-210.2, 0.2, -68.1) facing 7: camera clear
-  breakroom_table at (-209.5, 0.2, -72.7) facing 277: camera pulled in to 1.84 m by fridge
-  breakroom_table_across at (-210.9, 0.2, -72.5) facing 97: camera clear
-  breakroom_vending at (-208.4, 0.2, -71.3) facing 77: camera clear
+  breakroom_table at (-209.3, 0.2, -72.7) facing 277: camera pulled in to 1.63 m by fridge
+  breakroom_table_across at (-210.7, 0.2, -72.5) facing 97: camera clear
