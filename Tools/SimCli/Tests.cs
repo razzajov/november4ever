@@ -91,6 +91,7 @@ namespace NovemberForever.SimCli
             await TownLifeChecks();
             TownWatchChecks();
             BodyActionChecks();
+            await ThingChecks();
             Console.WriteLine(passed + " checks passed, " + failed + " failed.");
             return failed == 0 ? 0 : 1;
         }

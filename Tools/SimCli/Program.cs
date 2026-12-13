@@ -14,6 +14,8 @@ namespace NovemberForever.SimCli
     /// dotnet run -- twoday          scripted two-day run against the real model, as the placeholder player
     /// dotnet run -- town 7          a week of the locals' own lives with nobody playing: who met whom, and how it went. No model
     /// dotnet run -- week            Tyler's week with no model: he works every shift and answers nobody
+    /// dotnet run -- shop            what each counter sells, for how much, and when it is open. No model
+    /// dotnet run -- give elena tea  Tyler buys one, walks it over and hands it to a local: what it meant to them. No model
     /// </summary>
     static class Program
     {
@@ -38,12 +40,70 @@ namespace NovemberForever.SimCli
             if (mode == "talk") return await Talk(args.Length > 1 ? args[1] : "deb");
             if (mode == "week") return Week();
             if (mode == "town") return TownWeek(args.Length > 1 ? int.Parse(args[1]) : 7);
+            if (mode == "shop") return Shop();
+            if (mode == "give") return Give(args.Length > 1 ? args[1] : "elena", args.Length > 2 ? args[2] : "tea", args.Length > 3 ? int.Parse(args[3]) : 5);
             if (mode == "twoday") return await TwoDay(args.Length > 1 ? args[1] : null);
             if (mode == "prompt") { var g = NewSession(null, null); Console.WriteLine(g.Conversation.BuildSystemPrompt(args.Length > 1 ? args[1] : "deb")); return 0; }
             if (mode == "write-town-life") { File.WriteAllText(Path.Combine(DataDir(), TownLifeSettings.FileName), Json.Write(TownLifeSettings.Defaults()) + "\n"); Console.WriteLine("Default town life settings written."); return 0; }
             if (mode == "write-prompts") { PromptTemplates.WriteDefaults(DataDir()); Console.WriteLine("Default prompt files written to " + Path.Combine(DataDir(), PromptTemplates.Folder)); return 0; }
-            Console.WriteLine("Modes: test, talk <local>, twoday, week, town <days>, prompt <local>, write-prompts");
+            Console.WriteLine("Modes: test, talk <local>, twoday, week, town <days>, shop, give <local> <item> [minutes on the way], prompt <local>, write-prompts");
             return 1;
+        }
+
+        /// <summary>The price list: every counter, its hours, and what it sells.</summary>
+        static int Shop()
+        {
+            var g = GameSession.Load(DataDir(), null, null, new ScriptedLlm());
+            if (g.ShopProblem != null) { Console.WriteLine(g.ShopProblem); return 1; }
+            foreach (var shop in g.Things.Settings.Shops)
+            {
+                Console.WriteLine(g.Residents.PlaceName(shop.Place) + "  (" + shop.Place + ", " + shop.Open + " to " + shop.Close + ")");
+                foreach (var sell in shop.Sells)
+                {
+                    var item = g.Things.Settings.Item(sell.Item);
+                    Console.WriteLine("    " + Money.Format(Money.Cents(sell.Price)).PadRight(8) + item.Name
+                        + (item.MinAge > 0 ? "  (" + item.MinAge + " and over)" : "") + (item.CoolsAfter > 0 ? "  (cold after " + item.CoolsAfter + " minutes)" : ""));
+                }
+            }
+            return 0;
+        }
+
+        /// <summary>
+        /// One errand with no model and no graphics: at ten on the first morning Tyler buys the thing
+        /// at the first open counter that sells it, takes some minutes over the walk, and hands it over.
+        /// </summary>
+        static int Give(string localId, string itemId, int minutes)
+        {
+            var g = GameSession.Load(DataDir(), null, null, new ScriptedLlm());
+            var things = g.Things;
+            if (!g.Residents.Defs.ContainsKey(localId)) { Console.WriteLine("There is no local '" + localId + "'."); return 1; }
+            g.Residents.Noted += n => Console.WriteLine("  (" + n + ")");
+            g.Clock.Set(1, 10 * 60); g.Tick();
+            Console.WriteLine(g.Clock.Label + ". " + g.Player.Name + ", " + g.Player.Age + ", " + Money.Format(g.Economy.Cents) + " in hand.");
+            string problem = "Nobody sells '" + itemId + "'.";
+            foreach (var shop in things.Settings.Shops)
+            {
+                g.PlayerPlace = shop.Place;
+                problem = things.Buy(shop.Place, itemId);
+                if (problem == null) break;
+            }
+            if (problem != null) { Console.WriteLine(problem); return 1; }
+            var held = things.Find(itemId);
+            Console.WriteLine("Bought " + things.Describe(held) + " at " + g.Residents.PlaceName(held.From) + ". " + Money.Format(g.Economy.Cents) + " left.");
+            g.WaitUntil(g.Clock.Day, (int)g.Clock.MinuteOfDay + minutes, g.Residents.WhereIs(localId).Place, false);
+            var state = g.Residents.States[localId];
+            var def = g.Residents.Defs[localId];
+            var where = g.Residents.WhereIs(localId);
+            Console.WriteLine(TimeUtil.FormatHm(g.Clock.MinuteOfDay) + ". " + def.Name + ", " + def.Age + ", is at " + g.Residents.PlaceName(where.Place) + ": " + where.Activity + ". Carrying " + things.Describe(held) + ".");
+            int warmth = state.Warmth, trust = state.Trust;
+            var result = things.Give(localId, held);
+            if (result.Problem != null) { Console.WriteLine(result.Problem); return 0; }
+            Console.WriteLine(result.Line + (result.Taken ? "" : "  (" + result.Why + ")"));
+            Console.WriteLine("Warmth " + warmth + " to " + state.Warmth + ", trust " + trust + " to " + state.Trust + ".");
+            foreach (var f in state.Facts) if (f.Kind == "gift") Console.WriteLine("Remembers: " + f.Text);
+            Console.WriteLine("Body: " + g.DoingOf(localId) + (result.Taken ? ", for " + result.Item.Lasts + " minutes" : ""));
+            Console.WriteLine("Told to them as: " + g.Conversation.HandOverWords(localId, result, held.From));
+            return 0;
         }
 
         /// <summary>The locals' lives with each other for some days, with nobody playing and no model.</summary>

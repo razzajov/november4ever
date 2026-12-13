@@ -1,0 +1,46 @@
+{
+  "items": [
+    { "id": "coffee", "name": "a coffee", "hands": "drink", "prop": "mug", "cools_after": 20, "lasts": 20, "warmth": 1, "words": ["coffee"] },
+    { "id": "tea", "name": "a tea", "hands": "drink", "prop": "mug", "cools_after": 20, "lasts": 20, "warmth": 1, "words": ["tea"] },
+    { "id": "soda", "name": "a soda", "hands": "drink", "prop": "bottle", "lasts": 15, "warmth": 1, "words": ["soda", "coke", "ginger ale"] },
+    { "id": "sandwich", "name": "a sandwich", "hands": "eat", "prop": "sandwich", "lasts": 12, "warmth": 1 },
+    { "id": "beer", "name": "a beer", "hands": "drink", "prop": "bottle", "lasts": 25, "min_age": 21, "warmth": 1, "not_at_work": true, "words": ["beer", "one drink", "a drink"] },
+    { "id": "cigarette", "name": "a cigarette", "hands": "smoke", "prop": "cigarette", "lasts": 6, "min_age": 18, "pocket": true, "warmth": 1, "needs_taste": true, "words": ["smoke", "cigarette", "smoking"] },
+    { "id": "cigarettes", "name": "a pack of cigarettes", "hands": "smoke", "prop": "cigarette", "min_age": 18, "pocket": true, "uses": 20, "given_as": "cigarette" }
+  ],
+
+  "shops": [
+    { "place": "diner", "open": "04:45", "close": "21:00", "sells": [
+      { "item": "coffee", "price": 1.25 },
+      { "item": "tea", "price": 1.25 },
+      { "item": "sandwich", "price": 4.50 }
+    ] },
+    { "place": "bodega", "open": "05:30", "close": "00:20", "sells": [
+      { "item": "coffee", "price": 1.00 },
+      { "item": "soda", "price": 1.00 },
+      { "item": "sandwich", "price": 3.50 },
+      { "item": "beer", "price": 1.50 },
+      { "item": "cigarette", "price": 0.75 },
+      { "item": "cigarettes", "price": 5.50 }
+    ] },
+    { "place": "bar", "open": "16:00", "close": "01:45", "sells": [
+      { "item": "beer", "price": 2.50 },
+      { "item": "soda", "price": 1.50 },
+      { "item": "cigarettes", "price": 6.25 }
+    ] }
+  ],
+
+  "giving": {
+    "taste_bonus": 1,
+    "cold_penalty": 1,
+    "counted_per_day": 1,
+    "kept_warmth": 2,
+    "kept_trust": 5,
+    "broken_warmth": -3,
+    "broken_trust": -5,
+    "soon_minutes": 90,
+    "day_end": "22:00",
+    "max_open_offers": 2,
+    "pocket_room": 4
+  }
+}

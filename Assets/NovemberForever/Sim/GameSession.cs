@@ -45,6 +45,10 @@ namespace NovemberForever.Sim
         public Story Story;
         public Economy Economy;
         public Phone Phone;
+        /// <summary>Buying, carrying and handing things over. Never null once loaded.</summary>
+        public Things Things;
+        /// <summary>Why shop.json could not be used, or null.</summary>
+        public string ShopProblem;
         /// <summary>The locals' lives with each other, by rules. Never null once loaded.</summary>
         public TownLife Town;
         /// <summary>The observer's feed: what the town does and how moods move, for watching. Reads only.</summary>
@@ -65,7 +69,7 @@ namespace NovemberForever.Sim
         public Doing DoingOf(string localId)
         {
             var where = Residents.WhereIs(localId);
-            return Body.For(where.Activity, where.Place, where.Body, where.Hands);
+            return Things.Held(localId, Body.For(where.Activity, where.Place, where.Body, where.Hands));
         }
 
         /// <summary>The life name that means "no life: play the placeholder in player.json".</summary>
@@ -126,6 +130,9 @@ namespace NovemberForever.Sim
             g.Story = new Story(g);
             g.Economy = new Economy(g);
             g.Phone = new Phone(g);
+            string shopProblem;
+            g.Things = new Things(g, ShopSettings.Load(dataDir, g.World, out shopProblem));
+            g.ShopProblem = shopProblem;
             string townProblem;
             g.Town = new TownLife(g, TownLifeSettings.Load(dataDir, out townProblem));
             g.Town.Happened += e => g.Residents.NoteTown(e.Text);
@@ -145,6 +152,7 @@ namespace NovemberForever.Sim
             g.Conversation.Game = g;
             g.Conversation.OverhearCallsPerDay = g.Town.Settings.OverhearCallsPerDay;
             if (townProblem != null) g.Conversation.Templates.Problems.Add(townProblem);
+            if (shopProblem != null) g.Conversation.Templates.Problems.Add(shopProblem);
             g.Conversation.SetIntent = (id, kind, reason) => g.Residents.SetIntent(id, kind, reason, "overheard");
             g.SavePath = savePath;
             g.Tick();
@@ -253,6 +261,7 @@ namespace NovemberForever.Sim
                 Story.Collect(now, pending);
                 Economy.Collect(now, pending);
                 Phone.Collect(now, pending);
+                Things.Collect(now, pending);
                 if (pending.Count == 0) break;
                 pending.Sort((a, b) => a.Abs.CompareTo(b.Abs));
                 var run = pending.ToArray();
@@ -271,6 +280,7 @@ namespace NovemberForever.Sim
             int wake = Math.Max(0, TimeUtil.ParseHm(Life != null ? Life.WakeTime : World.Clock.WakeTime));
             int day = Clock.MinuteOfDay < wake ? Clock.Day : Clock.Day + 1;
             if (Life != null) PlayerPlace = Life.Home;
+            Things.PutDown();
             Clock.SkipTo(day, wake);
             Tick();
         }
@@ -388,6 +398,8 @@ namespace NovemberForever.Sim
             if (Self != null)
                 foreach (var p in Self.People)
                     if (p.Id == localId) sb.Append("- Their own note on you, written to them, so \"you\" in it means ").Append(Player.Name).Append(": ").Append(p.Note).Append("\n");
+            string carrying = Things.InHandsWords();
+            if (carrying.Length > 0) sb.Append("- Is holding ").Append(carrying).Append(".\n");
             sb.Append("- Has ").Append(Money.Format(Economy.Cents)).Append(".");
             foreach (var due in Life.Owed)
             {
@@ -414,6 +426,7 @@ namespace NovemberForever.Sim
             data.Economy = Economy.State;
             data.Phone = Phone.State;
             data.Town = Town.State;
+            data.Carry = Things.Carry;
             data.PlayerX = PlayerX; data.PlayerZ = PlayerZ; data.HasPlayerPosition = HasPlayerPosition;
             SaveSystem.Save(SavePath, data);
         }
@@ -426,6 +439,8 @@ namespace NovemberForever.Sim
             if ((data.Life ?? "") != (Life == null ? "" : Life.Id)) return false;   // A save from another life.
             Residents.ReadFrom(data);
             Town.Restore(data.Town);
+            Things.Carry = data.Carry ?? new CarryState();
+            if (Things.Carry.Pocket == null) Things.Carry.Pocket = new List<HeldItem>();
             Watch.Resync();
             if (Life != null)
             {

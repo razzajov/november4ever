@@ -22,6 +22,8 @@ namespace NovemberForever.Sim
         public string PlanRejected;
         /// <summary>What they mean to do about the player once this is over, from Intents.Kinds, or null. Proposed only.</summary>
         public string After;
+        /// <summary>Something the player said they would bring, now standing. Already checked and recorded.</summary>
+        public Offer Offer;
         /// <summary>Three things the player might say next. Offered, never applied to any state.</summary>
         public List<string> Replies = new List<string>();
         /// <summary>What the checks changed or threw out, in plain words. For the debug view.</summary>
@@ -193,7 +195,7 @@ namespace NovemberForever.Sim
             happening = where.Happening != null && where.Happening.Count > 0 ? where.Happening[random.Next(where.Happening.Count)] : null;
             sim.NotePlayerWith(localId);
             string greeting = sim.FreshGreeting(localId);
-            string opener = SoughtOpener(localId) ?? (greeting != null && !where.ForPlan
+            string opener = TakeStage() ?? SoughtOpener(localId) ?? (greeting != null && !where.ForPlan
                 ? PromptTemplates.Fill(Templates.Wording.OpenerGreeted, BaseValues(sim.Defs[localId]), "greeting", greeting)
                 : PromptTemplates.Fill(where.ForPlan ? Templates.Wording.OpenerPlan : Templates.Wording.Opener, BaseValues(sim.Defs[localId])));
             return Exchange(opener, null, cancel);
@@ -565,6 +567,7 @@ namespace NovemberForever.Sim
             string filled = PromptTemplates.Fill(template, v);
             // A template written before "after" existed still offers it.
             if (template.IndexOf("- after:", StringComparison.Ordinal) < 0) filled += "\n" + PromptTemplates.Fill(Templates.Wording.AfterRule, v);
+            if (template.IndexOf("- offer:", StringComparison.Ordinal) < 0) filled += OfferRule(v);
             return filled + "\n\n" + ChildSafetyRule(sim.Defs[localId], sim.Player);
         }
 
@@ -655,6 +658,7 @@ namespace NovemberForever.Sim
                 sb.Append(w.OverheardLately).Append("\n");
                 foreach (var line in state.Overheard) sb.Append("- ").Append(line).Append("\n");
             }
+            if (!texting) sb.Append(InHandsLines(localId, v));
             v["right_now"] = Block(sb);
 
             sb.Append(def.KnowsPlayer).Append(" (").Append(player.Pronouns).Append(")\n")
@@ -679,6 +683,7 @@ namespace NovemberForever.Sim
                   .Append(", ").Append(sim.PlaceName(p.Place)).Append(string.IsNullOrEmpty(p.Note) ? "" : " (" + p.Note + ")").Append("\n");
             }
             sb.Append(IntentLine(localId));
+            sb.Append(OfferLines(localId, v));
             if (!string.IsNullOrEmpty(sim.AbsentName)) sb.Append(PromptTemplates.Fill(w.Absent, v, "absent", sim.AbsentName)).Append("\n");
             string texts = Game == null || texting ? "" : Game.Phone.RecentLines(localId, 6);
             if (texts.Length > 0) sb.Append(PromptTemplates.Fill(w.RecentTexts, v)).Append("\n").Append(texts).Append("\n");
@@ -821,6 +826,7 @@ namespace NovemberForever.Sim
                     else reply.Notes.Add("settled ignored: " + rejected + ".");
                 }
             ParseAfter(o, reply);
+            ParseOffer(o, plan, localId, reply);
             reply.Replies = CleanSuggestions(o["replies"] as JArray, def, reply.Notes);
             return reply;
         }
