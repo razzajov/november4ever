@@ -593,6 +593,20 @@ namespace NovemberForever.Town
             }
             float doorW = real ? 1.4f : 1.0f;
             // Windows in rows, dark behind old glass; a few boarded. Ground floor windows only now and then.
+            // A place whose inside is planned says where its ground floor windows are (BuildingBuilder.BackGlass); the dice
+            // are still rolled for the ones it does not use, so nothing else on the lot moves.
+            var planned = BuildingBuilder.BackGlass(p);
+            if (planned != null)
+                foreach (var w in planned)
+                {
+                    mb.QuadFacing("glass_screen", new Vector3(w.x, w.z, z), new Vector3(w.y, w.z, z), new Vector3(w.y, w.w, z), new Vector3(w.x, w.w, z), back);
+                    mb.Box("trim", new Vector3(w.x - 0.06f, w.z - 0.08f, -d - 0.07f), new Vector3(w.y + 0.06f, w.z, -d));
+                    mb.Box("trim_dark", new Vector3(w.x - 0.05f, w.z, -d - 0.06f), new Vector3(w.x, w.w, -d));
+                    mb.Box("trim_dark", new Vector3(w.y, w.z, -d - 0.06f), new Vector3(w.y + 0.05f, w.w, -d));
+                    mb.Box("concrete", new Vector3(w.x - 0.12f, w.w, -d - 0.08f), new Vector3(w.y + 0.12f, w.w + 0.16f, -d));
+                    mb.Box("metal_dark", new Vector3(w.x, (w.z + w.w) * 0.5f - 0.02f, -d - 0.04f), new Vector3(w.y, (w.z + w.w) * 0.5f + 0.02f, -d - 0.01f));
+                    mb.PanelBack("wear_streak", w.x - 0.05f, w.y + 0.05f, Mathf.Max(0.1f, w.z - 1.3f), w.z - 0.08f, -d - 0.012f);
+                }
             for (int k = 0; k < storeys; k++)
             {
                 float y0 = k == 0 ? 1.0f : groundH + (k - 1) * unit + 0.8f, wh = k == 0 ? 1.2f : Mathf.Min(1.4f, unit - 1.1f);
@@ -602,6 +616,7 @@ namespace NovemberForever.Town
                     if (x + 1.0f > dx - 0.4f && x < dx + doorW + 0.4f && k == 0) continue;
                     if (k == 0 && LotF(dice, 0f, 1f) < 0.5f) continue;
                     string glass = LotF(dice, 0f, 1f) < 0.18f ? "plywood_old" : "glass_screen";
+                    if (k == 0 && planned != null) continue;
                     mb.QuadFacing(glass, new Vector3(x, y0, z), new Vector3(x + 1.0f, y0, z), new Vector3(x + 1.0f, y0 + wh, z), new Vector3(x, y0 + wh, z), back);
                     mb.Box("trim", new Vector3(x - 0.06f, y0 - 0.08f, -d - 0.07f), new Vector3(x + 1.06f, y0, -d));
                     // A frame and a lintel standing proud, so the window reads as set into the wall and not painted on it.
@@ -687,10 +702,8 @@ namespace NovemberForever.Town
                     break;
                 case "laundromat":
                     // A row of dryer vents, each with its hood and a grey fur of lint under it.
-                    for (int i = 0; i < 4; i++)
+                    foreach (float x in BuildingBuilder.DryerVents(p))
                     {
-                        float x = bx + side * (1.6f + i * 0.9f);
-                        if (Mathf.Abs(x) > p.Width * 0.5f - 0.5f) break;
                         mb.Box("metal", new Vector3(x - 0.2f, 2.3f, -d - 0.22f), new Vector3(x + 0.2f, 2.62f, -d));
                         mb.Box("metal_dark", new Vector3(x - 0.16f, 2.3f, -d - 0.23f), new Vector3(x + 0.16f, 2.34f, -d - 0.02f));
                         mb.PanelBack("wear_base", x - 0.35f, x + 0.35f, 1.4f, 2.3f, -d - 0.012f);

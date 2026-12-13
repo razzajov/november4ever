@@ -528,7 +528,11 @@ namespace NovemberForever.Town
             else if (p.Interior == "library") Library(mb, p, anchors, xi0, xi1, zi0, carnegie ? zi1 - Recess : zi1, ceil, dx, props);      // the Carnegie front sets its doorway back
             else if (!Furnish(room)) anchors.Add(new LocalAnchor(p.Id, new Vector3(dx, 0, (zi0 + zi1) * 0.5f), 0));
             for (int k = 0; k < p.ExtraAnchors.Count; k++)
-                anchors.Add(new LocalAnchor(p.ExtraAnchors[k], new Vector3(Mathf.Clamp(dx + (k + 1) * 1.5f, xi0 + 1f, xi1 - 1f), 0, zi0 + 1.4f), 0));
+            {
+                string extra = p.ExtraAnchors[k];
+                if (anchors.Exists(a => a.Name == extra)) continue;          // the room's template put it somewhere real
+                anchors.Add(new LocalAnchor(extra, new Vector3(Mathf.Clamp(dx + (k + 1) * 1.5f, xi0 + 1f, xi1 - 1f), 0, zi0 + 1.4f), 0));
+            }
             if (upstairs != null && !_plainPass)
             {
                 var shop = LastInterior;

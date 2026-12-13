@@ -16,6 +16,8 @@ namespace NovemberForever.Town
         {
             public MeshBuilder Mb; public BuildingPlan P; public List<LocalAnchor> Anchors; public List<LocalProp> Props;
             public float X0, X1, Z0, Z1, Ceil, Door;
+            /// <summary>Set by a template that hangs its own lights; the plain grid of tubes is then left out.</summary>
+            public bool OwnLights;
             public float MidX { get { return (X0 + X1) * 0.5f; } }
             public float MidZ { get { return (Z0 + Z1) * 0.5f; } }
             public void Prop(string kind, float x, float z, float yaw, float y = 0) { Props.Add(new LocalProp(kind, new Vector3(x, y, z), yaw)); }
@@ -49,11 +51,21 @@ namespace NovemberForever.Town
             }
         }
 
+        /// <summary>The building's own ceiling. Most shops already have tiles; an old shop that was dropped later keeps its plaster above.</summary>
+        static string CeilingOf(string interior)
+        {
+            switch (interior)
+            {
+                case "laundromat": case "hardware": return "partition";
+                default: return "ceiling";
+            }
+        }
+
         static void Shell(Room r, string floor, string wall)
         {
             var mb = r.Mb;
             mb.Quad(floor, new Vector3(r.X0, 0.004f, r.Z0), new Vector3(r.X0, 0.004f, r.Z1), new Vector3(r.X1, 0.004f, r.Z1), new Vector3(r.X1, 0.004f, r.Z0));
-            mb.Box("ceiling", new Vector3(r.X0, r.Ceil, r.Z0), new Vector3(r.X1, r.Ceil + 0.2f, r.Z1));
+            mb.Box(CeilingOf(r.P.Interior), new Vector3(r.X0, r.Ceil, r.Z0), new Vector3(r.X1, r.Ceil + 0.2f, r.Z1));
             mb.QuadFacing(wall, new Vector3(r.X0 + 0.01f, 0, r.Z0), new Vector3(r.X0 + 0.01f, r.Ceil, r.Z0), new Vector3(r.X0 + 0.01f, r.Ceil, r.Z1), new Vector3(r.X0 + 0.01f, 0, r.Z1), Vector3.right);
             mb.QuadFacing(wall, new Vector3(r.X1 - 0.01f, 0, r.Z0), new Vector3(r.X1 - 0.01f, r.Ceil, r.Z0), new Vector3(r.X1 - 0.01f, r.Ceil, r.Z1), new Vector3(r.X1 - 0.01f, 0, r.Z1), Vector3.left);
             mb.QuadFacing(wall, new Vector3(r.X0, 0, r.Z0 + 0.01f), new Vector3(r.X0, r.Ceil, r.Z0 + 0.01f), new Vector3(r.X1, r.Ceil, r.Z0 + 0.01f), new Vector3(r.X1, 0, r.Z0 + 0.01f), Vector3.forward);
@@ -78,7 +90,7 @@ namespace NovemberForever.Town
                 case "care_home": CareHome(r); break;
                 default: return false;
             }
-            CeilingLights(r.Mb, r.X0, r.X1, r.Z0, r.Z1, r.Ceil);
+            if (!r.OwnLights) CeilingLights(r.Mb, r.X0, r.X1, r.Z0, r.Z1, r.Ceil);
             return true;
         }
 
@@ -120,58 +132,447 @@ namespace NovemberForever.Town
         /// <summary>True where x is in front of the back door, which nothing may stand against.</summary>
         static bool NearBackDoor(Room r, float x, float clear = 1.15f) { return r.P.HasBackDoor && Mathf.Abs(x - r.P.BackDoor) < clear; }
 
+        // ---- Shared fittings: the front windows' sills, cast-iron radiators, windows in the back wall ----
+
+        /// <summary>The shop windows in the front wall, inside: the same bays and glass as BuildingBuilder's front (x0, x1, top).</summary>
+        static List<Vector3> FrontGlass(Room r)
+        {
+            var list = new List<Vector3>();
+            int bays = Mathf.Max(2, Mathf.RoundToInt(r.P.Width / 3.4f));
+            float half = r.P.Width / bays * 0.5f - 0.35f;
+            foreach (var w in _windowBays) list.Add(new Vector3(w.x - half, w.x + half, w.y));
+            return list;
+        }
+
+        /// <summary>A deep painted sill under each front window, at the outside's sill height (0.7 m), and the reveal either side.</summary>
+        static void WindowSills(Room r)
+        {
+            foreach (var w in FrontGlass(r))
+            {
+                r.Box("trim", w.x - 0.06f, 0.64f, r.Z1 - 0.16f, w.y + 0.06f, 0.7f, r.Z1 + 0.01f);
+                r.Box("trim_dark", w.x - 0.06f, 0.56f, r.Z1 - 0.03f, w.y + 0.06f, 0.64f, r.Z1 + 0.01f);
+                r.Box("trim", w.x - 0.08f, 0.7f, r.Z1 - 0.05f, w.x, w.z, r.Z1 + 0.01f);
+                r.Box("trim", w.y, 0.7f, r.Z1 - 0.05f, w.y + 0.08f, w.z, r.Z1 + 0.01f);
+                r.Box("trim", w.x - 0.08f, w.z, r.Z1 - 0.05f, w.y + 0.08f, w.z + 0.08f, r.Z1 + 0.01f);
+            }
+        }
+
+        /// <summary>A cast-iron column radiator standing on its feet against a wall that runs along x, with its pipe down into the floor.</summary>
+        static void Radiator(Room r, float x0, float x1, float zWall, float dir, string mat = "metal")
+        {
+            float z0 = zWall + dir * 0.05f, z1 = zWall + dir * 0.2f;
+            for (float x = x0; x < x1 - 0.04f; x += 0.075f)
+                r.Box(mat, x, 0.12f, Mathf.Min(z0, z1), x + 0.05f, 0.58f, Mathf.Max(z0, z1));
+            r.Box(mat, x0, 0.16f, Mathf.Min(z0, z1) + 0.04f, x1, 0.22f, Mathf.Max(z0, z1) - 0.04f);
+            r.Box(mat, x0, 0.5f, Mathf.Min(z0, z1) + 0.04f, x1, 0.56f, Mathf.Max(z0, z1) - 0.04f);
+            r.Box("metal_dark", x0 - 0.08f, 0, (z0 + z1) * 0.5f - 0.02f, x0 - 0.04f, 0.3f, (z0 + z1) * 0.5f + 0.02f);
+            r.Box("metal_dark", x0 - 0.08f, 0.26f, (z0 + z1) * 0.5f - 0.02f, x0, 0.3f, (z0 + z1) * 0.5f + 0.02f);
+        }
+
+        /// <summary>
+        /// The ground floor windows in the back wall of a place whose inside has been planned, as x0, x1 (building x),
+        /// sill and head. The outside (TownWild's back dressing) draws these instead of rolling its own, so the two agree.
+        /// Null for places that leave their backs to the dice.
+        /// </summary>
+        public static List<Vector4> BackGlass(BuildingPlan p)
+        {
+            if (p == null || !p.Enterable) return null;
+            switch (p.Interior)
+            {
+                case "laundromat":
+                {
+                    // One window in the service corridor, on the far side of the door from the dryer vents.
+                    float side = p.BackDoor > 0f ? -1f : 1f, x = p.BackDoor - side * 3.1f;
+                    return new List<Vector4> { new Vector4(x - 0.5f, x + 0.5f, 1.0f, 2.2f) };
+                }
+                case "hardware":
+                {
+                    // One in the stockroom, past the end of the lumber rack outside, over Arnie's desk.
+                    float side = p.BackDoor > 0f ? -1f : 1f, hw = p.Width * 0.5f;
+                    float x = Mathf.Clamp(p.BackDoor + side * 9.3f, -hw + 1.2f, hw - 1.2f);
+                    return new List<Vector4> { new Vector4(x - 0.55f, x + 0.55f, 1.4f, 2.4f) };
+                }
+            }
+            return null;
+        }
+
+        /// <summary>Where the Wash-O-Mat's dryer vents come out through the back wall (building x), used inside and out.</summary>
+        public static float[] DryerVents(BuildingPlan p)
+        {
+            var list = new List<float>();
+            float side = p.BackDoor > 0f ? -1f : 1f;
+            for (int i = 0; i < 4; i++)
+            {
+                float x = p.BackDoor + side * (1.6f + i * 0.9f);
+                if (Mathf.Abs(x) > p.Width * 0.5f - 0.5f) break;
+                list.Add(x);
+            }
+            return list.ToArray();
+        }
+
+        /// <summary>The back windows from inside: glass, frame, a sill, and a window fitting for the daylight.</summary>
+        static void BackWindows(Room r)
+        {
+            var glass = BackGlass(r.P);
+            if (glass == null) return;
+            float z = r.Z0 + 0.012f;
+            foreach (var w in glass)
+            {
+                r.Mb.QuadFacing("glass", new Vector3(w.x, w.z, z), new Vector3(w.y, w.z, z), new Vector3(w.y, w.w, z), new Vector3(w.x, w.w, z), Vector3.forward);
+                r.Box("trim_dark", w.x - 0.06f, w.z, r.Z0, w.x, w.w, r.Z0 + 0.06f);
+                r.Box("trim_dark", w.y, w.z, r.Z0, w.y + 0.06f, w.w, r.Z0 + 0.06f);
+                r.Box("trim_dark", w.x - 0.06f, w.w, r.Z0, w.y + 0.06f, w.w + 0.07f, r.Z0 + 0.06f);
+                r.Box("trim", w.x - 0.1f, w.z - 0.05f, r.Z0, w.y + 0.1f, w.z, r.Z0 + 0.14f);
+                r.Box("metal_dark", w.x, (w.z + w.w) * 0.5f - 0.02f, r.Z0 + 0.01f, w.y, (w.z + w.w) * 0.5f + 0.02f, r.Z0 + 0.04f);
+                r.Light("window", (w.x + w.y) * 0.5f, w.w - 0.25f, r.Z0 + 0.15f, 0f);
+            }
+        }
+
+        /// <summary>A troffer: a recessed fluorescent panel in a tile ceiling, lit or dead.</summary>
+        static void Troffer(Room r, float x, float z, float y, bool lit, bool alongX = false)
+        {
+            float hx = alongX ? 0.6f : 0.3f, hz = alongX ? 0.3f : 0.6f;
+            r.Box("metal", x - hx - 0.03f, y - 0.03f, z - hz - 0.03f, x + hx + 0.03f, y + 0.005f, z + hz + 0.03f);
+            r.Box(lit ? "light" : "plain_dark", x - hx, y - 0.035f, z - hz, x + hx, y - 0.025f, z + hz);
+            if (lit) r.Light("ceiling", x, y - 0.1f, z);
+        }
+
+        /// <summary>
+        /// The stair to the rooms upstairs, which has its own street door (the shop's second door): a full-height stud
+        /// wall beside that door from the front back to zBack, the flight rising toward the back along the outside wall,
+        /// and a cupboard under its high end, opened from behind (its door and a fuse board on the hall's back wall).
+        /// Nobody walks it yet. Returns the x of the hall's wall, the shop's new edge.
+        /// </summary>
+        static float StairHall(Room r, float doorX, float zBack)
+        {
+            bool east = doorX > r.MidX;
+            float s = east ? 1f : -1f, edge = doorX - s * (DoorWidth * 0.5f + 0.25f), outer = east ? r.X1 : r.X0;
+            float lo = Mathf.Min(edge, outer), hi = Mathf.Max(edge, outer);
+            r.Box("partition", edge - 0.05f, 0, zBack, edge + 0.05f, r.Ceil, r.Z1);
+            r.Box("trim_dark", edge - s * 0.08f - 0.015f, 0, zBack, edge - s * 0.065f + 0.015f, 0.1f, r.Z1);
+            r.Box("partition", lo - 0.05f, 0, zBack - 0.1f, hi + 0.05f, r.Ceil, zBack);
+            r.Box("trim_dark", lo, 0, zBack - 0.13f, hi, 0.1f, zBack - 0.1f);
+            float sx0 = east ? Mathf.Max(edge + 0.2f, r.X1 - 1.0f) : r.X0, sx1 = east ? r.X1 : Mathf.Min(edge - 0.2f, r.X0 + 1.0f);
+            for (int i = 0; i < Mathf.CeilToInt(r.Ceil / Rise); i++)
+            {
+                float z = r.Z1 - 1.5f - i * Run;
+                if (z - Run < zBack) break;
+                r.Box("wood", sx0, 0, z - Run, sx1, (i + 1) * Rise, z);
+            }
+            float cupX = (edge + outer) * 0.5f, zf = zBack - 0.105f;
+            r.Mb.PanelBack("door_flat", cupX - 0.36f, cupX + 0.36f, 0, 1.95f, zf);
+            r.Box("trim_dark", cupX - 0.42f, 0, zBack - 0.13f, cupX - 0.36f, 2.0f, zBack - 0.1f);
+            r.Box("trim_dark", cupX + 0.36f, 0, zBack - 0.13f, cupX + 0.42f, 2.0f, zBack - 0.1f);
+            r.Box("trim_dark", cupX - 0.42f, 1.95f, zBack - 0.13f, cupX + 0.42f, 2.0f, zBack - 0.1f);
+            float fx = outer - s * 0.5f;
+            r.Box("metal_dark", fx - 0.25f, 1.3f, zBack - 0.22f, fx + 0.25f, 2.0f, zBack - 0.1f);
+            return edge;
+        }
+
         // ---- Wash-O-Mat ----
+        // A 1920s brick shop with rooms over it, turned into a laundromat in the seventies. The conversion built the
+        // dryers into a stud bulkhead across the back with a service corridor behind it, ran the ducts out through the
+        // back wall, hung a tile ceiling under the old plaster and laid lino over the boards of the public floor only.
+        // The stair to the room upstairs (Riley's) has its own street door and is boxed in along the east side.
+        // See Docs/Architecture/laundromat/reading.md.
 
         static void Laundromat(Room r)
         {
-            float zFront = r.Z1 - 2.6f;
-            // Washers down the west wall, dryers across the back.
-            for (float z = r.Z0 + 1.6f; z < zFront; z += 0.82f) r.Prop("washer", r.X0 + 0.45f, z, 90);
-            for (float x = r.X0 + 1.9f; x < r.X1 - 2.2f; x += 1.02f) if (!NearBackDoor(r, x)) r.Prop("dryer", x, r.Z0 + 0.5f, 0);
-            r.Prop("vending", r.X1 - 0.5f, r.Z0 + 1.0f, 270);
-            // Folding table down the middle.
-            float tx = r.MidX - 0.3f, tz0 = r.Z0 + 3.2f, tz1 = Mathf.Min(tz0 + 3.0f, zFront - 0.6f);
-            r.Box("counter_top", tx - 0.42f, 0.86f, tz0, tx + 0.42f, 0.9f, tz1);
-            foreach (float z in new[] { tz0 + 0.1f, tz1 - 0.16f })
-                foreach (float x in new[] { tx - 0.38f, tx + 0.32f }) r.Box("steel", x, 0, z, x + 0.06f, 0.86f, z + 0.06f);
-            r.Prop("laundry_cart", tx + 1.2f, tz0 + 0.4f, 20);
-            r.Prop("laundry_cart", r.X0 + 1.7f, zFront + 0.6f, 100);
-            // Chairs along the east wall, and the notice board over them.
-            float cz = Mathf.Clamp(r.MidZ + 0.6f, r.Z0 + 3.5f, r.Z1 - 2.6f);
-            r.Prop("waiting_chairs", r.X1 - 0.45f, cz, 270);
-            r.Mb.PanelSide("poster_notice", r.X1 - 0.02f, cz - 0.6f, cz + 0.6f, 1.3f, 2.2f, false);
-            r.Mb.PanelSide("poster_prices", r.X0 + 0.02f, zFront + 0.5f, zFront + 1.5f, 1.3f, 2.1f, true);
-            r.Anchor(r.P.Id, tx + 1.3f, tz1 + 0.4f, 270);
-            r.Anchor(r.P.Id + "_machines", r.X0 + 1.5f, r.Z0 + 3.0f, 270);
-            r.Anchor(r.P.Id + "_table", tx - 1.1f, (tz0 + tz1) * 0.5f, 90);
-            r.Anchor(r.P.Id + "_chairs", r.X1 - 1.4f, cz, 90);
+            var p = r.P;
+            r.OwnLights = true;
+            // ---- The plan: the boxed stair, the dryer bulkhead and the corridor behind it ----
+            float hallX = r.X1 + 0.05f;
+            float zCor = r.Z0 + 1.2f, zBulk = zCor + 0.8f;        // corridor's front wall (dryer backs), bulkhead face (dryer fronts)
+            float drop = Mathf.Min(2.85f, r.Ceil - 0.35f);          // the seventies tile ceiling, under the old plaster
+            float bx = p.HasBackDoor ? p.BackDoor : r.MidX;           // the doorway through the bulkhead lines up with the back door
+            float laundX1 = hallX - 0.05f;
+
+            if (p.Doors.Count > 1 && p.Doors[1] > r.MidX) hallX = StairHall(r, p.Doors[1], zCor);
+            laundX1 = hallX - 0.05f;
+
+            // The bulkhead: dryers set into it in a row, the doorway to the corridor in front of the back door, a
+            // plywood blank where one dryer was taken out and never replaced, and the stud wall above up to the plaster.
+            var dryers = new List<float>();
+            float dw = 0.92f;
+            for (float x = r.X0 + 0.9f + dw * 0.5f; x + dw * 0.5f < laundX1 - 0.05f; x += dw)
+                if (Mathf.Abs(x - bx) > 0.55f + dw * 0.5f) dryers.Add(x);
+            int blank = dryers.Count - 1;
+            for (int i = 0; i < dryers.Count; i++)
+            {
+                float x = dryers[i];
+                if (i == blank)
+                {
+                    r.Box("plywood_grey", x - dw * 0.5f, 0, zCor, x + dw * 0.5f, 1.95f, zBulk - 0.02f);
+                    r.Box("trim_dark", x - dw * 0.5f, 1.95f, zBulk - 0.04f, x + dw * 0.5f, 2.0f, zBulk);
+                }
+                else r.Prop("dryer", x, zCor + 0.4f, 0);
+            }
+            // Solid stud wall wherever there is no dryer and no doorway; over the dryers and the doorway, up to the plaster.
+            float dl = bx - 0.55f, dr = bx + 0.55f, head = 2.15f;
+            var taken = new List<Vector2> { new Vector2(dl, dr) };
+            foreach (float x in dryers) taken.Add(new Vector2(x - dw * 0.5f, x + dw * 0.5f));
+            taken.Sort((u, v) => u.x.CompareTo(v.x));
+            float at = r.X0;
+            foreach (var t in taken)
+            {
+                if (t.x > at + 0.005f) r.Box("partition", at, 0, zCor, t.x, r.Ceil, zBulk);
+                at = Mathf.Max(at, t.y);
+            }
+            if (laundX1 > at + 0.005f) r.Box("partition", at, 0, zCor, laundX1, r.Ceil, zBulk);
+            foreach (float x in dryers) r.Box("partition", x - dw * 0.5f, 1.95f, zCor, x + dw * 0.5f, r.Ceil, zBulk);
+            r.Box("partition", dl, head, zCor, dr, r.Ceil, zBulk);
+            r.Box("trim_dark", r.X0, 1.95f, zBulk, dl - 0.06f, 2.02f, zBulk + 0.03f);
+            r.Box("trim_dark", dr + 0.06f, 1.95f, zBulk, laundX1, 2.02f, zBulk + 0.03f);
+            r.Box("trim_dark", dl - 0.06f, 0, zBulk, dl, head, zBulk + 0.04f);
+            r.Box("trim_dark", dr, 0, zBulk, dr + 0.06f, head, zBulk + 0.04f);
+            r.Box("trim_dark", dl - 0.06f, head, zBulk, dr + 0.06f, head + 0.06f, zBulk + 0.04f);
+            // Hinges left on the doorway's jamb: its door came off years ago.
+            r.Box("metal_dark", dr - 0.01f, 0.4f, zBulk - 0.06f, dr + 0.02f, 0.52f, zBulk - 0.02f);
+            r.Box("metal_dark", dr - 0.01f, 1.7f, zBulk - 0.06f, dr + 0.02f, 1.82f, zBulk - 0.02f);
+
+            // ---- The corridor behind: bare boards, bare brick, the ducts, the water heater and the mop sink ----
+            r.Mb.Quad("floorboards", new Vector3(r.X0, 0.007f, r.Z0), new Vector3(r.X0, 0.007f, zCor), new Vector3(r.X1, 0.007f, zCor), new Vector3(r.X1, 0.007f, r.Z0));
+            r.Mb.PanelFront("brick_red", r.X0, r.X1, 0, r.Ceil, r.Z0 + 0.011f, (r.X1 - r.X0) / 3f, r.Ceil / 3f);
+            r.Mb.PanelFront("wear_base", r.X0, r.X1, 0, 1.1f, r.Z0 + 0.013f, (r.X1 - r.X0) / 4f);
+            BackWindows(r);
+            float[] vents = DryerVents(p);
+            float hz = r.Z0 + 0.22f, hy = 2.42f;
+            if (vents.Length > 0)
+            {
+                float hx0 = vents[0], hx1 = vents[0];
+                foreach (float x in dryers) { hx0 = Mathf.Min(hx0, x); hx1 = Mathf.Max(hx1, x); }
+                foreach (float x in vents) { hx0 = Mathf.Min(hx0, x); hx1 = Mathf.Max(hx1, x); }
+                r.Box("metal", hx0 - 0.13f, hy, hz - 0.13f, hx1 + 0.13f, hy + 0.26f, hz + 0.13f);
+                foreach (float x in vents) r.Box("metal", x - 0.11f, hy + 0.02f, r.Z0, x + 0.11f, hy + 0.24f, hz);
+                for (int i = 0; i < dryers.Count; i++)
+                    if (i != blank) r.Mb.Beam("metal", new Vector3(dryers[i], 1.75f, zCor - 0.08f), new Vector3(dryers[i], hy + 0.1f, hz + 0.1f), 0.12f);
+                // Lint caught in the joints, and the duct taped where it split.
+                r.Box("metal_dark", hx0 + 1.1f, hy - 0.01f, hz - 0.14f, hx0 + 1.25f, hy + 0.27f, hz + 0.14f);
+            }
+            // East end, behind the stair: the water heater on its stand, its flue up into the ceiling, the mop sink.
+            float eh = r.X1 - 0.45f;
+            r.Box("concrete", eh - 0.4f, 0, r.Z0 + 0.05f, eh + 0.4f, 0.12f, r.Z0 + 0.85f);
+            r.Mb.Prism("metal", new Vector3(eh, 0.12f, r.Z0 + 0.45f), 0.32f, 1.5f, 8);
+            r.Mb.Prism("metal_dark", new Vector3(eh, 1.62f, r.Z0 + 0.45f), 0.1f, r.Ceil - 1.62f, 6);
+            r.Box("metal_dark", eh - 0.5f, 1.2f, r.Z0 + 0.05f, eh - 0.46f, r.Ceil, r.Z0 + 0.09f);
+            r.Box("metal_dark", eh - 0.6f, 1.0f, r.Z0 + 0.05f, eh - 0.56f, r.Ceil, r.Z0 + 0.09f);
+            float ms = eh - 1.25f;
+            r.Box("concrete", ms - 0.4f, 0, r.Z0 + 0.02f, ms + 0.4f, 0.3f, r.Z0 + 0.62f);
+            r.Box("concrete_floor", ms - 0.32f, 0.3f, r.Z0 + 0.08f, ms + 0.32f, 0.31f, r.Z0 + 0.56f);
+            r.Box("metal", ms - 0.15f, 0.9f, r.Z0 + 0.02f, ms + 0.15f, 0.96f, r.Z0 + 0.14f);
+            r.Box("metal_dark", ms - 0.02f, 0.96f, r.Z0 + 0.02f, ms + 0.02f, r.Ceil, r.Z0 + 0.06f);
+            // West end: a shelf of soap and bleach for the machines, and the lint bins.
+            r.Box("wood", r.X0 + 0.05f, 1.5f, r.Z0 + 0.02f, r.X0 + 1.6f, 1.53f, r.Z0 + 0.32f);
+            r.Box("wood", r.X0 + 0.05f, 0.9f, r.Z0 + 0.02f, r.X0 + 1.6f, 0.93f, r.Z0 + 0.32f);
+            r.Mb.Prism("metal_green", new Vector3(r.X0 + 2.0f, 0, r.Z0 + 0.35f), 0.25f, 0.65f, 8);
+            r.Light("pendant", bx - 1.6f, 2.6f, (r.Z0 + zCor) * 0.5f);
+            r.Box("metal_dark", bx - 1.62f, 2.65f, (r.Z0 + zCor) * 0.5f - 0.02f, bx - 1.58f, r.Ceil, (r.Z0 + zCor) * 0.5f + 0.02f);
+            r.Box("light", bx - 1.66f, 2.6f, (r.Z0 + zCor) * 0.5f - 0.04f, bx - 1.54f, 2.65f, (r.Z0 + zCor) * 0.5f + 0.04f);
+
+            // ---- The public floor ----
+            // The dropped ceiling, with one tile gone (the plaster and joists dark above it) and two stained where the
+            // bathroom upstairs leaks. Troffers in the tiles, one of them dead.
+            float hole0 = laundX1 - 0.9f, hole1 = hole0 + 0.6f, holeZ0 = r.Z1 - 2.6f, holeZ1 = holeZ0 + 1.2f;
+            r.Box("ceiling", r.X0, drop, zBulk, laundX1, drop + 0.04f, holeZ0);
+            r.Box("ceiling", r.X0, drop, holeZ1, laundX1, drop + 0.04f, r.Z1);
+            r.Box("ceiling", r.X0, drop, holeZ0, hole0, drop + 0.04f, holeZ1);
+            r.Box("ceiling", hole1, drop, holeZ0, laundX1, drop + 0.04f, holeZ1);
+            r.Box("plain_dark", hole0, r.Ceil - 0.02f, holeZ0, hole1, r.Ceil, holeZ1);
+            r.Box("wood", hole0 + 0.1f, r.Ceil - 0.2f, holeZ0 - 0.5f, hole0 + 0.16f, r.Ceil, holeZ1 + 0.5f);
+            for (float x = r.X0 + 0.6f; x < laundX1; x += 0.6f) r.Box("metal", x - 0.012f, drop - 0.012f, zBulk, x + 0.012f, drop, r.Z1);
+            for (float z = r.Z1 - 1.2f; z > zBulk; z -= 1.2f) r.Box("metal", r.X0, drop - 0.012f, z - 0.012f, laundX1, drop, z + 0.012f);
+            r.Mb.QuadFacing("wear_base", new Vector3(laundX1 - 1.4f, drop - 0.015f, r.MidZ - 1.6f), new Vector3(laundX1 - 0.2f, drop - 0.015f, r.MidZ - 1.6f), new Vector3(laundX1 - 0.2f, drop - 0.015f, r.MidZ), new Vector3(laundX1 - 1.4f, drop - 0.015f, r.MidZ), Vector3.down);
+            r.Mb.QuadFacing("wear_streak", new Vector3(hole0 - 0.6f, drop - 0.015f, holeZ0 - 0.6f), new Vector3(hole1 + 0.3f, drop - 0.015f, holeZ0 - 0.6f), new Vector3(hole1 + 0.3f, drop - 0.015f, holeZ1 + 0.2f), new Vector3(hole0 - 0.6f, drop - 0.015f, holeZ1 + 0.2f), Vector3.down);
+            float span = laundX1 - r.X0;
+            float[] tx = { r.X0 + span * 0.2f, r.X0 + span * 0.5f, r.X0 + span * 0.8f };
+            float[] tz = { zBulk + 1.5f, r.Z1 - 2.2f };
+            for (int i = 0; i < 3; i++)
+                for (int j = 0; j < 2; j++)
+                    Troffer(r, Mathf.Round(tx[i] / 0.6f) * 0.6f + 0.3f, tz[j], drop, !(i == 2 && j == 0) && !(i == 0 && j == 1));
+            // A conduit run across the tiles to the sign, added later than the ceiling.
+            r.Box("metal_dark", r.MidX - 0.02f, drop - 0.04f, r.Z1 - 0.6f, laundX1, drop - 0.01f, r.Z1 - 0.57f);
+
+            // The lino stops at the bulkhead; at the door it is worn through to the boards it was laid over.
+            float dx = r.Door;
+            r.Mb.Quad("floorboards", new Vector3(dx - 0.55f, 0.006f, r.Z1 - 1.3f), new Vector3(dx - 0.35f, 0.006f, r.Z1 - 0.05f), new Vector3(dx + 0.5f, 0.006f, r.Z1 - 0.05f), new Vector3(dx + 0.3f, 0.006f, r.Z1 - 1.1f));
+            r.Box("metal", r.X0, 0, zBulk + 0.0f, laundX1, 0.012f, zBulk + 0.05f);
+            WindowSills(r);
+            // The old steam radiator under the east window, cold since the dryers started heating the place.
+            foreach (var w in FrontGlass(r))
+                if (w.x > dx) { Radiator(r, w.x + 0.3f, Mathf.Min(w.y - 0.3f, w.x + 1.5f), r.Z1, -1f); break; }
+
+            // Washers down the west wall, stopping short of the front window.
+            float wz0 = zBulk + 0.42f;
+            for (float z = wz0; z < r.Z1 - 2.5f; z += 0.82f) r.Prop("washer", r.X0 + 0.4f, z, 90);
+            // The island: two rows back to back on a curb, the supply and drain chase between them.
+            float ix1 = Mathf.Min(dx - 0.25f, r.X0 + 4.1f), ix0 = ix1 - 1.85f, iz0 = zBulk + 1.35f, iz1 = r.Z1 - 2.85f;
+            r.Box("concrete", ix0, 0, iz0, ix1, 0.1f, iz1);
+            float cm = (ix0 + ix1) * 0.5f;
+            r.Box("metal_dark", cm - 0.15f, 0.1f, iz0 + 0.05f, cm + 0.15f, 1.3f, iz1 - 0.05f);
+            r.Box("metal", cm - 0.17f, 1.3f, iz0 + 0.03f, cm + 0.17f, 1.34f, iz1 - 0.03f);
+            for (float z = iz0 + 0.42f; z < iz1 - 0.3f; z += 0.82f)
+            {
+                r.Prop("washer", ix0 + 0.4f, z, 270, 0.1f);
+                r.Prop("washer", ix1 - 0.4f, z, 90, 0.1f);
+            }
+            // The folding counter, built in: a cabinet base with a laminate top, opposite the island.
+            float fx0 = bx + 0.45f, fx1 = fx0 + 0.85f, fz0 = iz0, fz1 = iz1 - 0.2f;
+            if (fx1 > laundX1 - 1.9f) { fx1 = laundX1 - 1.9f; fx0 = fx1 - 0.85f; }
+            Counter(r, fx0, fz0, fx1, fz1, "counter");
+            r.Box("counter_top", fx0, 0.92f, fz0, fx1, 0.95f, fz1);
+            // Chairs and vending along the stair's wall; the change machine set into it by the front.
+            float cz = (fz0 + fz1) * 0.5f;
+            r.Prop("waiting_chairs", laundX1 - 0.33f, cz, 270);
+            r.Prop("vending", laundX1 - 0.45f, zBulk + 0.6f, 270);
+            r.Box("metal", laundX1 - 0.3f, 0.9f, r.Z1 - 2.2f, laundX1, 1.6f, r.Z1 - 1.75f);
+            r.Box("metal_dark", laundX1 - 0.31f, 1.2f, r.Z1 - 2.1f, laundX1 - 0.3f, 1.45f, r.Z1 - 1.85f);
+            r.Mb.PanelSide("poster_notice", laundX1 - 0.01f, cz - 0.7f, cz + 0.7f, 1.25f, 2.2f, false);
+            r.Mb.PanelSide("poster_prices", r.X0 + 0.01f, r.Z1 - 2.3f, r.Z1 - 1.3f, 1.3f, 2.1f, true);
+            r.Box("wood", laundX1 - 0.04f, 2.35f, r.Z1 - 1.4f, laundX1, 2.6f, r.Z1 - 1.15f);         // the clock
+            // People wait with their backs to the street, on a bench under the west window.
+            foreach (var w in FrontGlass(r))
+                if (w.y < dx) { r.Prop("waiting_chairs", (w.x + w.y) * 0.5f, r.Z1 - 0.55f, 180); break; }
+            r.Prop("payphone", r.X0 + 0.15f, r.Z1 - 2.0f, 90);
+            r.Prop("laundry_cart", ix1 + 0.75f, iz1 + 0.55f, 15);
+            r.Prop("laundry_cart", r.X0 + 1.5f, wz0 + 0.2f, 80);
+
+            r.Anchor(p.Id, ix1 + 0.6f, (iz0 + iz1) * 0.5f, 270);
+            r.Anchor(p.Id + "_machines", r.X0 + 1.55f, (wz0 + r.Z1 - 2.5f) * 0.5f, 270);
+            r.Anchor(p.Id + "_table", fx0 - 0.55f, cz + 0.5f, 90);
+            r.Anchor(p.Id + "_chairs", laundX1 - 1.25f, cz, 90);
         }
 
         // ---- Kessler's Hardware ----
+        // A 1920s hardware store that three Kesslers have kept much as they found it: one long room, a counter down
+        // the east side with the wall of drawers and shelves behind it to the ceiling and a rolling ladder on a rail,
+        // gondolas down the middle, display platforms in the windows, the stove. The seventies put up a panelled stud
+        // partition for a stockroom at the back and hung fluorescent strips on chains under the old pendants. The
+        // stair to Chloe's flat, with its own street door, is boxed in along the west side.
+        // See Docs/Architecture/hardware/reading.md.
 
         static void Hardware(Room r)
         {
-            // Back room behind a partition, open at the east end.
-            float zk = r.Z0 + 3.3f, px1 = r.X1 - 1.5f;
-            r.Box("wall_inside", r.X0, 0, zk - 0.07f, px1, r.Ceil, zk + 0.07f);
-            r.Prop("crates", r.X0 + 0.9f, r.Z0 + 0.8f, 0);
-            r.Prop("pallets", r.X0 + 2.5f, r.Z0 + 0.8f, 0);
-            // Counter along the east wall by the door, the till on it.
-            float cx = r.X1 - 1.9f, cz0 = r.Z1 - 4.6f, cz1 = r.Z1 - 1.6f;
-            Counter(r, cx - 0.3f, cz0, cx + 0.3f, cz1, "wood");
-            r.Prop("register", cx, cz1 - 0.6f, 270, 1.05f);
-            r.Mb.PanelSide("shelf_hardware", r.X1 - 0.02f, cz0 - 0.2f, cz1 + 0.4f, 0.9f, 2.2f, false, 2f);
-            r.Anchor(r.P.Id, cx + 1.1f, (cz0 + cz1) * 0.5f, 270);
-            r.Anchor(r.P.Id + "_counter", cx - 1.1f, (cz0 + cz1) * 0.5f, 90);
-            // Aisles of shelving, running front to back.
-            for (float x = r.X0 + 2.3f; x < cx - 2.6f; x += 2.5f)
+            var p = r.P;
+            r.OwnLights = true;
+            float zk = r.Z0 + 4.0f, dx = r.Door;
+            float shopX0 = r.X0;
+            if (p.Doors.Count > 1 && p.Doors[1] < r.MidX) shopX0 = StairHall(r, p.Doors[1], zk + 0.07f) + 0.05f;
+
+            // ---- The stockroom partition: panelled studwork, its door behind the counter ----
+            float sd0 = r.X1 - 1.65f, sd1 = sd0 + 1.0f, head = 2.2f;
+            r.Box("panelling", shopX0, 0, zk - 0.07f, sd0, r.Ceil, zk + 0.07f);
+            r.Box("panelling", sd1, 0, zk - 0.07f, r.X1, r.Ceil, zk + 0.07f);
+            r.Box("panelling", sd0, head, zk - 0.07f, sd1, r.Ceil, zk + 0.07f);
+            r.Box("trim_dark", sd0 - 0.07f, 0, zk + 0.07f, sd0, head + 0.07f, zk + 0.1f);
+            r.Box("trim_dark", sd1, 0, zk + 0.07f, sd1 + 0.07f, head + 0.07f, zk + 0.1f);
+            r.Box("trim_dark", sd0 - 0.07f, head, zk + 0.07f, sd1 + 0.07f, head + 0.07f, zk + 0.1f);
+            r.Box("trim_dark", shopX0, 0, zk + 0.07f, r.X1, 0.1f, zk + 0.1f);
+            r.HangDoor((sd0 + sd1) * 0.5f, zk, 0, sd1 - sd0, head);
+            // The partition stops at the ceiling's cornice; above the old plaster the line of the original back shows.
+            r.Box("trim", shopX0, r.Ceil - 0.12f, zk + 0.07f, r.X1, r.Ceil, zk + 0.16f);
+
+            // ---- The counter, and the wall of drawers and shelves behind it ----
+            float cx0 = r.X1 - 2.15f, cx1 = cx0 + 0.65f, cz0 = zk + 1.15f, cz1 = r.Z1 - 1.95f;
+            r.Box("wood", cx0, 0, cz0, cx1, 1.0f, cz1);
+            r.Box("trim_dark", cx0 - 0.03f, 0, cz0, cx0, 0.12f, cz1);
+            for (float z = cz0 + 0.45f; z < cz1 - 0.3f; z += 0.9f) r.Box("trim_dark", cx0 - 0.02f, 0.15f, z - 0.02f, cx0, 0.95f, z + 0.02f);
+            r.Box("counter_top", cx0 - 0.06f, 1.0f, cz0 - 0.04f, cx1 + 0.04f, 1.05f, cz1 + 0.04f);
+            // A brass rule let into the top for cutting chain and rope, and the key machine at the back end.
+            r.Box("metal", cx0 - 0.04f, 1.05f, cz0 + 1.0f, cx0 + 0.02f, 1.052f, cz0 + 2.0f);
+            r.Box("metal_dark", cx0 + 0.15f, 1.05f, cz0 + 0.2f, cx0 + 0.5f, 1.32f, cz0 + 0.55f);
+            r.Prop("register", (cx0 + cx1) * 0.5f, cz1 - 0.6f, 270, 1.05f);
+            WallShelfSide(r, "shelf_hardware", false, zk + 0.15f, r.Z1 - 1.2f, 3.0f);
+            r.Mb.PanelSide("shelf_parts", r.X1 - 0.36f, zk + 0.15f, zk + 2.6f, 0.08f, 1.2f, false);   // the small drawers, low down
+            // The rolling ladder's rail along the shelving, the ladder parked at the front end.
+            r.Box("metal_dark", r.X1 - 0.47f, 2.92f, zk + 0.2f, r.X1 - 0.42f, 2.97f, r.Z1 - 1.25f);
+            float lz = r.Z1 - 1.55f, lx = r.X1 - 0.85f;
+            foreach (float z in new[] { lz - 0.22f, lz + 0.22f }) r.Mb.Beam("wood", new Vector3(lx, 0, z), new Vector3(r.X1 - 0.45f, 2.95f, z), 0.06f);
+            for (int i = 1; i < 10; i++)
             {
-                if (Mathf.Abs(x - r.Door) < 0.9f) x += 0.6f;
-                r.Prop("hardware_shelf", x, zk + 1.9f, 90);
-                r.Prop("hardware_shelf", x, zk + 4.1f, 90);
+                float t = i / 10f, x = Mathf.Lerp(lx, r.X1 - 0.45f, t), y = 2.95f * t;
+                r.Box("wood", x - 0.02f, y - 0.02f, lz - 0.22f, x + 0.02f, y + 0.02f, lz + 0.22f);
             }
-            WallShelfSide(r, "shelf_hardware", true, zk + 0.2f, r.Z1 - 1.0f);
-            r.Mb.PanelFront("shelf_paint", r.X0 + 0.6f, px1 - 1.0f, 0.9f, 2.1f, zk + 0.075f, Mathf.Round((px1 - r.X0 - 1.6f) / 2.4f));
+            // The used tools Jonah buys, on a shelf at the end of the counter, customer side.
+            r.Prop("tool_chest", cx0 - 0.6f, cz0 - 0.45f, 90);
+
+            // ---- The sales floor ----
+            // Display platforms in both windows, at the outside's sill; a gondola run either side of the walk from the door.
+            foreach (var w in FrontGlass(r))
+            {
+                r.Box("wood", w.x, 0, r.Z1 - 0.85f, w.y, 0.5f, r.Z1);
+                r.Box("trim_dark", w.x, 0, r.Z1 - 0.87f, w.y, 0.12f, r.Z1 - 0.85f);
+            }
+            float ga = dx - 1.7f, gb = ga - 2.1f;
+            foreach (float gx in new[] { ga, gb })
+            {
+                if (gx - 0.35f < shopX0 + 1.3f) continue;
+                r.Prop("hardware_shelf", gx, zk + 1.95f, 90);
+                r.Prop("hardware_shelf", gx, zk + 3.95f, 90);
+                r.Box("plain_dark", gx - 0.35f, 2.0f, zk + 1.0f, gx + 0.35f, 2.03f, zk + 4.9f);
+            }
+            // The paint wall: shelves on the stair's partition, the tinting machine at its back end.
+            r.Mb.PanelSide("shelf_paint", shopX0 + 0.305f, zk + 0.6f, r.Z1 - 1.3f, 0.1f, 2.2f, true, Mathf.Round((r.Z1 - 1.9f - zk) / 2.4f));
+            r.Box("trim_dark", shopX0, 0, zk + 0.6f, shopX0 + 0.3f, 2.2f, r.Z1 - 1.3f);
+            r.Box("metal", shopX0 + 0.05f, 0, zk + 0.2f, shopX0 + 0.6f, 1.2f, zk + 0.55f);
+            // The stove, with its flue up through the old ceiling to the chimney, a tin mat under it, and the chair by it.
+            float sx = (dx + cx0) * 0.5f + 0.2f, sz = (cz0 + cz1) * 0.5f - 0.2f;
+            r.Mb.QuadFacing("metal", new Vector3(sx - 0.6f, 0.008f, sz - 0.6f), new Vector3(sx - 0.6f, 0.008f, sz + 0.6f), new Vector3(sx + 0.6f, 0.008f, sz + 0.6f), new Vector3(sx + 0.6f, 0.008f, sz - 0.6f), Vector3.up);
+            r.Mb.Prism("metal_dark", new Vector3(sx, 0.18f, sz), 0.28f, 0.75f, 8);
+            r.Mb.Prism("metal_dark", new Vector3(sx, 0.93f, sz), 0.32f, 0.08f, 8);
+            for (int i = 0; i < 3; i++) r.Box("metal_dark", sx - 0.2f + i * 0.18f, 0, sz - 0.03f, sx - 0.16f + i * 0.18f, 0.2f, sz + 0.03f);
+            r.Mb.Prism("metal_dark", new Vector3(sx, 1.01f, sz), 0.07f, r.Ceil - 1.01f, 6);
+            r.Prop("armchair", sx - 1.05f, sz + 0.1f, 80);
+            // Worn floorboards along the way from the door to the counter.
+            r.Mb.QuadFacing("wear_base", new Vector3(dx - 0.5f, 0.006f, r.Z1 - 0.2f), new Vector3(dx + 0.5f, 0.006f, r.Z1 - 0.2f), new Vector3(cx0 - 0.2f, 0.006f, sz - 0.6f), new Vector3(cx0 - 1.2f, 0.006f, sz - 0.6f), Vector3.up);
+
+            // ---- The ceiling: the original plaster with its cornice, schoolhouse pendants, strips on chains under them ----
+            r.Box("trim", r.X0, r.Ceil - 0.14f, r.Z1 - 0.1f, r.X1, r.Ceil, r.Z1);
+            r.Box("trim", r.X1 - 0.1f, r.Ceil - 0.14f, zk, r.X1, r.Ceil, r.Z1);
+            r.Box("trim", shopX0, r.Ceil - 0.14f, zk, shopX0 + 0.1f, r.Ceil, r.Z1);
+            float midX = (shopX0 + cx0) * 0.5f;
+            float[] pz = { zk + 1.4f, (zk + r.Z1) * 0.5f, r.Z1 - 1.6f };
+            for (int i = 0; i < 3; i++)
+            {
+                float z = pz[i];
+                r.Box("metal_dark", midX - 0.01f, r.Ceil - 0.6f, z - 0.01f, midX + 0.01f, r.Ceil, z + 0.01f);
+                r.Mb.Prism(i == 1 ? "plain_dark" : "light", new Vector3(midX, r.Ceil - 0.85f, z), 0.16f, 0.25f, 8, 0.07f);
+                if (i != 1) r.Light("pendant", midX, r.Ceil - 0.8f, z);
+            }
+            foreach (float x in new[] { (shopX0 + midX) * 0.5f, (midX + cx0) * 0.5f + 0.4f, cx1 + 0.5f })
+            {
+                bool lit = x < cx1;
+                float z0 = zk + 1.2f, z1 = r.Z1 - 1.4f, y = 2.75f;
+                if (x > cx1) { z0 = cz0; z1 = cz1; }
+                r.Box("metal", x - 0.1f, y, z0, x + 0.1f, y + 0.07f, z1);
+                r.Box(lit ? "light" : "plain_dark", x - 0.05f, y - 0.03f, z0 + 0.05f, x + 0.05f, y, z1 - 0.05f);
+                foreach (float z in new[] { z0 + 0.3f, z1 - 0.3f }) r.Box("metal_dark", x - 0.005f, y + 0.07f, z - 0.005f, x + 0.005f, r.Ceil, z + 0.005f);
+                if (lit) r.Light("ceiling", x, y - 0.05f, (z0 + z1) * 0.5f);
+            }
+
+            // ---- The stockroom: racking, cartons, the back door, Arnie's desk under the window ----
+            BackWindows(r);
+            r.Mb.PanelFront("block_inside", r.X0, r.X1, 0, r.Ceil, r.Z0 + 0.011f, (r.X1 - r.X0) / 2.5f, r.Ceil / 2.5f);
+            float bdx = p.HasBackDoor ? p.BackDoor : r.X0 + 1.5f;
+            var glass = BackGlass(p);
+            float wx = glass != null && glass.Count > 0 ? (glass[0].x + glass[0].y) * 0.5f : r.X1 - 2f;
+            float rk0 = bdx + 1.4f, rk1 = wx - 1.4f;
+            if (rk1 > rk0 + 1f)
+            {
+                r.Box("metal_dark", rk0, 0, r.Z0, rk1, 2.4f, r.Z0 + 0.6f);
+                r.Mb.PanelFront("shelf_parts", rk0, rk1, 0.05f, 2.35f, r.Z0 + 0.605f, Mathf.Round((rk1 - rk0) / 2f));
+            }
+            r.Prop("crates", bdx + 1.9f, zk - 0.6f, 10);
+            r.Prop("pallets", r.X0 + 0.8f, r.Z0 + 1.6f, 90);
+            r.Prop("office_desk", wx, r.Z0 + 0.6f, 0);
+            r.Prop("filing_cabinet", wx + 1.2f, r.Z0 + 0.4f, 0);
+            r.Light("ceiling", (r.X0 + r.X1) * 0.5f, 2.9f, (r.Z0 + zk) * 0.5f);
+            r.Box("metal_dark", r.MidX - 0.6f, 2.92f, (r.Z0 + zk) * 0.5f - 0.1f, r.MidX + 0.6f, 3.0f, (r.Z0 + zk) * 0.5f + 0.1f);
+            r.Box("light", r.MidX - 0.55f, 2.89f, (r.Z0 + zk) * 0.5f - 0.04f, r.MidX + 0.55f, 2.92f, (r.Z0 + zk) * 0.5f + 0.04f);
+            foreach (float x in new[] { r.MidX - 0.4f, r.MidX + 0.4f }) r.Box("metal_dark", x - 0.005f, 3.0f, (r.Z0 + zk) * 0.5f - 0.005f, x + 0.005f, r.Ceil, (r.Z0 + zk) * 0.5f + 0.005f);
+
+            r.Anchor(p.Id, cx1 + 0.55f, (cz0 + cz1) * 0.5f, 270);
+            r.Anchor(p.Id + "_counter", cx0 - 0.75f, (cz0 + cz1) * 0.5f + 0.9f, 90);
+            r.Anchor(p.Id + "_back", wx, r.Z0 + 1.45f, 180);
         }
 
         // ---- Corbin County Annex: the counter, the waiting chairs, and the clinic room ----
