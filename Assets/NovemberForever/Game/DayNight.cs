@@ -129,10 +129,18 @@ namespace NovemberForever.Game
             preview = keepPreview;
         }
 
+        /// <summary>False while the town has no power (the ice storm): no street lamps, no lit windows, no room lights.</summary>
+        public bool PowerOn = true;
+        float power = 1f;
+
         void Apply(bool first)
         {
             double minute = Minute();
             var s = daylight.At(minute);
+            // The lights go at once and come back over a second or two, like the real thing.
+            float wantPower = PowerOn ? 1f : 0f;
+            power = first || wantPower < power ? wantPower : Mathf.MoveTowards(power, wantPower, Time.unscaledDeltaTime * 0.7f);
+            if (interiors != null) interiors.PowerOn = PowerOn;
 
             Color fog = Rgb(s.Fog), skyTop = Rgb(s.Sky), ambient = Rgb(s.Ambient);
             RenderSettings.fog = true;
@@ -162,8 +170,8 @@ namespace NovemberForever.Game
             sun.transform.rotation = Quaternion.Euler(s.SunHeight, s.SunHeading + 180f, 0f);
 
             UpdateLamps(minute, first);
-            UpdateRooms(minute, s.Rooms, first);
-            UpdateGlass(s.Windows, s.Rooms);
+            UpdateRooms(minute, s.Rooms * power, first);
+            UpdateGlass(s.Windows * power, s.Rooms * power);
             UpdateDecals(ambient);
         }
 
@@ -244,7 +252,7 @@ namespace NovemberForever.Game
             if (lamps.Count == 0) return;
             foreach (var lamp in lamps)
             {
-                float level = daylight.LampLevel(minute, lamp.Seed);
+                float level = daylight.LampLevel(minute, lamp.Seed) * power;
                 bool changed = first || Mathf.Abs(level - lamp.Level) > 0.002f;
                 lamp.Level = level;
                 if (!changed) continue;
@@ -384,7 +392,7 @@ namespace NovemberForever.Game
             foreach (var g in glass)
             {
                 Color c;
-                if (g.Fitting) c = Color.white * 1.15f;      // a lit tube reads blown-out white, day or night
+                if (g.Fitting) c = Color.white * (1.15f * power);      // a lit tube reads blown-out white, day or night
                 else
                 {
                     // Lit once the evening passes this window's own point, with a short fade.

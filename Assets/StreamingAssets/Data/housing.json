@@ -1,0 +1,91 @@
+{
+  "enabled": true,
+  "notice_after_missed": 1,
+  "evict_after_missed": 2,
+  "notice_days": 14,
+  "notice_time": "09:00",
+  "lockout_time": "10:00",
+
+  "lives": {
+    "tyler": {
+      "rent_due": "deb_rent",
+      "amount": 400,
+      "every_days": 28,
+      "label": "the rent, to Mum",
+      "to": "deb",
+      "time": "21:00",
+      "notice_days": 7,
+      "lockout_not_before_day": 19,
+      "household": ["deb", "cody"],
+      "household_to": "flats_dani_door",
+      "notice": "A second sheet is taped under the first one on the door. Final. {amount} short. Vic Darrow changes the locks on {weekday}, day {day}.",
+      "cleared": "Mum takes both sheets off the door and folds them into her bag. The rent is square.",
+      "evicted": "Brooke Darrow is on the landing with a locksmith and a clipboard. The key does not turn at {home}. Three black bags and Cody's train books are by the stairs.",
+      "on_notice": [
+        { "local": "deb", "trust": -4, "mood": "distracted", "fact": "The final notice went on the door. Tyler's share of the rent is still not there, and I cannot make it up out of nights." }
+      ],
+      "on_cleared": [
+        { "local": "deb", "warmth": 2, "trust": 6, "fact": "Tyler brought the rent up to date and the notice came off the door. He did not make a speech about it." }
+      ],
+      "on_evicted": [
+        { "local": "deb", "warmth": -6, "trust": -15, "mood": "hurt", "fact": "We lost the flat on Garrow Street. Tyler's share was not there and I could not cover it. Cody and I are on Dani's floor." },
+        { "local": "cody", "warmth": -4, "trust": -10, "mood": "hurt", "fact": "We do not live at home any more. Mom says it is not Tyler's fault. I heard her say it twice, which is how I know." },
+        { "local": "dani", "trust": -3, "fact": "Deb and Cody are staying at mine since they lost the Garrow Street flat. Tyler is not. Nobody has said where he is sleeping." }
+      ]
+    }
+  },
+
+  "hosts": {
+    "min_warmth": 62,
+    "min_trust": 55,
+    "welcome_nights": 3,
+    "max_nights": 10,
+    "strain_warmth": 2,
+    "strain_trust": 1,
+    "leave_below_warmth": 48,
+    "cooldown_days": 14,
+    "night_value": 12,
+    "meals": true,
+    "locals": {
+      "marcus": { "min_trust": 48, "max_nights": 14 },
+      "rick": { "max_nights": 4, "meals": false },
+      "dani": { "min_trust": 40, "max_nights": 5, "if": ["housing=evicted"], "says": "Dani has one room and a nursing exam. She looks like she is doing sums." },
+      "vic": { "never": true, "says": "Vic Darrow is the one who changed the locks." },
+      "brooke": { "never": true, "says": "Brooke Darrow writes something on the clipboard." },
+      "hal": { "never": true, "says": "Hal has half a room at Birchwood House, and visiting ends at eight." },
+      "wes": { "never": true, "says": "Wes does not have a door either. He says the overpass is dry on the north side." }
+    }
+  },
+
+  "rooms": [
+    {
+      "id": "wash_o_mat_room",
+      "name": "the room above the Wash-O-Mat",
+      "place": "player_home_door",
+      "amount": 85,
+      "every_days": 7,
+      "deposit": 85,
+      "label": "the week's rent on the room above the Wash-O-Mat",
+      "time": "18:00",
+      "taken": "You take {room}. {amount} in an envelope under the office door. {rent} every {days} days after that. The dryers come up through the floor."
+    }
+  ],
+
+  "wording": {
+    "notice": "A notice to quit is taped to the door. {amount} in rent is owed. The locks change on {weekday}, day {day}.",
+    "cleared": "The rent is paid up. The notice comes off the door.",
+    "evicted": "The locks have been changed at {home}. What was inside is in black bags on the landing.",
+    "host_yes": "{name} says you can stay. {place}.",
+    "host_no": "{name} cannot have you.",
+    "host_household": "{name} has lost the same roof you have.",
+    "host_minor": "{name} is a child. It is not their door to open.",
+    "host_worn": "{name} has already had you once. Not again this soon.",
+    "host_asks_to_go": "{name} says it, kindly and without looking at you: it is time you found somewhere else.",
+    "host_fact": "I told {me} they could sleep at mine for a few nights. They have nowhere else.",
+    "host_gone_fact": "I had {me} at mine for {nights} nights and then I had to ask them to go. I did not like doing it.",
+    "chip_in_fact": "{me} put {amount} toward their keep while staying with me. They did not have to be asked.",
+    "rough": "You sleep at {place}. It is not sleep.",
+    "seen_rough_fact": "{me} was asleep at {place} at {time} on day {day}, in yesterday's clothes. They have nowhere to go.",
+    "room_taken": "You take {room}. {amount} down, and {rent} every {days} days."
+  }
+}

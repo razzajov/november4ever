@@ -194,6 +194,7 @@ namespace NovemberForever.Game
 
             UpdateLife();
             UpdateDoors();
+            UpdateAftermath();
 
             Player.InputEnabled = !Observing && !Typing && !menuOpen && !sleeping && WaitPlace == null && !ListOpen && !PhoneOpen && !MapOpen && payDue == null;
             Player.Coast = Typing;
@@ -225,6 +226,7 @@ namespace NovemberForever.Game
             }
             if (menuOpen) return;
             if (keys.eKey.wasPressedThisFrame && !Typing) Interact();
+            if (keys.fKey.wasPressedThisFrame && !Typing) DoWork();
             if ((keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame) && !Typing) OpenInput();
             if (Partner != null && !Typing && !Waiting)
             {
@@ -286,6 +288,8 @@ namespace NovemberForever.Game
         public void Interact()
         {
             if (Partner != null || Waiting || sleeping) return;
+            // At work the menu comes first: the kitchen is never empty, and the people in it are rows on the menu.
+            if (AtWork()) { OpenPlaceMenu(); return; }
             var near = NearestLocal();
             if (near != null) { BeginConversation(near); return; }
             if (HasPlaceMenu()) { OpenPlaceMenu(); return; }
@@ -446,6 +450,18 @@ namespace NovemberForever.Game
         readonly Dictionary<string, Vector3> standSpots = new Dictionary<string, Vector3>();
         readonly HashSet<string> noStandSpot = new HashSet<string>();
         Roads roads;
+
+        /// <summary>
+        /// A spot in a place that is one local's own: the anchor named "<place>_<local>", such as
+        /// diner_rick at the flat-top. Everyone else at the place stands at the place's anchor.
+        /// </summary>
+        public bool OwnSpot(string placeId, string localId, out Vector3 spot)
+        {
+            spot = Vector3.zero;
+            if (string.IsNullOrEmpty(placeId) || !HasAnchor(placeId + "_" + localId)) return false;
+            spot = AnchorPosition(placeId + "_" + localId);
+            return true;
+        }
 
         /// <summary>
         /// Where a local goes for a place: its own anchor, or the anchor the place names under "at"

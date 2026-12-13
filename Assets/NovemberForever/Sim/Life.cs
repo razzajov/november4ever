@@ -33,6 +33,11 @@ namespace NovemberForever.Sim
 
         /// <summary>Dollars in hand on the first morning, cash and bank together.</summary>
         public double Money;
+        /// <summary>
+        /// The job held now. It starts as the one written in the life file, and it is the one part
+        /// of a life that changes in play: Employment swaps it when another job is taken, and
+        /// keeps the first so it can be gone back to. Null for a life with no work.
+        /// </summary>
         public JobDef Job;
         public List<DueDef> Owed = new List<DueDef>();
         public List<string> Contacts = new List<string>();
@@ -66,6 +71,8 @@ namespace NovemberForever.Sim
         public int Grace = 10;
         /// <summary>One-off changes to a single day's shift.</summary>
         public List<ShiftChange> Changes = new List<ShiftChange>();
+        /// <summary>The file under Data/shiftwork that says what the shift is made of when it is worked by hand. Left out, a shift is only time.</summary>
+        public string ShiftWork;
     }
 
     public class ShiftChange
@@ -281,6 +288,20 @@ namespace NovemberForever.Sim
         public int OutMinute = -1;
         /// <summary>"", "working", "worked", "late", "left_early" or "missed".</summary>
         public string Status = "";
+
+        // The shift worked by hand. Orders are dropped once the shift is over; the counts stay.
+        public List<TicketState> Tickets = new List<TicketState>();
+        public List<ChoreState> Chores = new List<ChoreState>();
+        /// <summary>Orders that went out, by the player's hand or unseen.</summary>
+        public int Served;
+        /// <summary>Orders the player plated themselves.</summary>
+        public int ByHand;
+        public int Late;
+        /// <summary>Orders left so long the boss did them.</summary>
+        public int Covered;
+        public int Burnt;
+        /// <summary>The boss has said something about this shift.</summary>
+        public bool Noticed;
     }
 
     public class EconomyState
