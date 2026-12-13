@@ -100,6 +100,7 @@ namespace NovemberForever.SimCli
             await MondayChangesFriday();
             await SaveMidWeek();
             LocalsCarryOn();
+            await Fortnight();
         }
 
         static void WakingUpAsTyler()

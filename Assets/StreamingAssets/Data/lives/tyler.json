@@ -28,7 +28,8 @@
     "grace": 10,
     "changes": [
       { "day": 4, "to": "16:00", "if": ["thursday=yes"] },
-      { "day": 11, "off": true, "if": ["thursday!=yes"] }
+      { "day": 11, "off": true, "if": ["thursday!=yes"] },
+      { "day": 10, "off": true, "if": ["wednesday=off"] }
     ]
   },
 
@@ -79,7 +80,18 @@
     },
     {
       "id": "deposit", "label": "the course deposit at Corbin Valley Technical", "amount": 300, "day": 14, "time": "17:00",
+      "on_paid": [
+        { "if": ["ged=passed"], "note": "You read the numbers off the brochure to a woman at Corbin Valley Technical who calls you hon. January the sixth, eight o'clock, bring boots. You have a place." },
+        { "if": ["ged!=passed"], "note": "You read the numbers off the brochure to a woman at Corbin Valley Technical who calls you hon. She will hold the place to the April intake, pending the maths. You have a place, with a condition on it." },
+        { "local": "cody", "trust": 4, "fact": "Tyler paid the deposit for the course in Corbin Falls. He did it before five on the last day. I am glad and I feel sick, both." },
+        { "local": "deb", "trust": 3, "fact": "Tyler paid the deposit at Corbin Valley Technical. He is really going to do it. I am proud of him and I do not know who gets Cody up in the mornings." },
+        { "local": "elena", "warmth": 3, "trust": 3, "fact": "Tyler paid the deposit for the heating and cooling course. He told me by saying 'so that's done' and looking at the floor." }
+      ],
       "on_missed": [ { "note": "Five o'clock. The deposit deadline has gone, with the brochure still in your jacket." } ]
+    },
+    {
+      "id": "rick_advance", "to": "rick", "label": "the advance from Rick", "amount": 300, "day": 28, "time": "14:00",
+      "if": ["rick_300=taken"]
     }
   ],
 
@@ -170,6 +182,36 @@
       "id": "marcus_saturday", "day": 6, "time": "11:00", "from": "marcus",
       "text": "Devon's 30th, 7 tonight, the duplex. Bring your brother. That is not a request.",
       "replies": ["we'll be there", "ill see", "hes already got his shoes on"]
+    },
+    {
+      "id": "elena_night_before", "day": 9, "time": "20:15", "from": "elena",
+      "text": "9:10 bus. Two pencils, not one. You know more than you think you do. Go to sleep.",
+      "replies": ["ok", "what if i dont", "going"]
+    },
+    {
+      "id": "elena_no_show", "day": 10, "time": "12:10", "from": "elena", "if": ["ged=missed"],
+      "text": "The test centre rang the library. You were not there. I am not going to ask why on a phone.",
+      "replies": ["couldnt get off work", "ill explain", "sorry"]
+    },
+    {
+      "id": "elena_well", "day": 10, "time": "17:25", "from": "elena", "if": ["on_bus"],
+      "text": "Well?",
+      "replies": ["passed", "maths. again in january", "it went fine"]
+    },
+    {
+      "id": "elena_shopping", "day": 11, "time": "12:00", "from": "elena",
+      "text": "Could you carry Dad's shopping up tomorrow, about half five? Sunny has the bags made up. I am stuck at the library until six.",
+      "replies": ["yeah", "half five. ok", "cant tomorrow"]
+    },
+    {
+      "id": "deb_second_friday", "day": 12, "time": "14:40", "from": "deb", "if": ["rent!=yes", "!paid.deb_rent"],
+      "text": "rent is tonight baby. whatever you can. the landlord has stopped being nice on the phone",
+      "replies": ["all of it. tonight", "some of it", "mum i cant"]
+    },
+    {
+      "id": "cody_deadline", "day": 14, "time": "16:30", "from": "cody", "if": ["course_cody=told", "!paid.deposit"],
+      "text": "its 430. did u do the thing",
+      "replies": ["doing it now", "no", "do your homework"]
     }
   ],
 
@@ -250,7 +292,10 @@
       "opens_day": 2, "opens_time": "17:00", "by_day": 4, "by_time": "16:55", "default": "declined",
       "options": [
         { "id": "go", "means": "Tyler shows he knows about the city job and tells you to go to the interview, and you decide you will",
-          "effects": [ { "local": "elena", "warmth": 6, "trust": 8, "fact": "Tyler knew about the city interview and told me to go. I wrote back yes. The interview is Monday week." } ] },
+          "effects": [
+            { "local": "elena", "warmth": 6, "trust": 8, "fact": "Tyler knew about the city interview and told me to go. I wrote back yes. The interview is Monday week." },
+            { "appointment": { "local": "elena", "day": 8, "from": "07:30", "to": "18:30", "place": "corbin_falls", "activity": "away in the city for the library interview, in the good coat, the library shut for the day" } }
+          ] },
         { "id": "declined", "means": "five to five on Thursday comes and nobody has said anything. Do not pick this yourself",
           "effects": [ { "local": "elena", "mood": "hurt", "fact": "I wrote back to the city library declining the interview, 'due to family circumstances'. I have told nobody." } ] }
       ]
@@ -277,6 +322,156 @@
         { "id": "nothing", "means": "the day ends and Tyler has said nothing about the drawer. Do not pick this yourself",
           "effects": [ { "local": "rick", "trust": -2, "fact": "The drawer was forty short on Sunday. Tyler saw me look at him and said nothing. Neither did I." } ] }
       ]
+
+    },
+    {
+      "id": "course_cody", "with": "cody",
+      "about": "You have seen the brochure in Tyler's jacket, Corbin Valley Technical, and you know the date on it. You saw the practice test. You are not supposed to know any of it, so you will not ask straight. If Tyler tells you himself what the test and the brochure are for, that changes things.",
+      "opens_day": 4, "opens_time": "15:10", "by_day": 14, "by_time": "05:00", "default": "unsaid",
+      "options": [
+        { "id": "told", "means": "Tyler tells you himself what the test and the brochure are for",
+          "effects": [ { "local": "cody", "warmth": 3, "trust": 8, "fact": "Tyler told me what the test and the brochure are for. A course in Corbin Falls, heating and cooling, from January. He said he would still be home at night. I wrote the deposit date in the back of the notebook." } ] },
+        { "id": "unsaid", "means": "the last Sunday comes and Tyler has never told you. Do not pick this yourself",
+          "effects": [ { "local": "cody", "trust": -2, "fact": "I know about the brochure and the date. Tyler never told me. I never asked." } ] }
+      ]
+    },
+    {
+      "id": "notice", "with": "deb", "if": ["saw_notice"],
+      "about": "The landlord taped a pay-or-quit notice to the door on Friday afternoon, fourteen days. You took it down and you mean to say nothing, pick up an extra day shift on Wednesday to cover it, and cancel your hospital appointment in Corbin Falls to do that. You do not know that Tyler saw it first.",
+      "opens_day": 5, "opens_time": "15:00", "by_day": 9, "by_time": "21:00", "default": "hidden",
+      "options": [
+        { "id": "told", "means": "Tyler tells you he saw the notice on the door, and the two of you talk about the rent honestly",
+          "effects": [
+            { "local": "deb", "warmth": 4, "trust": 8, "fact": "Tyler saw the landlord's notice before I could take it down, and said so. I told him how short we are. Our first real conversation in a year. I am keeping the hospital appointment on Wednesday." },
+            { "appointment": { "local": "deb", "day": 10, "from": "09:00", "to": "16:40", "place": "corbin_falls", "activity": "at the hospital in Corbin Falls for the appointment she nearly cancelled, having told everyone it is the dentist" } }
+          ] },
+        { "id": "hidden", "means": "days pass and neither of you mentions the notice. Do not pick this yourself",
+          "effects": [ { "local": "deb", "mood": "distracted", "fact": "I took the landlord's notice down before the boys saw it. I have picked up a day shift on Wednesday to cover it, which means cancelling the hospital. I have told nobody." } ] }
+      ]
+    },
+    {
+      "id": "course_deb", "with": "deb",
+      "about": "You found the Corbin Valley Technical brochure in Tyler's jacket weeks ago and you know about the GED workbook. The deposit is three hundred dollars by five on the second Sunday. You have said nothing and you will not raise it, because part of you hopes he will not go. If he tells you about the course himself, you will not pretend you did not know.",
+      "opens_day": 1, "opens_time": "00:00", "by_day": 14, "by_time": "12:00", "default": "unsaid",
+      "options": [
+        { "id": "told", "means": "Tyler tells you himself about the course, or the deposit",
+          "effects": [ { "local": "deb", "warmth": 3, "trust": 6, "fact": "Tyler told me about the heating and cooling course himself. Nine months at Corbin Valley Technical, 300 to hold the place by Sunday at five. I said I knew. I did not say I had hoped he would not go." } ] },
+        { "id": "unsaid", "means": "the last Sunday comes and Tyler has never mentioned it. Do not pick this yourself",
+          "effects": [ { "local": "deb", "fact": "Tyler never told me about the course. I never asked. The brochure is still in his jacket." } ] }
+      ]
+    },
+    {
+      "id": "engine", "with": "marcus",
+      "about": "You promised Cody a ride in the yard engine months ago and you keep saying 'soon, bud'. Your back is bad and you would let it slide again tonight. If Tyler tells you it matters to Cody and asks you for an actual time, you will name one: Sunday at nine, at the yard gate.",
+      "opens_day": 6, "opens_time": "19:00", "by_day": 6, "by_time": "23:00", "default": "soon",
+      "options": [
+        { "id": "named", "means": "Tyler tells you the engine ride matters to Cody, and you name a time: Sunday at nine",
+          "effects": [
+            { "local": "marcus", "warmth": 2, "trust": 3, "fact": "Tyler told me straight that the engine ride matters to Cody. I said Sunday at nine at the yard gate, and I meant it." },
+            { "local": "cody", "warmth": 2, "trust": 4, "mood": "warm", "fact": "Tyler made Marcus say a time. Sunday at nine. Soon is not a time and nine is." },
+            { "appointment": { "local": "cody", "day": 7, "from": "09:00", "to": "10:00", "place": "rail_yard_gate", "activity": "up in the cab of the yard engine with Marcus, twelve yards up the siding and back, one hand on the horn cord" } },
+            { "appointment": { "local": "marcus", "day": 7, "from": "09:00", "to": "10:00", "place": "rail_yard_gate", "activity": "giving Cody his ride in the yard engine with his back strapped, twelve yards up the siding and back" } }
+          ] },
+        { "id": "soon", "means": "the party ends and nobody pinned you down. Do not pick this yourself",
+          "effects": [ { "local": "cody", "trust": -1, "fact": "I asked Marcus about the engine ride at Devon's birthday. He said soon, bud. Soon is not a time." } ] }
+      ]
+    },
+    {
+      "id": "ray_elena", "with": "elena",
+      "about": "A card came for your dad from Ray Brandt, Tyler's father, with a photo of a little girl in it. Ray has been in Corbin Falls for ten years, forty minutes away, and Tyler believes he drives trucks out west. Tyler's test is in Corbin Falls. Your dad says the boy should be told and you have put the card in a drawer. You will tell Tyler only if he asks you straight about his father, or tells you he can see you are keeping something from him.",
+      "opens_day": 6, "opens_time": "19:00", "by_day": 12, "by_time": "17:00", "default": "kept",
+      "options": [
+        { "id": "told", "means": "you tell Tyler, gently and sitting down, where his father is",
+          "effects": [
+            { "set": { "knows_ray": "elena" } },
+            { "local": "elena", "warmth": 2, "trust": 6, "fact": "I told Tyler where his father is. Corbin Falls, the whole time, and a little girl. I told him at the back table with the card in front of us. He went very quiet and then asked if I had the workbook." },
+            { "local": "walt", "warmth": 1, "fact": "Elena told Tyler about Ray herself, before I had to. She did it better than I would have." }
+          ] },
+        { "id": "kept", "means": "Friday evening comes and you still have not told him. Do not pick this yourself",
+          "effects": [ { "local": "elena", "fact": "I still have not told Tyler about his father. The card is in the drawer. Dad has stopped asking me when." } ] }
+      ]
+    },
+    {
+      "id": "ray_deb", "with": "deb", "if": ["notice=told"],
+      "about": "Ray did not go west to drive trucks. He told you the night he left that he was going to his cousin's in Corbin Falls, and he is still there, with a woman and a little girl. The truck story was yours. Since Tyler told you he saw the notice, the two of you are talking again, and if he asks you about his father you might, for once, tell him the truth.",
+      "opens_day": 6, "opens_time": "00:00", "by_day": 12, "by_time": "17:00", "default": "kept",
+      "options": [
+        { "id": "told", "means": "you tell Tyler the truth about where his father is, including that the truck story was yours",
+          "effects": [
+            { "set": { "knows_ray": "deb" } },
+            { "local": "deb", "warmth": -1, "trust": 8, "fact": "I told Tyler the truth about Ray at the kitchen table. Corbin Falls, the woman, the little girl, and that the trucks were my story and nobody else's. He did not shout. I wish he had." },
+            { "local": "cody", "trust": -2, "mood": "distracted", "fact": "I was not asleep. I heard Mom tell Tyler something about Dad, and the words 'Corbin Falls'. I wrote it in the back of the notebook." }
+          ] },
+        { "id": "kept", "means": "Friday evening comes and it has not come up. Do not pick this yourself", "effects": [] }
+      ]
+    },
+    {
+      "id": "ray_walt", "with": "walt",
+      "about": "Ray Brandt, Tyler's father, is in Corbin Falls and has been for ten years. A card came from him with a photo of a little girl. You think the boy should be told and you have given Elena until Friday to do it. If Tyler asks you straight what it is you keep nearly saying, you will tell him here at the counter, sitting down, as well as you can.",
+      "opens_day": 7, "opens_time": "11:00", "by_day": 12, "by_time": "17:00", "default": "kept",
+      "options": [
+        { "id": "told", "means": "Tyler asks you straight, and you tell him at the counter where his father is",
+          "effects": [
+            { "set": { "knows_ray": "walt" } },
+            { "local": "walt", "warmth": 2, "trust": 6, "fact": "Tyler asked me straight and I told him about Ray at the counter, sitting down. Corbin Falls. The little girl. I got it in the right order for once." },
+            { "local": "elena", "mood": "distracted", "fact": "Dad told Tyler about Ray at the Lamplight counter. Tyler knows I knew. He has not said anything about it to me yet." }
+          ] },
+        { "id": "kept", "means": "Friday evening comes and he never asked. Do not pick this yourself", "effects": [] }
+      ]
+    },
+    {
+      "id": "course_rick", "with": "rick", "if": ["till!=nothing"],
+      "about": "Tyler has been different lately: a pencil behind his ear, a brochure corner in his jacket pocket. You have not asked. If he tells you himself what he wants in January, you will hear him out, and you will not make him say it twice.",
+      "opens_day": 7, "opens_time": "14:00", "by_day": 14, "by_time": "09:55", "default": "unsaid",
+      "options": [
+        { "id": "told", "means": "Tyler tells you himself about the heating and cooling course, or the deposit",
+          "effects": [ { "local": "rick", "warmth": 2, "trust": 5, "fact": "Tyler told me about the heating and cooling course at Corbin Valley Technical and the 300 dollar deposit due Sunday. He told me himself. I did not have to hear it off the counter." } ] },
+        { "id": "unsaid", "means": "the last Sunday comes and he has not told you. Do not pick this yourself", "effects": [] }
+      ]
+    },
+    {
+      "id": "wednesday", "with": "rick",
+      "about": "Tyler is on the rota this Wednesday, six to two, same as always. You have no idea he needs the day. He has never once asked you for a day off. If he asks for Wednesday, you can give it or refuse it.",
+      "opens_day": 8, "opens_time": "05:00", "by_day": 10, "by_time": "06:00", "default": "unasked",
+      "options": [
+        { "id": "off", "means": "Tyler asks for Wednesday off and you give it to him",
+          "effects": [ { "local": "rick", "trust": 1, "fact": "Tyler asked for Wednesday off. First day he has ever asked for. I gave it to him and covered the fryer myself." } ] },
+        { "id": "refused", "means": "Tyler asks for Wednesday off and you say no",
+          "effects": [ { "local": "rick", "warmth": -1, "fact": "Tyler asked for Wednesday off and I said no. I am short enough as it is." } ] },
+        { "id": "unasked", "means": "Wednesday morning comes and he never asked. Do not pick this yourself", "effects": [] }
+      ]
+    },
+    {
+      "id": "ask_deb", "with": "deb", "if": ["knows_ray", "knows_ray!=deb"],
+      "about": "Tyler has found out that his father is in Corbin Falls, and not from you. Ray told you the night he left where he was going. The story about driving trucks out west was yours, and you have told it for ten years. If Tyler asks you about his father now, you can tell the truck story one more time, or tell him the truth.",
+      "opens_day": 6, "opens_time": "19:00", "by_day": 14, "by_time": "12:00", "default": "unasked",
+      "options": [
+        { "id": "truth", "means": "Tyler asks about his father and you tell him the truth, including that the truck story was yours",
+          "effects": [
+            { "local": "deb", "warmth": -2, "trust": 8, "fact": "Tyler came home knowing about Ray and asked me. I told him the truth, and that the trucks were my story. He stayed in the room. That is more than I had any right to." },
+            { "local": "cody", "trust": -2, "mood": "distracted", "fact": "I heard Mom and Tyler through the wall. I heard 'Corbin Falls'. Nobody shouted. I wrote it in the back of the notebook." }
+          ] },
+        { "id": "trucks", "means": "Tyler asks about his father and you tell him the truck story again",
+          "effects": [
+            { "local": "deb", "warmth": -6, "trust": -12, "mood": "hurt", "fact": "Tyler asked me where his father is and I told him the truck story one last time. He knew it was a lie while I was saying it. He walked out. I went to work an hour early and sat in the break room." },
+            { "local": "cody", "trust": -3, "mood": "hurt", "fact": "I heard raised voices through the wall, the word 'trucks', and the front door. I lay awake until Tyler came back." }
+          ] },
+        { "id": "unasked", "means": "Sunday comes and Tyler has not asked you. Do not pick this yourself",
+          "effects": [ { "local": "deb", "mood": "distracted", "fact": "Tyler knows about Ray. I can tell by how he does not look at me. He has not asked, and I have not said." } ] }
+      ]
+    },
+    {
+      "id": "manager", "with": "rick", "if": ["course_rick!=told"],
+      "about": "You have taken Tyler into the office and offered him kitchen manager from January: eleven-fifty an hour and a key. You want a yes. You will not push for it.",
+      "opens_day": 14, "opens_time": "10:00", "by_day": 14, "by_time": "21:00", "default": "thinking",
+      "options": [
+        { "id": "yes", "means": "Tyler accepts kitchen manager from January",
+          "effects": [ { "local": "rick", "warmth": 4, "trust": 4, "mood": "warm", "fact": "Tyler said yes to kitchen manager from January. Eleven-fifty and a key. He shook on it like a man signing for a parcel." } ] },
+        { "id": "no", "means": "Tyler turns kitchen manager down",
+          "effects": [ { "local": "rick", "warmth": -1, "trust": 1, "fact": "Tyler turned down kitchen manager. He would not say why. It looked like it cost him something." } ] },
+        { "id": "thinking", "means": "the day ends and Tyler has only said he will think about it. Do not pick this yourself",
+          "effects": [ { "local": "rick", "fact": "I offered Tyler kitchen manager from January. He said he would think about it." } ] }
+      ]
     }
   ],
 
@@ -302,6 +497,10 @@
       "if_there": [ { "local": "elena", "warmth": 2, "trust": 2, "fact": "Tyler turned up at three on Monday for chapter 6." } ],
       "if_not_there": [ { "local": "elena", "warmth": -2, "trust": -4, "fact": "Tyler did not turn up at three on Monday. I waited at the back table until ten past." } ] },
 
+    { "id": "oil", "day": 2, "time": "06:05", "title": "The fryer oil", "at": ["diner"],
+      "if_there": [ { "note": "The oil came. Rick has left the drum by the back door for you to carry in, which is how he says good morning." } ] },
+    { "id": "picker_notice", "day": 2, "time": "06:20", "title": "A notice on the corkboard", "at": ["diner"],
+      "if_there": [ { "note": "Ken from Tri-County pins a notice to the corkboard by the door. Pickers, days, health cover. Diploma or equivalent. Hana reads it from her stool and goes back to her eggs." } ] },
     { "id": "slip", "day": 2, "time": "07:55", "title": "Deb and the slip", "interrupt": false,
       "effects": [
         { "set": { "deb_ten": "there" } },
@@ -310,10 +509,26 @@
       ] },
     { "id": "sockets", "day": 2, "time": "11:30", "title": "Walt's socket set", "at": ["diner"],
       "if_there": [ { "note": "Walt has his old socket set on the end of the counter, the one you learned on. Jonah Kessler is coming for it at noon. Ninety dollars." } ] },
+    { "id": "dale_loud", "day": 2, "time": "12:15", "title": "Dale at lunch", "at": ["diner"],
+      "if_there": [ { "note": "Dale is at the counter telling the room about the county, louder than the story needs. He has not looked at the hatch once." } ] },
+    { "id": "tuesday_night", "day": 2, "time": "18:30", "title": "Tuesday night", "interrupt": false, "at": ["flats_tyler_door"],
+      "if_there": [ { "note": "Cody has his homework done and the notebook open on the floor. Mum's parka is on the chair until twenty past nine. Tomorrow at eight is the trip money." } ] },
 
+    { "id": "cody_waiting", "day": 3, "time": "05:14", "title": "Cody is already up", "if": ["!paid.cody_trip"], "at": ["flats_tyler_door"],
+      "if_there": [ { "note": "Cody is dressed before the alarm, sitting on his bed with his shoes on. He does not ask. School is at eight, and by then you will be on the fryer." } ] },
+    { "id": "empty_stool", "day": 3, "time": "11:00", "title": "The end stool is empty", "at": ["diner"],
+      "if_there": [ { "note": "Eleven, and the end stool is empty. Rick set Walt's cup out anyway. It sits upside down on its saucer all morning." } ] },
+    { "id": "rota_pencil", "day": 3, "time": "13:30", "title": "Rick and the rota", "if": ["!thursday"], "at": ["diner"],
+      "if_there": [ { "note": "Rick has tomorrow's rota on the pass with a pencil on top of it. He asked on Monday. He is not going to ask again." } ] },
     { "id": "elena_frayed", "day": 3, "time": "15:00", "title": "Elena is frayed", "interrupt": false, "at": ["library", "library_table"],
       "if_there": [ { "note": "Elena has the workbook open before you sit down. Her hair is still wet. She has not looked up." } ] },
+    { "id": "arnie_watching", "day": 3, "time": "16:15", "title": "Arnie at Kessler's", "interrupt": false, "at": ["hardware"],
+      "if_there": [ { "note": "Arnie Kessler is in the shop, just passing, the way he has been just passing since he retired. He watches the counter and says nothing at all." } ] },
+    { "id": "rent_unanswered", "day": 3, "time": "19:00", "title": "Mum at the stove", "if": ["!rent"], "interrupt": false, "at": ["flats_tyler_door"],
+      "if_there": [ { "note": "Mum is at the stove with her back to you, making a dinner that is her breakfast. She asked about the rent once, by text, at twenty to four in the morning. She will not ask twice." } ] },
 
+    { "id": "appointment_card", "day": 4, "time": "11:00", "title": "Walt's appointment card", "if": ["!clinic"], "at": ["diner"],
+      "if_there": [ { "note": "Walt is back on the end stool with an appointment card on the counter by his cup. One o'clock. He has turned it face down twice." } ] },
     { "id": "clinic_ride", "day": 4, "time": "13:00", "title": "Walt's clinic", "if": ["clinic=ride"], "at": ["bus", "bus_stop"],
       "if_there": [
         { "local": "walt", "warmth": 6, "trust": 8, "fact": "Tyler rode out to the clinic with me on Thursday and sat in the waiting room with a car magazine. Neither of us mentioned it on the way back." },
@@ -333,13 +548,44 @@
         { "set": { "practice": "missed" }, "note": "Three o'clock. The practice test is on a back table at the library, and you are not." },
         { "local": "elena", "warmth": -1, "trust": -3, "fact": "Tyler did not come for the practice test on Thursday. The real one is Wednesday. Maths is not ready." }
       ] },
+    { "id": "still_here", "day": 4, "time": "14:00", "title": "Two o'clock and still here", "if": ["thursday=yes"], "at": ["diner"],
+      "if_there": [ { "note": "Two o'clock, and you are not clocking out. You said yes on Monday. The practice test is at three, on a back table, one street away." } ] },
+    { "id": "bedtime", "day": 4, "time": "20:30", "title": "Cody at bedtime", "if": ["practice=taken"], "at": ["flats_tyler_door"],
+      "if_there": [ { "note": "Cody, from the other bed, in the dark: \"Is it hard? The thing. You don't have to say what thing.\"" } ] },
 
+    { "id": "marcus_standing", "day": 5, "time": "05:25", "title": "Marcus eats standing up", "at": ["diner", "diner_door"],
+      "if_there": [ { "note": "Marcus eats his eggs standing at the end of the counter with one hand flat on it. His back went at the yard yesterday. Nobody is allowed to mention it." } ] },
+    { "id": "library_board", "day": 5, "time": "10:00", "title": "The library board", "at": ["diner", "diner_door"],
+      "if_there": [ { "note": "Your break. Across the street Elena is pinning something to the library board herself. She stands in front of it for longer than it takes to read." } ] },
+    { "id": "pay_envelope", "day": 5, "time": "13:55", "title": "The pay envelope", "at": ["diner"],
+      "if_there": [
+        { "if": ["thursday=yes"], "note": "Rick slides the pay envelope across the pass. \"Thursday's in there.\" It is the longest thing he has said to you all week, and he said it because of Monday." },
+        { "if": ["thursday=no"], "note": "Rick puts the pay envelope on the pass without looking up. He has been like that since you said no on Monday." },
+        { "if": ["thursday=silence"], "note": "Rick puts the pay envelope on the pass without looking up. He has not said your name since Wednesday, when he stopped waiting for an answer." }
+      ] },
+    { "id": "pay_spoken_for", "day": 5, "time": "14:05", "title": "Where the pay goes",
+      "effects": [
+        { "if": ["rent=yes", "!paid.deb_rent"], "note": "Friday's pay, and four hundred of it has been Mum's since you said yes on Monday. That leaves nothing for Dale, who is at the bench." },
+        { "if": ["rent=no"], "note": "Friday's pay. You told Mum no on Monday, so tonight it is yours to hold. Dale is at the bench, and the rent has not gone anywhere." },
+        { "if": ["rent=silence"], "note": "Friday's pay. Mum asked about the rent on Monday and you never answered, so nobody has been promised any of it. Dale is at the bench." }
+      ] },
     { "id": "dale_bench", "day": 5, "time": "14:15", "title": "Dale at the bench", "at": ["bench", "diner_door", "library_door"],
       "if_there": [ { "note": "Dale is on the bench by the library with his hands in his jacket. He has practised this." } ],
       "if_not_there": [ { "text": { "from": "dale", "text": "at the bench bud. got a minute", "replies": ["coming", "not today dale", "at work"] } } ] },
     { "id": "notice", "day": 5, "time": "15:00", "title": "The landlord's notice", "interrupt": false, "at": ["flats_tyler_door"],
       "if_there": [ { "set": { "saw_notice": "yes" }, "note": "Something is taped to the outside of the door. Pay or quit, fourteen days. Mum's name is spelled wrong." } ] },
+    { "id": "tape", "day": 5, "time": "17:30", "title": "Four corners of tape", "if": ["saw_notice"], "at": ["flats_tyler_door"],
+      "if_there": [ { "note": "Mum is up. The door is bare again, with four corners of tape still on it. She has not said anything, and she is watching to see whether you will." } ] },
+    { "id": "friday_cody", "day": 5, "time": "18:30", "title": "Cody on Friday", "interrupt": false, "at": ["flats_tyler_door"],
+      "if_there": [
+        { "if": ["cody_money=promise", "paid.cody_trip=yes"], "note": "Cody has the museum letter on the fridge where the slip was, with a box drawn round Tuesday. \"You said, and then you did,\" he says, to the fridge." },
+        { "if": ["cody_money=promise", "missed.cody_trip"], "note": "\"It's fine,\" Cody says when you come in. He has been polite to you since Wednesday. It is worse than anything." },
+        { "if": ["cody_money=truth", "paid.cody_trip=yes"], "note": "Cody has the museum letter on the fridge with a box drawn round Tuesday. \"You said you might not,\" he says. \"And then you did anyway.\" He has written that down." },
+        { "if": ["cody_money!=promise", "missed.cody_trip", "!paid.cody_trip"], "note": "Cody is doing homework he finished an hour ago. Mr. Feeney gave him another week. He tells you this like it is good news." }
+      ] },
 
+    { "id": "saturday", "day": 6, "time": "08:30", "title": "Saturday", "if": ["saturdays!=yes"], "at": ["flats_tyler_door"],
+      "if_there": [ { "note": "Saturday. Nothing to clock in to. Cody is at the window with the notebook, waiting to find out whether today has you in it." } ] },
     { "id": "garage_saturday", "day": 6, "time": "08:00", "title": "Saturday at Dale's", "if": ["saturdays=yes"], "at": ["dales_garage"],
       "if_there": [ { "local": "dale", "warmth": 4, "trust": 6, "fact": "Tyler turned up at eight on his first Saturday and found the misfire on the Tri-County pickup in twenty minutes. I had charged the man twice for it." } ],
       "if_not_there": [ { "local": "dale", "warmth": -4, "trust": -10, "mood": "irritated", "fact": "Tyler agreed to Saturdays and did not show for the first one." } ] },
@@ -353,9 +599,203 @@
         { "local": "cody", "warmth": -2, "trust": -3, "fact": "We were invited to Devon's birthday at Marcus's and we did not go. I had my shoes on." },
         { "local": "marcus", "warmth": -1, "fact": "Tyler and Cody did not come to Devon's thirtieth." }
       ] },
+    { "id": "rays_card", "day": 6, "time": "18:45", "title": "A card comes for Walt", "interrupt": false,
+      "effects": [
+        { "local": "elena", "fact": "A card came for Dad from Ray Brandt, with a photo of a little girl in it. Dad says Tyler should be told. I put the card in a drawer." },
+        { "local": "walt", "fact": "Ray's card came. There is a photo in it of a little girl with his chin. I told Elena the boy should be told. I am giving her until Friday, and I have not told her there is a deadline." }
+      ] },
 
+    { "id": "church_crowd", "day": 7, "time": "08:15", "title": "The church crowd", "at": ["diner"],
+      "if_there": [ { "note": "Sunday. The eight o'clock Mass lets out and the counter fills with people who want eggs and have opinions. Jo works it alone and misses nothing." } ] },
+    { "id": "engine_ride", "day": 7, "time": "09:00", "title": "The engine ride", "if": ["engine=named"], "interrupt": false,
+      "effects": [
+        { "local": "cody", "warmth": 5, "trust": 5, "mood": "warm", "fact": "Marcus took me up in the yard engine on Sunday at nine. Twelve yards up the siding and back, and I had my hand on the horn cord. Tyler is the one who made him say a time." },
+        { "local": "marcus", "warmth": 2, "trust": 2, "fact": "I gave Cody his ride in the yard engine with my back strapped. He wrote it down in capital letters." }
+      ] },
     { "id": "drawer", "day": 7, "time": "14:00", "title": "The till is forty short", "at": ["diner"],
-      "if_there": [ { "note": "Two o'clock. Rick counts the drawer, then counts it again. Forty short. He looks at you a moment too long." } ] }
+      "if_there": [ { "note": "Two o'clock. Rick counts the drawer, then counts it again. Forty short. He looks at you a moment too long." } ] },
+    { "id": "engine_told", "day": 7, "time": "15:00", "title": "Twelve yards", "if": ["engine=named"], "at": ["flats_tyler_door", "library", "library_table"],
+      "if_there": [ { "note": "TWELVE YARDS, in capitals, in the notebook. Cody tells you about the horn cord twice before your jacket is off, and once more after." } ] },
+    { "id": "birthday_eve", "day": 7, "time": "19:30", "title": "Cody says it now", "at": ["flats_tyler_door"],
+      "if_there": [ { "note": "Cody, from the floor, not looking up: \"It's Mom's birthday tomorrow. I'm saying it now so I've said it.\"" } ] },
+
+    { "id": "second_monday", "day": 8, "time": "05:02", "title": "Monday again", "at": ["flats_tyler_door"],
+      "if_there": [ { "note": "05:02. Monday again. The test is Wednesday, eleven o'clock, Corbin Falls, the 9:10 bus. Wednesday is also a shift. Rick does not know those two things have met." } ] },
+    { "id": "egg_slip", "day": 8, "time": "06:10", "title": "The egg man's slip", "at": ["diner"],
+      "if_there": [
+        { "if": ["till=october"], "local": "rick", "warmth": 2, "trust": 3, "fact": "I found the egg man's slip in my apron on Monday. Forty in cash, Sunday at six, out of the drawer. I said it to Tyler in front of the kitchen: it was me.",
+          "note": "Rick stops the kitchen with a spatula. \"The forty. It was me. Egg money. Sorry, kid.\" You have never heard him say sorry." },
+        { "if": ["till=denied"], "local": "rick", "trust": 2, "fact": "I found the egg man's slip in my apron on Monday. Forty in cash, Sunday at six. I showed Tyler the slip. He had told me it was not him and it was not.",
+          "note": "Rick puts a delivery slip on the pass in front of you. Eggs, forty dollars, cash, Sunday six a.m. \"Found it in my apron,\" he says, and goes back to the grill." },
+        { "if": ["till=nothing"], "local": "rick", "fact": "I found the egg man's slip in my apron on Monday. Forty in cash on Sunday, and I forgot. I did not tell Tyler. He did not ask.",
+          "note": "There is a delivery slip flattened under the salt on the pass. Eggs, forty dollars, cash, Sunday. Rick moves it when he sees you looking. Nothing is said." }
+      ] },
+    { "id": "birthday", "day": 8, "time": "07:20", "title": "Mum's birthday", "at": ["diner"],
+      "effects": [ { "set": { "birthday": "today" } } ],
+      "if_there": [ { "note": "Mum and Dani at the counter, off the night bus. Dani has a cupcake wrapper folded on her saucer. It is the eighth. Mum is forty-five today and has told nobody." } ] },
+    { "id": "birthday_gone", "day": 8, "time": "08:20", "title": "She has gone home to sleep", "interrupt": false,
+      "effects": [ { "if": ["birthday=today"], "set": { "birthday": "missed" } } ] },
+    { "id": "good_coat", "day": 8, "time": "15:00", "title": "Elena's good coat", "if": ["elena_job=go"], "at": ["flats_elena_door"],
+      "effects": [ { "local": "elena", "fact": "I went to the city for the interview on Monday, on the early bus, in the coat I wore to Mum's funeral. The library was shut for the day." } ],
+      "if_there": [
+        { "local": "walt", "warmth": 4, "trust": 4, "fact": "Elena went out early on Monday in her good coat and the library stayed shut. I had worked out why by ten. Tyler turned up after his shift and sat with me without being asked. We played cribbage and did not talk about it." },
+        { "local": "elena", "warmth": 3, "trust": 4, "fact": "Tyler sat with Dad on Monday afternoon while I was at the interview. Nobody asked him to." },
+        { "note": "The library is shut and there is a note on the door in Elena's handwriting. Walt has the cribbage board out before you are up the stairs. Neither of you says where she is." }
+      ],
+      "if_not_there": [ { "local": "walt", "fact": "Elena went out early on Monday in her good coat and the library stayed shut. I had worked out why by ten. I sat with the scanner all afternoon." } ] },
+    { "id": "tutoring_2", "day": 8, "time": "15:10", "title": "Fractions, again", "if": ["elena_job!=go"], "interrupt": false, "at": ["library", "library_table"],
+      "if_there": [ { "local": "elena", "warmth": 2, "trust": 2, "fact": "Tyler came on Monday and we did nothing but maths for two hours, with the test on Wednesday." } ],
+      "if_not_there": [ { "local": "elena", "warmth": -2, "trust": -4, "fact": "Tyler did not come on Monday. The test is Wednesday." } ] },
+    { "id": "happy_bday", "day": 8, "time": "22:00", "title": "Ten at night", "if": ["birthday=missed"],
+      "effects": [
+        { "local": "deb", "warmth": -2, "fact": "It was my birthday on Monday. Cody made me a card with a train on it. Tyler forgot. It does not matter." },
+        { "local": "cody", "trust": -2, "fact": "I told Tyler on Sunday it was Mom's birthday. He forgot anyway. I watched her say it didn't matter." },
+        { "note": "Ten at night. It was Mum's birthday. Cody's card is on the fridge with a train on it, as every year. She is already on shift." }
+      ] },
+
+    { "id": "dani_tip", "day": 9, "time": "07:30", "title": "Dani at the counter", "at": ["diner"],
+      "if_there": [ { "money": 2, "money_note": "Dani's tip", "note": "Dani is at the counter on her own, joking too loudly at nobody. She leaves two dollars on the pass for you and does not call you Fry Guy. Something happened on the night shift." } ] },
+    { "id": "last_session", "day": 9, "time": "15:10", "title": "The last session", "at": ["library", "library_table"],
+      "if_there": [
+        { "local": "elena", "warmth": 2, "trust": 3, "fact": "Tyler came on Tuesday for the last session before the test. We did fractions until closing." },
+        { "note": "The last session. Elena does fractions with you until the lights flick for closing. She does not say good luck. She says, \"Eat something first.\"" }
+      ],
+      "if_not_there": [ { "local": "elena", "warmth": -1, "trust": -3, "fact": "Tyler did not come on Tuesday, the day before the test. I waited at the back table." } ] },
+    { "id": "museum", "day": 9, "time": "16:30", "title": "The railway museum", "interrupt": false,
+      "effects": [
+        { "if": ["paid.cody_trip"], "local": "cody", "warmth": 3, "trust": 2, "mood": "warm", "fact": "I went to the railway museum at Ashby Junction with the sixth grade on Tuesday. I pressed a penny with a locomotive on it, with my own can money. It is for Tyler." },
+        { "if": ["!paid.cody_trip"], "local": "cody", "warmth": -2, "trust": -3, "fact": "The sixth grade went to the railway museum on Tuesday and I spent the day in the school library. I told everyone it was boring anyway." }
+      ] },
+    { "id": "museum_told", "day": 9, "time": "18:30", "title": "Ashby Junction", "at": ["flats_tyler_door"],
+      "if_there": [
+        { "if": ["paid.cody_trip"], "note": "Cody has been back from Ashby Junction for two hours and has not stopped. There is a locomotive he needs you to understand. He draws you the wheel arrangement." },
+        { "if": ["!paid.cody_trip"], "note": "Cody spent the day in the school library while the sixth grade went to Ashby Junction. He says museums are boring anyway. He says it twice." }
+      ] },
+    { "id": "penny", "day": 9, "time": "21:00", "title": "A penny in the jacket", "if": ["paid.cody_trip"], "interrupt": false,
+      "effects": [ { "set": { "penny": "yes" } } ] },
+
+    { "id": "test_morning", "day": 10, "time": "05:02", "title": "Wednesday", "at": ["flats_tyler_door"],
+      "if_there": [
+        { "if": ["wednesday=off"], "note": "05:02. Wednesday. Rick gave you the day and did not ask what for. The bus is at ten past nine. Two pencils." },
+        { "if": ["wednesday!=off"], "note": "05:02. Wednesday. The shift is at six and the bus to Corbin Falls is at ten past nine, and you cannot be at both. Two pencils." }
+      ] },
+    { "id": "quarter_to_nine", "day": 10, "time": "08:45", "title": "Quarter to nine", "if": ["wednesday!=off"], "at": ["diner"],
+      "if_there": [ { "note": "Quarter to nine. The bus is at ten past. The lunch prep is half done and Rick has his back to you." } ] },
+    { "id": "bus_910", "day": 10, "time": "09:10", "title": "The 9:10 to Corbin Falls", "at": ["bus", "bus_stop"],
+      "if_there": [
+        { "set": { "on_bus": "yes", "ged": "sitting" }, "note": "The 9:10. You sit at the back with your hood up and a pencil behind your ear. Sam drops two-fifty in the box before you can find it. \"Good luck with whatever it is.\"" },
+        { "local": "sam", "warmth": 1, "fact": "Tyler rode the 9:10 to Corbin Falls on Wednesday with a pencil behind his ear. I paid his fare and did not ask." },
+        { "if": ["penny"], "note": "There is something in the jacket pocket beside the brochure. A pressed penny with a locomotive on it. Nobody mentioned a penny." },
+        { "if": ["notice=told"], "note": "Mum is three rows up in her good coat, not asleep. She told you the dentist. You told her an errand for Dale. She watches every pickup truck on the Corbin Falls road." }
+      ],
+      "if_not_there": [
+        { "set": { "ged": "missed" }, "note": "Ten past nine. The bus to Corbin Falls pulls out without you on it. The test is at eleven, forty minutes away, and that was the bus." },
+        { "local": "elena", "warmth": -2, "trust": -6, "mood": "hurt", "fact": "Tyler did not get on the 9:10 on Wednesday. He did not sit the test. The centre rang the library to say so." }
+      ] },
+    { "id": "test_result", "day": 10, "time": "15:40", "title": "The test", "if": ["on_bus"],
+      "effects": [
+        { "if": ["ged=sitting", "practice=taken"], "set": { "ged": "passed" }, "note": "The proctor marks the sheets at her desk while you wait for the bus. All five. Maths by three questions, the fractions you sat a timer for last Thursday. \"Congratulations,\" she says, the way she says it forty times a week. Nobody has said it to you before." },
+        { "if": ["ged=sitting", "practice!=taken"], "set": { "ged": "maths" }, "note": "The proctor marks the sheets at her desk while you wait for the bus. Four out of five. Maths, short by two, the kind you never sat a practice paper for. The retake is the fourteenth of January. The course starts on the sixth." },
+        { "if": ["ged=passed"], "local": "elena", "warmth": 4, "trust": 4, "mood": "warm", "fact": "Tyler passed the GED on Wednesday, all five sections. He told me in about six words." },
+        { "if": ["ged=maths"], "local": "elena", "warmth": 1, "fact": "Tyler passed four sections on Wednesday and missed maths by two questions. He has to retake it in January. He says it went fine." }
+      ] },
+    { "id": "shelter", "day": 10, "time": "16:15", "title": "The Corbin Falls shelter", "if": ["on_bus"],
+      "effects": [
+        { "local": "sam", "fact": "On the 4:15 back on Wednesday, Ray Brandt was standing in the Corbin Falls shelter and his boy was on my bus. I did not stop. Ray watched the bus go. Tyler never knew." },
+        { "note": "The 4:15 back. At the Corbin Falls shelter a man in a canvas work coat steps toward the kerb. Sam looks in the mirror, at you, and does not slow down. The man watches the bus go." }
+      ] },
+
+    { "id": "thursday_off", "day": 11, "time": "08:00", "title": "No shift", "if": ["thursday!=yes"], "at": ["flats_tyler_door"],
+      "if_there": [ { "note": "Thursday, and no shift, because of the rota Rick pinned up a week ago Monday. Mum is asleep. The flat ticks." } ] },
+    { "id": "deeds_window", "day": 11, "time": "12:40", "title": "Dale and Jonah at the counter", "at": ["diner"],
+      "if_there": [ { "note": "Through the hatch: Dale, two stools down from Jonah, saying something about a man at the deeds window and the Kessler building. Jonah finishes his soup and goes back to the shop." } ] },
+    { "id": "how_was_work", "day": 11, "time": "18:30", "title": "How was work", "if": ["on_bus", "!course_deb"], "interrupt": false, "at": ["flats_tyler_door"],
+      "if_there": [
+        { "if": ["ged=passed"], "note": "Nobody at this table knows you passed a test yesterday. Mum asks how work was. \"Fine.\" Cody looks at you for a second too long." },
+        { "if": ["ged=maths"], "note": "Nobody at this table knows there was a test. Mum asks how work was. It went fine. Everything went fine." }
+      ] },
+
+    { "id": "ordered_for_two", "day": 12, "time": "05:25", "title": "Marcus on his own", "at": ["diner", "diner_door"],
+      "if_there": [ { "note": "Marcus is at the counter on his own. The crew list went up yesterday and Devon did not come home. Marcus has ordered for two out of habit and is eating both." } ] },
+    { "id": "the_hire", "day": 12, "time": "06:15", "title": "Hana buys the counter breakfast", "at": ["diner"],
+      "if_there": [ { "note": "Hana got the picker job at Tri-County. She buys breakfast for the whole counter and you cook it. Health cover from March. Diploma or equivalent." } ] },
+    { "id": "walt_stairs", "day": 12, "time": "17:30", "title": "Walt on the stairs", "if": ["!knows_ray"], "at": ["flats_elena_door"],
+      "if_there": [
+        { "set": { "knows_ray": "stairs" }, "note": "Walt meets you on the stairs, out of breath, with Sunny's bags still in your arms. \"Corbin Falls,\" he says. \"A little girl. Your father. Ten years he's been in Corbin Falls.\" He has it in the wrong order and he does not take it back." },
+        { "local": "walt", "warmth": -2, "trust": -3, "fact": "I told Tyler about Ray on the stairs on Friday, with the shopping still in his arms. I said 'Corbin Falls' and 'a little girl' in the wrong order. I did it badly and I am not taking it back." },
+        { "local": "elena", "warmth": -3, "trust": -6, "mood": "hurt", "fact": "Dad told Tyler about Ray on the stairs on Friday, before I had. Tyler knows I knew for years, and that his test was in the town his father lives in." }
+      ] },
+    { "id": "marcus_door", "day": 12, "time": "21:00", "title": "The duplex, late", "if": ["knows_ray"], "interrupt": false, "at": ["flats_marcus_door"],
+      "if_there": [
+        { "local": "marcus", "warmth": 3, "trust": 3, "fact": "Tyler turned up at my door late on Friday knowing where Ray is. I gave him coffee and the couch and said nothing about the night I drove Ray to Corbin Falls." },
+        { "note": "Marcus opens the door before you have knocked twice. Coffee, the couch, no questions. He looks like a man carrying something up a ladder." }
+      ] },
+
+    { "id": "deb_faints", "day": 13, "time": "05:00", "title": "A number you do not have", "if": ["notice!=told"],
+      "effects": [
+        { "set": { "deb_hospital": "yes", "knows_anaemia": "yes" } },
+        { "local": "deb", "fact": "I cancelled the hospital for an extra shift, and on Saturday at ten past four I fainted on the round. Dani found me. Severe anaemia, from fibroids. Treatable, a procedure in January, and no health cover." },
+        { "local": "dani", "fact": "Deb fainted on the four a.m. round on Saturday. I rode with her to the hospital in Corbin Falls and rang Tyler from the ambulance bay. I hated every second of that call." },
+        { "appointment": { "local": "deb", "day": 13, "from": "04:10", "to": "23:50", "place": "corbin_falls", "activity": "in a bed on the third floor of the hospital in Corbin Falls, on a drip, furious about the fuss" } },
+        { "appointment": { "local": "cody", "day": 13, "from": "07:30", "to": "19:00", "place": "flats_elena_door", "activity": "at Elena and Walt's on Pell Street for the day, playing cribbage with Walt, who is not letting him win" } },
+        { "text": { "from": "dani", "text": "its dani from your mums work. shes OK. she fainted on the round and we are at the hospital in corbin falls. shes awake and annoyed. first bus is 730", "replies": ["coming", "is she really ok", "whos got cody"] } }
+      ] },
+    { "id": "hospital", "day": 13, "time": "07:30", "title": "The first bus", "if": ["deb_hospital"], "at": ["bus", "bus_stop", "corbin_falls"],
+      "if_there": [
+        { "local": "deb", "warmth": 6, "trust": 8, "fact": "Tyler came on the first bus on Saturday and sat by the bed all day. I told him what it is and what it costs. He did not say it would be fine, which is how I knew he had heard me." },
+        { "local": "cody", "trust": 3, "fact": "Tyler went to the hospital on the first bus and I went to Walt's. He rang at lunch and told me straight what it is. Anaemia. Not dying. A procedure in January." },
+        { "note": "The third floor at Corbin Falls. Severe anaemia, from fibroids. Treatable, a procedure in January, and health cover she lost with her hours. \"I was going to tell you,\" she says, before you have sat down." }
+      ],
+      "if_not_there": [
+        { "local": "deb", "warmth": -3, "trust": -6, "mood": "hurt", "fact": "I was in the hospital in Corbin Falls all Saturday and Tyler did not come on the first bus. Dani sat with me after a twelve-hour shift." },
+        { "local": "cody", "trust": -4, "mood": "hurt", "fact": "Mom was in the hospital on Saturday and I was at Walt's. Nobody told me anything all day. I asked Walt if she was going to die and he said 'no' too quickly." }
+      ] },
+    { "id": "second_saturday", "day": 13, "time": "08:00", "title": "The second Saturday at Dale's", "if": ["saturdays=yes"], "interrupt": false, "at": ["dales_garage"],
+      "if_there": [ { "local": "dale", "warmth": 2, "trust": 3, "fact": "Tyler did his second Saturday. He works quiet and he reads the manual first. One more and we are square." } ],
+      "if_not_there": [
+        { "if": ["deb_hospital"], "local": "dale", "fact": "Tyler was not at the garage on the second Saturday. His mother is in the hospital in Corbin Falls. I am not counting it." },
+        { "if": ["!deb_hospital"], "local": "dale", "warmth": -3, "trust": -6, "mood": "irritated", "fact": "Tyler did not show for his second Saturday and did not ring." }
+      ] },
+    { "id": "hospital_call", "day": 13, "time": "10:00", "title": "The hospital rings", "if": ["notice=told"],
+      "effects": [
+        { "set": { "knows_anaemia": "yes" } },
+        { "local": "deb", "fact": "The hospital rang on Saturday at ten with Wednesday's results. Severe anaemia, from fibroids. Treatable, a procedure in January, and I lost the health cover with my hours. Tyler heard my side of the call." }
+      ],
+      "at": ["flats_tyler_door"],
+      "if_there": [ { "note": "The hospital rings Mum at ten. You hear her side of it through the wall. \"January. Yes. No, I don't, not since they cut my hours.\" Anaemia. It has a name, and a bill." } ] },
+    { "id": "elena_tells_first", "day": 13, "time": "12:00", "title": "Elena does it badly first", "if": ["!knows_ray"],
+      "effects": [
+        { "set": { "knows_ray": "text" } },
+        { "local": "elena", "trust": -3, "mood": "hurt", "fact": "Tyler did not come with the shopping on Friday, so Dad never got his chance on the stairs. I told Tyler about Ray myself on Saturday, by text, which is the worst way I could have done it." },
+        { "text": { "from": "elena", "text": "Dad is going to tell you something and he will do it badly, so I am doing it badly first. Your father is in Corbin Falls. He has been there the whole time. I have known for years. I am sorry. Come by.", "replies": ["what", "since when", "ok"] } }
+      ] },
+    { "id": "night_before_deadline", "day": 13, "time": "21:00", "title": "The brochure", "if": ["!paid.deposit"], "interrupt": false, "at": ["flats_tyler_door"],
+      "if_there": [ { "note": "The brochure is on the bed, out of the jacket for the first time in a month. Three hundred by five tomorrow. After five it is a piece of paper." } ] },
+
+    { "id": "mint_tin", "day": 14, "time": "05:02", "title": "On the jacket", "if": ["course_cody=told", "!paid.deposit"],
+      "effects": [
+        { "set": { "tin": "there" } },
+        { "local": "cody", "fact": "I put the brochure on Tyler's jacket with the deposit circled and my mint tin on top. Seven dollars ten. I wrote: U said January. Im 11 I can do mornings." }
+      ],
+      "at": ["flats_tyler_door"],
+      "if_there": [ { "note": "05:02. The brochure is out of the jacket and pinned under Cody's mint tin, with the deposit circled in pencil. A note: U said January. Im 11 I can do mornings." } ] },
+    { "id": "rick_advance", "day": 14, "time": "10:00", "title": "Rick's office", "if": ["course_rick=told", "shift.10!=missed"], "at": ["diner"],
+      "if_there": [
+        { "set": { "rick_300": "offered" }, "note": "Rick takes you into the office and shuts the door, which he never does. Three hundred dollars, counted, on the desk beside the rota. \"Against your wages. Go. Come back and fix my walk-in.\"" },
+        { "local": "rick", "fact": "I put 300 dollars on the office desk for Tyler's course deposit, against his wages, and told him to go and come back and fix my walk-in." }
+      ] },
+    { "id": "rick_offer", "day": 14, "time": "10:00", "title": "Rick's office", "if": ["course_rick!=told"], "at": ["diner"],
+      "if_there": [ { "note": "Rick takes you into the office. Kitchen manager from January. Eleven-fifty an hour and a key. \"Think about it,\" he says, to the rota. The brochure is in your jacket, on the hook behind him." } ] },
+    { "id": "deb_table", "day": 14, "time": "12:30", "title": "The kitchen table", "if": ["course_deb=told", "!missed.deb_rent"], "interrupt": false,
+      "effects": [
+        { "set": { "deb_300": "there" } },
+        { "local": "deb", "fact": "I put 300 dollars on the kitchen table on Sunday, out of the January money, with a note that says go. I will ask Birchwood for days after the procedure, so Cody is covered in the mornings." }
+      ] },
+    { "id": "second_sunday", "day": 14, "time": "21:30", "title": "Sunday night", "interrupt": false, "at": ["flats_tyler_door"],
+      "if_there": [
+        { "if": ["paid.deposit"], "note": "Sunday night. Cody is asleep with the notebook under his pillow. The brochure is on the fridge now, under the magnet, where anyone can see it. The alarm is set for 05:02." },
+        { "if": ["!paid.deposit"], "note": "Sunday night. Cody is asleep with the notebook under his pillow. The brochure is back in the jacket. The alarm is set for 05:02." }
+      ] }
   ],
 
   "things": [
@@ -394,6 +834,68 @@
         { "id": "eat", "label": "Eat it now", "if": ["!did.staff_meal.carry"], "effects": [ { "note": "Gone in four minutes, standing up." } ] },
         { "id": "carry", "label": "Wrap it and carry it home for Cody", "if": ["!did.staff_meal.eat"], "effects": [ { "local": "cody", "warmth": 2, "trust": 1, "fact": "Tyler brought his staff meal home for me on Monday. He said he already ate. He did not." }, { "note": "It goes in your jacket, against the brochure." } ] }
       ] },
+    { "id": "corolla", "name": "the Corolla, out front", "place": "flats_tyler_door", "if": ["switch=yes"],
+      "look": "Ninety-seven, a hundred and eighty thousand miles, and a forty-six dollar ignition switch on the passenger seat in a Kessler's bag.",
+      "actions": [
+        { "id": "fit", "label": "Fit the switch, with Walt's sockets", "if": ["has_sockets=yes"], "effects": [
+            { "set": { "car": "runs" }, "note": "Forty minutes on your back under the column with a torch in your teeth. The ten-millimetre is where it has always been in that case. It turns over, catches, and runs. It runs." },
+            { "local": "cody", "warmth": 3, "trust": 3, "mood": "warm", "fact": "Tyler got the Corolla running. It was the ignition switch the whole time. He let me sit in it with the heater on." },
+            { "local": "dale", "fact": "Tyler's Corolla runs. It was the ignition switch, not the alternator I sold him. Well. Jonah called it." },
+            { "local": "walt", "warmth": 2, "trust": 1, "fact": "Tyler fixed the Corolla with my old socket set. That is what the set was for." }
+          ] },
+        { "id": "try", "label": "Fit the switch, with what is in the kitchen drawer", "if": ["!has_sockets"], "effects": [
+            { "set": { "car": "stuck" }, "note": "Pliers, a butter knife and the wrong screwdriver. The shroud comes off. The last bolt is a ten-millimetre and it rounds. You know exactly whose socket set had a ten in it, and what he got for it on Tuesday." }
+          ] }
+      ] },
+    { "id": "candle", "name": "the fries at the pass", "place": "diner", "if": ["birthday=today"],
+      "look": "A plate of fries nobody ordered. There are birthday candles in the drawer with the till rolls, left over from somebody.",
+      "actions": [ { "id": "take_out", "label": "Put a candle in them and take them out to her", "effects": [
+            { "set": { "birthday": "remembered" }, "note": "She laughs, the real one, the first in weeks. Dani takes a picture. Rick says \"table four\" and does not mean it." },
+            { "local": "deb", "warmth": 5, "trust": 3, "mood": "warm", "fact": "Tyler came out of the kitchen on my birthday with a plate of fries and a candle in them. I laughed, properly. Dani took a picture." },
+            { "local": "cody", "warmth": 2, "trust": 2, "fact": "Mom told me about the fries with the candle in. She did the real laugh just telling it. I told Tyler on Sunday and he remembered." }
+          ] } ] },
+    { "id": "penny", "name": "the penny in the jacket", "place": "flats_tyler_door", "if": ["penny"],
+      "look": "A pressed penny with a locomotive on it, in the pocket with the brochure. Ashby Junction. He bought it with can money and said nothing.",
+      "actions": [ { "id": "thanks", "label": "Say thanks to Cody", "effects": [
+            { "local": "cody", "warmth": 3, "trust": 2, "mood": "warm", "fact": "Tyler said thanks for the penny. I said 'for what'. He knows for what." },
+            { "note": "\"For what?\" Cody says, and grins at the ceiling for an hour." }
+          ] } ] },
+    { "id": "mint_tin", "name": "Cody's mint tin", "place": "flats_tyler_door", "if": ["tin=there"],
+      "look": "Seven dollars and ten cents in a mint tin, mostly in coins, on top of the brochure. He has been saving it since the summer for something with wheels.",
+      "actions": [
+        { "id": "take", "label": "Take the seven dollars ten", "if": ["!did.mint_tin.back"], "effects": [
+            { "money": 7.10, "money_note": "Cody's mint tin", "set": { "tin": "taken" } },
+            { "local": "cody", "warmth": 2, "trust": 4, "fact": "Tyler took the mint tin money for the deposit. Good. That is what I put it there for." }
+          ] },
+        { "id": "back", "label": "Put it back under his bed", "if": ["!did.mint_tin.take"], "effects": [
+            { "set": { "tin": "returned" } },
+            { "local": "cody", "warmth": 3, "trust": 1, "fact": "The mint tin was back under my bed with all seven dollars ten in it. Tyler kept the note." }
+          ] }
+      ] },
+    { "id": "deb_300", "name": "the money on the kitchen table", "place": "flats_tyler_door", "if": ["deb_300=there"],
+      "look": "Three hundred dollars under the salt shaker, in twenties and tens and a lot of ones. A note in Mum's handwriting: go. It is the January money.",
+      "actions": [
+        { "id": "take", "label": "Take it", "if": ["!did.deb_300.leave"], "effects": [
+            { "money": 300, "money_note": "Mum's three hundred, off the kitchen table", "set": { "deb_300": "taken" } },
+            { "local": "deb", "warmth": 2, "trust": 4, "fact": "Tyler took the 300 off the kitchen table. I told him to. I will find January some other way." }
+          ] },
+        { "id": "leave", "label": "Leave it where it is", "if": ["!did.deb_300.take"], "effects": [
+            { "set": { "deb_300": "left" } },
+            { "local": "deb", "warmth": 3, "fact": "The 300 was still under the salt shaker on Sunday night. Tyler would not take the January money. I am relieved, and I am sick about being relieved." }
+          ] }
+      ] },
+    { "id": "rick_300", "name": "the money on Rick's desk", "place": "diner", "if": ["rick_300=offered"],
+      "look": "Three hundred, counted twice, squared off beside the rota. Rick has gone back to the grill so that you can pick it up without him watching.",
+      "actions": [
+        { "id": "take", "label": "Take the advance", "if": ["!did.rick_300.leave"], "effects": [
+            { "money": 300, "money_note": "Advance from Rick, against wages", "set": { "rick_300": "taken" } },
+            { "local": "rick", "warmth": 3, "trust": 4, "fact": "Tyler took the 300 advance for his course deposit. He said he would fix the walk-in. I am holding him to it." }
+          ] },
+        { "id": "leave", "label": "Leave it on the desk", "if": ["!did.rick_300.take"], "effects": [
+            { "set": { "rick_300": "left" } },
+            { "local": "rick", "fact": "Tyler left the 300 on the desk. Would not take an advance. Proud, like his mother." }
+          ] }
+      ] },
     { "id": "switch", "name": "the ignition switch behind the counter at Kessler's", "place": "hardware",
       "look": "Forty-six dollars. That is what is wrong with the Corolla, you are nearly sure. The tab already stands at thirty-eight.",
       "actions": [
@@ -404,15 +906,22 @@
 
   "appointments": [
     { "local": "elena", "day": 3, "from": "07:45", "to": "09:30", "place": "flats_elena_door", "activity": "at home with her dad after a bad night, the library opening late" },
+    { "local": "walt", "day": 3, "from": "11:00", "to": "14:00", "place": "flats_elena_door", "activity": "at home after a bad night, insisting he is fine, the end stool at the Lamplight empty" },
     { "local": "dale", "day": 5, "from": "14:00", "to": "15:00", "place": "bench", "activity": "sitting on the bench by the library, waiting for Tyler to come off shift, having practised what he is going to say" },
     { "local": "cody", "day": 6, "from": "19:00", "to": "21:00", "place": "flats_marcus_door", "activity": "at Devon's thirtieth at Marcus's duplex, asking Marcus about the engine ride" },
-    { "local": "marcus", "day": 6, "from": "18:30", "to": "22:30", "place": "flats_marcus_door", "activity": "at home for his son Devon's thirtieth birthday, the duplex full of people" }
+    { "local": "marcus", "day": 6, "from": "18:30", "to": "22:30", "place": "flats_marcus_door", "activity": "at home for his son Devon's thirtieth birthday, the duplex full of people" },
+    { "local": "walt", "day": 12, "from": "17:15", "to": "18:15", "place": "flats_elena_door", "activity": "on the stairs at Pell Street, out of breath, waiting for Tyler to come up with the shopping" },
+    { "local": "rick", "day": 14, "from": "10:00", "to": "10:30", "place": "diner", "activity": "in the office at the back of the Lamplight with the door shut, which he never does" }
   ],
 
   "replaces": [
     "cody.doorway", "cody.trip_money", "cody.practice_test", "cody.engine",
     "deb.slip", "rick.rota", "rick.drawer", "walt.tools", "walt.clinic",
-    "elena.answer", "dale.the_bench", "dale.first_saturday"
+    "elena.answer", "dale.the_bench", "dale.first_saturday",
+    "cody.card", "cody.museum", "cody.penny", "cody.through_the_wall", "cody.pell_street", "cody.deposit",
+    "deb.notice", "deb.birthday", "deb.corbin_falls", "deb.ray", "deb.results", "deb.go",
+    "rick.offer", "walt.card", "walt.good_coat", "walt.walt_tells",
+    "elena.card", "elena.interview", "elena.walt_tells", "marcus.ray", "sam.ged_run", "dani.deb_faints"
   ],
 
   "inner_voice": {
@@ -427,6 +936,11 @@
     "dale": "Dale. A hundred and eighty dollars in a canvas jacket.",
     "jonah": "Jonah Kessler. Thirty-eight dollars on the tab and he still lent you the good multimeter.",
     "nadia": "Nadia. Will not serve you and enjoys saying so.",
-    "chloe": "Chloe. Works at the Annex. Knows exactly when the Corolla's registration ran out."
+    "chloe": "Chloe. Works at the Annex. Knows exactly when the Corolla's registration ran out.",
+    "hana": "Hana. Nights at Tri-County, eggs at six. Has seen the workbook and has never said so.",
+    "jo": "Jo. Has worked that counter since before you were born and can count a drawer from across the room.",
+    "arnie": "Arnie Kessler. Retired from the hardware store in every way except leaving it.",
+    "devon": "Devon. Marcus's crew, thirty this week. Sings on the other side of the cut and gets the words wrong.",
+    "sunny": "Sunny. Sells Mum her cigarettes one pack at a time and has never once said the total out loud."
   }
 }

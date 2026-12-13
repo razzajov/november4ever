@@ -13,7 +13,7 @@ namespace NovemberForever.SimCli
     /// dotnet run -- talk tyler      chat with a local in the terminal (real model)
     /// dotnet run -- twoday          scripted two-day run against the real model, as the placeholder player
     /// dotnet run -- town 7          a week of the locals' own lives with nobody playing: who met whom, and how it went. No model
-    /// dotnet run -- week            Tyler's week with no model: he works every shift and answers nobody
+    /// dotnet run -- week 14         Tyler's days with no model: he works every shift and answers nobody (7 days if no number is given)
     /// </summary>
     static class Program
     {
@@ -36,7 +36,7 @@ namespace NovemberForever.SimCli
             string mode = args.Length > 0 ? args[0] : "test";
             if (mode == "test") return await Tests.Run();
             if (mode == "talk") return await Talk(args.Length > 1 ? args[1] : "deb");
-            if (mode == "week") return Week();
+            if (mode == "week") return Week(args.Length > 1 ? int.Parse(args[1]) : 7);
             if (mode == "town") return TownWeek(args.Length > 1 ? int.Parse(args[1]) : 7);
             if (mode == "twoday") return await TwoDay(args.Length > 1 ? args[1] : null);
             if (mode == "prompt") { var g = NewSession(null, null); Console.WriteLine(g.Conversation.BuildSystemPrompt(args.Length > 1 ? args[1] : "deb")); return 0; }
@@ -71,11 +71,11 @@ namespace NovemberForever.SimCli
         }
 
         /// <summary>The week as it goes if Tyler turns up to every shift and says nothing to anyone.</summary>
-        static int Week()
+        static int Week(int days)
         {
             var g = GameSession.Load(DataDir(), null, null, new ScriptedLlm());
             int shown = 0;
-            for (int day = 1; day <= 7; day++)
+            for (int day = 1; day <= days; day++)
             {
                 Tests.RunTo(g, day, 23 * 60 + 30, true);
                 Console.WriteLine("== Day " + day + ", " + g.Clock.Weekday + ". " + Money.Format(g.Economy.Cents) + " in hand, " + Money.Format(g.Economy.TotalOwed()) + " owed.");
