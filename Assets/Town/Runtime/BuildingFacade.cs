@@ -50,7 +50,7 @@ namespace NovemberForever.Town
             _front = new FrontLook();
             if (_plainPass || carnegie || p.Plain) return;
             if (p.Style != "shop" && p.Style != "civic") return;
-            if (p.Id == "bar" || p.Id == "library" || !string.IsNullOrEmpty(p.Feature)) return;
+            if (p.Id == "bar" || p.Id == "library" || p.Interior == "garage" || !string.IsNullOrEmpty(p.Feature)) return;      // the garage is a plain block front (TownWild.GarageDress)
             // A named building's look follows its name alone, so moving or resizing it keeps its character. Filler goes by its size.
             int seed = !string.IsNullOrEmpty(p.Id) ? StableId(p.Id) * 7919 + 17
                 : Mathf.RoundToInt(p.Width * 173f) * 7907 + Mathf.RoundToInt(p.Depth * 89f) * 100003 + Mathf.RoundToInt(p.Height * 61f) * 37 + Mathf.RoundToInt(p.Doors[0] * 23f);

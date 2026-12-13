@@ -610,6 +610,8 @@ namespace NovemberForever.Town
                     Prop(kind, w.P3(du0 + dir * at, n, w.Front - 0.5f, _curb), Yaw(n), null, true);
                     at += kind == "ice_machine" || kind == "pallets" || kind == "crates" ? 1.9f : 1.15f;
                 }
+                // The garage's one dead pump stands at the pier between the office windows, clear of the bay doors.
+                if (p.Id == "dales_garage") Prop("gas_pump", w.P3(du0 - dir * 2.77f, n, w.Front - 0.7f, _curb), Yaw(n), null, true);
             }
             if (_l.Fill.Clutter && w.Walk)
             {
@@ -622,7 +624,7 @@ namespace NovemberForever.Town
         static readonly Dictionary<string, string[]> Outside = new Dictionary<string, string[]>
         {
             { "bodega", new[] { "ice_machine", "vending" } },
-            { "dales_garage", new[] { "tyre_stack", "oil_drum", "tyre_stack", "gas_pump" } },
+            { "dales_garage", new[] { "tyre_stack", "oil_drum" } },
             { "diner", new[] { "newspaper_box" } },
             { "laundromat", new[] { "newspaper_box", "trash_bags" } },
             { "bar", new[] { "trash_bags" } },

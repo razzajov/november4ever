@@ -42,7 +42,7 @@ About 400 triangles for the dress, on top of the shop shell's. This is well insi
 
 # Base interior reading
 
-**Story line inside.** Stan Kowalczyk's two-bay garage, with a back addition from the seventies when there was work for it. Dale runs it alone now. The tab book is on the parts counter. Since Lorraine left he has slept on a cot in the old tyre store behind the parts room, which he says is to keep an eye on the stock.
+**Story line inside.** A two-bay block garage of about 1955 that Stan Kowalczyk took over as Stan's Auto in 1965, with a back addition from the seventies when there was work for it. Dale runs it alone now. The tab book is on the parts counter. Since Lorraine left he has slept on a cot in the old tyre store behind the parts room, which he says is to keep an eye on the stock.
 
 ## The real plan it follows
 
@@ -71,8 +71,9 @@ The plan is one function (`GaragePlan`) that the front and the room both read, s
 
 - **Street door**: the building's own, in the fourth bay, opening into the office.
 - **Office glass**: the two bays beyond the door, the same glass as outside (`FrontGlass`), sills at 0.7 m.
-- **Two overhead doors**: the first and second bays, shut, 3.1 m wide and 3.3 m high, seen from inside with their tracks.
-- **High strip of wired glass**: the third bay, between the overhead doors and the office, 2.3 to 2.9 m up. The same opening as outside.
+- **Two overhead doors**: the first and second bays, 3.1 m wide and 3.3 m high, seen from inside with their tracks. The first is shut. The second is half up, as Dale keeps it when he is working: a real opening to chest height, so the shop sees the road and the road sees his legs.
+- **High strip of wired glass**: the third bay, between the overhead doors and the office, 2.3 to 2.9 m up. A real opening, glazed, with a steel frame inside.
+- **The front is plain block.** The town's shopfront kit (cornice, piers, transom) is off for the garage, so the office glass stops at 2.7 m, under the 2.9 m tile ceiling.
 - **No back windows.** The back wall is blank block outside and in, as the architecture reading has it.
 - **Inside**: a cased opening from the office to the shop (the door is gone, the hinges are not); one from the shop to the parts room; one from behind the counter to the parts room; Dale's door from the parts room, one leaf of an old pair, open back against his wall; the toilet door off the shop, shut.
 - **No back door.** Parts and cars come in at the front.
@@ -84,13 +85,14 @@ In at the street door. The counter is ahead and to one side, with Dale's side to
 Every opening is 1.8 m wide or more because the town's walking agent is 1 m across.
 
 Anchors:
-- `dales_garage`: Dale in the shop, beside the car on the floor;
-- `dales_garage_bay`: in front of the car on the lift;
+- `dales_garage`: Dale in the shop, at the wing of the car on the floor;
+- `dales_garage_seat`: the pickup bench seat against the office wall, where you sit while he works;
+- `dales_garage_bay`: by the lift, looking up at the car on it;
 - `dales_garage_bench`: at the benches on the back wall;
 - `dales_garage_office`: the customer's side of the counter;
 - `dales_garage_counter`: behind the counter, at the tab book;
-- `dales_garage_parts`: in the parts room;
-- `dales_garage_cot`: in Dale's room.
+- `dales_garage_parts`: at the end of the middle run in the parts room, looking down the aisle;
+- `dales_garage_cot`: just in at Dale's door, the cot ahead.
 
 The game still sends everyone at the garage to `dales_garage`.
 
@@ -98,15 +100,17 @@ The game still sends everyone at the garage to `dales_garage`.
 
 1. The block wall between shop and office, with steel-framed openings.
 2. The steel beam, block piers and pipe column where the 1955 back wall stood, and the change of slab.
-3. Bar joists and steel deck over the shop; the tile ceiling over the office side.
+3. Bar joists running front to back over the shop, bearing on the beam, with steel deck over; the tile ceiling over the office side. The old wall's line carries through the parts room as a boxed beam, a pier and a joint in the slab.
 4. Overhead door tracks up the jambs and back under the roof, on hanger straps.
 5. The compressor and its air line round the walls, with drops and a hose reel.
 6. The gas unit heater hung from the roof with its flue; the gas wall heater in the office.
 7. The electrical panel and conduit.
 8. The two-post lift; a floor drain in each bay.
-9. The parts counter; pegboard, key board and wall phone behind it.
+9. The parts counter; steel shelving, key board and wall phone behind it.
+12. Stan's long bench on the back wall with its vice, tool board, sockets and conduit.
+13. The empty tyre-rack rails in Dale's room, and the surface-run socket for his hot plate.
 10. The slop sink by the toilet door; the parts washer.
-11. Steel shelving in the parts room and along the office wall in the shop.
+11. Steel shelving in the parts room (the middle run built shelf by shelf) and along the office wall in the shop.
 
 ## Time layers
 
@@ -117,10 +121,10 @@ The game still sends everyone at the garage to `dales_garage`.
 
 ## Light
 
-- **Daylight:** the office glass and the high strip in the third bay. The back of the shop and Dale's room have none.
-- **Lamps:** five twin-tube battens in the shop (one dead over the back, one with a tube out by the walkway); two in the office (one with a tube out); one in the parts room; a lamp on a crate by the cot.
+- **Daylight:** the office glass, the high strip in the third bay, and under the half-open second door. The back of the shop and Dale's room have none.
+- **Lamps:** five twin-tube battens in the shop (one dead over the back, one with a tube out by the walkway, one hung low over the bench); two in the office (one with a tube out); one in the parts room; a lamp on a crate by the cot.
 
 ## Known limits
 
-- The overhead doors are shut and do not open.
+- The overhead doors do not move. Nobody walks in under the half-open one.
 - The toilet is a door only.

@@ -317,16 +317,32 @@ namespace NovemberForever.Town
                 {
                     // Block between the bays, a strip of wired glass up high.
                     float gy0 = Mathf.Min(2.3f, groundH - 1.2f);
-                    Bay(mb, p.Wall, x0, x1, 0, groundH, x0 + 0.45f, x1 - 0.45f, gy0, gy0 + 0.6f, Fill.Glass, null, "glass");
+                    Bay(mb, p.Wall, x0, x1, 0, groundH, x0 + 0.45f, x1 - 0.45f, gy0, gy0 + 0.6f, p.Enterable ? Fill.OpenWindow : Fill.Glass, null, "glass");      // a real opening: the shop's daylight
                     mb.Box("concrete", new Vector3(x0 + 0.4f, gy0 - 0.08f, 0), new Vector3(x1 - 0.4f, gy0, 0.1f));
                 }
                 else if (p.Interior == "garage" && rollBay)
                 {
                     // Closed bay doors, seen from both sides.
                     float top = Mathf.Min(3.3f, groundH - 0.6f);
-                    mb.Box(p.Wall, new Vector3(x0, 0, -Wall), new Vector3(x1, groundH, 0));
-                    mb.PanelFront("rollup", x0 + 0.3f, x1 - 0.3f, 0, top, 0.02f);
-                    mb.PanelBack("rollup", x0 + 0.3f, x1 - 0.3f, 0, top, -Wall - 0.02f);
+                    if (garage && p.Enterable && lift2 >= x0 && lift2 < x1)
+                    {
+                        // The second bay's door is half up, as Dale keeps it: the wall round a real opening, the curtain
+                        // hanging to chest height in its guides. Nobody walks in under it.
+                        const float up = 1.45f;
+                        mb.Box(p.Wall, new Vector3(x0, 0, -Wall), new Vector3(x0 + 0.3f, groundH, 0));
+                        mb.Box(p.Wall, new Vector3(x1 - 0.3f, 0, -Wall), new Vector3(x1, groundH, 0));
+                        mb.Box(p.Wall, new Vector3(x0 + 0.3f, top, -Wall), new Vector3(x1 - 0.3f, groundH, 0));
+                        mb.Box("metal_dark", new Vector3(x0 + 0.3f, up, -0.15f), new Vector3(x1 - 0.3f, top, -0.11f));
+                        mb.PanelFront("rollup", x0 + 0.3f, x1 - 0.3f, up, top, -0.105f, 1f, (top - up) / top);
+                        mb.PanelBack("rollup", x0 + 0.3f, x1 - 0.3f, up, top, -0.155f, 1f, (top - up) / top);
+                        mb.Box("steel", new Vector3(x0 + 0.3f, up - 0.07f, -0.17f), new Vector3(x1 - 0.3f, up, -0.09f));
+                    }
+                    else
+                    {
+                        mb.Box(p.Wall, new Vector3(x0, 0, -Wall), new Vector3(x1, groundH, 0));
+                        mb.PanelFront("rollup", x0 + 0.3f, x1 - 0.3f, 0, top, 0.02f);
+                        mb.PanelBack("rollup", x0 + 0.3f, x1 - 0.3f, 0, top, -Wall - 0.02f);
+                    }
                     mb.Box("trim_dark", new Vector3(x0 + 0.2f, top, 0), new Vector3(x1 - 0.2f, top + 0.15f, 0.06f));
                     // An oil-dark concrete apron, ramped down from the door's sill across the walk to the kerb's level.
                     if (garage) mb.QuadFacing("garage_floor", new Vector3(x0 + 0.15f, 0.02f, 0), new Vector3(x1 - 0.15f, 0.02f, 0), new Vector3(x1 - 0.15f, -p.Curb + 0.03f, 1.6f), new Vector3(x0 + 0.15f, -p.Curb + 0.03f, 1.6f), Vector3.up);
