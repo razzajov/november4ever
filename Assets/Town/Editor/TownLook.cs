@@ -85,11 +85,16 @@ namespace NovemberForever.Town.Editor
             float near = float.MaxValue;
             foreach (var s in root.Layout.Streets)
             {
-                var a = new Vector3(s.Start[0], 0, s.Start[1]); var b = new Vector3(s.End[0], 0, s.End[1]);
-                var p = new Vector3(from.x, 0, from.z);
-                float t = Mathf.Clamp01(Vector3.Dot(p - a, b - a) / Mathf.Max(1f, (b - a).sqrMagnitude));
-                var d = a + (b - a) * t - p;
-                if (d.magnitude < near) { near = d.magnitude; best = d.normalized; }
+                // Every segment of the centre line, so a bent street counts where it really runs.
+                var line = s.Line();
+                for (int i = 1; i < line.Count; i++)
+                {
+                    var a = new Vector3(line[i - 1].x, 0, line[i - 1].y); var b = new Vector3(line[i].x, 0, line[i].y);
+                    var p = new Vector3(from.x, 0, from.z);
+                    float t = Mathf.Clamp01(Vector3.Dot(p - a, b - a) / Mathf.Max(1f, (b - a).sqrMagnitude));
+                    var d = a + (b - a) * t - p;
+                    if (d.magnitude < near) { near = d.magnitude; best = d.normalized; }
+                }
             }
             return near < 40f ? best : Vector3.back;
         }

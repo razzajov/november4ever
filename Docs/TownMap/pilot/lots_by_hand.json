@@ -1,0 +1,520 @@
+{
+  "note": "The pilot block written lot by lot: who lives there and what you can see of them. Read by Tools/Town/build_lots.py, which lays it over the plan. Positions are in the house's own frame: x to its right as you face the street, z out of the front (positive is the front yard, negative is behind the front wall). storeys, width, depth and setback (metres further back from the street; negative brings it forward) change the house. porch: 0 full, 1 part, 2 closed in, 3 a stoop. walk: concrete, broken, worn, gravel, stones, shared or diagonal. wall: the retaining wall at the sidewalk. shrubs: foundation shrubs at the front corners. trees: trees the household planted. front_trees: how many of the plan's front-yard trees to keep. A sign_stake's what is its lettering, lines split by |. walk branch: one walk, the other door's path worn off it. add_world and trees_world: the same, in plan coordinates, for a lot with no house. light: the porch light is left on. wall also takes brick or ties (railroad ties). terrace false: the yard slopes to the sidewalk with no wall.",
+  "lots": {
+    "lot_305": {
+      "household": "Kayla and Dom Rusnak, a baby and a four-year-old, renting from the landlord on Court Street; he stocks shelves nights at the Shop 'n Save in the county seat",
+      "porch": 1,
+      "things": [
+        "stroller",
+        "bikes",
+        "pumpkins"
+      ],
+      "walk": "broken",
+      "wall": "ties",
+      "remove": [
+        "garage"
+      ],
+      "add": [
+        {
+          "kind": "parked_car",
+          "x": 1.2,
+          "z": -23.5,
+          "w": 1.9,
+          "d": 4.5,
+          "yaw": 0
+        }
+      ],
+      "lift": 0.65,
+      "front_trees": 0
+    },
+    "lot_306": {
+      "household": "Dale Kostelnik, 58, a millwright until the last shutdown in 2003; heats with wood and sells it, sixty dollars a face cord, the sign at the sidewalk",
+      "porch": 0,
+      "things": [
+        "firewood",
+        "chairs",
+        "coffee_can"
+      ],
+      "walk": "gravel",
+      "wall": "stone",
+      "add": [
+        {
+          "kind": "sign_stake",
+          "x": 2.6,
+          "z": 0.25,
+          "w": 0.2,
+          "d": 0.9,
+          "yaw": 0,
+          "what": "FIREWOOD|$60 FACE CORD"
+        }
+      ],
+      "remove": [
+        "washline"
+      ],
+      "shrubs": 1
+    },
+    "lot_307": {
+      "household": "the landlord's double, half empty: upstairs FOR RENT since spring; downstairs a nurse's aide at the county home, nights",
+      "porch": 0,
+      "things": [
+        "recliner",
+        "for_rent",
+        "storm_door"
+      ],
+      "walk": "worn",
+      "wall": "concrete",
+      "lift": 0.45,
+      "remove": [
+        "garage",
+        "washline"
+      ],
+      "add": [
+        {
+          "kind": "junk",
+          "x": -1.2,
+          "z": -21.0,
+          "w": 2.2,
+          "d": 2.6,
+          "yaw": 15
+        },
+        {
+          "kind": "sign_stake",
+          "x": -2.3,
+          "z": 1.3,
+          "w": 0.2,
+          "d": 0.9,
+          "yaw": 0,
+          "what": "FOR RENT|UPSTAIRS"
+        }
+      ]
+    },
+    "lot_308": {
+      "household": "the Mendozas: he mows and plows for the borough, three kids, and the radio on the porch rail is never off",
+      "porch": 0,
+      "things": [
+        "radio",
+        "plastic_chairs",
+        "flag_steelers",
+        "bikes"
+      ],
+      "walk": "branch",
+      "wall": "block",
+      "shrubs": 2,
+      "lift": 0.5,
+      "front_trees": 0
+    },
+    "lot_309": {
+      "household": "Helen Dudash, 81, widowed in 1994; the porch closed in with storm windows and its light on all night",
+      "porch": 2,
+      "things": [
+        "goose",
+        "pumpkins"
+      ],
+      "walk": "concrete",
+      "wall": "stone",
+      "lift": 0.75,
+      "add": [
+        {
+          "kind": "painted_rocks",
+          "x": -1.0,
+          "z": 1.2,
+          "w": 0.3,
+          "d": 2.2,
+          "yaw": 0
+        },
+        {
+          "kind": "shrub",
+          "x": 2.3,
+          "z": 0.7,
+          "w": 1.1,
+          "d": 1.1,
+          "yaw": 0
+        }
+      ],
+      "trees": [
+        {
+          "x": -2.7,
+          "z": 2.6,
+          "kind": "silver_maple",
+          "size": "big"
+        }
+      ],
+      "light": true
+    },
+    "lot_310": {
+      "household": "Bobby Sedlak, 34, behind the counter at the auto-parts in the county seat; a '78 Camaro on blocks out back that he has been doing up since 2001",
+      "storeys": 1,
+      "width": 6.4,
+      "porch": 3,
+      "things": [
+        "coffee_can",
+        "boots"
+      ],
+      "walk": "diagonal",
+      "wall": "concrete",
+      "remove": [
+        "woodpile",
+        "washline"
+      ],
+      "add": [
+        {
+          "kind": "car_on_blocks",
+          "x": 0.0,
+          "z": -16.5,
+          "w": 1.9,
+          "d": 4.4,
+          "yaw": 0
+        },
+        {
+          "kind": "tyres",
+          "x": 2.4,
+          "z": -15.0,
+          "w": 0.8,
+          "d": 0.8,
+          "yaw": 0
+        }
+      ]
+    },
+    "lot_311": {
+      "household": "three men from the chicken plant two towns over, two to a room; the satellite dish is bigger than the porch",
+      "porch": 0,
+      "things": [
+        "couch",
+        "cooler",
+        "dish"
+      ],
+      "walk": "broken",
+      "wall": "ties",
+      "remove": [
+        "garage"
+      ],
+      "add": [
+        {
+          "kind": "parked_car",
+          "x": -0.8,
+          "z": -14.5,
+          "w": 1.9,
+          "d": 4.5,
+          "yaw": 12
+        }
+      ],
+      "lift": 0.35
+    },
+    "lot_312": {
+      "household": "Gary Fetsko, cash work only: roofs, gutters, snow; his ladders live on the porch",
+      "depth": 11.5,
+      "porch": 1,
+      "things": [
+        "ladder",
+        "buckets",
+        "boots"
+      ],
+      "walk": "gravel",
+      "wall": "concrete",
+      "add": [
+        {
+          "kind": "sign_stake",
+          "x": -3.0,
+          "z": 0.4,
+          "w": 0.2,
+          "d": 0.9,
+          "yaw": 0,
+          "what": "ROOFS  GUTTERS|CALL GARY"
+        }
+      ],
+      "lift": 0.3,
+      "front_trees": 2
+    },
+    "lot_313": {
+      "household": "Marge Kovac, 66, raising her daughter's two boys; the rabbits in hutches along the fence are the older boy's 4-H",
+      "width": 8.4,
+      "setback": 2.0,
+      "porch": 0,
+      "things": [
+        "bikes",
+        "plastic_chairs"
+      ],
+      "walk": "branch",
+      "wall": "brick",
+      "lift": 0.2,
+      "front_trees": 0,
+      "terrace": false
+    },
+    "lot_314": {
+      "household": "Stan Wozniak, 77, forty-one years in the bar mill; chickens against the borough ordinance, and the best-kept yard on Tanner Street",
+      "storeys": 1,
+      "width": 7.0,
+      "setback": 2.0,
+      "porch": 0,
+      "things": [
+        "glider",
+        "flag"
+      ],
+      "walk": "concrete",
+      "wall": "stone",
+      "lift": 0.9,
+      "add": [
+        {
+          "kind": "painted_rocks",
+          "x": 0.9,
+          "z": 2.0,
+          "w": 0.3,
+          "d": 3.5,
+          "yaw": 0
+        },
+        {
+          "kind": "shrub",
+          "x": -2.2,
+          "z": 0.8,
+          "w": 1.0,
+          "d": 1.0,
+          "yaw": 0
+        },
+        {
+          "kind": "shrub",
+          "x": 2.4,
+          "z": 0.8,
+          "w": 1.0,
+          "d": 1.0,
+          "yaw": 0
+        }
+      ],
+      "shrubs": 0
+    },
+    "lot_315": {
+      "household": "Tara and Josh Plesko, renting; both drive forty minutes to the county seat, gone before light and home after dark; nothing on the porch",
+      "porch": 1,
+      "things": [],
+      "walk": "worn",
+      "wall": "concrete",
+      "remove": [
+        "garage"
+      ],
+      "add": [
+        {
+          "kind": "parked_car",
+          "x": -1.4,
+          "z": -23.5,
+          "w": 1.9,
+          "d": 4.5,
+          "yaw": 0
+        },
+        {
+          "kind": "parked_car",
+          "x": 1.6,
+          "z": -23.0,
+          "w": 1.9,
+          "d": 4.5,
+          "yaw": -4
+        }
+      ],
+      "lift": 0.25,
+      "front_trees": 0,
+      "terrace": false
+    },
+    "lot_316": {
+      "household": "Rose Galati, 74, takes in alterations, the card in the front window; her wash line runs the length of the yard",
+      "porch": 0,
+      "things": [
+        "rocker",
+        "card_in_window"
+      ],
+      "walk": "concrete",
+      "wall": "stone",
+      "add": [
+        {
+          "kind": "madonna_shell",
+          "x": 2.3,
+          "z": 1.3,
+          "w": 0.9,
+          "d": 0.6,
+          "yaw": 0
+        },
+        {
+          "kind": "vegetable_garden",
+          "x": 0.0,
+          "z": -21.0,
+          "w": 4.5,
+          "d": 6.0,
+          "yaw": 0
+        },
+        {
+          "kind": "sign_stake",
+          "x": -2.4,
+          "z": 1.3,
+          "w": 0.2,
+          "d": 0.9,
+          "yaw": 0,
+          "what": "ALTERATIONS|HEMS  ZIPPERS"
+        }
+      ],
+      "remove": [
+        "garage"
+      ],
+      "shrubs": 3,
+      "lift": 0.6
+    },
+    "lot_317": {
+      "household": "Joe Pavlik, 61, a millwright laid off in 2003; cuts hair in his kitchen for five dollars, and the men wait their turn on the porch",
+      "porch": 0,
+      "things": [
+        "chairs",
+        "chairs",
+        "coffee_can",
+        "barber_pole"
+      ],
+      "walk": "branch",
+      "wall": "brick",
+      "remove": [
+        "washline"
+      ],
+      "add": [
+        {
+          "kind": "sign_stake",
+          "x": 2.3,
+          "z": 1.4,
+          "w": 0.2,
+          "d": 0.9,
+          "yaw": 0,
+          "what": "HAIRCUTS $5|WALK IN"
+        }
+      ],
+      "shrubs": 1,
+      "lift": 0.55,
+      "front_trees": 0
+    },
+    "lot_318": {
+      "household": "Walt Hornick, retired off the mill's maintenance crew; a camper he has not moved since 2004, and antlers over the door",
+      "storeys": 1,
+      "width": 8.6,
+      "porch": 1,
+      "things": [
+        "antlers",
+        "boots",
+        "chairs"
+      ],
+      "walk": "gravel",
+      "wall": "block",
+      "shrubs": 0,
+      "lift": 0.45
+    },
+    "lot_328": {
+      "household": "a driver for Hrabak's trucking, home two nights in seven; his boots stay by the door",
+      "porch": 3,
+      "things": [
+        "boots",
+        "flag",
+        "plastic_chairs"
+      ]
+    },
+    "lot_329": {
+      "household": "empty since August: the tenants left owing; a shut-off notice on the door and the grass knee-high",
+      "vacant": true,
+      "porch": 0,
+      "things": [
+        "storm_door",
+        "for_rent"
+      ],
+      "walk": "worn",
+      "wall": "concrete",
+      "add": [
+        {
+          "kind": "sign_stake",
+          "x": 2.3,
+          "z": 1.3,
+          "w": 0.2,
+          "d": 0.9,
+          "yaw": 0,
+          "what": "FOR RENT"
+        }
+      ],
+      "lift": 0.7
+    },
+    "lot_330": {
+      "household": "Mike and Dot Lesko; he drove the school bus for thirty-one years, and the garden feeds them till March",
+      "porch": 0,
+      "things": [
+        "glider",
+        "pumpkins"
+      ],
+      "walk": "stones",
+      "wall": "stone",
+      "add": [
+        {
+          "kind": "tomato_cages",
+          "x": -2.4,
+          "z": 0.7,
+          "w": 1.6,
+          "d": 1.4,
+          "yaw": 0
+        }
+      ],
+      "shrubs": 2,
+      "lift": 0.85,
+      "trees": [
+        {
+          "x": 2.8,
+          "z": 2.4,
+          "kind": "silver_maple",
+          "size": "big"
+        }
+      ]
+    },
+    "lot_331": {
+      "household": "the Novaks, both halves family: the old couple downstairs, their son and his kids upstairs; the oil tank filled fifty dollars at a time",
+      "width": 10.8,
+      "porch": 0,
+      "things": [
+        "plastic_chairs",
+        "bikes",
+        "lights"
+      ],
+      "walk": "shared",
+      "wall": "brick",
+      "shrubs": 1,
+      "lift": 0.95,
+      "front_trees": 0
+    },
+    "lot_321": {
+      "household": "nobody: the borough, by lien. A furniture store, three floors; the roof came in under snow in February 2001 and the borough pulled the front down. The back wall still stands, the rest pushed into a heap",
+      "add_world": [
+        {
+          "kind": "rubble",
+          "x": -10.5,
+          "z": -20.0,
+          "w": 4.5,
+          "d": 5.5,
+          "yaw": 20
+        },
+        {
+          "kind": "junk",
+          "x": -7.6,
+          "z": -12.5,
+          "w": 1.6,
+          "d": 2.0,
+          "yaw": 40
+        }
+      ],
+      "trees_world": [
+        {
+          "x": -13.0,
+          "z": -13.0,
+          "kind": "ailanthus",
+          "size": "small"
+        },
+        {
+          "x": -7.5,
+          "z": -22.5,
+          "kind": "ailanthus",
+          "size": "scrub"
+        },
+        {
+          "x": -12.0,
+          "z": -24.0,
+          "kind": "ailanthus",
+          "size": "scrub"
+        }
+      ]
+    }
+  }
+}

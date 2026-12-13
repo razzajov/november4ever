@@ -1,0 +1,11 @@
+Error and exception lines in the Unity logs of the twenty-sixth build (c48d59e) (case-insensitive match on "error" or "exception").
+
+verify26.log: 1 line(s)
+  [Licensing::Module] Error: Access token is unavailable; failed to update
+
+shots26.log: 1 line(s)
+  [Licensing::Module] Error: Access token is unavailable; failed to update
+
+pilot26.log: 1 line(s)
+  [Licensing::Module] Error: Access token is unavailable; failed to update
+

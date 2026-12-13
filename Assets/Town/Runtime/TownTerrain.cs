@@ -71,7 +71,53 @@ namespace NovemberForever.Town
             if (_spec.Ripple != 0) h += _spec.Ripple * rise * Mathf.Sin(x * 0.021f + 1.3f) * Mathf.Sin(z * 0.017f + 0.4f);
             float beyond = Mathf.Max(Mathf.Max(_x0 - x, x - _x1), Mathf.Max(_z0 - z, z - _z1));
             if (beyond > 0) h *= 1f - Smooth(0, EdgeFade, beyond);
+            // The hills round the town and the old branch embankment stand beyond the fade, where the eye ends.
+            if (_spec.Rises != null)
+                foreach (var r in _spec.Rises)
+                {
+                    float side;
+                    float d = LineDistance(r.Line, x, z, out side);
+                    if (side * r.Side <= 0) continue;
+                    d -= r.Offset;
+                    if (d <= 0 || r.Max <= 0) continue;
+                    // Climbs at RisePerM where it starts and eases off towards Max: a hill's shoulder, not a ramp.
+                    float u = r.RisePerM * d / r.Max;
+                    float fall = r.Reach > 0 ? 1f - Smooth(r.Reach, r.Reach + 80f, d) : 1f;
+                    h += r.Max * (1f - Mathf.Exp(-u)) * Smooth(0, 6f, d) * fall;
+                }
+            if (_spec.Banks != null)
+                foreach (var b in _spec.Banks)
+                {
+                    float side;
+                    float e = LineDistance(b.Line, x, z, out side);
+                    if (e >= b.Top + b.Slope) continue;
+                    float lift = e <= b.Top ? 1f : 1f - Smooth(0, b.Slope, e - b.Top);
+                    h = Mathf.Max(h, h * (1f - lift) + (h + b.Height) * lift);
+                }
             return h;
+        }
+
+        /// <summary>Distance from a point to a polyline, and which side it lies on (+1 left of the way the line runs).</summary>
+        static float LineDistance(List<float[]> line, float x, float z, out float side)
+        {
+            side = 0;
+            if (line == null || line.Count < 2) return float.MaxValue;
+            float best = float.MaxValue;
+            for (int i = 0; i + 1 < line.Count; i++)
+            {
+                float ax = line[i][0], az = line[i][1], bx = line[i + 1][0], bz = line[i + 1][1];
+                float dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
+                float t = l2 > 0 ? Mathf.Clamp01(((x - ax) * dx + (z - az) * dz) / l2) : 0;
+                float px = ax + dx * t, pz = az + dz * t;
+                float d = Mathf.Sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
+                if (d < best)
+                {
+                    best = d;
+                    float cross = dx * (z - az) - dz * (x - ax);       // > 0: left of the way the segment runs
+                    side = cross >= 0 ? 1f : -1f;
+                }
+            }
+            return best;
         }
 
         /// <summary>The finished ground: the base, levelled under and close around each pad.</summary>

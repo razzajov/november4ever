@@ -1,0 +1,1501 @@
+"""Turn blocks of the town plan into the lots file the town generator builds yards, houses, alleys and trees from.
+
+    python Tools/Town/build_lots.py [block id ...]        (default: pilot)
+
+Reads Docs/Town/harlan_mills.json (the plan) and writes Assets/StreamingAssets/Data/town/harlan_mills_lots.json.
+The layout file next to it (streets, named places, anchors) is not touched. Inside a block listed here the generator
+stops inventing filler buildings and builds what the plan says stands on each lot instead.
+
+Everything a lot needs is worked out here, so the game only has to draw it: which way each building faces, what is
+built on to it, where the fences run and which neighbour owns each one, the ground as triangles, and each thing in
+the yard as a centre, a size and a heading. Same plan in, same file out.
+"""
+import hashlib, json, math, random, re, sys
+from pathlib import Path
+
+import shapely
+import shapely.affinity
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import nearest_points, unary_union
+from shapely.strtree import STRtree
+
+ROOT = Path(__file__).resolve().parents[2]
+PLAN = ROOT / "Docs" / "Town" / "harlan_mills.json"
+OUT = ROOT / "Assets" / "StreamingAssets" / "Data" / "town" / "harlan_mills_lots.json"
+# Lots written by hand: the pilot block, the example the generator is held to. Laid over the plan, lot by lot.
+BY_HAND_FILE = ROOT / "Docs" / "TownMap" / "pilot" / "lots_by_hand.json"
+BY_HAND = json.loads(BY_HAND_FILE.read_text())["lots"] if BY_HAND_FILE.exists() else {}
+WALL_KINDS = {"stone": "retaining_stone", "block": "retaining_block", "concrete": "retaining_concrete", "brick": "retaining_brick", "ties": "retaining_ties"}
+
+# Ground a thing in the plan is, rather than a thing standing on it: plan kind -> (material, lies over the lot's base ground)
+GROUND = {
+    "lawn": ("lawn", 0), "rough_grass": ("rough_grass", 0), "weeds": ("weeds", 0), "goldenrod": ("weeds", 0), "gravel_patch": ("gravel", 0),
+    "cinder_yard": ("cinder", 0), "apron": ("concrete", 0), "bare_fill": ("dirt", 0), "ruts": ("dirt", 1), "parking_pad": ("concrete", 1),
+    "concrete_pad": ("concrete", 1), "tile_floor": ("lino", 1), "linoleum": ("lino", 1), "floor_slab": ("concrete", 1), "patio": ("concrete", 1),
+    "vegetable_garden": ("soil", 1), "flower_bed": ("soil", 1), "rose_bed": ("soil", 1), "concrete_walk": ("concrete", 1), "drive_strips": ("concrete", 1),
+    "house_outline": ("rough_grass", 1), "foundation": ("block", 1), "flood_hollow": ("dirt", 1),
+}
+# Beds are ground and also have things standing in them.
+ALSO_THING = {"vegetable_garden", "flower_bed", "rose_bed"}
+# Not drawn as a yard thing: they are part of the house (see wings) or of the fence.
+PART_OF_HOUSE = {"porch", "rear_addition", "back_steps", "alley_house", "outside_stair"}
+FENCE_HEIGHT = {"board": 1.8, "broken_board": 1.7, "chain_link": 1.5, "chain_link_wire": 2.1, "picket": 0.95, "hedge": 1.1, "iron": 1.2,
+                "stone_wall": 0.9, "brick_wall": 2.0}
+FENCE_RANK = ["stone_wall", "brick_wall", "iron", "board", "chain_link_wire", "chain_link", "broken_board", "hedge", "picket"]
+LOW_IN_FRONT = {"picket": 0.95, "hedge": 0.85, "iron": 1.2, "stone_wall": 0.9, "chain_link": 1.1}
+SIDING = ["siding_cream", "siding_grey", "siding_green", "siding_blue", "siding_white", "siding_yellow", "siding_tan", "siding_red", "siding_cream",
+          "siding_white", "siding_green", "siding_asbestos"]
+# Things on wheels: the models are bigger than the plan's box, so they keep off the lot line and its fence.
+VEHICLES = {"parked_car", "pickup", "towed_car", "cruiser", "camper", "boat_on_trailer", "box_truck", "trailer", "van"}
+BRICK = ["brick_red", "brick_brown", "brick_tan", "brick_grey", "brick_red", "stucco"]
+
+
+def rng_for(*key):
+    return random.Random(int(hashlib.md5("|".join(str(k) for k in key).encode()).hexdigest()[:12], 16))
+
+
+def r2(v):
+    return round(float(v), 2)
+
+
+def oriented(geom):
+    """Centre, short side, long side and the heading of the long side (degrees, 0 = north, 90 = east) of a plan shape."""
+    p = Polygon(geom) if not isinstance(geom, Polygon) else geom
+    mr = p.minimum_rotated_rectangle
+    c = list(mr.exterior.coords)[:4]
+    e1 = (c[1][0] - c[0][0], c[1][1] - c[0][1])
+    e2 = (c[2][0] - c[1][0], c[2][1] - c[1][1])
+    l1, l2 = math.hypot(*e1), math.hypot(*e2)
+    long_e, long_l, short_l = (e1, l1, l2) if l1 >= l2 else (e2, l2, l1)
+    yaw = math.degrees(math.atan2(long_e[0], long_e[1]))
+    return mr.centroid.x, mr.centroid.y, short_l, long_l, yaw
+
+
+def heading(dx, dz):
+    return math.degrees(math.atan2(dx, dz))
+
+
+def unit(yaw):
+    a = math.radians(yaw)
+    return math.sin(a), math.cos(a)
+
+
+def rect_frame(footprint, toward):
+    """A four-cornered footprint seen from its front: front-centre, heading out of the front, width, depth.
+    The front is the side whose outward direction points most nearly at `toward`."""
+    pts = [tuple(p) for p in footprint[:4]]
+    poly = Polygon(pts)
+    c = poly.centroid
+    best = None
+    for i in range(4):
+        a, b = pts[i], pts[(i + 1) % 4]
+        mx, mz = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        ox, oz = mx - c.x, mz - c.y
+        n = math.hypot(ox, oz) or 1.0
+        tx, tz = toward[0] - c.x, toward[1] - c.y
+        tn = math.hypot(tx, tz) or 1.0
+        score = (ox * tx + oz * tz) / (n * tn)
+        if best is None or score > best[0]:
+            best = (score, mx, mz, ox / n, oz / n, math.hypot(b[0] - a[0], b[1] - a[1]), 2 * n)
+    _, mx, mz, ox, oz, width, depth = best
+    return mx, mz, heading(ox, oz), width, depth
+
+
+def local(x, z, fx, fz, yaw):
+    """A plan point in a building's own frame: right of the front-centre, and out in front of it (negative is behind the front wall)."""
+    ox, oz = unit(yaw)
+    rx, rz = oz, -ox                                 # right of someone looking out of the front door
+    dx, dz = x - fx, z - fz
+    return dx * rx + dz * rz, dx * ox + dz * oz
+
+
+def world(lx, lz, fx, fz, yaw):
+    ox, oz = unit(yaw)
+    rx, rz = oz, -ox
+    return fx + lx * rx + lz * ox, fz + lx * rz + lz * oz
+
+
+def triangles(poly):
+    out = []
+    polys = [poly] if poly.geom_type == "Polygon" else [g for g in getattr(poly, "geoms", []) if g.geom_type == "Polygon"]
+    for p in polys:
+        p = p.simplify(0.12)
+        if p.is_empty or p.area < 0.3:
+            continue
+        for t in shapely.constrained_delaunay_triangles(p).geoms:
+            if t.area < 0.01:
+                continue
+            c = list(t.exterior.coords)[:3]
+            # Counter-clockwise seen from above in the plan is clockwise in the game (z is north there too, y is up): the game sorts facing itself.
+            out += [r2(v) for pt in c for v in pt]
+    return out
+
+
+def street_line(plan, sid):
+    for s in plan["streets"]:
+        if s["id"] == sid:
+            return LineString(s["points"])
+    return None
+
+
+
+
+# Things that wear the ground bare around them: (how far past the thing, material).
+WORN_AROUND = {"kids_toys": 0.8, "swing_set": 1.0, "chopping_block": 0.9, "woodpile": 0.5, "grill": 0.7, "bins": 0.5, "burn_barrel": 0.9,
+               "chicken_coop": 2.0, "rabbit_hutch": 0.6, "compost": 0.6, "dog_run": 0.3, "plastic_chairs": 0.6, "picnic_table": 0.8, "fire_ring": 1.0}
+# Trees planted where a lived-in yard still has a long empty stretch: a fruit tree in a kept yard, a weed tree in one let go.
+YARD_TREES = []
+HAND_TREES = []                                  # trees a household planted, written in by hand
+HANDS = {}                                       # every lot's hand entry, written or ruled
+
+
+def blob(c, rx, rz, turn, rng, n=8):
+    pts = []
+    for i in range(n):
+        a = i * 2 * math.pi / n
+        k = rng.uniform(0.75, 1.15)
+        lx, lz = math.cos(a) * rx * k, math.sin(a) * rz * k
+        pts.append((c[0] + lx * math.cos(turn) - lz * math.sin(turn), c[1] + lx * math.sin(turn) + lz * math.cos(turn)))
+    return Polygon(pts).buffer(0)
+
+
+def desire_line(a, b, rng, width):
+    """The path feet make between two doors: it bows a little and goes round, never straight."""
+    dx, dz = b[0] - a[0], b[1] - a[1]
+    n = math.hypot(dx, dz)
+    if n < 0.8:
+        return None
+    nx, nz = -dz / n, dx / n
+    bow = rng.uniform(-0.12, 0.12) * n
+    pts = [a]
+    for t in (0.3, 0.55, 0.8):
+        w = math.sin(t * math.pi) * bow + rng.uniform(-0.2, 0.2)
+        pts.append((a[0] + dx * t + nx * w, a[1] + dz * t + nz * w))
+    pts.append(b)
+    return LineString(pts).buffer(width * 0.5, cap_style=1, join_style=1)
+
+
+def largest_empty(lp, solid, step=0.5):
+    """Centre and diameter of the widest circle of open ground in the lot."""
+    x0, z0, x1, z1 = lp.bounds
+    best, at = 0.0, None
+    edge = lp.exterior
+    z = z0 + step / 2
+    while z < z1:
+        x = x0 + step / 2
+        while x < x1:
+            p = Point(x, z)
+            if lp.contains(p):
+                d = edge.distance(p)
+                if d > best and not solid.is_empty:
+                    d = min(d, solid.distance(p))
+                if d > best:
+                    best, at = d, (x, z)
+            x += step
+        z += step
+    return at, best * 2
+
+
+def wear(o, l, lp, main, items, alleys_u, plan_trees, rng):
+    """
+    The ground a household has worn into its yard: the path from the back door to the gate or the garage and the
+    wash line, bare earth where children play and wood is split, gravel or ruts where the car stands. Where a
+    lived-in yard is still a long empty lawn, the tree that would have been planted in it. Returns where the gate goes.
+    """
+    if l.get("vacant") or not main or main.get("place") or main.get("style") != "house":
+        return None
+    fx, fz, yaw, width, depth = main["x"], main["z"], main["yaw"], main["width"], main["depth"]
+    fp = Polygon([world(-width / 2, 0, fx, fz, yaw), world(width / 2, 0, fx, fz, yaw), world(width / 2, -depth, fx, fz, yaw), world(-width / 2, -depth, fx, fz, yaw)])
+    back_z = min([-depth] + [w["z0"] for w in o["wings"] if w["kind"] in ("addition", "back_steps")])
+    steps = next((w for w in o["wings"] if w["kind"] == "back_steps"), None)
+    bx = (steps["x0"] + steps["x1"]) / 2 if steps else rng.uniform(-0.25, 0.25) * width
+    back = world(bx, back_z - 0.5, fx, fz, yaw)
+    upkeep = l.get("upkeep", 0.5)
+    pieces = []                                   # (polygon, material, layer)
+
+    # Where the back door leads: the garage on the alley, else a gate in the back fence.
+    gate_at = None
+    garage = next((it for it in items if it["kind"] in ("garage", "carriage_house")), None)
+    if garage is not None:
+        g = Polygon(garage["geom"])
+        target = nearest_points(g, Point(back))[0]
+        target = (target.x, target.y)
+    elif not alleys_u.is_empty and lp.distance(alleys_u) < 0.6:
+        edge = lp.exterior.intersection(alleys_u.buffer(0.6))
+        if not edge.is_empty:
+            q = nearest_points(edge, Point(back))[0]
+            gate_at = Point(q.x, q.y)
+            target = (q.x, q.y)
+        else:
+            target = None
+    else:
+        target = None
+    width_path = 0.55 + (1 - upkeep) * 0.35
+    if target is not None:
+        pth = desire_line(back, target, rng, width_path)
+        if pth is not None:
+            pieces.append((pth, "worn", 3))
+    line = next((it for it in items if it["kind"] in ("washline", "clothes_pole")), None)
+    if line is not None:
+        c = Polygon(line["geom"]).centroid
+        pth = desire_line(back, (c.x, c.y), rng, 0.45)
+        if pth is not None:
+            pieces.append((pth, "worn", 3))
+        pieces.append((Polygon(line["geom"]).buffer(0.35), "worn", 3))       # trodden under the line
+    pieces.append((blob(back, 1.0, 0.7, math.radians(-yaw), rng), "dirt", 2))     # bare at the foot of the back steps
+
+    for it in items:
+        k = it["kind"]
+        g = Polygon(it["geom"])
+        if k in WORN_AROUND:
+            cx, cz, sw, sd, yy = oriented(it["geom"])
+            pieces.append((blob((cx, cz), sd / 2 + WORN_AROUND[k], sw / 2 + WORN_AROUND[k], math.radians(90 - yy), rng), "dirt", 2))
+        elif k in VEHICLES:
+            pad = Polygon(it.get("moved") or it["geom"]).buffer(0.4, join_style=2).intersection(lp.buffer(-0.6))
+            pieces.append((pad, "gravel" if upkeep > 0.45 else "ruts", 2))
+
+    for poly, mat, layer in pieces:
+        g = poly.intersection(lp).difference(fp)
+        if g.is_empty:
+            continue
+        t = triangles(g)
+        if t:
+            o["ground"].append({"kind": "worn", "mat": mat, "layer": layer, "tris": t})
+
+    # A long empty lawn in a lived-in yard: somebody would have planted something.
+    solid = [fp.buffer(1.0)] + [Polygon(it["geom"]).buffer(0.4) for it in items if it["kind"] not in GROUND or it["kind"] in ALSO_THING]
+    for w in o["wings"]:
+        solid.append(Polygon([world(w["x0"], w["z0"], fx, fz, yaw), world(w["x1"], w["z0"], fx, fz, yaw), world(w["x1"], w["z1"], fx, fz, yaw), world(w["x0"], w["z1"], fx, fz, yaw)]).buffer(0.4))
+    for t in plan_trees + YARD_TREES:
+        if lp.buffer(2).contains(Point(t["x"], t["z"])):
+            solid.append(Point(t["x"], t["z"]).buffer(1.6 if t["size"] in ("big", "wood") else 1.0))
+    for _ in range(2):
+        at, across = largest_empty(lp, unary_union(solid))
+        o["open_m"] = r2(across)
+        if at is None or across <= 6.5:
+            break
+        kept = upkeep > 0.6
+        kind = rng.choice(["apple", "pear", "sour_cherry", "silver_maple"] if kept else ["box_elder", "mulberry", "ailanthus", "box_elder"])
+        YARD_TREES.append({"x": r2(at[0]), "z": r2(at[1]), "kind": kind, "size": "small" if kept or rng.random() < 0.6 else "big"})
+        solid.append(Point(at).buffer(1.2))
+        at2, across2 = largest_empty(lp, unary_union(solid))
+        o["open_m"] = r2(across2)
+    return gate_at
+
+
+
+FENCE_SWAP = {"board": ["broken_board", "chain_link"], "broken_board": ["board", "chain_link"], "chain_link": ["board", "chain_link_wire"],
+              "chain_link_wire": ["chain_link", "broken_board"], "picket": ["chain_link"], "hedge": ["chain_link"], "iron": ["chain_link"]}
+
+
+def door_ways(out):
+    """Where people walk out of each building: a strip from every door straight out to the lot edge, and every
+    terrace walk carried half a metre past its ends. Nothing may fence these off."""
+    ways = []
+    for o in out["lots"]:
+        lp = Polygon(o["outline"]).buffer(-0.05)
+        for b in o["buildings"]:
+            for dx in b.get("doors") or []:
+                reach = 0.3
+                while reach < 14 and lp.contains(Point(world(dx, reach, b["x"], b["z"], b["yaw"]))):
+                    reach += 0.3
+                ways.append(Polygon([world(dx - 0.55, 0.2, b["x"], b["z"], b["yaw"]), world(dx + 0.55, 0.2, b["x"], b["z"], b["yaw"]),
+                                     world(dx + 0.55, reach + 0.6, b["x"], b["z"], b["yaw"]), world(dx - 0.55, reach + 0.6, b["x"], b["z"], b["yaw"])]))
+        for w in (o.get("terrace") or {}).get("walks", []):
+            (ax, az), (bx, bz) = w["a"], w["b"]
+            L = math.hypot(bx - ax, bz - az) or 1.0
+            ux, uz = (bx - ax) / L * 0.5, (bz - az) / L * 0.5
+            ways.append(LineString([(ax - ux, az - uz), (bx + ux, bz + uz)]).buffer(max(w["width"] / 2 - 0.05, 0.4), cap_style=2))
+    return ways
+
+
+def open_door_ways(out):
+    """Cut every fence that crosses a way out of a door. A low front fence or hedge just stops either side of the
+    walk; anything taller gets a gate in the gap, the way somebody would have put one in."""
+    ways = door_ways(out)
+    if not ways:
+        return
+    tree = STRtree(ways)
+    kept = []
+    for f in out["fences"]:
+        if f["kind"] == "gate":
+            kept.append(f); continue
+        seg = LineString([f["a"], f["b"]])
+        hits = [ways[i] for i in tree.query(seg)]
+        hits = [w for w in hits if w.intersects(seg)]
+        if not hits:
+            kept.append(f); continue
+        cut = unary_union([w.buffer(0.15) for w in hits])
+        rest = seg.difference(cut)
+        for q in ([rest] if rest.geom_type == "LineString" else list(getattr(rest, "geoms", []))):
+            if q.geom_type == "LineString" and q.length >= 0.4:
+                (qa, qb) = q.coords[0], q.coords[-1]
+                kept.append(dict(f, a=[r2(qa[0]), r2(qa[1])], b=[r2(qb[0]), r2(qb[1])]))
+        if f["height"] > 1.25 and f["kind"] not in ("hedge", "clipped_hedge"):
+            gap = seg.intersection(cut)
+            for g in ([gap] if gap.geom_type == "LineString" else list(getattr(gap, "geoms", []))):
+                if g.geom_type == "LineString" and 0.7 <= g.length <= 2.2:
+                    (ga, gb) = g.coords[0], g.coords[-1]
+                    kept.append({"kind": "gate", "of": f["kind"], "a": [r2(ga[0]), r2(ga[1])], "b": [r2(gb[0]), r2(gb[1])],
+                                 "height": r2(min(f["height"], 1.5)), "upkeep": f.get("upkeep", 0.5), "lot": f["lot"]})
+    out["fences"] = kept
+
+
+def owner_lengths(q, kind, h, rng):
+    """
+    A long fence was never put up in one go. Past about 12 m it is cut into the lengths that different owners and
+    different years built: a run of something else, a step in height, a gap where a section came down.
+    Returns (kind, height, a, b) pieces.
+    """
+    if q.length < 12 or h < 1.0 or kind in ("stone_wall", "brick_wall", "hedge"):
+        c = list(q.coords)
+        return [(kind, h, c[0], c[-1])]
+    out = []
+    d = 0.0
+    first = True
+    while d < q.length - 0.7:
+        e = min(q.length, d + rng.uniform(6.5, 12.0))
+        if q.length - e < 3.0:
+            e = q.length
+        roll = rng.random()
+        kk, hh = kind, h + rng.uniform(-0.12, 0.12)
+        if not first and roll < 0.12 and e - d > 4.0:
+            d += rng.uniform(1.2, 2.2)                   # a section came down and nobody put it back
+        elif not first and roll < 0.42 and h > 1.25:
+            kk = rng.choice(FENCE_SWAP.get(kind, [kind]))
+            hh = FENCE_HEIGHT.get(kk, h) + rng.uniform(-0.1, 0.1)
+        elif roll < 0.6:
+            hh = h - (rng.uniform(0.3, 0.55) if h > 1.25 else rng.uniform(0.05, 0.15))   # the neighbour's lower stretch
+        pa, pb = q.interpolate(d), q.interpolate(e)
+        if pb.distance(pa) > 0.7:
+            out.append((kk, max(0.9, hh), (pa.x, pa.y), (pb.x, pb.y)))
+        first = False
+        d = e
+    return out
+
+
+# ---- The pilot's rules, for every lot nobody has written by hand ----
+# What a household's line in the plan says about what you would see from the sidewalk: (words, porch things, sign).
+TELLS = [
+    (("sells bait", "bait"), ["cooler", "chairs"], "NIGHTCRAWLERS|BAIT"),
+    (("firewood", "heats with wood", "cord"), ["firewood"], "FIREWOOD"),
+    (("eggs", "chickens", "hens"), ["buckets"], "EGGS $2"),
+    (("alterations", "sews", "sewing", "seamstress"), ["rocker"], "ALTERATIONS"),
+    (("cuts hair", "barber"), ["chairs", "chairs", "barber_pole"], "HAIRCUTS"),
+    (("roofing", "roofer", "gutters"), ["ladder", "buckets"], "ROOFS  GUTTERS"),
+    (("tax", "notary"), [], "NOTARY|TAXES DONE"),
+    (("hunts", "deer", "hunter"), ["antlers", "boots"], None),
+    (("kids", "children", "boys", "girls", "baby", "young family"), ["bikes", "plastic_chairs"], None),
+    (("retired", "widow", "widower", "thirty years", "forty years"), ["glider", "pumpkins"], None),
+    (("steelers", "football"), ["flag_steelers"], None),
+    (("army", "marine", "navy", "veteran"), ["flag"], None),
+    (("radio",), ["radio"], None),
+    (("tenants come and go", "renting", "voucher", "behind on the rent"), ["couch"], None),
+    (("motorcycle",), ["boots"], None),
+    (("nurse", "shift", "nights", "gone by"), ["boots"], None),
+]
+EMPTY_WORDS = ("empty", "vacant", "for rent", "boarded", "tenants left", "foreclos")
+_face_style = {}
+_face_counts = {}
+
+
+def auto_hand(l, rng):
+    """
+    A hand entry written from the plan's line about the household, by the rules the pilot block was judged on:
+    one telling thing you can see from the sidewalk, a sign where the household sells or offers something, a front
+    that differs from its neighbours, garages and wash lines on about half a block face, shrubs where the yard is kept.
+    """
+    hh = (l.get("household") or "").lower()
+    up = l.get("upkeep", 0.5)
+    if l.get("kind") != "front" or hh.startswith("nobody") or l.get("use"):
+        return {}
+    if (l.get("building") or {}).get("kind") not in ("double", "house", "cottage", "foursquare", "victorian", "small_house", "odd"):
+        return {}                                    # shops, flats and the named places have their own fronts
+    h = {"auto": True}
+    things, sign = [], None
+    for words, th, sg in TELLS:
+        if any(w in hh for w in words):
+            things += [t for t in th if t not in things]
+            if sg and sign is None:
+                sign = sg
+    if any(w in hh for w in EMPTY_WORDS):
+        h["vacant"] = True
+        things = ["storm_door", "for_rent"]
+        sign = sign or "FOR RENT"
+    # The same tell is never kept the same way twice running: a glider here, a rocker or kitchen chairs there.
+    swaps = {"glider": ["glider", "rocker", "chairs", "recliner"], "plastic_chairs": ["plastic_chairs", "chairs"], "couch": ["couch", "recliner", "plastic_chairs"]}
+    things = [rng.choice(swaps[t]) if t in swaps else t for t in things]
+    if "pumpkins" in things and rng.random() < 0.55:
+        things.remove("pumpkins")
+    if not things and up > 0.45:
+        things = [rng.choice(["chairs", "plastic_chairs", "rocker", "glider", "pumpkins"])]
+    h["things"] = things[:4]
+    h["porch"] = rng.choice([0, 0, 0, 1, 1, 2, 3])
+    h["walk"] = (rng.choice(["concrete", "concrete", "branch", "stones"]) if up > 0.7 else
+                 rng.choice(["concrete", "gravel", "branch", "diagonal"]) if up > 0.4 else rng.choice(["broken", "worn", "gravel"]))
+    # A block face was built and kept as one: walled terraces all along it, or open lawns falling to the sidewalk,
+    # or a mix where the walls went in one at a time. Each face draws its own treatment and one or two wall kinds.
+    face = (l.get("block"), l.get("street"))
+    fs = _face_style.get(face)
+    if fs is None:
+        frng = rng_for("face", "%s/%s" % face)
+        style = frng.choice(["walled", "walled", "open", "open", "mixed"])
+        kinds = frng.sample(list(WALL_KINDS), 2)
+        fs = _face_style[face] = {"style": style, "walls": kinds, "lift": frng.uniform(0.25, 0.8), "shrubs": frng.random() < 0.4}
+    h["wall"] = fs["walls"][0] if fs["style"] == "walled" or rng.random() < 0.7 else fs["walls"][1]
+    h["terrace"] = rng.random() < {"walled": 0.9, "mixed": 0.5, "open": 0.12}[fs["style"]]
+    h["lift"] = round(max(0.15, fs["lift"] + rng.uniform(-0.15, 0.15)), 2)
+    # Shrubs are a face's habit, not every keeper's: where the face has none, a kept yard shows it some other way.
+    h["shrubs"] = (rng.choice([1, 1, 2]) if up > 0.65 else rng.choice([0, 1]) if up > 0.45 else 0) if fs["shrubs"] else 0
+    # The houses were not all set out with one string: some sit back a little, some stand a degree or two off.
+    h["setback"] = round(rng.uniform(0.0, 1.8), 2) if rng.random() < 0.7 else 0
+    if rng.random() < 0.28:
+        h["turn"] = round(rng.choice([-1, 1]) * rng.uniform(0.6, 2.2), 2)
+    h["front_trees"] = rng.choice([0, 0, 1])
+    if up > 0.8 and any(w in hh for w in ("widow", "alone", "lives alone")):
+        h["light"] = True
+    # Garages and wash lines on about half the lots of a block face, the rest of the yard left to other things.
+    c = _face_counts.setdefault(face, {"garage": 0, "washline": 0, "n": 0})
+    c["n"] += 1
+    rem = []
+    for k in ("garage", "washline"):
+        if any(it["kind"] == k for it in l.get("items", [])):
+            if c[k] + 1 > (c["n"] + 1) // 2:
+                rem.append(k)
+            else:
+                c[k] += 1
+    if rem:
+        h["remove"] = rem
+    if sign:
+        h["add"] = [{"kind": "sign_stake", "x": rng.choice([-1, 1]) * rng.uniform(1.8, 2.6), "z": 1.2, "w": 0.2, "d": 0.9, "yaw": 0, "what": sign}]
+    return h
+
+
+def terrace(o, l, lp, main, street, hand, rng):
+    """
+    The front yard as the company graded it: level with the house, held up at the sidewalk by a low wall of stone,
+    block or concrete, with steps cut into the wall where the walk comes through. Lots on a fall get a taller wall.
+    """
+    if street is None or street.is_empty:
+        return None
+    fx, fz, yaw, width = main["x"], main["z"], main["yaw"], main["width"]
+    far = Polygon([world(-40, 0.0, fx, fz, yaw), world(40, 0.0, fx, fz, yaw), world(40, 40, fx, fz, yaw), world(-40, 40, fx, fz, yaw)])
+    region = lp.intersection(far)
+    if region.is_empty or region.area < 3 or region.geom_type != "Polygon":
+        return None
+    front = region.boundary.intersection(street.buffer(0.25))
+    front = [g for g in (getattr(front, "geoms", [front])) if g.geom_type == "LineString" and g.length > 0.3]
+    if not front:
+        return None
+    front_u = unary_union(front)
+    if region.area / max(front_u.length, 1.0) < 1.2:
+        return None                                  # the house stands at the sidewalk: no yard to level
+    kind = hand.get("walk", "concrete")
+    doors = main["doors"] or [0.0]
+    reach = max(0.0, width / 2 - 1.2)
+    doors = [max(-reach, min(reach, d)) for d in doors]   # where the house will really put them
+    wk = {"broken": "broken", "worn": "worn", "gravel": "gravel", "stones": "stones"}.get(kind, "concrete")
+    wide = 0.8 if wk in ("stones", "worn") else 1.0
+
+    def to_street(lx, lz):
+        a = world(lx, lz, fx, fz, yaw)
+        ray = LineString([a, world(lx, 30, fx, fz, yaw)]).intersection(front_u)
+        if ray.is_empty:
+            ray = nearest_points(front_u, Point(a))[0]
+        bp = ray if ray.geom_type == "Point" else nearest_points(ray, Point(a))[0]
+        return a, (bp.x, bp.y)
+
+    walks = []
+
+    def stem(lx, lz):
+        a, b = to_street(lx, lz)
+        if math.hypot(b[0] - a[0], b[1] - a[1]) >= 1.0:
+            walks.append({"kind": wk, "a": [r2(a[0]), r2(a[1])], "b": [r2(b[0]), r2(b[1])], "width": wide})
+            return b
+        return None
+
+    def path(p0, p1):
+        # A walk across the yard with no steps: from one door to the other, or from the stem to a door.
+        a, b = world(p0[0], p0[1], fx, fz, yaw), world(p1[0], p1[1], fx, fz, yaw)
+        if math.hypot(b[0] - a[0], b[1] - a[1]) >= 0.5:
+            walks.append({"kind": "path:" + wk, "a": [r2(a[0]), r2(a[1])], "b": [r2(b[0]), r2(b[1])], "width": wide})
+
+    if kind == "shared" and len(doors) > 1:
+        # One walk up the middle, then along the front of the house to both sets of steps.
+        mid = sum(doors) / len(doors)
+        stem(mid, 0.6)
+        path((min(doors) - wide / 2, 0.5), (max(doors) + wide / 2, 0.5))
+    elif kind == "branch" and len(doors) > 1:
+        # One proper walk to the first door; the other half has worn its own path off it across the grass.
+        wk = "concrete"
+        b = stem(doors[0], 0.1)
+        if b is not None:
+            bl = local(b[0], b[1], fx, fz, yaw)
+            path((doors[1], 0.1), (doors[0] + (0.45 if doors[1] > doors[0] else -0.45), max(0.9, min(bl[1] - 1.3, 1.8))))
+            walks[-1]["kind"] = "path:worn"
+            walks[-1]["width"] = 0.7
+    elif kind == "diagonal":
+        # Straight up from the steps in the wall, then cutting across the grass to each door.
+        side = rng.choice([-1, 1])
+        sx = max(-width / 2 + 0.6, min(width / 2 - 0.6, doors[0] + side * 2.2))
+        b = stem(sx, 0.1)
+        if b is not None:
+            bl = local(b[0], b[1], fx, fz, yaw)
+            knee = (sx, max(0.8, min(bl[1] - 1.6, 2.2)))
+            walks[-1]["a"] = [r2(v) for v in world(knee[0], knee[1], fx, fz, yaw)]
+            for d in doors:
+                path(knee, (d, 0.1))
+    else:
+        for d in doors:
+            stem(d, 0.1)
+    # Cut the stairs out of the yard and the wall.
+    cuts = []
+    for w in walks:
+        if w["kind"].startswith("path:"):
+            continue
+        ax, az = w["a"]; bx, bz = w["b"]
+        n = math.hypot(bx - ax, bz - az)
+        ux, uz = (ax - bx) / n, (az - bz) / n
+        s = (bx + ux * 0.95, bz + uz * 0.95)
+        cuts.append(LineString([(bx - ux * 0.3, bz - uz * 0.3), s]).buffer(w["width"] / 2 + 0.05, cap_style=2))
+    cut_u = unary_union(cuts) if cuts else Polygon()
+    yard = region.difference(cut_u) if not cut_u.is_empty else region
+    up = o["upkeep"]
+    mat = "lawn" if up > 0.7 else ("rough_grass" if up > 0.3 else "weeds")
+    if o.get("vacant") or hand.get("vacant"):
+        mat = "tall_grass"                           # nobody has mown since the tenants left
+    segs = []
+    for g in front:
+        d = g.difference(cut_u.buffer(0.02)) if not cut_u.is_empty else g
+        for q in getattr(d, "geoms", [d]):
+            if q.geom_type == "LineString" and q.length > 0.15:
+                c = list(q.coords)
+                for i in range(len(c) - 1):
+                    segs.append([r2(c[i][0]), r2(c[i][1]), r2(c[i + 1][0]), r2(c[i + 1][1])])
+    sides = []
+    c = list(region.exterior.coords)
+    for i in range(len(c) - 1):
+        seg = LineString([c[i], c[i + 1]])
+        if seg.length < 0.2:
+            continue
+        m = seg.interpolate(0.5, normalized=True)
+        if street.distance(m) < 0.3 or abs(local(m.x, m.y, fx, fz, yaw)[1]) < 0.15:
+            continue
+        sides.append([r2(c[i][0]), r2(c[i][1]), r2(c[i + 1][0]), r2(c[i + 1][1])])
+    wall = WALL_KINDS.get(hand.get("wall")) or rng.choice(list(WALL_KINDS.values()))
+    return {"tris": triangles(yard), "mat": mat, "wall": wall, "front": segs, "sides": sides, "walks": walks,
+            "lift": r2(hand.get("lift", 0.3 + rng.uniform(0, 0.5))), "_region": list(region.exterior.coords)}
+
+
+LAYOUT = ROOT / "Assets" / "StreamingAssets" / "Data" / "town" / "harlan_mills.json"
+NAMED_KINDS = ("named",)
+
+
+def fit_to_layout(plan):
+    """The plan redraws some outer streets (Depot Road along the river, Lowell, Alder, Ridge). The game still lays
+    its streets from the layout file, and a street is a fixed point until the street pass moves it with its anchors.
+    So every lot gives up the road and sidewalk it would cover there: the outline loses that ground, a house standing
+    in it is not built (the lot goes to grass), and the yard things and plan trees on it are dropped."""
+    layout = json.loads(LAYOUT.read_text())
+    roads = unary_union([LineString(s.get("points") or [s["start"], s["end"]]).buffer(s["road_width"] / 2 + s.get("sidewalk_width", 0), cap_style=2)
+                         for s in layout["streets"]])
+    lots, shaved, cleared, dropped = [], 0, 0, []
+    set_back = [0]
+    trimmed = []
+    for l in plan["lots"]:
+        if not l.get("block") or l.get("kind") in NAMED_KINDS:
+            lots.append(l); continue                  # named places are where the layout put them already
+        # A lot keeps no arm narrower than 4 m: a strip like that is left over from the drawing, not a yard anyone fenced.
+        P0 = Polygon(l["outline"]).buffer(0)
+        core = P0.buffer(-2.0, join_style=2).buffer(2.0, join_style=2).intersection(P0)
+        if not core.is_empty and P0.area - core.area > 8:
+            parts = [g for g in getattr(core, "geoms", [core]) if g.geom_type == "Polygon"]
+            if parts:
+                keep = max(parts, key=lambda g: g.area)
+                l = json.loads(json.dumps(l))
+                l["outline"] = [[r2(x), r2(z)] for x, z in keep.simplify(0.05).exterior.coords[:-1]]
+                l["items"] = [it for it in l.get("items", []) if keep.buffer(0.3).contains(Polygon(it["geom"]).buffer(0).centroid)]
+                trimmed.append(l["id"])
+        P = Polygon(l["outline"]).buffer(0)
+        if P.intersection(roads).area < 2.0:
+            lots.append(l); continue
+        rest = P.difference(roads)
+        pieces = [g for g in getattr(rest, "geoms", [rest]) if g.geom_type == "Polygon" and not g.is_empty]
+        big = max(pieces, key=lambda g: g.area) if pieces else None
+        if big is None or big.area < 40 or big.area < 0.3 * P.area:
+            dropped.append(l["id"]); continue
+        l = json.loads(json.dumps(l))
+        l["outline"] = [[r2(x), r2(z)] for x, z in big.simplify(0.05).exterior.coords[:-1]]
+        shaved += 1
+        b = l.get("building")
+        if b and Polygon(b["footprint"]).buffer(0).intersection(roads).area > 1.0:
+            fp = Polygon(b["footprint"]).buffer(0)
+            moved = None
+            # Set the house back off the street, the way it would have been built behind this sidewalk.
+            near = nearest_points(fp.centroid, roads)[1]
+            ax, az = fp.centroid.x - near.x, fp.centroid.y - near.y
+            n = math.hypot(ax, az) or 1.0
+            for step in [i * 0.5 for i in range(1, 25)]:
+                cand = shapely.affinity.translate(fp, ax / n * step, az / n * step)
+                if cand.intersection(roads).area < 0.05 and big.buffer(0.05).contains(cand):
+                    moved = (ax / n * step, az / n * step); break
+            if moved:
+                dx_, dz_ = moved
+                attached = lambda g: Polygon(g).buffer(0).distance(fp) < 0.4
+                b["footprint"] = [[r2(x + dx_), r2(z + dz_)] for x, z in b["footprint"]]
+                b["setback"] = r2(b.get("setback", 0) + math.hypot(dx_, dz_))
+                for it in l.get("items", []):
+                    if it["kind"] in ("rear_addition", "front_steps", "porch") and attached(it["geom"]):
+                        it["geom"] = [[r2(x + dx_), r2(z + dz_)] for x, z in it["geom"]]
+                set_back[0] += 1
+            else:
+                l["building"] = None
+                l["vacant"] = True
+                cleared += 1
+        l["items"] = [it for it in l.get("items", []) if big.contains(Polygon(it["geom"]).buffer(0).centroid)
+                      and Polygon(it["geom"]).buffer(0).intersection(roads).area < 0.2]
+        lots.append(l)
+    print("  narrow arms trimmed off %d lots (%s)" % (len(trimmed), ", ".join(trimmed)))
+    # The park, the back lot and the gate paths are walked on; a lot's ground over them is not walkable and shuts
+    # them off from the street. Every lot, named ones too, gives that ground up.
+    from build_streets import kept_clear
+    clear = unary_union(kept_clear(dict(plan, lots=lots), layout))
+    cut, gone = [], []
+    for i, l in enumerate(lots):
+        P = Polygon(l["outline"]).buffer(0)
+        if P.intersection(clear).area < 2.0:
+            continue
+        rest = P.difference(clear.buffer(0.05, join_style=2))
+        pieces = [g for g in getattr(rest, "geoms", [rest]) if g.geom_type == "Polygon" and not g.is_empty]
+        big = max(pieces, key=lambda g: g.area) if pieces else None
+        if big is None or big.area < 40 or big.area < 0.3 * P.area:
+            gone.append(l["id"]); lots[i] = None; continue
+        l = json.loads(json.dumps(l))
+        l["outline"] = [[r2(x), r2(z)] for x, z in big.simplify(0.05).exterior.coords[:-1]]
+        b = l.get("building")
+        if b and Polygon(b["footprint"]).buffer(0).intersection(clear).area > 1.0:
+            l["building"] = None; l["vacant"] = True
+        l["items"] = [it for it in l.get("items", []) if big.contains(Polygon(it["geom"]).buffer(0).centroid)]
+        lots[i] = l; cut.append(l["id"])
+    lots = [l for l in lots if l is not None]
+    print("  kept off the walked areas: %d lots cut (%s), %d gone (%s)" % (len(cut), ", ".join(cut), len(gone), ", ".join(gone)))
+    plan = dict(plan, lots=lots, trees=[t for t in plan["trees"] if not roads.contains(Point(t["x"], t["z"]))])
+    print("  fitted to the layout's streets: %d lots shaved, %d houses set back off it, %d houses standing in a street not built, %d lots gone (%s)"
+          % (shaved, set_back[0], cleared, len(dropped), ", ".join(dropped)))
+    return plan
+
+
+def ready_blocks(plan):
+    """The blocks whose streets the game already lays: every lot's street is in the layout file, and no lot loses more
+    than 2 percent of its ground to a layout street. The rest wait for the street pass, which moves the outer streets
+    (Depot Road on the river, Lowell and the east cross streets off the grid, Alder's slant, Ridge, Laurel, Orchard)."""
+    layout = json.loads(LAYOUT.read_text())
+    have = {s["id"] for s in layout["streets"]}
+    roads = unary_union([LineString(s.get("points") or [s["start"], s["end"]]).buffer(s["road_width"] / 2 + s.get("sidewalk_width", 0), cap_style=2)
+                         for s in layout["streets"]])
+    ready, wait = [], []
+    for b in plan["blocks"]:
+        ls = [l for l in plan["lots"] if l.get("block") == b["id"]]
+        missing = sorted({l["street"] for l in ls if l.get("street") and l["street"] not in have})
+        worst = max((Polygon(l["outline"]).intersection(roads).area / Polygon(l["outline"]).area for l in ls), default=0)
+        if missing or worst > 0.02:
+            wait.append("%s (%s)" % (b["id"], "no " + ", ".join(missing) if missing else "lots on a street"))
+        else:
+            ready.append(b["id"])
+    print("  blocks ready: %s\n  waiting for the street pass: %s" % (", ".join(ready), ", ".join(wait)))
+    return ready
+
+
+def build(plan, block_ids):
+    plan = fit_to_layout(plan)
+    lots = [l for l in plan["lots"] if l.get("block") in block_ids]
+    alleys = [a for a in plan["alleys"] if a.get("block") in block_ids]
+    alley_polys = {a["id"]: LineString(a["points"]).buffer(a["width"] / 2, cap_style=2) for a in alleys}
+    alleys_u = unary_union(list(alley_polys.values())) if alley_polys else Polygon()
+    out = {"note": "Written by Tools/Town/build_lots.py from Docs/Town/harlan_mills.json. Do not edit by hand: change the plan and run it again.",
+           "blocks": [], "alleys": [], "lots": [], "fences": [], "trees": []}
+
+    for bid in block_ids:
+        ls = [Polygon(l["outline"]) for l in lots if l.get("block") == bid]
+        x0, z0, x1, z1 = unary_union(ls).bounds
+        out["blocks"].append({"id": bid, "rect": [r2(x0), r2(z0), r2(x1), r2(z1)]})
+    for a in alleys:
+        out["alleys"].append({"id": a["id"], "name": a["name"], "points": a["points"], "width": a["width"], "surface": a["surface"]})
+
+    plan_trees = [t for t in plan["trees"]]
+    block_edge = {}
+    for bid in block_ids:
+        ls = [Polygon(l["outline"]) for l in lots if l.get("block") == bid]
+        block_edge[bid] = unary_union(ls + [alley_polys[a["id"]] for a in alleys if a.get("block") == bid]).buffer(0.3).buffer(-0.3).boundary
+    street_edge = {bid: e.difference(alleys_u.buffer(0.8)) if not alleys_u.is_empty else e for bid, e in block_edge.items()}
+    terraced = {}
+    fenced = []                                      # lines already given a fence, so a shared lot line gets one fence and one owner
+    fence_jobs = []
+    last_wall = [None]
+    for l in lots:
+        lp = Polygon(l["outline"])
+        rng = rng_for("lot", l["id"])
+        o = {"id": l["id"], "kind": l["kind"], "use": l.get("use") or "", "fence": l.get("fence") or "none", "upkeep": l.get("upkeep", 0.5),
+             "vacant": bool(l.get("vacant")), "household": l.get("household", ""), "outline": [[r2(x), r2(z)] for x, z in l["outline"]],
+             "buildings": [], "wings": [], "ground": [], "items": []}
+        hand = BY_HAND.get(l["id"]) or auto_hand(l, rng_for("auto_hand", l["id"]))
+        HANDS[l["id"]] = hand
+        if hand.get("household"):
+            o["household"] = hand["household"]
+        items = [it for it in l.get("items", []) if it["kind"] not in hand.get("remove", [])]
+        # A garage the face rule took out leaves its slab to something smaller a household keeps by the alley.
+        if hand.get("auto") and "garage" in hand.get("remove", []):
+            grng = rng_for("garage_swap", l["id"])
+            for it in l.get("items", []):
+                if it["kind"] != "garage":
+                    continue
+                g = Polygon(it["geom"]).buffer(0)
+                gx, gz, short_l, long_l, ang = oriented(g)
+                kind = grng.choice(["shed", "shed", "chicken_coop", "pigeon_loft", "rabbit_hutch", "kennel", "coal_bin"])
+                w2, d2 = {"shed": (1.3, 1.6), "chicken_coop": (1.0, 1.4), "pigeon_loft": (1.0, 1.2), "rabbit_hutch": (0.5, 0.9),
+                          "kennel": (0.6, 0.7), "coal_bin": (0.8, 1.0)}[kind]
+                c = shapely.affinity.rotate(box(gx - d2, gz - w2, gx + d2, gz + w2), -ang, origin=(gx, gz)) if ang else box(gx - d2, gz - w2, gx + d2, gz + w2)
+                items.append({"kind": kind, "geom": [(r2(x), r2(z)) for x, z in c.exterior.coords[:-1]]})
+        # Things written in by hand in plan coordinates, for lots with no house to measure from.
+        for a in hand.get("add_world", []):
+            ang = math.radians(a.get("yaw", 0))
+            hw2, hd2 = a["w"] / 2, a["d"] / 2
+            items.append({"kind": a["kind"], "geom": [(a["x"] + dx * math.cos(ang) + dz * math.sin(ang), a["z"] - dx * math.sin(ang) + dz * math.cos(ang))
+                                                      for dx, dz in ((-hw2, -hd2), (hw2, -hd2), (hw2, hd2), (-hw2, hd2))]})
+        for t in hand.get("trees_world", []):
+            HAND_TREES.append({"x": t["x"], "z": t["z"], "kind": t["kind"], "size": t["size"], "lot": l["id"]})
+        b = l.get("building")
+        sl = street_line(plan, l.get("street"))
+        front_line = None
+        main = None
+
+        # ---- The house or shop ----
+        if b and b.get("footprint"):
+            fp = Polygon(b["footprint"])
+            porch = next((it for it in items if it["kind"] == "porch"), None)
+            if porch:
+                pc = Polygon(porch["geom"]).centroid
+                toward = (pc.x, pc.y)
+            elif sl is not None:
+                q = sl.interpolate(sl.project(fp.centroid))
+                toward = (q.x, q.y)
+            else:
+                q = nearest_points(alleys_u, fp.centroid)[0] if not alleys_u.is_empty else fp.centroid
+                toward = (q.x, q.y)
+            fx, fz, yaw, width, depth = rect_frame(b["footprint"], toward)
+            kind, storeys = b.get("kind", "house"), int(b.get("storeys", 2))
+            if kind == "shop_flats" and "house" in (b.get("what") or ""):
+                kind = "house"                               # the plan's own words: a small house that happens to sit in the core
+            if porch and kind in ("house", "double", "cottage", "victorian", "foursquare"):
+                # The house builder puts the porch inside the footprint it is given, so the footprint grows to take the plan's porch in.
+                pd = max(local(x, z, fx, fz, yaw)[1] for x, z in porch["geom"])
+                if 0.8 < pd < 3.5:
+                    fx, fz = world(0, pd, fx, fz, yaw)
+                    depth += pd
+            style = {"shop": "shop", "shop_flats": "shop", "walkup": "civic", "tenement": "civic", "warehouse": "warehouse", "shed_long": "warehouse", "shed": "warehouse"}.get(kind, "house")
+            if style in ("shop", "civic") and l.get("street") == "mill":
+                depth = min(depth, 13.0)                     # agreed with the shop-front work: Core shops 9 to 13 m deep
+            # What the lot written by hand says about the house: its size, how far back it stands, how many floors.
+            if hand.get("setback"):
+                fx, fz = world(0, -hand["setback"], fx, fz, yaw)
+            if hand.get("turn") and style == "house":
+                yaw += hand["turn"]
+            if hand.get("width"):
+                width = min(hand["width"], width + 4.0)
+            if hand.get("depth"):
+                depth = hand["depth"]
+            if hand.get("storeys"):
+                storeys = hand["storeys"]
+            fp = Polygon([world(-width / 2, 0, fx, fz, yaw), world(width / 2, 0, fx, fz, yaw), world(width / 2, -depth, fx, fz, yaw), world(-width / 2, -depth, fx, fz, yaw)])
+            if style == "house":
+                height = 3.3 + rng.uniform(0, 0.3) if storeys <= 1 else storeys * 2.9 - 0.2 + rng.uniform(0.0, 0.7)
+                wall = rng.choice([w for w in SIDING if w != last_wall[0]])     # no two neighbours the same
+                last_wall[0] = wall
+            else:
+                height = storeys * 3.1 + 0.4 + rng.uniform(0, 0.7)
+                wall = rng.choice(BRICK if style != "warehouse" else ["corrugated_grey", "corrugated_rust", "brick_brown"])
+            hh = l.get("household", "")
+            empty = hh.startswith("empty shop") or "boarded" in hh or hh.startswith("nobody") or bool(hand.get("vacant"))
+            doors = [r2(rng.uniform(-0.3, 0.3) * width)]
+            if kind == "double":
+                doors = [r2(-width * 0.25), r2(width * 0.25)]
+            sign = ""
+            if style == "shop" and empty and rng.random() < 0.7:
+                sign = rng.choice(["FOR RENT", "FOR LEASE", "CLOSED", "FOR RENT"])
+            if b.get("place"):
+                main = {"place": b["place"], "x": r2(fx), "z": r2(fz), "yaw": r2(yaw), "width": r2(width), "depth": r2(depth), "height": 0, "style": style}
+            else:
+                main = {"x": r2(fx), "z": r2(fz), "yaw": r2(yaw), "width": r2(width), "depth": r2(depth), "height": r2(height), "storeys": storeys,
+                        "style": style, "wall": wall, "vacant": empty, "sign": sign, "doors": doors, "kind": kind}
+                if hand and style == "house":
+                    feat = []
+                    if "porch" in hand:
+                        feat.append("porch=%d" % hand["porch"])
+                    if hand.get("things"):
+                        feat.append("things=" + ",".join(hand["things"]))
+                    feat.append("upkeep=%.2f" % o["upkeep"])
+                    if hand.get("light"):
+                        feat.append("light=on")
+                    if feat:
+                        main["feature"] = ";".join(feat)
+                o["buildings"].append(main)
+            ox, oz = unit(yaw)
+            front_line = (fx, fz, yaw, width, depth)
+            # Things written in by hand, placed in the house's own frame.
+            for a in hand.get("add", []):
+                cx, cz = world(a["x"], a["z"], fx, fz, yaw)
+                ang = math.radians(yaw + a.get("yaw", 0))
+                hw2, hd2 = a["w"] / 2, a["d"] / 2
+                corners = [(cx + dx * math.cos(ang) + dz * math.sin(ang), cz - dx * math.sin(ang) + dz * math.cos(ang)) for dx, dz in ((-hw2, -hd2), (hw2, -hd2), (hw2, hd2), (-hw2, hd2))]
+                items.append({"kind": a["kind"], "geom": corners, **({"what": a["what"]} if a.get("what") else {})})
+            # Foundation shrubs at the front corners, where a household that keeps its yard has planted them.
+            srng = rng_for("shrubs", l["id"])
+            spots = [-(width / 2 - 0.5), width / 2 - 0.5] + [d0 + sg * 1.25 for d0 in (main.get("doors") or [0]) for sg in (-1, 1)]
+            spots = [x for x in spots if abs(x) <= width / 2 - 0.35 and all(abs(x - d0) > 1.0 for d0 in (main.get("doors") or [0]))]
+            srng.shuffle(spots)
+            for sx in spots[:hand.get("shrubs", 0)]:
+                r_ = srng.uniform(0.3, 0.6)                 # one overgrown, one barely there
+                cx, cz = world(sx, srng.uniform(0.45, 0.8), fx, fz, yaw)
+                items.append({"kind": "shrub", "geom": [(cx - r_, cz - r_), (cx + r_, cz - r_), (cx + r_, cz + r_), (cx - r_, cz + r_)]})
+            for t in hand.get("trees", []):
+                cx, cz = world(t["x"], t["z"], fx, fz, yaw)
+                HAND_TREES.append({"x": r2(cx), "z": r2(cz), "kind": t["kind"], "size": t["size"], "lot": l["id"]})
+            # A house moved back or made bigger keeps clear of what stands in its yard.
+            if hand:
+                keep_items = []
+                for it in items:
+                    if it["kind"] in GROUND or it["kind"] in PART_OF_HOUSE or Polygon(it["geom"]).buffer(0).intersection(fp).area < 0.3:
+                        keep_items.append(it)
+                    else:
+                        print("  %s: %s dropped, the house now stands there" % (l["id"], it["kind"]))
+                items = keep_items
+
+            # ---- What has been built on to it ----
+            solid = [fp] + [Polygon(it["geom"]) for it in items if it["kind"] not in GROUND]
+            if not b.get("place"):
+                for it in items:
+                    if it["kind"] == "rear_addition":
+                        g = Polygon(it["geom"])
+                        cx, cz, short_l, long_l, _ = oriented(g)
+                        lx, lz = local(cx, cz, fx, fz, yaw)
+                        xs = [local(x, z, fx, fz, yaw)[0] for x, z in it["geom"]]
+                        zs = [local(x, z, fx, fz, yaw)[1] for x, z in it["geom"]]
+                        what = it.get("what", "")
+                        roof = "flat" if "flat" in what or style != "house" else ("shed" if ("lean-to" in what or rng.random() < 0.6) else "gable")
+                        w_wall = "brick_red" if "brick" in what else ("siding_white" if "vinyl" in what else ("siding_asbestos" if "asbestos" in what else
+                                 ("block" if "block" in what else (wall if rng.random() < 0.45 else rng.choice(SIDING if style == "house" else BRICK + ["block"])))))
+                        two = ("two-storey" in what or "two storey" in what) and storeys >= 2
+                        o["wings"].append({"kind": "addition", "of": 0, "x0": r2(min(xs)), "x1": r2(max(xs)), "z0": r2(min(zs)), "z1": r2(max(zs)),
+                                           "height": r2((5.2 if two else 2.75) + rng.uniform(0, 0.3)), "roof": roof, "wall": w_wall, "what": what})
+                    elif it["kind"] == "back_steps":
+                        cx, cz, _, _, _ = oriented(it["geom"])
+                        lx, lz = local(cx, cz, fx, fz, yaw)
+                        o["wings"].append({"kind": "back_steps", "of": 0, "x0": r2(lx - 0.6), "x1": r2(lx + 0.6), "z0": r2(lz - 0.7), "z1": r2(lz + 0.7), "height": 0.6})
+                    elif it["kind"] == "outside_stair":
+                        xs = [local(x, z, fx, fz, yaw)[0] for x, z in it["geom"]]
+                        zs = [local(x, z, fx, fz, yaw)[1] for x, z in it["geom"]]
+                        o["wings"].append({"kind": "outside_stair", "of": 0, "x0": r2(min(xs)), "x1": r2(max(xs)), "z0": r2(min(zs)), "z1": r2(max(zs)), "height": 3.0})
+                hw = width / 2
+
+                def room(x0, x1, z0, z1):
+                    c = [world(x0, z0, fx, fz, yaw), world(x1, z0, fx, fz, yaw), world(x1, z1, fx, fz, yaw), world(x0, z1, fx, fz, yaw)]
+                    g = Polygon(c)
+                    if not lp.buffer(0.05).contains(g):
+                        return False
+                    return not any(g.intersects(s) for s in solid[1:]) and g.intersection(fp).area < 0.2
+
+                if style == "house":
+                    # A side bay, a brick chimney up the outside wall, a cellar door: what makes a company box somebody's house.
+                    for side in rng.sample([-1, 1], 2):
+                        zc = -depth * rng.uniform(0.42, 0.62)
+                        if rng.random() < 0.55 and room(side * hw if side > 0 else -hw - 1.0, hw + 1.0 if side > 0 else -hw, zc - 1.4, zc + 1.4):
+                            o["wings"].append({"kind": "bay", "of": 0, "side": side, "x0": r2(hw if side > 0 else -hw - 0.9), "x1": r2(hw + 0.9 if side > 0 else -hw),
+                                               "z0": r2(zc - 1.3), "z1": r2(zc + 1.3), "height": r2(height if storeys >= 2 and rng.random() < 0.6 else 3.0), "wall": wall})
+                            break
+                    side = rng.choice([-1, 1])
+                    zc = -depth * rng.uniform(0.25, 0.75)
+                    if rng.random() < 0.6 and room(hw if side > 0 else -hw - 0.6, hw + 0.6 if side > 0 else -hw, zc - 0.45, zc + 0.45) and \
+                            not any(w["kind"] == "bay" and w.get("side") == side and abs((w["z0"] + w["z1"]) / 2 - zc) < 2.2 for w in o["wings"]):
+                        o["wings"].append({"kind": "chimney", "of": 0, "side": side, "x0": r2(hw if side > 0 else -hw - 0.45), "x1": r2(hw + 0.45 if side > 0 else -hw),
+                                           "z0": r2(zc - 0.4), "z1": r2(zc + 0.4), "height": r2(height + rng.uniform(1.9, 2.6)), "wall": rng.choice(["brick_red", "brick_brown", "block"])})
+                    side = rng.choice([-1, 1])
+                    zc = -depth * rng.uniform(0.55, 0.9)
+                    if rng.random() < 0.5 and room(hw if side > 0 else -hw - 1.5, hw + 1.5 if side > 0 else -hw, zc - 0.6, zc + 0.6) and \
+                            not any(w.get("side") == side and abs((w["z0"] + w["z1"]) / 2 - zc) < 2.0 for w in o["wings"]):
+                        o["wings"].append({"kind": "bulkhead", "of": 0, "side": side, "x0": r2(hw if side > 0 else -hw - 1.4), "x1": r2(hw + 1.4 if side > 0 else -hw),
+                                           "z0": r2(zc - 0.55), "z1": r2(zc + 0.55), "height": 0.75})
+                else:
+                    # Behind a Mill Street front: the fire stair, and on a tall roof the stair head.
+                    if storeys >= 2:
+                        x0 = rng.choice([-hw + 0.3, hw - 2.7])
+                        if not any(w["kind"] == "addition" and w["x0"] < x0 + 2.4 and w["x1"] > x0 for w in o["wings"]) and room(x0, x0 + 2.4, -depth - 1.3, -depth):
+                            o["wings"].append({"kind": "fire_stair", "of": 0, "x0": r2(x0), "x1": r2(x0 + 2.4), "z0": r2(-depth - 1.2), "z1": r2(-depth), "height": r2((storeys - 1) * 3.1 + 0.4)})
+                    if storeys >= 2 and rng.random() < 0.55:
+                        x0 = rng.uniform(-hw + 0.6, hw - 2.8)
+                        o["wings"].append({"kind": "roof_hut", "of": 0, "x0": r2(x0), "x1": r2(x0 + 2.2), "z0": r2(-depth + 0.8), "z1": r2(-depth + 3.4), "height": r2(height), "wall": rng.choice(["brick_brown", "block", "tarpaper"])})
+                    if rng.random() < 0.5:
+                        x0 = rng.uniform(-hw + 0.5, hw - 1.2)
+                        o["wings"].append({"kind": "roof_stack", "of": 0, "x0": r2(x0), "x1": r2(x0 + 0.7), "z0": r2(-depth * 0.5 - 0.35), "z1": r2(-depth * 0.5 + 0.35), "height": r2(height), "wall": "brick_brown"})
+
+        # ---- A second house on the alley ----
+        for it in items:
+            if it["kind"] == "alley_house":
+                g = Polygon(it["geom"])
+                q = nearest_points(alleys_u, g.centroid)[0] if not alleys_u.is_empty else g.centroid
+                mr = list(g.minimum_rotated_rectangle.exterior.coords)[:4]
+                ax, az, ayaw, aw, ad = rect_frame(mr, (q.x, q.y))
+                o["buildings"].append({"x": r2(ax), "z": r2(az), "yaw": r2(ayaw), "width": r2(aw), "depth": r2(ad), "height": r2(3.3 + rng.uniform(0, 1.6)), "storeys": 1,
+                                       "style": "house", "wall": rng.choice(SIDING), "vacant": False, "sign": "", "doors": [r2(rng.uniform(-0.25, 0.25) * aw)], "kind": "alley_house"})
+
+        # ---- The ground, and the things standing on it ----
+        layer_at = {}
+        has_base = False
+        for it in items:
+            k = it["kind"]
+            if k in GROUND:
+                mat, over = GROUND[k]
+                g = Polygon(it["geom"]).buffer(0).intersection(lp)
+                if g.is_empty:
+                    continue
+                whole = g.area > lp.area * 0.6
+                layer = 0 if (over == 0 and whole and not has_base) else 1 + layer_at.get("n", 0)
+                if layer == 0:
+                    has_base = True
+                else:
+                    layer_at["n"] = layer_at.get("n", 0) + 1
+                tris = triangles(g)
+                if tris:
+                    o["ground"].append({"kind": k, "mat": mat, "layer": min(layer, 5), "tris": tris})
+                if k not in ALSO_THING:
+                    continue
+            if k in PART_OF_HOUSE:
+                continue
+            cx, cz, short_l, long_l, yaw_l = oriented(it["geom"])
+            if k in VEHICLES:
+                cx0, cz0 = cx, cz
+                # In from the lot line until a door can open beside it, as long as it stays off the buildings.
+                need = short_l * 0.5 + 1.4
+                solid = unary_union([Polygon(i2["geom"]) for i2 in items if i2 is not it and i2["kind"] not in GROUND] + ([fp] if (b and b.get("footprint")) else []))
+                cen = lp.centroid
+                for _ in range(12):
+                    if lp.exterior.distance(Point(cx, cz)) >= need or not lp.contains(Point(cx, cz)):
+                        break
+                    dx, dz = cen.x - cx, cen.y - cz
+                    n = math.hypot(dx, dz)
+                    if n < 0.3:
+                        break
+                    nx, nz = cx + dx / n * 0.25, cz + dz / n * 0.25
+                    if solid.distance(Point(nx, nz)) < short_l * 0.5 + 0.4:
+                        break
+                    cx, cz = nx, nz
+                it["moved"] = [(x + cx - cx0, z + cz - cz0) for x, z in it["geom"]]     # where it really stands, for the ground under it
+            e = {"kind": k, "x": r2(cx), "z": r2(cz), "w": r2(short_l), "d": r2(long_l), "yaw": r2(yaw_l)}
+            if k in ("garage", "carriage_house") and not alleys_u.is_empty and it.get("door") == "alley":
+                q = nearest_points(alleys_u, Point(cx, cz))[0]
+                ux, uz = unit(yaw_l)
+                if (q.x - cx) * ux + (q.y - cz) * uz < 0:
+                    e["yaw"] = r2(yaw_l + 180)
+                if abs((q.x - cx) * ux + (q.y - cz) * uz) < abs((q.x - cx) * uz - (q.y - cz) * ux):
+                    e["door_side"] = True                # the long side is on the alley: the door is in the side, which the game takes as its right
+                    yy = e["yaw"]
+                    ux, uz = unit(yy)
+                    if (q.x - cx) * uz - (q.y - cz) * ux < 0:
+                        e["yaw"] = r2(yy + 180)
+            for key in ("state", "door", "what"):
+                if it.get(key):
+                    e[key] = it[key]
+            if k == "sign_pole" and it.get("evidence"):
+                e["state"] = "stump"                         # the evidence is the stump of a sign pole, not the sign
+            o["items"].append(e)
+        if not has_base:
+            # Every square metre is something: a lot with no ground of its own is packed dirt and weeds by its upkeep.
+            mat = "lawn" if o["upkeep"] > 0.7 else ("rough_grass" if o["upkeep"] > 0.3 else "weeds")
+            if l.get("grain") == "core":
+                mat = "gravel" if o["upkeep"] > 0.3 else "weeds"
+            o["ground"].insert(0, {"kind": "base", "mat": mat, "layer": 0, "tris": triangles(lp)})
+
+        # The front yard levelled behind a wall at the sidewalk, with its walks and steps.
+        tz = terrace(o, l, lp, main, street_edge.get(l.get("block")), hand, rng) if hand and hand.get("terrace", True) and main and not main.get("place") and main["style"] == "house" else None
+        if tz is not None:
+            o["terrace"] = tz
+            terraced[l["id"]] = Polygon(tz["_region"]).buffer(0.3)
+            del tz["_region"]
+        # The walk from the sidewalk to the front steps.
+        if tz is None and main and not main.get("place") and main["style"] == "house" and sl is not None:
+            fx, fz, yaw = main["x"], main["z"], main["yaw"]
+            ox, oz = unit(yaw)
+            reach = 0.0
+            while reach < 12 and lp.contains(Point(fx + ox * (reach + 0.3), fz + oz * (reach + 0.3))):
+                reach += 0.3
+            if reach > 0.8:
+                for dx in main["doors"]:
+                    a = world(dx - 0.5, 0.0, fx, fz, yaw); b2 = world(dx + 0.5, 0.0, fx, fz, yaw)
+                    c = world(dx + 0.5, reach + 0.3, fx, fz, yaw); d2 = world(dx - 0.5, reach + 0.3, fx, fz, yaw)
+                    g = Polygon([a, b2, c, d2]).intersection(lp)
+                    t = triangles(g)
+                    if t:
+                        o["ground"].append({"kind": "front_walk", "mat": "concrete", "layer": 4, "tris": t})
+
+        gate_at = wear(o, l, lp, main, items, alleys_u, plan_trees, rng)
+        out["lots"].append(o)
+        fence_jobs.append((l, lp, main, front_line, gate_at))
+
+    # ---- Fences: one per lot line, owned by the neighbour with the stronger fence ----
+    fence_jobs.sort(key=lambda j: FENCE_RANK.index(j[0].get("fence")) if j[0].get("fence") in FENCE_RANK else 99)
+    done = Polygon()
+    for l, lp, main, fl, gate_at in fence_jobs:
+        kind = l.get("fence") or "none"
+        if kind not in FENCE_HEIGHT or l.get("vacant"):
+            continue
+        rng = rng_for("fence", l["id"])
+        garages = [Polygon(it["geom"]) for it in l.get("items", []) if it["kind"] in ("garage", "carriage_house", "alley_house")]
+        pts = l["outline"]
+        for i in range(len(pts)):
+            a, b = pts[i], pts[(i + 1) % len(pts)]
+            seg = LineString([a, b])
+            if seg.length < 0.8:
+                continue
+            mid = seg.interpolate(0.5, normalized=True)
+            on_alley = (not alleys_u.is_empty) and alleys_u.distance(mid) < 0.6
+            on_street = (not on_alley) and block_edge[l["block"]].distance(mid) < 0.6
+            pieces = [seg]
+            height = FENCE_HEIGHT[kind]
+            if on_street:
+                if kind not in LOW_IN_FRONT:
+                    continue
+                height = LOW_IN_FRONT[kind]
+                if fl:
+                    fx, fz, yaw, width, depth = fl
+                    if seg.distance(Point(fx, fz)) < 1.0:
+                        continue                         # the building stands on the sidewalk line
+                    # leave the walk open in front of each door
+                    gaps = [Point(world(dx, 0, fx, fz, yaw)) for dx in (main.get("doors") or [0]) ] if main else []
+                    cut = unary_union([seg.interpolate(seg.project(g)).buffer(0.75) for g in gaps if seg.distance(g) < 9]) if gaps else None
+                    if cut is not None and not cut.is_empty:
+                        d = seg.difference(cut)
+                        pieces = [d] if d.geom_type == "LineString" else list(d.geoms)
+            elif on_alley:
+                cut = [g.buffer(0.4) for g in garages if g.distance(seg) < 1.6]
+                gate = seg.interpolate(rng.uniform(0.25, 0.75), normalized=True)
+                if gate_at is not None and seg.distance(gate_at) < 0.6:
+                    gate = seg.interpolate(min(max(seg.project(gate_at), 0.8), seg.length - 0.8))     # where the path from the back door comes out
+                if not cut:
+                    out["fences"].append({"kind": "gate", "of": kind, "a": [r2(gate.x - (b[0] - a[0]) / seg.length * 0.5), r2(gate.y - (b[1] - a[1]) / seg.length * 0.5)],
+                                          "b": [r2(gate.x + (b[0] - a[0]) / seg.length * 0.5), r2(gate.y + (b[1] - a[1]) / seg.length * 0.5)],
+                                          "height": r2(min(height, 1.5)), "upkeep": l.get("upkeep", 0.5), "lot": l["id"]})
+                    cut = [gate.buffer(0.55)]
+                d = seg.difference(unary_union(cut))
+                pieces = [d] if d.geom_type == "LineString" else list(getattr(d, "geoms", []))
+            else:
+                # A side line: tall behind the front wall, low or nothing in the front yard.
+                if fl and main:
+                    fx, fz, yaw, width, depth = fl
+                    la, lb = local(a[0], a[1], fx, fz, yaw)[1], local(b[0], b[1], fx, fz, yaw)[1]
+                    if (la > 0.3) != (lb > 0.3) and abs(la - lb) > 1e-6:
+                        t = (0.0 - la) / (lb - la)
+                        m = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+                        back, front = (LineString([a, m]), LineString([m, b])) if la <= 0.3 else (LineString([m, b]), LineString([a, m]))
+                        pieces = [back]
+                        if kind in LOW_IN_FRONT and front.length > 1.0:
+                            pieces.append(("low", front))
+                    elif la > 0.3 and lb > 0.3:
+                        pieces = [("low", seg)] if kind in LOW_IN_FRONT else []
+            for p in pieces:
+                h = height
+                if isinstance(p, tuple):
+                    h, p = LOW_IN_FRONT[kind], p[1]
+                if p.is_empty:
+                    continue
+                if h <= 1.25 and any(t.contains(p.interpolate(0.5, normalized=True)) for t in terraced.values()):
+                    continue                                 # the terrace wall and its cheeks stand where a low front fence would
+                d = p.difference(done) if not done.is_empty else p
+                for q in ([d] if d.geom_type == "LineString" else list(getattr(d, "geoms", []))):
+                    if q.geom_type != "LineString" or q.length < 0.7:
+                        continue
+                    for kk, hh, qa, qb in owner_lengths(q, kind, h, rng):
+                        out["fences"].append({"kind": kk, "a": [r2(qa[0]), r2(qa[1])], "b": [r2(qb[0]), r2(qb[1])], "height": r2(hh),
+                                              "upkeep": l.get("upkeep", 0.5), "lot": l["id"]})
+                    done = unary_union([done, q.buffer(0.35, cap_style=2)])
+
+    open_door_ways(out)
+
+    # ---- Trees ----
+    area = unary_union([box(*b["rect"]) for b in out["blocks"]])
+    lines = unary_union([Polygon(l["outline"]).boundary for l in lots])
+    # Front-yard trees only where a household would have them: the hand file says how many of the plan's to keep.
+    keep_front = {}
+    lot_poly = {l["id"]: Polygon(l["outline"]) for l in lots}
+    mains = {o["id"]: o["buildings"][0] for o in out["lots"] if o["buildings"]}
+    def front_lot(x, z):
+        for lid, poly in lot_poly.items():
+            if poly.contains(Point(x, z)) and lid in mains and HANDS.get(lid, {}).get("front_trees") is not None:
+                m = mains[lid]
+                if local(x, z, m["x"], m["z"], m["yaw"])[1] > 0:
+                    return lid
+        return None
+    # Where an alley meets the street, a big tree in the corner yard leans out over it: the alley closes on something.
+    alley_trees = []
+    # The fixed review cameras must see past them: keep these trees 5 m from every camera in TownPilotShots.
+    shots_cs = ROOT / "Assets/Town/Editor/TownPilotShots.cs"
+    cams = [(float(m.group(1)), float(m.group(2))) for m in re.finditer(r"Eye\(cam, new Vector3\((-?[\d.]+)f, -?[\d.]+f, (-?[\d.]+)f\)", shots_cs.read_text())] if shots_cs.exists() else []
+    for a in out["alleys"]:
+        pa, pb = a["points"][0], a["points"][-1]
+        for e0, e1 in ((pa, pb), (pb, pa)):
+            ux, uz = e1[0] - e0[0], e1[1] - e0[1]
+            n = math.hypot(ux, uz)
+            ux, uz = ux / n, uz / n
+            arng = rng_for("alley_end", a["id"] + str(e0))
+            side = arng.choice([-1, 1])
+            for along in (20.0, 24.0, 28.0):
+                x = e0[0] + ux * along + (-uz) * side * (a["width"] / 2 + 1.3)
+                z = e0[1] + uz * along + ux * side * (a["width"] / 2 + 1.3)
+                if any(math.hypot(x - cx_, z - cz_) < 5.0 for cx_, cz_ in cams):
+                    continue
+                if any(p.contains(Point(x, z)) for p in lot_poly.values()) and not any(
+                        Polygon(it2["geom"]).buffer(1.0).contains(Point(x, z)) for l2 in lots for it2 in l2.get("items", []) if it2["kind"] not in GROUND):
+                    alley_trees.append({"x": x, "z": z, "kind": arng.choice(["silver_maple", "ailanthus", "silver_maple"]), "size": "big",
+                                        "lean": round(arng.uniform(6, 10), 1), "lean_to": round(math.degrees(math.atan2(uz * side, -ux * side)), 1)})
+                    break
+    for t in plan["trees"] + YARD_TREES + HAND_TREES + alley_trees:
+        x, z = t["x"], t["z"]
+        fl_ = front_lot(x, z) if t not in HAND_TREES else None
+        if fl_ is not None:
+            keep_front[fl_] = keep_front.get(fl_, 0) + 1
+            if keep_front[fl_] > HANDS[fl_]["front_trees"]:
+                continue
+        if area.contains(Point(x, z)):
+            # A trunk does not grow up through a fence: keep it a little off the lot line, on its own side.
+            q = nearest_points(lines, Point(x, z))[0]
+            dd = math.hypot(x - q.x, z - q.y)
+            clear = 1.0 if t["size"] in ("big", "wood") else 0.6
+            if 0.01 < dd < clear:
+                x, z = q.x + (x - q.x) / dd * clear, q.y + (z - q.y) / dd * clear
+            tr = {"x": r2(x), "z": r2(z), "kind": t["kind"], "size": t["size"]}
+            if t.get("lean"):
+                tr["lean"], tr["leanTo"] = t["lean"], t["lean_to"]
+            out["trees"].append(tr)
+    YARD_TREES.clear()
+    HAND_TREES.clear()
+    HANDS.clear()
+    _face_counts.clear()
+    return out
+
+
+# Alley ends a lot bought and fenced, leaving a gate for the neighbours who still cut through. The open end of each
+# stays open, so the back way still works; the closed end is what you see down the alley instead of fog.
+ALLEY_CLOSED_ENDS = {
+    "kessler_alley": ("end", "board", "the Kesslers fenced the end onto Pell in 1994; the gate is never locked"),
+    "cherry_alley": ("start", "chain_link", "the body shop's compound took the Garrow end"),
+    "plum_alley": ("end", "board", "a garage built across the Pell end in the sixties"),
+    "water_alley": ("start", "chain_link", "the Garrow end went with the ruin, fenced by the borough"),
+    "coke_alley": ("start", "broken_board", "a board fence across the Garrow end, half fallen"),
+    "slag_alley": ("end", "chain_link", "the Pell end fenced off for the church's parking"),
+    "ember_alley": ("end", "board", "closed at the Pell end by the house that bought it"),
+    "tenth_alley": ("end", "chain_link", "the far end fenced at the field"),
+    "eleventh_alley": ("end", "broken_board", "the far end fenced at the silt lots"),
+}
+
+
+def tidy_fences(plan, out):
+    """Two last passes over the fences. No piece may stand on a street: where a lot or field line runs onto a road
+    (a corner rounded across it, a lot drawn a little into Ridge), that piece goes. And a long run of board fence on
+    one lot is not one fence: it was put up and mended in pieces, so it is split into stretches of board, broken
+    board and the odd length of chain link, with a gap where a board fell and nobody put it back."""
+    layout = json.loads(LAYOUT.read_text())
+    from build_streets import street_shapes
+    _, _, _, road, walk_full, _ = street_shapes(plan, layout)
+    streetscape = unary_union([road, walk_full]).buffer(-0.1)
+    kept, dropped, split = [], [], 0
+    for f in out["fences"]:
+        (ax, az), (bx, bz) = f["a"], f["b"]
+        if streetscape.contains(Point((ax + bx) / 2, (az + bz) / 2)):
+            dropped.append(f.get("lot", "?"))
+            continue
+        L = math.hypot(bx - ax, bz - az)
+        if f["kind"] == "board" and L <= 18 and not str(f.get("lot", "")).endswith("_alley"):
+            rng = rng_for("fence_piece", f.get("lot", ""), ax, az)
+            roll = rng.random()
+            if roll < 0.04 and L > 4:
+                split += 1
+                continue                                  # a fallen stretch
+            if roll < 0.28:
+                f = dict(f, kind="broken_board")
+            elif roll < 0.36:
+                f = dict(f, kind="chain_link", height=min(f.get("height", 1.8), 1.7))
+        if f["kind"] in ("board", "broken_board") and L > 18:
+            rng = rng_for("fence_run", f.get("lot", ""), ax, az)
+            u = 0.0
+            while u < L - 0.01:
+                step = min(L - u, rng.uniform(6, 14))
+                if L - u - step < 3:
+                    step = L - u
+                t0, t1 = u / L, (u + step) / L
+                roll = rng.random()
+                kind = "board" if roll < 0.6 else "broken_board" if roll < 0.85 else "chain_link" if roll < 0.95 else None
+                if kind:
+                    g = dict(f, kind=kind, a=[r2(ax + (bx - ax) * t0), r2(az + (bz - az) * t0)], b=[r2(ax + (bx - ax) * t1), r2(az + (bz - az) * t1)])
+                    if kind == "chain_link":
+                        g["height"] = min(g.get("height", 1.8), 1.7)
+                    kept.append(g)
+                u += step
+            split += 1
+            continue
+        kept.append(f)
+    out["fences"] = kept
+    print("  fences: %d pieces off the streets (%s); %d board pieces changed or broken up" % (len(dropped), ", ".join(sorted(set(dropped))), split))
+
+
+def plant_street_trees(plan, out):
+    """Ridge is where the mill's managers built: its streets got shade trees in the 1910s, planted in a row just
+    inside the front lot line, and the ones still standing are big. Gaps where one came down or a drive went in.
+    The Flats and the rail side got none; the core has a few in front of the library and the church."""
+    layout = json.loads(LAYOUT.read_text())
+    from build_streets import street_shapes
+    streets, centre, widths, road, walk_full, walk = street_shapes(plan, layout)
+    ways = unary_union(door_ways(out)).buffer(1.2) if out["lots"] else Polygon()
+    def bpoly(b):
+        y = math.radians(b["yaw"]); ox, oz = math.sin(y), math.cos(y); rx, rz = oz, -ox; hw = b["width"] / 2; dp = b["depth"]
+        return Polygon([(b["x"] + rx * u + ox * v, b["z"] + rz * u + oz * v) for u, v in ((-hw, 0), (hw, 0), (hw, -dp), (-hw, -dp))])
+    taken = unary_union([bpoly(b).buffer(2.0) for l in out["lots"] for b in l["buildings"]] +
+                        [Point(it["x"], it["z"]).buffer(1.5) for l in out["lots"] for it in l["items"] if "x" in it] +
+                        [Point(t["x"], t["z"]).buffer(4.0) for t in out["trees"]])
+    lots_u = unary_union([Polygon(l["outline"]).buffer(0) for l in out["lots"] if l["kind"] != "named"])
+    n = 0
+    for s in streets:
+        if s.get("district") != "ridge" or widths[s["id"]][1] <= 0:
+            continue
+        rng = rng_for("street_trees", s["id"])
+        line = centre[s["id"]]
+        off = sum(widths[s["id"]]) + 1.4
+        for side in (1, -1):
+            row = line.parallel_offset(off, "left" if side == 1 else "right", join_style=2)
+            for g in getattr(row, "geoms", [row]):
+                u = rng.uniform(2, 9)
+                while u < g.length:
+                    p = g.interpolate(u)
+                    if lots_u.contains(p) and not ways.contains(p) and not taken.contains(p) and not walk_full.contains(p):
+                        if rng.random() < 0.78:               # one in five has come down
+                            kind = rng.choice(["silver_maple", "sugar_maple", "maple", "oak", "sycamore", "linden_tree", "elm"])
+                            out["trees"].append({"x": r2(p.x), "z": r2(p.y), "kind": kind, "size": "big", "street": s["id"]})
+                            taken = taken.union(p.buffer(4.0))
+                            n += 1
+                    u += rng.uniform(11, 17)
+    print("  street trees on the Ridge streets: %d" % n)
+
+
+def close_alley_ends(plan, out):
+    from build_streets import street_shapes
+    layout = json.loads(LAYOUT.read_text())
+    walk_full = street_shapes(plan, layout)[4]
+    closed = []
+    for a in out["alleys"]:
+        spec = ALLEY_CLOSED_ENDS.get(a["id"])
+        if not spec:
+            continue
+        end, kind, why = spec
+        pts = a["points"] if end == "end" else a["points"][::-1]
+        L = LineString(pts)
+        # Walk in from the street end until clear of the sidewalk, then a metre more.
+        u = L.length
+        while u > 0 and walk_full.buffer(0.2).contains(L.interpolate(u)):
+            u -= 0.25
+        u -= 1.0
+        if u < 5:
+            continue
+        p, q = L.interpolate(u), L.interpolate(max(0.0, u - 0.5))
+        dx, dz = p.x - q.x, p.y - q.y
+        n = math.hypot(dx, dz) or 1.0
+        nx, nz = -dz / n, dx / n                     # across the alley
+        hw = a["width"] / 2 + 0.3
+        g0, g1 = -0.6 + 0.9, 0.6 + 0.9               # the gate, a little off the middle, where the foot path runs
+        P = lambda t: [r2(p.x + nx * t), r2(p.y + nz * t)]
+        h = 1.8 if kind != "chain_link" else 1.7
+        out["fences"] += [{"kind": kind, "a": P(-hw), "b": P(g0), "height": h, "upkeep": 0.4, "lot": a["id"]},
+                          {"kind": "gate", "of": kind, "a": P(g0), "b": P(g1), "height": h, "upkeep": 0.4, "lot": a["id"]},
+                          {"kind": kind, "a": P(g1), "b": P(hw), "height": h, "upkeep": 0.4, "lot": a["id"]}]
+        a["closed"] = {"end": end, "why": why}
+        closed.append(a["id"])
+    print("  alley ends closed with a fence and gate: %s" % ", ".join(closed))
+
+
+def plant_woods(plan, out):
+    """The woods round the town, as trees. Thick at the edge the town sees (a wall of trunks and brush), thinning
+    inward, and none past where the fog hides them. Conifers on the north-facing hill, hardwoods and second growth
+    elsewhere. Field and meadow boundaries get hedgerow trees with gaps. Every tree here is marked woods, so the
+    game can draw it cheaper than a yard tree."""
+    layout = json.loads(LAYOUT.read_text())
+    bx, bz = layout.get("bounds_x", [-460, 440]), layout.get("bounds_z", [-470, 380])
+    reach = box(bx[0] - 70, bz[0] - 70, bx[1] + 70, bz[1] + 70)
+    town = unary_union([Polygon(l["outline"]).buffer(0) for l in out["lots"]]).buffer(25).buffer(-15)
+    from build_streets import street_shapes
+    _, _, _, road, walk_full, _ = street_shapes(plan, layout)
+    keep_off = unary_union([walk_full.buffer(3.0), road.buffer(4.0)] +
+                           [Polygon(l["outline"]).buffer(0.5) for l in out["lots"]] +
+                           [LineString(a["points"]).buffer(a["width"] / 2 + 1.5) for a in out["alleys"]])
+    areas = [a for a in plan["areas"] if len(a.get("outline") or []) >= 3]
+    polys = {a["id"]: Polygon(a["outline"]).buffer(0) for a in areas}
+    order = [a["id"] for a in areas]
+    later_over = {}
+    for i, aid in enumerate(order):
+        later = [polys[b] for b in order[i + 1:] if areas[i + 1 + order[i + 1:].index(b)]["kind"] not in ("woods",)]
+        later_over[aid] = unary_union(later) if later else Polygon()
+    planted, hedged = 0, 0
+    for a in areas:
+        aid = a["id"]
+        if a["kind"] == "woods":
+            P = polys[aid].intersection(reach).difference(later_over[aid]).difference(keep_off)
+            if P.is_empty:
+                continue
+            rng = rng_for("woods", aid)
+            x0, z0, x1, z1 = P.bounds
+            north_hill = aid == "south_hill"            # faces north, onto the town: hemlock and spruce on it
+            # Depth into the woods, from its edges that face open ground (not the edges out past the fog).
+            rim = polys[aid].exterior.intersection(reach.buffer(-8))
+            step = 5.5
+            z = z0
+            while z < z1:
+                x = x0 + rng.uniform(0, step)
+                while x < x1:
+                    px, pz = x + rng.uniform(-2.2, 2.2), z + rng.uniform(-2.2, 2.2)
+                    pt = Point(px, pz)
+                    if P.contains(pt):
+                        d = pt.distance(rim) if not rim.is_empty else pt.distance(town)
+                        keep = 1.0 if d < 30 else 0.5 if d < 80 else 0.22 if d < 200 else 0.0
+                        if rng.random() < keep:
+                            if north_hill and rng.random() < 0.45:
+                                kind = rng.choice(["hemlock", "spruce", "Norway_spruce"])
+                            elif d < 12 and rng.random() < 0.5:
+                                kind = rng.choice(["sumac", "box_elder", "bramble", "ailanthus"])   # brush at the edge
+                            else:
+                                kind = rng.choice(["oak", "maple", "birch", "black_locust", "ash", "beech", "wild_cherry", "poplar", "sugar_maple"])
+                            size = "small" if kind in ("sumac", "bramble") else rng.choice(["big", "big", "medium"])
+                            out["trees"].append({"x": r2(px), "z": r2(pz), "kind": kind, "size": size, "woods": True})
+                            planted += 1
+                    x += step * rng.uniform(0.8, 1.25)
+                z += step * rng.uniform(0.85, 1.15)
+        elif a["kind"] in ("field", "meadow"):
+            # Hedgerows on the field lines, with gaps where a gate or a lane went through.
+            rng = rng_for("hedgerow", aid)
+            edge = polys[aid].exterior.intersection(reach).difference(keep_off)
+            for g in getattr(edge, "geoms", [edge]):
+                if g.is_empty or g.length < 10:
+                    continue
+                u = rng.uniform(0, 8)
+                while u < g.length:
+                    if rng.random() < 0.8:
+                        p = g.interpolate(u)
+                        out["trees"].append({"x": r2(p.x + rng.uniform(-1.2, 1.2)), "z": r2(p.y + rng.uniform(-1.2, 1.2)),
+                                             "kind": rng.choice(["hawthorn", "black_locust", "box_elder", "oak", "wild_cherry", "sumac"]),
+                                             "size": rng.choice(["medium", "big", "small"]), "woods": True})
+                        hedged += 1
+                    u += rng.uniform(5, 11) if rng.random() < 0.9 else rng.uniform(18, 30)   # a gap
+    # A farm fence where a field meets a road: wire on wooden posts, 4.5 m back from the kerb, with a field gate.
+    farm_fences = 0
+    road_band = unary_union([walk_full, road]).buffer(4.5)
+    for a in areas:
+        if a["kind"] not in ("field", "meadow"):
+            continue
+        rng = rng_for("farm_fence", a["id"])
+        line = road_band.exterior.intersection(polys[a["id"]].buffer(-0.5)).intersection(reach)
+        for g in getattr(line, "geoms", [line]):
+            if g.is_empty or g.geom_type != "LineString" or g.length < 12:
+                continue
+            gate_at = rng.uniform(0.2, 0.8) * g.length
+            cs = list(g.coords)
+            for (ax, az), (bx, bz) in zip(cs, cs[1:]):
+                pa, pb = g.project(Point(ax, az)), g.project(Point(bx, bz))
+                kind = "gate" if pa <= gate_at <= pb and math.hypot(bx - ax, bz - az) < 5 else "chain_link_wire"
+                f = {"kind": kind, "a": [r2(ax), r2(az)], "b": [r2(bx), r2(bz)], "height": 1.2, "upkeep": 0.35, "lot": a["id"]}
+                if kind == "gate":
+                    f["of"] = "chain_link_wire"
+                out["fences"].append(f)
+                farm_fences += 1
+    print("  woods planted: %d trees; hedgerows on the field lines: %d trees; %d farm fence pieces by the roads" % (planted, hedged, farm_fences))
+
+
+def fill_big_yards(out):
+    """No yard keeps open lawn wider than about 11 m. A household fills a deep yard as households do: a vegetable
+    garden, a shed, a pool or an arbor, and a yard tree by it; an empty lot grows a clump of volunteer trees where
+    nobody mows. Measured as the largest empty circle left between the buildings, yard things and trees."""
+    from shapely import maximum_inscribed_circle
+    def bpoly(b):
+        y = math.radians(b["yaw"]); ox, oz = math.sin(y), math.cos(y); rx, rz = oz, -ox; hw = b["width"] / 2; dp = b["depth"]
+        return Polygon([(b["x"] + rx * u + ox * v, b["z"] + rz * u + oz * v) for u, v in ((-hw, 0), (hw, 0), (hw, -dp), (-hw, -dp))])
+    tree_disc = lambda t: Point(t["x"], t["z"]).buffer(2.5)
+    tree_idx = STRtree([tree_disc(t) for t in out["trees"]]) if out["trees"] else None
+    house_kinds = [("vegetable_garden", 4.2, 5.5), ("shed", 2.6, 3.0), ("grape_arbor", 2.6, 3.6), ("above_ground_pool", 4.6, 4.6),
+                   ("swing_set", 2.0, 3.0), ("woodpile", 1.1, 3.6), ("cold_frame", 1.2, 2.4)]
+    yard_trees = ["maple", "apple", "silver_maple", "sour_cherry", "pear", "box_elder", "mulberry"]
+    wild = ["sumac", "ailanthus", "box_elder", "mulberry"]
+    added = [0, 0]
+    for l in out["lots"]:
+        if l["kind"] == "named":
+            continue
+        P = Polygon(l["outline"]).buffer(0)
+        rng = rng_for("fill_yard", l["id"])
+        occ = [bpoly(b) for b in l["buildings"]]
+        occ += [Point(it["x"], it["z"]).buffer(max(it.get("w", 1), it.get("d", 1)) / 2 + 0.5) for it in l["items"] if "x" in it]
+        if tree_idx is not None:
+            occ += [tree_idx.geometries[i] for i in tree_idx.query(P)]
+        yaw0 = l["buildings"][0]["yaw"] if l["buildings"] else 0.0
+        for _ in range(3):
+            free = P.buffer(-0.8).difference(unary_union(occ)) if occ else P.buffer(-0.8)
+            if free.is_empty:
+                break
+            c = maximum_inscribed_circle(free)
+            (cx, cz), (ex, ez) = c.coords[0], c.coords[1]
+            r = math.hypot(ex - cx, ez - cz)
+            if 2 * r <= 11.0:
+                break
+            if l["buildings"]:
+                k, w, d = house_kinds[rng.randrange(len(house_kinds))]
+                l["items"].append({"kind": k, "x": r2(cx), "z": r2(cz), "w": w, "d": d, "yaw": r2(yaw0 + rng.uniform(-6, 6))})
+                occ.append(Point(cx, cz).buffer(max(w, d) / 2 + 0.6))
+                a = rng.uniform(0, 2 * math.pi)
+                tx, tz = cx + math.cos(a) * min(r * 0.6, 5.5), cz + math.sin(a) * min(r * 0.6, 5.5)
+                if P.buffer(-1.5).contains(Point(tx, tz)):
+                    out["trees"].append({"x": r2(tx), "z": r2(tz), "kind": rng.choice(yard_trees), "size": rng.choice(["big", "medium"])})
+                    occ.append(Point(tx, tz).buffer(2.5))
+                added[0] += 1
+            else:
+                for j in range(rng.randint(2, 4)):
+                    a = rng.uniform(0, 2 * math.pi); q = rng.uniform(0, min(r * 0.5, 3.5))
+                    tx, tz = cx + math.cos(a) * q, cz + math.sin(a) * q
+                    out["trees"].append({"x": r2(tx), "z": r2(tz), "kind": rng.choice(wild), "size": rng.choice(["small", "medium"])})
+                occ.append(Point(cx, cz).buffer(min(r, 5.0)))
+                added[1] += 1
+    print("  deep yards filled: %d household things with a yard tree, %d volunteer clumps on empty lots" % tuple(added))
+
+
+def main():
+    plan = json.loads(PLAN.read_text())
+    blocks = sys.argv[1:] or ready_blocks(plan)       # every block the game's streets can carry; name blocks to export only those
+    if not sys.argv[1:]:
+        # Lots the plan drew outside any block (the rail-side yards on Depot Road, the big houses up Ridge, the
+        # borough's verges and the highway margin) are as much the town as a block's: each goes in with the lots on
+        # its own street, as a loose row of its own.
+        for l in plan["lots"]:
+            if not l.get("block"):
+                l["block"] = "loose_" + (l.get("street") or "edge")
+        blocks = blocks + sorted({l["block"] for l in plan["lots"] if l["block"].startswith("loose_")})
+    out = build(plan, blocks)
+    fill_big_yards(out)
+    plant_woods(plan, out)
+    close_alley_ends(plan, out)
+    plant_street_trees(plan, out)
+    tidy_fences(plan, out)
+    layout = json.loads(LAYOUT.read_text())
+    if layout.get("streets_from_lots"):
+        from build_streets import build_streets
+        out["streets"] = build_streets(plan, layout, out["lots"], door_ways(out), out["alleys"])
+        st = out["streets"]
+        print("  streets: %d ground pieces (%d triangles), %d upright faces, %d paint pieces, %d things" % (
+            len(st["ground"]), sum(len(g["tris"]) for g in st["ground"]) // 6, len(st["walls"]), len(st["paint"]), len(st["things"])))
+    OUT.write_text(json.dumps(out, separators=(",", ":")) + "\n")
+    n = lambda k: sum(len(l[k]) for l in out["lots"])
+    print("%s: %d lots, %d buildings, %d wings, %d yard things, %d ground pieces, %d fences, %d trees, %d alleys; %d KB" % (
+        OUT.name, len(out["lots"]), n("buildings"), n("wings"), n("items"), n("ground"), len(out["fences"]), len(out["trees"]), len(out["alleys"]), OUT.stat().st_size // 1024))
+
+
+if __name__ == "__main__":
+    main()

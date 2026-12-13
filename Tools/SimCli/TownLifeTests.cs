@@ -221,7 +221,12 @@ namespace NovemberForever.SimCli
             var roads = new Roads();
             string townFile = Path.Combine(Path.GetDirectoryName(EnvFile.FindUpwards(Directory.GetCurrentDirectory(), "CLAUDE.md", 6)), "Assets", "StreamingAssets", "Data", "town", "harlan_mills.json");
             foreach (var street in (Newtonsoft.Json.Linq.JArray)Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(townFile))["streets"])
-                roads.Add((double)street["start"][0], (double)street["start"][1], (double)street["end"][0], (double)street["end"][1], (double)street["road_width"]);
+            {
+                var pts = street["points"] as Newtonsoft.Json.Linq.JArray;
+                if (pts == null || pts.Count < 2) pts = new Newtonsoft.Json.Linq.JArray(street["start"], street["end"]);
+                for (int i = 0; i + 1 < pts.Count; i++)
+                    roads.Add((double)pts[i][0], (double)pts[i][1], (double)pts[i + 1][0], (double)pts[i + 1][1], (double)street["road_width"]);
+            }
             Check(roads.Count >= 10, "the town's streets are read");
             Check(roads.OnRoad(0, 0) && roads.OnRoad(2, 0), "the middle of Mill and Court is in the road");
             Check(roads.OnRoad(14, 2.7), "where the bus driver used to stand is in the road");

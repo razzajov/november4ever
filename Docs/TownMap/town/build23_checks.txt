@@ -1,0 +1,32 @@
+Twenty-third build (9b2363b): checks.
+
+Verify: RESULT: PASS, 198 anchors.
+fail: []
+keep anchors moved >0.1 m from dab175d: []
+walks >15% vs dab175d:
+  cemetery: 374 -> 458 m (+22%)
+  cemetery_memorial: 422 -> 497 m (+18%)
+  dales_garage: 321 -> 268 m (-17%)
+  dales_garage_bay: 318 -> 266 m (-16%)
+  dales_garage_door: 308 -> 255 m (-17%)
+  dales_garage_inside: 310 -> 257 m (-17%)
+  dales_garage_office: 318 -> 266 m (-16%)
+  end_tower_lane: 567 -> 474 m (-16%)
+  exit_corbin_road: 365 -> 450 m (+23%)
+walks changed >3% vs the twenty-second build (e8c4001):
+  none
+
+The nine alley-end gates (from the lots file's fences, kind gate, on a lot named *_alley), probed with a throwaway editor
+script: each gate's fence has its collider in Lots/Fences, and a walk from 5 m inside the alley to 4 m outside the gate.
+Before the gate links (e8c4001): every walk PathComplete but round the block, 172 to 353 m for 8.3 to 9.0 m straight:
+the gates stand ajar, 1.2 m wide, and leave less than the agent's metre.
+After (9b2363b, a NavMeshLink through each gate, 2 m either side):
+kessler_alley    gate board        at (96.8, 38.4): fence collider at its post True; colliders round it: Lots/Fences; 5 m in to 4 m out: PathComplete, 9.0 m (straight 9.0 m)
+cherry_alley     gate chain_link   at (-96.8, 128.1): fence collider at its post True; colliders round it: Lots/Fences; 5 m in to 4 m out: PathComplete, 9.0 m (straight 9.0 m)
+plum_alley       gate board        at (100.9, 129.9): fence collider at its post True; colliders round it: Lots/Fences; 5 m in to 4 m out: PathComplete, 9.0 m (straight 9.0 m)
+water_alley      gate chain_link   at (-96.8, -82.9): fence collider at its post True; colliders round it: Lots/Fences; 5 m in to 4 m out: PathComplete, 8.3 m (straight 8.3 m)
+coke_alley       gate broken_board at (-96.8, -178.9): fence collider at its post True; colliders round it: Lots/Fences; 5 m in to 4 m out: PathComplete, 9.0 m (straight 9.0 m)
+slag_alley       gate chain_link   at (96.8, -174.1): fence collider at its post True; colliders round it: Lots/Fences; 5 m in to 4 m out: PathComplete, 8.4 m (straight 8.4 m)
+ember_alley      gate board        at (96.8, -282.1): fence collider at its post True; colliders round it: Lots/Fences; 5 m in to 4 m out: PathComplete, 9.0 m (straight 9.0 m)
+tenth_alley      gate chain_link   at (236.2, -179.3): fence collider at its post True; colliders round it: Lots/Fences; 5 m in to 4 m out: PathComplete, 9.0 m (straight 9.0 m)
+eleventh_alley   gate broken_board at (243.5, -283.3): fence collider at its post True; colliders round it: Lots/Fences; 5 m in to 4 m out: PathComplete, 9.0 m (straight 9.0 m)

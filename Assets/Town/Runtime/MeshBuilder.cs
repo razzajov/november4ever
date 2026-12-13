@@ -178,6 +178,22 @@ namespace NovemberForever.Town
 
         /// <summary>World-space ground and what lies on it: at build time it is cut fine and laid over the terrain.</summary>
         public bool Ground;
+
+        /// <summary>Every material so far gets the suffix: a whole piece moved onto its far-landmark variants.</summary>
+        public void Suffix(string suffix)
+        {
+            for (int i = 0; i < _order.Count; i++)
+            {
+                var key = _order[i];
+                if (key.EndsWith(suffix)) continue;
+                var tris = _subs[key];
+                _subs.Remove(key);
+                var to = key + suffix;
+                if (_subs.ContainsKey(to)) { _subs[to].AddRange(tris); _order.RemoveAt(i); i--; continue; }
+                _subs[to] = tris;
+                _order[i] = to;
+            }
+        }
         /// <summary>Longest edge left in ground meshes, so a slope bends smoothly under them.</summary>
         const float GroundEdge = 14f;
 

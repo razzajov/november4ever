@@ -1,26 +1,63 @@
-West to east edge: mill gates to the last streetlight          622 m   7.4 min
-South to north: Furnace and Garrow to Ridge and Alder          818 m   9.7 min
-Corner to corner: salvage gate to the ridge lookout            974 m  11.6 min
-Corner to corner: school to the church                         606 m   7.2 min
-Core to Flats: shelter to Sunny's                              224 m   2.7 min
-Core to Flats: shelter to the Ash and Pell stop                336 m   4.0 min
-Core to Rail: shelter to the Millrace                          211 m   2.5 min
-Core to Rail: shelter to the yard gate                         340 m   4.0 min
-Core to Ridge: shelter to the park gate                        182 m   2.2 min
-Core to Ridge: shelter to St. Brigid's                         442 m   5.3 min
-Flats to Rail: Sunny's to the footbridge                       124 m   1.5 min
-Rail to Ridge: the Millrace to the park gate                   369 m   4.4 min
-Tyler: flats to the diner                                       44 m   0.5 min
-Tyler: diner to Dale's                                         284 m   3.4 min
-Tyler: flats to Sunny's                                        152 m   1.8 min
-Cody: school to the library                                    326 m   3.9 min
-Elena: flats to the library                                     40 m   0.5 min
-Marcus: duplex to the yard gate                                134 m   1.6 min
-Marcus: duplex to the Lamplight                                194 m   2.3 min
-Nadia: top of Pell to the Millrace                             323 m   3.8 min
-Nadia: her run, top of Pell to the mill gates                  452 m   5.4 min
-Chloe: over Kessler's to the Annex                              72 m   0.9 min
-Dani: her flat to the shelter                                  116 m   1.4 min
-Sam: home to the depot                                         336 m   4.0 min
-Bus loop: 2048 m
+walk                                                         before   street  any way  change
+West to east edge: mill gates to the last streetlight         622 m    623 m    623 m     +0%
+South to north: Furnace and Garrow to Ridge and Alder         818 m    820 m    819 m     +0%
+Corner to corner: salvage gate to the ridge lookout           974 m    959 m    948 m     -2%
+Corner to corner: school to the church                        606 m    557 m    557 m     -8%
+Core to Flats: shelter to Sunny's                             224 m    224 m    224 m     +0%
+Core to Flats: shelter to the Ash and Pell stop               336 m    324 m    324 m     -4%
+Core to Rail: shelter to the Millrace                         211 m    211 m    211 m     +0%
+Core to Rail: shelter to the yard gate                        340 m    340 m    340 m     +0%
+Core to Ridge: shelter to the park gate                       182 m    182 m    182 m     +0%
+Core to Ridge: shelter to St. Brigid's                        442 m    393 m    393 m    -11%
+Flats to Rail: Sunny's to the footbridge                      124 m    141 m    141 m    +14%
+Rail to Ridge: the Millrace to the park gate                  369 m    369 m    369 m     +0%
+Tyler: flats to the diner                                      44 m     44 m     44 m     +0%
+Tyler: diner to Dale's                                        284 m    284 m    284 m     +0%
+Tyler: flats to Sunny's                                       152 m    152 m    152 m     +0%
+Cody: school to the library                                   326 m    326 m    326 m     +0%
+Elena: flats to the library                                    40 m     40 m     40 m     +0%
+Marcus: duplex to the yard gate                               134 m    134 m    134 m     +0%
+Marcus: duplex to the Lamplight                               194 m    194 m    194 m     +0%
+Nadia: top of Pell to the Millrace                            323 m    323 m    323 m     +0%
+Nadia: her run, top of Pell to the mill gates                 452 m    451 m    451 m     -0%
+Chloe: over Kessler's to the Annex                             72 m     72 m     72 m     +0%
+Dani: her flat to the shelter                                 116 m    116 m    116 m     +0%
+Sam: home to the depot                                        336 m    336 m    336 m     +0%
+Bus loop: 2130 m (before 2048 m)
+
+The ten most travelled trips, traced (plus Nadia's run and the Ridge's hidden walk)
+ 1. Lamplight to Kessler's
+    public   84 m (1.0 min): Mill Street 84 m
+    back    159 m (1.9 min): back_door_diner 38 m, Lamplight Alley 44 m, Kessler Alley 40 m, back_door_hardware 38 m
+ 2. Lamplight to the Wash-O-Mat
+    public   28 m (0.3 min): Mill Street 28 m
+    back    103 m (1.2 min): back_door_diner 38 m, Lamplight Alley 28 m, back_door_laundromat 38 m
+ 3. Lamplight to the yard gate
+    public  284 m (3.4 min): Mill Street 62 m, Mill Street 110 m, Depot Road 112 m
+    back    292 m (3.5 min): back_door_diner 38 m, Lamplight Alley 62 m, Garrow Street 50 m, voss_cut 116 m, Depot Road 26 m
+ 4. Lamplight to the library
+    public   86 m (1.0 min): Mill Street 86 m
+    back    209 m (2.5 min): back_door_diner 38 m, Lamplight Alley 44 m, Court Street 62 m, sl_passage 42 m, back_door_library 24 m
+ 5. Kessler's to the Kessler house on Pell
+    public  114 m (1.4 min): Mill Street 62 m, Pell Street 52 m
+    back    189 m (2.2 min): back_door_hardware 38 m, Kessler Alley 62 m, Alder Road 38 m, Pell Street 52 m
+ 6. Wash-O-Mat to the library
+    public   58 m (0.7 min): Mill Street 58 m
+    back    106 m (1.3 min): Mill Street 16 m, Court Street 24 m, sl_passage 42 m, back_door_library 24 m
+ 7. The shelter to Birchwood House: by bus
+ 8. Sunny's to the park
+    public  382 m (4.5 min): Tanner Street 92 m, Court Street 290 m
+    back    410 m (4.9 min): Tanner Street 14 m, Garrow Street 38 m, Water Alley 52 m, The Cut 45 m, Annex Alley 54 m, Court Street 207 m
+ 9. Dale's to the Lamplight
+    public  284 m (3.4 min): Depot Road 112 m, Mill Street 110 m, Mill Street 62 m
+    back    292 m (3.5 min): Depot Road 26 m, voss_cut 116 m, Garrow Street 50 m, Lamplight Alley 62 m, back_door_diner 38 m
+10. Garrow Street flats to the Wash-O-Mat
+    public   72 m (0.9 min): Mill Street 72 m
+    back    147 m (1.8 min): back_door_flats_tyler 38 m, Lamplight Alley 72 m, back_door_laundromat 38 m
+11. Nadia's run: top of Pell to the mill gates
+    public  451 m (5.4 min): Pell Street 22 m, Mill Street 208 m, Mill Street 221 m
+    back    526 m (6.3 min): Pell Street 22 m, Alder Road 38 m, Kessler Alley 102 m, Lamplight Alley 106 m, Garrow Street 38 m, Mill Street 221 m
+12. The ridge: Harlan House to the overlook
+    public  132 m (1.6 min): Ridge Avenue 132 m
+    back    188 m (2.2 min): Ridge Avenue 30 m, woods_path 154 m, Ridge Avenue 4 m
 Problems: none
