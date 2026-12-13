@@ -28,6 +28,15 @@ namespace NovemberForever.Game
         /// <summary>Raised for every line a filler says where it can be heard: their name and the line.</summary>
         public event System.Action<string, string> FillerSpoke;
 
+        /// <summary>Sits a body down where its step says to sit and the town has the seat itself; everyone else stands.</summary>
+        void SeatFiller(FillerActor body, FillerStep step)
+        {
+            FillerVenueDef venue;
+            body.Seated = step.Sit && step.Spot != null && step.Spot.Contains("_stool_") && HasAnchor(step.Spot)
+                && Session.Fillers.Settings.Venues.TryGetValue(step.Place ?? "", out venue) && venue.Seats.Contains(step.Spot);
+            body.SeatLift = body.Seated ? Mathf.Max(0f, Session.Fillers.Settings.Venues[step.Place].SeatHeight - 0.45f) : 0f;
+        }
+
         /// <summary>Whether the town has this anchor, for the scripted check.</summary>
         public bool HasFillerSpot(string id) { Vector3 spot; return FillerSpot(id, out spot); }
         /// <summary>Where a filler's spot is in the town, for the scripted check.</summary>
@@ -72,6 +81,20 @@ namespace NovemberForever.Game
                 return true;
             }
             known = HasAnchor(id);
+            if (!known && id.Contains("_stool_"))
+            {
+                // A seat the town turned out not to build: they stand at that place's counter instead.
+                Vector3 counter;
+                string instead = id.Substring(0, id.IndexOf("_stool_")) + "_counter";
+                if (FillerSpot(instead, out counter))
+                {
+                    spot = counter;
+                    fillerSpotKnown[id] = true; fillerSpots[id] = spot;
+                    Quaternion way;
+                    if (fillerFacings.TryGetValue(instead, out way)) fillerFacings[id] = way;
+                    return true;
+                }
+            }
             if (!known && Session.World.Place(id) != null) known = StandSpot(id, out spot);
             else if (known) spot = AnchorPosition(id);
             fillerSpotKnown[id] = known;
@@ -111,14 +134,25 @@ namespace NovemberForever.Game
             NavMeshHit hit;
             // A doorstep is where it is, path or no path: they walk the last of it across their own yard.
             if (Session.Fillers.House(spotId) != null) return spot;
+            bool stool = spotId.Contains("_stool_") && HasAnchor(spotId);
+            // The one whose stool it is sits on it, exactly.
+            if (stool && rank == 0) return spot;
             if (rank > 0)
             {
                 Quaternion facing;
+                if (stool && fillerFacings.TryGetValue(spotId, out facing))
+                {
+                    // Somebody has the stool: stand behind them, off to one side, the way people do at a full counter.
+                    Vector3 behind = spot + facing * new Vector3(((index * 31) % 9 - 4) * 0.11f, 0, -(0.95f + (index % 4) * 0.22f + (rank - 1) * 0.5f));
+                    if (NavMesh.SamplePosition(behind, out hit, 0.6f, NavMesh.AllAreas)) return hit.position;
+                }
                 if (fillerFacings.TryGetValue(spotId, out facing))
                 {
                     int place = (rank - 1) % 6, row = (rank - 1) / 6;
                     float side = (place / 2 + 1) * 0.85f * (place % 2 == 0 ? 1f : -1f);
-                    Vector3 want = spot + facing * new Vector3(side + row * 0.4f, 0, -row * 0.95f);
+                    // Not a parade: nobody is quite level with the next, or quite the same distance along.
+                    float along = ((index * 31) % 7 - 3) * 0.07f, back = ((index * 17) % 5) * 0.11f;
+                    Vector3 want = spot + facing * new Vector3(side + row * 0.4f + along, 0, -row * 0.95f - back);
                     if (NavMesh.SamplePosition(want, out hit, 0.45f, NavMesh.AllAreas)) return hit.position;
                 }
                 float turn = (rank * 137.5f + index * 23f) * Mathf.Deg2Rad, reach = 0.7f + 0.3f * (rank % 4);
@@ -170,6 +204,7 @@ namespace NovemberForever.Game
                         body.Step = step;
                         body.Target = step.Visible ? FillerPlace(step.Spot, spot, step.Rank, i) : spot;
                         body.HasFacing = step.Kind != "walk" && fillerFacings.TryGetValue(step.Spot, out body.Facing);
+                        SeatFiller(body, step);
                     }
                     bool far = (body.transform.position - eye).sqrMagnitude > hide * hide;
                     // Home, through the gate, onto the bus: gone once they have got there.
@@ -228,6 +263,7 @@ namespace NovemberForever.Game
             actor.Step = step;
             actor.Target = target;
             actor.HasFacing = step.Kind != "walk" && fillerFacings.TryGetValue(step.Spot, out actor.Facing);
+            SeatFiller(actor, step);
             if (actor.HasFacing && step.Kind != "walk") actor.transform.rotation = actor.Facing;
             // Nobody walks at quite the same pace.
             actor.Pace = (float)fillers.Settings.Pace * (0.9f + 0.05f * (i % 6));

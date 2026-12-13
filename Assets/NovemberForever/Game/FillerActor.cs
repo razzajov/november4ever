@@ -24,6 +24,11 @@ namespace NovemberForever.Game
         /// <summary>At the spot, flat distance, so the step's standing or sitting can begin.</summary>
         public bool Arrived { get; private set; }
         public float Pace = 1.4f;
+        /// <summary>Set when the step has them sit and the town has a real seat there: how far the seat is above chair height.</summary>
+        public bool Seated;
+        public float SeatLift;
+        float turn, nextGlance;
+        bool sat;
 
         GameRoot game;
         Animator animator;
@@ -37,8 +42,6 @@ namespace NovemberForever.Game
         readonly Dictionary<string, double> greeted = new Dictionary<string, double>();
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
-        /// <summary>Whether fillers take the sitting pose where the sim says they sit. Off until benches and stools have seats to sit on.</summary>
-        public static bool SeatsReady = false;
         /// <summary>How much of a look's tint reaches the body. The tint is over the whole texture, face included, so it is kept to a cast.</summary>
         const float TintStrength = 0.5f;
 
@@ -80,9 +83,18 @@ namespace NovemberForever.Game
                 foreach (var p in animator.parameters)
                 {
                     // Not yet: there is no seat under them until the action clips and seat anchors land, and a sitting pose on the pavement is worse than standing.
-                    if (p.name == "Sitting") hasSitting = SeatsReady;
+                    if (p.name == "Sitting") hasSitting = true;
                     if (p.name == "Carrying") hasCarrying = true;
                 }
+            // Nobody holds the same pose in the same beat as the next person: their own tempo, their own place in the loop,
+            // and their own idea of square to the counter.
+            if (animator != null)
+            {
+                animator.speed = 0.86f + 0.04f * (index % 8);
+                animator.Update((index * 0.731f) % 3f);
+            }
+            turn = ((index * 53) % 61) - 30f;
+            nextGlance = Time.time + 3f + (index * 1.7f) % 9f;
             path = new NavMeshPath();
             // Doors open ahead of them like anyone else. No keys: a shut place stays shut to them, and the sim never sends them to one.
             gameObject.AddComponent<NovemberForever.Town.DoorUser>();
@@ -95,6 +107,26 @@ namespace NovemberForever.Game
             Vector3 before = transform.position;
             float gap = Flat(Target - transform.position).magnitude;
             Arrived = gap < 0.35f;
+            bool sitting = Arrived && Seated && Step.Sit;
+            if (sitting != sat)
+            {
+                // Onto the stool, or off it: the seat is where the anchor is, at its own height.
+                sat = sitting;
+                Vector3 p = sitting ? Target : transform.position;
+                p.y = Target.y + (sitting ? SeatLift : 0f);
+                transform.position = p;
+            }
+            if (sat)
+            {
+                Face(Time.time < lookAtUntil ? lookAt - transform.position : Facing * Quaternion.Euler(0, turn * 0.3f, 0) * Vector3.forward, dt * 0.7f);
+                BodyAnimation.Drive(animator, 0f, false);
+                if (animator != null && hasSitting) animator.SetBool("Sitting", true);
+                Glance();
+                if (Time.time < nextNotice) return;
+                nextNotice = Time.time + 0.5f;
+                Speak();
+                return;
+            }
 
             if (!Arrived)
             {
@@ -103,14 +135,15 @@ namespace NovemberForever.Game
                 MoveToward(Target, Pace * (late ? 1.25f : 1f), dt);
             }
             else if (Time.time < lookAtUntil) Face(lookAt - transform.position, dt);
-            else if (HasFacing) Face(Facing * Vector3.forward, dt * 0.7f);
+            else if (HasFacing) Face(Facing * Quaternion.Euler(0, turn, 0) * Vector3.forward, dt * 0.7f);
+            if (Arrived && Step.Kind != "walk") Glance();
 
             float moved = dt > 0 ? Vector3.Distance(before, transform.position) / dt : 0;
             speedNow = Mathf.Lerp(speedNow, moved, 1f - Mathf.Exp(-8f * dt));
             BodyAnimation.Drive(animator, speedNow, false);
             if (animator != null)
             {
-                if (hasSitting) animator.SetBool("Sitting", Arrived && Step.Sit);
+                if (hasSitting) animator.SetBool("Sitting", false);
                 if (hasCarrying) animator.SetBool("Carrying", Step.Carry);
             }
 
@@ -157,6 +190,27 @@ namespace NovemberForever.Game
             if (line == null) return;
             LookAt(where, 1.6f);
             game.FillerSays(this, line);
+        }
+
+        /// <summary>
+        /// Every so often they turn to whoever is beside them, or look round at the door, and turn back.
+        /// Never at the player: being watched by a room is not what this is for.
+        /// </summary>
+        void Glance()
+        {
+            if (Time.time < nextGlance) return;
+            nextGlance = Time.time + 7f + ((Index * 37 + (int)Time.time * 13) % 140) * 0.1f;
+            FillerActor beside = null; float nearest = 2.2f;
+            foreach (var other in game.FillerBodies)
+            {
+                if (other == this) continue;
+                float d = Flat(other.transform.position - transform.position).magnitude;
+                if (d < nearest) { nearest = d; beside = other; }
+            }
+            bool toThem = beside != null && (Index + (int)Time.time) % 3 != 0;
+            Vector3 point = toThem ? beside.transform.position
+                : transform.position + Quaternion.Euler(0, ((Index * 71 + (int)Time.time * 29) % 200) - 100f, 0) * (HasFacing ? Facing * Vector3.forward : transform.forward) * 3f;
+            LookAt(point, 2.5f + (Index % 4) * 1.1f);
         }
 
         /// <summary>Turn to someone for a moment, if standing. Someone walking keeps walking.</summary>

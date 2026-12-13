@@ -21,6 +21,8 @@ namespace NovemberForever.Sim
         public List<string> Spots = new List<string>();
         /// <summary>The spots that are seats: whoever is there sits.</summary>
         public List<string> Seats = new List<string>();
+        /// <summary>How high the seats are, in metres, so a sitting body is lifted onto a stool rather than a chair.</summary>
+        public float SeatHeight = 0.45f;
         /// <summary>Anchor outside where they stand for a smoke between rounds. Empty: nobody does.</summary>
         public string SmokeAt = "";
         public List<FillerMenuItem> Menu = new List<FillerMenuItem>();

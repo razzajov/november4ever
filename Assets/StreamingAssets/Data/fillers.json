@@ -1,5 +1,5 @@
 {
-  "about": "The rest of the population: everyone in Harlan Mills who is not one of the written locals. Each has a name, a job, a look and a routine, and nothing else: no history, no memory, no feelings about anyone. The player cannot talk to them. They say hello, they order, and if spoken to they answer with one line and that is the end of it. Their day is worked out from seed, day and routine, so the same day always goes the same way and the model is never called. Adding one is a writing task: a row under people. A filler's day runs 04:00 to 04:00, so times before 04:00 are after midnight. venues are keyed by the place whose opening hours (daylight.json rooms.hours) they keep; room is the most people inside before fillers stop coming, counting locals first. A routine entry is skipped when the place is shut or full or they are running too late. look.base is a character under Resources/Characters, tinted and resized until fillers have bodies of their own. home is where they live and where their day starts and ends: a lot id from the town's lots file (lots_file) for the front door of that house, with /2 for the second door of a double, or a named anchor such as a flats door. They walk to it, go in and are gone; nobody else can open it. manner picks which hello and which one-liner a person has; own is theirs alone.",
+  "about": "The rest of the population: everyone in Harlan Mills who is not one of the written locals. Each has a name, a job, a look and a routine, and nothing else: no history, no memory, no feelings about anyone. The player cannot talk to them. They say hello, they order, and if spoken to they answer with one line and that is the end of it. Their day is worked out from seed, day and routine, so the same day always goes the same way and the model is never called. Adding one is a writing task: a row under people. A filler's day runs 04:00 to 04:00, so times before 04:00 are after midnight. venues are keyed by the place whose opening hours (daylight.json rooms.hours) they keep; seats are the spots with a seat on them (one sitter each, anyone else at that spot stands behind) and seat_height is how high those are; a seat the town turns out not to have falls back to the counter. room is the most people inside before fillers stop coming, counting locals first. A routine entry is skipped when the place is shut or full or they are running too late. look.base is a character under Resources/Characters, tinted and resized until fillers have bodies of their own. home is where they live and where their day starts and ends: a lot id from the town's lots file (lots_file) for the front door of that house, with /2 for the second door of a double, or a named anchor such as a flats door. They walk to it, go in and are gone; nobody else can open it. manner picks which hello and which one-liner a person has; own is theirs alone.",
   "enabled": true,
   "lots_file": "town/harlan_mills_lots.json",
   "seed": 1977,
@@ -36,9 +36,23 @@
       "room": 14,
       "order_at": "diner_counter",
       "spots": [
-        "diner_counter"
+        "diner_stool_2",
+        "diner_stool_5",
+        "diner_counter",
+        "diner_stool_1",
+        "diner_stool_4",
+        "diner_stool_6",
+        "diner_stool_3"
       ],
-      "seats": [],
+      "seats": [
+        "diner_stool_1",
+        "diner_stool_2",
+        "diner_stool_3",
+        "diner_stool_4",
+        "diner_stool_5",
+        "diner_stool_6"
+      ],
+      "seat_height": 0.68,
       "menu": [
         {
           "item": "two eggs over easy and coffee",
@@ -136,12 +150,23 @@
       "room": 14,
       "order_at": "bar_counter",
       "spots": [
-        "bar_stool",
-        "bar_counter",
+        "bar_stool_2",
         "bar_booth",
-        "bar_pool"
+        "bar_stool_5",
+        "bar_counter",
+        "bar_stool_1",
+        "bar_pool",
+        "bar_stool_4",
+        "bar_stool_6"
       ],
-      "seats": [],
+      "seats": [
+        "bar_stool_1",
+        "bar_stool_2",
+        "bar_stool_4",
+        "bar_stool_5",
+        "bar_stool_6"
+      ],
+      "seat_height": 0.78,
       "smoke_at": "bar_door",
       "menu": [
         {
