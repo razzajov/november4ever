@@ -1,0 +1,35 @@
+Thirteenth build (fe9b57f): whole town 6,592,291 triangles in 2,079 meshes; pilot block 301,226 at LOD0 (see ../town/triangles.txt).
+Twelfth build (957d631): whole town 9,729,809 triangles in 2,204 meshes; pilot block 300,820 at LOD0 (block rect count, see ../town/triangles.txt).
+Eleventh pilot build (aecc029): whole town 5,344,550 triangles in 2,011 meshes; pilot block 297,402 at LOD0.
+Tenth pilot build (e4ddfad): whole town 5,348,582 triangles in 2,011 meshes; pilot block 301,434 at LOD0.
+Ninth pilot build (bf46568): whole town 5,356,775 triangles in 2,011 meshes; pilot block 309,608 at LOD0.
+Eighth pilot build (36e5ca6): whole town 5,359,157 triangles in 2,011 meshes; pilot block 311,891 at LOD0
+(same probe and box as below, total only; the category split below is from the seventh build).
+
+Triangle budget, seventh pilot build (ba0fd3c)
+
+Whole town: 5,359,302 triangles in 2,011 meshes (all meshes, every LOD level, as TownPilotShots counts them).
+
+Pilot block, x -98..-4.5, z -114..-7.5: 311,444 triangles.
+Counted with a throwaway editor probe (not committed) that built the town the way TownPilotShots does
+and counted every triangle whose centre falls inside the box. LOD0 only; the cars' and kit pieces'
+LOD1+ copies are left out. Chunked meshes are 128 m cells that mix lots, so a triangle is counted
+by where it lies, not by which builder made it.
+
+By category:
+  119,955  parked cars (kit models car_1 to car_6; car_1 alone is 35,275)
+   63,170  trees (bark 61,802, plus evergreen, sumac and leaf cards)
+   51,428  houses and shops: facades, wings, porches, extras, the Annex hub
+              of which about 2,700 are terraces, steps and walks (they are built into the same
+              facade chunks; estimated from the concrete, block, retaining-wall, ground and moss materials)
+   27,281  fences and hedges (hedges 8,442, steel and chain-link 6,003, board and wood 6,392,
+              fence posts drawn in bark 3,768)
+   16,399  yard things and street props from the kit (tyre stacks 7,996, benches 5,964, dumpsters 2,439)
+   13,811  yard things and lot props built by YardThings and PropBuilder
+   13,590  interior furniture inside the Annex (kit desks, exam table, chairs, filing cabinets, plants)
+    5,118  ground cover (lot ground, weeds, leaves, ruts, cracks, gravel, asphalt mends)
+      692  streets and sidewalks inside the box
+
+Notes:
+- Cars are 39% of the block. One car_1 model is about 7,000 triangles at LOD0.
+- Tree bark is the second-largest single material: about 62k for the block's trees.

@@ -1,0 +1,19 @@
+The white van at the bottom right of 04_low_air_back_yards, diagnosed on the sixth build (88e3b36)
+with a throwaway editor probe (not committed) that built the town as TownPilotShots does.
+
+GameObject: Props/car (kit piece, model car_5: the van with the roof rack)
+  world position (-75.13, 7.67, -90.91), rotation Y 266.2 (euler 359.3, 266.2, 2.7; the small X/Z tilt is the slope)
+  renderer bounds (LOD0): centre (-75.11, 8.76, -90.96), size 2.44 x 2.44 x 4.83 (x, y, z)
+  piece's own unrotated extents: 5.52 long in local x, 2.95 wide in local z
+Lot item: lot_312 (front lot, Gary Fetsko), kind "pickup", x -75.13, z -90.91, yaw -3.82, w 2.0, d 5.4
+  TownGenerator.Lots.cs LotItem: yaw = item yaw - 90 (+180 on a coin toss) = 266.2. Correct.
+  Rendered long axis heading: -3.8 degrees (from +z toward +x). It matches the data yaw.
+The fence: chain_link of lot_313, from (-77.5, -84) to (-77.5, -109.65), on the shared lot line.
+  The van's west side is at x = -76.35, so it stands 1.1 m inside lot_312, parallel to the fence.
+Rays from the shot 04 camera ((-88, 16, -92) looking at (-58, 1, -66)) through the van's pixels hit
+  Props/car at x -76.1, and just left of it hit the fence at x -77.48: the fence is in front of the van.
+
+Conclusion: no rotation or size mismatch, and nothing passes through anything. The camera stands
+above lot_313, west of the fence, so the chain-link is seen in front of the van and its blob
+shadow, which makes it look as if the van straddles the fence. The item is 0.44 m wider and 0.57 m
+shorter in the data than the van model, which does not matter here. No code was changed.

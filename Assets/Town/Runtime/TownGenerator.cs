@@ -33,6 +33,10 @@ namespace NovemberForever.Town
             public bool EW;
             public float RoadA, RoadB, SideA, SideB;       // how far road and sidewalk run past each end
             public bool OpenA, OpenB, ExitA, ExitB;
+            /// <summary>Runs off the grid: drawn from the lots file, never as a rectangle.</summary>
+            public bool Slanted;
+            /// <summary>The first and last piece of a street drawn as a bending line; the pieces between join end to end.</summary>
+            public bool FirstPiece = true, LastPiece = true;
             public readonly List<Crossing> Cross = new List<Crossing>();
             public Vector2[] Normals;
             public float Front { get { return Rh + Sw; } }
@@ -70,6 +74,7 @@ namespace NovemberForever.Town
         readonly Dictionary<long, MeshBuilder> _facadeChunks = new Dictionary<long, MeshBuilder>();
         readonly Dictionary<long, MeshBuilder> _propChunks = new Dictionary<long, MeshBuilder>();
         readonly Dictionary<long, MeshBuilder> _paintChunks = new Dictionary<long, MeshBuilder>();
+        readonly Dictionary<long, MeshBuilder> _woodsChunks = new Dictionary<long, MeshBuilder>();
         readonly Dictionary<string, Bounds> _propBounds = new Dictionary<string, Bounds>();
         readonly Dictionary<Color, Material> _signMats = new Dictionary<Color, Material>();
         /// <summary>How long the last NavMesh bake took, for the verify report.</summary>
@@ -89,6 +94,7 @@ namespace NovemberForever.Town
         public static TownAnchors Build(TownLayout layout, Transform root, TownKit kit, bool navMesh)
         {
             TownTerrain.Configure(layout);
+            if (layout.Lots == null) layout.Lots = TownLotsData.Load(layout.Id);
             if (!TownTerrain.Flat) new TownGenerator(layout, root, kit) { _measure = true }.Run(false);
             return new TownGenerator(layout, root, kit).Run(navMesh);
         }
@@ -120,25 +126,32 @@ namespace NovemberForever.Town
 
             Ways();
             AreaZones();
+            LotsBegin();
             foreach (var p in _l.Places) if (p.Kind != "spot") Place(p);
             if (_measure) { Pockets(); return null; }
             foreach (var p in _l.Places) if (p.Kind == "spot") Spot(p);
             Areas();
             foreach (var w in _ways)
             {
-                foreach (var n in w.Normals) Frontage(w, n);
-                Furniture(w);
-                Paint(w);
+                if (!DataStreets)
+                {
+                    foreach (var n in w.Normals) Frontage(w, n);
+                    Furniture(w);
+                    Paint(w);
+                }
                 Ends(w);
             }
             Pockets();
             DataAnchors();
+            LotsBuild(lots);
+            if (DataStreets) StreetsBuild(ground);
             Ground(ground, lots);
             Bus();
 
             _lots.ToObject("Fences", lots, _pal, true);
             Flush(_facadeChunks, "Facades", _facades);
             Flush(_propChunks, "Props", _props);
+            Flush(_woodsChunks, "Woods", _props);
             foreach (var mb in _paintChunks.Values) mb.Ground = true;
             Flush(_paintChunks, "Paint", ground);
 
@@ -192,6 +205,13 @@ namespace NovemberForever.Town
             return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
         }
 
+        static float SegDist(Vector2 p, Vector2 a, Vector2 b)
+        {
+            var ab = b - a;
+            float t = ab.sqrMagnitude < 1e-6f ? 0f : Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+            return (p - (a + ab * t)).magnitude;
+        }
+
         static Rect Grow(Rect r, float by) { return Rect.MinMaxRect(r.xMin - by, r.yMin - by, r.xMax + by, r.yMax + by); }
 
         static Rect Outline(List<float[]> pts)
@@ -243,22 +263,55 @@ namespace NovemberForever.Town
         {
             foreach (var s in _l.Streets)
             {
-                var a = new Vector2(s.Start[0], s.Start[1]);
-                var b = new Vector2(s.End[0], s.End[1]);
-                var w = new Way { S = s, A = a, L = (b - a).magnitude, Rh = s.RoadWidth * 0.5f, Sw = Mathf.Max(0, s.SidewalkWidth) };
-                if (w.L < 1f) continue;
-                w.D = (b - a) / w.L;
-                w.EW = Mathf.Abs(w.D.x) > Mathf.Abs(w.D.y);
-                w.D = w.EW ? new Vector2(Mathf.Sign(w.D.x), 0) : new Vector2(0, Mathf.Sign(w.D.y));
-                w.Normals = w.EW ? new[] { new Vector2(0, 1), new Vector2(0, -1) } : new[] { new Vector2(1, 0), new Vector2(-1, 0) };
-                _ways.Add(w);
+                // A street the plan bends is one way per straight piece, in any direction. Without the lots file to draw
+                // it, a piece is squared to the grid as before.
+                var line = DataStreets ? s.Line() : new List<Vector2> { new Vector2(s.Start[0], s.Start[1]), new Vector2(s.End[0], s.End[1]) };
+                for (int i = 0; i + 1 < line.Count; i++)
+                {
+                    var a = line[i];
+                    var b = line[i + 1];
+                    var w = new Way { S = s, A = a, L = (b - a).magnitude, Rh = s.RoadWidth * 0.5f, Sw = Mathf.Max(0, s.SidewalkWidth), FirstPiece = i == 0, LastPiece = i + 2 == line.Count };
+                    if (w.L < 1f) continue;
+                    w.D = (b - a) / w.L;
+                    w.EW = Mathf.Abs(w.D.x) > Mathf.Abs(w.D.y);
+                    w.Slanted = DataStreets && Mathf.Min(Mathf.Abs(w.D.x), Mathf.Abs(w.D.y)) > 0.002f;
+                    if (!w.Slanted)
+                    {
+                        w.D = w.EW ? new Vector2(Mathf.Sign(w.D.x), 0) : new Vector2(0, Mathf.Sign(w.D.y));
+                        w.Normals = w.EW ? new[] { new Vector2(0, 1), new Vector2(0, -1) } : new[] { new Vector2(1, 0), new Vector2(-1, 0) };
+                    }
+                    else
+                    {
+                        // The side to the north (or the east, on a street running nearer north-south) comes first, as on the grid.
+                        var left = new Vector2(-w.D.y, w.D.x);
+                        bool first = w.EW ? left.y > 0 : left.x > 0;
+                        w.Normals = first ? new[] { left, -left } : new[] { -left, left };
+                    }
+                    if (!w.FirstPiece) { w.OpenA = true; }
+                    if (!w.LastPiece) { w.OpenB = true; }
+                    _ways.Add(w);
+                }
             }
+            // On the plan's streets, an end that stops on another street (at any angle) is a junction, not a dead end.
+            if (DataStreets)
+                foreach (var w in _ways)
+                    foreach (var t in _ways)
+                    {
+                        if (t.S == w.S) continue;
+                        for (int end = 0; end < 2; end++)
+                        {
+                            var p = end == 0 ? w.A : w.A + w.D * w.L;
+                            if (SegDist(p, t.A, t.A + t.D * t.L) > t.Rh + 0.5f) continue;
+                            if (end == 0) { w.OpenA = true; w.RoadA = Mathf.Max(w.RoadA, t.Rh); w.SideA = Mathf.Max(w.SideA, t.Front); }
+                            else { w.OpenB = true; w.RoadB = Mathf.Max(w.RoadB, t.Rh); w.SideB = Mathf.Max(w.SideB, t.Front); }
+                        }
+                    }
             // Where a street ends on another, its road and sidewalks run on to fill the corner.
             foreach (var w in _ways)
             {
                 foreach (var t in _ways)
                 {
-                    if (t == w || t.EW == w.EW) continue;
+                    if (t == w || t.EW == w.EW || t.Slanted || w.Slanted) continue;
                     for (int end = 0; end < 2; end++)
                     {
                         var p = end == 0 ? w.A : w.A + w.D * w.L;
@@ -279,6 +332,7 @@ namespace NovemberForever.Town
             }
             foreach (var w in _ways)
             {
+                if (DataStreets) continue;                  // the ground and the kerbs come from the lots file
                 var n = w.Normals[0];
                 AddZone(Span(w.P(-w.RoadA, n, w.Rh), w.P(w.L + w.RoadB, n, -w.Rh)), Road);
                 if (w.Walk)
@@ -294,7 +348,7 @@ namespace NovemberForever.Town
             {
                 foreach (var t in _ways)
                 {
-                    if (t == w || t.EW == w.EW) continue;
+                    if (t == w || t.EW == w.EW || t.Slanted || w.Slanted) continue;
                     var c = t.Corridor;
                     float lat = w.EW ? w.A.y : w.A.x;
                     if (lat < (w.EW ? c.yMin : c.xMin) - w.Rh || lat > (w.EW ? c.yMax : c.xMax) + w.Rh) continue;
@@ -327,7 +381,7 @@ namespace NovemberForever.Town
                 for (int i = 0; i < nx; i++)
                 {
                     float cx = (xs[i] + xs[i + 1]) * 0.5f;
-                    int best = bounds.Contains(new Vector2(cx, cz)) ? Lot : -1;
+                    int best = !DataStreets && bounds.Contains(new Vector2(cx, cz)) ? Lot : -1;   // the lots file lays the land
                     foreach (var z in row) if (cx > z.R.xMin && cx < z.R.xMax && z.Cls > best) best = z.Cls;
                     cls[j, i] = best;
                 }
@@ -363,7 +417,7 @@ namespace NovemberForever.Town
                         case GravelWalk: mat = "gravel"; top = _curb; break;
                         case Grass: mat = "ground"; top = _curb; break;
                         case Water: mat = "water"; top = -1.0f; break;
-                        case Blacktop: mat = "asphalt_patch"; top = _curb - 0.03f; break;
+                        case Blacktop: mat = "blacktop_worn"; top = _curb - 0.03f; break;
                         case Gravel: mat = "gravel"; top = 0.05f; break;
                         default: mat = "ground"; top = _curb - 0.03f; break;
                     }
@@ -445,10 +499,15 @@ namespace NovemberForever.Town
 
         void Place(PlaceSpec p)
         {
-            var w = WayOf(p.Street);
-            if (w == null) { Debug.LogWarning("Town: place '" + p.Id + "' names an unknown street '" + p.Street + "'."); return; }
-            var n = Normal(p.Side);
-            float u = w.U(p.At), height = p.BuiltHeight;
+            Way w; Vector2 n; float u;
+            if (!PlanFrame(p, out w, out n, out u))
+            {
+                w = WayOf(p.Street);
+                if (w == null) { Debug.LogWarning("Town: place '" + p.Id + "' names an unknown street '" + p.Street + "'."); return; }
+                n = Normal(p.Side);
+                u = w.U(p.At);
+            }
+            float height = p.BuiltHeight;
             var rot = Face(n);
             // Door offsets are east or north positive in the file. Turn them into the building's own left and right.
             var right = rot * Vector3.right;
@@ -597,6 +656,7 @@ namespace NovemberForever.Town
             GameObject go;
             if (plan.Enterable)
             {
+                RoomFootprint(pos, rot, plan.Width, plan.Depth);
                 var mb = new MeshBuilder();
                 BuildingBuilder.Build(mb, plan, _rng, anchors, signs, props);
                 go = mb.ToObject(name, _hubs, _pal, true);
@@ -626,6 +686,24 @@ namespace NovemberForever.Town
             }
             go.transform.localPosition = pos;
             go.transform.localRotation = rot;
+            if (named && !plan.Enterable && plan.Feature == "steeple" && plan.Style == "civic") ChurchDress(go.transform, plan);
+            else if (plan.Style != "house") RearDress(plan, pos, rot);
+            if (plan.Style == "warehouse") WorksFront(plan, pos, rot, named ? plan.Id + " " + plan.Sign : _works);
+            if (plan.Enterable)
+            {
+                // A link through each door, from the sidewalk to the floor inside. A 1.4 m door less the agent's 0.5 m
+                // either side leaves a 0.4 m way through, and in a building turned off the grid (Dale's garage, 4.6
+                // degrees) the navmesh's voxels can lose it. Finer voxels kept it, but made a navmesh so dense that
+                // the path search ran out before the far end of town.
+                foreach (float d in plan.Doors)
+                {
+                    var link = go.AddComponent<NavMeshLink>();
+                    link.startPoint = new Vector3(d, 0, 1.0f);
+                    link.endPoint = new Vector3(d, 0, -1.6f);
+                    link.width = 0.6f;
+                    link.bidirectional = true;
+                }
+            }
             foreach (var s in signs) Sign(go.transform, s);
             // Anchors and props find the ground themselves. Indoors that is the levelled pad, which is the floor.
             foreach (var a in anchors) Anchor(a.Name, ground + rot * a.Position, rot * Quaternion.Euler(0, a.Yaw, 0));
@@ -672,10 +750,15 @@ namespace NovemberForever.Town
 
         void Spot(PlaceSpec p)
         {
-            var w = WayOf(p.Street);
-            if (w == null) { Debug.LogWarning("Town: spot '" + p.Id + "' names an unknown street '" + p.Street + "'."); return; }
-            var n = Normal(p.Side);
-            float u = w.U(p.At), y = w.Walk ? _curb : 0;
+            Way w; Vector2 n; float u;
+            if (!PlanFrame(p, out w, out n, out u))
+            {
+                w = WayOf(p.Street);
+                if (w == null) { Debug.LogWarning("Town: spot '" + p.Id + "' names an unknown street '" + p.Street + "'."); return; }
+                n = Normal(p.Side);
+                u = w.U(p.At);
+            }
+            float y = w.Walk ? _curb : 0;
             var face = Face(n);
             var stand = w.Walk ? w.P3(u, n, w.Rh + w.Sw * 0.6f, y) : w.P3(u, n, w.Rh - 0.8f, 0);
             if (p.Prop == "bench" && w.Walk)
@@ -718,7 +801,7 @@ namespace NovemberForever.Town
                 float step = Mathf.Min(0.5f, w.L - u);
                 int hit = Hits(Span(w.P(u, n, w.Front + 0.05f), w.P(u + step, n, w.Front + 1.0f)));
                 int want;
-                if ((hit & (BCorridor | BWalk | BBuilding)) != 0) want = 0;
+                if ((hit & (BCorridor | BWalk | BBuilding | BLots)) != 0) want = 0;
                 else if ((hit & BTracks) != 0) want = 2;
                 else if (hit != 0 || !_l.Fill.Enabled || !w.Walk) want = 1;
                 else
@@ -1082,15 +1165,14 @@ namespace NovemberForever.Town
                 wall.transform.SetParent(_blockers, false);
                 var endAt = w.P3(u, n, 0, 2.5f);
                 wall.transform.localPosition = endAt + Vector3.up * TownTerrain.Height(endAt);
-                wall.AddComponent<BoxCollider>().size = w.EW ? new Vector3(0.5f, 6f, half * 2f) : new Vector3(half * 2f, 6f, 0.5f);
+                wall.transform.localRotation = Quaternion.LookRotation(V3(w.D, 0));
+                wall.AddComponent<BoxCollider>().size = new Vector3(half * 2f, 6f, 0.5f);
                 var facing = Quaternion.LookRotation(V3(end == 0 ? w.D : -w.D, 0));
                 Anchor((exit ? "exit_" : "end_") + w.S.Id, w.P3(end == 0 ? 2f : w.L - 2f, n, 0, 0), facing);
                 if (exit) continue;
                 // A chained gate across the road.
                 float gu = end == 0 ? -0.9f : w.L + 0.9f;
-                var a = w.P(gu - 0.04f, n, -w.Front - 0.6f);
-                var b = w.P(gu + 0.04f, n, w.Front + 0.6f);
-                _lots.Box("metal", new Vector3(a.x, 0, a.y), new Vector3(b.x, 2.4f, b.y));
+                OBox(_lots, "metal", w.A, w.D, n, gu - 0.04f, gu + 0.04f, -w.Front - 0.6f, w.Front + 0.6f, 0, 2.4f);
                 for (float v = -w.Front; v <= w.Front + 0.01f; v += w.Front)
                 {
                     var post = w.P3(gu, n, v, 0);

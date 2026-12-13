@@ -1,0 +1,31 @@
+Twenty-fourth build (f13f2a7): checks against dab175d (the last build before the street pass) and the twenty-third build.
+
+Verify: RESULT: PASS, 199 anchors.
+fail: []
+in legs: [('end_lowell', 621.0)]
+keep anchors moved >0.1 m from dab175d: []
+stop_depot: 0.92 m from dab175d
+stop_park: 0.00 m from dab175d
+stop_pell: 0.00 m from dab175d
+stop_school: 0.00 m from dab175d
+bus_stop: 0.00 m from dab175d
+walks >15% vs dab175d:
+  cemetery_memorial: 422 -> 492 m (+17%)
+  dales_garage: 321 -> 268 m (-17%)
+  dales_garage_bay: 318 -> 266 m (-16%)
+  dales_garage_door: 308 -> 255 m (-17%)
+  dales_garage_inside: 310 -> 257 m (-17%)
+  dales_garage_office: 318 -> 266 m (-16%)
+  end_tower_lane: 567 -> 474 m (-16%)
+  exit_corbin_road: 365 -> 450 m (+23%)
+new anchors (not in dab175d): ['cemetery_inside', 'end_lowell', 'end_ridge']
+walks changed >3% vs the twenty-third build (9b2363b):
+  cemetery: 458 -> 407 m
+
+Before the fixes in 7c9e9e6, Verify at 2c60c8c failed on four anchors:
+- last_streetlight, corbin_falls and exit_corbin_road, PathPartial at 347 m: the east field's farm fence (lots file, lot east_fields) rounds
+  its corner across Corbin Road at x 275 to 277, z 12 to 21. Lot fence pieces whose middle stands on a street are now left out; the Town:
+  warning names them (east_fields near Corbin Road, and three pieces of lot_057 at Ridge's east end).
+- end_lowell, PathPartial 33 m short: from where the path stopped the rest was PathComplete. One query ran out of its budget on the
+  587 m walk. A local re-plans every 0.6 s (LocalActor.MoveToward), so Verify now walks on from where a leg stops, up to six legs while
+  each gets nearer; end_lowell is reachable in 2 legs, 621 m, and its line says so.

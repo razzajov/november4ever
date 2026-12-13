@@ -35,6 +35,10 @@ namespace NovemberForever.Town
         /// <summary>Places that are not on the map: built far off in the fog, each on its own patch of ground.</summary>
         public List<PocketSpec> Pockets = new List<PocketSpec>();
         public AtmosphereSpec Atmosphere = new AtmosphereSpec();
+        /// <summary>The ground, kerbs, street wear and street furniture come from the lots file, drawn from the town plan, not from the grid.</summary>
+        public bool StreetsFromLots;
+        /// <summary>Blocks laid out lot by lot, from the lots file beside the layout. Null when the town has none.</summary>
+        [JsonIgnore] public TownLotsData Lots;
 
         static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
         {
@@ -90,6 +94,17 @@ namespace NovemberForever.Town
         public float[] End = { 0, 0 };
         public float RoadWidth = 8;
         public float SidewalkWidth = 3;
+        /// <summary>The centre line as the plan draws it, start to end, when the street bends or runs off the grid. Left out, start to end.</summary>
+        public List<float[]> Points;
+
+        /// <summary>The centre line as a list of points: Points when given, else start and end.</summary>
+        public List<Vector2> Line()
+        {
+            var l = new List<Vector2>();
+            if (Points != null && Points.Count >= 2) foreach (var p in Points) l.Add(new Vector2(p[0], p[1]));
+            else { l.Add(new Vector2(Start[0], Start[1])); l.Add(new Vector2(End[0], End[1])); }
+            return l;
+        }
     }
 
     public class DistrictSpec
@@ -155,6 +170,11 @@ namespace NovemberForever.Town
         public string Prop;
         /// <summary>More doors on the same front, each with its own anchor, such as a flat above a shop.</summary>
         public List<DoorSpec> Doors = new List<DoorSpec>();
+        /// <summary>From the town plan: the middle of the building or spot, its door on the street, and the way its front faces (out to the street).</summary>
+        public float[] Center;
+        public float[] Door;
+        public float[] Facing;
+        public List<float[]> Footprint;
 
         public float BuiltHeight { get { return Height > 0 ? Height : (Storeys <= 1 ? 4.0f : Storeys * 3.1f + 0.5f); } }
     }
@@ -176,6 +196,12 @@ namespace NovemberForever.Town
         public bool Walkable;
         public List<float[]> Gates = new List<float[]>();
         public string Anchor;
+        /// <summary>For tracks and the bypass: the centre line it follows, and how wide it is.</summary>
+        public List<float[]> Line;
+        /// <summary>Where a works' stack stands, [x, z], when the plan says (the mill's, on Mill Street's line).</summary>
+        public float[] Stack;
+        public float LineWidth;
+        public int Tracks;
     }
 
     public class AnchorSpec
@@ -200,6 +226,38 @@ namespace NovemberForever.Town
         public List<HillSpec> Hills = new List<HillSpec>();
         /// <summary>Gentle unevenness, metres either way.</summary>
         public float Ripple;
+        /// <summary>Ground that climbs away from a line on one side: the hills that close the town in. Not faded at the
+        /// map's edge, so the town sits in a pocket instead of on a plain.</summary>
+        public List<RiseSpec> Rises = new List<RiseSpec>();
+        /// <summary>Raised beds along a line: a railway embankment.</summary>
+        public List<BankSpec> Banks = new List<BankSpec>();
+    }
+
+    public class RiseSpec
+    {
+        /// <summary>[x, z] points.</summary>
+        public List<float[]> Line = new List<float[]>();
+        /// <summary>+1: the ground climbs on the left of the line, walking it from first point to last; -1: on the right.</summary>
+        public float Side = 1f;
+        /// <summary>Metres out from the line before the climb starts.</summary>
+        public float Offset;
+        /// <summary>The climb where it starts, metres up per metre out; it eases off towards Max.</summary>
+        public float RisePerM = 0.2f;
+        public float Max = 30f;
+        /// <summary>If above zero, how far out the rise reaches before the ground eases back down over 80 m.</summary>
+        public float Reach;
+        public string Why;
+    }
+
+    public class BankSpec
+    {
+        public List<float[]> Line = new List<float[]>();
+        public float Height = 4f;
+        /// <summary>Half the width of the flat top.</summary>
+        public float Top = 2f;
+        /// <summary>How far the side runs out from the top's edge down to the ground.</summary>
+        public float Slope = 8f;
+        public string Why;
     }
 
     public class TiltSpec { public float From; public float To; public float Drop; }

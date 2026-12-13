@@ -1,0 +1,83 @@
+{
+ "town": "johnsonburg",
+ "centre": {
+  "lat": 41.4903,
+  "lon": -78.6752
+ },
+ "osm_box": {
+  "south": 41.478621954725114,
+  "west": -78.69079010262891,
+  "north": 41.50197804527488,
+  "east": -78.6596098973711
+ },
+ "projection": "Web Mercator (EPSG:3857) tiles; pixel rows are linear in Mercator y, not latitude; at this scale treat as linear with metres_per_pixel_at_centre",
+ "source": "Esri World Imagery (server.arcgisonline.com)",
+ "images": [
+  {
+   "file": "whole.jpg",
+   "zoom": 17,
+   "requested_box_m": 2600,
+   "image_bounds": {
+    "south": 41.47862631767196,
+    "west": -78.69079828262329,
+    "north": 41.501980752838925,
+    "east": -78.65962028503418
+   },
+   "tile_x_range": [
+    36885,
+    36896
+   ],
+   "tile_y_range": [
+    48899,
+    48910
+   ],
+   "crop_px_in_tile_mosaic": {
+    "left": 142,
+    "top": 53,
+    "right": 3048,
+    "bottom": 2959
+   },
+   "pixel_size": [
+    2906,
+    2906
+   ],
+   "metres_per_pixel_at_centre": 0.8946331790929635,
+   "failed_tiles": []
+  },
+  {
+   "file": "centre_z19.jpg",
+   "zoom": 19,
+   "requested_box_m": 700,
+   "image_bounds": {
+    "south": 41.48715616292559,
+    "west": -78.67939889431,
+    "north": 41.4934448231724,
+    "east": -78.67100358009338
+   },
+   "tile_x_range": [
+    147558,
+    147571
+   ],
+   "tile_y_range": [
+    195613,
+    195625
+   ],
+   "crop_px_in_tile_mosaic": {
+    "left": 210,
+    "top": 109,
+    "right": 3340,
+    "bottom": 3239
+   },
+   "pixel_size": [
+    3130,
+    3130
+   ],
+   "metres_per_pixel_at_centre": 0.22365829477324087,
+   "failed_tiles": []
+  }
+ ],
+ "log": [
+  "osm.json: overpass-api.de, 405 elements, fetched 2026-12-12 (earlier attempts hit server errors)"
+ ],
+ "osm_query_note": "ways/relations with out body geom; tree, place_of_worship, chimney, water_tower nodes included"
+}

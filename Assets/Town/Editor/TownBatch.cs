@@ -158,7 +158,22 @@ namespace NovemberForever.Town.Editor
                     float length = 0;
                     for (int i = 1; i < path.corners.Length; i++) length += Vector3.Distance(path.corners[i - 1], path.corners[i]);
                     bool complete = path.status == NavMeshPathStatus.PathComplete;
-                    report.AppendLine(line + string.Format("{0,-13} {1,6:0} m from the fryer, {2:0.0} min on foot", complete ? "reachable" : path.status.ToString(), length, length / 1.4f / 60f));
+                    // One path query has a fixed budget, and on a long walk across the town it can run out short of a place
+                    // it could reach. A local in the game re-plans from where they are every 0.6 s (LocalActor), so walk on
+                    // as they would: from where the last leg ended, up to six legs, as long as each gets nearer.
+                    int legs = 1;
+                    while (!complete && path.status == NavMeshPathStatus.PathPartial && legs < 6 && path.corners.Length > 1)
+                    {
+                        var stop = path.corners[path.corners.Length - 1];
+                        var leg = new NavMeshPath();
+                        NavMesh.CalculatePath(stop, hit.position, NavMesh.AllAreas, leg);
+                        if (leg.corners.Length < 2 || Vector3.Distance(leg.corners[leg.corners.Length - 1], hit.position) >= Vector3.Distance(stop, hit.position) - 1f) break;
+                        for (int i = 1; i < leg.corners.Length; i++) length += Vector3.Distance(leg.corners[i - 1], leg.corners[i]);
+                        path = leg; legs++;
+                        complete = path.status == NavMeshPathStatus.PathComplete;
+                    }
+                    report.AppendLine(line + string.Format("{0,-13} {1,6:0} m from the fryer, {2:0.0} min on foot", complete ? "reachable" : path.status.ToString(), length, length / 1.4f / 60f)
+                        + (complete && legs > 1 ? ", in " + legs + " legs (re-planned on the way, as a walker does)" : ""));
                     if (!complete) ok = false;
                 }
                 report.AppendLine(ok ? "RESULT: PASS" : "RESULT: FAIL");

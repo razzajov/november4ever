@@ -494,8 +494,12 @@ namespace NovemberForever.Game
             if (town == null || town.Layout == null || town.Layout.Streets == null) return null;
             roads = new Roads();
             foreach (var street in town.Layout.Streets)
-                if (street != null && street.Start != null && street.End != null && street.Start.Length >= 2 && street.End.Length >= 2)
-                    roads.Add(street.Start[0], street.Start[1], street.End[0], street.End[1], street.RoadWidth);
+            {
+                if (street == null || street.Start == null || street.End == null || street.Start.Length < 2 || street.End.Length < 2) continue;
+                var line = street.Line();                   // a street the plan bends is one carriageway per straight piece
+                for (int i = 0; i + 1 < line.Count; i++)
+                    roads.Add(line[i].x, line[i].y, line[i + 1].x, line[i + 1].y, street.RoadWidth);
+            }
             return roads;
         }
 
