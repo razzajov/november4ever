@@ -70,11 +70,7 @@ namespace NovemberForever.Town
                     case "car_park": CarPark(a, r); break;
                     case "apron": Anchor(a.Anchor, new Vector3(r.center.x, _curb, r.center.y), Quaternion.Euler(0, 90f, 0)); break;
                     case "yard":
-                        if (a.Id != null && a.Id.Contains("school"))
-                        {
-                            FenceRect(r, 2.4f, "metal", null);
-                            Prop("hoop", new Vector3(r.center.x, _curb - 0.03f, r.yMax - 1f), 180f, null, false);
-                        }
+                        if (a.Id != null && a.Id.Contains("school")) SchoolYard(r);
                         else Salvage(r);
                         break;
                 }
@@ -261,6 +257,129 @@ namespace NovemberForever.Town
                 _sceneryMb.Box("glass_blind", new Vector3(hall.xMax, 7.5f, z), new Vector3(hall.xMax + 0.06f, 11.5f, z + 5f));
             Solid("brick_brown", Rect.MinMaxRect(r.xMin + 8f, r.yMax - 42f, r.xMax - 10f, r.yMax - 8f), 9f);
             _sceneryMb.Prism("brick_red", new Vector3(r.xMax - 9f, 0, r.yMin + 109f), 3.2f, 45f, 10, 2.0f);
+        }
+
+        /// <summary>
+        /// The school's blacktop as the plan draws it: a half court with the key nearly worn away, two four-square
+        /// grids and a hopscotch in yellow, the map of the states the class of 1994 painted, two tetherball poles set
+        /// in tyres, a bike rack by the door, the kitchen's dumpster, and weeds along the foot of the fence. Placed
+        /// by fractions of the yard so a resized yard keeps its layout.
+        /// </summary>
+        void SchoolYard(Rect r)
+        {
+            // The gap cut at the Furnace Street corner.
+            FenceRect(r, 2.4f, "metal", new List<Rect> { Rect.MinMaxRect(r.xMin + 1.2f, r.yMin - 0.5f, r.xMin + 2.6f, r.yMin + 0.5f) });
+            float y = _curb - 0.03f + 0.008f;
+            System.Func<float, float, Vector3> at = (fx, fz) => new Vector3(Mathf.Lerp(r.xMin, r.xMax, fx), y, Mathf.Lerp(r.yMin, r.yMax, fz));
+            var mb = _sceneryMb;
+            System.Action<string, Vector3, Vector3, float> line = (mat, a, b, wdt) =>
+            {
+                var d = b - a; d.y = 0;
+                if (d.magnitude < 0.01f) return;
+                var n = new Vector3(-d.z, 0, d.x).normalized * (wdt * 0.5f);
+                mb.QuadFacing(mat, a - n, b - n, b + n, a + n, Vector3.up);
+            };
+            System.Action<string, Vector3, float, float, float, float> ring = (mat, c, rad, a0, a1, wdt) =>
+            {
+                int seg = Mathf.Max(4, Mathf.RoundToInt((a1 - a0) / 15f));
+                for (int i = 0; i < seg; i++)
+                {
+                    float t0 = Mathf.Deg2Rad * Mathf.Lerp(a0, a1, i / (float)seg), t1 = Mathf.Deg2Rad * Mathf.Lerp(a0, a1, (i + 1) / (float)seg);
+                    line(mat, c + new Vector3(Mathf.Sin(t0), 0, Mathf.Cos(t0)) * rad, c + new Vector3(Mathf.Sin(t1), 0, Mathf.Cos(t1)) * rad, wdt);
+                }
+            };
+
+            // Half court, 15 m wide and 14 deep, from a baseline a third of the way up the yard.
+            var b0 = at(0.5f, 0.36f);
+            float hw = 7.5f, deep = 14f;
+            var L0 = b0 + Vector3.left * hw; var R0 = b0 + Vector3.right * hw;
+            line("road_line", L0, R0, 0.07f);
+            line("road_line", L0, L0 + Vector3.forward * deep, 0.07f);
+            line("road_line", R0, R0 + Vector3.forward * deep * 0.55f, 0.07f);           // worn off past here
+            line("road_line", L0 + Vector3.forward * deep, R0 + Vector3.forward * deep - Vector3.right * 4f, 0.07f);
+            // The key, nearly gone: two sides and half the top.
+            line("paint_faded", b0 + new Vector3(-1.8f, 0, 0), b0 + new Vector3(-1.8f, 0, 5.8f), 0.06f);
+            line("paint_faded", b0 + new Vector3(1.8f, 0, 0), b0 + new Vector3(1.8f, 0, 3.2f), 0.06f);
+            line("paint_faded", b0 + new Vector3(-1.8f, 0, 5.8f), b0 + new Vector3(0.2f, 0, 5.8f), 0.06f);
+            ring("paint_faded", b0 + Vector3.forward * 5.8f, 1.8f, -90f, 40f, 0.06f);
+            ring("road_line", b0 + Vector3.forward * 1.2f, 6.0f, -78f, 78f, 0.07f);
+            line("road_line", b0 + new Vector3(-5.9f, 0, 0), b0 + new Vector3(-5.9f, 0, 1.2f + 6f * Mathf.Cos(78f * Mathf.Deg2Rad)), 0.07f);
+            line("road_line", b0 + new Vector3(5.9f, 0, 0), b0 + new Vector3(5.9f, 0, 1.2f + 6f * Mathf.Cos(78f * Mathf.Deg2Rad)), 0.07f);
+            Prop("hoop", new Vector3(b0.x, _curb - 0.03f, b0.z - 1.25f), 0f, null, false);
+
+            // Two four-square grids and a hopscotch, in yellow.
+            for (int g = 0; g < 2; g++)
+            {
+                var c = at(0.12f + g * 0.13f, 0.73f);
+                float h = 2.4f;
+                for (int k = -1; k <= 1; k++)
+                {
+                    line("paint_yellow", c + new Vector3(k * h, 0, -h), c + new Vector3(k * h, 0, h), 0.08f);
+                    line("paint_yellow", c + new Vector3(-h, 0, k * h), c + new Vector3(h, 0, k * h), 0.08f);
+                }
+            }
+            var hs = at(0.16f, 0.88f);
+            float sq = 0.6f;
+            int[] row = { 1, 1, 2, 1, 2, 1, 1 };
+            for (int i = 0; i < row.Length; i++)
+            {
+                float z0 = hs.z + i * sq, x0 = hs.x - row[i] * sq * 0.5f;
+                for (int j = 0; j < row[i]; j++)
+                {
+                    float xa = x0 + j * sq, xb = xa + sq;
+                    line("paint_yellow", new Vector3(xa, y, z0), new Vector3(xb, y, z0), 0.05f);
+                    line("paint_yellow", new Vector3(xa, y, z0 + sq), new Vector3(xb, y, z0 + sq), 0.05f);
+                    line("paint_yellow", new Vector3(xa, y, z0), new Vector3(xa, y, z0 + sq), 0.05f);
+                    line("paint_yellow", new Vector3(xb, y, z0), new Vector3(xb, y, z0 + sq), 0.05f);
+                }
+            }
+
+            // The map of the states, half of them faded out: patches of four colours inside a ragged outline.
+            var m = at(0.84f, 0.78f);
+            string[] states = { "paint_red_faded", "paint_blue_faded", "paint_green_faded", "paint_yellow", "paint_faded" };
+            var mr = new System.Random(_l.Seed * 13 + 1994);
+            for (int i = 0; i < 26; i++)
+            {
+                if (mr.NextDouble() < 0.45) continue;                                         // faded to nothing
+                float cx = m.x + (float)(mr.NextDouble() - 0.5) * 8.5f, cz = m.z + (float)(mr.NextDouble() - 0.5) * 5.2f;
+                float sx = 0.6f + (float)mr.NextDouble() * 1.2f, sz = 0.5f + (float)mr.NextDouble() * 0.9f;
+                mb.QuadFacing(states[i % states.Length], new Vector3(cx - sx, y + 0.001f, cz - sz), new Vector3(cx + sx, y + 0.001f, cz - sz),
+                    new Vector3(cx + sx, y + 0.001f, cz + sz), new Vector3(cx - sx, y + 0.001f, cz + sz), Vector3.up);
+            }
+            ring("road_line", m, 4.6f, -80f, 210f, 0.05f);
+
+            // Tetherball poles set in tyres, no balls.
+            foreach (float fx in new[] { 0.16f, 0.22f })
+            {
+                var c = at(fx, 0.2f); c.y = _curb - 0.03f;
+                mb.Prism("tyre", c, 0.38f, 0.22f, 10, 0.34f);
+                mb.Prism("metal", c, 0.04f, 3.0f, 6);
+                mb.Beam("metal_dark", c + new Vector3(0, 2.95f, 0), c + new Vector3(0.05f, 1.3f, 0.03f), 0.008f);    // the rope, tied off
+            }
+            // Bike rack by the door, the dumpster by the kitchen.
+            var bike = at(0.55f, 0.97f); bike.y = _curb - 0.03f;
+            for (int i = 0; i < 6; i++)
+            {
+                var p = bike + Vector3.right * (i * 0.55f);
+                mb.Beam("steel", p, p + new Vector3(0, 0.75f, 0.25f), 0.03f);
+                mb.Beam("steel", p + new Vector3(0, 0, 0.5f), p + new Vector3(0, 0.75f, 0.25f), 0.03f);
+            }
+            var dump = at(0.86f, 0.95f); dump.y = _curb - 0.03f;
+            mb.Box("metal_green", dump + new Vector3(-1.7f, 0.1f, -1.0f), dump + new Vector3(1.7f, 1.35f, 1.0f));
+            mb.Box("metal_dark", dump + new Vector3(-1.75f, 1.35f, -1.05f), dump + new Vector3(1.75f, 1.42f, 1.05f));
+            // Weeds where the blacktop meets the fence, and through the cracks near the corners.
+            for (int i = 0; i < 60; i++)
+            {
+                double side = mr.NextDouble();
+                float u = (float)mr.NextDouble();
+                Vector3 p = side < 0.25 ? at(u, 0.008f) : side < 0.5 ? at(u, 0.992f) : side < 0.75 ? at(0.008f, u) : at(0.992f, u);
+                p.y = _curb - 0.03f;
+                float hgt = 0.25f + (float)mr.NextDouble() * 0.45f, a0 = (float)mr.NextDouble() * Mathf.PI;
+                var e = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0)) * 0.3f;
+                var f = new Vector3(-e.z, 0, e.x);
+                mb.QuadFacing("yard_weeds", p - e, p + e, p + e + Vector3.up * hgt, p - e + Vector3.up * hgt, f);
+                mb.QuadFacing("yard_weeds", p + e, p - e, p - e + Vector3.up * hgt, p + e + Vector3.up * hgt, -f);
+            }
         }
 
         void Salvage(Rect r)

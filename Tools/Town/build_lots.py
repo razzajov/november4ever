@@ -395,6 +395,7 @@ TELLS = [
     (("nurse", "shift", "nights", "gone by"), ["boots"], None),
 ]
 EMPTY_WORDS = ("empty", "vacant", "for rent", "boarded", "tenants left", "foreclos")
+_face_style = {}
 _face_counts = {}
 
 
@@ -432,15 +433,28 @@ def auto_hand(l, rng):
     h["porch"] = rng.choice([0, 0, 0, 1, 1, 2, 3])
     h["walk"] = (rng.choice(["concrete", "concrete", "branch", "stones"]) if up > 0.7 else
                  rng.choice(["concrete", "gravel", "branch", "diagonal"]) if up > 0.4 else rng.choice(["broken", "worn", "gravel"]))
-    h["wall"] = rng.choice(list(WALL_KINDS))
-    h["terrace"] = rng.random() > 0.22
-    h["lift"] = round(rng.uniform(0.2, 0.9), 2)
-    h["shrubs"] = (rng.choice([1, 2, 2, 3]) if up > 0.65 else rng.choice([0, 0, 1]) if up > 0.4 else 0)
+    # A block face was built and kept as one: walled terraces all along it, or open lawns falling to the sidewalk,
+    # or a mix where the walls went in one at a time. Each face draws its own treatment and one or two wall kinds.
+    face = (l.get("block"), l.get("street"))
+    fs = _face_style.get(face)
+    if fs is None:
+        frng = rng_for("face", "%s/%s" % face)
+        style = frng.choice(["walled", "walled", "open", "open", "mixed"])
+        kinds = frng.sample(list(WALL_KINDS), 2)
+        fs = _face_style[face] = {"style": style, "walls": kinds, "lift": frng.uniform(0.25, 0.8), "shrubs": frng.random() < 0.4}
+    h["wall"] = fs["walls"][0] if fs["style"] == "walled" or rng.random() < 0.7 else fs["walls"][1]
+    h["terrace"] = rng.random() < {"walled": 0.9, "mixed": 0.5, "open": 0.12}[fs["style"]]
+    h["lift"] = round(max(0.15, fs["lift"] + rng.uniform(-0.15, 0.15)), 2)
+    # Shrubs are a face's habit, not every keeper's: where the face has none, a kept yard shows it some other way.
+    h["shrubs"] = (rng.choice([1, 1, 2]) if up > 0.65 else rng.choice([0, 1]) if up > 0.45 else 0) if fs["shrubs"] else 0
+    # The houses were not all set out with one string: some sit back a little, some stand a degree or two off.
+    h["setback"] = round(rng.uniform(0.0, 1.8), 2) if rng.random() < 0.7 else 0
+    if rng.random() < 0.28:
+        h["turn"] = round(rng.choice([-1, 1]) * rng.uniform(0.6, 2.2), 2)
     h["front_trees"] = rng.choice([0, 0, 1])
     if up > 0.8 and any(w in hh for w in ("widow", "alone", "lives alone")):
         h["light"] = True
     # Garages and wash lines on about half the lots of a block face, the rest of the yard left to other things.
-    face = (l.get("block"), l.get("street"))
     c = _face_counts.setdefault(face, {"garage": 0, "washline": 0, "n": 0})
     c["n"] += 1
     rem = []
@@ -693,6 +707,19 @@ def build(plan, block_ids):
         if hand.get("household"):
             o["household"] = hand["household"]
         items = [it for it in l.get("items", []) if it["kind"] not in hand.get("remove", [])]
+        # A garage the face rule took out leaves its slab to something smaller a household keeps by the alley.
+        if hand.get("auto") and "garage" in hand.get("remove", []):
+            grng = rng_for("garage_swap", l["id"])
+            for it in l.get("items", []):
+                if it["kind"] != "garage":
+                    continue
+                g = Polygon(it["geom"]).buffer(0)
+                gx, gz, short_l, long_l, ang = oriented(g)
+                kind = grng.choice(["shed", "shed", "chicken_coop", "pigeon_loft", "rabbit_hutch", "kennel", "coal_bin"])
+                w2, d2 = {"shed": (1.3, 1.6), "chicken_coop": (1.0, 1.4), "pigeon_loft": (1.0, 1.2), "rabbit_hutch": (0.5, 0.9),
+                          "kennel": (0.6, 0.7), "coal_bin": (0.8, 1.0)}[kind]
+                c = shapely.affinity.rotate(box(gx - d2, gz - w2, gx + d2, gz + w2), -ang, origin=(gx, gz)) if ang else box(gx - d2, gz - w2, gx + d2, gz + w2)
+                items.append({"kind": kind, "geom": [(r2(x), r2(z)) for x, z in c.exterior.coords[:-1]]})
         # Things written in by hand in plan coordinates, for lots with no house to measure from.
         for a in hand.get("add_world", []):
             ang = math.radians(a.get("yaw", 0))
@@ -735,6 +762,8 @@ def build(plan, block_ids):
             # What the lot written by hand says about the house: its size, how far back it stands, how many floors.
             if hand.get("setback"):
                 fx, fz = world(0, -hand["setback"], fx, fz, yaw)
+            if hand.get("turn") and style == "house":
+                yaw += hand["turn"]
             if hand.get("width"):
                 width = min(hand["width"], width + 4.0)
             if hand.get("depth"):
