@@ -104,6 +104,33 @@ def rect_quad(c, d, n, u0, u1, v0, v1):
     return [R2(x) for pt in (a, b, e, a, e, f) for x in pt]
 
 
+def blot(c, d, n, rh, sw, rng):
+    """A stain on part of a slab: an uneven patch, not the whole square."""
+    cu, cv = rng.uniform(-0.4, 0.4), rng.uniform(rh + 0.4, rh + sw - 0.4)
+    ru, rv = rng.uniform(0.25, 0.7), rng.uniform(0.2, min(0.6, sw / 2 - 0.1))
+    pts = []
+    for k in range(9):
+        t = k * math.pi * 2 / 9
+        f = rng.uniform(0.7, 1.0)
+        u, v = cu + math.cos(t) * ru * f, cv + math.sin(t) * rv * f
+        pts.append((c[0] + d[0] * u + n[0] * v, c[1] + d[1] * u + n[1] * v))
+    ctr = (c[0] + d[0] * cu + n[0] * cv, c[1] + d[1] * cu + n[1] * cv)
+    out = []
+    for k in range(9):
+        out += [R2(x) for pt in (ctr, pts[k], pts[(k + 1) % 9]) for x in pt]
+    return out
+
+
+def seg_quad(c, d, n, u0, v0, u1, v1, w):
+    """A thin strip from (u0, v0) to (u1, v1) in a street's frame."""
+    p0 = (c[0] + d[0] * u0 + n[0] * v0, c[1] + d[1] * u0 + n[1] * v0)
+    p1 = (c[0] + d[0] * u1 + n[0] * v1, c[1] + d[1] * u1 + n[1] * v1)
+    dx, dz = p1[0] - p0[0], p1[1] - p0[1]; L = math.hypot(dx, dz) or 1
+    ox, oz = -dz / L * w / 2, dx / L * w / 2
+    a, b, e, f = (p0[0] - ox, p0[1] - oz), (p1[0] - ox, p1[1] - oz), (p1[0] + ox, p1[1] + oz), (p0[0] + ox, p0[1] + oz)
+    return [R2(x) for pt in (a, b, e, a, e, f) for x in pt]
+
+
 def inscribed_rect(poly, step=2.0):
     """A large axis rectangle inside a polygon, for dressing code that only knows rectangles."""
     x0, z0, x1, z1 = poly.bounds
@@ -170,7 +197,10 @@ def build_streets(plan, layout, lots_out, door_ways, lots_out_alleys=()):
             continue
         P = Polygon(o).buffer(0)
         if a["kind"] in GRID_AREAS or a["id"] in GRID_AREA_IDS:
-            grid_rects.append(box(*P.bounds))
+            r = list(P.bounds)
+            if layout_areas.get(a["id"], {}).get("walkable"):
+                r = snap(r, walk_full, 30.0 if a["kind"] == "park" else 12.0)   # as the generator stretches it to the sidewalks
+            grid_rects.append(box(*r))
             continue
         mat, y = AREA_GROUND.get(a["kind"], ("rough_grass", None))
         area_rects[a["id"]] = inscribed_rect(P.difference(streetscape.buffer(1.0)) if a["kind"] != "water" else P)
@@ -218,7 +248,7 @@ def build_streets(plan, layout, lots_out, door_ways, lots_out_alleys=()):
     alleys_u = unary_union(list(alley_ground.values())) if alley_ground else Polygon()
     land = world.difference(claimed).difference(alleys_u).difference(unary_union(enter) if enter else Polygon())
 
-    walkable_areas = {a["id"] for a in plan["areas"] if a.get("walkable")}
+    walkable_areas = {a["id"] for a in plan["areas"] if a.get("walkable") or layout_areas.get(a["id"], {}).get("walkable")}
     ground = [{"mat": "asphalt", "y": 0.0, "tris": tris_of(road), "walk": True},
               {"mat": "concrete", "y": R2(curb), "tris": tris_of(walk), "walk": True},
               {"mat": "ground", "y": R2(lot_y), "tris": tris_of(land, 6.0), "walk": False}]
@@ -252,6 +282,25 @@ def build_streets(plan, layout, lots_out, door_ways, lots_out_alleys=()):
     things = street_things(plan, layout, streets, centre, widths, road, walk, lots_out, door_ways, curb, rng)
     return {"ground": [g for g in ground if g["tris"]], "walls": walls, "paint": paint, "things": things,
             "area_rects": {k: v for k, v in area_rects.items() if v}}
+
+
+def snap(r, walk_full, most):
+    """The generator's Snap: each side of a walkable rectangle runs out to a sidewalk within reach of it."""
+    x0, z0, x1, z1 = r
+    def reach(strip_of):
+        for k in range(1, int(most * 2) + 1):
+            if strip_of(k * 0.5).intersects(walk_full):
+                return k * 0.5
+        return None
+    d = reach(lambda t: box(x0 - t, z0 + 0.5, x0 - t + 0.5, z1 - 0.5))
+    if d is not None: x0 -= d - 0.5
+    d = reach(lambda t: box(x1 + t - 0.5, z0 + 0.5, x1 + t, z1 - 0.5))
+    if d is not None: x1 += d - 0.5
+    d = reach(lambda t: box(x0 + 0.5, z0 - t, x1 - 0.5, z0 - t + 0.5))
+    if d is not None: z0 -= d - 0.5
+    d = reach(lambda t: box(x0 + 0.5, z1 + t - 0.5, x1 - 0.5, z1 + t))
+    if d is not None: z1 += d - 0.5
+    return [x0, z0, x1, z1]
 
 
 def frontage_upkeep(lots_out):
@@ -359,19 +408,44 @@ def street_paint(streets, centre, widths, road, walk, lots_out, curb, rng):
                 neglect = 1.0 - (0.3 if vac else up)
                 roll = rng.random()
                 y = R2(curb + 0.004)
-                q = rect_quad((a.x, a.y), d, n, -0.72, 0.72, rh + 0.08, rh + sw - 0.05)
-                if roll < 0.10 + 0.25 * neglect:
-                    add("walk_stain", y, q)                                 # darker, years of rain and leaves
-                elif roll < 0.14 + 0.38 * neglect:
-                    add("concrete_old", y, q)
-                elif roll < 0.17 + 0.42 * neglect:
-                    add("concrete_patch", y, q)                             # a slab replaced, too light
-                if rng.random() < 0.08 + 0.3 * neglect:                    # a crack across it
-                    add("crack", R2(curb + 0.006), rect_quad((a.x, a.y), d, n, rng.uniform(-0.5, 0.5), rng.uniform(-0.5, 0.5) + 0.04, rh + 0.1, rh + sw - 0.1))
-                if rng.random() < 0.15 + 0.6 * neglect:                    # grass in the joint
-                    add("moss", R2(curb + 0.005), rect_quad((a.x, a.y), d, n, 0.70, 0.78, rh + 0.1, rh + sw - 0.1))
+                if roll < 0.05 + 0.22 * neglect:
+                    add("walk_stain", y, blot((a.x, a.y), d, n, rh, sw, rng))     # darker where rain and leaves sat
+                elif roll < 0.08 + 0.30 * neglect:
+                    add("concrete_old", y, rect_quad((a.x, a.y), d, n, -0.72, 0.72, rh + 0.08, rh + sw - 0.05))
+                elif roll < 0.09 + 0.32 * neglect:
+                    add("concrete_patch", y, rect_quad((a.x, a.y), d, n, -0.72, 0.72, rh + 0.08, rh + sw - 0.05))   # a slab replaced
+                if rng.random() < 0.06 + 0.25 * neglect:                   # a crack, wandering across
+                    v0 = rh + 0.1
+                    u0 = rng.uniform(-0.5, 0.5)
+                    while v0 < rh + sw - 0.3:
+                        v1 = min(rh + sw - 0.1, v0 + rng.uniform(0.3, 0.7)); u1 = u0 + rng.uniform(-0.25, 0.25)
+                        add("crack", R2(curb + 0.006), seg_quad((a.x, a.y), d, n, u0, v0, u1, v1, 0.018))
+                        v0, u0 = v1, u1
+                if rng.random() < 0.10 + 0.55 * neglect:                   # grass coming up in the joint, in tufts
+                    for _ in range(rng.randint(1, 1 + int(4 * neglect))):
+                        v = rng.uniform(rh + 0.2, rh + sw - 0.2); ln = rng.uniform(0.12, 0.45)
+                        add("moss", R2(curb + 0.005), rect_quad((a.x, a.y), d, n, 0.72, 0.78, v, v + ln))
                 u += 1.5
     return [{"mat": k[0], "y": k[1], "tris": v} for k, v in out.items()]
+
+
+def pilot_views():
+    """The pilot's fixed review cameras: nothing parked or stood in the first 14 m of what each one looks at."""
+    import re
+    from pathlib import Path
+    cs = Path(__file__).resolve().parents[2] / "Assets/Town/Editor/TownPilotShots.cs"
+    if not cs.exists():
+        return []
+    out = []
+    num = r"(-?[\d.]+)f"
+    for m in re.finditer(r"Eye\(cam, new Vector3\(%s, %s, %s\), new Vector3\(%s, %s, %s\)" % ((num,) * 6), cs.read_text()):
+        x, y, z, tx, ty, tz = (float(v) for v in m.groups())
+        if y > 6:
+            continue                                  # an air view
+        dx, dz = tx - x, tz - z; L = math.hypot(dx, dz) or 1
+        far = (x + dx / L * 14, z + dz / L * 14)
+        out.append(LineString([(x, z), far]).buffer(3.0))
+    return out
 
 
 def street_things(plan, layout, streets, centre, widths, road, walk, lots_out, door_ways, curb, rng):
@@ -387,7 +461,7 @@ def street_things(plan, layout, streets, centre, widths, road, walk, lots_out, d
                 if not x.is_empty:
                     junction.append(x.buffer(sum(widths[s["id"]]) + 1.5))
     jz = unary_union(junction) if junction else Polygon()
-    keep_clear = unary_union([w.buffer(0.6) for w in door_ways] + [jz])
+    keep_clear = unary_union([w.buffer(0.6) for w in door_ways] + [jz] + pilot_views())
     stops = []
     for p in plan["places"]:
         if p.get("door"):

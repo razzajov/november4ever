@@ -43,17 +43,26 @@ namespace NovemberForever.Town
             var t2 = new Vector2(n.y, -n.x);
             bool ew = Mathf.Abs(t2.x) > Mathf.Abs(t2.y);
             if ((ew ? t2.x : t2.y) < 0) t2 = -t2;
-            // The front line runs through the door; the street's centre line lies Front metres out from it.
+            // A spot is measured out from the street's own centre line. A building stands with its front on the plan
+            // footprint's front edge, which lies Front metres out from where the copied centre line runs.
             float front = best.Front;
-            var frontMid = at.Value;
-            if (p.Center != null && p.Center.Length >= 2 && p.Kind != "spot")
+            var origin = onLine;
+            if (p.Kind != "spot" && p.Center != null && p.Center.Length >= 2)
             {
                 var c = new Vector2(p.Center[0], p.Center[1]);
-                frontMid = c + n * Vector2.Dot(at.Value - c, n);         // the middle of the front, level with the door
+                float near = Vector2.Dot(at.Value - c, n) - 1f;          // without a footprint: the door anchor stands 1 m out
+                if (p.Footprint != null && p.Footprint.Count >= 3)
+                {
+                    near = float.MaxValue;
+                    foreach (var q in p.Footprint) near = Mathf.Min(near, Vector2.Dot(new Vector2(q[0], q[1]) - c, n));
+                }
+                var frontMid = c + n * near;
+                origin = frontMid - n * front;
             }
+            else origin = onLine + t2 * Vector2.Dot(at.Value - onLine, t2);   // level with the spot along the street
             w = new Way
             {
-                S = best.S, A = frontMid - n * front - t2 * 500f, D = t2, L = 1000f, Rh = best.Rh, Sw = best.Sw, EW = ew,
+                S = best.S, A = origin - t2 * 500f, D = t2, L = 1000f, Rh = best.Rh, Sw = best.Sw, EW = ew,
                 Slanted = best.Slanted, OpenA = true, OpenB = true,
                 Normals = new[] { n, -n },
             };

@@ -87,7 +87,7 @@ namespace NovemberForever.Town
                     case "apron": Anchor(a.Anchor, new Vector3(r.center.x, _curb, r.center.y), Quaternion.Euler(0, 90f, 0)); break;
                     case "yard":
                         if (a.Id != null && a.Id.Contains("school")) SchoolYard(r);
-                        else Salvage(r);
+                        else if (!DataStreets || a.Id == "salvage") Salvage(r);     // the plan's other yards are open ground
                         break;
                 }
                 if (!string.IsNullOrEmpty(a.Anchor)) Anchor(a.Anchor, new Vector3(r.center.x, _curb, r.center.y), Quaternion.identity);

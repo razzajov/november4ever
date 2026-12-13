@@ -174,6 +174,7 @@ namespace NovemberForever.Town
         public float[] Center;
         public float[] Door;
         public float[] Facing;
+        public List<float[]> Footprint;
 
         public float BuiltHeight { get { return Height > 0 ? Height : (Storeys <= 1 ? 4.0f : Storeys * 3.1f + 0.5f); } }
     }

@@ -80,6 +80,16 @@ def main():
     edges += [e for e in layout.get("edges", []) if e.get("area")]
     layout["edges"] = edges
 
+    # Anchors the game set on a street that the plan has moved go with the street: the nearest point of its line.
+    from shapely.geometry import LineString, Point
+    on_street = {"corbin_falls": "corbin_road"}
+    lines_by_id = {s["id"]: LineString(s["points"]) for s in plan["streets"]}
+    for a in layout.get("anchors", []):
+        sid = on_street.get(a.get("id"))
+        if sid in lines_by_id:
+            q = lines_by_id[sid].interpolate(lines_by_id[sid].project(Point(a["x"], a["z"])))
+            a["x"], a["z"] = r2(q.x), r2(q.y)
+
     layout["streets_from_lots"] = True
     LAYOUT.write_text(json.dumps(layout, indent=1, ensure_ascii=False) + ("\n" if raw.endswith("\n") else ""))
     print("%s: %d streets, %d places, %d areas, %d edges, streets_from_lots" % (LAYOUT.name, len(streets), len(layout["places"]), len(areas), len(edges)))
