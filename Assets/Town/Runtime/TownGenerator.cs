@@ -598,7 +598,7 @@ namespace NovemberForever.Town
             Building(plan, w.P3(u, n, w.Front, _curb), rot, true);
 
             var door = _anchors.Find(p.Id + "_door");
-            if (door != null && !string.IsNullOrEmpty(p.Anchor)) Anchor(p.Anchor, door.localPosition, door.localRotation, false, true);
+            if (door != null && !string.IsNullOrEmpty(p.Anchor) && _anchors.Find(p.Anchor) == null) Anchor(p.Anchor, door.localPosition, door.localRotation, false, true);      // unless the room placed it itself
             if (p.Feature == "bus") Prop("bus", w.P3(u + 9f * axis, n, w.Rh - 1.45f, 0), Yaw(n), null, true);
             string[] outside;
             if (_l.Fill.Clutter && w.Walk && Outside.TryGetValue(p.Id, out outside))

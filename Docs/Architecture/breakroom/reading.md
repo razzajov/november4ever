@@ -35,10 +35,9 @@ The room is 9 m by 7 m in a notch at the front of Tri-County Freight (44 m by 30
 In at the street door. The time clock is on the brick wall beside you. The two lunch tables are ahead, and past them the office glass with Ken behind it. The kitchenette is across the back on the brick side. The way to the office door runs down the far side past the lockers.
 
 Anchors:
-- `warehouse`: standing at the end of the first table (where the game sends people at this place);
+- `warehouse` and `breakroom`: standing at the end of the first table. `breakroom` is the name the schedules use; it used to sit outside on the pavement at the door;
 - `breakroom_table` and `breakroom_table_across`: the two benches of the first table;
 - `breakroom_counter`: at the kitchenette;
-- `breakroom_vending`: at the machine;
 - `breakroom_hatch`: at the office hatch, where a form is handed in;
 - `breakroom_dispatch`: Ken's chair;
 - `breakroom_desk_front`: across the desk from him;

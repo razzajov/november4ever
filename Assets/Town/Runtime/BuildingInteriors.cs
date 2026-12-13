@@ -1891,18 +1891,21 @@ namespace NovemberForever.Town
             r.Box("paint_yellow", gx - 0.14f, 0, gz - 0.14f, gx + 0.14f, 1.2f, gz + 0.14f);
             r.Box("metal_dark", gx - 0.14f, 1.2f, gz - 0.14f, gx + 0.14f, r.Ceil, gz + 0.14f);
             // Inside: Ken's desk facing the room, the window on the warehouse floor behind him, the keys, the cabinet.
-            float kx = r.X1 - 1.25f;
-            AnnexDesk(r, kx, r.Z0 + 1.75f, 0, 1, true);
-            AnnexChair(r, kx, r.Z0 + 0.95f, 0f);
+            float kx = r.X1 - 2.2f;                                     // in line with the door, so whoever stands at the desk has the doorway behind them
+            AnnexDesk(r, kx, r.Z0 + 1.5f, 0, 1, true);
+            AnnexChair(r, kx, r.Z0 + 0.72f, 0f);
             r.Box("metal_dark", gx + 0.5f, 0.95f, r.Z0 + 0.012f, r.X1 - 0.5f, 2.05f, r.Z0 + 0.05f);
-            r.Box("glass_screen", gx + 0.56f, 1.0f, r.Z0 + 0.05f, r.X1 - 0.56f, 2.0f, r.Z0 + 0.055f);             // the floor at night: dark, a light a long way down it
-            r.Box("lamp_warm", gx + 1.3f, 1.62f, r.Z0 + 0.055f, gx + 1.36f, 1.66f, r.Z0 + 0.058f);
+            r.PanelFront("glass", gx + 0.56f, r.X1 - 0.56f, 1.0f, 2.0f, r.Z0 + 0.052f, 2f);                        // wired glass on the floor: racking, a light a long way down it
+            foreach (float mx in new[] { gx + 1.3f, gx + 2.1f }) r.Box("metal_dark", mx - 0.02f, 1.0f, r.Z0 + 0.05f, mx + 0.02f, 2.0f, r.Z0 + 0.07f);
+            r.Box("metal_dark", gx + 0.5f, 1.48f, r.Z0 + 0.05f, r.X1 - 0.5f, 1.52f, r.Z0 + 0.07f);
+            r.Box("trim", gx + 0.45f, 0.9f, r.Z0 + 0.012f, r.X1 - 0.45f, 0.95f, r.Z0 + 0.16f);                     // its sill, a mug on it
+            r.Prism("paint_white", new Vector3(gx + 0.8f, 0.95f, r.Z0 + 0.1f), 0.04f, 0.09f, 6);
             r.Prop("filing_cabinet", r.X1 - 0.35f, gz - T - 0.45f, 270);
             r.Box("plywood_old", r.X1 - 0.03f, 1.3f, r.Z0 + 0.4f, r.X1 - 0.012f, 1.8f, r.Z0 + 1.2f);                // truck keys on hooks
             for (int i = 0; i < 7; i++) r.Box(i % 3 == 1 ? "sign_red" : "metal", r.X1 - 0.045f, 1.45f + (i % 2) * 0.16f, r.Z0 + 0.47f + i * 0.1f, r.X1 - 0.03f, 1.55f + (i % 2) * 0.16f, r.Z0 + 0.51f + i * 0.1f);
-            r.Anchor("breakroom_dispatch", kx, r.Z0 + 0.95f, 0);                         // Ken at the desk
-            r.Anchor("breakroom_desk_front", kx, r.Z0 + 2.2f + 0.25f, 180);             // across the desk from him
-            r.Anchor("breakroom_hatch", gx - 0.95f, (hz0 + hz1) * 0.5f, 90);            // at the hatch, where a form is handed in
+            r.Anchor("breakroom_dispatch", kx, r.Z0 + 0.72f, 0);                         // Ken at the desk
+            r.Anchor("breakroom_desk_front", kx, r.Z0 + 2.2f, 180);             // across the desk from him
+            r.Anchor("breakroom_hatch", gx - 0.95f, (hz0 + hz1) * 0.5f + 0.2f, 90);            // at the hatch, where a form is handed in
 
             // ---- The kitchenette across the back: counter, sink, cupboards over, the fridge, the machine that eats dollars ----
             float k0 = r.X0 + 0.5f, k1 = r.X0 + 2.7f;
@@ -1920,7 +1923,6 @@ namespace NovemberForever.Town
             r.Prop("vending", gx - 0.55f, r.Z0 + 0.45f, 0);
             r.Light("lamp", gx - 0.55f, 1.3f, r.Z0 + 1.0f);
             r.Anchor("breakroom_counter", (k0 + k1) * 0.5f, r.Z0 + 1.5f, 180);
-            r.Anchor("breakroom_vending", gx - 0.9f, r.Z0 + 1.75f, 160);
 
             // ---- The far wall from the brick: lockers, hooks, the toilet's door ----
             r.Prop("lockers", r.X1 - 0.28f, gz + 0.95f, 270);
@@ -1936,10 +1938,11 @@ namespace NovemberForever.Town
             r.Anchor("breakroom_lockers", r.X1 - 1.4f, gz + 1.0f, 90);
 
             // ---- The floor: two lunch tables, loose, one pushed out of line ----
-            float t1x = r.X0 + 2.7f, t1z = r.Z0 + 3.35f;
+            float t1x = r.X0 + 2.7f, t1z = r.Z0 + 3.15f;
             r.LooseProp("lunch_table", t1x, t1z, 0);
-            r.LooseProp("lunch_table", r.X0 + 3.1f, r.Z1 - 1.75f, 9);
+            r.LooseProp("lunch_table", r.X0 + 3.7f, r.Z1 - 1.3f, 9);
             r.Anchor(p.Id, t1x + 1.5f, t1z + 0.1f, 270);                                // standing at the end of the first table
+            r.Anchor("breakroom", t1x + 1.5f, t1z + 0.1f, 270);                         // the place the schedules name: the same spot, inside
             r.Anchor("breakroom_table", t1x, t1z - 0.72f, 0);                           // on its bench, back to the kitchenette
             r.Anchor("breakroom_table_across", t1x, t1z + 0.72f, 180);
 
@@ -1952,7 +1955,7 @@ namespace NovemberForever.Town
                 r.Prism("metal", new Vector3(x, sy - 0.17f, sz), 0.04f, 0.03f, 6);
             }
             ShopStrip(r, t1x, t1z, r.Ceil - 0.2f, 2);
-            ShopStrip(r, r.X0 + 3.1f, r.Z1 - 1.6f, r.Ceil - 0.2f, 1);                   // one tube out by the windows
+            ShopStrip(r, r.X0 + 3.7f, r.Z1 - 1.3f, r.Ceil - 0.2f, 1);                   // one tube out by the windows
             ShopStrip(r, kx, r.Z0 + 1.5f, r.Ceil - 0.2f, 2);
             r.Box("paint_white", dd1 + 0.9f, 2.3f, gz, dd1 + 1.22f, 2.62f, gz + 0.03f);                            // the clock
             r.Box("plain_dark", dd1 + 1.05f, 2.45f, gz + 0.03f, dd1 + 1.07f, 2.58f, gz + 0.034f);
