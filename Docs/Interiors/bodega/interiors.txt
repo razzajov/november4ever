@@ -4,5 +4,5 @@ bodega: 7 anchors, no back door
   bodega_counter at (-87.8, 6.4, -129.2) facing 90: camera clear
   bodega_homework at (-87.4, 6.4, -130.1) facing 90: camera clear
   bodega_inside at (-89.1, 6.4, -127.6) facing 125: camera clear
-  bodega_priya at (-85.4, 6.4, -130.1) facing 270: camera pulled in to 0.76 m by Place_bodega
+  bodega_priya at (-85.8, 6.4, -130.1) facing 270: camera pulled in to 1.23 m by Place_bodega
   bodega_stock at (-92.3, 6.4, -134.5) facing 90: camera pulled in to 1.28 m by Place_bodega
