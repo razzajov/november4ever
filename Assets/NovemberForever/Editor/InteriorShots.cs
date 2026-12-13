@@ -202,11 +202,21 @@ namespace NovemberForever.EditorTools
                             {
                                 // Further into the room and angled back at the wall, so a window in it is seen
                                 // nearly face on; skipped when something solid is right in front of the lens.
-                                var bFrom = bt.TransformPoint(new Vector3(side * 0.4f, 1.6f, -2.2f));
-                                var bAt = bt.TransformPoint(new Vector3(side * 4f, 1.4f, -0.3f));
-                                if (Physics.Raycast(bFrom, (bAt - bFrom).normalized, out var bHit, 1.0f))
+                                // Tried from deepest to shallowest, so a narrow corridor still gets a shot.
+                                Vector3 bFrom = Vector3.zero, bAt = bt.TransformPoint(new Vector3(side * 4f, 1.4f, -0.3f));
+                                string why = null;
+                                foreach (float depth in new[] { -2.2f, -1.6f, -1.15f, -0.85f })
                                 {
-                                    log.AppendLine("  behind_" + (side < 0 ? "a" : "b") + ": skipped, " + bHit.collider.name + " " + bHit.distance.ToString("0.00") + " m from the lens");
+                                    bFrom = bt.TransformPoint(new Vector3(side * 0.4f, 1.6f, depth));
+                                    var inside = Physics.OverlapSphere(bFrom, 0.12f);
+                                    if (inside.Length > 0) { why = "inside " + inside[0].name + " at " + depth.ToString("0.00"); continue; }
+                                    if (Physics.Raycast(bFrom, (bAt - bFrom).normalized, out var bHit, 1.0f)) { why = bHit.collider.name + " " + bHit.distance.ToString("0.00") + " m from the lens at " + depth.ToString("0.00"); continue; }
+                                    why = null;
+                                    break;
+                                }
+                                if (why != null)
+                                {
+                                    log.AppendLine("  behind_" + (side < 0 ? "a" : "b") + ": skipped, " + why);
                                     continue;
                                 }
                                 cam.transform.position = bFrom;

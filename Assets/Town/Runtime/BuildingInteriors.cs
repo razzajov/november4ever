@@ -629,11 +629,11 @@ namespace NovemberForever.Town
                 r.Prop("hardware_shelf", gx, gz, 90);
                 r.Box("plain_dark", gx - 0.35f, 2.0f, gz - 0.95f, gx + 0.35f, 2.03f, gz + 0.95f);
                 // Painted steel end caps over the prop's own ends, with a price-card holder strip.
-                foreach (float ez in new[] { gz - 0.955f, gz + 0.925f })
+                foreach (float ez in new[] { gz - 1.0f, gz + 0.975f })
                 {
-                    r.Box("metal_green", gx - 0.355f, 0.12f, ez, gx + 0.355f, 2.0f, ez + 0.03f);
-                    r.Box("metal_dark", gx - 0.355f, 0, ez, gx + 0.355f, 0.12f, ez + 0.03f);
-                    r.Box("metal", gx - 0.2f, 1.25f, ez - 0.004f, gx + 0.2f, 1.3f, ez + 0.034f);
+                    r.Box("metal_green", gx - 0.37f, 0.12f, ez, gx + 0.37f, 2.03f, ez + 0.025f);
+                    r.Box("metal_dark", gx - 0.37f, 0, ez, gx + 0.37f, 0.12f, ez + 0.025f);
+                    r.Box("metal", gx - 0.2f, 1.25f, ez - 0.004f, gx + 0.2f, 1.3f, ez + 0.029f);
                 }
             }
             // The paint wall on the stair's partition, the tinting machine at its back end; shelving down the far side wall.
