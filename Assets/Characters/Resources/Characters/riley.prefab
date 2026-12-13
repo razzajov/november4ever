@@ -160,8 +160,76 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: aaf8fa5790d8ac24d90ad5faa12a445c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1046178852651869014}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: aaf8fa5790d8ac24d90ad5faa12a445c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1081419940537032724}
   m_SourcePrefab: {fileID: 100100000, guid: aaf8fa5790d8ac24d90ad5faa12a445c, type: 3}
+--- !u!4 &973707626205811337 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -581637117739241371, guid: aaf8fa5790d8ac24d90ad5faa12a445c, type: 3}
+  m_PrefabInstance: {fileID: 8822219561000395500}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1271656150741443940 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -1456064029716117624, guid: aaf8fa5790d8ac24d90ad5faa12a445c, type: 3}
+  m_PrefabInstance: {fileID: 8822219561000395500}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3104936279475697578 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -3352891531413334714, guid: aaf8fa5790d8ac24d90ad5faa12a445c, type: 3}
+  m_PrefabInstance: {fileID: 8822219561000395500}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3529318694523977632 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -3849318372935115444, guid: aaf8fa5790d8ac24d90ad5faa12a445c, type: 3}
+  m_PrefabInstance: {fileID: 8822219561000395500}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3993811658917119049 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -3674357329412757851, guid: aaf8fa5790d8ac24d90ad5faa12a445c, type: 3}
+  m_PrefabInstance: {fileID: 8822219561000395500}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5551499198515811608 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -5232000888816994316, guid: aaf8fa5790d8ac24d90ad5faa12a445c, type: 3}
+  m_PrefabInstance: {fileID: 8822219561000395500}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8434071326872024529 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8114071605242636483, guid: aaf8fa5790d8ac24d90ad5faa12a445c, type: 3}
+  m_PrefabInstance: {fileID: 8822219561000395500}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8552256678733766589 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: aaf8fa5790d8ac24d90ad5faa12a445c, type: 3}
+  m_PrefabInstance: {fileID: 8822219561000395500}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1081419940537032724
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8552256678733766589}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 303a707d8b0d492b89da282fab3472b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NovemberForever.Game::NovemberForever.Game.BodyRig
+  Hips: {fileID: 3993811658917119049}
+  Head: {fileID: 1271656150741443940}
+  LeftHand: {fileID: 8639151322005927797}
+  RightHand: {fileID: 3529318694523977632}
+  LeftForeArm: {fileID: 973707626205811337}
+  RightForeArm: {fileID: 5551499198515811608}
+  LeftFoot: {fileID: 8434071326872024529}
+  RightFoot: {fileID: 3104936279475697578}
+--- !u!4 &8639151322005927797 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 975802998543095193, guid: aaf8fa5790d8ac24d90ad5faa12a445c, type: 3}
+  m_PrefabInstance: {fileID: 8822219561000395500}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &9071490515661423879 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: aaf8fa5790d8ac24d90ad5faa12a445c, type: 3}

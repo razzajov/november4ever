@@ -60,11 +60,11 @@ namespace NovemberForever.Game
             public int Hand = -1, Arms = -1;
         }
 
-        static readonly Dictionary<int, Abilities> known = new Dictionary<int, Abilities>();
+        static readonly Dictionary<RuntimeAnimatorController, Abilities> known = new Dictionary<RuntimeAnimatorController, Abilities>();
 
         static Abilities Of(Animator animator)
         {
-            int key = animator.runtimeAnimatorController.GetInstanceID();
+            var key = animator.runtimeAnimatorController;
             Abilities a;
             if (known.TryGetValue(key, out a)) return a;
             a = new Abilities();
