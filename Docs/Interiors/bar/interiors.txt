@@ -1,0 +1,7 @@
+bar: 6 anchors, no back door
+  bar at (-191.1, 0.2, 11.4) facing 270: camera pulled in to 1.71 m by Place_bar
+  bar_booth at (-197.0, 0.2, 11.4) facing 270: camera clear
+  bar_counter at (-193.6, 0.2, 11.4) facing 90: camera clear
+  bar_inside at (-197.0, 0.2, 8.1) facing 0: camera pulled in to 0.57 m by Leaf_R
+  bar_pool at (-200.2, 0.2, 12.3) facing 270: camera pulled in to 1.22 m by Place_bar
+  bar_stool at (-193.5, 0.2, 12.6) facing 90: camera clear
