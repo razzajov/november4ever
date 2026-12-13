@@ -148,6 +148,10 @@ namespace NovemberForever.EditorTools
                     foreach (var d in doors) if (d.Back && d.Place == id) back = d;
                     log.AppendLine(id + ": " + mine.Count + " anchors" + (back != null ? ", back door at " + back.transform.position.ToString("0.0") : ", no back door"));
 
+                    // Inside doors held open in hours stand open, as they do in play once the doors' Update runs.
+                    foreach (var d in doors) if (!d.Back && d.Propped && d.Place == id) d.Pose(100f);
+                    Physics.SyncTransforms();
+
                     // The over-the-shoulder camera, checked once: 2.4 m behind and 0.5 m to the right at 1.9 m, pulled in
                     // to just short of whatever is between it and the head.
                     var ots = new Dictionary<string, Vector3>();

@@ -140,7 +140,21 @@ namespace NovemberForever.Town
             float s = mirrored ? -1f : 1f, gap = 0.012f, t = 0.05f, h = spec.Height - 0.015f;
             float x0 = mirrored ? -width + gap : gap, x1 = mirrored ? -gap : width - gap;
 
-            if (prefab != null)
+            if (spec.Mat == "gate")
+            {
+                // A waist-high counter gate: a top rail, a bottom rail and turned spindles between, open to see through.
+                var mb = new MeshBuilder();
+                float lo = Mathf.Min(x0, x1), hi = Mathf.Max(x0, x1);
+                mb.Box("wood", new Vector3(lo, h - 0.07f, -0.035f), new Vector3(hi, h, 0.035f));
+                mb.Box("wood", new Vector3(lo, 0.1f, -0.025f), new Vector3(hi, 0.18f, 0.025f));
+                mb.Box("wood", new Vector3(lo, 0.1f, -0.03f), new Vector3(lo + 0.06f, h, 0.03f));
+                mb.Box("wood", new Vector3(hi - 0.06f, 0.1f, -0.03f), new Vector3(hi, h, 0.03f));
+                for (float x = lo + 0.16f; x < hi - 0.1f; x += 0.11f)
+                    mb.Box("wood", new Vector3(x - 0.014f, 0.18f, -0.014f), new Vector3(x + 0.014f, h - 0.07f, 0.014f));
+                var leaf = mb.ToObject("Gate", hinge, palette, false);
+                leaf.transform.localPosition = Vector3.zero;
+            }
+            else if (prefab != null)
             {
                 var made = Instantiate(prefab, hinge);
                 made.transform.localPosition = new Vector3(mirrored ? x1 : x0, 0, 0);

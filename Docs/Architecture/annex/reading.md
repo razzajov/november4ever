@@ -23,10 +23,10 @@ All rooms are on the ground floor. The ceiling is 3.1 m, of acoustic tile throug
 | Vestibule | 4.2 m x 1.2 m | Inner screen of aluminium and glass; its inner doors were taken off when the ramp went in, and the hinges are still on the frame |
 | Hall | 4.2 m wide, front to back (11.5 m) | Asphalt tile |
 | Clerk's office | 6.6 m x 8.3 m, behind the counter | Carpet tiles over asphalt tile |
-| Records vault | 2.8 m x 2.9 m | Concrete walls 0.3 m thick |
-| Deputy's room | 3.6 m x 3.2 m | Glazed above the dado to the office |
+| Records vault | 2.8 m x 3.3 m | Concrete walls 0.3 m thick |
+| Deputy's room | 3.6 m x 3.6 m | Glazed above the dado to the office |
 | Clinic | 3.6 m x 3.8 m | Sheet vinyl |
-| Stair hall | 2.9 m x 3.8 m | Dog-leg stair with a half landing |
+| Stair hall | 2.9 m x 3.8 m | Dog-leg stair with a half landing, closed off from the corridor by a partition and a locked door |
 | Corridor to the clinic and stair | 6.6 m x 2.1 m | |
 | Board room | 6.6 m x 5.6 m | Carpet |
 
@@ -40,8 +40,9 @@ Sides are given as seen from the street.
   - one over the deputy's desk, sill 1.0 m;
   - one in the clinic, sill 1.2 m.
 - **Inside doors**:
-  - a pair of waist-high gates through the counter for staff;
-  - a pair each to the board room, the deputy's room and the clinic;
+  - a pair of waist-high gates through the hall wall for staff, wooden rails and spindles you can see through, between posts;
+  - a pair each to the board room, the deputy's room and the clinic (the deputy's and the clinic's stand open in hours);
+  - the locked door to the stair, which nobody uses;
   - the open steel door of the vault.
 
   Every inside door someone walks through is 1.5 to 1.7 m, wider than the playbook's 0.9 m, because the town's walking agent is 1 m across.
@@ -54,10 +55,11 @@ Anchors:
 - `annex`: Chloe at her window at the counter, facing the hall;
 - `annex_counter`: the public side of that window;
 - `annex_waiting`: by the bench at the back of the hall, looking up to the counter;
-- `annex_deputy`: Alicia at her desk under the back window;
-- `annex_clinic`: May at her desk;
-- `annex_clinic_patient`: by the couch;
-- `annex_board`: the back of the board room, where the public sits;
+- `annex_deputy`: Alicia at her desk, her back to the window, facing her door;
+- `annex_deputy_visitor`: across the desk from her, on the visitor's chair, the open door behind;
+- `annex_clinic`: May on her chair, turned from her writing table to the patient;
+- `annex_clinic_patient`: on the patient's chair facing May, the couch to one side;
+- `annex_board`: at the public's lectern, speaking to the board;
 - `annex_vault`: at the vault door, where a deed is pulled.
 
 The game still sends everyone at the Annex to `annex`. The others are there for when it can tell them apart.
@@ -70,9 +72,9 @@ The game still sends everyone at the Annex to `annex`. The others are there for 
 4. The deputy's partition, glazed above the dado, and her gun locker.
 5. The drinking fountain, recessed into the hall wall.
 6. The clinic's sink on a run of cabinets, with its pipes boxed up the corner.
-7. The dog-leg stair with its half landing and handrail. Its well is open over the whole stair hall into the dark of the shut floor, and a chain with a county notice hangs across its foot.
-9. In the board room: the board's table with five chairs behind it facing the room, name cards, a lectern for public comment, and steel stacking chairs in rows.
-8. Convectors under the front windows, sills at 0.9 m, and the acoustic tile ceiling with its troffers.
+7. The stair hall, closed off from the corridor since the cuts by a partition and a locked door with a hasp, a padlock and the county's notice. The dog-leg stair is behind it.
+8. In the board room: the board's table with five chairs behind it facing the room, name cards, and steel stacking chairs in two rows with an aisle. The lectern for public comment stands to one side in front of the rows, so it hides no one at the table.
+9. Convectors under the front windows, sills at 0.9 m, and the acoustic tile ceiling with its troffers.
 
 ## Light
 
@@ -92,6 +94,13 @@ The game still sends everyone at the Annex to `annex`. The others are there for 
 2. **1990s**: carpet tiles in the office. An office at the back became the clinic, with a sink and boxed pipes.
 3. **2002**: security glass on the counter.
 4. **Now**: the vestibule's inner doors are gone, and the floor upstairs is shut, so the stair goes up to nothing that is in use.
+
+## Where people sit
+
+- **Chloe**: a tall stool at her window. The counter is open on her side, for her knees, with a paper shelf under the top. There is a second stool at the next window.
+- **The clerks**: a desk each behind the counter, facing it, with a chair.
+- **Alicia**: her desk faces her door, with her back to the window, as a deputy sits. There is a chair across the desk for Vic and anyone else she sees. Her gun locker is by the door and her filing cabinet is in the corner behind the desk. A green-shaded desk lamp stands on the desk.
+- **May**: no desk between her and the patient. She has a small writing table against the back wall for the cards and the blood pressure cuff. Her chair is turned from the table into the room, facing the patient's chair. The couch with its curtain is along the side wall and the sink is opposite.
 
 ## Who uses it
 
