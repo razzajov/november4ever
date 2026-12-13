@@ -10,12 +10,12 @@ namespace NovemberForever.SimCli
 {
     /// <summary>
     /// dotnet run -- test            offline checks with a scripted model
+    /// dotnet run -- out             the way down and the way out with no model: the rent never paid, the locks, Walt's floor, the shelter, the hospital, the bus
+    /// dotnet run -- out freight 12  the same, leaving by another way (bus, walk, hitch, freight) with the town's chances set by a seed
     /// dotnet run -- talk tyler      chat with a local in the terminal (real model)
     /// dotnet run -- twoday          scripted two-day run against the real model, as the placeholder player
     /// dotnet run -- town 7          a week of the locals' own lives with nobody playing: who met whom, and how it went. No model
     /// dotnet run -- week            Tyler's week with no model: he works every shift and answers nobody
-    /// dotnet run -- out             the way down and the way out with no model: the rent never paid, the locks, Walt's floor, the shelter, the hospital, the bus
-    /// dotnet run -- out freight 12  the same, leaving by another way (bus, walk, hitch, freight) with the town's chances set by a seed
     /// </summary>
     static class Program
     {
@@ -39,9 +39,9 @@ namespace NovemberForever.SimCli
             if (mode == "test") return await Tests.Run();
             if (mode == "talk") return await Talk(args.Length > 1 ? args[1] : "deb");
             if (mode == "week") return Week();
-            if (mode == "out") return WayOut(args.Length > 1 ? args[1] : "bus", args.Length > 2 ? int.Parse(args[2]) : 7);
             if (mode == "town") return TownWeek(args.Length > 1 ? int.Parse(args[1]) : 7);
             if (mode == "twoday") return await TwoDay(args.Length > 1 ? args[1] : null);
+            if (mode == "out") return WayOut(args.Length > 1 ? args[1] : "bus", args.Length > 2 ? int.Parse(args[2]) : 7);
             if (mode == "prompt") { var g = NewSession(null, null); Console.WriteLine(g.Conversation.BuildSystemPrompt(args.Length > 1 ? args[1] : "deb")); return 0; }
             if (mode == "write-town-life") { File.WriteAllText(Path.Combine(DataDir(), TownLifeSettings.FileName), Json.Write(TownLifeSettings.Defaults()) + "\n"); Console.WriteLine("Default town life settings written."); return 0; }
             if (mode == "write-prompts") { PromptTemplates.WriteDefaults(DataDir()); Console.WriteLine("Default prompt files written to " + Path.Combine(DataDir(), PromptTemplates.Folder)); return 0; }
