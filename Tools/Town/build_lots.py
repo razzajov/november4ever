@@ -16,6 +16,7 @@ from pathlib import Path
 import shapely
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import nearest_points, unary_union
+from shapely.strtree import STRtree
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAN = ROOT / "Docs" / "Town" / "harlan_mills.json"
@@ -284,6 +285,59 @@ def wear(o, l, lp, main, items, alleys_u, plan_trees, rng):
 
 FENCE_SWAP = {"board": ["broken_board", "chain_link"], "broken_board": ["board", "chain_link"], "chain_link": ["board", "chain_link_wire"],
               "chain_link_wire": ["chain_link", "broken_board"], "picket": ["chain_link"], "hedge": ["chain_link"], "iron": ["chain_link"]}
+
+
+def door_ways(out):
+    """Where people walk out of each building: a strip from every door straight out to the lot edge, and every
+    terrace walk carried half a metre past its ends. Nothing may fence these off."""
+    ways = []
+    for o in out["lots"]:
+        lp = Polygon(o["outline"]).buffer(-0.05)
+        for b in o["buildings"]:
+            for dx in b.get("doors") or []:
+                reach = 0.3
+                while reach < 14 and lp.contains(Point(world(dx, reach, b["x"], b["z"], b["yaw"]))):
+                    reach += 0.3
+                ways.append(Polygon([world(dx - 0.55, 0.2, b["x"], b["z"], b["yaw"]), world(dx + 0.55, 0.2, b["x"], b["z"], b["yaw"]),
+                                     world(dx + 0.55, reach + 0.6, b["x"], b["z"], b["yaw"]), world(dx - 0.55, reach + 0.6, b["x"], b["z"], b["yaw"])]))
+        for w in (o.get("terrace") or {}).get("walks", []):
+            (ax, az), (bx, bz) = w["a"], w["b"]
+            L = math.hypot(bx - ax, bz - az) or 1.0
+            ux, uz = (bx - ax) / L * 0.5, (bz - az) / L * 0.5
+            ways.append(LineString([(ax - ux, az - uz), (bx + ux, bz + uz)]).buffer(max(w["width"] / 2 - 0.05, 0.4), cap_style=2))
+    return ways
+
+
+def open_door_ways(out):
+    """Cut every fence that crosses a way out of a door. A low front fence or hedge just stops either side of the
+    walk; anything taller gets a gate in the gap, the way somebody would have put one in."""
+    ways = door_ways(out)
+    if not ways:
+        return
+    tree = STRtree(ways)
+    kept = []
+    for f in out["fences"]:
+        if f["kind"] == "gate":
+            kept.append(f); continue
+        seg = LineString([f["a"], f["b"]])
+        hits = [ways[i] for i in tree.query(seg)]
+        hits = [w for w in hits if w.intersects(seg)]
+        if not hits:
+            kept.append(f); continue
+        cut = unary_union([w.buffer(0.15) for w in hits])
+        rest = seg.difference(cut)
+        for q in ([rest] if rest.geom_type == "LineString" else list(getattr(rest, "geoms", []))):
+            if q.geom_type == "LineString" and q.length >= 0.4:
+                (qa, qb) = q.coords[0], q.coords[-1]
+                kept.append(dict(f, a=[r2(qa[0]), r2(qa[1])], b=[r2(qb[0]), r2(qb[1])]))
+        if f["height"] > 1.25 and f["kind"] not in ("hedge", "clipped_hedge"):
+            gap = seg.intersection(cut)
+            for g in ([gap] if gap.geom_type == "LineString" else list(getattr(gap, "geoms", []))):
+                if g.geom_type == "LineString" and 0.7 <= g.length <= 2.2:
+                    (ga, gb) = g.coords[0], g.coords[-1]
+                    kept.append({"kind": "gate", "of": f["kind"], "a": [r2(ga[0]), r2(ga[1])], "b": [r2(gb[0]), r2(gb[1])],
+                                 "height": r2(min(f["height"], 1.5)), "upkeep": f.get("upkeep", 0.5), "lot": f["lot"]})
+    out["fences"] = kept
 
 
 def owner_lengths(q, kind, h, rng):
@@ -912,6 +966,8 @@ def build(plan, block_ids):
                         out["fences"].append({"kind": kk, "a": [r2(qa[0]), r2(qa[1])], "b": [r2(qb[0]), r2(qb[1])], "height": r2(hh),
                                               "upkeep": l.get("upkeep", 0.5), "lot": l["id"]})
                     done = unary_union([done, q.buffer(0.35, cap_style=2)])
+
+    open_door_ways(out)
 
     # ---- Trees ----
     area = unary_union([box(*b["rect"]) for b in out["blocks"]])
