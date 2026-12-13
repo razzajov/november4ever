@@ -34,7 +34,7 @@ The ceiling is the building's ground storey height, with the original pressed ti
 
 ## How you move through it
 
-In at the shop door. The counter is on the right hand as designed (mirrored if the stair is on the other side), and the last aisle runs straight back from the door to the coolers. There are three aisles of 1.6 m between the wall shelving and two low gondolas, with a cross aisle of 1.7 m in front of the coolers. The aisles are wider than a real corner shop's because the town's walking agent is 1 m across. The stockroom opening is at the far corner, at the stair end.
+In at the shop door. The counter is to one side by the door (on the right as designed, mirrored if the stair is on the other side), and the way from the door runs straight back to the coolers. Two low gondolas stand across the shop on the stair side, end on to that way, with 1.6 m between them and 1.7 m in front of the coolers. The aisles are wider than a real corner shop's because the town's walking agent is 1 m across. A passage is left along the stair wall for the Gills' private door. The stockroom opening is at the far corner, at the stair end.
 
 Anchors:
 - `bodega`: Sunny behind the counter, facing the shop;
@@ -54,7 +54,7 @@ The game still sends everyone at Sunny's to `bodega`. The others are there for w
 4. The stair hall's wall with the Gills' private door.
 5. The stockroom partition with its cased opening.
 6. The boxed soffit over the coolers.
-7. Wall shelving on the stair wall, and two low gondolas (1.4 m, so Sunny can see over them).
+7. Two low gondolas across the shop (1.4 m high, so Sunny can see over them).
 8. The mop sink in the stockroom.
 9. Window sills and a radiator under each front window.
 10. The pressed tin ceiling, with fluorescent strips hung below it on rods.

@@ -1351,34 +1351,31 @@ namespace NovemberForever.Town
             Stool(r, r.X1 - 1.5f, kz0 + 0.45f, 0.72f);
             r.Anchor(p.Id + "_priya", r.X1 - 1.5f, kz0 + 0.45f, 270);
 
-            // ---- The floor: shelving on the stair wall, two low gondolas, three aisles, the last from the door ----
-            float w0 = xs + T, w1 = xs + 0.42f, wz0 = zS + 2.2f, wz1 = r.Z1 - 3.0f;
-            r.Box("trim_dark", w0, 0, wz0, w1, 2.1f, wz1 - 0.3f);
-            r.PanelSide("shelf_grocery", w1 + 0.005f, wz0, wz1 - 0.3f, 0.08f, 2.1f, true, Mathf.Max(1f, Mathf.Round((wz1 - wz0) / 2f)));
-            float f0 = w1, f1 = ka - 0.22f, aisle = (f1 - f0 - 1.32f) / 3f;      // three aisles of 1.6 m: the walking agent is 1 m across
-            foreach (float gx in new[] { f0 + aisle + 0.33f, f0 + 2f * aisle + 0.99f })
+            // ---- The floor: two low gondolas across the shop on the stair side, the way from the door straight
+            // back to the coolers left clear. Aisles of 1.6 m: the walking agent is 1 m across. ----
+            float f0 = xs + 1.3f, f1 = Mathf.Min(dx - 0.8f, ka - 2.6f);
+            foreach (float gz in new[] { zS + 2.83f, zS + 5.09f })
             {
-                float g0 = zS + 2.5f, g1 = r.Z1 - 2.6f;
-                r.Box("metal_dark", gx - 0.33f, 0, g0, gx + 0.33f, 0.12f, g1);
-                r.Box("metal", gx - 0.03f, 0.12f, g0, gx + 0.03f, 1.4f, g1);
-                r.PanelSide("shelf_grocery", gx + 0.3f, g0 + 0.03f, g1 - 0.03f, 0.12f, 1.4f, true, 1f);
-                r.PanelSide("shelf_grocery", gx - 0.3f, g0 + 0.03f, g1 - 0.03f, 0.12f, 1.4f, false, 1f);
+                r.Box("metal_dark", f0, 0, gz - 0.33f, f1, 0.12f, gz + 0.33f);
+                r.Box("metal", f0, 0.12f, gz - 0.03f, f1, 1.4f, gz + 0.03f);
+                r.PanelFront("shelf_grocery", f0 + 0.03f, f1 - 0.03f, 0.12f, 1.4f, gz + 0.3f);
+                r.PanelBack("shelf_grocery", f0 + 0.03f, f1 - 0.03f, 0.12f, 1.4f, gz - 0.3f);
                 foreach (float sy in new[] { 0.42f, 0.74f, 1.06f })
                 {
-                    r.Box("metal", gx - 0.31f, sy - 0.02f, g0 + 0.03f, gx - 0.03f, sy, g1 - 0.03f);
-                    r.Box("metal", gx + 0.03f, sy - 0.02f, g0 + 0.03f, gx + 0.31f, sy, g1 - 0.03f);
+                    r.Box("metal", f0 + 0.03f, sy - 0.02f, gz - 0.31f, f1 - 0.03f, sy, gz - 0.03f);
+                    r.Box("metal", f0 + 0.03f, sy - 0.02f, gz + 0.03f, f1 - 0.03f, sy, gz + 0.31f);
                 }
-                r.Box("paint_white", gx - 0.33f, 0.12f, g0 - 0.02f, gx + 0.33f, 1.42f, g0);
-                r.Box("paint_white", gx - 0.33f, 0.12f, g1, gx + 0.33f, 1.42f, g1 + 0.02f);
-                r.Box("sign_red", gx - 0.33f, 1.3f, g1 + 0.02f, gx + 0.33f, 1.4f, g1 + 0.025f);                       // the price strip on the end facing the door
+                r.Box("paint_white", f0 - 0.02f, 0.12f, gz - 0.33f, f0, 1.42f, gz + 0.33f);
+                r.Box("paint_white", f1, 0.12f, gz - 0.33f, f1 + 0.02f, 1.42f, gz + 0.33f);
+                r.Box("sign_red", f1 + 0.02f, 1.3f, gz - 0.33f, f1 + 0.025f, 1.4f, gz + 0.33f);                    // the price strip on the end by the main aisle
             }
             // By the front: the ice cream chest under the window, the cash machine by the door, papers by the Gills' door.
-            float iz = r.Z1 - 0.55f, ix = Mathf.Max(w1 + 1.0f, dx - 2.9f);
+            float iz = r.Z1 - 0.55f, ix = Mathf.Max(xs + 1.4f, dx - 2.9f);
             r.Box("paint_white", ix - 0.7f, 0, iz - 0.35f, ix + 0.7f, 0.82f, iz + 0.35f);
             r.Box("metal", ix - 0.72f, 0.82f, iz - 0.37f, ix + 0.72f, 0.86f, iz + 0.37f);
             r.Box("glass_pane", ix - 0.64f, 0.86f, iz - 0.3f, ix + 0.64f, 0.87f, iz + 0.3f);
             r.Prop("atm", dx - 1.35f, r.Z1 - 0.45f, 180);
-            r.Prop("magazine_rack", xs + T + 0.25f, r.Z1 - 2.75f, 90);
+            r.Prop("magazine_rack", xs + T + 0.25f, zS + 3.96f, 90);
 
             // ---- Built in: sills and the radiator under the windows, the old tin ceiling, strip lights hung from it ----
             WindowSills(r);
@@ -1389,7 +1386,7 @@ namespace NovemberForever.Town
             fholes.Add(new Vector4(dx - DoorWidth * 0.5f - 0.1f, dx + DoorWidth * 0.5f + 0.1f, 0f, ftop));       // the door and any light over it
             AroundHoles(xs + T, r.X1, 0, r.Ceil, fholes, (a0, a1, b0, b1) => r.PanelBack("wall_inside", a0, a1, b0, b1, r.Z1 - 0.012f, (a1 - a0) / 2f, (b1 - b0) / 2f));
             foreach (var w in FrontGlass(r)) if (w.x > xs) Radiator(r, w.x + 0.2f, Mathf.Min(w.y - 0.2f, w.x + 1.2f), r.Z1, -1f);
-            float la = f0 + aisle + 0.33f, lb = f1 - aisle * 0.5f, ly = r.Ceil - 0.45f;
+            float la = (f0 + f1) * 0.5f, lb = (f1 + ka) * 0.5f, ly = r.Ceil - 0.45f;
             foreach (float x in new[] { la, lb })
                 foreach (float z in new[] { zS + 2.6f, r.Z1 - 2.0f })
                 {
