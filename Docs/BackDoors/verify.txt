@@ -1,6 +1,6 @@
-Town verify: built in 17444 ms
-Meshes: 2650, triangles: 11129159
-NavMesh built in 4691 ms. Anchors: 217
+Town verify: built in 16876 ms
+Meshes: 2651, triangles: 11129401
+NavMesh built in 4700 ms. Anchors: 217
 anchor diner                  at (  -35.6,12.62,   15.5)  ok
 anchor diner_door             at (  -42.0,12.62,    6.5)  reachable         25 m from the fryer, 0.3 min on foot
 anchor library                at (   47.0,12.42,  -12.6)  reachable        122 m from the fryer, 1.5 min on foot
@@ -28,13 +28,13 @@ anchor mill_gate              at ( -325.6, 0.15,   -3.9)  reachable        311 m
 anchor park                   at (    2.0,39.58,  225.0)  reachable        285 m from the fryer, 3.4 min on foot
 anchor flats_tyler            at (  -86.0,12.27,    9.1)  NOT ON NAVMESH, nearest at (-85.88, 12.33, 6.97)
 anchor back_door_flats_tyler  at (  -84.3,12.43,   21.2)  reachable        109 m from the fryer, 1.3 min on foot
-anchor back_door_diner        at (  -48.9,12.77,   19.2)  NOT ON NAVMESH, nearest at (-48.90, 12.67, 16.50)
+anchor back_door_diner        at (  -48.9,12.77,   19.2)  NOT ON NAVMESH, nearest at (-49.67, 13.08, 20.17)
 anchor laundromat             at (  -15.0,12.79,   10.7)  reachable         56 m from the fryer, 0.7 min on foot
-anchor back_door_laundromat   at (  -14.0,13.00,   19.2)  NOT ON NAVMESH, nearest at (-14.00, 12.83, 16.67)
+anchor back_door_laundromat   at (  -14.0,13.00,   19.2)  PathPartial       63 m from the fryer, 0.7 min on foot
 anchor hardware               at (   36.1,12.78,   10.9)  reachable        108 m from the fryer, 1.3 min on foot
 anchor hardware_door          at (   41.1,12.78,    6.5)  reachable        110 m from the fryer, 1.3 min on foot
 anchor flats_chloe_door       at (   36.0,12.78,    6.5)  reachable        106 m from the fryer, 1.3 min on foot
-anchor back_door_hardware     at (   37.5,13.03,   21.2)  NOT ON NAVMESH, nearest at (37.50, 12.83, 18.67)
+anchor back_door_hardware     at (   37.5,13.03,   21.2)  PathPartial      116 m from the fryer, 1.4 min on foot
 anchor sam_house              at (   62.0,12.64,    6.5)  reachable        130 m from the fryer, 1.5 min on foot
 anchor sam_house_door         at (   62.0,12.64,    6.5)  reachable        130 m from the fryer, 1.5 min on foot
 anchor sam_home_door          at (   62.0,12.64,    6.5)  reachable        130 m from the fryer, 1.5 min on foot
@@ -44,7 +44,7 @@ anchor back_door_annex        at (  -30.6,11.61,  -21.2)  NOT ON NAVMESH, neares
 anchor savings_loan           at (   20.9,12.05,   -6.5)  reachable         91 m from the fryer, 1.1 min on foot
 anchor savings_loan_door      at (   20.9,12.05,   -6.5)  reachable         91 m from the fryer, 1.1 min on foot
 anchor savings_and_loan       at (   20.9,12.05,   -6.5)  reachable         91 m from the fryer, 1.1 min on foot
-anchor back_door_library      at (   44.0,11.64,  -21.2)  NOT ON NAVMESH, nearest at (43.71, 12.50, -18.57)
+anchor back_door_library      at (   44.0,11.64,  -21.2)  PathPartial      126 m from the fryer, 1.5 min on foot
 anchor flats_elena            at (   84.0,11.84,   -6.5)  reachable        154 m from the fryer, 1.8 min on foot
 anchor rialto                 at ( -129.1, 9.28,   -5.5)  reachable        114 m from the fryer, 1.4 min on foot
 anchor rialto_door            at ( -129.1, 9.28,   -5.5)  reachable        114 m from the fryer, 1.4 min on foot
@@ -126,7 +126,7 @@ anchor home_cody              at (  -89.3,15.81,   10.3)  PathPartial       73 m
 anchor home_deb               at (  -89.1,15.81,   17.5)  PathPartial      105 m from the fryer, 1.2 min on foot
 anchor flats_tyler_room_hall  at (  -86.0,12.27,   11.9)  NOT ON NAVMESH, nearest at (-84.67, 15.75, 11.85)
 anchor flats_tyler_room_back_passage at (  -84.3,12.27,   13.8)  NOT ON NAVMESH, nearest at (-84.30, 15.75, 13.80)
-anchor flats_tyler_room_landing at (  -86.0,15.81,   16.8)  PathPartial      107 m from the fryer, 1.3 min on foot
+anchor flats_tyler_room_landing at (  -86.0,15.81,   16.8)  PathPartial      108 m from the fryer, 1.3 min on foot
 anchor flats_tyler_room_boys  at (  -92.2,15.81,   10.1)  NOT ON NAVMESH, nearest at (-89.50, 15.83, 10.50)
 anchor flats_tyler_room_kitchen at (  -88.7,15.81,   10.1)  PathPartial       72 m from the fryer, 0.9 min on foot
 anchor flats_tyler_room_living at (  -91.1,15.81,   14.4)  NOT ON NAVMESH, nearest at (-89.50, 15.83, 14.35)
@@ -226,7 +226,7 @@ door Place_diner/Door_diner at (-48.90, 12.62, 17.38) BLOCKED: no NavMesh 0.9 m 
 door Place_laundromat/Door_laundromat at (-14.00, 12.79, 17.38) BLOCKED: no NavMesh 0.9 m outside, in (-14.00, 12.83, 16.48)
 door Place_hardware/Door_hardware at (37.50, 12.78, 19.38) BLOCKED: no NavMesh 0.9 m outside, in (37.50, 12.83, 18.48)
 door Place_annex/Door_annex at (-30.60, 11.94, -19.38) BLOCKED: no NavMesh 0.9 m outside, in (-30.60, 12.00, -18.48)
-door Place_library/Door_library at (44.00, 12.42, -19.38) BLOCKED: no NavMesh 0.9 m outside, in (44.00, 12.50, -18.48)
+door Place_library/Door_library at (44.00, 12.42, -19.38) BLOCKED: path PathPartial, ends at (44.00, 12.50, -19.83), out (44.00, 12.46, -20.28), in (44.00, 12.50, -18.48)
 back door back_door_flats_tyler    residents in to out  -1.0 m (straight 12.3)  NOT THROUGH THE DOOR
 back door back_door_diner          staff     in to out  -1.0 m (straight 12.3)  NOT THROUGH THE DOOR
 back door back_door_laundromat     anyone    in to out  -1.0 m (straight 10.3)  NOT THROUGH THE DOOR
@@ -235,4 +235,80 @@ back door back_door_annex          anyone    in to out  -1.0 m (straight 12.2)  
 back door back_door_library        staff     in to out  -1.0 m (straight 12.2)  NOT THROUGH THE DOOR
 Back doors: 6, keyed areas: 4
 Doors: 25, 11 of them entrances, for 10 enterable places (plus the care home)
+probe (-48.90, 18.30):
+    hit y   12.68  MeshCollider   Town/Lots/Land_9  [area 1 from Lots]
+    hit y   12.62  MeshCollider   Town/Hubs/Place_diner  [walkable (no modifier)]
+probe (-48.90, 19.20):
+    hit y   12.84  MeshCollider   Town/Ground/BackPaths  [walkable (no modifier)]
+    hit y   12.76  MeshCollider   Town/Lots/Land_9  [area 1 from Lots]
+probe (-48.90, 22.00):
+    hit y   13.17  MeshCollider   Town/Ground/BackPaths  [walkable (no modifier)]
+        NavMesh within 0.5 m at (-48.90, 13.24, 22.00), area 0
+    hit y   13.01  MeshCollider   Town/Lots/Land_9  [area 1 from Lots]
+        NavMesh within 0.5 m at (-48.90, 13.24, 22.00), area 0
+probe (-48.90, 30.00):
+    hit y   13.46  MeshCollider   Town/Ground/BackPaths  [walkable (no modifier)]
+    hit y   13.37  MeshCollider   Town/Lots/Land_9  [area 1 from Lots]
+probe (-48.90, 36.50):
+    hit y   13.73  MeshCollider   Town/Ground/BackPaths  [walkable (no modifier)]
+        NavMesh within 0.5 m at (-48.90, 13.77, 36.50), area 0
+    hit y   13.67  MeshCollider   Town/Ground/Street_13  [walkable (no modifier)]
+        NavMesh within 0.5 m at (-48.90, 13.77, 36.50), area 0
+probe (-14.00, 19.20):
+    hit y   13.07  MeshCollider   Town/Ground/BackPaths  [walkable (no modifier)]
+    hit y   12.93  MeshCollider   Town/Lots/Land_9  [area 1 from Lots]
+probe (-14.00, 25.00):
+    hit y   13.62  MeshCollider   Town/Ground/BackPaths  [walkable (no modifier)]
+        NavMesh within 0.5 m at (-14.06, 13.67, 24.68), area 0
+    hit y   13.47  MeshCollider   Town/Lots/Land_9  [area 1 from Lots]
+        NavMesh within 0.5 m at (-14.06, 13.67, 24.68), area 0
+probe (44.00, -21.20):
+    hit y   12.08  MeshCollider   Town/Hubs/Place_library  [walkable (no modifier)]
+        NavMesh within 0.5 m at (44.00, 12.13, -21.20), area 0
+    hit y   11.68  MeshCollider   Town/Ground/BackPaths  [walkable (no modifier)]
+        NavMesh within 0.5 m at (44.00, 12.13, -21.20), area 0
+    hit y   11.59  MeshCollider   Town/Lots/Land_22  [area 1 from Lots]
+probe (44.00, -23.00):
+    hit y   11.24  MeshCollider   Town/Lots/Land_22  [area 1 from Lots]
+    hit y   11.08  MeshCollider   Town/Ground/BackPaths  [walkable (no modifier)]
+probe (48.00, -24.00):
+    hit y   11.04  MeshCollider   Town/Lots/Land_22  [area 1 from Lots]
+    hit y   11.00  MeshCollider   Town/Ground/BackPaths  [walkable (no modifier)]
+probe (-30.60, -21.20):
+    hit y   11.67  MeshCollider   Town/Hubs/Place_annex  [walkable (no modifier)]
+    hit y   11.65  MeshCollider   Town/Ground/BackPaths  [walkable (no modifier)]
+    hit y   11.62  MeshCollider   Town/Lots/Land_6  [area 1 from Lots]
+probe (-86.00, 8.50):
+    hit y   23.57  BoxCollider    Town/Blockers/Place_flats_tyler_Cap  [area 1 from Blockers]
+    hit y   21.69  MeshCollider   Town/Hubs/Place_flats_tyler  [walkable (no modifier)]
+    hit y   12.24  MeshCollider   Town/Lots/Land_9  [area 1 from Lots]
+probe (-86.00, 9.10):
+    hit y   23.57  BoxCollider    Town/Blockers/Place_flats_tyler_Cap  [area 1 from Blockers]
+    hit y   21.69  MeshCollider   Town/Hubs/Place_flats_tyler  [walkable (no modifier)]
+    hit y   12.24  MeshCollider   Town/Lots/Land_9  [area 1 from Lots]
+probe (-86.00, 11.90):
+    hit y   23.57  BoxCollider    Town/Blockers/Place_flats_tyler_Cap  [area 1 from Blockers]
+    hit y   21.69  MeshCollider   Town/Hubs/Place_flats_tyler  [walkable (no modifier)]
+    hit y   12.24  MeshCollider   Town/Lots/Land_9  [area 1 from Lots]
+probe (-84.30, 13.80):
+    hit y   23.57  BoxCollider    Town/Blockers/Place_flats_tyler_Cap  [area 1 from Blockers]
+    hit y   21.69  MeshCollider   Town/Hubs/Place_flats_tyler  [walkable (no modifier)]
+    hit y   12.25  MeshCollider   Town/Lots/Land_9  [area 1 from Lots]
+probe (-84.30, 18.50):
+    hit y   23.57  BoxCollider    Town/Blockers/Place_flats_tyler_Cap  [area 1 from Blockers]
+    hit y   21.69  MeshCollider   Town/Hubs/Place_flats_tyler  [walkable (no modifier)]
+    hit y   12.26  MeshCollider   Town/Lots/Land_9  [area 1 from Lots]
+probe (-84.30, 21.00):
+    hit y   12.46  MeshCollider   Town/Ground/BackPaths  [walkable (no modifier)]
+        NavMesh within 0.5 m at (-84.30, 12.55, 21.17), area 0
+    hit y   12.34  MeshCollider   Town/Ground/Street  [walkable (no modifier)]
+        NavMesh within 0.5 m at (-84.29, 12.55, 21.17), area 0
+probe (-89.50, 10.50):
+    hit y   23.57  BoxCollider    Town/Blockers/Place_flats_tyler_Cap  [area 1 from Blockers]
+    hit y   21.69  MeshCollider   Town/Hubs/Place_flats_tyler  [walkable (no modifier)]
+    hit y   12.24  MeshCollider   Town/Lots/Land_9  [area 1 from Lots]
+probe (-91.20, 10.20):
+    hit y   23.57  BoxCollider    Town/Blockers/Place_flats_tyler_Cap  [area 1 from Blockers]
+    hit y   21.69  MeshCollider   Town/Hubs/Place_flats_tyler  [walkable (no modifier)]
+    hit y   12.25  MeshCollider   Town/Lots/Land_9  [area 1 from Lots]
 RESULT: FAIL
