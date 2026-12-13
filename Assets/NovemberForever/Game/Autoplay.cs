@@ -243,6 +243,8 @@ namespace NovemberForever.Game
             // Rick: Thursday, yes or no.
             yield return GoTo("rick", g.Clock.Day, (int)g.Clock.MinuteOfDay);
             game.Interact();
+            // On the clock, E opens the kitchen's menu and the people in reach are rows on it.
+            if (game.ListOpen) PickRow("Talk to Rick");
             yield return null;
             yield return WaitReply();
             yield return Shot("rick");

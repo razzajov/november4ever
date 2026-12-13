@@ -26,7 +26,7 @@ namespace NovemberForever.Town.Editor
             "diner", "diner_door", "library", "library_door", "bench", "bus_stop", "laundromat_door",
             "flats_tyler_door", "flats_elena_door", "player_home_door", "player_spawn", "library_table", "library_table_b",
             "rick_home_door", "hardware_back", "bar", "bar_door", "rail_yard", "rail_yard_gate", "dales_garage", "bus_depot",
-            "bus", "bodega", "mill_gate", "park",
+            "bus", "bodega", "mill_gate", "park", "diner_kitchen", "diner_pass", "diner_griddle",
         };
 
         [MenuItem("November Forever/Town/Rebuild Town In Open Scene")]
@@ -400,7 +400,7 @@ namespace NovemberForever.Town.Editor
             Shot(cam, new Vector3(-30f, 1.7f, 0f), new Vector3(40f, 2.5f, 0f), Path.Combine(outDir, "03_down_mill_street.png"));
             Shot(cam, new Vector3(-48f, 1.7f, -5.5f), new Vector3(-42f, 4.0f, 8f), Path.Combine(outDir, "04_lamplight_two_storeys.png"));
             var inside = root.Anchors.Find("diner_inside");
-            var fryer = root.Anchors.Find("diner");
+            var fryer = root.Anchors.Find("diner_kitchen");
             if (inside != null && fryer != null)
                 Shot(cam, inside.position + new Vector3(3.5f, 1.7f, -0.6f), fryer.position + Vector3.up * 1.0f, Path.Combine(outDir, "05_diner_inside.png"));
             var desk = root.Anchors.Find("library");

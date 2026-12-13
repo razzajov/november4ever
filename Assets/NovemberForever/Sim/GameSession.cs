@@ -45,6 +45,8 @@ namespace NovemberForever.Sim
         public Story Story;
         public Economy Economy;
         public Phone Phone;
+        /// <summary>The shift worked by hand: orders and chores. Never null once loaded; does nothing when the job has no work written.</summary>
+        public ShiftWork Shift;
         /// <summary>The ways out of town, and who has been asked to come.</summary>
         public WaysOut Leaving;
         /// <summary>Whether the player has a home, and whose floor they are on if not.</summary>
@@ -57,6 +59,8 @@ namespace NovemberForever.Sim
         public EndingState Ending;
         /// <summary>The locals' lives with each other, by rules. Never null once loaded.</summary>
         public TownLife Town;
+        /// <summary>The harsh things no calendar holds, decided from the town's seed. Never null once loaded.</summary>
+        public StarkEvents Stark;
         /// <summary>The observer's feed: what the town does and how moods move, for watching. Reads only.</summary>
         public TownWatch Watch;
         /// <summary>Counts every model call, for the debug view. Wraps whichever client is in use.</summary>
@@ -125,6 +129,16 @@ namespace NovemberForever.Sim
             g.Story = new Story(g);
             g.Economy = new Economy(g);
             g.Phone = new Phone(g);
+            g.Shift = new ShiftWork(g);
+            if (g.Life != null && g.Life.Job != null && !string.IsNullOrEmpty(g.Life.Job.ShiftWork))
+            {
+                string workPath = Path.Combine(dataDir, "shiftwork", g.Life.Job.ShiftWork + ".json");
+                if (!File.Exists(workPath)) throw new InvalidDataException("shiftwork/" + g.Life.Job.ShiftWork + ".json is missing. lives/" + lifeId + ".json names it as the job's work");
+                g.Shift.Def = Json.Parse<ShiftWorkDef>(File.ReadAllText(workPath));
+                g.Shift.DefId = g.Life.Job.ShiftWork;
+                string workProblem = ShiftWork.Validate(g.Shift.Def);
+                if (workProblem != null) throw new InvalidDataException("shiftwork/" + g.Life.Job.ShiftWork + ".json: " + workProblem);
+            }
             g.Leaving = new WaysOut(g, WaysOutDef.Load(dataDir));
             g.Housing = new Housing(g, HousingDef.Load(dataDir));
             g.Body = new Body(g, BodyDef.Load(dataDir));
@@ -133,6 +147,7 @@ namespace NovemberForever.Sim
             g.Town = new TownLife(g, TownLifeSettings.Load(dataDir, out townProblem));
             g.Town.Happened += e => g.Residents.NoteTown(e.Text);
             g.Watch = new TownWatch(g);
+            g.Stark = new StarkEvents(g, StarkDef.Load(dataDir));
             if (g.Life != null) g.StartLife();
 
             if (llm == null)
@@ -260,11 +275,13 @@ namespace NovemberForever.Sim
                 var run = pending.ToArray();
                 foreach (var p in run) p.Run();
             }
+            Shift.Advance(now);
             Employment.Advance(now);
             Housing.Advance(now);
             Leaving.Advance(now);
             Body.Advance(now);
             if (Town != null) Town.Advance(now);
+            if (Stark != null) Stark.Advance(now);
             if (Watch != null) Watch.Poll();
             Body.FinishStay();
         }
@@ -276,8 +293,12 @@ namespace NovemberForever.Sim
         public void SleepUntilMorning()
         {
             int wake = Math.Max(0, TimeUtil.ParseHm(Life != null ? Life.WakeTime : World.Clock.WakeTime));
+            // Off a night shift, the day is what gets slept through.
+            int afterNight = Employment.WakeAfterNight();
+            if (afterNight >= 0) wake = afterNight;
             int day = Clock.MinuteOfDay < wake ? Clock.Day : Clock.Day + 1;
             if (Ending != null) return;
+            Employment.State.SleptAbs = Clock.AbsMinute;
             string bed = Housing.Bed();
             int collapses = Body.State.Collapses.Count;
             Clock.SkipTo(day, wake);
@@ -343,16 +364,21 @@ namespace NovemberForever.Sim
         }
 
         /// <summary>
-        /// Work the shift until the given minute of today, or its end. Stops early for a text or
-        /// something on the calendar. The player has to be clocked in.
+        /// Work the shift until the given time of day, or its end. Stops early for a text or
+        /// something on the calendar. The player has to be clocked in. On a night shift a time
+        /// before the shift's start means the next morning. The orders and chores of that stretch
+        /// are done unseen, unless byHand: then it also stops when an order comes in, a basket is
+        /// done or a chore is wanted, and leaves them for the player.
         /// </summary>
-        public WaitResult Work(int untilMinute)
+        public WaitResult Work(int untilMinute, bool byHand = false)
         {
-            int from, to;
-            if (Life == null || Life.Job == null || !Economy.OnShift || !Economy.ShiftOn(Clock.Day, out from, out to))
+            int from, to, day = Economy.WorkingDay;
+            if (Life == null || Life.Job == null || day == 0 || !Economy.ShiftOn(day, out from, out to))
                 return new WaitResult { Reason = "time" };
-            var result = WaitUntil(Clock.Day, Math.Min(untilMinute, to), Life.Job.Place, false);
-            return result;
+            if (to > GameClock.MinutesPerDay && untilMinute <= from) untilMinute += GameClock.MinutesPerDay;
+            if (!byHand) Shift.Lower();
+            try { return WaitUntil(day, Math.Min(untilMinute, to), Life.Job.Place, false); }
+            finally { Shift.Raise(); }
         }
 
         /// <summary>
@@ -366,6 +392,8 @@ namespace NovemberForever.Sim
             if (line.Length == 0) return null;
             Phone.CancelReachOut(with);   // The player got there first.
             Phone.AddFromPlayer(with, line);
+            // A text to the dead, or to someone with no phone on them, goes on the thread and stays there. The model is not asked.
+            if (Residents.Unreachable(with, Clock.AbsMinute)) return null;
             double deliver = Clock.AbsMinute + Phone.ReplyDelay(with);
             var reply = await Conversation.Text(with, Phone.Thread(with), deliver, cancel).ConfigureAwait(true);
             if (!reply.Failed) Phone.Queue(with, Math.Max(deliver, Clock.AbsMinute + 1), reply.Say, reply.Replies);
@@ -427,6 +455,7 @@ namespace NovemberForever.Sim
             data.Economy = Economy.State;
             data.Phone = Phone.State;
             data.Town = Town.State;
+            data.Stark = Stark.State;
             data.Leaving = Leaving.State;
             data.Housing = Housing.State;
             data.Body = Body.State;
@@ -444,6 +473,7 @@ namespace NovemberForever.Sim
             if ((data.Life ?? "") != (Life == null ? "" : Life.Id)) return false;   // A save from another life.
             Residents.ReadFrom(data);
             Town.Restore(data.Town);
+            Stark.Restore(data.Stark);
             Watch.Resync();
             if (Life != null)
             {
@@ -458,7 +488,7 @@ namespace NovemberForever.Sim
                 if (Leaving.State.StoodUp == null) Leaving.State.StoodUp = new List<string>();
                 Housing.Restore(data.Housing);
                 Body.Restore(data.Body);
-                Employment.State = data.Work ?? new WorkState();
+                Employment.Restore(data.Work);
                 Ending = data.Ending;
                 lifeTickedAt = Clock.AbsMinute;
             }
