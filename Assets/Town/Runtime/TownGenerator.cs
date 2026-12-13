@@ -610,8 +610,8 @@ namespace NovemberForever.Town
                     Prop(kind, w.P3(du0 + dir * at, n, w.Front - 0.5f, _curb), Yaw(n), null, true);
                     at += kind == "ice_machine" || kind == "pallets" || kind == "crates" ? 1.9f : 1.15f;
                 }
-                // The garage's one dead pump stands at the pier between the office windows, clear of the bay doors.
-                if (p.Id == "dales_garage") Prop("gas_pump", w.P3(du0 - dir * 2.77f, n, w.Front - 0.7f, _curb), Yaw(n), null, true);
+                // The garage's one dead pump stands at the office end of the front, clear of the glass and the bay doors.
+                if (p.Id == "dales_garage") Prop("gas_pump", w.P3(du0 - dir * 9.95f, n, w.Front - 0.7f, _curb), Yaw(n), null, true);
             }
             if (_l.Fill.Clutter && w.Walk)
             {

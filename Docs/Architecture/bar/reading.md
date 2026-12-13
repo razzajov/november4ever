@@ -38,13 +38,14 @@ The front wall's openings come from one list (`BarOpenings`) that both the stree
 
 ## How you move through it
 
-In at the middle of the front, and you are turned to the bar. The middle wall is beside you with its opening to the pool room. The bar runs 5.6 m down the far side wall with a short elbow at the street end, and you get behind it round that end. It stands 1.7 m off the back bar, not the 1 m of a real one, because the town's walking agent is 1 m across. Two booths stand on the middle wall and one under the street window, with two loose tables on the floor between the booths and the stools. The jukebox, a game and the toilet door are along the back wall. In the pool room the table runs front to back under its lamp, with 1.7 m either side.
+In at the middle of the front, and you are turned to the bar. The middle wall is beside you with its opening to the pool room. The bar runs 5.6 m down the far side wall with a short elbow at the street end, and you get behind it round that end; the back end is shut by a lift-up flap and a gate. It stands 1.7 m off the back bar, not the 1 m of a real one, because the town's walking agent is 1 m across. Two booths stand on the middle wall and one under the street window, with two loose tables on the floor between the booths and the stools. The jukebox, a game and the toilet door are along the back wall. In the pool room the table runs front to back under its lamp, with 1.7 m either side.
 
 Anchors:
 - `bar`: behind the bar, facing the room (Hank or Nadia), with the taps to one side of the line to `bar_counter`;
-- `bar_counter`: the customer's side, facing the bar;
-- `bar_stool`: at the stools toward the back end;
-- `bar_booth`: at the first booth on the middle wall;
+- `bar_counter`: the customer's side, standing at the bar in the gap where a stool was pulled away;
+- `bar_stool`: Dot's stool, the second from the back, and `bar_stool_next` beside it;
+- `bar_till`: Hank's stool, the last one, by the till;
+- `bar_booth` and `bar_booth_across`: the two benches of the first booth on the middle wall. That booth is loose furniture, not part of the walking mesh, so its seats can be reached;
 - `bar_pool`: at the street end of the pool table;
 - `bar_inside`: just in from the door, turned to the bar.
 
@@ -61,6 +62,9 @@ The game still sends everyone at the Millrace to `bar`.
 7. The drinks ledge down the pool room side of the middle wall.
 8. The cue rack, the trophy shelf, the coat hooks on the stair wall.
 9. The stair strip's walls.
+10. The gas heater on the back wall with its flue up through the tin.
+11. Boxed frames round the toilet door and the stock room door.
+12. The lift-up flap and gate at the back end of the bar.
 
 ## Time layers
 
@@ -71,7 +75,7 @@ The game still sends everyone at the Millrace to `bar`.
 
 ## Light
 
-- **Daylight:** almost none. The two long windows are blacked and the glass block is at the far corner.
+- **Daylight:** almost none. The two long windows are blacked. The glass block at the far corner lets in a little, and has its own light fitting.
 - **Lamps:** six small shaded lamps hung where there was a joist, three of them over the bar; a long lamp over the pool table; neon beer signs on the back wall and in the pool room; the television.
 - The room has its own `bar` mood in `daylight.json`.
 
@@ -79,4 +83,6 @@ The game still sends everyone at the Millrace to `bar`.
 
 - The toilets, the stock room and Hank's stair are not built. They are a wall, two painted doors and an empty strip.
 - The working side of the bar is wider than life, for the walking agent.
+- The roof's chimney stack has no breast under it in the pool room: it would stand in the pool table. That belongs with the street front.
+- The cigarette machine stands in front of part of the glass block.
 - The stools, the pool table and the games are placed as props, not as loose furniture.

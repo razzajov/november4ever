@@ -1589,7 +1589,7 @@ namespace NovemberForever.Town
             }
             r.Box("metal_dark", Lc - 1.45f, 2.9f, cz - 0.08f, Lc + 1.45f, 3.0f, cz + 0.08f);
             r.Prop("car", Lc, cz, 90, 1.06f);
-            r.Prop("car", L2 + 0.25f, cz + 0.7f, 84);                     // pulled in crooked, nose to the half-open door
+            r.Prop("car", L2 + 0.25f, cz + 0.7f, 264);                     // pulled in crooked, nose to the half-open door
             // The one that has been waiting on a part since spring, across the back under the beam.
             r.Prop("car", (L1 + L2) * 0.5f + 0.4f, r.Z0 + 4.3f, 4);
 
