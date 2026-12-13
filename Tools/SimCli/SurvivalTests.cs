@@ -25,6 +25,13 @@ namespace NovemberForever.SimCli
             return g.Ending != null && g.Ending.Lines.Exists(l => l.Contains(part));
         }
 
+        /// <summary>Someone as close to Tyler as a person gets, whatever the week has done so far.</summary>
+        static void Close(GameSession g, string local)
+        {
+            g.Residents.States[local].Warmth = 84;
+            g.Residents.States[local].Trust = 78;
+        }
+
         static void Nights(GameSession g, int nights)
         {
             for (int i = 0; i < nights && g.Ending == null; i++) g.SleepUntilMorning();
@@ -109,7 +116,7 @@ namespace NovemberForever.SimCli
             Check(g.Leaving.AskAlong("elena", "bus", 2, 7 * 60 + 30).Why == "not_yet", "Elena will not consider it before she has decided about the city");
             g.Story.Set("elena_job", "go");
             Check(g.Leaving.AskAlong("elena", "bus", 2, 7 * 60 + 30).Why == "feelings", "and then only if she is close enough");
-            g.Residents.Adjust("elena", 12, 16, null);
+            Close(g, "elena");
             Check(g.Leaving.AskAlong("elena", "freight", 1, 23 * 60 + 30).Why == "way", "nobody is asked onto a freight");
             Check(g.Leaving.AskAlong("elena", "bus", 2, 8 * 60).Why == "time", "there has to be a bus at that time");
             var yes = g.Leaving.AskAlong("elena", "bus", 2, 7 * 60 + 30);
@@ -127,7 +134,7 @@ namespace NovemberForever.SimCli
             // Standing her up.
             var h = Out();
             h.Story.Set("elena_job", "go");
-            h.Residents.Adjust("elena", 12, 16, null);
+            Close(h, "elena");
             h.Leaving.AskAlong("elena", "bus", 2, 7 * 60 + 30);
             Go(h, 2, 8 * 60 + 10, h.Life.Home);
             int trust = h.Residents.States["elena"].Trust;
@@ -139,7 +146,7 @@ namespace NovemberForever.SimCli
             // Leaving another way while she waits.
             var k = Out();
             k.Story.Set("elena_job", "go");
-            k.Residents.Adjust("elena", 12, 16, null);
+            Close(k, "elena");
             k.Leaving.AskAlong("elena", "bus", 2, 7 * 60 + 30);
             Go(k, 2, 6 * 60, "library_door");
             k.Leaving.Leave("walk");
@@ -262,7 +269,7 @@ namespace NovemberForever.SimCli
             Check(g.Body.Hunger < 55 && g.Body.Cold == 0, "and he is fed and warm there");
             Nights(g, 2);
             Check(g.Residents.States["walt"].Warmth == warmth - 4, "after that every night wears on the host");
-            Check(g.Housing.ChipIn(99999) != null, "money he does not have cannot be put toward his keep");
+            Check(g.Housing.ChipIn(g.Economy.Cents + 1) != null, "money he does not have cannot be put toward his keep");
             g.Economy.Add(2400, "test");
             Check(g.Housing.ChipIn(2400) == null && Knows(g, "walt", "toward their keep"), "twenty-four dollars toward the bills is noticed");
             int paid = g.Residents.States["walt"].Warmth;
@@ -429,7 +436,7 @@ namespace NovemberForever.SimCli
             g.Housing.AskToStay("walt");
             Nights(g, 4);
             g.Story.Set("elena_job", "go");
-            g.Residents.Adjust("elena", 14, 22, null);
+            Close(g, "elena");
             int day = g.Clock.Day + 1;
             Check(g.Leaving.AskAlong("elena", "bus", day, 16 * 60 + 15).Yes, "before saving: evicted, at Walt's, a hospital bill, and Elena coming on tomorrow's 16:15");
             g.Leaving.Tell("cody");
