@@ -45,6 +45,14 @@ namespace NovemberForever.Sim
         public Story Story;
         public Economy Economy;
         public Phone Phone;
+        /// <summary>The ways out of town, and who has been asked to come.</summary>
+        public WaysOut Leaving;
+        /// <summary>Whether the player has a home, and whose floor they are on if not.</summary>
+        public Housing Housing;
+        /// <summary>Hunger, cold and the hospital.</summary>
+        public Body Body;
+        /// <summary>Set once the character has left town or died. Nothing happens after it.</summary>
+        public EndingState Ending;
         /// <summary>The locals' lives with each other, by rules. Never null once loaded.</summary>
         public TownLife Town;
         /// <summary>The observer's feed: what the town does and how moods move, for watching. Reads only.</summary>
@@ -115,6 +123,9 @@ namespace NovemberForever.Sim
             g.Story = new Story(g);
             g.Economy = new Economy(g);
             g.Phone = new Phone(g);
+            g.Leaving = new WaysOut(g, WaysOutDef.Load(dataDir));
+            g.Housing = new Housing(g, HousingDef.Load(dataDir));
+            g.Body = new Body(g, BodyDef.Load(dataDir));
             string townProblem;
             g.Town = new TownLife(g, TownLifeSettings.Load(dataDir, out townProblem));
             g.Town.Happened += e => g.Residents.NoteTown(e.Text);
@@ -229,10 +240,12 @@ namespace NovemberForever.Sim
         {
             Residents.Tick();
             if (Story == null) { if (Watch != null) Watch.Poll(); return; }
+            if (Ending != null) return;   // The game is over. November goes on, but not for this save.
             // Nothing on the calendar is finer than a minute, so there is no need to look every frame.
             double now = Clock.AbsMinute;
             if (lifeTickedAt >= 0 && Math.Floor(now) == Math.Floor(lifeTickedAt)) return;
             lifeTickedAt = now;
+            Housing.EnsureDues(now);
             for (int pass = 0; pass < 6; pass++)
             {
                 pending.Clear();
@@ -244,8 +257,12 @@ namespace NovemberForever.Sim
                 var run = pending.ToArray();
                 foreach (var p in run) p.Run();
             }
+            Housing.Advance(now);
+            Leaving.Advance(now);
+            Body.Advance(now);
             if (Town != null) Town.Advance(now);
             if (Watch != null) Watch.Poll();
+            Body.FinishStay();
         }
 
         /// <summary>Makes the next Tick look at the calendar even within the same minute. For after state is replaced.</summary>
@@ -256,9 +273,15 @@ namespace NovemberForever.Sim
         {
             int wake = Math.Max(0, TimeUtil.ParseHm(Life != null ? Life.WakeTime : World.Clock.WakeTime));
             int day = Clock.MinuteOfDay < wake ? Clock.Day : Clock.Day + 1;
-            if (Life != null) PlayerPlace = Life.Home;
+            if (Ending != null) return;
+            string bed = Housing.Bed();
+            int collapses = Body.State.Collapses.Count;
             Clock.SkipTo(day, wake);
             Tick();
+            // A night that ended in the hospital has no morning after of its own.
+            if (Ending != null || Body.State.Collapses.Count != collapses) return;
+            Housing.Morning(bed);
+            ForceTick();
         }
 
         /// <summary>How long before a plan the player is pulled out of a wait, so they can still get there.</summary>
@@ -400,6 +423,10 @@ namespace NovemberForever.Sim
             data.Economy = Economy.State;
             data.Phone = Phone.State;
             data.Town = Town.State;
+            data.Leaving = Leaving.State;
+            data.Housing = Housing.State;
+            data.Body = Body.State;
+            data.Ending = Ending;
             data.PlayerX = PlayerX; data.PlayerZ = PlayerZ; data.HasPlayerPosition = HasPlayerPosition;
             SaveSystem.Save(SavePath, data);
         }
@@ -421,6 +448,12 @@ namespace NovemberForever.Sim
                 if (Story.State.Flags == null) Story.State.Flags = new Dictionary<string, string>();
                 if (Story.State.Fired == null) Story.State.Fired = new List<string>();
                 if (Story.State.Journal == null) Story.State.Journal = new List<JournalEntry>();
+                Leaving.State = data.Leaving ?? new LeavingState();
+                if (Leaving.State.Told == null) Leaving.State.Told = new List<string>();
+                if (Leaving.State.StoodUp == null) Leaving.State.StoodUp = new List<string>();
+                Housing.Restore(data.Housing);
+                Body.Restore(data.Body);
+                Ending = data.Ending;
                 lifeTickedAt = Clock.AbsMinute;
             }
             PlayerX = data.PlayerX; PlayerZ = data.PlayerZ; HasPlayerPosition = data.HasPlayerPosition;
