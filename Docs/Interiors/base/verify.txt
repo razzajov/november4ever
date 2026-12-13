@@ -1,6 +1,6 @@
-Town verify: built in 17526 ms
-Meshes: 2662, triangles: 11140553
-NavMesh built in 5328 ms. Anchors: 217
+Town verify: built in 17336 ms
+Meshes: 2662, triangles: 11141813
+NavMesh built in 5204 ms. Anchors: 217
 anchor diner                  at (  -35.6,12.62,   15.5)  ok
 anchor diner_door             at (  -42.0,12.62,    6.5)  reachable         25 m from the fryer, 0.3 min on foot
 anchor library                at (   47.0,12.42,  -12.6)  reachable        121 m from the fryer, 1.4 min on foot
@@ -15,7 +15,7 @@ anchor player_spawn           at (   -9.8,12.79,    6.2)  reachable         58 m
 anchor library_table          at (   39.3,12.42,  -16.7)  reachable        126 m from the fryer, 1.5 min on foot
 anchor library_table_b        at (   40.1,12.42,  -16.7)  reachable        125 m from the fryer, 1.5 min on foot
 anchor rick_home_door         at (  -35.5,12.62,    6.5)  reachable         32 m from the fryer, 0.4 min on foot
-anchor hardware_back          at (   46.8,12.78,   17.8)  reachable        124 m from the fryer, 1.5 min on foot
+anchor hardware_back          at (   46.8,12.78,   17.8)  reachable        127 m from the fryer, 1.5 min on foot
 anchor bar                    at ( -190.5, 0.18,   12.5)  reachable        195 m from the fryer, 2.3 min on foot
 anchor bar_door               at ( -197.0, 0.18,    5.5)  reachable        183 m from the fryer, 2.2 min on foot
 anchor rail_yard              at ( -230.3, 0.15,  115.5)  reachable        236 m from the fryer, 2.8 min on foot
@@ -31,10 +31,10 @@ anchor back_door_flats_tyler  at (  -84.3,12.43,   21.2)  reachable         81 m
 anchor back_door_diner        at (  -48.9,12.77,   19.2)  reachable         16 m from the fryer, 0.2 min on foot
 anchor laundromat             at (  -15.2,12.79,   12.0)  reachable         60 m from the fryer, 0.7 min on foot
 anchor back_door_laundromat   at (  -14.0,13.00,   19.2)  reachable         67 m from the fryer, 0.8 min on foot
-anchor hardware               at (   43.0,12.78,   14.4)  reachable        119 m from the fryer, 1.4 min on foot
+anchor hardware               at (   43.6,12.78,   14.4)  reachable        120 m from the fryer, 1.4 min on foot
 anchor hardware_door          at (   41.1,12.78,    6.5)  reachable        109 m from the fryer, 1.3 min on foot
 anchor flats_chloe_door       at (   36.0,12.78,    6.5)  reachable        103 m from the fryer, 1.2 min on foot
-anchor back_door_hardware     at (   37.5,13.03,   21.2)  reachable        133 m from the fryer, 1.6 min on foot
+anchor back_door_hardware     at (   37.5,13.03,   21.2)  reachable        124 m from the fryer, 1.5 min on foot
 anchor sam_house              at (   62.0,12.64,    6.5)  reachable        129 m from the fryer, 1.5 min on foot
 anchor sam_house_door         at (   62.0,12.64,    6.5)  reachable        129 m from the fryer, 1.5 min on foot
 anchor sam_home_door          at (   62.0,12.64,    6.5)  reachable        129 m from the fryer, 1.5 min on foot
@@ -142,7 +142,7 @@ anchor laundromat_machines    at (  -18.2,12.79,   12.3)  reachable         61 m
 anchor laundromat_table       at (  -14.5,12.79,   11.6)  reachable         60 m from the fryer, 0.7 min on foot
 anchor laundromat_chairs      at (  -12.3,12.79,   12.1)  reachable         61 m from the fryer, 0.7 min on foot
 anchor hardware_inside        at (   41.1,12.78,    9.1)  reachable        111 m from the fryer, 1.3 min on foot
-anchor hardware_counter       at (   43.0,12.78,   12.5)  reachable        115 m from the fryer, 1.4 min on foot
+anchor hardware_counter       at (   43.6,12.78,   12.5)  reachable        116 m from the fryer, 1.4 min on foot
 anchor annex_inside           at (  -30.0,11.94,   -9.1)  reachable         48 m from the fryer, 0.6 min on foot
 anchor clinic                 at (  -25.2,11.94,  -17.3)  reachable         64 m from the fryer, 0.8 min on foot
 anchor clinic_patient         at (  -22.9,11.94,  -17.1)  reachable         61 m from the fryer, 0.7 min on foot
@@ -221,7 +221,7 @@ anchor busroom_fare_box       at (  902.9, 0.15, -400.0)  reachable          2 m
 back door back_door_flats_tyler    residents in to out  13.3 m (straight 12.3), out to the alley  16.3 m (plan 18.0), without keys the way round is 41 m  ok
 back door back_door_diner          staff     in to out  13.8 m (straight 12.3), out to the alley  18.3 m (plan 20.0), without keys the way round is 106 m  ok
 back door back_door_laundromat     anyone    in to out  10.5 m (straight 10.3), out to the alley  18.3 m (plan 20.0)  ok
-back door back_door_hardware       staff     in to out  25.3 m (straight 12.7), out to the alley  16.3 m (plan 18.0), without keys the way round is 107 m  ok
+back door back_door_hardware       staff     in to out  13.0 m (straight 12.7), out to the alley  16.3 m (plan 18.0), without keys the way round is 107 m  ok
 back door back_door_annex          anyone    in to out  23.0 m (straight 12.2), out to the alley  15.9 m (plan 17.5)  ok
 back door back_door_library        staff     in to out  14.7 m (straight 12.2), out to the alley  10.2 m (plan 13.5), without keys the way round is 288 m  ok
 Back doors: 6, keyed areas: 4
