@@ -1855,19 +1855,19 @@
    "name": "Harlan Paper Company gates",
    "district": "rail",
    "street": "mill_west",
-   "at": -326,
+   "at": -324.8,
    "side": "north",
    "kind": "spot",
    "enterable": false,
    "public": true,
    "doors": [],
    "center": [
-    -325.57,
-    -3.88
+    -325.56,
+    -3.89
    ],
    "door": [
-    -325.57,
-    -3.88
+    -325.56,
+    -3.89
    ],
    "facing": [
     0.14,
@@ -2106,7 +2106,7 @@
    "name": "Depot Road stop",
    "district": "rail",
    "street": "depot",
-   "at": -15,
+   "at": -20.2,
    "side": "east",
    "kind": "spot",
    "enterable": false,
@@ -2115,12 +2115,12 @@
    "doors": [],
    "wait": true,
    "center": [
-    -209.5,
-    -15.0
+    -210.62,
+    -20.42
    ],
    "door": [
-    -209.5,
-    -15.0
+    -210.62,
+    -20.42
    ],
    "facing": [
     -1.0,
@@ -2245,11 +2245,11 @@
    "wait": true,
    "center": [
     -80.0,
-    -224.7
+    -225.0
    ],
    "door": [
     -80.0,
-    -224.7
+    -225.0
    ],
    "facing": [
     0.0,
@@ -2271,11 +2271,11 @@
    "wait": true,
    "center": [
     84.0,
-    -224.7
+    -225.0
    ],
    "door": [
     84.0,
-    -224.7
+    -225.0
    ],
    "facing": [
     0.0,

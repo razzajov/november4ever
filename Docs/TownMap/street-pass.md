@@ -52,12 +52,15 @@ instead of from rect zones. Without that flag it builds the old town as before, 
 
 ## Decisions recorded in the fix round (after reviews A and B)
 
-- **Walk times outside 15 percent, accepted.** Measured from the fryer against dab175d, the last build before the street pass.
-  - The cemetery is 21 percent further and the memorial 18 percent. The plan moved the cemetery up the hill behind St. Brigid's: its anchor now stands inside the gate at the top of the cemetery path, 52 m north of the old anchor, which stood on Ridge at the gate. The walk uses the park's south and north gates and Ridge, and no shorter public way exists. No daily schedule goes there.
-  - exit_corbin_road is 23 percent further, because the plan puts the county line further east.
-  - Dale's garage is 16 to 17 percent nearer, and end_tower_lane 16 percent nearer: the plan's streets are shorter there.
+- **Walk times.** Measured from the fryer against dab175d, the last build before the street pass.
+  - The cemetery is met at its gate again, at the foot of the path up from Ridge, as before the street pass (the anchor `cemetery`; `cemetery_inside` is the top of the path). The war memorial stands by the lower cross path, near the gate. Both walks are back within 15 percent.
+  - Dale's garage is 16 to 17 percent nearer, because the plan puts it on Depot Road closer to Mill Street. Accepted: a shorter walk only makes Dale early, and the simulation's schedules pass.
+  - exit_corbin_road (+23 percent) and end_tower_lane (-16 percent) are street ends, not named places: the plan puts the county line further east and Tower Lane is shorter.
   - All the walks in the plan's own walk_times table, and every trip between named places on a schedule, are within 15 percent.
-- **Bus stops.** stop_park, stop_school, stop_pell and stop_depot are back on their old street, side and spot.
+- **Bus stops.** stop_park, stop_school, stop_pell and stop_depot are back on their old street, side and spot, written into `Docs/Town/plan_town.py` so the plan regenerates with them (as do the mill gate, 1.2 m back on the sidewalk, and the walkable rail yard).
 - **Back doors (the Lamplight's kitchen door, the library staff door and the others in the plan's back_doors).** These need a second door in a building's wall, and BuildingBuilder is the architecture thread's. They are handed to that thread, which starts when this map merges; the plan's back_doors list is its brief. Until then, the alleys are reached from the street ends and through the yard gates.
 - **Alley ends.** Nine alleys have one end fenced, each with a gate the neighbours still use (build_lots.py, ALLEY_CLOSED_ENDS, with the reason for each). Lamplight, Annex, Library Lane and the Cut stay open at both ends, because they are the back routes the schedules use.
 - **Hills.** The layout's terrain has rises (Tanner Hill to the south, the far bank's bluff west of the river, the north woods behind Ridge, a gentle farm ridge east) and the branch embankment. These are not faded at the map's edge, so each side ends differently.
+- **Back doors** stay with the architecture job. Two other threads are changing doors and fronts in the same code (real swinging doors, and the shop fronts), and a back door is a second door in a building's wall. The plan's `back_doors` list goes to that job as its brief when this map merges.
+- **Rail-side works** (body shops, the welder, the monument works, the tyre yard, the ice plant) are built as sheds, not houses.
+- **The edges.** Where a road runs between fields there is a 4.5 m grass verge, then a wire farm fence with a field gate; the streetlights stop 35 m past the last lot. Ridge's streets have big shade trees just inside the front lot line, with gaps.

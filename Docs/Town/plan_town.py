@@ -213,7 +213,7 @@ place(id="marcus_duplex", name="Duplex by the crossing", district="rail", street
       note="The freights shake the cups. Twenty metres from the tracks.")
 place(id="level_crossing", name="Mill Street crossing", district="rail", street="mill_west", at=-258, side="north", kind="spot", public=True,
       note="Two mainline tracks cross Mill Street. Bells and barriers when a freight comes through.")
-place(id="mill_gate", name="Harlan Paper Company gates", district="rail", street="mill_west", at=-326, side="north", kind="spot", public=True,
+place(id="mill_gate", name="Harlan Paper Company gates", district="rail", street="mill_west", at=-324.8, side="north", kind="spot", public=True,
       note="Chained gates at the west end of Mill Street. The end of Nadia's daily run.")
 place(id="bus_depot", name="County bus yard", district="rail", street="depot", at=60, side="east", frontage=30, depth=24, storeys=1,
       public=False, anchor="bus_depot", note="Corrugated shed and a fenced yard. Sam signs on at 05:45. The memo board.")
@@ -229,7 +229,7 @@ place(id="footbridge", name="Tanner Street footbridge", district="rail", street=
       note="Steel footbridge over the mainline to the old mill siding. Goes nowhere now. A good place to watch a freight go under.")
 place(id="salvage_gate", name="Pruitt Salvage", district="rail", street="depot", at=-280, side="west", kind="spot", public=True,
       hours="Mon-Fri 09:00-16:00", note="Scrap and wrecks behind a fence. Used parts, at a price.")
-place(id="stop_depot", name="Depot Road stop", district="rail", street="depot", at=-15, side="west", kind="spot", prop="bus_shelter", public=True)
+place(id="stop_depot", name="Depot Road stop", district="rail", street="depot", at=-20.2, side="east", kind="spot", prop="bus_shelter", public=True)
 
 # Low-Rent Flats
 place(id="bodega", name="Sunny's Corner Market", district="flats", street="tanner", at=-90, side="south", frontage=12, depth=10, storeys=2,
@@ -238,11 +238,11 @@ place(id="bodega", name="Sunny's Corner Market", district="flats", street="tanne
       note="Corner of Garrow and Tanner, two minutes from Tyler's door. Loosies under the counter, lottery, milk at a mark-up.")
 place(id="school", name="Harlan Mills Consolidated School", district="flats", street="ash", at=-52, side="south", frontage=56, depth=24, storeys=2,
       public=True, hours="Mon-Fri 08:00-15:00", note="Kindergarten to eighth grade. Cody, 11. Yard backs onto Furnace Street. Facade.")
-place(id="stop_school", name="Ash and Garrow stop", district="flats", street="ash", at=-80, side="south", kind="spot", prop="bus_shelter", public=True)
-place(id="stop_pell", name="Ash and Pell stop", district="flats", street="ash_east", at=120, side="south", kind="spot", prop="bus_shelter", public=True)
+place(id="stop_school", name="Ash and Garrow stop", district="flats", street="ash", at=-80, side="north", kind="spot", prop="bus_shelter", public=True)
+place(id="stop_pell", name="Ash and Pell stop", district="flats", street="ash", at=84, side="north", kind="spot", prop="bus_shelter", public=True)
 
 # North Ridge and Park
-place(id="stop_park", name="Park gate stop", district="ridge", street="linden", at=20, side="north", kind="spot", prop="bus_shelter", public=True,
+place(id="stop_park", name="Park gate stop", district="ridge", street="linden", at=-20, side="north", kind="spot", prop="bus_shelter", public=True,
       note="By the war memorial at the park's south gate.")
 place(id="church", name="St. Brigid's", district="ridge", street="ridge", at=-104, side="north", frontage=18, depth=30, storeys=2,
       public=True, hours="Mass Sunday 10:00, open for funerals", note="At the head of Garrow Street, so its steeple closes the view all the way up from the school. Cemetery beside it, running up into the woods.")
@@ -398,7 +398,7 @@ AREAS = [
      "walkable": True, "gates": [[-92, 302]], "contents": ["rows of headstones climbing into the woods", "a memorial to the mill's dead", "dark yews and a cedar among the graves"]},
     {"id": "rail_yard", "name": "Corbin and Northern rail yard", "district": "rail", "kind": "rail_yard",
      "outline": [[-261, 62], [-222, 62], [-232, 175], [-276, 175]],
-     "walkable": False, "anchor": "rail_yard", "contents": ["six sidings fanning off the mainline", "boxcars and hoppers", "the yard office by the gate", "floodlight masts", "the yard engine"]},
+     "walkable": True, "anchor": "rail_yard", "contents": ["six sidings fanning off the mainline", "boxcars and hoppers", "the yard office by the gate", "floodlight masts", "the yard engine"]},
     {"id": "mainline", "name": "Mainline tracks", "district": "rail", "kind": "tracks", "from_line": "mainline",
      "walkable": False, "contents": ["two tracks on a long S-curve, freights at about 05:10, 11:15, 16:50 and 23:30", "weeds through the ballast", "birch and sumac along the fences"]},
     {"id": "papermill", "name": "Harlan Paper Company mill (closed)", "district": "rail", "kind": "industrial",

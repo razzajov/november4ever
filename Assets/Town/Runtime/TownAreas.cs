@@ -186,7 +186,7 @@ namespace NovemberForever.Town
 
         void Cemetery(AreaSpec a, Rect r)
         {
-            float gx = a.Gates.Count > 0 ? a.Gates[0][0] : r.center.x, mz = r.center.y;
+            float gx = a.Gates.Count > 0 ? a.Gates[0][0] : r.center.x, mz = DataStreets ? Mathf.Min(r.center.y, r.yMin + 8f) : r.center.y;
             AddZone(Rect.MinMaxRect(gx - 1.2f, r.yMin, gx + 1.2f, r.yMax - 5f), Path);
             AddZone(Rect.MinMaxRect(gx, mz - 1.2f, r.xMax - 5f, mz + 1.2f), Path);
             FenceRect(r, 1.3f, "stone", new List<Rect> { Around(gx, r.yMin, 1.8f) });
@@ -202,9 +202,15 @@ namespace NovemberForever.Town
                 }
             }
             stones.ToObject("Headstones", _props, _pal, true);
-            Prop("memorial", new Vector3(gx + 40f, _curb, mz + 5.5f), 180f, null, true);
-            Anchor(a.Id, new Vector3(gx, _curb, r.yMin + 2.5f), Quaternion.identity);
-            Anchor(a.Id + "_memorial", new Vector3(gx + 40f, _curb, mz), Quaternion.identity);
+            // The war memorial stands by the lower cross path, near the gate, where the Legion lays its wreath.
+            float memZ = mz;
+            Prop("memorial", new Vector3(gx + 40f, _curb, memZ + 2.5f), 180f, null, true);
+            // "The cemetery" is met at its gate, as people say they will meet there; in data mode the gate is the plan's,
+            // at the foot of the path up from Ridge.
+            var at = DataStreets && a.Gates.Count > 0 ? new Vector3(a.Gates[0][0], _curb, a.Gates[0][1]) : new Vector3(gx, _curb, r.yMin + 2.5f);
+            Anchor(a.Id, at, Quaternion.identity);
+            Anchor(a.Id + "_inside", new Vector3(gx, _curb, r.yMin + 2.5f), Quaternion.identity);
+            Anchor(a.Id + "_memorial", new Vector3(gx + 40f, _curb, memZ), Quaternion.identity);
         }
 
         /// <summary>One track running north to south. Flush with the road where it crosses one.</summary>

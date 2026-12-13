@@ -296,6 +296,9 @@ def build_streets(plan, layout, lots_out, door_ways, lots_out_alleys=()):
         area_rects[a["id"]] = inscribed_rect(P.difference(streetscape.buffer(1.0)) if a["kind"] != "water" else P)
         if mat is None:
             continue
+        if a["kind"] in ("field", "meadow"):
+            # A grass verge and the ditch line between the road and the plough: nobody ploughs to the kerb.
+            P = P.difference(streetscape.buffer(4.5))
         area_ground.append((a["id"], a["kind"], P, mat, lot_y if y is None else y))
     # Later areas in the plan lie on earlier ones; streets lie on all of them.
     claimed = unary_union([streetscape] + grid_rects)
@@ -575,8 +578,9 @@ def street_things(plan, layout, streets, centre, widths, road, walk, lots_out, d
         lpl = next((q for q in layout.get("places", []) if q["id"] == p["id"]), {})
         if lpl.get("prop") == "bus_shelter" and p.get("door"):
             stops.append(Point(p["door"]))
-    for a in lots_out:
-        pass
+    # Where a street runs out past the last lots, between fields, the streetlights stop: the borough lit only where
+    # people lived. The poles carry on.
+    built = unary_union([Polygon(l["outline"]).buffer(0) for l in lots_out]).buffer(35.0) if lots_out else Polygon()
     used = []
 
     def free(x, z, r=1.3):
@@ -624,7 +628,7 @@ def street_things(plan, layout, streets, centre, widths, road, walk, lots_out, d
                 c, d = frame(line, u)
                 n = (-d[1], d[0])
                 x, z = c[0] + n[0] * curb_v, c[1] + n[1] * curb_v
-                if free(x, z, 0.8) and not road.contains(Point(x, z)):
+                if free(x, z, 0.8) and not road.contains(Point(x, z)) and built.contains(Point(x, z)):
                     things.append({"kind": "streetlight", "x": R2(x), "z": R2(z), "y": y, "yaw": yaw_of(n), "collide": sw >= 1})
                     used.append((x, z))
                 u += 44.0

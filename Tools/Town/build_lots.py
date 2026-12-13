@@ -792,7 +792,7 @@ def build(plan, block_ids):
                 if 0.8 < pd < 3.5:
                     fx, fz = world(0, pd, fx, fz, yaw)
                     depth += pd
-            style = {"shop": "shop", "shop_flats": "shop", "walkup": "civic", "tenement": "civic", "warehouse": "warehouse", "shed_long": "warehouse"}.get(kind, "house")
+            style = {"shop": "shop", "shop_flats": "shop", "walkup": "civic", "tenement": "civic", "warehouse": "warehouse", "shed_long": "warehouse", "shed": "warehouse"}.get(kind, "house")
             if style in ("shop", "civic") and l.get("street") == "mill":
                 depth = min(depth, 13.0)                     # agreed with the shop-front work: Core shops 9 to 13 m deep
             # What the lot written by hand says about the house: its size, how far back it stands, how many floors.
@@ -1196,6 +1196,44 @@ ALLEY_CLOSED_ENDS = {
 }
 
 
+def plant_street_trees(plan, out):
+    """Ridge is where the mill's managers built: its streets got shade trees in the 1910s, planted in a row just
+    inside the front lot line, and the ones still standing are big. Gaps where one came down or a drive went in.
+    The Flats and the rail side got none; the core has a few in front of the library and the church."""
+    layout = json.loads(LAYOUT.read_text())
+    from build_streets import street_shapes
+    streets, centre, widths, road, walk_full, walk = street_shapes(plan, layout)
+    ways = unary_union(door_ways(out)).buffer(1.2) if out["lots"] else Polygon()
+    def bpoly(b):
+        y = math.radians(b["yaw"]); ox, oz = math.sin(y), math.cos(y); rx, rz = oz, -ox; hw = b["width"] / 2; dp = b["depth"]
+        return Polygon([(b["x"] + rx * u + ox * v, b["z"] + rz * u + oz * v) for u, v in ((-hw, 0), (hw, 0), (hw, -dp), (-hw, -dp))])
+    taken = unary_union([bpoly(b).buffer(2.0) for l in out["lots"] for b in l["buildings"]] +
+                        [Point(it["x"], it["z"]).buffer(1.5) for l in out["lots"] for it in l["items"] if "x" in it] +
+                        [Point(t["x"], t["z"]).buffer(4.0) for t in out["trees"]])
+    lots_u = unary_union([Polygon(l["outline"]).buffer(0) for l in out["lots"] if l["kind"] != "named"])
+    n = 0
+    for s in streets:
+        if s.get("district") != "ridge" or widths[s["id"]][1] <= 0:
+            continue
+        rng = rng_for("street_trees", s["id"])
+        line = centre[s["id"]]
+        off = sum(widths[s["id"]]) + 1.4
+        for side in (1, -1):
+            row = line.parallel_offset(off, "left" if side == 1 else "right", join_style=2)
+            for g in getattr(row, "geoms", [row]):
+                u = rng.uniform(2, 9)
+                while u < g.length:
+                    p = g.interpolate(u)
+                    if lots_u.contains(p) and not ways.contains(p) and not taken.contains(p) and not walk_full.contains(p):
+                        if rng.random() < 0.78:               # one in five has come down
+                            kind = rng.choice(["silver_maple", "sugar_maple", "maple", "oak", "sycamore", "linden_tree", "elm"])
+                            out["trees"].append({"x": r2(p.x), "z": r2(p.y), "kind": kind, "size": "big", "street": s["id"]})
+                            taken = taken.union(p.buffer(4.0))
+                            n += 1
+                    u += rng.uniform(11, 17)
+    print("  street trees on the Ridge streets: %d" % n)
+
+
 def close_alley_ends(plan, out):
     from build_streets import street_shapes
     layout = json.loads(LAYOUT.read_text())
@@ -1302,7 +1340,28 @@ def plant_woods(plan, out):
                                              "size": rng.choice(["medium", "big", "small"]), "woods": True})
                         hedged += 1
                     u += rng.uniform(5, 11) if rng.random() < 0.9 else rng.uniform(18, 30)   # a gap
-    print("  woods planted: %d trees; hedgerows on the field lines: %d trees" % (planted, hedged))
+    # A farm fence where a field meets a road: wire on wooden posts, 4.5 m back from the kerb, with a field gate.
+    farm_fences = 0
+    road_band = walk_full.buffer(4.5)
+    for a in areas:
+        if a["kind"] not in ("field", "meadow"):
+            continue
+        rng = rng_for("farm_fence", a["id"])
+        line = road_band.exterior.intersection(polys[a["id"]].buffer(-0.5)).intersection(reach)
+        for g in getattr(line, "geoms", [line]):
+            if g.is_empty or g.geom_type != "LineString" or g.length < 12:
+                continue
+            gate_at = rng.uniform(0.2, 0.8) * g.length
+            cs = list(g.coords)
+            for (ax, az), (bx, bz) in zip(cs, cs[1:]):
+                pa, pb = g.project(Point(ax, az)), g.project(Point(bx, bz))
+                kind = "gate" if pa <= gate_at <= pb and math.hypot(bx - ax, bz - az) < 5 else "chain_link_wire"
+                f = {"kind": kind, "a": [r2(ax), r2(az)], "b": [r2(bx), r2(bz)], "height": 1.2, "upkeep": 0.35, "lot": a["id"]}
+                if kind == "gate":
+                    f["of"] = "chain_link_wire"
+                out["fences"].append(f)
+                farm_fences += 1
+    print("  woods planted: %d trees; hedgerows on the field lines: %d trees; %d farm fence pieces by the roads" % (planted, hedged, farm_fences))
 
 
 def fill_big_yards(out):
@@ -1374,6 +1433,7 @@ def main():
     fill_big_yards(out)
     plant_woods(plan, out)
     close_alley_ends(plan, out)
+    plant_street_trees(plan, out)
     layout = json.loads(LAYOUT.read_text())
     if layout.get("streets_from_lots"):
         from build_streets import build_streets
