@@ -119,7 +119,7 @@ namespace NovemberForever.Town
         }
 
         /// <summary>After the streets are furnished: builds every lot, fence, alley and tree in the file.</summary>
-        void LotsBuild(Transform lots)
+        void LotsBuild(Transform lots, Transform ground)
         {
             var d = _l.Lots;
             if (d == null || _measure) return;
@@ -146,6 +146,58 @@ namespace NovemberForever.Town
             if (across > 0) Debug.LogWarning("Town: " + across + " fence pieces in the lots file stand on a street; left out: " + string.Join("; ", acrossAt));
             foreach (var t in d.Trees) LotTree(t);
             _cover.ToObject("LotCover", lots, _pal, false);
+            BackPaths(d, ground);
+        }
+
+        /// <summary>How wide a back path is laid. The NavMesh keeps an agent's radius (0.5 m) off each edge where the
+        /// yard either side is kept off it, so 2.4 m leaves a way 1.4 m wide.</summary>
+        const float BackPathWidth = 2.4f;
+
+        /// <summary>
+        /// The yards are kept off the NavMesh: nobody cuts across them. A back door is the exception, so from each one a
+        /// path of old concrete runs across the yard along the lot's back route, through its open gate, to the alley.
+        /// It starts a metre out from the wall, where the back step is; built with the walkable ground, laid on the terrain
+        /// a little above the yard's cover, in pieces no longer than a metre so it follows the ground.
+        /// </summary>
+        void BackPaths(TownLotsData d, Transform ground)
+        {
+            var mb = new MeshBuilder { Ground = true };
+            float y = _curb + 0.06f, half = BackPathWidth * 0.5f;
+            foreach (var lot in d.Lots)
+            {
+                var r = lot.BackRoute;
+                if (r == null || r.Count < 2) continue;
+                var pts = new List<Vector2>();
+                foreach (var q in r) if (q != null && q.Length >= 2) pts.Add(new Vector2(q[0], q[1]));
+                // Leave the first metre to the step.
+                float skip = 1.0f;
+                while (pts.Count >= 2 && skip > 0f)
+                {
+                    float len = Vector2.Distance(pts[0], pts[1]);
+                    if (len > skip) { pts[0] = Vector2.MoveTowards(pts[0], pts[1], skip); skip = 0f; }
+                    else { skip -= len; pts.RemoveAt(0); }
+                }
+                for (int i = 0; i + 1 < pts.Count; i++)
+                {
+                    Vector2 a = pts[i], b = pts[i + 1];
+                    float len = Vector2.Distance(a, b);
+                    if (len < 0.05f) continue;
+                    var dir = (b - a) / len;
+                    var side = new Vector2(-dir.y, dir.x) * half;
+                    int n = Mathf.Max(1, Mathf.CeilToInt(len / 1.0f));
+                    for (int k = 0; k < n; k++)
+                    {
+                        Vector2 p0 = Vector2.Lerp(a, b, (float)k / n), p1 = Vector2.Lerp(a, b, (float)(k + 1) / n);
+                        mb.QuadFacing("concrete_old", new Vector3(p0.x - side.x, y, p0.y - side.y), new Vector3(p1.x - side.x, y, p1.y - side.y),
+                            new Vector3(p1.x + side.x, y, p1.y + side.y), new Vector3(p0.x + side.x, y, p0.y + side.y), Vector3.up);
+                    }
+                    // A square where the path turns, so the corner is not cut.
+                    if (i + 2 < pts.Count)
+                        mb.QuadFacing("concrete_old", new Vector3(b.x - half, y, b.y - half), new Vector3(b.x + half, y, b.y - half),
+                            new Vector3(b.x + half, y, b.y + half), new Vector3(b.x - half, y, b.y + half), Vector3.up);
+                }
+            }
+            if (!mb.IsEmpty) mb.ToObject("BackPaths", ground, _pal, true);
         }
 
         void LotCover(string mat, float[] t, int layer)

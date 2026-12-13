@@ -240,6 +240,7 @@ namespace NovemberForever.Town.Editor
                 report.AppendLine("Doors: " + doors.Length + ", " + entrances + " of them entrances, for " + enterable + " enterable places (plus the care home)");
                 if (entrances < enterable) { report.AppendLine("Some enterable place has no front door"); ok = false; }
 
+                Probe(report, Arg("-probe"));
                 report.AppendLine(ok ? "RESULT: PASS" : "RESULT: FAIL");
                 File.WriteAllText(Path.Combine(outDir, "verify.txt"), report.ToString());
                 Debug.Log(report.ToString());
@@ -255,6 +256,48 @@ namespace NovemberForever.Town.Editor
         }
 
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+
+        /// <summary>
+        /// For finding why a spot is off the NavMesh: -probe "x,z;x,z;..." reports, for each point, the NavMesh there and
+        /// everything a ray straight down meets, with the area each collider is baked as (its nearest NavMeshModifier),
+        /// and any NavMeshModifierVolume over it.
+        /// </summary>
+        static void Probe(StringBuilder report, string spec)
+        {
+            if (string.IsNullOrEmpty(spec)) return;
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
+            var volumes = UnityEngine.Object.FindObjectsByType<Unity.AI.Navigation.NavMeshModifierVolume>(FindObjectsSortMode.None);
+            foreach (var item in spec.Split(';'))
+            {
+                var xz = item.Split(',');
+                float x, z;
+                if (xz.Length < 2 || !float.TryParse(xz[0].Trim(), System.Globalization.NumberStyles.Float, ci, out x) || !float.TryParse(xz[1].Trim(), System.Globalization.NumberStyles.Float, ci, out z)) continue;
+                var top = new Vector3(x, 80f, z);
+                var hits = Physics.RaycastAll(top, Vector3.down, 200f, ~0, QueryTriggerInteraction.Collide);
+                Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+                report.AppendLine(string.Format(ci, "probe ({0:0.00}, {1:0.00}):", x, z));
+                foreach (var h in hits)
+                {
+                    var mod = h.collider.GetComponentInParent<Unity.AI.Navigation.NavMeshModifier>();
+                    string area = mod == null ? "walkable (no modifier)" : mod.ignoreFromBuild ? "ignored by " + mod.name : mod.overrideArea ? "area " + mod.area + " from " + mod.name : "no override at " + mod.name;
+                    var t = h.collider.transform; string path = t.name;
+                    for (var p = t.parent; p != null; p = p.parent) path = p.name + "/" + path;
+                    report.AppendLine(string.Format(ci, "    hit y {0,7:0.00}  {1,-14} {2}{3}  [{4}]", h.point.y, h.collider.GetType().Name, path, h.collider.isTrigger ? " (trigger)" : "", area));
+                    NavMeshHit nh;
+                    if (NavMesh.SamplePosition(h.point, out nh, 0.5f, NavMesh.AllAreas))
+                        report.AppendLine(string.Format(ci, "        NavMesh within 0.5 m at {0}, area {1}", nh.position.ToString("0.00"), IndexOfArea(nh.mask)));
+                }
+                if (hits.Length == 0) report.AppendLine("    nothing below");
+                foreach (var v in volumes)
+                {
+                    var local = v.transform.InverseTransformPoint(new Vector3(x, v.transform.position.y + v.center.y, z)) - v.center;
+                    if (Mathf.Abs(local.x) <= v.size.x * 0.5f && Mathf.Abs(local.z) <= v.size.z * 0.5f)
+                        report.AppendLine("    under volume " + v.name + " area " + v.area + " size " + v.size.ToString("0.0"));
+                }
+            }
+        }
+
+        static int IndexOfArea(int mask) { for (int i = 0; i < 32; i++) if ((mask & (1 << i)) != 0) return i; return -1; }
 
         /// <summary>The length of the walk between two points on the NavMesh through the given areas, or -1 when there is none.</summary>
         static float WalkLength(Vector3 a, Vector3 b, int areas)

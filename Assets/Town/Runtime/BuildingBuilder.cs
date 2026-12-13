@@ -41,6 +41,9 @@ namespace NovemberForever.Town
         public string BackDoorWho = "anyone";
         /// <summary>Held open while the place is open, such as the Wash-O-Mat's on its brick.</summary>
         public bool BackDoorPropped;
+        /// <summary>How far the yard behind the back door lies below the floor (less any plinth), metres; negative when it
+        /// lies higher. Worked out by the generator from the terrain; NaN when unknown, and the step falls one kerb.</summary>
+        public float BackDrop = float.NaN;
     }
 
     public struct LocalAnchor
@@ -605,7 +608,9 @@ namespace NovemberForever.Town
             RecordBackHole(ox0, ox1, 0, oy1, zi);
             // The step: a slab at floor level, then steps down to the yard, however far that is (the Carnegie
             // library's floor stands on its plinth).
-            float drop = p.Curb + p.Plinth, sw0 = x - w * 0.5f - 0.35f, sw1 = x + w * 0.5f + 0.35f;
+            // As wide as the path that leads from it (TownGenerator.BackPaths), so the NavMesh keeps a way across it.
+            float drop = float.IsNaN(p.BackDrop) ? p.Curb + p.Plinth : Mathf.Max(0f, p.BackDrop + p.Plinth);
+            float sw0 = x - w * 0.5f - 0.5f, sw1 = x + w * 0.5f + 0.5f;
             mb.Box("concrete", new Vector3(sw0, -drop - 0.3f, zb - BackStepOut), new Vector3(sw1, 0, zb));
             int steps = Mathf.CeilToInt(drop / 0.18f - 0.01f);
             for (int i = 1; i < steps; i++)
