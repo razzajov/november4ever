@@ -383,7 +383,8 @@ namespace NovemberForever.Town
                 float zb = wz - 0.45f - i * 2.02f;
                 if (zb - 1.9f < z0 + 0.1f) break;
                 mb.Matrix = keep * Matrix4x4.TRS(new Vector3(wx - 0.03f, 0, zb), Quaternion.Euler(0, 90f + lean[i], 0), Vector3.one);
-                BarBooth(mb, 0, 0);
+                if (i == 0) r.Loose(() => BarBooth(r.Mb, 0, 0));     // loose: the lamp inside the door and this booth closed the way into the bar room
+                else BarBooth(mb, 0, 0);
             }
             mb.Matrix = keep;
             r.Anchor(r.P.Id + "_booth", wx - 1.9f, wz - 1.2f, 90);
