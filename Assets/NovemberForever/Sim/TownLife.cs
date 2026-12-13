@@ -245,7 +245,7 @@ namespace NovemberForever.Sim
 
         // ---- Who knows whom ----
 
-        static readonly string[] KinWords = { "your son", "your daughter", "your mother", "your father", "your mom", "your dad", "your wife", "your husband", "your brother", "your sister", "your girl", "your boy", "your kid", "your granddaughter", "your grandson", "your grandmother", "your grandfather", "your aunt", "your uncle", "your niece", "your nephew", "your cousin" };
+        internal static readonly string[] KinWords = { "your son", "your daughter", "your mother", "your father", "your mom", "your dad", "your wife", "your husband", "your brother", "your sister", "your girl", "your boy", "your kid", "your granddaughter", "your grandson", "your grandmother", "your grandfather", "your aunt", "your uncle", "your niece", "your nephew", "your cousin" };
         static readonly string[] WarmWords = { "friend", "love", "trust", "laugh", "look out for", "looks out for", "fond", "kind to you", "rely on", "relies on" };
         static readonly string[] ColdWords = { "cannot stand", "can't stand", "do not trust", "don't trust", "do not like", "don't like", "you resent", "resents you" };
 
@@ -328,6 +328,43 @@ namespace NovemberForever.Sim
         }
 
         /// <summary>
+        /// Something that happened moves how a feels about b: a dish on the step, blame said out loud.
+        /// Nothing happens between strangers. hard is for a blow that lands whole, however close they were.
+        /// </summary>
+        public void Shift(string a, string b, int by, bool hard = false)
+        {
+            if (by == 0 || !Know(a, b)) return;
+            if (hard && by < 0)
+            {
+                bool was = Sour(a, b);
+                State.Feels[a + ">" + b] = Clamp(Feel(a, b) + by);
+                if (!was && Sour(a, b)) State.SourSince[PairKey(a, b)] = sim.Clock.Day;
+                return;
+            }
+            MoveFeel(a, b, by);
+        }
+
+        /// <summary>Something outside the town's own meetings, for the same log and the same feed.</summary>
+        public void Report(string kind, string a, string b, string place, double abs, string text)
+        {
+            if (!string.IsNullOrEmpty(text)) Log(kind, a, b, place, abs, text);
+        }
+
+        /// <summary>Someone has left town or died: whatever they had arranged with anyone is off, and nobody is left waiting.</summary>
+        public void Withdraw(string id)
+        {
+            int day = sim.Clock.Day;
+            foreach (var m in State.Meetups)
+            {
+                if (m.Day < day || m.Met || m.Closed || (m.A != id && m.B != id)) continue;
+                string from = TimeUtil.FormatHm(m.From);
+                foreach (var who in new[] { m.A, m.B })
+                    sim.States[who].Appointments.RemoveAll(x => x.Day == m.Day && x.From == from && x.Place == m.Place);
+            }
+            State.Meetups.RemoveAll(m => m.Day >= day && !m.Met && !m.Closed && (m.A == id || m.B == id));
+        }
+
+        /// <summary>
         /// Where a local stands with the people they know, for their prompt: only the ones where it
         /// has shifted since the start, the most shifted first.
         /// </summary>
@@ -336,7 +373,7 @@ namespace NovemberForever.Sim
             var found = new List<KeyValuePair<int, string>>();
             foreach (var rel in sim.Defs[id].People)
             {
-                if (string.IsNullOrEmpty(rel.Id) || !Know(id, rel.Id)) continue;
+                if (string.IsNullOrEmpty(rel.Id) || !Know(id, rel.Id) || sim.IsDead(rel.Id)) continue;
                 int feel = Feel(id, rel.Id), shift = feel - StartFeel(id, rel.Id);
                 // What has not moved is already in how they wrote about the person. Only what has changed is worth the words.
                 if (Math.Abs(shift) < 6 && feel >= Settings.SourBelow) continue;
@@ -380,6 +417,7 @@ namespace NovemberForever.Sim
             var where = new Dictionary<string, Whereabouts>();
             foreach (var id in sim.Defs.Keys)
             {
+                if (sim.IsAway(id, abs)) continue;
                 var w = sim.WhereIs(id, abs);
                 if ((w.Activity ?? "").IndexOf("asleep", StringComparison.OrdinalIgnoreCase) >= 0) continue;
                 where[id] = w;
@@ -500,6 +538,8 @@ namespace NovemberForever.Sim
                 PassWord(a, b, abs);
                 PassWord(b, a, abs);
             }
+            // Whatever has happened in town that one of them has heard and the other has not.
+            if (g.Stark != null) g.Stark.Talked(a, b, place, abs);
         }
 
         /// <summary>Whether the player has been part of this local's last two days.</summary>
@@ -660,6 +700,7 @@ namespace NovemberForever.Sim
         bool FreeFor(string id, int day, int at)
         {
             int to = at + Settings.MeetupMinutes;
+            if (sim.IsAway(id, GameClock.Abs(day, at))) return false;
             foreach (var b in sim.Defs[id].Schedule)
             {
                 int from = TimeUtil.ParseHm(b.From), until = TimeUtil.ParseHm(b.To);

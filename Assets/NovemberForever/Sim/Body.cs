@@ -384,6 +384,7 @@ namespace NovemberForever.Sim
             var visitors = new List<string>();
             foreach (var id in order)
             {
+                if (g.Residents.IsAway(id, at)) continue;
                 var s = g.Residents.States[id];
                 if (s.Warmth >= h.VisitAbove && visitors.Count < h.MaxVisitors)
                 {

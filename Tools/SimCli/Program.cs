@@ -18,6 +18,8 @@ namespace NovemberForever.SimCli
     /// dotnet run -- twoday          scripted two-day run against the real model, as the placeholder player
     /// dotnet run -- town 7          a week of the locals' own lives with nobody playing: who met whom, and how it went. No model
     /// dotnet run -- week            Tyler's week with no model: he works every shift and answers nobody
+    /// dotnet run -- stark 60 7      sixty days of the town with stark events on and the seed set: what happened, to whom, and what followed. No model
+    /// dotnet run -- stark car_crash 7 [who] [outcome]   make one kind happen on day 16 and follow it for a fortnight
     /// </summary>
     static class Program
     {
@@ -40,9 +42,11 @@ namespace NovemberForever.SimCli
             string mode = args.Length > 0 ? args[0] : "test";
             if (mode == "test" && args.Length > 1 && args[1] == "jobs") return Tests.RunOtherJobs();
             if (mode == "test") return await Tests.Run();
+            if (mode == "starktest") return await Tests.RunStark();
             if (mode == "talk") return await Talk(args.Length > 1 ? args[1] : "deb");
             if (mode == "week") return Week();
             if (mode == "town") return TownWeek(args.Length > 1 ? int.Parse(args[1]) : 7);
+            if (mode == "stark") return Stark(args);
             if (mode == "twoday") return await TwoDay(args.Length > 1 ? args[1] : null);
             if (mode == "jobs") return Jobs();
             if (mode == "out") return WayOut(args.Length > 1 ? args[1] : "bus", args.Length > 2 ? int.Parse(args[2]) : 7);
@@ -73,6 +77,49 @@ namespace NovemberForever.SimCli
                 Console.WriteLine("-- " + g.Residents.Defs[id].Name + " (mood " + s.Mood + ")");
                 foreach (var l in lines) Console.WriteLine("     stands: " + l);
                 foreach (var l in s.Around) Console.WriteLine("     " + l);
+            }
+            return 0;
+        }
+
+        /// <summary>
+        /// The town with stark events on and nobody playing. With a number of days, whatever the
+        /// seed brings. With the name of a kind, that kind is made to happen and followed.
+        /// </summary>
+        static int Stark(string[] args)
+        {
+            int days;
+            string kind = args.Length > 1 && !int.TryParse(args[1], out days) ? args[1] : null;
+            days = kind == null && args.Length > 1 ? int.Parse(args[1]) : kind == null ? 60 : 14;
+            int seed = args.Length > 2 ? int.Parse(args[2]) : 7;
+            var g = GameSession.Load(DataDir(), null, null, new ScriptedLlm(), GameSession.NoLife);
+            g.Town.Reseed(seed);
+            g.Stark.Enabled = true;
+            Console.WriteLine("Seed " + seed + ". " + g.Residents.Defs.Count + " locals. " + g.Stark.Def.Kinds.Count + " kinds of stark event.");
+            g.Town.Happened += e => { if (e.Kind == "stark" || e.Kind == "stark_word") Console.WriteLine("Day " + e.Day + " " + TimeUtil.FormatHm(e.Minute) + (e.Kind == "stark" ? "  " : "    . ") + e.Text); };
+            g.Stark.Happened += e => Console.WriteLine("\n== Day " + e.Day + ", " + g.Clock.Weekdays[(e.Day - 1) % 7] + " " + TimeUtil.FormatHm(e.Minute) + ": " + e.Kind + " / " + e.Outcome
+                + (e.Subject == "" ? "" : ", " + g.Residents.Defs[e.Subject].FullName + " (" + g.Residents.Defs[e.Subject].Age + ")")
+                + (e.Kin == "" ? "" : ". Closest: " + g.Residents.Defs[e.Kin].Name) + (e.Near.Count == 0 ? "" : ". Near: " + string.Join(", ", e.Near))
+                + (e.Mystery == null ? "" : "\n   Did it: " + e.Mystery.Culprit + ". Saw a piece: " + string.Join(", ", e.Mystery.Witnesses) + ". The town will say: " + e.Mystery.Scapegoat + ". The deputy charges someone on day " + e.Mystery.DeadlineDay + "."));
+            if (kind != null)
+            {
+                // Day 16: every local's own written fortnight is over, so anything can happen to anyone it is allowed to.
+                var k = g.Stark.Def.Kind(kind);
+                if (k == null) { Console.WriteLine("No kind called " + kind + ". Kinds: " + string.Join(", ", g.Stark.Def.Kinds.Select(x => x.Id))); return 1; }
+                Tests.TownTo(g, 16, TimeUtil.ParseHm(k.From) + 20);
+                string why;
+                var made = g.Stark.Force(kind, args.Length > 3 ? args[3] : null, args.Length > 4 ? args[4] : null, out why);
+                if (made == null) { Console.WriteLine("It does not happen: " + why); return 1; }
+            }
+            Tests.TownTo(g, g.Clock.Day + days, 6 * 60);
+            Console.WriteLine();
+            Console.WriteLine(g.Stark.State.Events.Count + " stark events in " + (g.Clock.Day - 1) + " days. " + g.Stark.State.Dead.Count + " dead. " + g.Meter.Summary());
+            Console.WriteLine();
+            foreach (var id in g.Residents.Defs.Keys)
+            {
+                var lines = g.Stark.LinesFor(id);
+                if (lines.Count < 2) continue;
+                Console.WriteLine("   " + g.Residents.Defs[id].Name + " has in mind, on day " + g.Clock.Day + ":");
+                foreach (var l in lines) Console.WriteLine("     - " + l);
             }
             return 0;
         }
