@@ -10,7 +10,7 @@ Everything a lot needs is worked out here, so the game only has to draw it: whic
 built on to it, where the fences run and which neighbour owns each one, the ground as triangles, and each thing in
 the yard as a centre, a size and a heading. Same plan in, same file out.
 """
-import hashlib, json, math, random, sys
+import hashlib, json, math, random, re, sys
 from pathlib import Path
 
 import shapely
@@ -842,6 +842,9 @@ def build(plan, block_ids):
         return None
     # Where an alley meets the street, a big tree in the corner yard leans out over it: the alley closes on something.
     alley_trees = []
+    # The fixed review cameras must see past them: keep these trees 5 m from every camera in TownPilotShots.
+    shots_cs = ROOT / "Assets/Town/Editor/TownPilotShots.cs"
+    cams = [(float(m.group(1)), float(m.group(2))) for m in re.finditer(r"Eye\(cam, new Vector3\((-?[\d.]+)f, -?[\d.]+f, (-?[\d.]+)f\)", shots_cs.read_text())] if shots_cs.exists() else []
     for a in out["alleys"]:
         pa, pb = a["points"][0], a["points"][-1]
         for e0, e1 in ((pa, pb), (pb, pa)):
@@ -853,6 +856,8 @@ def build(plan, block_ids):
             for along in (20.0, 24.0, 28.0):
                 x = e0[0] + ux * along + (-uz) * side * (a["width"] / 2 + 1.3)
                 z = e0[1] + uz * along + ux * side * (a["width"] / 2 + 1.3)
+                if any(math.hypot(x - cx_, z - cz_) < 5.0 for cx_, cz_ in cams):
+                    continue
                 if any(p.contains(Point(x, z)) for p in lot_poly.values()) and not any(
                         Polygon(it2["geom"]).buffer(1.0).contains(Point(x, z)) for l2 in lots for it2 in l2.get("items", []) if it2["kind"] not in GROUND):
                     alley_trees.append({"x": x, "z": z, "kind": arng.choice(["silver_maple", "ailanthus", "silver_maple"]), "size": "big",
