@@ -159,11 +159,6 @@ namespace NovemberForever.Town
                 if (surface == null) surface = _root.gameObject.AddComponent<NavMeshSurface>();
                 surface.collectObjects = CollectObjects.Children;
                 surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
-                // Voxels finer than the default (radius / 3 = 0.167 m): a 1.4 m door less the agent's 0.5 m either side leaves
-                // a 0.4 m way through, and in a building turned off the grid (Dale's garage, 4.6 degrees) the default voxels
-                // lose it. 0.125 m keeps it, for about 2 s more on the whole town's navmesh.
-                surface.overrideVoxelSize = true;
-                surface.voxelSize = 0.125f;
                 surface.layerMask = ~0;
                 Physics.SyncTransforms();
                 var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -688,6 +683,21 @@ namespace NovemberForever.Town
             }
             go.transform.localPosition = pos;
             go.transform.localRotation = rot;
+            if (plan.Enterable)
+            {
+                // A link through each door, from the sidewalk to the floor inside. A 1.4 m door less the agent's 0.5 m
+                // either side leaves a 0.4 m way through, and in a building turned off the grid (Dale's garage, 4.6
+                // degrees) the navmesh's voxels can lose it. Finer voxels kept it, but made a navmesh so dense that
+                // the path search ran out before the far end of town.
+                foreach (float d in plan.Doors)
+                {
+                    var link = go.AddComponent<NavMeshLink>();
+                    link.startPoint = new Vector3(d, 0, 1.0f);
+                    link.endPoint = new Vector3(d, 0, -1.6f);
+                    link.width = 0.6f;
+                    link.bidirectional = true;
+                }
+            }
             foreach (var s in signs) Sign(go.transform, s);
             // Anchors and props find the ground themselves. Indoors that is the levelled pad, which is the floor.
             foreach (var a in anchors) Anchor(a.Name, ground + rot * a.Position, rot * Quaternion.Euler(0, a.Yaw, 0));
