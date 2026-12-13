@@ -46,3 +46,5 @@ cd Tools/SimCli
 dotnet run -- town 7     # a week of the town with nobody playing
 dotnet run -- test       # all offline checks
 ```
+
+Stark events (deaths, accidents, layoffs, the ice storm and what follows them) ride on top of this and are described in `Docs/stark-events.md`.
