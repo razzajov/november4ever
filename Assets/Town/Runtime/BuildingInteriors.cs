@@ -972,10 +972,10 @@ namespace NovemberForever.Town
             for (int i = 1; i < Mathf.Min(places, 3); i++)
             {
                 float z = zG1 + pw * (i + 0.5f);
-                r.Prop("office_desk", hx0 - 2.9f, z, 270);
+                AnnexDesk(r, hx0 - 2.9f, z, 90f, i % 2 == 0 ? 1f : -1f, false);
                 AnnexChair(r, hx0 - 3.6f, z, 90f);
             }
-            r.Prop("office_desk", r.X0 + 1.7f, zG1 + 1.2f, 90);
+            AnnexDesk(r, r.X0 + 1.7f, zG1 + 1.2f, 270f, 1f, false);
             AnnexChair(r, r.X0 + 2.4f, zG1 + 1.2f, 270f);
             for (float z = zB + 1.6f; z < r.Z1 - 1.4f; z += 0.55f)
                 if (z < zG1 + 0.4f || z > zG1 + 2.0f) r.Prop("filing_cabinet", r.X0 + 0.3f, z, 90);
@@ -1030,15 +1030,15 @@ namespace NovemberForever.Town
             float dwx = r.X((glass[0].x + glass[0].y) * 0.5f);
             // Alicia's desk faces her door, her back to the window, a chair across it for whoever comes in;
             // the way round to her chair is on the west side, the filing cabinet tucked in the east corner.
-            float ax = dwx + 0.15f, adz = r.Z0 + 1.75f;
-            r.LooseProp("office_desk", ax, adz, 180);
-            AnnexChair(r, ax, r.Z0 + 0.65f, 0f);
+            float ax = dwx + 0.15f, adz = r.Z0 + 1.95f;
+            AnnexDesk(r, ax, adz, 0f, 1f, true);          // her screen at one end, so nothing stands between her and her visitor
+            AnnexChair(r, ax, r.Z0 + 0.9f, 0f);
             AnnexChair(r, ax, adz + 1.0f, 180f);
             r.Prop("filing_cabinet", hx0 - T - 0.26f, r.Z0 + 0.36f, 0);
             r.Box("metal_dark", xDep0 + 0.05f, 0, zB - T - 0.5f, xDep0 + 0.65f, 1.85f, zB - T);           // the gun locker
             r.Box("metal", xDep0 + 0.55f, 0.9f, zB - T - 0.51f, xDep0 + 0.6f, 1.0f, zB - T - 0.5f);
-            r.Box("metal_dark", ax + 0.3f, 0.75f, adz - 0.05f, ax + 0.62f, 0.87f, adz + 0.2f);            // the radio set
-            r.Box("metal_dark", ax + 0.58f, 0.87f, adz + 0.1f, ax + 0.6f, 1.2f, adz + 0.12f);
+            r.Box("metal_dark", ax - 0.5f, 0.75f, adz + 0.08f, ax - 0.2f, 0.87f, adz + 0.3f);             // the radio set
+            r.Box("metal_dark", ax - 0.24f, 0.87f, adz + 0.2f, ax - 0.22f, 1.2f, adz + 0.22f);
             // Her desk lamp: a weighted foot, a stem and a green shade over the blotter.
             float lx = ax - 0.55f, lz = adz - 0.15f;
             r.Prism("metal_dark", new Vector3(lx, 0.75f, lz), 0.08f, 0.025f, 8);
@@ -1048,7 +1048,7 @@ namespace NovemberForever.Town
             r.Box("paint_white", ax - 0.3f, 0.751f, adz - 0.3f, ax + 0.15f, 0.755f, adz);                // the blotter, a report on it
             r.PanelSide("poster_notice", xDep0 + 0.01f, r.Z0 + 1.4f, r.Z0 + 2.4f, 1.2f, 2.0f, true);
             r.Light("lamp", lx, 0.98f, lz + 0.1f);
-            r.Anchor(p.Id + "_deputy", ax, r.Z0 + 0.95f, 0);                     // Alicia at her desk, facing the door
+            r.Anchor(p.Id + "_deputy", ax, r.Z0 + 1.15f, 0);                     // Alicia at her desk, facing the door
             r.Anchor(p.Id + "_deputy_visitor", ax, adz + 0.85f, 180);           // across it from her, the door behind
 
             // ---- East: the clinic, the stair, the corridor, the board room ----
@@ -1099,11 +1099,11 @@ namespace NovemberForever.Town
             });
             r.Box("paint_white", tx0 + 0.1f, 0.74f, r.Z0 + 0.12f, tx0 + 0.4f, 0.86f, r.Z0 + 0.32f);          // the card box
             r.Box("metal_dark", tx1 - 0.35f, 0.74f, r.Z0 + 0.15f, tx1 - 0.1f, 0.8f, r.Z0 + 0.35f);           // the cuff in its case
-            AnnexChair(r, mx, r.Z0 + 0.62f, 0f);
-            AnnexChair(r, mx, r.Z0 + 2.55f, 180f);
+            AnnexChair(r, mx, r.Z0 + 0.9f, 0f);
+            AnnexChair(r, mx, r.Z0 + 2.8f, 180f);
             r.PanelSide("poster_health", xCl1 - T - 0.01f, r.Z0 + 2.9f, zCl - 0.2f, 1.2f, 2.1f, false);
-            r.Anchor(p.Id + "_clinic", mx, r.Z0 + 0.85f, 0);                    // May on her chair, turned to the patient
-            r.Anchor(p.Id + "_clinic_patient", mx, r.Z0 + 2.35f, 180);         // on the patient's chair, the door behind
+            r.Anchor(p.Id + "_clinic", mx, r.Z0 + 1.15f, 0);                    // May on her chair, turned to the patient
+            r.Anchor(p.Id + "_clinic_patient", mx, r.Z0 + 2.6f, 180);         // on the patient's chair, the door behind
             // The stair to the shut offices upstairs: a dog-leg, the first flight back from the corridor, a half
             // landing, the second flight forward; it stops a riser short of the floor above, where its well will be.
             float s0 = xCl1 + T, s1 = s0 + 1.3f, s3 = r.X1, s2 = s3 - 1.3f, zl = r.Z0 + 1.3f;
@@ -1207,6 +1207,40 @@ namespace NovemberForever.Town
                     r.Box("metal", lx - 0.012f, 0, lz - 0.012f, lx + 0.012f, 0.43f, lz + 0.012f);
             float sx = fx != 0f ? 0.012f : 0.19f, sz = fz != 0f ? 0.012f : 0.19f;
             r.Box("metal", bx - sx, 0.47f, bz - sz, bx + sx, 0.52f, bz + sz);
+        }
+
+        /// <summary>
+        /// A steel office desk of the sixties, drawn in code: a laminate top on two drawer pedestals with a modesty
+        /// panel, and a computer at one end (crtSide +1 on the sitter's right, -1 on the left) with a closed back.
+        /// yaw is the way the sitter faces (0 is +z, 90 is +x); the sitter is on the near side.
+        /// </summary>
+        static void AnnexDesk(Room r, float x, float z, float yaw, float crtSide, bool loose)
+        {
+            if (loose) r.Loose(() => AnnexDeskPiece(r, x, z, yaw, crtSide));
+            else AnnexDeskPiece(r, x, z, yaw, crtSide);
+        }
+
+        static void AnnexDeskPiece(Room r, float x, float z, float yaw, float crtSide)
+        {
+            float fx = Mathf.Round(Mathf.Sin(yaw * Mathf.Deg2Rad)), fz = Mathf.Round(Mathf.Cos(yaw * Mathf.Deg2Rad));
+            float sx = fz, sz = -fx;         // the sitter's right
+            // A box given along the desk (a, to the sitter's right) and across it (b, away from the sitter).
+            System.Action<string, float, float, float, float, float, float> box = (mat, a0, y0, b0, a1, y1, b1) =>
+            {
+                float xa = x + sx * a0 + fx * b0, xb = x + sx * a1 + fx * b1, za = z + sz * a0 + fz * b0, zb = z + sz * a1 + fz * b1;
+                r.Box(mat, Mathf.Min(xa, xb), y0, Mathf.Min(za, zb), Mathf.Max(xa, xb), y1, Mathf.Max(za, zb));
+            };
+            box("counter_top", -0.75f, 0.72f, -0.375f, 0.75f, 0.75f, 0.375f);
+            box("metal", -0.73f, 0.03f, -0.35f, -0.33f, 0.72f, 0.33f);
+            box("metal", 0.33f, 0.03f, -0.35f, 0.73f, 0.72f, 0.33f);
+            box("metal", -0.73f, 0.25f, 0.33f, 0.73f, 0.72f, 0.35f);
+            for (int k = 0; k < 3; k++)
+                foreach (float c in new[] { -0.53f, 0.53f })
+                    box("metal_dark", c - 0.06f, 0.2f + k * 0.2f, -0.36f, c + 0.06f, 0.22f + k * 0.2f, -0.35f);      // drawer pulls
+            float m = crtSide * 0.45f;
+            box("bus_wall", m - 0.2f, 0.75f, 0.0f, m + 0.2f, 1.12f, 0.36f);
+            box("glass_screen", m - 0.16f, 0.82f, -0.01f, m + 0.16f, 1.08f, 0.0f);
+            box("bus_wall", m - 0.2f, 0.75f, -0.3f, m + 0.2f, 0.775f, -0.14f);                                    // the keyboard
         }
 
         /// <summary>A tall counter stool: a weighted foot, a chrome stem with a foot ring, a padded round seat.</summary>

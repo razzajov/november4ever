@@ -34,7 +34,7 @@ All rooms are on the ground floor. The ceiling is 3.1 m, of acoustic tile throug
 
 Sides are given as seen from the street.
 - **Street door**: the civic door in the middle bay. The hall is on the same line.
-- **Front windows**: four, two each side of the door. Sill 0.9 m, head 2.7 m, glass 1.5 m wide, the same as the civic bays outside (`BuildingBuilder`; `FrontGlass` now matches the civic inset). The two on the left light the clerk's office and the two on the right the board room. Each has a convector under it.
+- **Front windows**: four, two each side of the door. Sill 0.9 m, head 2.7 m, glass 1.5 m wide, the same as the civic bays outside (`BuildingBuilder`; `FrontGlass` now matches the civic inset). The two on the right light the clerk's office and the two on the left the board room. Each has a convector under it.
 - **Back door**: at the end of the hall, for anyone, out to the car park.
 - **Back windows**: two, both real openings in the wall inside and out (`BackGlass`, `AnnexPlan`):
   - one over the deputy's desk, sill 1.0 m;
@@ -49,7 +49,7 @@ Sides are given as seen from the street.
 
 ## How you move through it
 
-From the street door, through the vestibule, and straight down the hall to the back door. The counter is the long opening on the left. The waiting bench and the drinking fountain are at the back. The board room doors are on the right, and past them the corridor runs off to the clinic and the stair. Staff go through the gates at the back end of the counter. The deputy's door and the vault door are on the office's back wall.
+From the street door, through the vestibule, and straight down the hall to the back door. The counter is the long opening on the right. The waiting bench and the drinking fountain are at the back. The board room doors are on the left, and past them the corridor runs off to the clinic and the stair. Staff go through the gates at the back end of the counter. The deputy's door and the vault door are on the office's back wall.
 
 Anchors:
 - `annex`: Chloe at her window at the counter, facing the hall;
@@ -99,7 +99,7 @@ The game still sends everyone at the Annex to `annex`. The others are there for 
 
 - **Chloe**: a tall stool at her window. The counter is open on her side, for her knees, with a paper shelf under the top. There is a second stool at the next window.
 - **The clerks**: a desk each behind the counter, facing it, with a chair.
-- **Alicia**: her desk faces her door, with her back to the window, as a deputy sits. There is a chair across the desk for Vic and anyone else she sees. Her gun locker is by the door and her filing cabinet is in the corner behind the desk. A green-shaded desk lamp stands on the desk.
+- **Alicia**: a steel desk with her screen at one end, so nothing stands between her and her visitor. The desk faces her door, with her back to the window, as a deputy sits. There is a chair across the desk for Vic and anyone else she sees. Her gun locker is by the door and her filing cabinet is in the corner behind the desk. A green-shaded desk lamp stands on the desk.
 - **May**: no desk between her and the patient. She has a small writing table against the back wall for the cards and the blood pressure cuff. Her chair is turned from the table into the room, facing the patient's chair. The couch with its curtain is along the side wall and the sink is opposite.
 
 ## Who uses it
