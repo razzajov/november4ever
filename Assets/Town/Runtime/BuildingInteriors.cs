@@ -469,13 +469,13 @@ namespace NovemberForever.Town
                 r.Prop("washer", ix1 - 0.4f, z, 90, 0.1f);
             }
             // The folding counter, built in: a cabinet base with a laminate top, opposite the island.
-            float fx0 = bx + 0.45f, fx1 = fx0 + 0.85f, fz0 = iz0, fz1 = iz1 - 0.2f;
-            if (fx1 > laundX1 - 1.9f) { fx1 = laundX1 - 1.9f; fx0 = fx1 - 0.85f; }
+            float fx0 = bx + 0.2f, fx1 = fx0 + 0.7f, fz0 = iz0, fz1 = iz1 - 0.2f;
+            if (fx1 > laundX1 - 2.3f) { fx1 = laundX1 - 2.3f; fx0 = fx1 - 0.7f; }
             Counter(r, fx0, fz0, fx1, fz1, "counter");
             r.Box("counter_top", fx0, 0.92f, fz0, fx1, 0.95f, fz1);
             // Chairs and vending along the stair's wall; the change machine set into it by the front.
             float cz = (fz0 + fz1) * 0.5f;
-            r.Prop("waiting_chairs", laundX1 - 0.33f, cz, 270);
+            r.Prop("waiting_chairs", laundX1 - 0.31f, cz, 270);
             r.Prop("vending", laundX1 - 0.45f, zBulk + 0.6f, 270);
             r.Box("metal", laundX1 - 0.3f, 0.9f, r.Z1 - 2.2f, laundX1, 1.6f, r.Z1 - 1.75f);
             r.Box("metal_dark", laundX1 - 0.31f, 1.2f, r.Z1 - 2.1f, laundX1 - 0.3f, 1.45f, r.Z1 - 1.85f);
@@ -492,7 +492,7 @@ namespace NovemberForever.Town
             r.Anchor(p.Id, ix1 + 0.6f, (iz0 + iz1) * 0.5f, 270);
             r.Anchor(p.Id + "_machines", r.X0 + 1.55f, (wz0 + r.Z1 - 2.5f) * 0.5f, 270);
             r.Anchor(p.Id + "_table", fx0 - 0.55f, cz + 0.5f, 90);
-            r.Anchor(p.Id + "_chairs", laundX1 - 1.25f, cz, 270);       // facing out over the room, as from the chairs
+            r.Anchor(p.Id + "_chairs", (fx1 + laundX1 - 0.6f) * 0.5f, cz, 0);       // in front of the chairs, looking down the room to the street
         }
 
         // ---- Kessler's Hardware ----
@@ -558,18 +558,13 @@ namespace NovemberForever.Town
                 r.Box("wood", w.x, 0, r.Z1 - 0.85f, w.y, 0.5f, r.Z1);
                 r.Box("trim_dark", w.x, 0, r.Z1 - 0.87f, w.y, 0.12f, r.Z1 - 0.85f);
             }
-            // One full run between the paint wall and the walk from the door; a short one at the back by the counter.
-            float ga = dx - 1.5f, gb = cx0 - 1.75f;
+            // A run of gondolas between the paint wall and the walk from the door; the stove has the floor by the counter.
+            float ga = dx - 1.5f;
             if (ga - 0.35f > shopX0 + 1.3f)
             {
                 r.Prop("hardware_shelf", ga, zk + 2.3f, 90);
                 r.Prop("hardware_shelf", ga, zk + 4.3f, 90);
                 r.Box("plain_dark", ga - 0.35f, 2.0f, zk + 1.35f, ga + 0.35f, 2.03f, zk + 5.25f);
-            }
-            if (gb - 0.35f > dx + 1.5f)
-            {
-                r.Prop("hardware_shelf", gb, zk + 2.3f, 90);
-                r.Box("plain_dark", gb - 0.35f, 2.0f, zk + 1.35f, gb + 0.35f, 2.03f, zk + 3.25f);
             }
             // The paint wall: shelves on the stair's partition, the tinting machine at its back end.
             r.PanelSide("shelf_paint", shopX0 + 0.305f, zk + 0.6f, r.Z1 - 1.3f, 0.1f, 2.2f, true, Mathf.Round((r.Z1 - 1.9f - zk) / 2.4f));
@@ -630,7 +625,7 @@ namespace NovemberForever.Town
             foreach (float x in new[] { r.MidX - 0.4f, r.MidX + 0.4f }) r.Box("metal_dark", x - 0.005f, 3.0f, (r.Z0 + zk) * 0.5f - 0.005f, x + 0.005f, r.Ceil, (r.Z0 + zk) * 0.5f + 0.005f);
 
             r.Anchor(p.Id, cx1 + 0.95f, (cz0 + cz1) * 0.5f, 270);
-            r.Anchor(p.Id + "_counter", cx0 - 0.7f, zk + 3.75f, 90);
+            r.Anchor(p.Id + "_counter", cx0 - 0.8f, (cz0 + cz1) * 0.5f - 0.6f, 90);
             r.Anchor(p.Id + "_back", wx, r.Z0 + 1.45f, 180);
         }
 

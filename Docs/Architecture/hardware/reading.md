@@ -28,7 +28,7 @@ Left and right are as you face the building from Mill Street.
 
 ## How you move through it
 
-From the door, the walk runs straight back between the long gondola run (left) and the stove (right); a short run stands at the back between the stove and the counter. The customer's side of the counter is reached past the stove; staff go behind the counter from the stockroom door or round its front end. Aisles: along the paint wall 1.95 m, between the short run and the counter 1.4 m, the back cross aisle 1.3 m, the staff aisle 1.85 m with 1.5 m clear at both ends of the counter, the armchair to the counter 1.3 m. (The walking agent is 1 m across, so a way through needs about 1.3 m, more than the playbook's 0.9 m.) Anchors:
+From the door, the walk runs straight back between the gondola run (left) and the stove (right); the stove and its armchair have the floor in front of the counter. The customer's side of the counter is reached past the stove; staff go behind the counter from the stockroom door or round its front end. Aisles: along the paint wall 1.95 m, the back cross aisle 1.3 m, the staff aisle 1.85 m with 1.5 m clear at both ends of the counter, the armchair to the counter 1.3 m. (The walking agent is 1 m across, so a way through needs about 1.3 m, more than the playbook's 0.9 m.) Anchors:
 
 - `hardware`: behind the counter (Jonah's place);
 - `hardware_counter`: the customer's side of the counter;
