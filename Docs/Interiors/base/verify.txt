@@ -1,6 +1,6 @@
-Town verify: built in 60729 ms
-Meshes: 2689, triangles: 11231872
-NavMesh built in 6417 ms. Anchors: 220
+Town verify: built in 18973 ms
+Meshes: 2685, triangles: 11234324
+NavMesh built in 5470 ms. Anchors: 223
 anchor diner                  at (  -35.6,12.62,   15.5)  ok
 anchor diner_door             at (  -42.0,12.62,    6.5)  reachable         25 m from the fryer, 0.3 min on foot
 anchor library                at (   47.0,12.42,  -12.6)  reachable        120 m from the fryer, 1.4 min on foot
@@ -23,7 +23,7 @@ anchor rail_yard_gate         at ( -223.4, 0.15,  111.7)  reachable        229 m
 anchor dales_garage           at ( -205.7, 0.15,  107.3)  reachable        233 m from the fryer, 2.8 min on foot
 anchor bus_depot              at ( -211.0, 0.15,   60.3)  reachable        228 m from the fryer, 2.7 min on foot
 anchor bus                    at (   14.0,12.47,    2.7)  reachable         81 m from the fryer, 1.0 min on foot
-anchor bodega                 at (  -91.9, 6.35, -127.6)  reachable        209 m from the fryer, 2.5 min on foot
+anchor bodega                 at (  -85.8, 6.35, -128.8)  reachable        212 m from the fryer, 2.5 min on foot
 anchor mill_gate              at ( -325.6, 0.15,   -3.9)  reachable        311 m from the fryer, 3.7 min on foot
 anchor park                   at (    2.0,39.58,  225.0)  reachable        265 m from the fryer, 3.2 min on foot
 anchor flats_tyler            at (  -86.0,12.27,    9.1)  reachable         71 m from the fryer, 0.8 min on foot
@@ -166,9 +166,12 @@ anchor dales_garage_bay       at ( -211.4, 0.15,  109.1)  reachable        229 m
 anchor warehouse_inside       at ( -211.8, 0.15,  -70.8)  reachable        262 m from the fryer, 3.1 min on foot
 anchor breakroom_table        at ( -209.7, 0.15,  -72.7)  reachable        265 m from the fryer, 3.2 min on foot
 anchor breakroom_counter      at ( -208.0, 0.15,  -70.8)  reachable        266 m from the fryer, 3.2 min on foot
-anchor bodega_inside          at (  -89.1, 6.35, -127.6)  reachable        211 m from the fryer, 2.5 min on foot
-anchor bodega_counter         at (  -91.9, 6.35, -129.7)  reachable        210 m from the fryer, 2.5 min on foot
-anchor bodega_coolers         at (  -90.0, 6.35, -134.1)  reachable        215 m from the fryer, 2.6 min on foot
+anchor bodega_inside          at (  -89.1, 6.35, -127.6)  reachable        209 m from the fryer, 2.5 min on foot
+anchor bodega_coolers         at (  -88.2, 6.35, -131.6)  reachable        213 m from the fryer, 2.5 min on foot
+anchor bodega_stock           at (  -92.3, 6.35, -134.5)  reachable        217 m from the fryer, 2.6 min on foot
+anchor bodega_counter         at (  -87.8, 6.35, -128.8)  reachable        210 m from the fryer, 2.5 min on foot
+anchor bodega_homework        at (  -87.4, 6.35, -130.1)  reachable        212 m from the fryer, 2.5 min on foot
+anchor bodega_priya           at (  -85.8, 6.35, -129.9)  reachable        213 m from the fryer, 2.5 min on foot
 anchor park_gate              at (    2.0,31.92,  185.5)  reachable        225 m from the fryer, 2.7 min on foot
 anchor park_court             at (  -58.5,34.61,  203.0)  reachable        286 m from the fryer, 3.4 min on foot
 anchor park_bandstand         at (   28.0,40.26,  235.5)  reachable        282 m from the fryer, 3.4 min on foot
