@@ -37,7 +37,7 @@ namespace NovemberForever.Town
             {
                 float a = door - dw * 0.5f, b = door + dw * 0.5f, hw = p.Width * 0.5f;
                 if (_doorsOut != null) DoorLeaf(mb, new Vector3(door, fl, zf - Thick * 0.5f), 0f, dw - 0.02f, 2.2f, "door_house_" + (1 + Pick(door, p.Width, p.Depth, 2)));
-                _holes.Add(new Hole { A0 = a, A1 = b, Y0 = fl, Y1 = fl + 2.25f, Face = 'f', Inner = zf - Thick, Pic = zf - 0.02f, Window = false });
+                _holes.Add(new HomeHole { A0 = a, A1 = b, Y0 = fl, Y1 = fl + 2.25f, Face = 'f', Inner = zf - Thick, Pic = zf - 0.02f, Window = false });
                 mb.Box("trim_dark", new Vector3(-hw - 0.01f, fl - 0.02f, zf - 0.02f), new Vector3(a, fl + 0.04f, zf + 0.01f));
                 mb.Box("trim_dark", new Vector3(b, fl - 0.02f, zf - 0.02f), new Vector3(hw + 0.01f, fl + 0.04f, zf + 0.01f));
                 mb.Box("trim_dark", new Vector3(a, fl + 2.2f - 0.035f, zf - Thick + 0.02f), new Vector3(b, fl + 2.25f, zf - Thick + 0.06f));   // the stop it shuts against
@@ -78,14 +78,14 @@ namespace NovemberForever.Town
                     {
                         float cx = xi1 - w.Along;
                         Window(mb, k, cx, sill, top, w.W, zf, brick, trim, true);
-                        _holes.Add(new Hole { A0 = cx - w.W * 0.5f, A1 = cx + w.W * 0.5f, Y0 = sill, Y1 = top, Face = 'f', Inner = zf - Thick, Pic = zf - 0.02f, Window = true });
+                        _holes.Add(new HomeHole { A0 = cx - w.W * 0.5f, A1 = cx + w.W * 0.5f, Y0 = sill, Y1 = top, Face = 'f', Inner = zf - Thick, Pic = zf - 0.02f, Window = true });
                     }
                     else
                     {
                         bool plusX = w.Side == "left";                // the left as you face it from the street is the house's +x
                         float x = plusX ? hw : -hw, cz = zif - w.Along;
                         SideWindow(mb, k, x, plusX, cz, sill, top, w.W, brick, trim);
-                        _holes.Add(new Hole { A0 = cz - w.W * 0.5f, A1 = cz + w.W * 0.5f, Y0 = sill, Y1 = top, Face = plusX ? 'p' : 'm', Inner = plusX ? hw - Thick : -hw + Thick, Pic = plusX ? hw - 0.02f : -hw + 0.02f, Window = true });
+                        _holes.Add(new HomeHole { A0 = cz - w.W * 0.5f, A1 = cz + w.W * 0.5f, Y0 = sill, Y1 = top, Face = plusX ? 'p' : 'm', Inner = plusX ? hw - Thick : -hw + Thick, Pic = plusX ? hw - 0.02f : -hw + 0.02f, Window = true });
                     }
                 }
             }

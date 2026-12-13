@@ -15,20 +15,20 @@ namespace NovemberForever.Town
         /// Face: 'f' the front wall, 'b' the back wall, 'p' the +x side wall, 'm' the -x side. A0..A1 run along the wall in building space
         /// (x on the front, z on the sides); Inner is the wall's inside face and Pic where the window's inside goes.
         /// </summary>
-        struct Hole { public float A0, A1, Y0, Y1, Inner, Pic; public bool Window; public char Face; }
-        static readonly List<Hole> _holes = new List<Hole>();
+        struct HomeHole { public float A0, A1, Y0, Y1, Inner, Pic; public bool Window; public char Face; }
+        static readonly List<HomeHole> _holes = new List<HomeHole>();
         static bool _recordHoles;
 
         /// <summary>From Bay: an opening in a shop or walk-up front, whose wall runs from z 0 back to -Wall.</summary>
         static void RecordHole(float x0, float x1, float y0, float y1, bool window)
         {
-            if (_recordHoles) _holes.Add(new Hole { A0 = x0, A1 = x1, Y0 = y0, Y1 = y1, Window = window, Face = 'f', Inner = -Wall, Pic = -0.168f });
+            if (_recordHoles) _holes.Add(new HomeHole { A0 = x0, A1 = x1, Y0 = y0, Y1 = y1, Window = window, Face = 'f', Inner = -Wall, Pic = -0.168f });
         }
 
         /// <summary>The back door's opening, in the back wall whose inside face is at z = inner.</summary>
         static void RecordBackHole(float x0, float x1, float y0, float y1, float inner)
         {
-            if (_recordHoles) _holes.Add(new Hole { A0 = x0, A1 = x1, Y0 = y0, Y1 = y1, Window = false, Face = 'b', Inner = inner, Pic = inner });
+            if (_recordHoles) _holes.Add(new HomeHole { A0 = x0, A1 = x1, Y0 = y0, Y1 = y1, Window = false, Face = 'b', Inner = inner, Pic = inner });
         }
 
         /// <summary>Where the rooms of a home go in a building: its inside faces, floor heights and storeys.</summary>
@@ -399,7 +399,7 @@ namespace NovemberForever.Town
         }
 
         /// <summary>A window from inside: what you see through the glass, a sill, the reveal painted like the room.</summary>
-        static void InsideWindow(HomeBuild hb, HomeRoom r, Hole h)
+        static void InsideWindow(HomeBuild hb, HomeRoom r, HomeHole h)
         {
             var mb = hb.Mb;
             string pic = !string.IsNullOrEmpty(r.Window) ? r.Window : "home_pane_" + (1 + Pick(h.A0 + 0.3f, h.Y0, hb.Xi1, 5));
