@@ -1,0 +1,207 @@
+Town shots: built in 16303 ms, NavMesh 4174 ms, blocks 30
+Triangles: whole town 11032945 (all meshes, all LODs); LOD0 only 10536229
+  core_nw           194633  (2776 per 100 m2)
+  core_ne           193355  (2871 per 100 m2)
+  core_n2w          162468  (2473 per 100 m2)
+  core_n2e          195343  (2809 per 100 m2)
+  pilot             287234  (2885 per 100 m2)
+  library_block     241160  (2530 per 100 m2)
+  flats_w1          248247  (2709 per 100 m2)
+  flats_e1          210700  (2402 per 100 m2)
+  flats_w2          105962  (1273 per 100 m2)
+  flats_e2          183188  (2300 per 100 m2)
+  east_1            427375  (2891 per 100 m2)
+  east_2            447626  (3229 per 100 m2)
+  east_3            429377  (3215 per 100 m2)
+  orchard_low       164559  (2178 per 100 m2)
+  orchard_hill      877272  (2962 per 100 m2)
+  laurel_top         63422  (686 per 100 m2)
+  depot_north       771863  (1652 per 100 m2)
+  rail_1            226529  (1950 per 100 m2)
+  rail_2            436409  (2855 per 100 m2)
+  rail_3            265834  (2014 per 100 m2)
+  park_block        320333  (1364 per 100 m2)
+  loose_depot       569002  (1000 per 100 m2)
+  loose_edge        282414  (2570 per 100 m2)
+  loose_furnace          0  (0 per 100 m2)
+  loose_hill_lane      5293  (223 per 100 m2)
+  loose_lowell         277  (375 per 100 m2)
+  loose_mill_west     41476  (339 per 100 m2)
+  loose_orchard       3730  (1568 per 100 m2)
+  loose_ridge       746741  (2380 per 100 m2)
+  loose_tower_lane         0  (0 per 100 m2)
+  outside blocks   2434407  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
+Game hour: 16:30 on a weekday in November (the locals' schedules in Data/locals)
+People at 16:30: 16 locals out of doors, 26 indoors or out of town; extras from the households are listed at the end
+  alicia   walk  at park (parked by the park in the county car while the kids come out of school)
+  brooke   stand at bus_stop (on her father's rounds of Garrow and Pell Street, with a clipboard, a receipt book and a roll of tape)
+  deb      sit   at bench (a cigarette on the bench by the library, the one hour of the day that is hers)
+  devon    walk  at park (shooting around on the park court, losing to whoever is there)
+  evelyn   stand at harlan_house_door (home in Harlan House: soup, the radio, and the piano in the parlour)
+  hana     walk  at park (walking the park paths in the fog to wake up properly)
+  jo       stand at jo_home_door (at home on Court Street with Steve and the television, feet up, ringing Anna)
+  ken      walk  at park (a walk round Memorial Park and past the cemetery wall, the only daylight he gets)
+  luis     stand at flats_luis_door (in the yard behind the Pell Street walk-up with somebody's car on blocks and the radio on)
+  manny    stand at laundromat_door (at the Wash-O-Mat with two bin bags of basement blankets)
+  marcus   stand at hardware_door (at Kessler's Hardware buying parts for somebody else's problem)
+  ruth     stand at okafor_house_door (at home in the narrow house on Pell Street, with the radio and an audiobook, Nadia at work)
+  tyler    stand at bus_stop (hanging around the bus shelter, not waiting for a bus)
+  vic      stand at darrow_house_door (at home on the Ridge while Brooke is on the rent round, not going out)
+  walt     stand at flats_elena_door (at home with the scanner, the cards and the window over Pell Street)
+  wes      stand at laundromat_door (at the Wash-O-Mat with his one other set of clothes, sitting on the bench by the dryers for the heat)
+Town extent x -396.36..275.81, z -344.68..341; middle (-60.3, -1.8)
+town_air_from_south_west: from (-485.4, 46.0, -427.0) at (-60.3, 13.9, -1.8)
+town_air_from_south_east: from (364.8, 33.8, -427.0) at (-60.3, 13.9, -1.8)
+town_air_from_north: from (-60.3, 100.6, 511.0) at (-60.3, 13.9, -1.8)
+town_core_nw: on street mill
+town_core_nw: from (-52.0, 14.1, 5.8) at (-22.0, 14.9, 8.3)
+town_core_ne: on street mill, stepped back 3 m
+town_core_ne: from (48.9, 14.3, 7.1) at (81.9, 14.6, 9.6)  clearance, streetlight stands 6.1 m off in the middle of the frame: moved -1.4 m to the side
+town_core_n2w: on street linden
+town_core_n2w: from (-52.0, 31.0, 165.0) at (-22.0, 31.2, 162.5)
+town_core_n2e: on street linden
+town_core_n2e: from (58.0, 31.0, 165.0) at (88.0, 31.2, 162.5)
+town_pilot: on street garrow
+town_pilot: from (-99.3, 10.9, -60.8) at (-96.8, 10.0, -90.8)
+town_library_block: on street court
+town_library_block: from (7.0, 10.1, -60.0) at (9.5, 8.9, -90.0)
+town_flats_w1: on street garrow
+town_flats_w1: from (-99.3, 5.8, -174.8) at (-96.8, 5.0, -204.8)
+town_flats_e1: on street court
+town_flats_e1: from (7.0, 5.1, -174.0) at (9.5, 4.9, -204.0)
+town_flats_w2: on street furnace (fixed camera)
+town_flats_w2: from (-52.0, 1.7, -328.0) at (-52.0, 1.2, -290.0)
+town_flats_w2_over_the_fence: from (-52.0, 5.1, -331.0) at (-52.0, 0.1, -290.0)
+town_flats_e2: on street court
+town_flats_e2: from (7.0, 3.3, -280.0) at (9.5, 3.5, -310.0)
+town_east_1: on street pell
+town_east_1: from (104.8, 10.7, -60.3) at (107.3, 9.9, -90.3)  clearance, payphone stands 6.0 m off in the middle of the frame: moved 4.0 m to the side
+town_east_2: on street pell, stepped back 6 m
+town_east_2: from (108.8, 5.4, -172.0) at (111.3, 4.8, -208.0)
+town_east_3: on street pell, slid +3 m along the street clear of a parked car, stepped back 9 m
+town_east_3: from (108.8, 2.4, -278.0) at (111.3, 2.3, -317.0)
+town_orchard_low: on street mill_east
+town_orchard_low: from (147.8, 12.4, 1.4) at (177.8, 11.2, 3.9)  clearance, newspaper_box stands 5.1 m off in the middle of the frame: moved 4.0 m to the side and 1.5 m on
+town_orchard_hill: on street alder
+town_orchard_hill: from (108.8, 18.7, 80.0) at (111.3, 23.3, 110.0)
+town_laurel_top: on street ridge
+town_laurel_top: from (137.4, 45.5, 277.5) at (166.9, 43.9, 271.4)
+town_depot_north: on street garrow, stepped back 6 m
+town_depot_north: from (-110.1, 25.2, 131.1) at (-112.6, 30.7, 167.1)  clearance, newspaper_box stands 8.0 m off in the middle of the frame: moved -1.4 m to the side
+town_rail_1: on street mill_west by the crossing (fixed camera), stepped back 3 m
+town_rail_1: from (-254.7, 1.7, -5.0) at (-265.0, 1.2, -95.0)
+town_rail_2: on street depot (fixed camera), stepped back 6 m
+town_rail_2: from (-224.9, 1.7, -133.7) at (-266.7, 2.0, -214.0)  clearance, something within 4.5 m covers 14% of the middle of the frame: moved -0.7 m to the side and 1.5 m back
+town_rail_3: on street depot (fixed camera)
+town_rail_3: from (-257.0, 1.7, -248.0) at (-300.0, 2.0, -300.0)
+town_park_block: on street linden
+town_park_block: from (8.0, 32.2, 175.0) at (38.0, 33.0, 177.5)
+town_loose_depot: on street depot
+town_loose_depot: from (-220.8, 1.7, 79.9) at (-221.0, 2.2, 49.8)
+town_loose_edge: no street or alley along any side; not shot
+town_loose_furnace: on street furnace, stepped back 3 m
+town_loose_furnace: from (-251.9, 1.7, -289.7) at (-283.7, 2.2, -280.8)  clearance, pole stands 5.0 m off in the middle of the frame: moved 4.0 m to the side
+town_loose_hill_lane: on street hill_lane
+town_loose_hill_lane: from (253.3, 13.2, 79.1) at (255.7, 17.7, 109.1)
+town_loose_lowell: on street lowell
+town_loose_lowell: from (258.0, -3.8, -330.7) at (262.6, -3.6, -360.4)
+town_loose_mill_west: on street garrow
+town_loose_mill_west: from (-108.8, 13.3, 3.2) at (-111.3, 14.4, 33.2)
+town_loose_orchard: on street corbin_road
+town_loose_orchard: from (275.2, 8.8, 18.6) at (304.1, 9.8, 26.9)
+town_loose_ridge: on street ridge
+town_loose_ridge: from (218.1, 38.8, 260.4) at (246.8, 36.9, 251.2)
+town_loose_tower_lane: on street ridge
+town_loose_tower_lane: from (100.1, 46.8, 292.0) at (130.2, 47.4, 293.2)
+alley_core_nw: down lamplight_alley
+alley_core_nw: from (-94.0, 14.7, 37.5) at (-4.5, 15.9, 37.5)
+alley_core_ne: down kessler_alley
+alley_core_ne: from (12.5, 15.8, 37.5) at (98.0, 15.1, 37.5)
+alley_core_n2w: down cherry_alley
+alley_core_n2w: from (-94.0, 25.6, 129.0) at (-4.5, 26.5, 129.0)
+alley_core_n2e: down plum_alley
+alley_core_n2e: from (12.5, 26.3, 129.0) at (107.5, 25.9, 129.0)
+alley_pilot: down annex_alley
+alley_pilot: from (-94.0, 11.9, -37.0) at (-4.5, 11.8, -37.0)
+alley_library_block: down library_lane
+alley_library_block: from (53.0, 12.2, -28.0) at (53.0, 7.6, -114.0)
+alley_flats_w1: down coke_alley
+alley_flats_w1: from (-94.0, 5.6, -178.0) at (-4.5, 5.2, -178.0)
+alley_flats_e1: down slag_alley
+alley_flats_e1: from (12.5, 5.0, -175.0) at (98.0, 5.7, -175.0)
+alley_flats_w2: no alley inside the block; not shot
+alley_flats_e2: down ember_alley
+alley_flats_e2: from (12.5, 3.3, -283.0) at (98.0, 2.7, -283.0)
+alley_east_1: down turnpike_alley
+alley_east_1: from (114.0, 10.4, -69.5) at (232.8, 4.9, -64.1)
+alley_east_2: down tenth_alley, stepped back 3 m
+alley_east_2: from (111.0, 5.0, -182.8) at (240.5, -0.5, -180.1)
+alley_east_3: down eleventh_alley
+alley_east_3: from (114.0, 2.1, -287.7) at (247.3, -3.0, -284.1)
+alley_orchard_low: down halloran_alley
+alley_orchard_low: from (174.0, 11.6, 32.1) at (236.0, 9.3, 34.0)
+alley_orchard_hill: down orchard_lane
+alley_orchard_hill: from (164.0, 22.8, 124.4) at (214.0, 21.0, 130.0)
+alley_laurel_top: down laurel_lane
+alley_laurel_top: from (128.8, 41.1, 236.9) at (170.0, 39.6, 238.7)  clearance, the lens is inside sign_post: moved -0.7 m to the side
+alley_depot_north: down sexton_lane
+alley_depot_north: from (-144.2, 18.5, 160.0) at (-146.0, 21.3, 200.0)
+alley_rail_1: down cinder_lane_1
+alley_rail_1: from (-146.7, 6.9, -56.5) at (-146.7, 5.8, -112.1)  clearance, pole stands 9.0 m off in the middle of the frame: moved 0.7 m to the side and 1.5 m back
+alley_rail_2: down cinder_lane_2
+alley_rail_2: from (-146.0, 5.4, -123.3) at (-146.0, 2.8, -231.6)
+alley_rail_3: down cinder_lane_3
+alley_rail_3: from (-146.4, 2.4, -240.3) at (-150.0, 1.7, -320.4)
+alley_park_block: no alley inside the block; not shot
+alley_loose_depot: no alley inside the block; not shot
+alley_loose_edge: no alley inside the block; not shot
+alley_loose_furnace: no alley inside the block; not shot
+alley_loose_hill_lane: no alley inside the block; not shot
+alley_loose_lowell: no alley inside the block; not shot
+alley_loose_mill_west: no alley inside the block; not shot
+alley_loose_orchard: no alley inside the block; not shot
+alley_loose_ridge: no alley inside the block; not shot
+alley_loose_tower_lane: no alley inside the block; not shot
+outer_depot_road_south: Depot Road by the rail yard, looking south, stepped back 6 m
+outer_depot_road_south: from (-222.5, 1.7, 131.2) at (-213.8, 1.6, 60.3)  clearance, pole stands 8.3 m off in the middle of the frame: moved -2.2 m to the side
+outer_lowell_north: Lowell Street looking north
+outer_lowell_north: from (235.7, 1.0, -140.0) at (231.0, 7.5, -10.0)
+outer_ridge_church: Garrow Street looking up at the church across Ridge Avenue
+outer_ridge_church: from (-109.0, 40.7, 238.0) at (-104.5, 55.6, 283.0)
+outer_under_overpass: under the Route 9 overpass on Depot Road, stepped back 3 m
+outer_under_overpass: from (-221.2, 1.7, 173.6) at (-232.0, 6.0, 230.0)
+outer_garrow_south: Garrow Street's south end, looking at the tannery ruin
+outer_garrow_south: from (-109.0, 1.7, -300.0) at (-104.0, 8.8, -372.0)
+outer_court_south: Court Street's south end, looking at the waterworks
+outer_court_south: from (0.5, 2.8, -304.6) at (6.0, 3.1, -359.6)  clearance, sign_post stands 6.2 m off in the middle of the frame: moved -4.0 m to the side
+outer_pell_south: Pell Street's south end, looking at the salt shed
+outer_pell_south: from (98.5, 2.0, -318.0) at (110.0, 3.5, -392.0)
+outer_substation: the substation by the papermill
+outer_substation: from (-308.0, 1.7, -112.0) at (-332.0, 3.0, -131.0)
+outer_east_fields: the fields east of Lowell Street
+outer_east_fields: from (242.4, 0.5, -148.7) at (330.4, -1.6, -173.7)  clearance, streetlight stands 3.9 m off in the side of the frame: moved -1.4 m to the side
+outer_mill_street_west: Mill Street looking west from the Lamplight at the mill stack
+outer_mill_street_west: from (-42.0, 14.1, 4.5) at (-258.0, 9.0, -2.0)
+outer_garrow_north_spire: Garrow Street looking north to St. Brigid's spire
+outer_garrow_north_spire: from (-105.6, 7.0, -148.5) at (-103.6, 67.6, 301.5)  clearance, pole stands 5.3 m off in the middle of the frame: moved 1.4 m to the side and 1.5 m on
+alley_kessler_closed_end: Kessler Alley looking east at its fenced end
+alley_kessler_closed_end: from (72.0, 15.3, 37.5) at (97.0, 14.4, 38.4)
+close_hipped_east_2: the hipped foursquare at (163.4, -134.0), stepped back 6 m
+close_hipped_east_2: from (156.6, 6.3, -123.6) at (165.6, 6.3, -136.8)
+close_hipped_flats_e1: the hipped foursquare at (47.3, -223.2)
+close_hipped_flats_e1: from (56.3, 3.7, -239.2) at (45.3, 5.8, -220.2)
+close_farm_fence_1: the farm wire fence of east_fields at (255.0, 2.8)
+close_farm_fence_1: from (261.6, 7.9, 0.6) at (241.3, 7.1, 0.1)
+close_farm_fence_2: the farm wire fence of east_fields at (420.4, 33.0)
+close_farm_fence_2: from (425.7, 8.6, 37.4) at (406.6, 7.8, 30.5)
+Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 2.97 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
+  extra    walk  at lot_283 (yard foreman, fishes; in the house since 1963), in andre's body
+  extra    walk  at lot_315 (Tara and Josh Plesko, renting; both drive forty mi), in arnie's body
+  extra    walk  at lot_439 (yard foreman; in the house since 1958), in brandon's body
+  extra    walk  at lot_028 (rented by the week; between jobs since the plant i), in chloe's body
+  extra    walk  at lot_064 (gone to seed: one old person in six bedrooms; in t), in cody's body
+  extra    walk  at lot_362 (corner shop, shut; a faded bread sign), in dale's body
+  extra    walk  at lot_016 (freight shed hand and family; came in 2007), in dani's body
+  extra    walk  at lot_232 (railway pensioner; born in the cottage next door), in dot's body
+  extra    walk  at lot_410 (young family, renting; the landlord is Vic Darrow), in ed's body
+  extra    walk  at lot_195 (young family, renting; a motorcycle under a tarp s), in elena's body
