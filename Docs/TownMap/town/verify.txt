@@ -1,167 +1,167 @@
-Town verify: built in 10109 ms
-Meshes: 2387, triangles: 9434235
-NavMesh built in 3353 ms. Anchors: 198
+Town verify: built in 10037 ms
+Meshes: 2403, triangles: 9460874
+NavMesh built in 3315 ms. Anchors: 198
 anchor diner                  at (  -35.6,12.62,   15.5)  ok
-anchor diner_door             at (  -42.0,12.62,    6.5)  reachable         25 m from the fryer, 0.3 min on foot
-anchor library                at (   47.0,12.42,  -12.6)  reachable        119 m from the fryer, 1.4 min on foot
-anchor library_door           at (   44.0,11.97,   -6.5)  reachable        112 m from the fryer, 1.3 min on foot
-anchor bench                  at (   57.0,11.97,   -6.4)  reachable        125 m from the fryer, 1.5 min on foot
-anchor bus_stop               at (   16.6,12.73,    4.7)  reachable         85 m from the fryer, 1.0 min on foot
-anchor laundromat_door        at (  -15.5,12.79,    6.5)  reachable         52 m from the fryer, 0.6 min on foot
-anchor flats_tyler_door       at (  -86.0,12.25,    6.5)  reachable         68 m from the fryer, 0.8 min on foot
-anchor flats_elena_door       at (   84.0,11.84,   -6.5)  reachable        152 m from the fryer, 1.8 min on foot
-anchor player_home_door       at (   -9.8,12.79,    6.5)  reachable         57 m from the fryer, 0.7 min on foot
-anchor player_spawn           at (   -9.8,12.79,    6.2)  reachable         57 m from the fryer, 0.7 min on foot
-anchor library_table          at (   39.3,12.42,  -16.7)  reachable        124 m from the fryer, 1.5 min on foot
-anchor library_table_b        at (   40.1,12.42,  -16.7)  reachable        124 m from the fryer, 1.5 min on foot
-anchor rick_home_door         at (  -35.5,12.62,    6.5)  reachable         31 m from the fryer, 0.4 min on foot
-anchor hardware_back          at (   39.6,12.78,   17.9)  reachable        122 m from the fryer, 1.5 min on foot
-anchor bar                    at ( -190.5, 0.18,   12.5)  reachable        192 m from the fryer, 2.3 min on foot
-anchor bar_door               at ( -197.0, 0.18,    5.5)  reachable        180 m from the fryer, 2.1 min on foot
-anchor rail_yard              at ( -230.3, 0.15,  112.0)  PathPartial      258 m from the fryer, 3.1 min on foot
-anchor rail_yard_gate         at ( -223.4, 0.15,  111.7)  reachable        257 m from the fryer, 3.1 min on foot
-anchor dales_garage           at ( -205.7, 0.15,  107.3)  PathPartial      249 m from the fryer, 3.0 min on foot
-anchor bus_depot              at ( -211.0, 0.15,   60.3)  reachable        247 m from the fryer, 2.9 min on foot
-anchor bus                    at (   14.0,12.47,    2.7)  reachable         81 m from the fryer, 1.0 min on foot
-anchor bodega                 at (  -91.9, 6.35, -127.6)  reachable        218 m from the fryer, 2.6 min on foot
-anchor mill_gate              at ( -326.8, 0.15,   -4.1)  NOT ON NAVMESH, nearest at (-326.11, 0.17, -3.97)
-anchor park                   at (    2.0,38.88,  221.3)  PathPartial      234 m from the fryer, 2.8 min on foot
-anchor flats_tyler            at (  -86.0,12.25,    6.5)  reachable         68 m from the fryer, 0.8 min on foot
-anchor laundromat             at (  -15.0,12.79,   10.7)  reachable         55 m from the fryer, 0.7 min on foot
-anchor hardware               at (   36.1,12.78,   10.9)  reachable        116 m from the fryer, 1.4 min on foot
-anchor hardware_door          at (   41.1,12.78,    6.5)  reachable        108 m from the fryer, 1.3 min on foot
-anchor flats_chloe_door       at (   36.0,12.78,    6.5)  reachable        103 m from the fryer, 1.2 min on foot
-anchor sam_house              at (   62.0,12.64,    6.5)  reachable        129 m from the fryer, 1.5 min on foot
-anchor sam_house_door         at (   62.0,12.64,    6.5)  reachable        129 m from the fryer, 1.5 min on foot
-anchor sam_home_door          at (   62.0,12.64,    6.5)  reachable        129 m from the fryer, 1.5 min on foot
-anchor annex                  at (  -32.0,11.94,  -13.2)  reachable         62 m from the fryer, 0.7 min on foot
-anchor annex_door             at (  -30.0,11.94,   -6.5)  reachable         45 m from the fryer, 0.5 min on foot
-anchor savings_loan           at (   20.9,12.05,   -6.5)  reachable         89 m from the fryer, 1.1 min on foot
-anchor savings_loan_door      at (   20.9,12.05,   -6.5)  reachable         89 m from the fryer, 1.1 min on foot
-anchor savings_and_loan       at (   20.9,12.05,   -6.5)  reachable         89 m from the fryer, 1.1 min on foot
-anchor flats_elena            at (   84.0,11.84,   -6.5)  reachable        152 m from the fryer, 1.8 min on foot
-anchor rialto                 at ( -129.1, 9.28,   -5.5)  reachable        112 m from the fryer, 1.3 min on foot
-anchor rialto_door            at ( -129.1, 9.28,   -5.5)  reachable        112 m from the fryer, 1.3 min on foot
-anchor ames_house             at (   99.0,10.73,  -28.0)  reachable        187 m from the fryer, 2.2 min on foot
-anchor ames_house_door        at (   99.0,10.73,  -28.0)  reachable        187 m from the fryer, 2.2 min on foot
-anchor kessler_house          at (   99.0, 9.55,  -52.0)  reachable        211 m from the fryer, 2.5 min on foot
-anchor kessler_house_door     at (   99.0, 9.55,  -52.0)  reachable        211 m from the fryer, 2.5 min on foot
-anchor okafor_house           at (  109.0,11.02,  -22.0)  reachable        184 m from the fryer, 2.2 min on foot
-anchor okafor_house_door      at (  109.0,11.02,  -22.0)  reachable        184 m from the fryer, 2.2 min on foot
-anchor dani_flat              at (  130.0,11.77,    5.5)  reachable        198 m from the fryer, 2.4 min on foot
-anchor dani_flat_door         at (  130.0,11.77,    5.5)  reachable        198 m from the fryer, 2.4 min on foot
-anchor flats_dani_door        at (  130.0,11.77,    5.5)  reachable        198 m from the fryer, 2.4 min on foot
-anchor marcus_duplex          at ( -236.0, 0.15,   -5.5)  reachable        219 m from the fryer, 2.6 min on foot
-anchor marcus_duplex_door     at ( -236.0, 0.15,   -5.5)  reachable        219 m from the fryer, 2.6 min on foot
-anchor flats_marcus_door      at ( -236.0, 0.15,   -5.5)  reachable        219 m from the fryer, 2.6 min on foot
-anchor level_crossing         at ( -258.0, 0.15,    5.5)  reachable        241 m from the fryer, 2.9 min on foot
-anchor bus_depot_door         at ( -211.0, 0.15,   60.3)  reachable        247 m from the fryer, 2.9 min on foot
-anchor dales_garage_door      at ( -215.2, 0.15,  113.2)  reachable        256 m from the fryer, 3.0 min on foot
-anchor warehouse              at ( -209.3, 0.15,  -69.5)  reachable        266 m from the fryer, 3.2 min on foot
-anchor warehouse_door         at ( -214.4, 0.15,  -70.5)  reachable        262 m from the fryer, 3.1 min on foot
-anchor breakroom              at ( -214.4, 0.15,  -70.5)  reachable        262 m from the fryer, 3.1 min on foot
-anchor footbridge             at ( -229.1, 0.15, -119.4)  reachable        311 m from the fryer, 3.7 min on foot
-anchor salvage_gate           at ( -270.5, 0.15, -278.7)  reachable        479 m from the fryer, 5.7 min on foot
-anchor stop_depot             at ( -218.8, 0.15,  -12.2)  reachable        204 m from the fryer, 2.4 min on foot
-anchor bodega_door            at (  -89.1, 6.35, -125.0)  reachable        206 m from the fryer, 2.5 min on foot
-anchor gill_home_door         at (  -94.5, 6.35, -125.0)  reachable        203 m from the fryer, 2.4 min on foot
-anchor school                 at (  -51.1, 2.08, -235.0)  reachable        333 m from the fryer, 4.0 min on foot
-anchor school_door            at (  -51.1, 2.08, -235.0)  reachable        333 m from the fryer, 4.0 min on foot
-anchor stop_school            at (  -77.4, 1.93, -234.2)  reachable        326 m from the fryer, 3.9 min on foot
-anchor stop_pell              at (  122.9, 1.45, -241.0)  reachable        395 m from the fryer, 4.7 min on foot
-anchor stop_park              at (   22.6,30.54,  174.2)  reachable        240 m from the fryer, 2.9 min on foot
-anchor church                 at ( -105.0,44.44,  280.6)  reachable        357 m from the fryer, 4.2 min on foot
-anchor church_door            at ( -105.0,44.44,  280.6)  reachable        357 m from the fryer, 4.2 min on foot
-anchor rectory                at (  -85.1,44.88,  284.6)  reachable        366 m from the fryer, 4.4 min on foot
-anchor rectory_door           at (  -85.1,44.88,  284.6)  reachable        366 m from the fryer, 4.4 min on foot
-anchor ishida_house           at (   40.2,44.76,  295.1)  reachable        488 m from the fryer, 5.8 min on foot
-anchor ishida_house_door      at (   40.2,44.76,  295.1)  reachable        488 m from the fryer, 5.8 min on foot
-anchor jo_home                at (    7.5, 7.38,  -80.0)  reachable        138 m from the fryer, 1.6 min on foot
-anchor jo_home_door           at (    7.5, 7.38,  -80.0)  reachable        138 m from the fryer, 1.6 min on foot
-anchor tran_house             at (    7.5, 9.87,  -40.0)  reachable        100 m from the fryer, 1.2 min on foot
-anchor tran_house_door        at (    7.5, 9.87,  -40.0)  reachable        100 m from the fryer, 1.2 min on foot
-anchor darrow_rental          at (  -99.0, 4.45, -170.0)  reachable        248 m from the fryer, 3.0 min on foot
-anchor darrow_rental_door     at (  -99.0, 4.45, -170.0)  reachable        248 m from the fryer, 3.0 min on foot
-anchor flats_hana_door        at (  -99.0, 4.45, -170.0)  reachable        248 m from the fryer, 3.0 min on foot
-anchor darrow_house           at (  150.6,44.14,  286.5)  reachable        448 m from the fryer, 5.3 min on foot
-anchor darrow_house_door      at (  150.6,44.14,  286.5)  reachable        448 m from the fryer, 5.3 min on foot
-anchor ridge_lookout          at (  198.8,38.94,  264.4)  reachable        466 m from the fryer, 5.5 min on foot
-anchor last_streetlight       at (  296.5, 7.12,   16.6)  reachable        365 m from the fryer, 4.3 min on foot
-anchor pruitt_house           at ( -258.3, 0.15, -267.2)  reachable        463 m from the fryer, 5.5 min on foot
-anchor pruitt_house_door      at ( -258.3, 0.15, -267.2)  reachable        463 m from the fryer, 5.5 min on foot
-anchor harlan_house           at (   74.3,45.01,  293.6)  reachable        484 m from the fryer, 5.8 min on foot
-anchor harlan_house_door      at (   74.3,45.01,  293.6)  reachable        484 m from the fryer, 5.8 min on foot
-anchor pike_house             at (  169.7,-0.54, -228.9)  reachable        433 m from the fryer, 5.2 min on foot
-anchor pike_house_door        at (  169.7,-0.54, -228.9)  reachable        433 m from the fryer, 5.2 min on foot
-anchor overpass               at ( -221.2, 0.15,  176.6)  reachable        320 m from the fryer, 3.8 min on foot
-anchor novak_house            at (   60.0,29.39,  164.5)  reachable        274 m from the fryer, 3.3 min on foot
-anchor novak_house_door       at (   60.0,29.39,  164.5)  reachable        274 m from the fryer, 3.3 min on foot
-anchor greene_house           at (   50.0, 5.37, -125.0)  reachable        217 m from the fryer, 2.6 min on foot
-anchor greene_house_door      at (   50.0, 5.37, -125.0)  reachable        217 m from the fryer, 2.6 min on foot
-anchor halloran               at (  142.1,11.25,    5.5)  reachable        210 m from the fryer, 2.5 min on foot
-anchor halloran_door          at (  142.1,11.25,    5.5)  reachable        210 m from the fryer, 2.5 min on foot
-anchor vang_flat              at (    7.5, 4.39, -145.0)  reachable        205 m from the fryer, 2.4 min on foot
-anchor vang_flat_door         at (    7.5, 4.39, -145.0)  reachable        205 m from the fryer, 2.4 min on foot
-anchor deputy_house           at (    7.5, 3.25, -185.0)  reachable        248 m from the fryer, 3.0 min on foot
-anchor deputy_house_door      at (    7.5, 3.25, -185.0)  reachable        248 m from the fryer, 3.0 min on foot
-anchor pell_walkup            at (   99.0, 7.71,  -90.0)  reachable        250 m from the fryer, 3.0 min on foot
-anchor pell_walkup_door       at (   99.0, 7.71,  -90.0)  reachable        250 m from the fryer, 3.0 min on foot
-anchor flats_luis_door        at (   99.0, 7.71,  -90.0)  reachable        250 m from the fryer, 3.0 min on foot
-anchor finch_house            at (  -50.0,29.40,  164.5)  reachable        270 m from the fryer, 3.2 min on foot
-anchor finch_house_door       at (  -50.0,29.40,  164.5)  reachable        270 m from the fryer, 3.2 min on foot
-anchor hanrahan_house         at (  139.7, 1.14, -230.7)  reachable        405 m from the fryer, 4.8 min on foot
-anchor hanrahan_house_door    at (  139.7, 1.14, -230.7)  reachable        405 m from the fryer, 4.8 min on foot
-anchor annex_car_park         at (  -45.8,11.73,   -9.5)  reachable         41 m from the fryer, 0.5 min on foot
-anchor corbin_falls           at (  292.3, 7.33,   18.5)  reachable        361 m from the fryer, 4.3 min on foot
+anchor diner_door             at (  -42.0,12.62,    6.5)  PathPartial       23 m from the fryer, 0.3 min on foot
+anchor library                at (   47.0,12.42,  -12.6)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor library_door           at (   44.0,11.97,   -6.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor bench                  at (   57.0,11.97,   -6.4)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor bus_stop               at (   16.6,12.73,    4.7)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor laundromat_door        at (  -15.5,12.79,    6.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor flats_tyler_door       at (  -86.0,12.25,    6.5)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor flats_elena_door       at (   84.0,11.84,   -6.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor player_home_door       at (   -9.8,12.79,    6.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor player_spawn           at (   -9.8,12.79,    6.2)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor library_table          at (   39.3,12.42,  -16.7)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor library_table_b        at (   40.1,12.42,  -16.7)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor rick_home_door         at (  -35.5,12.62,    6.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor hardware_back          at (   39.6,12.78,   17.9)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor bar                    at ( -190.5, 0.18,   12.5)  PathPartial       17 m from the fryer, 0.2 min on foot
+anchor bar_door               at ( -197.0, 0.18,    5.5)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor rail_yard              at ( -230.3, 0.15,  115.5)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor rail_yard_gate         at ( -223.4, 0.15,  111.7)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor dales_garage           at ( -205.7, 0.15,  107.3)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor bus_depot              at ( -211.0, 0.15,   60.3)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor bus                    at (   14.0,12.47,    2.7)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor bodega                 at (  -91.9, 6.35, -127.6)  PathPartial       20 m from the fryer, 0.2 min on foot
+anchor mill_gate              at ( -325.6, 0.15,   -3.9)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor park                   at (    2.0,39.58,  225.0)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor flats_tyler            at (  -86.0,12.25,    6.5)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor laundromat             at (  -15.0,12.79,   10.7)  PathPartial       31 m from the fryer, 0.4 min on foot
+anchor hardware               at (   36.1,12.78,   10.9)  PathPartial       31 m from the fryer, 0.4 min on foot
+anchor hardware_door          at (   41.1,12.78,    6.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor flats_chloe_door       at (   36.0,12.78,    6.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor sam_house              at (   62.0,12.64,    6.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor sam_house_door         at (   62.0,12.64,    6.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor sam_home_door          at (   62.0,12.64,    6.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor annex                  at (  -32.0,11.94,  -13.2)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor annex_door             at (  -30.0,11.94,   -6.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor savings_loan           at (   20.9,12.05,   -6.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor savings_loan_door      at (   20.9,12.05,   -6.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor savings_and_loan       at (   20.9,12.05,   -6.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor flats_elena            at (   84.0,11.84,   -6.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor rialto                 at ( -129.1, 9.28,   -5.5)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor rialto_door            at ( -129.1, 9.28,   -5.5)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor ames_house             at (   99.0,10.73,  -28.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor ames_house_door        at (   99.0,10.73,  -28.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor kessler_house          at (   99.0, 9.55,  -52.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor kessler_house_door     at (   99.0, 9.55,  -52.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor okafor_house           at (  109.0,11.02,  -22.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor okafor_house_door      at (  109.0,11.02,  -22.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor dani_flat              at (  130.0,11.77,    5.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor dani_flat_door         at (  130.0,11.77,    5.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor flats_dani_door        at (  130.0,11.77,    5.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor marcus_duplex          at ( -236.0, 0.15,   -5.5)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor marcus_duplex_door     at ( -236.0, 0.15,   -5.5)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor flats_marcus_door      at ( -236.0, 0.15,   -5.5)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor level_crossing         at ( -258.0, 0.15,    5.5)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor bus_depot_door         at ( -211.0, 0.15,   60.3)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor dales_garage_door      at ( -215.2, 0.15,  113.2)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor warehouse              at ( -209.3, 0.15,  -69.5)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor warehouse_door         at ( -214.4, 0.15,  -70.5)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor breakroom              at ( -214.4, 0.15,  -70.5)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor footbridge             at ( -229.1, 0.15, -119.4)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor salvage_gate           at ( -270.5, 0.15, -278.7)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor stop_depot             at ( -218.8, 0.15,  -12.2)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor bodega_door            at (  -89.1, 6.35, -125.0)  PathPartial       20 m from the fryer, 0.2 min on foot
+anchor gill_home_door         at (  -94.5, 6.35, -125.0)  PathPartial       20 m from the fryer, 0.2 min on foot
+anchor school                 at (  -51.1, 2.08, -235.0)  PathPartial       23 m from the fryer, 0.3 min on foot
+anchor school_door            at (  -51.1, 2.08, -235.0)  PathPartial       23 m from the fryer, 0.3 min on foot
+anchor stop_school            at (  -77.4, 1.93, -234.2)  PathPartial       20 m from the fryer, 0.2 min on foot
+anchor stop_pell              at (  122.9, 1.45, -241.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor stop_park              at (   22.6,30.54,  174.2)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor church                 at ( -105.0,44.44,  280.6)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor church_door            at ( -105.0,44.44,  280.6)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor rectory                at (  -85.1,44.88,  284.6)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor rectory_door           at (  -85.1,44.88,  284.6)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor ishida_house           at (   40.2,44.76,  295.1)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor ishida_house_door      at (   40.2,44.76,  295.1)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor jo_home                at (    7.5, 7.38,  -80.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor jo_home_door           at (    7.5, 7.38,  -80.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor tran_house             at (    7.5, 9.87,  -40.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor tran_house_door        at (    7.5, 9.87,  -40.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor darrow_rental          at (  -99.0, 4.45, -170.0)  PathPartial       20 m from the fryer, 0.2 min on foot
+anchor darrow_rental_door     at (  -99.0, 4.45, -170.0)  PathPartial       20 m from the fryer, 0.2 min on foot
+anchor flats_hana_door        at (  -99.0, 4.45, -170.0)  PathPartial       20 m from the fryer, 0.2 min on foot
+anchor darrow_house           at (  150.6,44.14,  286.5)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor darrow_house_door      at (  150.6,44.14,  286.5)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor ridge_lookout          at (  198.8,38.94,  264.4)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor last_streetlight       at (  296.5, 7.12,   16.6)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor pruitt_house           at ( -258.3, 0.15, -267.2)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor pruitt_house_door      at ( -258.3, 0.15, -267.2)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor harlan_house           at (   74.3,45.01,  293.6)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor harlan_house_door      at (   74.3,45.01,  293.6)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor pike_house             at (  169.7,-0.54, -228.9)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor pike_house_door        at (  169.7,-0.54, -228.9)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor overpass               at ( -221.2, 0.15,  176.6)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor novak_house            at (   60.0,29.39,  164.5)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor novak_house_door       at (   60.0,29.39,  164.5)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor greene_house           at (   50.0, 5.37, -125.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor greene_house_door      at (   50.0, 5.37, -125.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor halloran               at (  142.1,11.25,    5.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor halloran_door          at (  142.1,11.25,    5.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor vang_flat              at (    7.5, 4.39, -145.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor vang_flat_door         at (    7.5, 4.39, -145.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor deputy_house           at (    7.5, 3.25, -185.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor deputy_house_door      at (    7.5, 3.25, -185.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor pell_walkup            at (   99.0, 7.71,  -90.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor pell_walkup_door       at (   99.0, 7.71,  -90.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor flats_luis_door        at (   99.0, 7.71,  -90.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor finch_house            at (  -50.0,29.40,  164.5)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor finch_house_door       at (  -50.0,29.40,  164.5)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor hanrahan_house         at (  139.7, 1.14, -230.7)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor hanrahan_house_door    at (  139.7, 1.14, -230.7)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor annex_car_park         at (  -45.8,11.73,   -9.5)  PathPartial       22 m from the fryer, 0.3 min on foot
+anchor corbin_falls           at (  292.3, 7.33,   18.5)  PathPartial        1 m from the fryer, 0.0 min on foot
 anchor birchwood              at (  897.0, 0.15,   22.5)  ok
 anchor busroom                at (  900.5, 0.15, -400.0)  ok
 anchor diner_inside           at (  -42.0,12.62,    9.1)  reachable         23 m from the fryer, 0.3 min on foot
 anchor diner_kitchen          at (  -35.6,12.62,   15.5)  reachable          0 m from the fryer, 0.0 min on foot
 anchor diner_counter          at (  -41.2,12.62,   11.2)  reachable         23 m from the fryer, 0.3 min on foot
 anchor diner_behind_counter   at (  -41.2,12.62,   13.5)  reachable         22 m from the fryer, 0.3 min on foot
-anchor laundromat_inside      at (  -15.5,12.79,    9.1)  reachable         53 m from the fryer, 0.6 min on foot
-anchor laundromat_machines    at (   -9.8,12.79,   14.3)  reachable         61 m from the fryer, 0.7 min on foot
-anchor laundromat_table       at (  -12.6,12.79,   12.6)  reachable         59 m from the fryer, 0.7 min on foot
-anchor laundromat_chairs      at (  -18.4,12.79,   11.9)  reachable         57 m from the fryer, 0.7 min on foot
-anchor hardware_inside        at (   41.1,12.78,    9.1)  reachable        110 m from the fryer, 1.3 min on foot
-anchor hardware_counter       at (   38.3,12.78,   10.9)  reachable        113 m from the fryer, 1.3 min on foot
-anchor annex_inside           at (  -30.0,11.94,   -9.1)  reachable         47 m from the fryer, 0.6 min on foot
-anchor clinic                 at (  -25.2,11.94,  -17.3)  reachable         62 m from the fryer, 0.7 min on foot
-anchor clinic_patient         at (  -22.9,11.94,  -17.1)  reachable         61 m from the fryer, 0.7 min on foot
-anchor clinic_door            at (  -22.0,11.94,  -10.2)  reachable         53 m from the fryer, 0.6 min on foot
-anchor annex_counter          at (  -32.0,11.94,  -11.0)  reachable         50 m from the fryer, 0.6 min on foot
-anchor annex_waiting          at (  -33.6,11.94,   -9.1)  reachable         50 m from the fryer, 0.6 min on foot
-anchor library_inside         at (   44.0,12.42,   -9.1)  reachable        114 m from the fryer, 1.4 min on foot
-anchor library_desk           at (   47.0,12.42,  -12.6)  reachable        119 m from the fryer, 1.4 min on foot
-anchor library_desk_front     at (   47.0,12.42,  -10.5)  reachable        117 m from the fryer, 1.4 min on foot
-anchor bar_inside             at ( -197.0, 0.18,    8.1)  reachable        183 m from the fryer, 2.2 min on foot
-anchor bar_counter            at ( -193.1, 0.18,   12.5)  reachable        189 m from the fryer, 2.2 min on foot
-anchor bar_stool              at ( -193.0, 0.18,   15.3)  reachable        191 m from the fryer, 2.3 min on foot
-anchor bar_pool               at ( -199.5, 0.18,   15.3)  reachable        190 m from the fryer, 2.3 min on foot
-anchor bar_booth              at ( -194.1, 0.18,    8.7)  reachable        186 m from the fryer, 2.2 min on foot
-anchor dales_garage_inside    at ( -212.6, 0.15,  113.4)  PathPartial      257 m from the fryer, 3.1 min on foot
-anchor dales_garage_office    at ( -211.6, 0.15,  121.9)  PathPartial      267 m from the fryer, 3.2 min on foot
-anchor dales_garage_bay       at ( -211.4, 0.15,  109.1)  PathPartial      249 m from the fryer, 3.0 min on foot
-anchor warehouse_inside       at ( -211.8, 0.15,  -70.8)  reachable        264 m from the fryer, 3.1 min on foot
-anchor breakroom_table        at ( -209.7, 0.15,  -72.7)  reachable        267 m from the fryer, 3.2 min on foot
-anchor breakroom_counter      at ( -208.0, 0.15,  -70.8)  reachable        268 m from the fryer, 3.2 min on foot
-anchor bodega_inside          at (  -89.1, 6.35, -127.6)  reachable        209 m from the fryer, 2.5 min on foot
-anchor bodega_counter         at (  -91.9, 6.35, -129.7)  reachable        213 m from the fryer, 2.5 min on foot
-anchor bodega_coolers         at (  -90.0, 6.35, -134.1)  reachable        218 m from the fryer, 2.6 min on foot
-anchor park_gate              at (    2.0,31.00,  178.0)  PathPartial      234 m from the fryer, 2.8 min on foot
-anchor park_court             at (  -58.5,34.61,  203.0)  PathPartial      281 m from the fryer, 3.3 min on foot
-anchor park_bandstand         at (   28.0,39.82,  231.8)  PathPartial      473 m from the fryer, 5.6 min on foot
-anchor park_bench             at (    3.1,33.97,  198.5)  PathPartial      235 m from the fryer, 2.8 min on foot
-anchor cemetery               at (  -35.0,46.80,  341.6)  PathPartial      419 m from the fryer, 5.0 min on foot
-anchor cemetery_memorial      at (    5.0,47.38,  363.6)  PathPartial      460 m from the fryer, 5.5 min on foot
-anchor back_lot               at (  -94.0,12.73,   26.3)  PathPartial       99 m from the fryer, 1.2 min on foot
-anchor end_mill_west          at ( -324.0, 0.00,   -9.2)  reachable        307 m from the fryer, 3.7 min on foot
-anchor exit_corbin_road       at (  378.0, 7.34,   33.7)  reachable        448 m from the fryer, 5.3 min on foot
-anchor end_lowell             at (  253.9,-5.62, -336.0)  reachable        613 m from the fryer, 7.3 min on foot
-anchor exit_depot             at ( -235.7, 0.00,  250.0)  reachable        395 m from the fryer, 4.7 min on foot
-anchor end_depot              at ( -269.4, 0.00, -290.1)  reachable        488 m from the fryer, 5.8 min on foot
-anchor end_ridge              at ( -158.1,16.11,  258.7)  reachable        401 m from the fryer, 4.8 min on foot
-anchor end_tower_lane         at (  105.7,46.31,  324.0)  reachable        490 m from the fryer, 5.8 min on foot
+anchor laundromat_inside      at (  -15.5,12.79,    9.1)  PathPartial       29 m from the fryer, 0.3 min on foot
+anchor laundromat_machines    at (   -9.8,12.79,   14.3)  PathPartial       28 m from the fryer, 0.3 min on foot
+anchor laundromat_table       at (  -12.6,12.79,   12.6)  PathPartial       29 m from the fryer, 0.3 min on foot
+anchor laundromat_chairs      at (  -18.4,12.79,   11.9)  PathPartial       29 m from the fryer, 0.4 min on foot
+anchor hardware_inside        at (   41.1,12.78,    9.1)  PathPartial       32 m from the fryer, 0.4 min on foot
+anchor hardware_counter       at (   38.3,12.78,   10.9)  PathPartial       31 m from the fryer, 0.4 min on foot
+anchor annex_inside           at (  -30.0,11.94,   -9.1)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor clinic                 at (  -25.2,11.94,  -17.3)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor clinic_patient         at (  -22.9,11.94,  -17.1)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor clinic_door            at (  -22.0,11.94,  -10.2)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor annex_counter          at (  -32.0,11.94,  -11.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor annex_waiting          at (  -33.6,11.94,   -9.1)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor library_inside         at (   44.0,12.42,   -9.1)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor library_desk           at (   47.0,12.42,  -12.6)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor library_desk_front     at (   47.0,12.42,  -10.5)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor bar_inside             at ( -197.0, 0.18,    8.1)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor bar_counter            at ( -193.1, 0.18,   12.5)  PathPartial       15 m from the fryer, 0.2 min on foot
+anchor bar_stool              at ( -193.0, 0.18,   15.3)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor bar_pool               at ( -199.5, 0.18,   15.3)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor bar_booth              at ( -194.1, 0.18,    8.7)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor dales_garage_inside    at ( -212.6, 0.15,  113.4)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor dales_garage_office    at ( -211.6, 0.15,  121.9)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor dales_garage_bay       at ( -211.4, 0.15,  109.1)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor warehouse_inside       at ( -211.8, 0.15,  -70.8)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor breakroom_table        at ( -209.7, 0.15,  -72.7)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor breakroom_counter      at ( -208.0, 0.15,  -70.8)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor bodega_inside          at (  -89.1, 6.35, -127.6)  PathPartial       20 m from the fryer, 0.2 min on foot
+anchor bodega_counter         at (  -91.9, 6.35, -129.7)  PathPartial       20 m from the fryer, 0.2 min on foot
+anchor bodega_coolers         at (  -90.0, 6.35, -134.1)  PathPartial       20 m from the fryer, 0.2 min on foot
+anchor park_gate              at (    2.0,31.92,  185.5)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor park_court             at (  -58.5,34.61,  203.0)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor park_bandstand         at (   28.0,40.26,  235.5)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor park_bench             at (    3.1,35.57,  206.0)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor cemetery               at (  -35.0,46.80,  341.6)  PathPartial       13 m from the fryer, 0.2 min on foot
+anchor cemetery_memorial      at (    5.0,47.38,  363.6)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor back_lot               at (  -93.5,12.73,   26.3)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor end_mill_west          at ( -324.0, 0.00,   -9.2)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor exit_corbin_road       at (  378.0, 7.34,   33.7)  PathPartial        1 m from the fryer, 0.0 min on foot
+anchor end_lowell             at (  253.9,-5.62, -336.0)  PathPartial       30 m from the fryer, 0.4 min on foot
+anchor exit_depot             at ( -235.7, 0.00,  250.0)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor end_depot              at ( -269.4, 0.00, -290.1)  PathPartial       19 m from the fryer, 0.2 min on foot
+anchor end_ridge              at ( -158.1,16.11,  258.7)  PathPartial       14 m from the fryer, 0.2 min on foot
+anchor end_tower_lane         at (  105.7,46.31,  324.0)  PathPartial        1 m from the fryer, 0.0 min on foot
 anchor birchwood_door         at (  900.0, 0.15,   16.0)  reachable          8 m from the fryer, 0.1 min on foot
 anchor birchwood_inside       at (  900.0, 0.15,   18.6)  reachable          6 m from the fryer, 0.1 min on foot
 anchor birchwood_desk_front   at (  897.0, 0.15,   20.3)  reachable          5 m from the fryer, 0.1 min on foot

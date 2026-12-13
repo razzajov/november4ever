@@ -22,6 +22,8 @@ namespace NovemberForever.Town.Editor
     /// 2.2 m up, so the fronts are in view. Then, if a prop stands within 3.5 m in the lower two
     /// thirds of the picture (a parked car, a pole, a mailbox, a tree; buildings, fences and ground do not count), step back
     /// along the street 3 m at a time, up to five times, and if that does not clear it, lift the eye to 3 m and try again.
+    /// Before that, the camera and its aim slide together along the street, 3 m at a time up to 15 m either way, until no
+    /// parked car or van stands within 6 m of the eye in the picture.
     /// A block with no street or alley on any side is not shot. FixedCameras overrides the rule for named blocks.
     ///
     /// Each block also gets one alley view: the longest alley run inside its rect, standing in the alley's middle 4 m in
@@ -80,6 +82,8 @@ namespace NovemberForever.Town.Editor
                 var streets = root.Layout.Streets;
                 var alleys = root.Layout.Lots.Alleys;
                 var others = OtherRenderers(root);
+                var cars = new List<Transform>();
+                foreach (var tr in root.GetComponentsInChildren<Transform>()) if (tr.name == "car") cars.Add(tr);
                 foreach (var b in blocks)
                 {
                     Vector3 from, at;
@@ -106,8 +110,9 @@ namespace NovemberForever.Town.Editor
                         at = new Vector3(aim.x, 2.2f, aim.y);
                         from = new Vector3(stand.x, Eye, stand.y);
                     }
-                    string moved = Clear(cam, others, ref from, at, along);
-                    report.AppendLine($"town_{b.Id}: on {on}" + moved);
+                    string slid = FixedCameras.ContainsKey(b.Id) ? "" : SlideClearOfCars(cam, cars, ref from, ref at, along);
+                    string moved = Clear(cam, others, cars, ref from, at, along);
+                    report.AppendLine($"town_{b.Id}: on {on}" + slid + moved);
                     Shot(cam, from, at, outDir, "town_" + b.Id, true, report);
                     if (b.Id == "flats_w2")
                     {
@@ -141,7 +146,7 @@ namespace NovemberForever.Town.Editor
                     var stand = near + dir * 4f;
                     var from = new Vector3(stand.x, Eye, stand.y);
                     var at = new Vector3(farEnd.x, 1.9f, farEnd.y);
-                    string moved = Clear(cam, others, ref from, at, dir);      // steps back toward the alley mouth
+                    string moved = Clear(cam, others, cars, ref from, at, dir);      // steps back toward the alley mouth
                     report.AppendLine($"alley_{b.Id}: down {bestId}" + moved);
                     Shot(cam, from, at, outDir, "alley_" + b.Id, true, report);
                 }
@@ -151,7 +156,7 @@ namespace NovemberForever.Town.Editor
                 {
                     var from = v.from; var at = v.at;
                     var dir = new Vector2(at.x - from.x, at.z - from.z).normalized;
-                    string moved = Clear(cam, others, ref from, at, dir);
+                    string moved = Clear(cam, others, cars, ref from, at, dir);
                     report.AppendLine($"{v.name}: {v.what}" + moved);
                     Shot(cam, from, at, outDir, v.name, true, report);
                 }
@@ -207,21 +212,56 @@ namespace NovemberForever.Town.Editor
         };
 
         /// <summary>
+        /// Slide the camera, and where it looks, along the street (3 m steps, alternating ahead and back, up to 15 m either
+        /// way) until no parked car or van stands within 6 m of the eye inside the picture. Returns what was done.
+        /// </summary>
+        static string SlideClearOfCars(Camera cam, List<Transform> cars, ref Vector3 from, ref Vector3 at, Vector2 along)
+        {
+            var dir = new Vector3(along.x, 0, along.y);
+            foreach (float off in new[] { 0f, 3f, -3f, 6f, -6f, 9f, -9f, 12f, -12f, 15f, -15f })
+            {
+                var f = from + dir * off; var a = at + dir * off;
+                if (CarNear(cam, cars, f, a)) continue;
+                from = f; at = a;
+                return off == 0f ? "" : $", slid {off:+0;-0} m along the street clear of a parked car";
+            }
+            return ", a parked car within 6 m wherever it slid";
+        }
+
+        static bool CarNear(Camera cam, List<Transform> cars, Vector3 from, Vector3 at)
+        {
+            from.y += TownTerrain.Height(from); at.y += TownTerrain.Height(at);
+            cam.transform.position = from; cam.transform.LookAt(at);
+            cam.aspect = 1376f / 768f;
+            foreach (var c in cars)
+            {
+                if ((c.position - from).magnitude > 6f + 2.5f) continue;          // the car's middle, plus half its length
+                var r = c.GetComponentsInChildren<Renderer>();
+                var near = c.position;
+                if (r.Length > 0) { var bb = r[0].bounds; foreach (var x in r) bb.Encapsulate(x.bounds); near = bb.ClosestPoint(from); }
+                if ((near - from).magnitude > 6f) continue;
+                var v = cam.WorldToViewportPoint(near);
+                if (v.z > 0f && v.x > -0.05f && v.x < 1.05f && v.y > -0.05f && v.y < 1.05f) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
         /// Step back along the way 3 m at a time, up to five times, then lift the eye to 3 m and step back again, until
         /// nothing stands near. Returns what was done, for the report.
         /// </summary>
-        static string Clear(Camera cam, List<Renderer> others, ref Vector3 from, Vector3 at, Vector2 back)
+        static string Clear(Camera cam, List<Renderer> others, List<Transform> cars, ref Vector3 from, Vector3 at, Vector2 back)
         {
             var start = from;
             string moved = "";
             for (int tryNo = 0; tryNo < 12; tryNo++)
             {
-                if (!Blocked(cam, others, from, at)) return moved;
+                if (!Blocked(cam, others, from, at) && !CarNear(cam, cars, from, at)) return moved;
                 if (tryNo < 5) { from = start - new Vector3(back.x, 0, back.y) * 3f * (tryNo + 1); moved = $", stepped back {3 * (tryNo + 1)} m"; }
                 else if (tryNo == 5) { from = new Vector3(start.x, 3f, start.z); moved = ", lifted to 3 m"; }
                 else { from = new Vector3(start.x, 3f, start.z) - new Vector3(back.x, 0, back.y) * 3f * (tryNo - 5); moved = $", lifted to 3 m, stepped back {3 * (tryNo - 5)} m"; }
             }
-            return moved + (Blocked(cam, others, from, at) ? ", STILL BLOCKED" : "");
+            return moved + (Blocked(cam, others, from, at) || CarNear(cam, cars, from, at) ? ", STILL BLOCKED" : "");
         }
 
         /// <summary>Every renderer that is not a prop: buildings, ground, fences, walls. The near test hides them.</summary>
