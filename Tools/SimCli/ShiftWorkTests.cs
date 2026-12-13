@@ -37,7 +37,7 @@ namespace NovemberForever.SimCli
         static void OrdersComeFromTheData()
         {
             var g = Tyler(new ScriptedLlm());
-            Check(g.Shift.Has && g.Life.Job.Work == "diner_fryer", "Tyler's job names its work file and it loads");
+            Check(g.Shift.Has && g.Life.Job.ShiftWork == "diner_fryer", "Tyler's job names its work file and it loads");
             var monday = g.Shift.Scheduled(1);
             Check(monday.Count == 9, "Monday has nine orders: " + monday.Count);
             Check(monday.Exists(t => t.Id == "dani_hash" && t.Minute == 7 * 60 + 24 && t.For == "Dani"), "one of them is Dani's, four minutes after she and Deb sit down");
@@ -216,16 +216,16 @@ namespace NovemberForever.SimCli
         {
             var g = Tyler(new ScriptedLlm());
             Check(ShiftWork.Validate(g.Shift.Def) == null, "the Lamplight's work file is valid");
-            var bad = Json.Parse<WorkDef>(Json.Write(g.Shift.Def));
+            var bad = Json.Parse<ShiftWorkDef>(Json.Write(g.Shift.Def));
             bad.Stations.Remove("pass");
             Check(ShiftWork.Validate(bad) != null, "a work file has to place the pass");
-            bad = Json.Parse<WorkDef>(Json.Write(g.Shift.Def));
+            bad = Json.Parse<ShiftWorkDef>(Json.Write(g.Shift.Def));
             bad.Chores[0].Steps[0].Station = "roof";
             Check(ShiftWork.Validate(bad) != null, "a chore step cannot be at a station that is not placed");
-            bad = Json.Parse<WorkDef>(Json.Write(g.Shift.Def));
+            bad = Json.Parse<ShiftWorkDef>(Json.Write(g.Shift.Def));
             bad.Cover = bad.Patience;
             Check(ShiftWork.Validate(bad) != null, "Rick cannot cover an order before it is late");
-            bad = Json.Parse<WorkDef>(Json.Write(g.Shift.Def));
+            bad = Json.Parse<ShiftWorkDef>(Json.Write(g.Shift.Def));
             bad.Orders.Add(new OrderDef { Id = "walt_fries", Time = "09:00", Item = "fries" });
             Check(ShiftWork.Validate(bad) != null, "two orders cannot share an id");
         }

@@ -92,8 +92,26 @@ namespace NovemberForever.Sim
             }
 
             var block = BlockAt(def, GameClock.MinuteOf(abs));
-            if (block != null) return new Whereabouts { Place = block.Place, Activity = block.Activity, Fixed = block.Fixed, Happening = block.Happening };
-            return new Whereabouts { Place = def.Home, Activity = "at home" };
+            string staying;
+            bool moved = Rehomed.TryGetValue(localId, out staying) && World.Place(staying) != null;
+            if (block != null)
+            {
+                if (moved && block.Place == def.Home) return new Whereabouts { Place = staying, Activity = StayingAt(staying, block.Activity) };
+                return new Whereabouts { Place = block.Place, Activity = block.Activity, Fixed = block.Fixed, Happening = block.Happening };
+            }
+            return moved ? new Whereabouts { Place = staying, Activity = StayingAt(staying, "") } : new Whereabouts { Place = def.Home, Activity = "at home" };
+        }
+
+        /// <summary>
+        /// Locals who have lost their home, and the place they are staying instead. Whenever their
+        /// routine would have them at home, they are there. Housing keeps this and saves it.
+        /// </summary>
+        public readonly Dictionary<string, string> Rehomed = new Dictionary<string, string>();
+
+        string StayingAt(string place, string usual)
+        {
+            bool asleep = (usual ?? "").IndexOf("asleep", StringComparison.OrdinalIgnoreCase) >= 0;
+            return (asleep ? "asleep at " : "staying at ") + PlaceName(place) + ", since losing the flat";
         }
 
         /// <summary>Asleep people do not answer texts or come to the door.</summary>

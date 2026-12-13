@@ -3,14 +3,14 @@ using System.Collections.Generic;
 
 namespace NovemberForever.Sim
 {
-    // ---- The work of a job: read from Data/work/<id>.json, never changed at runtime. ----
+    // ---- The work of a job: read from Data/shiftwork/<id>.json, never changed at runtime. ----
 
     /// <summary>
     /// What a shift is made of when it is worked by hand: orders that come in at the pace of the
     /// counter, and a few chores with a time they are wanted by. There is no score. The boss
     /// notices a pattern of slips, not a single one.
     /// </summary>
-    public class WorkDef
+    public class ShiftWorkDef
     {
         /// <summary>For this many days from the start of the life, a whole shift cannot be skipped: each order has to be done.</summary>
         public int HandsOnDays = 1;
@@ -144,7 +144,7 @@ namespace NovemberForever.Sim
     {
         readonly GameSession g;
         /// <summary>The work of the played character's job, or null when the job has none written.</summary>
-        public WorkDef Def;
+        public ShiftWorkDef Def;
         bool headDown;
 
         public ShiftWork(GameSession session) { g = session; }
@@ -394,7 +394,7 @@ namespace NovemberForever.Sim
         }
 
         /// <summary>Returns what is wrong with a work file, or null when it is usable.</summary>
-        public static string Validate(WorkDef def)
+        public static string Validate(ShiftWorkDef def)
         {
             if (def == null) return "is empty";
             if (!def.Stations.ContainsKey("fryer") || !def.Stations.ContainsKey("pass")) return "stations must place the fryer and the pass";

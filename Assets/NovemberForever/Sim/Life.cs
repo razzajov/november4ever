@@ -66,8 +66,8 @@ namespace NovemberForever.Sim
         public int Grace = 10;
         /// <summary>One-off changes to a single day's shift.</summary>
         public List<ShiftChange> Changes = new List<ShiftChange>();
-        /// <summary>The file under Data/work that says what the shift is made of when it is worked by hand. Left out, a shift is only time.</summary>
-        public string Work;
+        /// <summary>The file under Data/shiftwork that says what the shift is made of when it is worked by hand. Left out, a shift is only time.</summary>
+        public string ShiftWork;
     }
 
     public class ShiftChange

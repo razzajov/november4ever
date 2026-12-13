@@ -19,7 +19,7 @@
     "title": "fryer at the Lamplight Diner",
     "place": "diner",
     "boss": "rick",
-    "work": "diner_fryer",
+    "shift_work": "diner_fryer",
     "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sun"],
     "from": "06:00",
     "to": "14:00",
