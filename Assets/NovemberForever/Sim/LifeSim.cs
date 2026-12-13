@@ -421,7 +421,7 @@ namespace NovemberForever.Sim
         public bool ShiftOn(int day, out int from, out int to)
         {
             from = to = -1;
-            if (Job == null) return false;
+            if (Job == null || g.Employment.Lost(day)) return false;
             string weekday = g.Clock.Weekdays[(day - 1) % g.Clock.Weekdays.Length];
             bool works = Job.Days.Contains(weekday);
             from = TimeUtil.ParseHm(Job.From); to = TimeUtil.ParseHm(Job.To);
@@ -459,6 +459,7 @@ namespace NovemberForever.Sim
         {
             int from, to;
             if (Job == null) return "You do not have a job.";
+            if (g.Employment.Lost(g.Clock.Day)) return g.Employment.Def.NotHere;
             if (!ShiftOn(g.Clock.Day, out from, out to)) return "You are not on today.";
             int now = GameClock.MinuteOf(g.Clock.AbsMinute);
             var s = Shift(g.Clock.Day);
@@ -579,6 +580,8 @@ namespace NovemberForever.Sim
                 if (g.Clock.Weekdays[(day - 1) % g.Clock.Weekdays.Length] != Job.Payday) continue;
                 double at = GameClock.Abs(day, payMinute) + 0.001;   // After a shift that ends on the same minute.
                 if (at > now) break;
+                // With the job gone there is one last payday for the hours already worked, and then none.
+                if (g.Employment.Lost(day) && State.UnpaidMinutes == 0) { State.PaidThroughDay = day; continue; }
                 int d = day;
                 into.Add(new Pending(at, () => { if (State.PaidThroughDay < d) PayWages(d, payMinute); }));
             }
