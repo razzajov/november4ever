@@ -438,6 +438,16 @@ namespace NovemberForever.Town
                     mb.Quad(s.Runner, new Vector3(lo.x, lo.y, lo.z), new Vector3(lo.x, lo.y, hi.z), new Vector3(hi.x, lo.y, hi.z), new Vector3(hi.x, lo.y, lo.z));
                 }
             }
+            // A link up the flight for the NavMesh. A stair in a 1.5 m hall leaves the agent (0.5 m either side) a strip
+            // half a metre wide, and on the steps its voxels break up into pieces a tread long that do not join.
+            {
+                float wm = (w0 + w1) * 0.5f, tFoot = Mathf.Max(0.1f, len - n * run - 0.5f), tHead = len + 0.6f;
+                if (LandingAt(hb, r, s.Toward, tHead, wm, s.To))
+                {
+                    Vector3 foot = StairPoint(hb, r, s.Toward, tFoot, wm, yA), head = StairPoint(hb, r, s.Toward, tHead, wm, yB);
+                    LastStairs.Add(new[] { mb.Matrix.MultiplyPoint3x4(foot), mb.Matrix.MultiplyPoint3x4(head) });
+                }
+            }
             // Handrail: a sloped bar on brackets along one wall, from the bottom step to the top.
             if (s.Rail == "left" || s.Rail == "right")
             {
@@ -456,6 +466,29 @@ namespace NovemberForever.Town
                     Bar(mb, "metal_dark", pk, pk + new Vector3(wallward.x, -0.04f, wallward.z), 0.015f);
                 }
             }
+        }
+
+        /// <summary>
+        /// The foot and head of each flight built in the last Build, in the building's space: TownGenerator joins each
+        /// pair with a NavMeshLink once the building stands.
+        /// </summary>
+        public static readonly List<Vector3[]> LastStairs = new List<Vector3[]>();
+
+        /// <summary>True when the point past a stair's top (t along the climb, w across, file space) is in a room on level.</summary>
+        static bool LandingAt(HomeBuild hb, HomeRoom r, string toward, float t, float w, int level)
+        {
+            float fx, fz;
+            switch (toward)
+            {
+                case "back": fx = w; fz = r.Z[0] + t; break;
+                case "front": fx = w; fz = r.Z[1] - t; break;
+                case "right": fx = r.X[0] + t; fz = w; break;
+                default: fx = r.X[1] - t; fz = w; break;
+            }
+            foreach (var o in hb.Plan.Rooms)
+                if (o.Level == level && fx > o.X[0] && fx < o.X[1] && fz > o.Z[0] && fz < o.Z[1]) return true;
+            Debug.LogWarning("Homes: " + hb.P.Id + ": the stair in " + r.Id + " comes up into no room on level " + level + ".");
+            return false;
         }
 
         /// <summary>A point in a stair room: t along the climb from the room's near side, w across in file space.</summary>

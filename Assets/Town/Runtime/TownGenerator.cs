@@ -724,6 +724,16 @@ namespace NovemberForever.Town
             go.transform.localRotation = rot;
             // A NavMeshLink takes its ends in the world when it is added, so the back doors' go in once the building stands.
             foreach (var d in backDoors) BackDoorWay(go.transform, plan, d);
+            if (plan.Enterable)
+                foreach (var st in BuildingBuilder.LastStairs)
+                {
+                    // Up each flight of stairs in a home (HomeInteriors.Stair).
+                    var up = go.AddComponent<NavMeshLink>();
+                    up.startPoint = st[0];
+                    up.endPoint = st[1];
+                    up.width = 0.6f;
+                    up.bidirectional = true;
+                }
             if (named && !plan.Enterable && plan.Feature == "steeple" && plan.Style == "civic") ChurchDress(go.transform, plan);
             else if (plan.Style != "house") RearDress(plan, pos, rot);
             if (plan.Interior == "garage" && plan.Style != "house" && plan.Style != "warehouse") GarageDress(go.transform, plan);
