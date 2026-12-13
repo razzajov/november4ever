@@ -191,7 +191,7 @@ namespace NovemberForever.Town.Editor
                     float len = 0;
                     for (int i = 1; walk && i < through.corners.Length; i++) len += Vector3.Distance(through.corners[i - 1], through.corners[i]);
                     string where = dt.parent != null ? dt.parent.name + "/" + dt.name : dt.name;
-                    if (!walk || len > 3.5f)
+                    if (!walk || len > (door.Back ? 4.5f : 3.5f))      // a back door's link starts out on its step
                     {
                         string why = !outOk ? "no NavMesh 0.9 m outside" : !inOk ? "no NavMesh 0.9 m inside" : walk ? "the way round is " + len.ToString("0") + " m" : "path " + through.status + ", ends at " + (through.corners.Length > 0 ? through.corners[through.corners.Length - 1].ToString("0.00") : "-");
                         report.AppendLine("door " + where + " at " + dt.position.ToString("0.00") + " BLOCKED: " + why + (outOk ? ", out " + a.position.ToString("0.00") : "") + (inOk ? ", in " + b.position.ToString("0.00") : ""));
@@ -276,6 +276,15 @@ namespace NovemberForever.Town.Editor
                 var hits = Physics.RaycastAll(top, Vector3.down, 200f, ~0, QueryTriggerInteraction.Collide);
                 Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
                 report.AppendLine(string.Format(ci, "probe ({0:0.00}, {1:0.00}):", x, z));
+                // Every surface straight down, colliders hit more than once included (RaycastAll gives one hit each).
+                var from = top;
+                for (int n = 0; n < 16; n++)
+                {
+                    RaycastHit s;
+                    if (!Physics.Raycast(from, Vector3.down, out s, 200f, ~0, QueryTriggerInteraction.Collide)) break;
+                    report.AppendLine(string.Format(ci, "    surface y {0,7:0.00}  {1}  (collider spans y {2:0.00} to {3:0.00})", s.point.y, s.collider.name, s.collider.bounds.min.y, s.collider.bounds.max.y));
+                    from = s.point + Vector3.down * 0.02f;
+                }
                 foreach (var h in hits)
                 {
                     var mod = h.collider.GetComponentInParent<Unity.AI.Navigation.NavMeshModifier>();
