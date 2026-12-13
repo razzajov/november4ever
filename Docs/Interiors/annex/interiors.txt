@@ -1,16 +1,12 @@
-annex: 9 anchors, back door at (-30.6, 11.9, -19.4)
-  annex at (-33.1, 11.9, -13.8) facing 90: camera clear
-  annex_board at (-26.9, 11.9, -10.6) facing 90: camera pulled in to 1.00 m by Leaf_L
+annex: 10 anchors, back door at (-30.6, 11.9, -19.4)
+  annex at (-33.1, 11.9, -13.7) facing 90: camera clear
+  annex_board at (-26.9, 11.9, -9.6) facing 90: camera pulled in to 0.97 m by Place_annex
   annex_car_park at (-45.8, 11.7, -9.5) facing 0: camera clear
   annex_clinic at (-26.5, 11.9, -17.8) facing 180: camera pulled in to 2.36 m by Place_annex
   annex_clinic_patient at (-25.8, 11.9, -16.7) facing 90: camera pulled in to 2.10 m by Place_annex
-  annex_counter at (-31.3, 11.9, -13.8) facing 270: camera clear
+  annex_counter at (-31.3, 11.9, -13.7) facing 270: camera clear
   annex_deputy at (-33.6, 11.9, -17.8) facing 180: camera pulled in to 1.78 m by Leaf_L
-  annex_inside at (-30.0, 11.9, -9.1) facing 180: camera pulled in to 1.44 m by Leaf_L
+  annex_inside at (-30.0, 11.9, -9.1) facing 180: camera pulled in to 0.08 m by Leaf_L
+  annex_vault at (-36.0, 11.9, -14.4) facing 215: camera clear
   annex_waiting at (-29.0, 11.9, -17.4) facing 270: camera pulled in to 1.06 m by Place_annex
-laundromat: 5 anchors, back door at (-14.0, 12.8, 17.4)
-  laundromat at (-15.2, 12.8, 12.0) facing 270: camera clear
-  laundromat_chairs at (-12.3, 12.8, 12.1) facing 270: camera pulled in to 1.48 m by Place_laundromat
-  laundromat_inside at (-15.5, 12.8, 9.1) facing 0: camera pulled in to 1.44 m by Leaf_R
-  laundromat_machines at (-18.2, 12.8, 12.3) facing 180: camera clear
-  laundromat_table at (-14.5, 12.8, 11.6) facing 90: camera clear
+  behind_b: skipped, Place_annex 1.05 m from the lens at -0.85
