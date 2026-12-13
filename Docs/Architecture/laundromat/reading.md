@@ -51,7 +51,7 @@ Door, then straight down the aisle between the washer island and the folding cou
 
 1. The dryer bulkhead, with a doorway whose door came off (the hinges are still on the jamb).
 2. The washer island on its concrete curb, with the supply and drain chase between the rows.
-3. The folding table: a laminate top on steel legs, a shelf under it for baskets. The chase between the island's rows stops at the washers' lids, with the supply pipes rising out of it to the ceiling.
+3. The folding table: a laminate top on steel legs, a shelf under it for baskets. The chase between the island's rows stops at the washers' lids, fed from under the floor.
 4. The boxed stair to the room upstairs, with the under-stair cupboard and the fuse board opening onto the corridor.
 5. The suspended tile ceiling and its grid, with troffers.
 6. The header duct, each dryer's round duct rising off its back and elbowing into the header, and the four stubs through the back wall.

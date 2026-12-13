@@ -507,12 +507,9 @@ namespace NovemberForever.Town
             float ix1 = Mathf.Min(dx - 0.25f, r.X0 + 4.1f), ix0 = ix1 - 1.85f, iz0 = zBulk + 1.35f, iz1 = r.Z1 - 2.85f;
             r.Box("concrete", ix0, 0, iz0, ix1, 0.1f, iz1);
             float cm = (ix0 + ix1) * 0.5f;
-            // The chase stops at the washers' lids, so the room reads over it; the supply pipes rise out of it to the ceiling.
+            // The chase stops at the washers' lids, so the room reads over it; the supply comes up from under the floor.
             r.Box("metal_dark", cm - 0.15f, 0.1f, iz0 + 0.05f, cm + 0.15f, 1.12f, iz1 - 0.05f);
             r.Box("metal", cm - 0.17f, 1.12f, iz0 + 0.03f, cm + 0.17f, 1.15f, iz1 - 0.03f);
-            foreach (float pz in new[] { iz0 + 0.3f, iz1 - 0.3f })
-                foreach (float off in new[] { -0.06f, 0.06f })
-                    r.Prism(off < 0 ? "metal" : "metal_dark", new Vector3(cm + off, 1.15f, pz), 0.025f, drop - 1.15f, 6);
             for (float z = iz0 + 0.42f; z < iz1 - 0.3f; z += 0.82f)
             {
                 r.Prop("washer", ix0 + 0.4f, z, 270, 0.1f);
