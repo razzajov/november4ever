@@ -1,6 +1,6 @@
-Town verify: built in 2794 ms
-Meshes: 2011, triangles: 5359157
-NavMesh built in 879 ms. Anchors: 196
+Town verify: built in 2763 ms
+Meshes: 2011, triangles: 5356775
+NavMesh built in 847 ms. Anchors: 196
 anchor diner                  at (  -35.6,12.62,   15.5)  ok
 anchor diner_door             at (  -42.0,12.62,    6.5)  reachable         25 m from the fryer, 0.3 min on foot
 anchor library                at (   47.0,12.42,  -12.6)  reachable        120 m from the fryer, 1.4 min on foot
