@@ -281,14 +281,48 @@
     }
   ],
 
+  "guide": [
+    { "id": "alarm", "if": ["now.home", "!alarm_done", "!now.due_soon"], "done": ["did.phone_alarm.silence"],
+      "lines": [
+        { "after": 3,  "text": "Your alarm is going off. Press E." },
+        { "after": 20, "text": "Press E to open the list. Pick Look at the alarm, then Silence it. Up and Down move, Enter picks." }
+      ] },
+    { "id": "phone", "if": ["now.home", "!now.due_soon"], "done": ["used.thread"],
+      "lines": [
+        { "after": 3,  "text": "There are texts you have not read. Press Tab for your phone." },
+        { "after": 20, "text": "Press Tab. Up and Down pick a person, Enter opens their texts, and 1 2 3 or Enter answers." }
+      ] },
+    { "id": "cody", "if": ["now.home", "alarm_done", "!now.due_soon"], "done": ["used.talk", "now.work_place"],
+      "lines": [
+        { "after": 3,  "text": "Cody is up and wants to ask you something. Press E to talk to him." },
+        { "after": 20, "text": "Press E, and pick Talk to Cody if a list opens. Then press Enter and type what you would say to him." }
+      ] },
+    { "id": "work", "if": ["now.shift_today"], "done": ["now.work_place", "now.on_shift"],
+      "lines": [
+        { "after": 3,  "text": "You fry at the Lamplight Diner from six. It is the W on the little map, bottom left." },
+        { "after": 25, "text": "Walk to the W with W A S D and the mouse. The number beside it is how far. Shift walks faster, M opens the whole map." }
+      ] },
+    { "id": "clock_in", "if": ["now.shift_today", "now.work_place"], "done": ["now.on_shift"],
+      "lines": [
+        { "after": 1,  "text": "This is the Lamplight. Press E and pick Clock in." },
+        { "after": 20, "text": "Press E, then Enter on Clock in. If it is not on the list you are too early: it is there from five." }
+      ] }
+  ],
+
   "calendar": [
     { "id": "alarm", "day": 1, "time": "05:02", "title": "The alarm",
       "note": "05:02. The phone alarm, in the dark. Two beds in the room. A kid asleep in the other one." },
+    { "id": "alarm_again", "day": 1, "time": "05:07", "title": "The alarm, still", "at": ["flats_tyler_door"], "if": ["!did.phone_alarm.silence"],
+      "if_there": [ { "note": "The alarm is still going. From the other bed, into the pillow: \"Tyler. Your phone.\"" } ] },
     { "id": "doorway", "day": 1, "time": "05:14", "title": "Cody in the doorway", "at": ["flats_tyler_door"],
       "effects": [ { "set": { "alarm_done": "yes" } } ],
       "if_there": [ { "note": "Cody is up. He is in the doorway in his socks, and he is going to ask about the slip." } ] },
+    { "id": "nearly_six", "day": 1, "time": "05:45", "title": "Quarter to six", "at": ["flats_tyler_door"],
+      "if_there": [ { "note": "Quarter to six. The Lamplight is a minute's walk, and Rick has had the grill on for an hour." } ] },
     { "id": "thursday_ask", "day": 1, "time": "06:00", "title": "Rick asks about Thursday", "at": ["diner"],
       "if_there": [ { "note": "Rick, without looking up from the grill: \"Thursday. Yes or no.\"" } ] },
+    { "id": "rick_where", "day": 1, "time": "06:12", "title": "Rick wants to know where you are", "at": ["diner"],
+      "if_not_there": [ { "text": { "from": "rick", "text": "its ten past", "replies": ["coming", "2 min", "sorry. coming"] } } ] },
     { "id": "mum_at_counter", "day": 1, "time": "07:20", "title": "Deb and Dani at the counter", "at": ["diner"],
       "if_there": [ { "note": "Through the pass: Mum and Dani at the counter, off the night bus, coats still on. She will not come back here unless you go out." } ] },
     { "id": "break", "day": 1, "time": "10:00", "title": "Break", "at": ["diner"],
