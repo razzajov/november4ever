@@ -194,6 +194,7 @@ namespace NovemberForever.Game
 
             UpdateLife();
             UpdateDoors();
+            UpdateOnboarding();
 
             Player.InputEnabled = !Observing && !Typing && !menuOpen && !sleeping && WaitPlace == null && !ListOpen && !PhoneOpen && !MapOpen && payDue == null;
             Player.Coast = Typing;

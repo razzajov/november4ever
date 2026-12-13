@@ -53,6 +53,8 @@ namespace NovemberForever.Sim
         public Body Body;
         /// <summary>Whether the player still has their job.</summary>
         public Employment Employment;
+        /// <summary>The key hints of the first moments, and which the player no longer needs.</summary>
+        public Onboarding Onboard;
         /// <summary>Set once the character has left town or died. Nothing happens after it.</summary>
         public EndingState Ending;
         /// <summary>The locals' lives with each other, by rules. Never null once loaded.</summary>
@@ -129,6 +131,7 @@ namespace NovemberForever.Sim
             g.Housing = new Housing(g, HousingDef.Load(dataDir));
             g.Body = new Body(g, BodyDef.Load(dataDir));
             g.Employment = new Employment(g, WorkDef.Load(dataDir));
+            g.Onboard = new Onboarding(g, OnboardingDef.Load(dataDir));
             string townProblem;
             g.Town = new TownLife(g, TownLifeSettings.Load(dataDir, out townProblem));
             g.Town.Happened += e => g.Residents.NoteTown(e.Text);
