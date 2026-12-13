@@ -304,10 +304,12 @@ def build_streets(plan, layout, lots_out, door_ways, lots_out_alleys=()):
         # The game stands the building on its footprint's front edge (PlanFrame), not on the door, which may sit
         # on a step a metre out from it; the hole follows the building.
         k = max((x - cx) * fx + (z - cz) * fz for x, z in p["footprint"])
+        kd = (dx - cx) * fx + (dz - cz) * fz                   # the door, on its step out front: the hole runs out to it,
+        ext = max(0.0, kd - k) + 0.3                            # so no lot ground lies across the threshold
         mx, mz = cx + fx * k, cz + fz * k                       # the middle of the front
         tx, tz = -fz, fx
         hw, dp = q.get("frontage", 14) / 2, q.get("depth", 10)
-        rect = Polygon([(mx - tx * hw, mz - tz * hw), (mx + tx * hw, mz + tz * hw),
+        rect = Polygon([(mx - tx * hw + fx * ext, mz - tz * hw + fz * ext), (mx + tx * hw + fx * ext, mz + tz * hw + fz * ext),
                         (mx + tx * hw - fx * dp, mz + tz * hw - fz * dp), (mx - tx * hw - fx * dp, mz - tz * hw - fz * dp)])
         enter.append(rect.buffer(-0.1))
     # The alleys: walkable ground of their own, at sidewalk level, under the gravel and old asphalt the lots lay on them.
@@ -331,6 +333,14 @@ def build_streets(plan, layout, lots_out, door_ways, lots_out_alleys=()):
         ground.append({"mat": mat, "y": R2(curb), "tris": tris_of(g, 3.0), "walk": True})
     for aid, kind, g, mat, y in pieces:
         ground.append({"mat": mat, "y": R2(y), "tris": tris_of(g, 5.0), "area": aid, "walk": aid in walkable_areas})
+    # The strip a snapped rectangle leaves short of the sidewalk (Snap stops half a metre off it) is walked over.
+    gaps = [r.buffer(0.7, join_style=2).intersection(walk_full.buffer(0.7, join_style=2)).difference(r).difference(streetscape)
+            for r in grid.values()]
+    gaps = unary_union([g for g in gaps if not g.is_empty]) if gaps else Polygon()
+    if not gaps.is_empty:
+        ground.append({"mat": "ground", "y": R2(lot_y), "tris": tris_of(gaps, 2.0), "walk": True})
+        land = land.difference(gaps)
+        ground[2]["tris"] = tris_of(land, 6.0)
 
     # ---- Upright faces: kerbs where road meets sidewalk, and drops where low ground meets the land ----
     walls = []
