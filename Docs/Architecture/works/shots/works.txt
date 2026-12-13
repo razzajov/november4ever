@@ -1,14 +1,14 @@
 Works sheet: ten seeds. Budget 600 to 2,500 triangles each (architecture playbook).
-seed 0: brick_brown       17.6 x  16.6 m, 6.4 m high   1044 triangles
-seed 1: corrugated_grey   12.8 x  18.4 m, 8.2 m high    714 triangles
-seed 2: corrugated_rust   15.4 x  20.6 m, 6.1 m high    858 triangles, office and apron 3.7 m
-seed 3: brick_red         13.1 x  18.7 m, 7.5 m high    982 triangles
-seed 4: siding_grey       17.8 x  27.4 m, 8.9 m high    850 triangles
-seed 5: corrugated_rust   14.5 x  23.7 m, 8.3 m high    736 triangles
-seed 6: brick_brown       22.4 x  24.4 m, 6.1 m high   1300 triangles
-seed 7: corrugated_grey   19.4 x  29.2 m, 5.4 m high    842 triangles, office and apron 3.6 m
-seed 8: brick_tan         21.5 x  19.7 m, 6.5 m high   1248 triangles
-seed 9: corrugated_rust   12.3 x  28.3 m, 5.3 m high    650 triangles, office and apron 4.6 m
+seed 0: brick_brown       17.6 x  16.6 m, 6.4 m high   1050 triangles
+seed 1: corrugated_grey   12.8 x  18.4 m, 8.2 m high    726 triangles
+seed 2: corrugated_rust   15.4 x  20.6 m, 6.1 m high    870 triangles, office and apron 3.7 m
+seed 3: brick_red         13.1 x  18.7 m, 7.5 m high    994 triangles
+seed 4: siding_grey       17.8 x  27.4 m, 8.9 m high    870 triangles
+seed 5: corrugated_rust   14.5 x  23.7 m, 8.3 m high    750 triangles
+seed 6: brick_brown       22.4 x  24.4 m, 6.1 m high   1310 triangles
+seed 7: corrugated_grey   19.4 x  29.2 m, 5.4 m high    856 triangles, office and apron 3.6 m
+seed 8: brick_tan         21.5 x  19.7 m, 6.5 m high   1258 triangles
+seed 9: corrugated_rust   12.3 x  28.3 m, 5.3 m high    660 triangles, office and apron 4.6 m
    plain shed 0:    64 triangles
    plain shed 1:    64 triangles
    plain shed 2:    64 triangles
