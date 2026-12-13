@@ -601,9 +601,21 @@ def fit_to_layout(plan):
                          for s in layout["streets"]])
     lots, shaved, cleared, dropped = [], 0, 0, []
     set_back = [0]
+    trimmed = []
     for l in plan["lots"]:
         if not l.get("block") or l.get("kind") in NAMED_KINDS:
             lots.append(l); continue                  # named places are where the layout put them already
+        # A lot keeps no arm narrower than 4 m: a strip like that is left over from the drawing, not a yard anyone fenced.
+        P0 = Polygon(l["outline"]).buffer(0)
+        core = P0.buffer(-2.0, join_style=2).buffer(2.0, join_style=2).intersection(P0)
+        if not core.is_empty and P0.area - core.area > 8:
+            parts = [g for g in getattr(core, "geoms", [core]) if g.geom_type == "Polygon"]
+            if parts:
+                keep = max(parts, key=lambda g: g.area)
+                l = json.loads(json.dumps(l))
+                l["outline"] = [[r2(x), r2(z)] for x, z in keep.simplify(0.05).exterior.coords[:-1]]
+                l["items"] = [it for it in l.get("items", []) if keep.buffer(0.3).contains(Polygon(it["geom"]).buffer(0).centroid)]
+                trimmed.append(l["id"])
         P = Polygon(l["outline"]).buffer(0)
         if P.intersection(roads).area < 2.0:
             lots.append(l); continue
@@ -643,6 +655,7 @@ def fit_to_layout(plan):
         l["items"] = [it for it in l.get("items", []) if big.contains(Polygon(it["geom"]).buffer(0).centroid)
                       and Polygon(it["geom"]).buffer(0).intersection(roads).area < 0.2]
         lots.append(l)
+    print("  narrow arms trimmed off %d lots (%s)" % (len(trimmed), ", ".join(trimmed)))
     plan = dict(plan, lots=lots, trees=[t for t in plan["trees"] if not roads.contains(Point(t["x"], t["z"]))])
     print("  fitted to the layout's streets: %d lots shaved, %d houses set back off it, %d houses standing in a street not built, %d lots gone (%s)"
           % (shaved, set_back[0], cleared, len(dropped), ", ".join(dropped)))

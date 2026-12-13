@@ -423,8 +423,16 @@ namespace NovemberForever.Town
                 float hgt = 0.25f + (float)mr.NextDouble() * 0.45f, a0 = (float)mr.NextDouble() * Mathf.PI;
                 var e = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0)) * 0.3f;
                 var f = new Vector3(-e.z, 0, e.x);
-                mb.QuadFacing("yard_weeds", p - e, p + e, p + e + Vector3.up * hgt, p - e + Vector3.up * hgt, f);
-                mb.QuadFacing("yard_weeds", p + e, p - e, p - e + Vector3.up * hgt, p + e + Vector3.up * hgt, -f);
+                // A clump: three blade cards crossed at 60 degrees, each narrowing to its tip, seen from both sides.
+                for (int c3 = 0; c3 < 3; c3++)
+                {
+                    float ang = a0 + c3 * Mathf.PI / 3f;
+                    var e3 = new Vector3(Mathf.Cos(ang), 0, Mathf.Sin(ang)) * (0.18f + (float)mr.NextDouble() * 0.12f);
+                    var f3 = new Vector3(-e3.z, 0, e3.x);
+                    var tip = p + Vector3.up * hgt * (0.8f + (float)mr.NextDouble() * 0.4f) + f3 * 0.3f;
+                    mb.TriFacing("yard_weeds", p - e3, p + e3, tip, f3);
+                    mb.TriFacing("yard_weeds", p + e3, p - e3, tip, -f3);
+                }
             }
         }
 
