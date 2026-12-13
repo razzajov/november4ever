@@ -71,11 +71,11 @@ namespace NovemberForever.Town
             TownPalette.Define("asphalt_old", "asphalt", 4f, 0.40f, 0.40f, 0.40f);
             TownPalette.Define("worn", "dirt", 3f, 0.38f, 0.34f, 0.28f);
             TownPalette.Define("leaves", "dirt", 2f, 0.45f, 0.34f, 0.23f);
-            TownPalette.Define("ruts", "dirt", 3f, 0.27f, 0.25f, 0.23f);
+            TownPalette.Define("ruts", "gravel", 1.0f, 0.29f, 0.28f, 0.27f);
             TownPalette.Define("soil", "dirt", 3f, 0.30f, 0.26f, 0.22f);
-            TownPalette.Define("hedge", "grass", 1.5f, 0.36f, 0.40f, 0.29f);
-            TownPalette.Define("hedge_brown", "grass", 1.5f, 0.40f, 0.36f, 0.27f);
-            TownPalette.Define("puddle", "plain", 2f, 0.24f, 0.26f, 0.27f);
+            TownPalette.Define("hedge", "grass", 0.5f, 0.33f, 0.36f, 0.26f);
+            TownPalette.Define("hedge_brown", "grass", 0.5f, 0.42f, 0.36f, 0.27f);
+            TownPalette.Define("puddle", "water", 3f, 0.30f, 0.32f, 0.33f);
             TownPalette.Define("siding_yellow", "siding", 1.8f, 0.74f, 0.69f, 0.48f);
             TownPalette.Define("siding_tan", "siding", 1.8f, 0.64f, 0.57f, 0.46f);
             TownPalette.Define("siding_red", "siding", 1.8f, 0.56f, 0.38f, 0.34f);
@@ -200,8 +200,8 @@ namespace NovemberForever.Town
                     LotStrip(surface, p, dir, side, u0, u1, 1.5f, u => new Vector2(-h - 0.2f + Wob(u, seed, 0.3f, 5f), h + 0.2f + Wob(u, seed + 1, 0.3f, 5f)), y);
                     // Two tracks worn darker where the wheels run, coming and going.
                     float track = Mathf.Min(h * 0.5f, 0.8f);
-                    LotStrip("ruts", p, dir, side, u0, u1, 1.0f, u => { float c = -track + Wob(u, seed + 6, 0.12f, 6f), w = Mathf.Max(0f, 0.12f + Wob(u, seed + 7, 0.14f, 3f)); return new Vector2(c - w, c + w); }, y + 0.008f);
-                    LotStrip("ruts", p, dir, side, u0, u1, 1.0f, u => { float c = track + Wob(u, seed + 6, 0.12f, 6f), w = Mathf.Max(0f, 0.12f + Wob(u, seed + 8, 0.14f, 3f)); return new Vector2(c - w, c + w); }, y + 0.008f);
+                    LotStrip("ruts", p, dir, side, u0, u1, 1.0f, u => { float c = -track + Wob(u, seed + 6, 0.12f, 6f), w = Mathf.Max(0f, 0.09f + Wob(u, seed + 7, 0.09f, 3f)); return new Vector2(c - w, c + w); }, y + 0.008f);
+                    LotStrip("ruts", p, dir, side, u0, u1, 1.0f, u => { float c = track + Wob(u, seed + 6, 0.12f, 6f), w = Mathf.Max(0f, 0.09f + Wob(u, seed + 8, 0.09f, 3f)); return new Vector2(c - w, c + w); }, y + 0.008f);
                     // Grass up the crown between them, thick in one stretch and gone in the next.
                     if (a.Width >= 2.6f)
                         LotStrip("weeds", p, dir, side, u0, u1, 0.8f, u => { float c = Wob(u, seed + 9, 0.12f, 7f), w = Mathf.Max(0f, 0.16f + Wob(u, seed + 10, 0.3f, 2.2f)); return new Vector2(c - w, c + w); }, y + 0.012f);

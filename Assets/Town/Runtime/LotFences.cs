@@ -222,29 +222,32 @@ namespace NovemberForever.Town
         static void Hedge(MeshBuilder mb, System.Random r, Vector3 a, Vector3 dir, Vector3 side, float len, float h, float keep)
         {
             bool clipped = keep > 0.7f;
-            float u = F(r, 0.2f, 0.5f);
-            while (u < len - 0.2f)
+            float u = F(r, 0.15f, 0.35f);
+            while (u < len - 0.15f)
             {
-                float rad = clipped ? F(r, 0.42f, 0.5f) : F(r, 0.35f, 0.62f);
-                if (!clipped && Chance(r, (1f - keep) * 0.25f)) { u += rad * 1.6f; continue; }      // a gap where one died
-                float top = h * (clipped ? F(r, 0.93f, 1.03f) : F(r, 0.7f, 1.3f));
-                string leaf = Chance(r, clipped ? 0.15f : 0.4f) ? "hedge_brown" : "hedge";
-                var c = a + dir * u + side * F(r, -0.08f, 0.08f);
-                // A clump: narrow at the foot where the stems are, full at the hip, tapering to a ragged top.
-                mb.Prism(leaf, c + Vector3.up * 0.25f, rad * 0.8f, top * 0.45f, 6, rad);
-                mb.Prism(leaf, c + Vector3.up * (0.25f + top * 0.45f), rad, top * 0.55f - 0.25f, 6, rad * (clipped ? 0.8f : F(r, 0.35f, 0.6f)));
-                for (int k = 0; k < 2; k++)
+                float rad = clipped ? F(r, 0.32f, 0.38f) : F(r, 0.24f, 0.42f);
+                if (!clipped && Chance(r, (1f - keep) * 0.2f)) { u += rad * 1.8f; continue; }      // a gap where one died
+                float top = h * (clipped ? F(r, 0.94f, 1.02f) : F(r, 0.65f, 1.25f));
+                string leaf = Chance(r, clipped ? 0.15f : 0.45f) ? "hedge_brown" : "hedge";
+                var c = a + dir * u + side * F(r, -0.1f, 0.1f);
+                // A clump: stems at the foot, leaf from the knee up, thinning to a ragged top.
+                mb.Prism(leaf, c + Vector3.up * 0.3f, rad * 0.75f, (top - 0.3f) * 0.55f, 5, rad);
+                mb.Prism(leaf, c + Vector3.up * (0.3f + (top - 0.3f) * 0.55f), rad, (top - 0.3f) * 0.45f, 5, rad * (clipped ? 0.85f : F(r, 0.25f, 0.5f)));
+                for (int k = 0; k < 3; k++)
                 {
-                    var s = c + new Vector3(F(r, -0.2f, 0.2f), 0, F(r, -0.2f, 0.2f));
-                    mb.Beam("bark", s, s + Vector3.up * 0.32f + side * F(r, -0.05f, 0.05f), 0.035f);
+                    var s = c + new Vector3(F(r, -0.18f, 0.18f), 0, F(r, -0.18f, 0.18f));
+                    mb.Beam("bark", s, s + Vector3.up * 0.4f + side * F(r, -0.06f, 0.06f), 0.03f, 0.02f);
                 }
-                if (!clipped && Chance(r, 0.5f))
+                // Bare whips out of the top and the sides: November has taken the leaf off the outside.
+                int whips = clipped ? 1 : 3 + r.Next(3);
+                for (int k = 0; k < whips; k++)
                 {
-                    // Whips grown out of the top that nobody cut.
-                    var w = c + Vector3.up * top;
-                    mb.Beam("bark", w, w + Vector3.up * F(r, 0.3f, 0.7f) + dir * F(r, -0.2f, 0.2f), 0.015f, 0.005f);
+                    float ang = F(r, 0f, Mathf.PI * 2f);
+                    var out1 = new Vector3(Mathf.Cos(ang), 0, Mathf.Sin(ang));
+                    var w = c + Vector3.up * (top * F(r, 0.6f, 0.95f)) + out1 * rad * 0.7f;
+                    mb.Beam("bark", w, w + Vector3.up * F(r, 0.25f, 0.6f) + out1 * F(r, 0.15f, 0.35f), 0.014f, 0.004f);
                 }
-                u += rad * F(r, 1.15f, 1.45f);
+                u += rad * F(r, 1.3f, 1.6f);
             }
         }
 

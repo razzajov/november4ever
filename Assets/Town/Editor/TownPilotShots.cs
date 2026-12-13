@@ -94,8 +94,8 @@ namespace NovemberForever.Town.Editor
                 Eye(cam, new Vector3(-97f, 1.7f, -37f), new Vector3(-40f, 1.9f, -37f), outDir, "10_annex_alley_east", true);
                 Eye(cam, new Vector3(-7f, 1.7f, -37f), new Vector3(-60f, 1.9f, -37f), outDir, "11_annex_alley_west", true);
                 Eye(cam, new Vector3(-66f, 1.7f, -38.5f), new Vector3(-80f, 4.5f, -24f), outDir, "12_backs_of_mill_street", true);
-                Eye(cam, new Vector3(-51.3f, 1.7f, -37.5f), new Vector3(-51.6f, 1.5f, -80f), outDir, "13_the_cut_south", true);
-                Eye(cam, new Vector3(-51.5f, 1.7f, -79f), new Vector3(-51.5f, 2.2f, -40f), outDir, "14_the_cut_north", true);
+                Eye(cam, new Vector3(-51.9f, 1.7f, -40.5f), new Vector3(-51.4f, 1.5f, -80f), outDir, "13_the_cut_south", true);
+                Eye(cam, new Vector3(-51.1f, 1.7f, -76.5f), new Vector3(-51.6f, 2.2f, -40f), outDir, "14_the_cut_north", true);
                 Eye(cam, new Vector3(-97f, 1.7f, -82f), new Vector3(-40f, 1.9f, -82f), outDir, "15_water_alley_east", true);
                 Eye(cam, new Vector3(-7f, 1.7f, -82f), new Vector3(-60f, 1.9f, -82f), outDir, "16_water_alley_west", true);
                 Eye(cam, new Vector3(-30f, 1.7f, -82.5f), new Vector3(-42f, 2.4f, -95f), outDir, "17_water_alley_into_a_yard", true);

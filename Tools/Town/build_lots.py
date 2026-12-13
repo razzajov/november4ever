@@ -460,7 +460,7 @@ def build(plan, block_ids):
             cx, cz, short_l, long_l, yaw_l = oriented(it["geom"])
             if k in VEHICLES:
                 # In from the lot line until a door can open beside it, as long as it stays off the buildings.
-                need = short_l * 0.5 + 0.9
+                need = short_l * 0.5 + 1.4
                 solid = unary_union([Polygon(i2["geom"]) for i2 in items if i2 is not it and i2["kind"] not in GROUND] + ([fp] if (b and b.get("footprint")) else []))
                 cen = lp.centroid
                 for _ in range(12):
