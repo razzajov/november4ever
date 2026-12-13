@@ -527,12 +527,12 @@ namespace NovemberForever.Town
             r.Box("metal", fx0 + 0.05f, 0.22f, fz0 + 0.05f, fx1 - 0.05f, 0.25f, fz1 - 0.05f);
             r.Box("plain", fx0 + 0.12f, 0.25f, fz0 + 0.3f, fx1 - 0.12f, 0.5f, fz0 + 0.85f);       // a plastic basket left on the shelf
             // Deb's end of it: her word-search book open face down with a pen in it, and her work tunics folded in a pile.
-            float dz = fz1 - 0.5f, tx = (fx0 + fx1) * 0.5f;
-            r.Box("paint_white", tx - 0.14f, 0.9f, dz - 0.1f, tx + 0.12f, 0.915f, dz + 0.1f);
-            r.Box("paint_red_faded", tx - 0.145f, 0.915f, dz - 0.105f, tx + 0.125f, 0.92f, dz + 0.105f);
-            r.Box("metal_dark", tx - 0.02f, 0.92f, dz - 0.2f, tx - 0.01f, 0.93f, dz - 0.05f);
+            float dz = fz1 - 0.5f, debX = (fx0 + fx1) * 0.5f;
+            r.Box("paint_white", debX - 0.14f, 0.9f, dz - 0.1f, debX + 0.12f, 0.915f, dz + 0.1f);
+            r.Box("paint_red_faded", debX - 0.145f, 0.915f, dz - 0.105f, debX + 0.125f, 0.92f, dz + 0.105f);
+            r.Box("metal_dark", debX - 0.02f, 0.92f, dz - 0.2f, debX - 0.01f, 0.93f, dz - 0.05f);
             for (int k = 0; k < 4; k++)
-                r.Box("paint_blue_faded", tx - 0.2f + k * 0.006f, 0.9f + k * 0.045f, dz - 0.75f, tx + 0.18f + k * 0.006f, 0.94f + k * 0.045f, dz - 0.45f);
+                r.Box("paint_blue_faded", debX - 0.2f + k * 0.006f, 0.9f + k * 0.045f, dz - 0.75f, debX + 0.18f + k * 0.006f, 0.94f + k * 0.045f, dz - 0.45f);
             // The machine nobody fixed: a paper sign taped across the door of one washer.
             r.Box("paint_white", r.X0 + 0.79f, 0.55f, wz0 + 0.82f * 2 - 0.13f, r.X0 + 0.8f, 0.8f, wz0 + 0.82f * 2 + 0.13f);
             r.Box("plain", r.X0 + 0.8f, 0.78f, wz0 + 0.82f * 2 - 0.16f, r.X0 + 0.805f, 0.8f, wz0 + 0.82f * 2 + 0.16f);
