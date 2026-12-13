@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEditor;
@@ -259,6 +260,43 @@ namespace NovemberForever.Town.Editor
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 
         /// <summary>
+        /// For checking the clearance rule on given views: -views "fx,fy,fz,ax,ay,az;..." (heights over the ground). Writes
+        /// what stands over each camera and what the rule says, to Logs/clear_probe.txt.
+        /// </summary>
+        public static void ClearProbe()
+        {
+            int code = 1;
+            var sb = new StringBuilder();
+            try
+            {
+                EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+                var root = UnityEngine.Object.FindAnyObjectByType<TownRoot>();
+                root.Build();
+                var cam = new GameObject("ProbeCamera") { hideFlags = HideFlags.DontSave }.AddComponent<Camera>();
+                cam.fieldOfView = 50f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 1500f;
+                var ci = System.Globalization.CultureInfo.InvariantCulture;
+                foreach (var v in (Arg("-views") ?? "").Split(';'))
+                {
+                    var n = v.Split(',');
+                    if (n.Length < 6) continue;
+                    var f = new Vector3(float.Parse(n[0], ci), float.Parse(n[1], ci), float.Parse(n[2], ci));
+                    var a = new Vector3(float.Parse(n[3], ci), float.Parse(n[4], ci), float.Parse(n[5], ci));
+                    f.y += TownTerrain.Height(f); a.y += TownTerrain.Height(a);
+                    RaycastHit up;
+                    bool roofed = Physics.Raycast(f, Vector3.up, out up, 25f, ~0, QueryTriggerInteraction.Ignore);
+                    string why;
+                    bool ok = ViewClear(cam, f, a, out why);
+                    sb.AppendLine(string.Format(ci, "view {0} -> {1}: over it {2}; clear {3} {4}; upright things listed {5}", f, a, roofed ? up.collider.name + " at " + up.distance.ToString("0.0", ci) + " m (" + up.collider.GetType().Name + ")" : "sky", ok, why, UprightThings().Count));
+                }
+                code = 0;
+            }
+            catch (Exception e) { sb.AppendLine("FAILED " + e); }
+            Directory.CreateDirectory("Logs");
+            File.WriteAllText("Logs/clear_probe.txt", sb.ToString());
+            Finish(code);
+        }
+
+        /// <summary>
         /// For finding why a spot is off the NavMesh: -probe "x,z;x,z;..." reports, for each point, the NavMesh there and
         /// everything a ray straight down meets, with the area each collider is baked as (its nearest NavMeshModifier),
         /// and any NavMeshModifierVolume over it.
@@ -405,7 +443,8 @@ namespace NovemberForever.Town.Editor
                 var inRoom = root.Anchors.Find(place.Id + "_inside");
                 if (inRoom != null)
                 {
-                    Vector3 fromIn = Vector3.Lerp(inRoom.position, backAt, 0.45f) + Vector3.up * 1.65f;
+                    // The flats' back hall is narrow: from its inside anchor, looking down it to the door (from 0.45 of the way the camera stood in the jamb).
+                    Vector3 fromIn = Vector3.Lerp(inRoom.position, backAt, place.Id == "flats_tyler" ? 0f : 0.45f) + Vector3.up * 1.65f;
                     Shot(cam, fromIn, backAt + Vector3.up * 1.2f, Path.Combine(outDir, "35_back_" + place.Id + "_inside.png"));
                 }
             }
@@ -525,9 +564,222 @@ namespace NovemberForever.Town.Editor
         {
             // Views given as plain map positions were written for a flat town: stand them on the ground.
             if (from.y - TownTerrain.Height(from) < 0.5f) { from.y += TownTerrain.Height(from); lookAt.y += TownTerrain.Height(lookAt); }
+            string moved = ClearCamera(cam, ref from, ref lookAt);
+            if (moved.Length > 0) Debug.Log("Town shot " + Path.GetFileName(file) + moved);
             cam.transform.position = from;
             cam.transform.LookAt(lookAt);
             Capture(cam, 1376, 768, file);
+        }
+
+        /// <summary>
+        /// The camera-clearance rule for every fixed shot (evaluations O and P: a camera in a door jamb, one inside a wedge,
+        /// four framed on a pole): nothing may stand within 1 m of the lens, and no pole, post, trunk, sign or other
+        /// standing thing may fill the middle of the frame within 10 m. Tested by rendering: the near test draws everything
+        /// between 5 cm and 1 m and counts what is drawn; the middle test draws only the props (poles, signs, trees,
+        /// posts) out to 10 m and counts how much of a band down the middle of the picture they cover. When the view
+        /// fails, the camera and its aim slide together sideways, then back, half a metre to four metres, and the first
+        /// clear place is taken. Returns what was done, empty when the view was clear where it stood.
+        /// </summary>
+        internal static string ClearCamera(Camera cam, ref Vector3 from, ref Vector3 at)
+        {
+            string why;
+            if (ViewClear(cam, from, at, out why)) return "";
+            var fwd = at - from; fwd.y = 0;
+            if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
+            fwd.Normalize();
+            var side = new Vector3(fwd.z, 0, -fwd.x);
+            float[] sides = { 0.7f, -0.7f, 1.4f, -1.4f, 2.2f, -2.2f, 3f, -3f, 4f, -4f };
+            float[] backs = { 0f, -1.5f, -3f, 1.5f };
+            foreach (float b in backs)
+                foreach (float s in sides)
+                {
+                    var off = side * s + fwd * b;
+                    var f = from + off; var a = at + off;
+                    float lift = TownTerrain.Height(f) - TownTerrain.Height(from);
+                    if (Mathf.Abs(lift) > 1.5f) continue;                   // never up a bank or down a drop
+                    f.y += lift; a.y += lift;
+                    // Only where someone could stand: on the walks, the alley, the floor of the room (not over a fence
+                    // into a yard, which is what a sideways step found in alley_core_n2w).
+                    NavMeshHit stand;
+                    if (!NavMesh.SamplePosition(f, out stand, 3.5f, NavMesh.AllAreas) || new Vector2(stand.position.x - f.x, stand.position.z - f.z).magnitude > 0.4f) continue;
+                    // Not standing over a parked car's hood either.
+                    bool byCar = false;
+                    foreach (var c in Physics.OverlapSphere(f, 2.6f, ~0, QueryTriggerInteraction.Ignore)) if (c.name == "car" || c.transform.root.name == "car" || (c.transform.parent != null && c.transform.parent.name == "car")) byCar = true;
+                    if (byCar) continue;
+                    string w2;
+                    if (!ViewClear(cam, f, a, out w2, true)) continue;          // a moved camera keeps a margin: the thing well out of the middle
+                    from = f; at = a;
+                    return string.Format(", {0}: moved {1:0.0} m to the side{2}", why, s, b != 0f ? string.Format(" and {0:0.0} m {1}", Mathf.Abs(b), b < 0 ? "back" : "on") : "");
+                }
+            return ", " + why + ": NO CLEAR PLACE within 4 m";
+        }
+
+        static readonly Color Clear0 = new Color(1f, 0f, 1f, 1f);
+
+        static readonly HashSet<string> UprightNames = new HashSet<string> { "pole", "streetlight", "sign_post", "tree", "floodlight", "payphone", "newspaper_box", "Pier", "sign_pole", "light_pole", "flagpole" };
+
+        static List<(string name, Vector3 pos, float radius)> _upright;
+        static int _uprightScene;
+
+        /// <summary>
+        /// The town's standing pieces (poles, lights, sign posts, payphones, trees): every named piece with a renderer, and
+        /// every pole, light and post the lots file stands in the streets and alleys, which may have been built into a
+        /// merged chunk with no object of its own. Found once per built town; positions on the ground.
+        /// </summary>
+        static List<(string name, Vector3 pos, float radius)> UprightThings()
+        {
+            var root = UnityEngine.Object.FindAnyObjectByType<TownRoot>();
+            int id = root != null ? root.transform.childCount * 7919 + root.GetHashCode() : 0;
+            if (_upright != null && _uprightScene == id) return _upright;
+            _upright = new List<(string, Vector3, float)>();
+            _uprightScene = id;
+            if (root == null) return _upright;
+            foreach (var t in root.GetComponentsInChildren<Transform>())
+            {
+                if (!UprightNames.Contains(t.name)) continue;
+                var rs = t.GetComponentsInChildren<Renderer>();
+                if (rs.Length == 0) continue;
+                var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds);
+                _upright.Add((t.name, bb.center, Mathf.Max(0.1f, Mathf.Min(bb.extents.x, bb.extents.z))));
+            }
+            var lots = root.Layout != null ? root.Layout.Lots : null;
+            if (lots != null)
+            {
+                if (lots.Streets != null)
+                    foreach (var th in lots.Streets.Things)
+                        if (th.Kind == "pole" || th.Kind == "streetlight" || th.Kind == "sign_post" || th.Kind == "payphone" || th.Kind == "newspaper_box")
+                            _upright.Add((th.Kind, new Vector3(th.X, 0, th.Z), th.Kind == "pole" ? 0.16f : 0.25f));
+                foreach (var a in lots.Alleys)
+                    if (a.Poles != null) foreach (var p in a.Poles) if (p != null && p.Length >= 2) _upright.Add(("pole", new Vector3(p[0], 0, p[1]), 0.16f));
+                foreach (var t in lots.Trees)
+                    if (!t.Woods && (t.Size == "big" || t.Size == "medium" || t.Size == "small")) _upright.Add(("tree", new Vector3(t.X, 0, t.Z), t.Size == "big" ? 0.35f : 0.15f));
+            }
+            return _upright;
+        }
+
+        /// <summary>A pole, a post, a sign, a trunk: something upright and slim, by its collider's shape or its name.</summary>
+        static bool Upright(Collider c)
+        {
+            if (c is CapsuleCollider) return true;
+            for (var t = c.transform; t != null && t.parent != null; t = t.parent) if (UprightNames.Contains(t.name)) return true;
+            var b = c.bounds;
+            return b.size.y > 1.4f && Mathf.Min(b.size.x, b.size.z) < 0.6f && Mathf.Max(b.size.x, b.size.z) < 2.2f;
+        }
+
+        /// <summary>True when nothing is within 1 m of the lens and no standing prop fills the middle of the frame.</summary>
+        internal static bool ViewClear(Camera cam, Vector3 from, Vector3 at, out string why, bool strict = false)
+        {
+            why = "";
+            // Inside something solid (a wall, a shed, a car): the inside of a shell draws nothing, so the pictures cannot tell.
+            // The land and the floors are big; anything the lens is in is small.
+            Physics.SyncTransforms();
+            foreach (var c in Physics.OverlapSphere(from, 0.3f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                var bs = c.bounds.size;
+                if (bs.x > 60f || bs.z > 60f || c is MeshCollider || c is TerrainCollider) continue;
+                why = "the lens is inside " + c.name;
+                return false;
+            }
+            // Out of doors (nothing over the camera), the middle of the frame out to 10 m must not be a pole, a post, a
+            // sign or a trunk: rays through a band down the middle, counting what they hit first that is thin and upright.
+            bool outdoors = !Physics.Raycast(from, Vector3.up, 25f, ~0, QueryTriggerInteraction.Ignore);
+            if (outdoors)
+            {
+                cam.transform.position = from; cam.transform.LookAt(at);
+                float aspectWas = cam.aspect; cam.aspect = 1376f / 768f;
+                int rays = 0, thin = 0; string what = null;
+                // Across most of the width: an upright thing within 4 m anywhere there looms (evaluations O and P: the pole in
+                // outer_east_fields, the sign post in town_rail_2); in the middle fifth, out to 10 m.
+                var nearCols = new HashSet<int>();
+                for (int ix = 0; ix < 15; ix++)
+                    for (int iy = 0; iy < 8; iy++)
+                    {
+                        float vx = 0.12f + ix * 0.76f / 14f;
+                        bool middle = vx >= 0.4f && vx <= 0.6f;
+                        var ray = cam.ViewportPointToRay(new Vector3(vx, 0.3f + iy * 0.55f / 7f, 0f));
+                        if (middle) rays++;
+                        RaycastHit h;
+                        if (!Physics.Raycast(ray, out h, 10f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                        if (!Upright(h.collider)) continue;
+                        if (h.distance < 4f) { nearCols.Add(ix); what = h.collider.name; }
+                        if (middle) { thin++; what = h.collider.name; }
+                    }
+                // Poles and signs that walkers pass through (no collider) are found by name: where each stands in the picture.
+                foreach (var t in UprightThings())
+                {
+                    var foot = new Vector3(t.pos.x, from.y, t.pos.z);
+                    float dist = Vector3.Distance(foot, from);
+                    if (dist > 10f) continue;
+                    var v = cam.WorldToViewportPoint(foot);
+                    if (v.z <= 0.2f) continue;
+                    float half = Mathf.Max(0.02f, t.radius / (v.z * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 2f * cam.aspect));
+                    // The middle fifth out to 10 m; the middle third out to 7 m (a pole at 40% and 5 m still reads as in the
+                    // middle: town_loose_furnace); anywhere across the frame within 4 m.
+                    float m1 = strict ? 0.36f : 0.42f, m2 = strict ? 0.26f : 0.33f;
+                    bool inMiddle = (v.x + half > m1 && v.x - half < 1f - m1) || (dist < 7f && v.x + half > m2 && v.x - half < 1f - m2);
+                    bool inFrame = strict ? v.x > -0.02f && v.x < 1.02f : v.x > 0.1f && v.x < 0.9f;
+                    if ((inMiddle && dist < 10f) || (inFrame && dist < 4f)) { cam.aspect = aspectWas; why = string.Format("{0} stands {1:0.0} m off in the {2} of the frame", t.name, dist, inMiddle ? "middle" : "side"); return false; }
+                }
+                cam.aspect = aspectWas;
+                if (thin > rays * 0.22f) { why = string.Format("{0} fills the middle of the frame ({1:0}%)", what ?? "a pole", thin * 100f / rays); return false; }
+                if (nearCols.Count >= 1) { why = string.Format("{0} stands within 4 m in the frame", what ?? "a pole"); return false; }
+            }
+            var keepPos = cam.transform.position; var keepRot = cam.transform.rotation;
+            float near = cam.nearClipPlane, far = cam.farClipPlane; var flags = cam.clearFlags; var bg = cam.backgroundColor; var target = cam.targetTexture;
+            float aspect = cam.aspect;
+            cam.transform.position = from; cam.transform.LookAt(at);
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Clear0;
+            const int W = 160, H = 90;
+            var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
+            var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
+            bool fogOn = RenderSettings.fog;
+            RenderSettings.fog = false;
+            try
+            {
+                cam.targetTexture = rt;
+                cam.aspect = 1376f / 768f;
+                // Within a metre: everything.
+                cam.nearClipPlane = 0.05f; cam.farClipPlane = 1.0f;
+                float within = Coverage(cam, rt, tex, 0, W, 0, H);
+                if (within > 0.02f) { why = string.Format("something within 1 m of the lens ({0:0}% of the frame)", within * 100f); return false; }
+                // A wall or a fence a step away that fills a third of the picture is as bad.
+                cam.farClipPlane = 2.2f;
+                float wall = Coverage(cam, rt, tex, 0, W, (int)(H * 0.25f), H);
+                if (wall > 0.33f) { why = string.Format("a wall fills {0:0}% of the frame within 2 m", wall * 100f); return false; }
+                // A board on posts, a sign, a crate stack a few steps off standing in the middle of the picture (town_rail_2's
+                // works signboard): anything within 4.5 m over the middle of the frame, above the ground.
+                if (outdoors)
+                {
+                    cam.farClipPlane = 4.5f;
+                    float mid = Coverage(cam, rt, tex, (int)(W * (strict ? 0.15f : 0.3f)), (int)(W * (strict ? 0.85f : 0.7f)), (int)(H * 0.32f), (int)(H * 0.95f));
+                    if (mid > (strict ? 0.05f : 0.12f)) { why = string.Format("something within 4.5 m covers {0:0}% of the middle of the frame", mid * 100f); return false; }
+                }
+                return true;
+            }
+            finally
+            {
+                RenderSettings.fog = fogOn;
+                cam.targetTexture = target; cam.nearClipPlane = near; cam.farClipPlane = far; cam.clearFlags = flags; cam.backgroundColor = bg; cam.aspect = aspect;
+                cam.transform.position = keepPos; cam.transform.rotation = keepRot;
+                rt.Release(); UnityEngine.Object.DestroyImmediate(rt); UnityEngine.Object.DestroyImmediate(tex);
+            }
+        }
+
+        /// <summary>The share of the given pixel box that the camera drew something in (not the clear colour).</summary>
+        static float Coverage(Camera cam, RenderTexture rt, Texture2D tex, int x0, int x1, int y0, int y1)
+        {
+            cam.Render();
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); tex.Apply();
+            RenderTexture.active = prev;
+            int hit = 0, n = 0;
+            for (int y = y0; y < y1; y++)
+                for (int x = x0; x < x1; x++)
+                {
+                    var c = tex.GetPixel(x, y); n++;
+                    if (!(c.r > 0.95f && c.g < 0.05f && c.b > 0.95f)) hit++;
+                }
+            return n > 0 ? hit / (float)n : 0f;
         }
 
         internal static void Capture(Camera cam, int w, int h, string file)

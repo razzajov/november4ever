@@ -33,6 +33,7 @@ namespace NovemberForever.Town.Editor
     {
         const string ScenePath = "Assets/Town/Scenes/CoreStrip.unity";
         const float SidewalkOut = 2f, Eye = 1.7f;
+        static TownShotPeople _people;
 
         public static void Shoot()
         {
@@ -52,6 +53,14 @@ namespace NovemberForever.Town.Editor
                 report.AppendLine("Town shots: built in " + clock.ElapsedMilliseconds + " ms, NavMesh " + TownGenerator.LastNavMeshMs + " ms, blocks " + blocks.Count);
 
                 CountTriangles(root, blocks, report);
+
+                // The town at an hour of a weekday, with its people where their days put them (evaluation P: nobody in any
+                // shot). The hour can be given with -townHour 16.5.
+                float hour = 16.5f;
+                float.TryParse(TownBatch.Arg("-townHour") ?? "16.5", System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out hour);
+                report.AppendLine(string.Format("Game hour: {0:00}:{1:00} on a weekday in November (the locals' schedules in Data/locals)", Mathf.FloorToInt(hour), Mathf.RoundToInt((hour % 1f) * 60f)));
+                var people = TownShotPeople.Place(root, hour, report);
+                _people = people;
 
                 var cam = new GameObject("TownCamera") { hideFlags = HideFlags.DontSave }.AddComponent<Camera>();
                 cam.nearClipPlane = 0.1f;
@@ -162,6 +171,39 @@ namespace NovemberForever.Town.Editor
                     Shot(cam, from, at, outDir, v.name, true, report);
                 }
 
+                // Close views of what the district pass changed: two of a street of the 1920s hipped foursquares east of
+                // Court (east_2, flats_e1), and two of the farm wire fence along the Kraus fields.
+                foreach (var blockId in new[] { "east_2", "flats_e1" })
+                {
+                    var hip = root.Layout.Lots.Lots.Where(l => l.Buildings.Count > 0 && (l.Buildings[0].Feature ?? "").Contains("roof=hip")
+                        && blocks.Any(bb => bb.Id == blockId && l.Buildings[0].X >= bb.Rect[0] && l.Buildings[0].X <= bb.Rect[2] && l.Buildings[0].Z >= bb.Rect[1] && l.Buildings[0].Z <= bb.Rect[3]))
+                        .Select(l => l.Buildings[0]).OrderBy(b => b.X).ThenBy(b => b.Z).ToList();
+                    if (hip.Count == 0) { report.AppendLine("close_hipped_" + blockId + ": no hipped house in the block"); continue; }
+                    var hb = hip[hip.Count / 2];
+                    var hrot = Quaternion.Euler(0, hb.Yaw, 0);
+                    // From the far side of the house's street, a little along it, looking back across at it and its neighbours.
+                    var hfrom = new Vector3(hb.X, Eye, hb.Z) + hrot * new Vector3(-9f, 0, 16f);
+                    var hat = new Vector3(hb.X, 3.4f, hb.Z) + hrot * new Vector3(2f, 0, -3f);
+                    string hm = Clear(cam, others, cars, ref hfrom, hat, new Vector2(hfrom.x - hat.x, hfrom.z - hat.z).normalized);
+                    report.AppendLine("close_hipped_" + blockId + ": the hipped foursquare at (" + hb.X.ToString("0.0") + ", " + hb.Z.ToString("0.0") + ")" + hm);
+                    Shot(cam, hfrom, hat, outDir, "close_hipped_" + blockId, true, report);
+                }
+                var wire = root.Layout.Lots.Fences.Where(f => f.Kind == "farm_wire" && f.A != null && f.B != null && f.A[0] > 230f && Vector2.Distance(new Vector2(f.A[0], f.A[1]), new Vector2(f.B[0], f.B[1])) > 3f)
+                    .OrderBy(f => f.A[1]).ToList();
+                for (int k = 0; k < 2 && wire.Count > 0; k++)
+                {
+                    var f = wire[k == 0 ? wire.Count / 3 : (wire.Count * 2) / 3];
+                    var a2 = new Vector2(f.A[0], f.A[1]); var b2 = new Vector2(f.B[0], f.B[1]);
+                    var dir2 = (b2 - a2).normalized; var nrm = new Vector2(-dir2.y, dir2.x);
+                    var mid2 = (a2 + b2) * 0.5f;
+                    // Standing on the road side a few metres off it, looking along it: posts, wire, a gate if one is near.
+                    var ffrom = new Vector3(mid2.x + nrm.x * 3.5f - dir2.x * 6f, Eye, mid2.y + nrm.y * 3.5f - dir2.y * 6f);
+                    if (k == 1) ffrom = new Vector3(mid2.x - nrm.x * 3.5f - dir2.x * 6f, Eye, mid2.y - nrm.y * 3.5f - dir2.y * 6f);
+                    var fat = new Vector3(mid2.x + dir2.x * 14f, 1.0f, mid2.y + dir2.y * 14f);
+                    report.AppendLine("close_farm_fence_" + (k + 1) + ": the farm wire fence of " + f.Lot + " at (" + mid2.x.ToString("0.0") + ", " + mid2.y.ToString("0.0") + ")");
+                    Shot(cam, ffrom, fat, outDir, "close_farm_fence_" + (k + 1), true, report);
+                }
+
                 // A rough frame time: the editor rendering one 1376 x 768 frame looking west down Mill Street, fog on.
                 cam.targetTexture = new RenderTexture(1376, 768, 24);
                 var eye = new Vector3(-10f, Eye, 1f); eye.y += TownTerrain.Height(eye);
@@ -175,6 +217,9 @@ namespace NovemberForever.Town.Editor
                 t.Stop();
                 report.AppendLine($"Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: {t.Elapsed.TotalMilliseconds / frames:0.00} ms a frame over {frames} frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)");
                 cam.targetTexture = null;
+                report.Append(people.Report);
+                people.Clear();
+                _people = null;
                 code = 0;
             }
             catch (Exception ex) { report.AppendLine("FAILED: " + ex); }
@@ -185,10 +230,13 @@ namespace NovemberForever.Town.Editor
         static void Shot(Camera cam, Vector3 from, Vector3 at, string outDir, string name, bool onGround, StringBuilder report)
         {
             if (onGround) { from.y += TownTerrain.Height(from); at.y += TownTerrain.Height(at); }
+            // The clearance rule: nothing within 1 m of the lens, no pole, post or trunk filling the middle of the frame.
+            string cleared = TownBatch.ClearCamera(cam, ref from, ref at);
+            if (_people != null && from.y - TownTerrain.Height(from) < 4f) _people.ForView(from, at);
             cam.transform.position = from;
             cam.transform.LookAt(at);
             TownBatch.Capture(cam, 1376, 768, Path.Combine(outDir, name + ".png"));
-            report.AppendLine($"{name}: from ({from.x:0.0}, {from.y:0.0}, {from.z:0.0}) at ({at.x:0.0}, {at.y:0.0}, {at.z:0.0})");
+            report.AppendLine($"{name}: from ({from.x:0.0}, {from.y:0.0}, {from.z:0.0}) at ({at.x:0.0}, {at.y:0.0}, {at.z:0.0})" + (cleared.Length > 0 ? "  clearance" + cleared : ""));
         }
 
         /// <summary>Eye-level views of the outer town, set by hand from the layout's lines.</summary>
@@ -202,7 +250,8 @@ namespace NovemberForever.Town.Editor
             // sidewalk a little east, looking at the door and the tower.
             // Moved back across Ridge onto Garrow Street's east sidewalk, 35 m out along the church's own axis, so its front,
             // the nave roof, the tower and the spire are all in frame.
-            ("outer_ridge_church", "Garrow Street looking up at the church across Ridge Avenue", new Vector3(-98.5f, Eye, 246f), new Vector3(-104.5f, 11f, 283f)),
+            // Moved again to the west sidewalk 8 m further down (evaluations O and P: the east sidewalk's streetlight crossed the church).
+            ("outer_ridge_church", "Garrow Street looking up at the church across Ridge Avenue", new Vector3(-109f, Eye, 238f), new Vector3(-104.5f, 11f, 283f)),
             // Under the Route 9 overpass where it crosses Depot Road (the overpass anchor), looking north-west along the road.
             ("outer_under_overpass", "under the Route 9 overpass on Depot Road", new Vector3(-221.8f, Eye, 176.5f), new Vector3(-232f, 6f, 230f)),
             // The south ends of Garrow, Court and Pell, each looking down the street at what closes it: the tannery stack,

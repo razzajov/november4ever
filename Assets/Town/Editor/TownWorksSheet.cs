@@ -160,6 +160,12 @@ namespace NovemberForever.Town.Editor
 
         static void Shot(Camera cam, Vector3 from, Vector3 lookAt, string file, int w = 1376, int h = 768)
         {
+            // The clearance rule for the shots in town (town_00_lot_002 stood inside a wedge); the sheet's own row is open ground.
+            if (from.x < 1000f)
+            {
+                string moved = TownBatch.ClearCamera(cam, ref from, ref lookAt);
+                if (moved.Length > 0) Debug.Log("Town works shot " + Path.GetFileName(file) + moved);
+            }
             cam.transform.position = from;
             cam.transform.LookAt(lookAt);
             TownBatch.Capture(cam, w, h, file);
