@@ -1196,6 +1196,55 @@ ALLEY_CLOSED_ENDS = {
 }
 
 
+def tidy_fences(plan, out):
+    """Two last passes over the fences. No piece may stand on a street: where a lot or field line runs onto a road
+    (a corner rounded across it, a lot drawn a little into Ridge), that piece goes. And a long run of board fence on
+    one lot is not one fence: it was put up and mended in pieces, so it is split into stretches of board, broken
+    board and the odd length of chain link, with a gap where a board fell and nobody put it back."""
+    layout = json.loads(LAYOUT.read_text())
+    from build_streets import street_shapes
+    _, _, _, road, walk_full, _ = street_shapes(plan, layout)
+    streetscape = unary_union([road, walk_full]).buffer(-0.1)
+    kept, dropped, split = [], [], 0
+    for f in out["fences"]:
+        (ax, az), (bx, bz) = f["a"], f["b"]
+        if streetscape.contains(Point((ax + bx) / 2, (az + bz) / 2)):
+            dropped.append(f.get("lot", "?"))
+            continue
+        L = math.hypot(bx - ax, bz - az)
+        if f["kind"] == "board" and L <= 18 and not str(f.get("lot", "")).endswith("_alley"):
+            rng = rng_for("fence_piece", f.get("lot", ""), ax, az)
+            roll = rng.random()
+            if roll < 0.04 and L > 4:
+                split += 1
+                continue                                  # a fallen stretch
+            if roll < 0.28:
+                f = dict(f, kind="broken_board")
+            elif roll < 0.36:
+                f = dict(f, kind="chain_link", height=min(f.get("height", 1.8), 1.7))
+        if f["kind"] in ("board", "broken_board") and L > 18:
+            rng = rng_for("fence_run", f.get("lot", ""), ax, az)
+            u = 0.0
+            while u < L - 0.01:
+                step = min(L - u, rng.uniform(6, 14))
+                if L - u - step < 3:
+                    step = L - u
+                t0, t1 = u / L, (u + step) / L
+                roll = rng.random()
+                kind = "board" if roll < 0.6 else "broken_board" if roll < 0.85 else "chain_link" if roll < 0.95 else None
+                if kind:
+                    g = dict(f, kind=kind, a=[r2(ax + (bx - ax) * t0), r2(az + (bz - az) * t0)], b=[r2(ax + (bx - ax) * t1), r2(az + (bz - az) * t1)])
+                    if kind == "chain_link":
+                        g["height"] = min(g.get("height", 1.8), 1.7)
+                    kept.append(g)
+                u += step
+            split += 1
+            continue
+        kept.append(f)
+    out["fences"] = kept
+    print("  fences: %d pieces off the streets (%s); %d board pieces changed or broken up" % (len(dropped), ", ".join(sorted(set(dropped))), split))
+
+
 def plant_street_trees(plan, out):
     """Ridge is where the mill's managers built: its streets got shade trees in the 1910s, planted in a row just
     inside the front lot line, and the ones still standing are big. Gaps where one came down or a drive went in.
@@ -1342,7 +1391,7 @@ def plant_woods(plan, out):
                     u += rng.uniform(5, 11) if rng.random() < 0.9 else rng.uniform(18, 30)   # a gap
     # A farm fence where a field meets a road: wire on wooden posts, 4.5 m back from the kerb, with a field gate.
     farm_fences = 0
-    road_band = walk_full.buffer(4.5)
+    road_band = unary_union([walk_full, road]).buffer(4.5)
     for a in areas:
         if a["kind"] not in ("field", "meadow"):
             continue
@@ -1434,6 +1483,7 @@ def main():
     plant_woods(plan, out)
     close_alley_ends(plan, out)
     plant_street_trees(plan, out)
+    tidy_fences(plan, out)
     layout = json.loads(LAYOUT.read_text())
     if layout.get("streets_from_lots"):
         from build_streets import build_streets
