@@ -1,0 +1,10 @@
+Error and exception lines in the Unity logs of the third pilot run (case-insensitive match on "error" or "exception").
+
+pilot_after3.log: 1 line(s)
+  [Licensing::Module] Error: Access token is unavailable; failed to update
+
+verify3.log: 1 line(s)
+  [Licensing::Module] Error: Access token is unavailable; failed to update
+
+C# compile errors ("error CS"): 0 in both logs.
+The one line in each log is Unity licensing reporting it could not refresh its access token; the batch runs still exited 0.

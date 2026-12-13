@@ -1,1 +1,1 @@
-No Unity warnings starting "Town:" in the second after run (Logs/pilot_after2.log).
+No Unity log lines starting "Town:" in the third after run (Logs/pilot_after3.log).
