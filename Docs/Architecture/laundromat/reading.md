@@ -25,21 +25,24 @@ The walls are the exterior's 0.25 m brick. The bulkhead is 0.8 m deep (the depth
 
 ## Doors and windows, matched to the outside
 
-- **Shop door**: the front's double door at x = -1.5. You come in facing the aisle that runs straight to the doorway in the bulkhead and, through it, the propped back door.
-- **Street door to the room upstairs**: the front's second door at x = 4.2. It opens into the stair hall, not the shop; the stair hall's stud wall is the east wall of the laundry.
+Left and right are as you face the building from Mill Street.
+
+
+- **Shop door**: the front's double door, 1.5 m left of the middle. You come in facing the aisle that runs straight to the doorway in the bulkhead and, through it, the propped back door.
+- **Street door to the room upstairs**: the front's second door, at the right-hand end. It opens into the stair hall, not the shop; the stair hall's stud wall is the right-hand wall of the laundry.
 - **Front windows**: the two shop windows of the front bays, sill 0.7 m, head 2.7 m, with deep painted sills and reveals inside. The tile ceiling at 2.85 m clears their heads.
-- **Back door**: at x = 0, propped open with a brick for the dryer heat. The doorway in the bulkhead is on the same line, so the way out is straight.
-- **Back window**: one, in the corridor, west of the door (x -3.6 to -2.6, sill 1.0 m, head 2.2 m). The outside draws this same window instead of a random one (`BuildingBuilder.BackGlass`).
-- **Dryer vents**: the four vent hoods on the back wall outside (x 1.6, 2.5, 3.4, 4.3) are where the header duct in the corridor goes out through the wall (`BuildingBuilder.DryerVents`, used inside and out).
+- **Back door**: in the middle of the back wall, propped open with a brick for the dryer heat. The doorway in the bulkhead is on the same line, so the way out is straight.
+- **Back window**: one, in the corridor, 3.1 m right of the door (1 m wide, sill 1.0 m, head 2.2 m). The outside draws this same window instead of a random one (`BuildingBuilder.BackGlass`).
+- **Dryer vents**: the four vent hoods on the back wall outside, 1.6 to 4.3 m left of the door, are where the header duct in the corridor goes out through the wall (`BuildingBuilder.DryerVents`, used inside and out).
 
 ## How you move through it
 
 Door, then straight down the aisle between the washer island and the folding counter to the bulkhead doorway, the corridor and the back door. West of the island, a second aisle runs between the island and the wall of washers. Every aisle is 1.3 m or more; the doorway in the bulkhead is 1.4 m, as wide as the back door, because the walking agent is 1 m across and a narrower opening does not bake as a way through. The anchors:
 
-- `laundromat`: at the island's east side, watching a machine;
-- `laundromat_machines`: in the west aisle, at the wall of washers;
+- `laundromat`: at the island, on the side of the walk from the door, watching a machine;
+- `laundromat_machines`: in the aisle along the left-hand wall of washers;
 - `laundromat_table`: at the folding counter (Deb sits on it with a word search);
-- `laundromat_chairs`: in front of the chairs on the stair hall's wall;
+- `laundromat_chairs`: in front of the chairs on the stair hall's wall, facing out over the room;
 - `laundromat_inside`: just inside the door.
 
 ## Built in
@@ -51,13 +54,13 @@ Door, then straight down the aisle between the washer island and the folding cou
 5. The suspended tile ceiling and its grid, with troffers.
 6. The header duct, the dryers' risers and the four stubs through the back wall.
 7. The water heater on its plinth with its flue, the mop sink, a shelf for soap and bleach.
-8. Window sills and reveals; skirting; the change machine set into the stud wall; a steam radiator under the east window.
+8. Window sills and reveals; skirting; the change machine set into the stud wall; a steam radiator under the window right of the door.
 
 ## Light
 
 - **Daylight**: the two front windows, and the corridor's one back window.
 - **Troffers**: six in the tile ceiling, two of them dead (one at the back by the vending machine, one at the front by the payphone). Four lit.
-- **Corridor**: one bare bulb on a flex, west of the doorway.
+- **Corridor**: one bare bulb on a flex, left of the doorway.
 
 ## Time layers
 

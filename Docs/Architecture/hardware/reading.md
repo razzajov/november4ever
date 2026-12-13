@@ -16,16 +16,19 @@ The independent hardware store of the 1910s to 1930s, as it survives in towns li
 
 ## Doors and windows, matched to the outside
 
-- **Shop door**: the front's double door at x = 0.9 (the front's bays move it off centre). You come in on the walk to the back, with the gondolas on your left and the stove and the counter on your right.
-- **Street door to the flats**: the front's second door at x = -6.0, into the stair hall. The stair hall's wall is the west wall of the shop and carries the paint.
-- **Front windows**: the two shop windows (x -3.15 to -0.35 and 3.85 to 6.65), sill 0.7 m, head 2.7 m. A display platform 0.5 m high stands behind each.
-- **Stockroom doors**: a pair in the panelled partition, behind the counter (x 4.6 to 6.3, 1.7 m), wide enough to carry stock through and for the walking agent to bake through a thin wall.
-- **Back door**: x = -4.5, staff only, into the stockroom.
-- **Back window**: one, over Arnie's desk (x 4.25 to 5.35, sill 1.4 m, head 2.4 m), east of the lumber rack outside, so the rack does not cover it. The outside draws this same window (`BuildingBuilder.BackGlass`).
+Left and right are as you face the building from Mill Street.
+
+
+- **Shop door**: the front's double door, just left of the middle (the front's bays move it off centre). You come in on the walk to the back, with the gondolas on your left and the stove and the counter on your right.
+- **Street door to the flats**: the front's second door, at the left-hand end, into the stair hall. The stair hall's wall is the left-hand wall of the shop and carries the paint.
+- **Front windows**: the two shop windows, both right of the door, sill 0.7 m, head 2.7 m. A display platform 0.5 m high stands behind each.
+- **Stockroom doors**: a pair in the panelled partition, at the right-hand end behind the counter (1.7 m), wide enough to carry stock through and for the walking agent to bake through a thin wall.
+- **Back door**: left of the middle (4.5 m), staff only, into the stockroom.
+- **Back window**: one, at the right-hand end over Arnie's desk (1.1 m wide, sill 1.4 m, head 2.4 m), clear of the lumber rack outside, so the rack does not cover it. The outside draws this same window (`BuildingBuilder.BackGlass`).
 
 ## How you move through it
 
-From the door, the walk runs straight back between gondola run A and the stove. The customer's side of the counter is reached past the stove; staff go behind the counter from the stockroom door or round its front end. Aisles: west aisle 1.45 m, between the gondolas 1.4 m, the back cross aisle 1.3 m, the staff aisle 1.85 m with 1.5 m clear at both ends of the counter, the stove to the counter 1.4 m. (The walking agent is 1 m across, so a way through needs about 1.3 m, more than the playbook's 0.9 m.) Anchors:
+From the door, the walk runs straight back between the long gondola run (left) and the stove (right); a short run stands at the back between the stove and the counter. The customer's side of the counter is reached past the stove; staff go behind the counter from the stockroom door or round its front end. Aisles: along the paint wall 1.95 m, between the short run and the counter 1.4 m, the back cross aisle 1.3 m, the staff aisle 1.85 m with 1.5 m clear at both ends of the counter, the armchair to the counter 1.3 m. (The walking agent is 1 m across, so a way through needs about 1.3 m, more than the playbook's 0.9 m.) Anchors:
 
 - `hardware`: behind the counter (Jonah's place);
 - `hardware_counter`: the customer's side of the counter;
