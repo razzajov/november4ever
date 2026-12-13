@@ -409,6 +409,8 @@ def terrace(o, l, lp, main, street, hand, rng):
     yard = region.difference(cut_u) if not cut_u.is_empty else region
     up = o["upkeep"]
     mat = "lawn" if up > 0.7 else ("rough_grass" if up > 0.3 else "weeds")
+    if o.get("vacant") or hand.get("vacant"):
+        mat = "tall_grass"                           # nobody has mown since the tenants left
     segs = []
     for g in front:
         d = g.difference(cut_u.buffer(0.02)) if not cut_u.is_empty else g

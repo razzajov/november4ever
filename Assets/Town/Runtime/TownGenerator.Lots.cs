@@ -423,7 +423,7 @@ namespace NovemberForever.Town
                     var s0w = A + dir * at + n * 0.008f; var s1w = s0w + dir * wdt;
                     float gl = Mathf.Lerp(ga, gb, at / Mathf.Max(0.01f, segLen)) + 0.15f;
                     float bot = Mathf.Max(gl, top - (top - gl) * down);
-                    mb.QuadFacing(LotF(dice, 0f, 1f) < 0.3f + neglect * 0.3f ? "moss" : "stain", s0w + Vector3.up * bot, s1w + Vector3.up * (bot + LotF(dice, 0.05f, 0.2f)), s1w + Vector3.up * top, s0w + Vector3.up * top, n);
+                    mb.QuadFacing("stain", s0w + Vector3.up * bot, s1w + Vector3.up * (bot + LotF(dice, 0.05f, 0.2f)), s1w + Vector3.up * top, s0w + Vector3.up * top, n);
                 }
                 // Stains and leaf on the sidewalk in front of it.
                 for (int k = 0; k < Mathf.RoundToInt(segLen * 0.35f); k++)
@@ -572,7 +572,7 @@ namespace NovemberForever.Town
             float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
             foreach (var q in lot.Outline) { x0 = Mathf.Min(x0, q[0]); x1 = Mathf.Max(x1, q[0]); z0 = Mathf.Min(z0, q[1]); z1 = Mathf.Max(z1, q[1]); }
             var dice = LotDice(x0, z0, 31);
-            int n = Mathf.Clamp(Mathf.RoundToInt((x1 - x0) * (z1 - z0) / 3.5f), 10, 160);
+            int n = Mathf.Clamp(Mathf.RoundToInt((x1 - x0) * (z1 - z0) / (lot.Vacant ? 1.2f : 3.5f)), 10, 320);
             var mb = Chunk(_propChunks, new Vector3((x0 + x1) * 0.5f, _curb, (z0 + z1) * 0.5f));
             for (int i = 0; i < n; i++)
             {

@@ -53,7 +53,7 @@ namespace NovemberForever.Town
             float leanX = (k.Chance(0.5f) ? 1 : -1) * k.F(0.014f, 0.03f), leanZ = k.F(-0.006f, 0.016f);   // half a degree to a degree
             float skew = k.F(-0.012f, 0.012f);                              // and not quite square to the street
             float rise = sideGable ? bd * 0.5f * k.F(0.55f, 0.85f) : hw * k.F(0.78f, 1.02f);
-            float sag = k.F(0.22f, 0.45f), wobble = k.F(0.03f, 0.07f), phase = k.F(0, 6.28f);
+            float sag = k.F(0.06f, 0.16f), wobble = k.F(0.008f, 0.022f), phase = k.F(0, 6.28f);   // enough to see the age, not enough to read as a broken roof
             float runA = sideGable ? -hw : zf, runB = sideGable ? hw : zb;
             mb.Warp = q =>
             {
