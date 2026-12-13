@@ -1,24 +1,24 @@
-Pilot shots: built in 9904 ms, NavMesh 3345 ms
-Meshes: 2658, triangles: 10085959
+Pilot shots: built in 10254 ms, NavMesh 3475 ms
+Meshes: 2387, triangles: 9434235
 Lots: 381, fences: 2128, trees: 3395, alleys: 21
 alley lamplight_alley: PathComplete, 117 m from the diner door
-alley kessler_alley: PathComplete, 118 m from the diner door
-alley cherry_alley: PathComplete, 211 m from the diner door
-alley plum_alley: PathComplete, 212 m from the diner door
+alley kessler_alley: PathComplete, 117 m from the diner door
+alley cherry_alley: PathComplete, 209 m from the diner door
+alley plum_alley: PathComplete, 209 m from the diner door
 alley the_cut: PathComplete, 136 m from the diner door
 alley annex_alley: PathComplete, 116 m from the diner door
-alley water_alley: PathComplete, 158 m from the diner door
-alley library_lane: PathComplete, 237 m from the diner door
+alley water_alley: PathComplete, 159 m from the diner door
+alley library_lane: PathComplete, 235 m from the diner door
 alley coke_alley: PathComplete, 258 m from the diner door
-alley slag_alley: PathComplete, 255 m from the diner door
-alley ember_alley: PathComplete, 363 m from the diner door
-alley turnpike_alley: PathComplete, 265 m from the diner door
-alley tenth_alley: PathComplete, 363 m from the diner door
-alley eleventh_alley: PathComplete, 471 m from the diner door
+alley slag_alley: PathComplete, 254 m from the diner door
+alley ember_alley: PathComplete, 364 m from the diner door
+alley turnpike_alley: PathComplete, 264 m from the diner door
+alley tenth_alley: PathComplete, 362 m from the diner door
+alley eleventh_alley: PathComplete, 473 m from the diner door
 alley halloran_alley: PathComplete, 194 m from the diner door
-alley orchard_lane: PathComplete, 261 m from the diner door
-alley laurel_lane: PathComplete, 384 m from the diner door
-alley sexton_lane: PathPartial, 228 m from the diner door
-alley cinder_lane_1: PathComplete, 233 m from the diner door
-alley cinder_lane_2: PathComplete, 254 m from the diner door
-alley cinder_lane_3: PathComplete, 356 m from the diner door
+alley orchard_lane: PathComplete, 263 m from the diner door
+alley laurel_lane: PathComplete, 382 m from the diner door
+alley sexton_lane: PathComplete, 234 m from the diner door
+alley cinder_lane_1: PathComplete, 235 m from the diner door
+alley cinder_lane_2: PathComplete, 256 m from the diner door
+alley cinder_lane_3: PathComplete, 357 m from the diner door

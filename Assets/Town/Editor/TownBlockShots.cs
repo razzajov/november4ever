@@ -17,9 +17,9 @@ namespace NovemberForever.Town.Editor
     ///
     /// The rule for a block: walk each street's centre line as the layout draws it (StreetSpec.Line, bends and all) and
     /// find where the far edge of its sidewalk runs along the block's rect; take the street with the longest such run.
-    /// Stand in the middle of that sidewalk at the middle of the run, 1.7 m up, and look along it toward the end of the
-    /// run farther from the middle of the town, aiming 1 m
-    /// inside the block's corner at 2.2 m so the fronts are in view. Then, if a prop stands within 3.5 m in the lower two
+    /// Stand in the middle of that sidewalk at the middle of the run, 1.7 m up, and look along the street as it runs there,
+    /// toward the end of the run farther from the middle of the town, at a point 30 m on and 2.5 m in toward the block,
+    /// 2.2 m up, so the fronts are in view. Then, if a prop stands within 3.5 m in the lower two
     /// thirds of the picture (a parked car, a pole, a mailbox, a tree; buildings, fences and ground do not count), step back
     /// along the street 3 m at a time, up to five times, and if that does not clear it, lift the eye to 3 m and try again.
     /// A block with no street or alley on any side is not shot. FixedCameras overrides the rule for named blocks.
@@ -101,7 +101,8 @@ namespace NovemberForever.Town.Editor
                             report.AppendLine($"town_{b.Id}: no street or alley along any side; not shot");
                             continue;
                         }
-                        var aim = far - along * 1f - outward * 1f;
+                        // 30 m along the street from where the camera stands, 2.5 m in toward the block so the fronts are in view.
+                        var aim = stand + along * 30f - outward * 2.5f;
                         at = new Vector3(aim.x, 2.2f, aim.y);
                         from = new Vector3(stand.x, Eye, stand.y);
                     }
@@ -191,8 +192,9 @@ namespace NovemberForever.Town.Editor
             ("outer_depot_road_south", "Depot Road by the rail yard, looking south", new Vector3(-224f, Eye, 125f), new Vector3(-216f, 1.6f, 60f)),
             // Lowell Street, on its west sidewalk between Tanner East and Ash East, looking north toward Mill.
             ("outer_lowell_north", "Lowell Street looking north", new Vector3(235.7f, Eye, -140f), new Vector3(231f, 1.7f, -10f)),
-            // Ridge Avenue 15 m east of the church door (-104.8, 279.6), on the church's side, looking back at it.
-            ("outer_ridge_church", "Ridge Avenue at the church", new Vector3(-90.3f, Eye, 283f), new Vector3(-104.8f, 3f, 279.6f)),
+            // Across Ridge Avenue from the church door (-105.0, 280.6; it faces Ridge, heading 168 degrees), on the far
+            // sidewalk a little east, looking at the door and the tower.
+            ("outer_ridge_church", "Ridge Avenue at the church", new Vector3(-96f, Eye, 269.5f), new Vector3(-105f, 4f, 281f)),
             // Under the Route 9 overpass where it crosses Depot Road (the overpass anchor), looking north-west along the road.
             ("outer_under_overpass", "under the Route 9 overpass on Depot Road", new Vector3(-221.8f, Eye, 176.5f), new Vector3(-232f, 6f, 230f)),
         };
@@ -298,7 +300,9 @@ namespace NovemberForever.Town.Editor
                                 var nB = new Vector2(-pts[runEnd].t.y, pts[runEnd].t.x) * sideSign;
                                 var e0 = pts[runStart].p + nA * edge; var e1 = pts[runEnd].p + nB * edge;
                                 far = (e0 - mid).sqrMagnitude >= (e1 - mid).sqrMagnitude ? e0 : e1;
-                                along = (far - stand).normalized;
+                                // Look along the street as it runs where the camera stands, toward the far end of the run: on a bent
+                                // street the straight line to the far end can cut across the block and into a wall.
+                                along = pts[m].t * (Vector2.Dot(pts[m].t, far - stand) >= 0f ? 1f : -1f);
                                 outward = -n;                                    // from the block toward the street
                                 on = "street " + st.Id;
                             }
