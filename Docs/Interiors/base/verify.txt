@@ -1,6 +1,6 @@
-Town verify: built in 19916 ms
-Meshes: 2732, triangles: 11329028
-NavMesh built in 5263 ms. Anchors: 240
+Town verify: built in 19483 ms
+Meshes: 2732, triangles: 11329082
+NavMesh built in 4746 ms. Anchors: 240
 anchor diner                  at (  -41.2,12.62,   11.2)  ok
 anchor diner_door             at (  -42.0,12.62,    6.5)  reachable          5 m from the fryer, 0.1 min on foot
 anchor library                at (   47.0,12.42,  -12.6)  reachable         98 m from the fryer, 1.2 min on foot
@@ -175,10 +175,10 @@ anchor dales_garage_bench     at ( -200.0, 0.15,  108.6)  reachable        241 m
 anchor dales_garage_counter   at ( -210.3, 0.15,  118.7)  reachable        234 m from the fryer, 2.8 min on foot
 anchor dales_garage_office    at ( -212.6, 0.15,  118.5)  reachable        233 m from the fryer, 2.8 min on foot
 anchor breakroom_clock        at ( -212.7, 0.15,  -74.0)  reachable        244 m from the fryer, 2.9 min on foot
-anchor breakroom_dispatch     at ( -207.3, 0.15,  -69.3)  reachable        246 m from the fryer, 2.9 min on foot
-anchor breakroom_desk_front   at ( -208.9, 0.15,  -69.1)  reachable        245 m from the fryer, 2.9 min on foot
-anchor breakroom_hatch        at ( -208.0, 0.15,  -71.4)  reachable        245 m from the fryer, 2.9 min on foot
-anchor breakroom_counter      at ( -208.5, 0.15,  -74.1)  reachable        246 m from the fryer, 2.9 min on foot
+anchor breakroom_dispatch     at ( -207.3, 0.15,  -69.4)  reachable        246 m from the fryer, 2.9 min on foot
+anchor breakroom_desk_front   at ( -208.8, 0.15,  -69.2)  reachable        245 m from the fryer, 2.9 min on foot
+anchor breakroom_hatch        at ( -208.1, 0.15,  -71.2)  reachable        245 m from the fryer, 2.9 min on foot
+anchor breakroom_counter      at ( -208.6, 0.15,  -74.3)  reachable        246 m from the fryer, 2.9 min on foot
 anchor breakroom_lockers      at ( -210.2, 0.15,  -68.1)  reachable        244 m from the fryer, 2.9 min on foot
 anchor breakroom_table        at ( -209.5, 0.15,  -72.3)  reachable        244 m from the fryer, 2.9 min on foot
 anchor breakroom_table_across at ( -210.4, 0.15,  -72.2)  reachable        244 m from the fryer, 2.9 min on foot
