@@ -20,27 +20,27 @@ namespace NovemberForever.Town
         const float BarRecess = 0.85f;      // how far the street door stands back from the sidewalk
         const float BarStairDepth = 6.25f;  // how far back the stair strip runs from the front wall
 
-        struct Hole
+        struct BarHole
         {
             public float X0, X1, Y0, Y1;
-            public Hole(float x0, float x1, float y0, float y1) { X0 = x0; X1 = x1; Y0 = y0; Y1 = y1; }
+            public BarHole(float x0, float x1, float y0, float y1) { X0 = x0; X1 = x1; Y0 = y0; Y1 = y1; }
         }
 
         /// <summary>The openings in the Millrace's ground-floor front, in order from -x to +x: glass block, window, entry, window, steel door.</summary>
-        static Hole[] BarOpenings(float hw, float dx)
+        static BarHole[] BarOpenings(float hw, float dx)
         {
             return new[]
             {
-                new Hole(-hw + 0.5f, -hw + 1.9f, 0.9f, 2.5f),
-                new Hole(dx - 5.15f, dx - 2.35f, 1.18f, 2.46f),
-                new Hole(dx - 0.95f, dx + 0.95f, 0f, 2.5f),
-                new Hole(dx + 2.25f, dx + 5.1f, 1.22f, 2.5f),
-                new Hole(hw - 1.45f, hw - 0.5f, 0f, 2.1f),
+                new BarHole(-hw + 0.5f, -hw + 1.9f, 0.9f, 2.5f),
+                new BarHole(dx - 5.15f, dx - 2.35f, 1.18f, 2.46f),
+                new BarHole(dx - 0.95f, dx + 0.95f, 0f, 2.5f),
+                new BarHole(dx + 2.25f, dx + 5.1f, 1.22f, 2.5f),
+                new BarHole(hw - 1.45f, hw - 0.5f, 0f, 2.1f),
             };
         }
 
         /// <summary>A slab of wall between two z planes with rectangular openings cut through it. Openings must not overlap in x.</summary>
-        static void WallWithHoles(MeshBuilder mb, string mat, float x0, float x1, float y0, float y1, float z0, float z1, Hole[] holes)
+        static void WallWithHoles(MeshBuilder mb, string mat, float x0, float x1, float y0, float y1, float z0, float z1, BarHole[] holes)
         {
             float x = x0;
             foreach (var hole in holes)
@@ -79,7 +79,7 @@ namespace NovemberForever.Town
             float dx = p.Doors[0];
             string brick = p.Wall;
             var holes = BarOpenings(hw, dx);
-            Hole block = holes[0], winB = holes[1], entry = holes[2], winA = holes[3], steel = holes[4];
+            BarHole block = holes[0], winB = holes[1], entry = holes[2], winA = holes[3], steel = holes[4];
 
             // ---- The brick front, ground floor, and the board it was closed in with ----
             WallWithHoles(mb, brick, -hw, hw, 0, groundH, -Wall, 0, holes);
@@ -170,8 +170,8 @@ namespace NovemberForever.Town
             float[] widths = { 1.05f, 1.05f, 1.0f, 1.05f, 1.1f };
             string[] glass = { "win_blind_1", "win_3", "win_board", "win_1", "win_blind_2" };
             float wy0 = groundH + 0.88f, wy1 = groundH + Mathf.Min(2.6f, upperH - 0.5f);
-            var upper = new Hole[centres.Length];
-            for (int i = 0; i < centres.Length; i++) upper[i] = new Hole(centres[i] - widths[i] * 0.5f, centres[i] + widths[i] * 0.5f, wy0, wy1);
+            var upper = new BarHole[centres.Length];
+            for (int i = 0; i < centres.Length; i++) upper[i] = new BarHole(centres[i] - widths[i] * 0.5f, centres[i] + widths[i] * 0.5f, wy0, wy1);
             WallWithHoles(mb, brick, -hw, hw, groundH, h, -Wall, 0, upper);
             for (int i = 0; i < upper.Length; i++)
             {
@@ -261,7 +261,7 @@ namespace NovemberForever.Town
             // makes it two narrow rooms, the bar and the pool room, joined by a wide opening at the street end.
             float ceil = Mathf.Min(r.Ceil, 2.95f), z0 = r.Z0 + 2.3f, midZ = (z0 + r.Z1) * 0.5f;
             var holes = BarOpenings(hw, dx);
-            Hole block = holes[0], winB = holes[1], entry = holes[2], winA = holes[3];
+            BarHole block = holes[0], winB = holes[1], entry = holes[2], winA = holes[3];
             const float dado = 1.15f;
             float sx = r.X1 - 1.4f, sz = r.Z1 - BarStairDepth;      // the stair strip for Hank's rooms: walled off, left empty
             float wx = dx + 1.9f, wz = r.Z1 - 3.4f;                // the middle wall, and where its opening ends
