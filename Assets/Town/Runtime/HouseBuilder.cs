@@ -72,7 +72,8 @@ namespace NovemberForever.Town
 
             string wall = p.Wall;
             string trim = brick ? "trim" : (k.Chance(0.7f) ? "trim" : "trim_dark");
-            string roofMat = new[] { "roof", "roof", "roof_brown", "roof_green" }[k.Int(4)];
+            if (spec.Upkeep >= 0f && spec.Upkeep < 0.35f) trim = "wood_grey";                // paint gone, the wood showing
+            string roofMat = new[] { "roof", "roof_grey", "roof_brown", "roof_green", "roof_red", "roof_light" }[k.Int(6)];
 
             // ---- Foundation, body and walls ----
             string found = k.Chance(0.6f) ? "block" : "stone";
@@ -147,7 +148,9 @@ namespace NovemberForever.Town
             mb.Box(trim, new Vector3(door + dw * 0.5f, fl, zf), new Vector3(door + dw * 0.5f + 0.1f, fl + 2.18f, zf + 0.04f));
             mb.Box(trim, new Vector3(door - dw * 0.5f - 0.12f, fl + 2.08f, zf), new Vector3(door + dw * 0.5f + 0.12f, fl + 2.2f, zf + 0.05f));
             mb.Box("metal_dark", new Vector3(door + dw * 0.5f + 0.22f, fl + 1.75f, zf), new Vector3(door + dw * 0.5f + 0.34f, fl + 1.95f, zf + 0.1f));
-            mb.Box("mailbox", new Vector3(door - dw * 0.5f - 0.45f, fl + 1.2f, zf), new Vector3(door - dw * 0.5f - 0.2f, fl + 1.5f, zf + 0.08f));
+            int boxKind = Pick(door, p.Depth, p.Width, 5);                    // every house its own box, or none and a slot in the door
+            if (boxKind < 4)
+                mb.Box(new[] { "mailbox", "metal_dark", "rust", trim }[boxKind], new Vector3(door - dw * 0.5f - 0.45f, fl + 1.1f + boxKind * 0.06f, zf), new Vector3(door - dw * 0.5f - 0.2f + (boxKind == 3 ? 0.1f : 0f), fl + 1.4f + boxKind * 0.06f, zf + 0.08f + boxKind * 0.02f));
 
             // ---- Porch, steps and the strip of yard ----
             if (porchKind == 3) Stoop(mb, k, door, fl, p.Curb, trim);
@@ -314,7 +317,7 @@ namespace NovemberForever.Town
             int n = 2 + k.Int(4);
             for (int i = 0; i < n; i++)
             {
-                bool moss = k.Chance(0.65f);
+                bool moss = i > 0 || k.Chance(0.6f);                         // a patch of newer shingles on some roofs, not all
                 float s = k.Chance(0.5f) ? 1f : -1f, t0 = k.F(0.05f, 0.8f), t1 = t0 + k.F(0.08f, 0.2f), u0 = moss ? 0f : k.F(0.1f, 0.6f), u1 = u0 + k.F(0.15f, 0.35f);
                 Vector3 a = at(t0, u0, s), b = at(t1, u0, s), c = at(t1, u1, s), d = at(t0, u1, s);
                 var nrm = Vector3.Cross(b - a, d - a); if (nrm.y < 0) nrm = -nrm;

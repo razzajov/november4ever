@@ -231,9 +231,10 @@ namespace NovemberForever.Town
             float u = F(r, 0.15f, 0.35f);
             while (u < len - 0.15f)
             {
-                float rad = clipped ? F(r, 0.27f, 0.33f) : F(r, 0.22f, 0.38f);
+                float rad = clipped ? F(r, 0.2f, 0.42f) : F(r, 0.22f, 0.38f);
                 if (!clipped && Chance(r, (1f - keep) * 0.2f)) { u += rad * 1.8f; continue; }      // a gap where one died
-                float top = h * (clipped ? F(r, 0.86f, 1.0f) : F(r, 0.6f, 1.15f));
+                if (clipped && Chance(r, 0.035f)) { u += 0.55f; continue; }                         // where the dog gets through
+                float top = h * (clipped ? F(r, 0.8f, 1.05f) : F(r, 0.6f, 1.15f));
                 string leaf = Chance(r, clipped ? 0.06f : 0.22f) ? "hedge_brown" : "hedge";
                 var c = a + dir * u + side * F(r, -0.1f, 0.1f);
                 // A clump: bare stems at the foot, a body of leaf, and a domed crown that leans a little off true,
@@ -257,7 +258,7 @@ namespace NovemberForever.Town
                     var w = c + Vector3.up * (top * F(r, 0.6f, 0.95f)) + out1 * rad * 0.7f;
                     mb.Beam("bark", w, w + Vector3.up * F(r, 0.25f, 0.6f) + out1 * F(r, 0.15f, 0.35f), 0.014f, 0.004f);
                 }
-                u += rad * F(r, 0.8f, 1.05f);                                  // the clumps grow into each other
+                u += rad * F(r, 0.6f, 1.0f);                                   // the clumps grow into each other
             }
         }
 

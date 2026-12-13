@@ -143,6 +143,7 @@ WORN_AROUND = {"kids_toys": 0.8, "swing_set": 1.0, "chopping_block": 0.9, "woodp
                "chicken_coop": 2.0, "rabbit_hutch": 0.6, "compost": 0.6, "dog_run": 0.3, "plastic_chairs": 0.6, "picnic_table": 0.8, "fire_ring": 1.0}
 # Trees planted where a lived-in yard still has a long empty stretch: a fruit tree in a kept yard, a weed tree in one let go.
 YARD_TREES = []
+HAND_TREES = []                                  # trees a household planted, written in by hand
 
 
 def blob(c, rx, rz, turn, rng, n=8):
@@ -280,6 +281,43 @@ def wear(o, l, lp, main, items, alleys_u, plan_trees, rng):
 
 
 
+FENCE_SWAP = {"board": ["broken_board", "chain_link"], "broken_board": ["board", "chain_link"], "chain_link": ["board", "chain_link_wire"],
+              "chain_link_wire": ["chain_link", "broken_board"], "picket": ["chain_link"], "hedge": ["chain_link"], "iron": ["chain_link"]}
+
+
+def owner_lengths(q, kind, h, rng):
+    """
+    A long fence was never put up in one go. Past about 12 m it is cut into the lengths that different owners and
+    different years built: a run of something else, a step in height, a gap where a section came down.
+    Returns (kind, height, a, b) pieces.
+    """
+    if q.length < 12 or h < 1.0 or kind in ("stone_wall", "brick_wall", "hedge"):
+        c = list(q.coords)
+        return [(kind, h, c[0], c[-1])]
+    out = []
+    d = 0.0
+    first = True
+    while d < q.length - 0.7:
+        e = min(q.length, d + rng.uniform(6.5, 12.0))
+        if q.length - e < 3.0:
+            e = q.length
+        roll = rng.random()
+        kk, hh = kind, h + rng.uniform(-0.12, 0.12)
+        if not first and roll < 0.12 and e - d > 4.0:
+            d += rng.uniform(1.2, 2.2)                   # a section came down and nobody put it back
+        elif not first and roll < 0.42 and h > 1.25:
+            kk = rng.choice(FENCE_SWAP.get(kind, [kind]))
+            hh = FENCE_HEIGHT.get(kk, h) + rng.uniform(-0.1, 0.1)
+        elif roll < 0.6:
+            hh = h - (rng.uniform(0.3, 0.55) if h > 1.25 else rng.uniform(0.05, 0.15))   # the neighbour's lower stretch
+        pa, pb = q.interpolate(d), q.interpolate(e)
+        if pb.distance(pa) > 0.7:
+            out.append((kk, max(0.9, hh), (pa.x, pa.y), (pb.x, pb.y)))
+        first = False
+        d = e
+    return out
+
+
 def terrace(o, l, lp, main, street, hand, rng):
     """
     The front yard as the company graded it: level with the house, held up at the sidewalk by a low wall of stone,
@@ -334,6 +372,15 @@ def terrace(o, l, lp, main, street, hand, rng):
         mid = sum(doors) / len(doors)
         stem(mid, 0.6)
         path((min(doors) - wide / 2, 0.5), (max(doors) + wide / 2, 0.5))
+    elif kind == "branch" and len(doors) > 1:
+        # One proper walk to the first door; the other half has worn its own path off it across the grass.
+        wk = "concrete"
+        b = stem(doors[0], 0.1)
+        if b is not None:
+            bl = local(b[0], b[1], fx, fz, yaw)
+            path((doors[1], 0.1), (doors[0] + (0.45 if doors[1] > doors[0] else -0.45), max(0.9, min(bl[1] - 1.3, 1.8))))
+            walks[-1]["kind"] = "path:worn"
+            walks[-1]["width"] = 0.7
     elif kind == "diagonal":
         # Straight up from the steps in the wall, then cutting across the grass to each door.
         side = rng.choice([-1, 1])
@@ -382,7 +429,7 @@ def terrace(o, l, lp, main, street, hand, rng):
         sides.append([r2(c[i][0]), r2(c[i][1]), r2(c[i + 1][0]), r2(c[i + 1][1])])
     wall = WALL_KINDS.get(hand.get("wall")) or rng.choice(list(WALL_KINDS.values()))
     return {"tris": triangles(yard), "mat": mat, "wall": wall, "front": segs, "sides": sides, "walks": walks,
-            "lift": r2(hand.get("lift", 0.15 + rng.uniform(0, 0.1))), "_region": list(region.exterior.coords)}
+            "lift": r2(hand.get("lift", 0.3 + rng.uniform(0, 0.5))), "_region": list(region.exterior.coords)}
 
 
 def build(plan, block_ids):
@@ -420,6 +467,14 @@ def build(plan, block_ids):
         if hand.get("household"):
             o["household"] = hand["household"]
         items = [it for it in l.get("items", []) if it["kind"] not in hand.get("remove", [])]
+        # Things written in by hand in plan coordinates, for lots with no house to measure from.
+        for a in hand.get("add_world", []):
+            ang = math.radians(a.get("yaw", 0))
+            hw2, hd2 = a["w"] / 2, a["d"] / 2
+            items.append({"kind": a["kind"], "geom": [(a["x"] + dx * math.cos(ang) + dz * math.sin(ang), a["z"] - dx * math.sin(ang) + dz * math.cos(ang))
+                                                      for dx, dz in ((-hw2, -hd2), (hw2, -hd2), (hw2, hd2), (-hw2, hd2))]})
+        for t in hand.get("trees_world", []):
+            HAND_TREES.append({"x": t["x"], "z": t["z"], "kind": t["kind"], "size": t["size"], "lot": l["id"]})
         b = l.get("building")
         sl = street_line(plan, l.get("street"))
         front_line = None
@@ -487,6 +542,7 @@ def build(plan, block_ids):
                         feat.append("porch=%d" % hand["porch"])
                     if hand.get("things"):
                         feat.append("things=" + ",".join(hand["things"]))
+                    feat.append("upkeep=%.2f" % o["upkeep"])
                     if feat:
                         main["feature"] = ";".join(feat)
                 o["buildings"].append(main)
@@ -499,6 +555,14 @@ def build(plan, block_ids):
                 hw2, hd2 = a["w"] / 2, a["d"] / 2
                 corners = [(cx + dx * math.cos(ang) + dz * math.sin(ang), cz - dx * math.sin(ang) + dz * math.cos(ang)) for dx, dz in ((-hw2, -hd2), (hw2, -hd2), (hw2, hd2), (-hw2, hd2))]
                 items.append({"kind": a["kind"], "geom": corners, **({"what": a["what"]} if a.get("what") else {})})
+            # Foundation shrubs at the front corners, where a household that keeps its yard has planted them.
+            for i in range(hand.get("shrubs", 0)):
+                sx = (width / 2 - 0.5) * (-1 if i % 2 == 0 else 1)
+                cx, cz = world(sx, 0.55, fx, fz, yaw)
+                items.append({"kind": "shrub", "geom": [(cx - 0.45, cz - 0.45), (cx + 0.45, cz - 0.45), (cx + 0.45, cz + 0.45), (cx - 0.45, cz + 0.45)]})
+            for t in hand.get("trees", []):
+                cx, cz = world(t["x"], t["z"], fx, fz, yaw)
+                HAND_TREES.append({"x": r2(cx), "z": r2(cz), "kind": t["kind"], "size": t["size"], "lot": l["id"]})
             # A house moved back or made bigger keeps clear of what stands in its yard.
             if hand:
                 keep_items = []
@@ -751,24 +815,63 @@ def build(plan, block_ids):
                 for q in ([d] if d.geom_type == "LineString" else list(getattr(d, "geoms", []))):
                     if q.geom_type != "LineString" or q.length < 0.7:
                         continue
-                    c = list(q.coords)
-                    out["fences"].append({"kind": kind, "a": [r2(c[0][0]), r2(c[0][1])], "b": [r2(c[-1][0]), r2(c[-1][1])], "height": r2(h),
-                                          "upkeep": l.get("upkeep", 0.5), "lot": l["id"]})
+                    for kk, hh, qa, qb in owner_lengths(q, kind, h, rng):
+                        out["fences"].append({"kind": kk, "a": [r2(qa[0]), r2(qa[1])], "b": [r2(qb[0]), r2(qb[1])], "height": r2(hh),
+                                              "upkeep": l.get("upkeep", 0.5), "lot": l["id"]})
                     done = unary_union([done, q.buffer(0.35, cap_style=2)])
 
     # ---- Trees ----
     area = unary_union([box(*b["rect"]) for b in out["blocks"]])
     lines = unary_union([Polygon(l["outline"]).boundary for l in lots])
-    for t in plan["trees"] + YARD_TREES:
+    # Front-yard trees only where a household would have them: the hand file says how many of the plan's to keep.
+    keep_front = {}
+    lot_poly = {l["id"]: Polygon(l["outline"]) for l in lots}
+    mains = {o["id"]: o["buildings"][0] for o in out["lots"] if o["buildings"]}
+    def front_lot(x, z):
+        for lid, poly in lot_poly.items():
+            if poly.contains(Point(x, z)) and lid in mains and BY_HAND.get(lid, {}).get("front_trees") is not None:
+                m = mains[lid]
+                if local(x, z, m["x"], m["z"], m["yaw"])[1] > 0:
+                    return lid
+        return None
+    # Where an alley meets the street, a big tree in the corner yard leans out over it: the alley closes on something.
+    alley_trees = []
+    for a in out["alleys"]:
+        pa, pb = a["points"][0], a["points"][-1]
+        for e0, e1 in ((pa, pb), (pb, pa)):
+            ux, uz = e1[0] - e0[0], e1[1] - e0[1]
+            n = math.hypot(ux, uz)
+            ux, uz = ux / n, uz / n
+            arng = rng_for("alley_end", a["id"] + str(e0))
+            side = arng.choice([-1, 1])
+            for along in (4.0, 6.5, 9.0):
+                x = e0[0] + ux * along + (-uz) * side * (a["width"] / 2 + 1.3)
+                z = e0[1] + uz * along + ux * side * (a["width"] / 2 + 1.3)
+                if any(p.contains(Point(x, z)) for p in lot_poly.values()) and not any(
+                        Polygon(it2["geom"]).buffer(1.0).contains(Point(x, z)) for l2 in lots for it2 in l2.get("items", []) if it2["kind"] not in GROUND):
+                    alley_trees.append({"x": x, "z": z, "kind": arng.choice(["silver_maple", "ailanthus", "box_elder"]), "size": "big",
+                                        "lean": round(arng.uniform(9, 15), 1), "lean_to": round(math.degrees(math.atan2(uz * side, -ux * side)), 1)})
+                    break
+    for t in plan["trees"] + YARD_TREES + HAND_TREES + alley_trees:
         x, z = t["x"], t["z"]
+        fl_ = front_lot(x, z) if t not in HAND_TREES else None
+        if fl_ is not None:
+            keep_front[fl_] = keep_front.get(fl_, 0) + 1
+            if keep_front[fl_] > BY_HAND[fl_]["front_trees"]:
+                continue
         if area.contains(Point(x, z)):
             # A trunk does not grow up through a fence: keep it a little off the lot line, on its own side.
             q = nearest_points(lines, Point(x, z))[0]
             dd = math.hypot(x - q.x, z - q.y)
-            if 0.01 < dd < 0.6:
-                x, z = q.x + (x - q.x) / dd * 0.6, q.y + (z - q.y) / dd * 0.6
-            out["trees"].append({"x": r2(x), "z": r2(z), "kind": t["kind"], "size": t["size"]})
+            clear = 1.0 if t["size"] in ("big", "wood") else 0.6
+            if 0.01 < dd < clear:
+                x, z = q.x + (x - q.x) / dd * clear, q.y + (z - q.y) / dd * clear
+            tr = {"x": r2(x), "z": r2(z), "kind": t["kind"], "size": t["size"]}
+            if t.get("lean"):
+                tr["lean"], tr["leanTo"] = t["lean"], t["lean_to"]
+            out["trees"].append(tr)
     YARD_TREES.clear()
+    HAND_TREES.clear()
     return out
 
 

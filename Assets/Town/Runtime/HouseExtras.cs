@@ -12,7 +12,7 @@ namespace NovemberForever.Town
         sealed class HouseSpec
         {
             public int Porch = -1;
-            public float Floor = -1f;
+            public float Floor = -1f, Upkeep = -1f;
             public List<string> Things = new List<string>();
 
             public static HouseSpec Parse(string feature)
@@ -26,6 +26,7 @@ namespace NovemberForever.Town
                     string key = part.Substring(0, eq).Trim(), val = part.Substring(eq + 1).Trim();
                     if (key == "porch") int.TryParse(val, out s.Porch);
                     else if (key == "floor") float.TryParse(val, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out s.Floor);
+                    else if (key == "upkeep") float.TryParse(val, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out s.Upkeep);
                     else if (key == "things") foreach (var t in val.Split(',')) if (t.Trim().Length > 0) s.Things.Add(t.Trim());
                 }
                 if (s.Porch > 3) s.Porch = 3;
@@ -41,7 +42,7 @@ namespace NovemberForever.Town
             mb.Box(trim, new Vector3(door - dw * 0.5f - 0.1f, fl, zf), new Vector3(door - dw * 0.5f, fl + 2.18f, zf + 0.04f));
             mb.Box(trim, new Vector3(door + dw * 0.5f, fl, zf), new Vector3(door + dw * 0.5f + 0.1f, fl + 2.18f, zf + 0.04f));
             mb.Box(trim, new Vector3(door - dw * 0.5f - 0.12f, fl + 2.08f, zf), new Vector3(door + dw * 0.5f + 0.12f, fl + 2.2f, zf + 0.05f));
-            mb.Box("mailbox", new Vector3(door + dw * 0.5f + 0.2f, fl + 1.2f, zf), new Vector3(door + dw * 0.5f + 0.45f, fl + 1.5f, zf + 0.08f));
+            if (Pick(door, p.Width, p.Depth, 3) > 0) mb.Box(Pick(door, p.Depth, p.Width, 2) == 0 ? "metal_dark" : "rust", new Vector3(door + dw * 0.5f + 0.2f, fl + 1.15f, zf), new Vector3(door + dw * 0.5f + 0.45f, fl + 1.45f, zf + 0.08f));
             // Steps down from the porch's front edge, or from the door itself where the porch does not reach.
             float z0 = porchKind == 0 || porchKind == 2 ? -0.9f : zf;
             if (porchKind == 2) return;                                   // closed in: one door into the porch serves both
@@ -119,9 +120,44 @@ namespace NovemberForever.Town
                         break;
                     }
                     case "radio":
-                        mb.Box("plain_dark", new Vector3(x - 0.22f, fl + 0.95f, zFront + 0.02f), new Vector3(x + 0.22f, fl + 1.2f, zFront + 0.16f));
-                        mb.Beam("metal", new Vector3(x + 0.15f, fl + 1.2f, zFront + 0.1f), new Vector3(x + 0.3f, fl + 1.65f, zFront + 0.1f), 0.01f);
+                    {
+                        // The boom box on the porch rail, an orange cord run in under the door.
+                        var rb = new Vector3(x, fl + 0.9f, zFront + 0.12f);
+                        mb.Box("metal", rb + new Vector3(-0.3f, 0, -0.08f), rb + new Vector3(0.3f, 0.3f, 0.08f));
+                        foreach (float sx in new[] { -0.17f, 0.17f })
+                        {
+                            var sp = rb + new Vector3(sx, 0.14f, 0.082f);
+                            for (int i = 0; i < 6; i++)
+                            {
+                                float a0 = i * Mathf.PI / 3f, a1 = (i + 1) * Mathf.PI / 3f;
+                                mb.TriFacing("plain_dark", sp, sp + new Vector3(Mathf.Cos(a0), Mathf.Sin(a0), 0) * 0.1f, sp + new Vector3(Mathf.Cos(a1), Mathf.Sin(a1), 0) * 0.1f, Vector3.forward);
+                            }
+                        }
+                        mb.Beam("plain_dark", rb + new Vector3(-0.22f, 0.3f, 0), rb + new Vector3(-0.22f, 0.4f, 0), 0.025f);
+                        mb.Beam("plain_dark", rb + new Vector3(0.22f, 0.3f, 0), rb + new Vector3(0.22f, 0.4f, 0), 0.025f);
+                        mb.Beam("plain_dark", rb + new Vector3(-0.22f, 0.4f, 0), rb + new Vector3(0.22f, 0.4f, 0), 0.025f);
+                        mb.Beam("metal", rb + new Vector3(0.25f, 0.3f, 0), rb + new Vector3(0.45f, 0.95f, -0.05f), 0.008f);
+                        mb.Beam("sign_orange", rb + new Vector3(0.3f, 0.05f, -0.05f), new Vector3(door + 0.4f, fl + 0.02f, zf + 0.1f), 0.012f);
                         break;
+                    }
+                    case "dish":
+                    {
+                        // The satellite dish bolted to the front wall over the porch roof, a metre across.
+                        var dc = new Vector3(door + 1.4f, fl + 3.3f, zf + 0.55f);
+                        Vector3 du = Vector3.right, dv = new Vector3(0, Mathf.Cos(0.5f), Mathf.Sin(0.5f));
+                        var nrm = Vector3.Cross(du, dv);
+                        for (int i = 0; i < 10; i++)
+                        {
+                            float a0 = i * Mathf.PI / 5f, a1 = (i + 1) * Mathf.PI / 5f;
+                            Vector3 p0 = dc + (du * Mathf.Cos(a0) + dv * Mathf.Sin(a0)) * 0.5f, p1 = dc + (du * Mathf.Cos(a1) + dv * Mathf.Sin(a1)) * 0.5f;
+                            mb.TriFacing("plastic_white", dc - nrm * 0.12f, p1, p0, -nrm);
+                            mb.TriFacing("metal", dc - nrm * 0.12f, p0, p1, nrm);
+                        }
+                        mb.Beam("metal", dc - nrm * 0.1f, new Vector3(dc.x, dc.y - 0.3f, zf + 0.02f), 0.035f);
+                        mb.Beam("metal", dc, dc - nrm * -0.45f, 0.012f);
+                        mb.Box("plain_dark", dc - nrm * -0.45f - new Vector3(0.05f, 0.05f, 0.05f), dc - nrm * -0.45f + new Vector3(0.05f, 0.05f, 0.05f));
+                        break;
+                    }
                     case "ladder":
                     {
                         var foot = new Vector3(x, 0f, zFront + 0.9f);
@@ -155,22 +191,35 @@ namespace NovemberForever.Town
                         mb.Beam("plastic_white", at + new Vector3(0, 0.25f, 0.7f), at + new Vector3(0, 0.6f, 0.82f), 0.08f);
                         break;
                     case "antlers":
+                    {
+                        // An eight-point rack on a plaque over the door, bleached by the weather.
+                        var pl = new Vector3(door, fl + 2.45f, zf + 0.04f);
+                        mb.Box("wood", pl + new Vector3(-0.17f, -0.2f, -0.02f), pl + new Vector3(0.17f, 0.2f, 0.03f));
                         foreach (float sx in new[] { -1f, 1f })
                         {
-                            var b0 = new Vector3(door + sx * 0.08f, fl + 2.45f, zf + 0.06f);
-                            mb.Beam("trim", b0, b0 + new Vector3(sx * 0.3f, 0.25f, 0.05f), 0.025f);
-                            mb.Beam("trim", b0 + new Vector3(sx * 0.15f, 0.12f, 0.03f), b0 + new Vector3(sx * 0.2f, 0.35f, 0.05f), 0.02f);
+                            Vector3 b0 = pl + new Vector3(sx * 0.06f, 0.05f, 0.08f), b1 = b0 + new Vector3(sx * 0.28f, 0.12f, 0.12f), b2 = b1 + new Vector3(sx * 0.12f, 0.25f, 0.05f), b3 = b2 + new Vector3(-sx * 0.12f, 0.2f, 0f);
+                            mb.Beam("bone", b0, b1, 0.035f, 0.03f); mb.Beam("bone", b1, b2, 0.03f, 0.025f); mb.Beam("bone", b2, b3, 0.025f, 0.012f);
+                            for (int i = 0; i < 3; i++)
+                            {
+                                var tb = Vector3.Lerp(b1, b2, i / 2f);
+                                mb.Beam("bone", tb, tb + new Vector3(-sx * 0.03f, 0.2f - i * 0.03f, 0.02f), 0.02f, 0.008f);
+                            }
                         }
-                        mb.Box("wood", new Vector3(door - 0.12f, fl + 2.38f, zf + 0.02f), new Vector3(door + 0.12f, fl + 2.52f, zf + 0.06f));
                         break;
+                    }
                     case "boots":
                         mb.Box("plain_dark", new Vector3(door + 0.55f, fl, zf + 0.15f), new Vector3(door + 0.68f, fl + 0.3f, zf + 0.42f));
                         mb.Box("plain_dark", new Vector3(door + 0.72f, fl, zf + 0.15f), new Vector3(door + 0.85f, fl + 0.3f, zf + 0.42f));
                         break;
                     case "barber_pole":
                     {
-                        float bx = door - 0.75f;
-                        for (int i = 0; i < 6; i++) mb.Prism(i % 2 == 0 ? "sign_red" : "plastic_white", new Vector3(bx, fl + 1.3f + i * 0.12f, zf + 0.12f), 0.07f, 0.12f, 6);
+                        // A real one, off a shop in the county seat that closed: chrome caps, the stripe in red, white and blue.
+                        float bx = door - 0.85f, bz = zf + 0.22f, y0 = fl + 1.15f;
+                        mb.Box("metal", new Vector3(bx - 0.04f, y0 + 0.35f, zf + 0.02f), new Vector3(bx + 0.04f, y0 + 0.45f, bz));
+                        mb.Prism("metal", new Vector3(bx, y0 - 0.08f, bz), 0.13f, 0.08f, 8, 0.1f);
+                        for (int i = 0; i < 9; i++) mb.Prism(i % 3 == 0 ? "sign_red" : i % 3 == 1 ? "plastic_white" : "car_blue", new Vector3(bx, y0 + i * 0.09f, bz), 0.1f, 0.09f, 8);
+                        mb.Prism("metal", new Vector3(bx, y0 + 0.81f, bz), 0.12f, 0.06f, 8, 0.1f);
+                        mb.Prism("plastic_white", new Vector3(bx, y0 + 0.87f, bz), 0.1f, 0.12f, 8, 0.03f);
                         break;
                     }
                     case "for_rent":

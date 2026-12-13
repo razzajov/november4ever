@@ -96,12 +96,22 @@ namespace NovemberForever.Town
             }
             int kids = depth == 0 ? Mathf.Max(h.Kids, 2) : 2 + (Chance(r, 0.35f) ? 1 : 0);
             float turn = F(r, 0f, 6.28f);
+            int lead = r.Next(kids);                                         // one limb takes over; the others lose out
             for (int i = 0; i < kids; i++)
             {
-                float ang = turn + i * 6.28f / kids + F(r, -0.5f, 0.5f);
+                float ang = turn + i * 6.28f / kids + F(r, -1.0f, 1.0f);
                 var outward = new Vector3(Mathf.Cos(ang), 0, Mathf.Sin(ang));
-                var d = (dir * 0.55f + outward * h.Spread * F(r, 0.5f, 1f) + Vector3.up * (h.Up + F(r, -0.15f, 0.25f))).normalized;
-                Branch(mb, r, h, bark, to, d, length * (h.Shorten + F(r, -0.08f, 0.1f)), end, depth + 1);
+                bool main = i == lead;
+                var d = (dir * (main ? 0.8f : 0.45f) + outward * h.Spread * F(r, 0.4f, 1.1f) + Vector3.up * (h.Up + F(r, -0.25f, 0.3f))).normalized;
+                var at = main ? to : Vector3.Lerp(mid, to, F(r, 0.35f, 1f));   // side limbs leave the stem where they like
+                float len = length * (main ? h.Shorten + F(r, 0.05f, 0.18f) : h.Shorten * F(r, 0.45f, 0.85f));
+                if (depth >= 1 && !main && Chance(r, 0.14f))
+                {
+                    // A limb broken off in a storm: a stub, nothing beyond it.
+                    mb.Beam(bark, at, at + d * len * F(r, 0.15f, 0.3f), end * 0.9f, end * 0.75f);
+                    continue;
+                }
+                Branch(mb, r, h, bark, at, d, len, end * (main ? 1f : F(r, 0.6f, 0.85f)), depth + 1);
             }
             // The leader carries on up through the crown of a tall tree.
             if (depth == 0 && h.Depth >= 3 && Chance(r, 0.7f))

@@ -181,5 +181,7 @@ namespace NovemberForever.Town
         public string Kind;
         /// <summary>scrub, small, big, wood, hedge or stump.</summary>
         public string Size;
+        /// <summary>Degrees off plumb, and the heading it leans toward (0 is north). Zero lets the game pick a little.</summary>
+        public float Lean, LeanTo;
     }
 }

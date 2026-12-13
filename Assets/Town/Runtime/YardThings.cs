@@ -48,7 +48,40 @@ namespace NovemberForever.Town
                 case "cold_frame": mb.Box("wood_grey", V(-hw, 0, -hd), V(hw, 0.3f, hd)); mb.QuadFacing("glass", V(-hw, 0.3f, -hd), V(-hw, 0.45f, hd), V(hw, 0.45f, hd), V(hw, 0.3f, -hd), Vector3.up); return true;
                 case "grape_arbor": size.y = Arbor(mb, r, hw, hd); size.y = 0f; return true;
                 case "compost": mb.Box("wood_grey", V(-hw, 0, -hd), V(-hw + 0.05f, 0.9f, hd)); mb.Box("wood_grey", V(hw - 0.05f, 0, -hd), V(hw, 0.9f, hd)); mb.Box("wood_grey", V(-hw, 0, -hd), V(hw, 0.9f, -hd + 0.05f)); mb.Prism("soil", V(0, 0, 0), Mathf.Min(hw, hd) * 0.85f, 0.55f, 7, 0.2f); size.y = 0.9f; return true;
-                case "rubble": for (int i = 0; i < 9; i++) { float s = F(r, 0.25f, 0.8f); mb.BoxAt(Pick(r, "block", "brick_red", "concrete", "brick_brown"), F(r, -hw, hw) * 0.8f, -0.05f, F(r, -hd, hd) * 0.8f, s, F(r, 0.15f, 0.45f), s * F(r, 0.6f, 1.4f)); } return true;
+                case "rubble":
+                {
+                    // What fell in, pushed into a heap by the borough's loader: a low mound of brick and dirt with slab
+                    // broken into it, a few bricks rolled off the foot, weeds coming through.
+                    float rx = hw * 0.9f, rz = hd * 0.9f, peak = F(r, 0.6f, 1.1f);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var c = V(F(r, -0.25f, 0.25f) * rx, 0, F(r, -0.25f, 0.25f) * rz);
+                        float rad = Mathf.Min(rx, rz) * F(r, 0.55f, 0.85f);
+                        mb.Prism(i == 0 ? "dirt" : Pick(r, "gravel", "dirt", "brick_brown"), c + V(0, -0.1f, 0), rad, peak * F(r, 0.6f, 1f), 7, rad * F(r, 0.15f, 0.35f));
+                    }
+                    for (int i = 0; i < 14; i++)
+                    {
+                        float a = F(r, 0, 6.28f), dd = F(r, 0.2f, 1.1f);
+                        var at = V(Mathf.Cos(a) * rx * dd, 0, Mathf.Sin(a) * rz * dd);
+                        float hgt = Mathf.Max(0f, peak * (1f - dd)) - 0.05f;
+                        mb.BoxAt(Pick(r, "brick_red", "brick_brown", "brick_red", "block"), at.x, hgt, at.z, F(r, 0.2f, 0.25f), 0.07f, F(r, 0.09f, 0.12f));
+                    }
+                    for (int i = 0; i < 2; i++)
+                    {
+                        // A piece of the old floor slab, broken and propped up on the heap.
+                        var c = V(F(r, -0.5f, 0.5f) * rx, 0, F(r, -0.5f, 0.5f) * rz);
+                        float sw = F(r, 0.7f, 1.3f), sd2 = F(r, 0.5f, 1.0f), lift = F(r, 0.25f, 0.6f);
+                        mb.QuadFacing("concrete", c + V(-sw, 0.02f, -sd2), c + V(sw, 0.05f, -sd2), c + V(sw * 0.9f, lift, sd2), c + V(-sw, lift * 0.8f, sd2), Vector3.up);
+                        mb.QuadFacing("concrete", c + V(-sw, lift * 0.8f, sd2), c + V(sw * 0.9f, lift, sd2), c + V(sw, 0.05f, -sd2), c + V(-sw, 0.02f, -sd2), Vector3.down);
+                    }
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float a = F(r, 0, 6.28f), dd = F(r, 0.3f, 1.0f);
+                        var at = V(Mathf.Cos(a) * rx * dd, Mathf.Max(0f, peak * (1f - dd)) - 0.1f, Mathf.Sin(a) * rz * dd);
+                        mb.Prism("weeds", at, F(r, 0.15f, 0.3f), F(r, 0.3f, 0.7f), 5, 0.05f);
+                    }
+                    size.y = peak; return true;
+                }
                 case "junk": case "scrap_pile": size.y = Junk(mb, r, hw, hd); return true;
                 case "grill": mb.Prism("metal_dark", V(0, 0.62f, 0), 0.28f, 0.2f, 8, 0.3f); mb.Prism("metal_dark", V(0, 0.82f, 0), 0.3f, 0.16f, 8, 0.08f); for (int i = 0; i < 3; i++) { float a = i * 2.09f; mb.Beam("steel", V(Mathf.Cos(a) * 0.14f, 0.62f, Mathf.Sin(a) * 0.14f), V(Mathf.Cos(a) * 0.3f, 0, Mathf.Sin(a) * 0.3f), 0.025f); } return true;
                 case "birdbath": mb.Prism("stone", Vector3.zero, 0.16f, 0.1f, 8); mb.Prism("stone", V(0, 0.1f, 0), 0.07f, 0.6f, 6); mb.Prism("stone", V(0, 0.7f, 0), 0.12f, 0.08f, 8, 0.34f); return true;
@@ -89,11 +122,13 @@ namespace NovemberForever.Town
                         mb.Prism("plastic_white", V(F(r, -0.05f, 0.05f), 0, z), F(r, 0.09f, 0.14f), F(r, 0.08f, 0.14f), 5, 0.05f);
                     return true;
                 case "sign_stake":
-                    // A board on a stake at the sidewalk, lettered by hand.
-                    mb.Beam("wood_grey", V(0, -0.3f, 0), V(0, 1.2f, 0), 0.06f);
-                    mb.Box("plywood", V(-0.45f, 0.75f, 0.035f), V(0.45f, 1.25f, 0.06f));
-                    for (int i = 0; i < 3; i++) mb.Box("plain_dark", V(-0.36f + i * 0.06f, 1.08f - i * 0.11f, 0.062f), V(0.3f - i * 0.1f, 1.12f - i * 0.11f, 0.066f));
-                    size = V(0.9f, 1.25f, 0.1f); return true;
+                    // A board on a stake at the sidewalk, lettered by hand. The game letters it from the lot data.
+                    mb.Beam("wood_grey", V(-0.5f, -0.3f, 0), V(-0.5f, 1.45f, 0), 0.06f);
+                    mb.Beam("wood_grey", V(0.5f, -0.3f, 0), V(0.5f, 1.45f, 0), 0.06f);
+                    mb.Box(Chance(r, 0.5f) ? "plywood_old" : "sign_white", V(-0.62f, 0.75f, -0.012f), V(0.62f, 1.4f, 0.012f));
+                    if (string.IsNullOrEmpty(it.What))
+                        for (int i = 0; i < 3; i++) mb.Box("plain_dark", V(-0.5f + i * 0.06f, 1.25f - i * 0.15f, 0.013f), V(0.45f - i * 0.1f, 1.3f - i * 0.15f, 0.016f));
+                    size = V(1.2f, 1.4f, 0.1f); return true;
                 case "tomato_cages":
                     for (int i = 0; i < 4; i++)
                     {
@@ -693,6 +728,13 @@ namespace NovemberForever.Town
             {
                 float z1 = Mathf.Min(hd, z + 1.2f), top = 2.4f - F(r, 0f, 0.12f), lean = F(r, -0.08f, 0.08f);
                 string sheet = Chance(r, 0.15f) ? "plywood" : Chance(r, 0.5f) ? "plywood_old" : "plywood_grey";
+                if (z > -hd + 1f && z < hd - 2.4f && Chance(r, 0.22f))
+                {
+                    // The sheet kids pulled off to get in, lying flat in the weeds on the inside.
+                    mb.QuadFacing(sheet, V(-0.1f, 0.04f, z + 0.1f), V(-0.1f, 0.06f, z1 - 0.1f), V(-2.4f, 0.03f, z1 + 0.1f), V(-2.4f, 0.03f, z + 0.05f), Vector3.up);
+                    mb.Beam("wood_grey", V(-0.07f, -0.3f, z), V(-0.07f + lean, top, z), 0.09f);
+                    continue;
+                }
                 mb.QuadFacing(sheet, V(0.02f, 0.05f, z), V(0.02f, 0.05f, z1), V(0.02f + lean, top, z1), V(0.02f + lean, top, z), Vector3.right);
                 mb.QuadFacing(sheet, V(-0.02f, 0.05f, z), V(-0.02f, 0.05f, z1), V(-0.02f + lean, top, z1), V(-0.02f + lean, top, z), Vector3.left);
                 float rot = F(r, 0.15f, 0.4f);
