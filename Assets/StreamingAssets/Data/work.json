@@ -1,0 +1,41 @@
+{
+  "enabled": true,
+  "warn_after": 2,
+  "fire_after": 3,
+  "window_days": 14,
+  "fired_warmth": -4,
+  "fired_trust": -8,
+  "back_above_trust": 40,
+  "fired": "You do not work at {place} any more.",
+  "quit": "You tell {boss} you are done. {boss} does not argue.",
+  "not_here": "You do not work here any more.",
+  "back_yes": "{boss} says you can come back. One more no-show and that is it.",
+  "back_no": "{boss} is not having you back.",
+  "fired_fact": "I let {me} go on day {day}. {count} shifts with no call inside two weeks.",
+  "quit_fact": "{me} quit on day {day}.",
+  "back_fact": "I gave {me} the job back on day {day}. Once. I said so.",
+
+  "lives": {
+    "tyler": {
+      "warn_text": "thats two with no call. a third and i put the card in the window. dont make me",
+      "fired_text": "your last cheque is in the drawer friday. im sorry kid",
+      "fired": "There is a card in the Lamplight's window in Rick's capitals: HELP WANTED, FRYER, MORNINGS. Your name is crossed off the rota in the same pen.",
+      "quit": "You hang the apron on its hook and tell Rick you are done. He nods at the grill for a while. He says the door is not locked.",
+      "back_yes": "Rick takes the card out of the window without looking at you. Six tomorrow. He says there is no third time, and you believe him.",
+      "back_no": "Rick wipes down a counter that is already clean. He says he cannot run a kitchen on maybe.",
+      "fired_fact": "I took Tyler off the rota on day {day}. {count} mornings with no call. I have known him since he was in a high chair at my counter and I still had to.",
+      "quit_fact": "Tyler hung up his apron on day {day} and said he was done. He did not say what he is going to do instead.",
+      "back_fact": "I gave Tyler the fryer back on day {day}. I told him there is no third time. I hope I do not have to mean it.",
+      "on_fired": [
+        { "local": "deb", "trust": -5, "mood": "distracted", "fact": "Tyler lost the job at the Lamplight. Rick told me himself, at the counter, and would not let me pay for the coffee." },
+        { "local": "jo", "fact": "Rick let Tyler go. He did the fryer himself all morning and did not say one word to anybody." }
+      ],
+      "on_quit": [
+        { "local": "deb", "trust": -3, "mood": "distracted", "fact": "Tyler walked out of the Lamplight job. He says he has a plan. I did not ask what it is, because I do not think there is one." }
+      ],
+      "on_back": [
+        { "local": "deb", "trust": 3, "fact": "Rick took Tyler back at the Lamplight. I do not know what was said and I am not going to ask." }
+      ]
+    }
+  }
+}

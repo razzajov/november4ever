@@ -10,6 +10,8 @@ namespace NovemberForever.SimCli
 {
     /// <summary>
     /// dotnet run -- test            offline checks with a scripted model
+    /// dotnet run -- out             the way down and the way out with no model: the rent never paid, the locks, Walt's floor, the shelter, the hospital, the bus
+    /// dotnet run -- out freight 12  the same, leaving by another way (bus, walk, hitch, freight) with the town's chances set by a seed
     /// dotnet run -- talk tyler      chat with a local in the terminal (real model)
     /// dotnet run -- twoday          scripted two-day run against the real model, as the placeholder player
     /// dotnet run -- town 7          a week of the locals' own lives with nobody playing: who met whom, and how it went. No model
@@ -39,10 +41,11 @@ namespace NovemberForever.SimCli
             if (mode == "week") return Week();
             if (mode == "town") return TownWeek(args.Length > 1 ? int.Parse(args[1]) : 7);
             if (mode == "twoday") return await TwoDay(args.Length > 1 ? args[1] : null);
+            if (mode == "out") return WayOut(args.Length > 1 ? args[1] : "bus", args.Length > 2 ? int.Parse(args[2]) : 7);
             if (mode == "prompt") { var g = NewSession(null, null); Console.WriteLine(g.Conversation.BuildSystemPrompt(args.Length > 1 ? args[1] : "deb")); return 0; }
             if (mode == "write-town-life") { File.WriteAllText(Path.Combine(DataDir(), TownLifeSettings.FileName), Json.Write(TownLifeSettings.Defaults()) + "\n"); Console.WriteLine("Default town life settings written."); return 0; }
             if (mode == "write-prompts") { PromptTemplates.WriteDefaults(DataDir()); Console.WriteLine("Default prompt files written to " + Path.Combine(DataDir(), PromptTemplates.Folder)); return 0; }
-            Console.WriteLine("Modes: test, talk <local>, twoday, week, town <days>, prompt <local>, write-prompts");
+            Console.WriteLine("Modes: test, talk <local>, twoday, week, out [way] [seed], town <days>, prompt <local>, write-prompts");
             return 1;
         }
 
@@ -84,6 +87,92 @@ namespace NovemberForever.SimCli
             }
             foreach (var id in new[] { "cody", "deb", "rick", "elena", "walt", "dale" })
                 Console.WriteLine(id + ": warmth " + g.Residents.States[id].Warmth + ", trust " + g.Residents.States[id].Trust);
+            return 0;
+        }
+
+        /// <summary>
+        /// Tyler works every shift and pays nobody. The rent is missed, the locks change, he asks
+        /// for a floor, wears it out, sleeps outside, stops eating, and in the end leaves.
+        /// Printed so a person can read how it feels.
+        /// </summary>
+        static int WayOut(string wayId, int seed)
+        {
+            var g = GameSession.Load(DataDir(), null, null, new ScriptedLlm());
+            g.Town.Reseed(seed);
+            int shown = 0;
+            Action<string> say = heading =>
+            {
+                Console.WriteLine();
+                Console.WriteLine("== " + g.Clock.Label + ". " + heading);
+                Console.WriteLine("   " + Money.Format(g.Economy.Cents) + " in hand, " + Money.Format(g.Economy.TotalOwed()) + " owed. Home: " + g.Housing.State.Status
+                    + (g.Housing.Host != null ? ", staying with " + g.Housing.Host : "") + ". Hunger " + g.Body.Hunger + ", cold " + g.Body.Cold + ".");
+                foreach (var e in g.Story.Unseen(shown))
+                    if (e.Kind != "text" && e.Day >= 12) Console.WriteLine("   Day " + e.Day + " " + TimeUtil.FormatHm(e.Minute) + "  " + e.Text);
+                shown = g.Story.State.JournalTotal;
+            };
+            Action<int, int, string> stand = (day, minute, place) =>
+            {
+                int guard = 0;
+                while (g.Ending == null && g.Clock.AbsMinute < GameClock.Abs(day, minute) - 0.001 && guard++ < 5000) g.WaitUntil(day, minute, place, false);
+            };
+
+            Tests.RunTo(g, 13, 12 * 60, true);
+            say("The rent was due last night.");
+            Tests.RunTo(g, 20, 10 * 60 + 5, true);
+            say("The locks.");
+
+            foreach (var id in new[] { "deb", "vic", "rick", "walt" })
+            {
+                var answer = g.Housing.AskToStay(id);
+                Console.WriteLine("   Asks " + g.Residents.Defs[id].Name + " for a floor: " + (answer.Yes ? "yes" : "no (" + answer.Why + ")") + ". " + answer.Line);
+                if (answer.Yes) break;
+            }
+            string host = g.Housing.Host;
+            for (int night = 0; night < 12 && g.Housing.Host != null; night++) g.SleepUntilMorning();
+            say("Ten nights on " + (host == null ? "nobody" : g.Residents.Defs[host].Name) + "'s floor"
+                + (host == null ? "." : ". " + g.Residents.Defs[host].Name + ": warmth " + g.Residents.States[host].Warmth + ", trust " + g.Residents.States[host].Trust + "."));
+
+            g.Economy.State.Cents = Math.Min(g.Economy.Cents, 600);   // What was in his pocket is gone by now.
+            for (int night = 0; night < 2 && g.Ending == null; night++)
+            {
+                stand(g.Clock.Day, 22 * 60, "bus_stop");
+                g.SleepUntilMorning();
+            }
+            say("Two nights in the bus shelter.");
+            g.PlayerPlace = "bodega";
+            stand(g.Clock.Day, 9 * 60, "bodega");
+            Console.WriteLine("   At Sunny's: " + string.Join("; ", g.Body.Foods().ConvertAll(f => f.Name + " " + Money.Format(Money.Cents(f.Price)))));
+            Console.WriteLine("   Buys the noodles: " + (g.Body.Eat("bodega_noodles") ?? "eaten") + ". Hunger " + g.Body.Hunger + ".");
+
+            int collapses = g.Body.State.Collapses.Count;
+            for (int day = g.Clock.Day; day < g.Clock.Day + 6 && g.Ending == null && g.Body.State.Collapses.Count == collapses; day++)
+            {
+                stand(day, 22 * 60, "park");
+                if (g.Body.State.Collapses.Count == collapses && g.Ending == null) { g.PlayerPlace = "bus_stop"; g.SleepUntilMorning(); }
+            }
+            say("Nothing to eat.");
+
+            if (g.Ending == null)
+            {
+                g.Leaving.Tell("cody");
+                Console.WriteLine("   Tells Cody he is going. Does not tell anyone else.");
+                var way = g.Leaving.Way(wayId) ?? g.Leaving.Way("bus");
+                for (int tries = 0; tries < 6 && g.Ending == null; tries++)
+                {
+                    if (way.From.Count > 0) g.PlayerPlace = way.From[0];
+                    double next = g.Leaving.NextDeparture(way, g.Clock.AbsMinute + 1);
+                    if (way.Departs.Count > 0) stand(GameClock.DayOf(next), GameClock.MinuteOf(next) - 5, way.From[0]);
+                    var r = g.Leaving.Leave(way.Id);
+                    Console.WriteLine("   " + way.Label + ": " + (r.Problem ?? r.Outcome) + ".");
+                    if (r.Problem != null) break;
+                    say(r.Outcome == "left" ? "Gone." : r.Outcome == "dead" ? "The end." : "Still here.");
+                }
+            }
+
+            if (g.Ending == null) { Console.WriteLine(); Console.WriteLine("Still in Harlan Mills."); return 0; }
+            Console.WriteLine();
+            Console.WriteLine("-- " + g.Ending.Title + " Day " + g.Ending.Day + ", " + TimeUtil.FormatHm(g.Ending.Minute) + ".");
+            foreach (var line in g.Ending.Lines) Console.WriteLine("   " + line);
             return 0;
         }
 
