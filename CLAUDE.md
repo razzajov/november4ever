@@ -33,3 +33,7 @@ Jov's reference images are in the project files under `visual-refs/`. Overcast, 
 ## First two locals
 
 Tyler, 19, diner fryer, and Elena, 27, library assistant. They know each other.
+
+## Jobs and playbooks
+
+Work is handed out as jobs that follow a playbook, and is judged by someone other than whoever made it. Before taking, giving or judging a job, read `Docs/playbooks/README.md`. No batch work without an approved pilot and a playbook that passed its cold run.
