@@ -13,6 +13,7 @@ namespace NovemberForever.SimCli
     /// dotnet run -- talk tyler      chat with a local in the terminal (real model)
     /// dotnet run -- twoday          scripted two-day run against the real model, as the placeholder player
     /// dotnet run -- town 7          a week of the locals' own lives with nobody playing: who met whom, and how it went. No model
+    /// dotnet run -- fillers [id]    a day of the rest of the population: head counts by the hour, or one person's day. No model
     /// dotnet run -- week            Tyler's week with no model: he works every shift and answers nobody
     /// </summary>
     static class Program
@@ -39,11 +40,42 @@ namespace NovemberForever.SimCli
             if (mode == "week") return Week();
             if (mode == "town") return TownWeek(args.Length > 1 ? int.Parse(args[1]) : 7);
             if (mode == "twoday") return await TwoDay(args.Length > 1 ? args[1] : null);
+            if (mode == "fillers") return FillerDay(args.Length > 1 ? args[1] : null);
             if (mode == "prompt") { var g = NewSession(null, null); Console.WriteLine(g.Conversation.BuildSystemPrompt(args.Length > 1 ? args[1] : "deb")); return 0; }
             if (mode == "write-town-life") { File.WriteAllText(Path.Combine(DataDir(), TownLifeSettings.FileName), Json.Write(TownLifeSettings.Defaults()) + "\n"); Console.WriteLine("Default town life settings written."); return 0; }
             if (mode == "write-prompts") { PromptTemplates.WriteDefaults(DataDir()); Console.WriteLine("Default prompt files written to " + Path.Combine(DataDir(), PromptTemplates.Folder)); return 0; }
-            Console.WriteLine("Modes: test, talk <local>, twoday, week, town <days>, prompt <local>, write-prompts");
+            Console.WriteLine("Modes: test, talk <local>, twoday, week, town <days>, fillers [id], prompt <local>, write-prompts");
             return 1;
+        }
+
+        /// <summary>One day of the rest of the population, with no model: how many are where each hour, or one person's whole day.</summary>
+        static int FillerDay(string who)
+        {
+            var g = GameSession.Load(DataDir(), null, null, new ScriptedLlm());
+            var f = g.Fillers;
+            if (f.Problem != null) { Console.WriteLine(f.Problem); return 1; }
+            int day = g.Clock.Day;
+            if (who != null)
+            {
+                int i = f.IndexOf(who);
+                if (i < 0) { Console.WriteLine("Nobody called " + who + "."); return 1; }
+                Console.WriteLine(f.Def(i).FullName + ", " + f.Def(i).Age + ", " + f.JobOf(i) + ". " + f.Def(i).Card + " (" + g.Clock.Weekdays[(day - 1) % 7] + ")");
+                foreach (var s in f.Day(i, day))
+                {
+                    string says = f.Says(i, s);
+                    Console.WriteLine("  " + TimeUtil.FormatHm(GameClock.MinuteOf(s.From)) + "  " + f.Describe(s) + (s.Visible ? "" : " (out of sight)") + (says == null ? "" : "   \"" + says + "\""));
+                }
+                Console.WriteLine("  Spoken to: \"" + f.BrushOff(i, GameClock.Abs(day, 12 * 60)) + "\"");
+                return 0;
+            }
+            Console.WriteLine(f.Count + " people. Hour: out and about, then in the diner, the bar, the shops.");
+            for (int h = 0; h < 24; h++)
+            {
+                double t = GameClock.Abs(day, Fillers.DayStartsAt) + h * 60 + 30;
+                Console.WriteLine("  " + TimeUtil.FormatHm(GameClock.MinuteOf(t)) + "  out " + f.Out(t).ToString().PadLeft(2) + "   diner " + f.Inside("diner", t) + "   bar " + f.Inside("bar", t)
+                    + "   shops " + (f.Inside("bodega", t) + f.Inside("hardware", t) + f.Inside("laundromat", t) + f.Inside("library", t)));
+            }
+            return 0;
         }
 
         /// <summary>The locals' lives with each other for some days, with nobody playing and no model.</summary>

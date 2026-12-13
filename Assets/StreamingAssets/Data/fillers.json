@@ -1,0 +1,4269 @@
+{
+  "about": "The rest of the population: everyone in Harlan Mills who is not one of the written locals. Each has a name, a job, a look and a routine, and nothing else: no history, no memory, no feelings about anyone. The player cannot talk to them. They say hello, they order, and if spoken to they answer with one line and that is the end of it. Their day is worked out from seed, day and routine, so the same day always goes the same way and the model is never called. Adding one is a writing task: a row under people. A filler's day runs 04:00 to 04:00, so times before 04:00 are after midnight. venues are keyed by the place whose opening hours (daylight.json rooms.hours) they keep; room is the most people inside before fillers stop coming, counting locals first. A routine entry is skipped when the place is shut or full or they are running too late. look.base is a character under Resources/Characters, tinted and resized until fillers have bodies of their own. manner picks which hello and which one-liner a person has; own is theirs alone.",
+  "enabled": true,
+  "seed": 1977,
+  "max_bodies": 24,
+  "show_within": 70,
+  "hide_beyond": 90,
+  "pace": 1.4,
+  "walk_minutes": 6,
+  "too_late": 45,
+  "hello_chance": 60,
+  "hello_again_minutes": 180,
+  "say_chance": 70,
+  "remark_minutes": 40,
+  "wording": {
+    "home": "at home",
+    "walk": "walking to {place}",
+    "order": "ordering {item} at {place}",
+    "wait": "waiting at {place}",
+    "eat": "eating {item} at {place}",
+    "pay": "paying at {place}",
+    "drink": "drinking {item} at {place}",
+    "smoke": "having a smoke outside",
+    "browse": "looking along the shelves at {place}",
+    "load": "loading a machine at {place}",
+    "fold": "folding at {place}",
+    "read": "reading at {place}",
+    "work": "working at {place}",
+    "stand": "standing about at {place}",
+    "sit": "sitting at {place}",
+    "gone": "away on the bus"
+  },
+  "venues": {
+    "diner": {
+      "room": 14,
+      "order_at": "diner_counter",
+      "spots": [
+        "diner_counter",
+        "diner_table",
+        "diner_table_b"
+      ],
+      "seats": [],
+      "menu": [
+        {
+          "item": "two eggs over easy and coffee",
+          "from": "04:00",
+          "to": "11:00"
+        },
+        {
+          "item": "hash browns and coffee",
+          "from": "04:00",
+          "to": "11:00"
+        },
+        {
+          "item": "the short stack",
+          "from": "04:00",
+          "to": "11:00"
+        },
+        {
+          "item": "coffee and toast",
+          "from": "04:00",
+          "to": "11:00"
+        },
+        {
+          "item": "eggs and home fries",
+          "from": "04:00",
+          "to": "11:00"
+        },
+        {
+          "item": "just coffee",
+          "from": "04:00",
+          "to": "11:00"
+        },
+        {
+          "item": "a burger and fries",
+          "from": "11:00",
+          "to": "15:00"
+        },
+        {
+          "item": "the patty melt",
+          "from": "11:00",
+          "to": "15:00"
+        },
+        {
+          "item": "grilled cheese and the soup",
+          "from": "11:00",
+          "to": "15:00"
+        },
+        {
+          "item": "fries and a coffee",
+          "from": "11:00",
+          "to": "15:00"
+        },
+        {
+          "item": "a BLT",
+          "from": "11:00",
+          "to": "15:00"
+        },
+        {
+          "item": "onion rings and a coffee",
+          "from": "11:00",
+          "to": "15:00"
+        },
+        {
+          "item": "the meatloaf",
+          "from": "15:00",
+          "to": "23:00"
+        },
+        {
+          "item": "a burger and onion rings",
+          "from": "15:00",
+          "to": "23:00"
+        },
+        {
+          "item": "pie and coffee",
+          "from": "15:00",
+          "to": "23:00"
+        },
+        {
+          "item": "the open-faced turkey",
+          "from": "15:00",
+          "to": "23:00"
+        },
+        {
+          "item": "a bowl of chili",
+          "from": "15:00",
+          "to": "23:00"
+        },
+        {
+          "item": "fries and a coffee",
+          "from": "15:00",
+          "to": "23:00"
+        }
+      ]
+    },
+    "bar": {
+      "room": 14,
+      "order_at": "bar_counter",
+      "spots": [
+        "bar_stool",
+        "bar_counter",
+        "bar_booth",
+        "bar_pool"
+      ],
+      "seats": [],
+      "smoke_at": "bar_door",
+      "menu": [
+        {
+          "item": "a draught"
+        },
+        {
+          "item": "a bottle"
+        },
+        {
+          "item": "a draught and a shot"
+        },
+        {
+          "item": "a short one"
+        },
+        {
+          "item": "a coffee",
+          "from": "11:00",
+          "to": "14:00"
+        }
+      ]
+    },
+    "bodega": {
+      "room": 6,
+      "order_at": "bodega_counter",
+      "spots": [
+        "bodega_coolers",
+        "bodega_inside"
+      ],
+      "seats": []
+    },
+    "hardware": {
+      "room": 5,
+      "order_at": "hardware_counter",
+      "spots": [
+        "hardware_inside"
+      ],
+      "seats": []
+    },
+    "laundromat": {
+      "place": "laundromat_door",
+      "room": 6,
+      "spots": [
+        "laundromat_machines",
+        "laundromat_chairs",
+        "laundromat_table"
+      ],
+      "seats": []
+    },
+    "library": {
+      "room": 8,
+      "spots": [
+        "library_table",
+        "library_desk_front"
+      ],
+      "seats": []
+    }
+  },
+  "roles": {
+    "yard_first": {
+      "job": "track and car crew at the rail yard, the six-to-two shift",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+      ],
+      "routine": [
+        {
+          "at": "04:45",
+          "spread": 15,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 70,
+          "for": [
+            12,
+            18
+          ]
+        },
+        {
+          "at": "05:30",
+          "spread": 8,
+          "do": "stand",
+          "where": [
+            "rail_yard_gate"
+          ],
+          "chance": 80,
+          "for": [
+            6,
+            12
+          ]
+        },
+        {
+          "at": "05:50",
+          "spread": 6,
+          "do": "work",
+          "where": [
+            "rail_yard_gate"
+          ],
+          "until": "14:00",
+          "out_of_sight": true
+        },
+        {
+          "at": "14:02",
+          "spread": 4,
+          "do": "stand",
+          "where": [
+            "rail_yard_gate",
+            "bar_door"
+          ],
+          "chance": 50,
+          "for": [
+            4,
+            10
+          ]
+        },
+        {
+          "at": "14:12",
+          "spread": 10,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 65,
+          "rounds": [
+            1,
+            2
+          ]
+        },
+        {
+          "at": "14:20",
+          "spread": 15,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 35
+        },
+        {
+          "at": "16:00",
+          "spread": 30,
+          "do": "shop",
+          "where": [
+            "bodega",
+            "hardware"
+          ],
+          "chance": 40
+        },
+        {
+          "at": "18:30",
+          "spread": 60,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 30,
+          "rounds": [
+            1,
+            2
+          ]
+        }
+      ],
+      "day_off": [
+        {
+          "at": "08:45",
+          "spread": 60,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "10:30",
+          "spread": 45,
+          "do": "shop",
+          "where": [
+            "bodega",
+            "hardware"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "11:45",
+          "spread": 30,
+          "do": "laundry",
+          "where": [
+            "laundromat"
+          ],
+          "chance": 35
+        },
+        {
+          "at": "13:15",
+          "spread": 40,
+          "do": "sit",
+          "where": [
+            "park_bench",
+            "bench"
+          ],
+          "chance": 50,
+          "for": [
+            15,
+            35
+          ]
+        },
+        {
+          "at": "14:45",
+          "spread": 40,
+          "do": "stand",
+          "where": [
+            "park_gate",
+            "park_bandstand",
+            "halloran_door"
+          ],
+          "chance": 45,
+          "for": [
+            10,
+            25
+          ]
+        },
+        {
+          "at": "16:30",
+          "spread": 60,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 65,
+          "rounds": [
+            1,
+            3
+          ]
+        },
+        {
+          "at": "19:30",
+          "spread": 30,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 30
+        }
+      ]
+    },
+    "yard_second": {
+      "job": "track and car crew at the rail yard, the two-to-ten shift",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+      ],
+      "routine": [
+        {
+          "at": "09:30",
+          "spread": 40,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 35
+        },
+        {
+          "at": "10:45",
+          "spread": 40,
+          "do": "shop",
+          "where": [
+            "bodega",
+            "hardware"
+          ],
+          "chance": 45
+        },
+        {
+          "at": "12:30",
+          "spread": 15,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 65,
+          "for": [
+            14,
+            20
+          ]
+        },
+        {
+          "at": "13:30",
+          "spread": 8,
+          "do": "stand",
+          "where": [
+            "rail_yard_gate"
+          ],
+          "chance": 80,
+          "for": [
+            6,
+            12
+          ]
+        },
+        {
+          "at": "13:50",
+          "spread": 6,
+          "do": "work",
+          "where": [
+            "rail_yard_gate"
+          ],
+          "until": "22:00",
+          "out_of_sight": true
+        },
+        {
+          "at": "22:03",
+          "spread": 8,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 75,
+          "rounds": [
+            1,
+            3
+          ]
+        }
+      ],
+      "day_off": [
+        {
+          "at": "08:45",
+          "spread": 60,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "10:30",
+          "spread": 45,
+          "do": "shop",
+          "where": [
+            "bodega",
+            "hardware"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "11:45",
+          "spread": 30,
+          "do": "laundry",
+          "where": [
+            "laundromat"
+          ],
+          "chance": 35
+        },
+        {
+          "at": "13:15",
+          "spread": 40,
+          "do": "sit",
+          "where": [
+            "park_bench",
+            "bench"
+          ],
+          "chance": 50,
+          "for": [
+            15,
+            35
+          ]
+        },
+        {
+          "at": "14:45",
+          "spread": 40,
+          "do": "stand",
+          "where": [
+            "park_gate",
+            "park_bandstand",
+            "halloran_door"
+          ],
+          "chance": 45,
+          "for": [
+            10,
+            25
+          ]
+        },
+        {
+          "at": "16:30",
+          "spread": 60,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 65,
+          "rounds": [
+            1,
+            3
+          ]
+        },
+        {
+          "at": "19:30",
+          "spread": 30,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 30
+        }
+      ]
+    },
+    "freight_day": {
+      "job": "picker at Tri-County Freight, days",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+      ],
+      "routine": [
+        {
+          "at": "04:50",
+          "spread": 15,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 60,
+          "for": [
+            12,
+            18
+          ]
+        },
+        {
+          "at": "05:32",
+          "spread": 8,
+          "do": "stand",
+          "where": [
+            "warehouse_door"
+          ],
+          "chance": 70,
+          "for": [
+            5,
+            10
+          ]
+        },
+        {
+          "at": "05:50",
+          "spread": 6,
+          "do": "work",
+          "where": [
+            "warehouse_door"
+          ],
+          "until": "14:00",
+          "out_of_sight": true
+        },
+        {
+          "at": "14:08",
+          "spread": 10,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 45,
+          "rounds": [
+            1,
+            2
+          ]
+        },
+        {
+          "at": "14:15",
+          "spread": 20,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 40
+        },
+        {
+          "at": "15:30",
+          "spread": 30,
+          "do": "laundry",
+          "where": [
+            "laundromat"
+          ],
+          "chance": 25
+        },
+        {
+          "at": "16:30",
+          "spread": 30,
+          "do": "shop",
+          "where": [
+            "bodega"
+          ],
+          "chance": 50
+        }
+      ],
+      "day_off": [
+        {
+          "at": "08:45",
+          "spread": 60,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "10:30",
+          "spread": 45,
+          "do": "shop",
+          "where": [
+            "bodega",
+            "hardware"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "11:45",
+          "spread": 30,
+          "do": "laundry",
+          "where": [
+            "laundromat"
+          ],
+          "chance": 35
+        },
+        {
+          "at": "13:15",
+          "spread": 40,
+          "do": "sit",
+          "where": [
+            "park_bench",
+            "bench"
+          ],
+          "chance": 50,
+          "for": [
+            15,
+            35
+          ]
+        },
+        {
+          "at": "14:45",
+          "spread": 40,
+          "do": "stand",
+          "where": [
+            "park_gate",
+            "park_bandstand",
+            "halloran_door"
+          ],
+          "chance": 45,
+          "for": [
+            10,
+            25
+          ]
+        },
+        {
+          "at": "16:30",
+          "spread": 60,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 65,
+          "rounds": [
+            1,
+            3
+          ]
+        },
+        {
+          "at": "19:30",
+          "spread": 30,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 30
+        }
+      ]
+    },
+    "freight_evening": {
+      "job": "loader at Tri-County Freight, the evening shift",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+      ],
+      "routine": [
+        {
+          "at": "10:00",
+          "spread": 40,
+          "do": "shop",
+          "where": [
+            "bodega",
+            "hardware"
+          ],
+          "chance": 45
+        },
+        {
+          "at": "11:10",
+          "spread": 20,
+          "do": "laundry",
+          "where": [
+            "laundromat"
+          ],
+          "chance": 30
+        },
+        {
+          "at": "12:30",
+          "spread": 15,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 60,
+          "for": [
+            14,
+            20
+          ]
+        },
+        {
+          "at": "13:32",
+          "spread": 8,
+          "do": "stand",
+          "where": [
+            "warehouse_door"
+          ],
+          "chance": 70,
+          "for": [
+            5,
+            10
+          ]
+        },
+        {
+          "at": "13:50",
+          "spread": 6,
+          "do": "work",
+          "where": [
+            "warehouse_door"
+          ],
+          "until": "22:00",
+          "out_of_sight": true
+        },
+        {
+          "at": "22:06",
+          "spread": 10,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 60,
+          "rounds": [
+            1,
+            2
+          ]
+        }
+      ],
+      "day_off": [
+        {
+          "at": "08:45",
+          "spread": 60,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "10:30",
+          "spread": 45,
+          "do": "shop",
+          "where": [
+            "bodega",
+            "hardware"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "11:45",
+          "spread": 30,
+          "do": "laundry",
+          "where": [
+            "laundromat"
+          ],
+          "chance": 35
+        },
+        {
+          "at": "13:15",
+          "spread": 40,
+          "do": "sit",
+          "where": [
+            "park_bench",
+            "bench"
+          ],
+          "chance": 50,
+          "for": [
+            15,
+            35
+          ]
+        },
+        {
+          "at": "14:45",
+          "spread": 40,
+          "do": "stand",
+          "where": [
+            "park_gate",
+            "park_bandstand",
+            "halloran_door"
+          ],
+          "chance": 45,
+          "for": [
+            10,
+            25
+          ]
+        },
+        {
+          "at": "16:30",
+          "spread": 60,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 65,
+          "rounds": [
+            1,
+            3
+          ]
+        },
+        {
+          "at": "19:30",
+          "spread": 30,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 30
+        }
+      ]
+    },
+    "freight_night": {
+      "job": "loader at Tri-County Freight, nights",
+      "days": [],
+      "routine": [
+        {
+          "at": "04:00",
+          "spread": 0,
+          "do": "work",
+          "where": [
+            "warehouse_door"
+          ],
+          "until": "06:00",
+          "out_of_sight": true
+        },
+        {
+          "at": "06:05",
+          "spread": 10,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 70,
+          "for": [
+            14,
+            22
+          ]
+        },
+        {
+          "at": "15:30",
+          "spread": 40,
+          "do": "sit",
+          "where": [
+            "bench",
+            "park_bench"
+          ],
+          "chance": 30,
+          "for": [
+            15,
+            30
+          ]
+        },
+        {
+          "at": "17:00",
+          "spread": 40,
+          "do": "shop",
+          "where": [
+            "bodega"
+          ],
+          "chance": 55
+        },
+        {
+          "at": "18:30",
+          "spread": 30,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 50
+        },
+        {
+          "at": "19:45",
+          "spread": 30,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 30,
+          "rounds": [
+            1,
+            1
+          ]
+        },
+        {
+          "at": "21:35",
+          "spread": 10,
+          "do": "work",
+          "where": [
+            "warehouse_door"
+          ],
+          "until": "04:00",
+          "out_of_sight": true
+        }
+      ],
+      "day_off": []
+    },
+    "retired": {
+      "job": "retired",
+      "days": [],
+      "routine": [
+        {
+          "at": "06:50",
+          "spread": 30,
+          "do": "shop",
+          "where": [
+            "bodega"
+          ],
+          "chance": 45
+        },
+        {
+          "at": "08:00",
+          "spread": 40,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "09:30",
+          "spread": 30,
+          "do": "sit",
+          "where": [
+            "bench",
+            "park_bench",
+            "bus_stop"
+          ],
+          "chance": 85,
+          "for": [
+            25,
+            45
+          ]
+        },
+        {
+          "at": "10:45",
+          "spread": 20,
+          "do": "read",
+          "where": [
+            "library"
+          ],
+          "chance": 50,
+          "for": [
+            30,
+            50
+          ]
+        },
+        {
+          "at": "12:05",
+          "spread": 20,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 45
+        },
+        {
+          "at": "13:15",
+          "spread": 40,
+          "do": "shop",
+          "where": [
+            "bodega",
+            "hardware"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "14:30",
+          "spread": 30,
+          "do": "stand",
+          "where": [
+            "park_gate",
+            "park_bandstand",
+            "halloran_door",
+            "savings_and_loan"
+          ],
+          "chance": 70,
+          "for": [
+            15,
+            30
+          ]
+        },
+        {
+          "at": "15:45",
+          "spread": 30,
+          "do": "sit",
+          "where": [
+            "bench",
+            "park_bench",
+            "ridge_lookout"
+          ],
+          "chance": 50,
+          "for": [
+            20,
+            40
+          ]
+        },
+        {
+          "at": "17:15",
+          "spread": 30,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 40,
+          "rounds": [
+            1,
+            2
+          ]
+        }
+      ],
+      "day_off": []
+    },
+    "at_home": {
+      "job": "keeps house",
+      "days": [],
+      "routine": [
+        {
+          "at": "07:15",
+          "spread": 30,
+          "do": "shop",
+          "where": [
+            "bodega"
+          ],
+          "chance": 40
+        },
+        {
+          "at": "08:30",
+          "spread": 30,
+          "do": "stand",
+          "where": [
+            "bus_stop",
+            "laundromat_door",
+            "savings_and_loan"
+          ],
+          "chance": 50,
+          "for": [
+            8,
+            20
+          ]
+        },
+        {
+          "at": "09:15",
+          "spread": 30,
+          "do": "laundry",
+          "where": [
+            "laundromat"
+          ],
+          "chance": 45
+        },
+        {
+          "at": "10:30",
+          "spread": 40,
+          "do": "shop",
+          "where": [
+            "bodega"
+          ],
+          "chance": 75
+        },
+        {
+          "at": "11:30",
+          "spread": 30,
+          "do": "shop",
+          "where": [
+            "hardware"
+          ],
+          "chance": 30
+        },
+        {
+          "at": "12:15",
+          "spread": 20,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 45
+        },
+        {
+          "at": "13:45",
+          "spread": 30,
+          "do": "read",
+          "where": [
+            "library"
+          ],
+          "chance": 40,
+          "for": [
+            25,
+            45
+          ]
+        },
+        {
+          "at": "15:00",
+          "spread": 30,
+          "do": "sit",
+          "where": [
+            "bench",
+            "park_bench"
+          ],
+          "chance": 50,
+          "for": [
+            15,
+            30
+          ]
+        },
+        {
+          "at": "16:30",
+          "spread": 30,
+          "do": "shop",
+          "where": [
+            "bodega"
+          ],
+          "chance": 55
+        },
+        {
+          "at": "18:15",
+          "spread": 30,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 30
+        }
+      ],
+      "day_off": []
+    },
+    "clerk": {
+      "job": "clerk at the County Annex",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "routine": [
+        {
+          "at": "07:25",
+          "spread": 10,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 40,
+          "for": [
+            8,
+            12
+          ]
+        },
+        {
+          "at": "07:52",
+          "spread": 5,
+          "do": "work",
+          "where": [
+            "annex"
+          ],
+          "until": "12:00"
+        },
+        {
+          "at": "12:03",
+          "spread": 8,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 70,
+          "for": [
+            14,
+            20
+          ]
+        },
+        {
+          "at": "12:50",
+          "spread": 5,
+          "do": "work",
+          "where": [
+            "annex"
+          ],
+          "until": "17:10"
+        },
+        {
+          "at": "17:20",
+          "spread": 15,
+          "do": "shop",
+          "where": [
+            "bodega"
+          ],
+          "chance": 40
+        },
+        {
+          "at": "17:50",
+          "spread": 20,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 25,
+          "rounds": [
+            1,
+            1
+          ]
+        }
+      ],
+      "day_off": [
+        {
+          "at": "08:45",
+          "spread": 60,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "10:30",
+          "spread": 45,
+          "do": "shop",
+          "where": [
+            "bodega",
+            "hardware"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "11:45",
+          "spread": 30,
+          "do": "laundry",
+          "where": [
+            "laundromat"
+          ],
+          "chance": 35
+        },
+        {
+          "at": "13:15",
+          "spread": 40,
+          "do": "sit",
+          "where": [
+            "park_bench",
+            "bench"
+          ],
+          "chance": 50,
+          "for": [
+            15,
+            35
+          ]
+        },
+        {
+          "at": "14:45",
+          "spread": 40,
+          "do": "stand",
+          "where": [
+            "park_gate",
+            "park_bandstand",
+            "halloran_door"
+          ],
+          "chance": 45,
+          "for": [
+            10,
+            25
+          ]
+        },
+        {
+          "at": "16:30",
+          "spread": 60,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 65,
+          "rounds": [
+            1,
+            3
+          ]
+        },
+        {
+          "at": "19:30",
+          "spread": 30,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 30
+        }
+      ]
+    },
+    "commuter": {
+      "job": "works in Corbin Falls",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "routine": [
+        {
+          "at": "06:40",
+          "spread": 10,
+          "do": "bus",
+          "where": [
+            "bus_stop"
+          ],
+          "until": "17:40",
+          "for": [
+            4,
+            10
+          ]
+        },
+        {
+          "at": "17:45",
+          "spread": 10,
+          "do": "shop",
+          "where": [
+            "bodega"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "18:20",
+          "spread": 20,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 45
+        },
+        {
+          "at": "19:30",
+          "spread": 30,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 35,
+          "rounds": [
+            1,
+            2
+          ]
+        }
+      ],
+      "day_off": [
+        {
+          "at": "08:45",
+          "spread": 60,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "10:30",
+          "spread": 45,
+          "do": "shop",
+          "where": [
+            "bodega",
+            "hardware"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "11:45",
+          "spread": 30,
+          "do": "laundry",
+          "where": [
+            "laundromat"
+          ],
+          "chance": 35
+        },
+        {
+          "at": "13:15",
+          "spread": 40,
+          "do": "sit",
+          "where": [
+            "park_bench",
+            "bench"
+          ],
+          "chance": 50,
+          "for": [
+            15,
+            35
+          ]
+        },
+        {
+          "at": "14:45",
+          "spread": 40,
+          "do": "stand",
+          "where": [
+            "park_gate",
+            "park_bandstand",
+            "halloran_door"
+          ],
+          "chance": 45,
+          "for": [
+            10,
+            25
+          ]
+        },
+        {
+          "at": "16:30",
+          "spread": 60,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 65,
+          "rounds": [
+            1,
+            3
+          ]
+        },
+        {
+          "at": "19:30",
+          "spread": 30,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 30
+        }
+      ]
+    },
+    "postman": {
+      "job": "carries the mail",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+      ],
+      "routine": [
+        {
+          "at": "08:30",
+          "spread": 10,
+          "do": "round",
+          "where": [
+            "diner_door",
+            "laundromat_door",
+            "hardware_door",
+            "library_door",
+            "savings_and_loan",
+            "annex_door",
+            "halloran_door",
+            "flats_elena_door",
+            "flats_tyler_door"
+          ],
+          "for": [
+            1,
+            3
+          ]
+        },
+        {
+          "at": "11:30",
+          "spread": 15,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "12:30",
+          "spread": 15,
+          "do": "round",
+          "where": [
+            "bar_door",
+            "flats_marcus_door",
+            "dales_garage",
+            "rail_yard_gate"
+          ],
+          "for": [
+            1,
+            3
+          ]
+        }
+      ],
+      "day_off": [
+        {
+          "at": "08:45",
+          "spread": 60,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "10:30",
+          "spread": 45,
+          "do": "shop",
+          "where": [
+            "bodega",
+            "hardware"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "11:45",
+          "spread": 30,
+          "do": "laundry",
+          "where": [
+            "laundromat"
+          ],
+          "chance": 35
+        },
+        {
+          "at": "13:15",
+          "spread": 40,
+          "do": "sit",
+          "where": [
+            "park_bench",
+            "bench"
+          ],
+          "chance": 50,
+          "for": [
+            15,
+            35
+          ]
+        },
+        {
+          "at": "14:45",
+          "spread": 40,
+          "do": "stand",
+          "where": [
+            "park_gate",
+            "park_bandstand",
+            "halloran_door"
+          ],
+          "chance": 45,
+          "for": [
+            10,
+            25
+          ]
+        },
+        {
+          "at": "16:30",
+          "spread": 60,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 65,
+          "rounds": [
+            1,
+            3
+          ]
+        },
+        {
+          "at": "19:30",
+          "spread": 30,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 30
+        }
+      ]
+    },
+    "county_works": {
+      "job": "county works: sweeps Mill Street and empties the bins",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "routine": [
+        {
+          "at": "06:45",
+          "spread": 10,
+          "do": "round",
+          "where": [
+            "bus_stop",
+            "bench",
+            "library_door",
+            "hardware_door",
+            "laundromat_door",
+            "diner_door",
+            "annex_door"
+          ],
+          "for": [
+            6,
+            12
+          ]
+        },
+        {
+          "at": "09:30",
+          "spread": 15,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 50
+        },
+        {
+          "at": "10:20",
+          "spread": 10,
+          "do": "round",
+          "where": [
+            "park_gate",
+            "park_bench",
+            "park_bandstand"
+          ],
+          "for": [
+            10,
+            15
+          ]
+        }
+      ],
+      "day_off": [
+        {
+          "at": "08:45",
+          "spread": 60,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "10:30",
+          "spread": 45,
+          "do": "shop",
+          "where": [
+            "bodega",
+            "hardware"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "11:45",
+          "spread": 30,
+          "do": "laundry",
+          "where": [
+            "laundromat"
+          ],
+          "chance": 35
+        },
+        {
+          "at": "13:15",
+          "spread": 40,
+          "do": "sit",
+          "where": [
+            "park_bench",
+            "bench"
+          ],
+          "chance": 50,
+          "for": [
+            15,
+            35
+          ]
+        },
+        {
+          "at": "14:45",
+          "spread": 40,
+          "do": "stand",
+          "where": [
+            "park_gate",
+            "park_bandstand",
+            "halloran_door"
+          ],
+          "chance": 45,
+          "for": [
+            10,
+            25
+          ]
+        },
+        {
+          "at": "16:30",
+          "spread": 60,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 65,
+          "rounds": [
+            1,
+            3
+          ]
+        },
+        {
+          "at": "19:30",
+          "spread": 30,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 30
+        }
+      ]
+    },
+    "regular": {
+      "job": "out of work since the mill",
+      "days": [],
+      "routine": [
+        {
+          "at": "09:45",
+          "spread": 30,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 55
+        },
+        {
+          "at": "10:50",
+          "spread": 10,
+          "do": "stand",
+          "where": [
+            "halloran_door",
+            "mill_gate",
+            "bar_door"
+          ],
+          "chance": 80,
+          "for": [
+            10,
+            20
+          ]
+        },
+        {
+          "at": "11:20",
+          "spread": 15,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 85,
+          "rounds": [
+            2,
+            3
+          ]
+        },
+        {
+          "at": "14:45",
+          "spread": 30,
+          "do": "sit",
+          "where": [
+            "bench",
+            "park_bench"
+          ],
+          "chance": 55,
+          "for": [
+            15,
+            35
+          ]
+        },
+        {
+          "at": "16:00",
+          "spread": 30,
+          "do": "shop",
+          "where": [
+            "bodega"
+          ],
+          "chance": 40
+        },
+        {
+          "at": "17:30",
+          "spread": 20,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 45
+        },
+        {
+          "at": "18:45",
+          "spread": 40,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 90,
+          "rounds": [
+            2,
+            4
+          ]
+        },
+        {
+          "at": "22:15",
+          "spread": 30,
+          "do": "drink",
+          "where": [
+            "bar"
+          ],
+          "chance": 60,
+          "rounds": [
+            2,
+            4
+          ]
+        }
+      ],
+      "day_off": []
+    },
+    "young": {
+      "job": "at school in Corbin Falls",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri"
+      ],
+      "routine": [
+        {
+          "at": "07:05",
+          "spread": 8,
+          "do": "bus",
+          "where": [
+            "bus_stop"
+          ],
+          "until": "15:35",
+          "for": [
+            4,
+            10
+          ]
+        },
+        {
+          "at": "15:40",
+          "spread": 10,
+          "do": "stand",
+          "where": [
+            "park_court",
+            "bus_stop"
+          ],
+          "chance": 60,
+          "for": [
+            20,
+            45
+          ]
+        },
+        {
+          "at": "16:45",
+          "spread": 20,
+          "do": "shop",
+          "where": [
+            "bodega"
+          ],
+          "chance": 60
+        },
+        {
+          "at": "17:30",
+          "spread": 20,
+          "do": "stand",
+          "where": [
+            "park_bandstand",
+            "halloran_door",
+            "laundromat_door"
+          ],
+          "chance": 50,
+          "for": [
+            15,
+            40
+          ]
+        },
+        {
+          "at": "19:00",
+          "spread": 20,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 30
+        }
+      ],
+      "day_off": [
+        {
+          "at": "11:00",
+          "spread": 40,
+          "do": "shop",
+          "where": [
+            "bodega"
+          ],
+          "chance": 50
+        },
+        {
+          "at": "12:00",
+          "spread": 40,
+          "do": "stand",
+          "where": [
+            "park_court",
+            "park_bandstand"
+          ],
+          "chance": 70,
+          "for": [
+            30,
+            60
+          ]
+        },
+        {
+          "at": "14:30",
+          "spread": 30,
+          "do": "eat",
+          "where": [
+            "diner"
+          ],
+          "chance": 35
+        },
+        {
+          "at": "16:00",
+          "spread": 40,
+          "do": "stand",
+          "where": [
+            "halloran_door",
+            "bus_stop",
+            "laundromat_door"
+          ],
+          "chance": 50,
+          "for": [
+            20,
+            40
+          ]
+        }
+      ]
+    }
+  },
+  "people": [
+    {
+      "id": "stosh",
+      "name": "Stosh",
+      "full_name": "Stosh Wozniak",
+      "age": 54,
+      "role": "yard_first",
+      "look": {
+        "base": "gene",
+        "tint": [
+          0.8,
+          0.86,
+          0.96
+        ],
+        "height": 0.98,
+        "width": 1.04
+      },
+      "home": "flats_tyler_door",
+      "manner": "gruff",
+      "card": "Twenty-six years at the yard and the same thermos for all of them.",
+      "own": [
+        "Six to two, then I'm nobody's problem.",
+        "Ask me after coffee."
+      ],
+      "knows": [
+        "marcus",
+        "devon",
+        "kyle",
+        "ed",
+        "rick",
+        "jo",
+        "player"
+      ]
+    },
+    {
+      "id": "lonnie",
+      "name": "Lonnie",
+      "full_name": "Lonnie Lachance",
+      "age": 37,
+      "role": "yard_first",
+      "look": {
+        "base": "luis",
+        "tint": [
+          0.84,
+          0.92,
+          0.8
+        ],
+        "height": 1.03,
+        "width": 0.98
+      },
+      "home": "end_tanner",
+      "manner": "sunny",
+      "card": "Whistles on the walk to the yard. Nobody has asked him to stop.",
+      "own": [
+        "Can't stop, I'm whistling.",
+        "Good day for it! Well. A day for it."
+      ],
+      "knows": [
+        "marcus",
+        "devon",
+        "kyle",
+        "ed",
+        "rick",
+        "jo",
+        "player"
+      ]
+    },
+    {
+      "id": "virgil",
+      "name": "Virgil",
+      "full_name": "Virgil Jessup",
+      "age": 61,
+      "role": "yard_first",
+      "look": {
+        "base": "ed",
+        "tint": [
+          0.78,
+          0.78,
+          0.8
+        ],
+        "height": 0.97,
+        "width": 0.96
+      },
+      "home": "end_ash",
+      "manner": "dry",
+      "card": "Counts the cars on every freight out loud, under his breath.",
+      "own": [
+        "Forty-one cars this morning. Forty-one.",
+        "I'd talk, but then I'd have to mean it."
+      ],
+      "knows": [
+        "marcus",
+        "devon",
+        "kyle",
+        "ed",
+        "nadia",
+        "hank"
+      ]
+    },
+    {
+      "id": "donnie",
+      "name": "Donnie",
+      "full_name": "Donnie Brill",
+      "age": 26,
+      "role": "yard_first",
+      "look": {
+        "base": "wes",
+        "tint": [
+          1.0,
+          0.86,
+          0.78
+        ],
+        "height": 1.02,
+        "width": 1.03
+      },
+      "home": "flats_luis_door",
+      "manner": "loud",
+      "card": "Newest man on the crew and still says so.",
+      "own": [
+        "Can't, man, Ed'll have my neck.",
+        "You see the 5:10? Monster. Anyway."
+      ],
+      "knows": [
+        "marcus",
+        "devon",
+        "kyle",
+        "ed"
+      ]
+    },
+    {
+      "id": "ray_d",
+      "name": "Raymond",
+      "full_name": "Raymond Dufresne",
+      "age": 45,
+      "role": "yard_first",
+      "look": {
+        "base": "dale",
+        "tint": [
+          0.78,
+          0.88,
+          0.84
+        ],
+        "height": 1.0,
+        "width": 0.95
+      },
+      "home": "exit_depot",
+      "manner": "weary",
+      "card": "Drives in from past the overpass and parks facing out.",
+      "knows": [
+        "marcus",
+        "devon",
+        "kyle",
+        "ed",
+        "rick",
+        "jo",
+        "player"
+      ]
+    },
+    {
+      "id": "gus",
+      "name": "Gus",
+      "full_name": "Gus Halvorsen",
+      "age": 58,
+      "role": "yard_first",
+      "look": {
+        "base": "rick",
+        "tint": [
+          0.8,
+          0.86,
+          0.96
+        ],
+        "height": 0.96,
+        "width": 0.97
+      },
+      "home": "end_furnace",
+      "manner": "gruff",
+      "card": "Has the corner stool at the Lamplight at five, and nobody sits in it at four fifty.",
+      "own": [
+        "That's my stool you're looking at.",
+        "Not before the eggs."
+      ],
+      "knows": [
+        "marcus",
+        "devon",
+        "kyle",
+        "ed",
+        "rick",
+        "jo",
+        "player",
+        "nadia",
+        "hank"
+      ]
+    },
+    {
+      "id": "lou",
+      "name": "Lou",
+      "full_name": "Lou Castellano",
+      "age": 49,
+      "role": "yard_second",
+      "look": {
+        "base": "sam",
+        "tint": [
+          1.0,
+          0.86,
+          0.78
+        ],
+        "height": 0.97,
+        "width": 1.05
+      },
+      "home": "flats_elena_door",
+      "manner": "loud",
+      "card": "Tells the same joke about the caboose to anyone new.",
+      "own": [
+        "You know why they got rid of the caboose? Ask me tomorrow.",
+        "Gotta run. Hold that thought. Forever."
+      ],
+      "knows": [
+        "marcus",
+        "devon",
+        "kyle",
+        "ed",
+        "nadia",
+        "hank"
+      ]
+    },
+    {
+      "id": "curtis",
+      "name": "Curtis",
+      "full_name": "Curtis Boyd",
+      "age": 33,
+      "role": "yard_second",
+      "look": {
+        "base": "devon",
+        "tint": [
+          1.0,
+          0.93,
+          0.8
+        ],
+        "height": 0.97,
+        "width": 0.97
+      },
+      "home": "end_ash",
+      "manner": "shy",
+      "card": "Eats lunch alone at the same table and reads the box scores.",
+      "knows": [
+        "marcus",
+        "devon",
+        "kyle",
+        "ed",
+        "rick",
+        "jo",
+        "player"
+      ]
+    },
+    {
+      "id": "mick",
+      "name": "Mick",
+      "full_name": "Mick Tierney",
+      "age": 56,
+      "role": "yard_second",
+      "look": {
+        "base": "gene",
+        "tint": [
+          0.78,
+          0.88,
+          0.84
+        ],
+        "height": 1.01,
+        "width": 0.98
+      },
+      "home": "end_tanner",
+      "manner": "dry",
+      "card": "Has been two years from retiring for six years.",
+      "own": [
+        "Two more years. Been saying it for six.",
+        "I'm on the clock. Or near enough."
+      ],
+      "knows": [
+        "marcus",
+        "devon",
+        "kyle",
+        "ed",
+        "nadia",
+        "hank"
+      ]
+    },
+    {
+      "id": "jimmy",
+      "name": "Jimmy",
+      "full_name": "Jimmy Pacheco",
+      "age": 28,
+      "role": "yard_second",
+      "look": {
+        "base": "kyle",
+        "tint": [
+          0.8,
+          0.86,
+          0.96
+        ],
+        "height": 1.03,
+        "width": 1.04
+      },
+      "home": "flats_luis_door",
+      "manner": "sunny",
+      "card": "Brings a second sandwich in case somebody forgot theirs.",
+      "own": [
+        "Hey! Gotta go, shift. You eat today?",
+        "Can't stop. Good seeing you though."
+      ],
+      "knows": [
+        "marcus",
+        "devon",
+        "kyle",
+        "ed",
+        "player"
+      ]
+    },
+    {
+      "id": "al",
+      "name": "Al",
+      "full_name": "Al Kowalski",
+      "age": 52,
+      "role": "yard_second",
+      "look": {
+        "base": "arnie",
+        "tint": [
+          0.78,
+          0.78,
+          0.8
+        ],
+        "height": 1.02,
+        "width": 1.06
+      },
+      "home": "exit_depot",
+      "manner": "weary",
+      "card": "Walks the long way to the gate so he passes the Millrace first.",
+      "knows": [
+        "marcus",
+        "devon",
+        "kyle",
+        "ed",
+        "nadia",
+        "hank"
+      ]
+    },
+    {
+      "id": "marge",
+      "name": "Marge",
+      "full_name": "Marge Schuster",
+      "age": 47,
+      "role": "freight_day",
+      "look": {
+        "base": "jo",
+        "tint": [
+          0.92,
+          0.82,
+          0.9
+        ],
+        "height": 1.02,
+        "width": 1.0
+      },
+      "home": "flats_tyler_door",
+      "manner": "gruff",
+      "card": "Runs the fastest pick rate on days and will not discuss it.",
+      "own": [
+        "I've got four minutes and they're mine.",
+        "Not on my break."
+      ],
+      "knows": [
+        "tasha",
+        "ken",
+        "luis",
+        "hana",
+        "rick",
+        "jo",
+        "player"
+      ]
+    },
+    {
+      "id": "trina",
+      "name": "Trina",
+      "full_name": "Trina Delgado",
+      "age": 29,
+      "role": "freight_day",
+      "look": {
+        "base": "dani",
+        "tint": [
+          1.0,
+          0.93,
+          0.8
+        ],
+        "height": 1.03,
+        "width": 1.0
+      },
+      "home": "flats_elena_door",
+      "manner": "sunny",
+      "card": "Sings along to whatever the warehouse radio has on.",
+      "own": [
+        "Can't stop, sweetheart, they time us.",
+        "Morning! Or whatever it is now."
+      ],
+      "knows": [
+        "tasha",
+        "ken",
+        "luis",
+        "hana"
+      ]
+    },
+    {
+      "id": "terry",
+      "name": "Terry",
+      "full_name": "Terry Nolan",
+      "age": 39,
+      "role": "freight_day",
+      "look": {
+        "base": "brandon",
+        "tint": [
+          0.78,
+          0.78,
+          0.8
+        ],
+        "height": 0.95,
+        "width": 0.96
+      },
+      "home": "end_furnace",
+      "manner": "weary",
+      "card": "Carries the same lunch pail his father carried to the mill.",
+      "knows": [
+        "tasha",
+        "ken",
+        "luis",
+        "hana",
+        "rick",
+        "jo",
+        "player"
+      ]
+    },
+    {
+      "id": "darnell",
+      "name": "Darnell",
+      "full_name": "Darnell Price",
+      "age": 31,
+      "role": "freight_day",
+      "look": {
+        "base": "andre",
+        "tint": [
+          0.8,
+          0.86,
+          0.96
+        ],
+        "height": 0.96,
+        "width": 1.05
+      },
+      "home": "end_lowell",
+      "manner": "dry",
+      "card": "Does the crossword on his break in pen.",
+      "own": [
+        "Seven letters, 'leave me be'. Starts with G.",
+        "I'm thinking. It looks like this."
+      ],
+      "knows": [
+        "tasha",
+        "ken",
+        "luis",
+        "hana"
+      ]
+    },
+    {
+      "id": "doreen",
+      "name": "Doreen",
+      "full_name": "Doreen Kovac",
+      "age": 55,
+      "role": "freight_day",
+      "look": {
+        "base": "ingrid",
+        "tint": [
+          1.0,
+          0.86,
+          0.78
+        ],
+        "height": 0.95,
+        "width": 0.98
+      },
+      "home": "end_ash",
+      "manner": "proper",
+      "card": "Has the bodega keep back a paper for her every day.",
+      "knows": [
+        "tasha",
+        "ken",
+        "luis",
+        "hana",
+        "sunny"
+      ]
+    },
+    {
+      "id": "dutch",
+      "name": "Dutch",
+      "full_name": "Dutch Ziegler",
+      "age": 44,
+      "role": "freight_evening",
+      "look": {
+        "base": "marcus",
+        "tint": [
+          0.78,
+          0.88,
+          0.84
+        ],
+        "height": 0.96,
+        "width": 0.95
+      },
+      "home": "flats_luis_door",
+      "manner": "gruff",
+      "card": "Does his washing on the way to work so it is done by the time he clocks in.",
+      "own": [
+        "Machine's got eight minutes. So have you. Don't use them.",
+        "Later."
+      ],
+      "knows": [
+        "tasha",
+        "ken",
+        "luis",
+        "hana"
+      ]
+    },
+    {
+      "id": "nell",
+      "name": "Nell",
+      "full_name": "Nell Abbott",
+      "age": 36,
+      "role": "freight_evening",
+      "look": {
+        "base": "tasha",
+        "tint": [
+          0.92,
+          0.82,
+          0.9
+        ],
+        "height": 0.97,
+        "width": 0.97
+      },
+      "home": "end_tanner",
+      "manner": "shy",
+      "card": "Takes her break outside whatever the weather.",
+      "knows": [
+        "tasha",
+        "ken",
+        "luis",
+        "hana"
+      ]
+    },
+    {
+      "id": "ronnie",
+      "name": "Ronnie",
+      "full_name": "Ronnie Gallo",
+      "age": 24,
+      "role": "freight_evening",
+      "look": {
+        "base": "wes",
+        "tint": [
+          0.8,
+          0.86,
+          0.96
+        ],
+        "height": 0.97,
+        "width": 0.96
+      },
+      "home": "flats_tyler_door",
+      "manner": "loud",
+      "card": "Saving for a car he describes to anyone who stands still.",
+      "own": [
+        "Seventy-four Nova. Two more paychecks. Gotta go.",
+        "Can't talk, I'm late, I'm always late."
+      ],
+      "knows": [
+        "tasha",
+        "ken",
+        "luis",
+        "hana",
+        "nadia",
+        "hank"
+      ]
+    },
+    {
+      "id": "dee",
+      "name": "Dee",
+      "full_name": "Dee Marchetti",
+      "age": 50,
+      "role": "freight_evening",
+      "look": {
+        "base": "deb",
+        "tint": [
+          0.84,
+          0.92,
+          0.8
+        ],
+        "height": 1.03,
+        "width": 1.05
+      },
+      "home": "end_lowell",
+      "manner": "dry",
+      "card": "Calls everybody 'hon' and means it about half the time.",
+      "own": [
+        "Not now, hon.",
+        "Ask me when I'm sitting down, hon. I never am."
+      ],
+      "knows": [
+        "tasha",
+        "ken",
+        "luis",
+        "hana",
+        "rick",
+        "jo",
+        "player"
+      ]
+    },
+    {
+      "id": "otis",
+      "name": "Otis",
+      "full_name": "Otis Grady",
+      "age": 57,
+      "role": "freight_night",
+      "look": {
+        "base": "ken",
+        "tint": [
+          0.78,
+          0.78,
+          0.8
+        ],
+        "height": 1.03,
+        "width": 1.06
+      },
+      "home": "end_furnace",
+      "manner": "weary",
+      "card": "Eats breakfast when the day shift eats breakfast, then goes to bed.",
+      "own": [
+        "I'm going to bed. It's a quarter past six in the morning and I'm going to bed.",
+        "Long night."
+      ],
+      "knows": [
+        "tasha",
+        "ken",
+        "luis",
+        "hana",
+        "rick",
+        "jo",
+        "player"
+      ]
+    },
+    {
+      "id": "carla",
+      "name": "Carla",
+      "full_name": "Carla Mendes",
+      "age": 34,
+      "role": "freight_night",
+      "look": {
+        "base": "may",
+        "tint": [
+          1.0,
+          0.86,
+          0.78
+        ],
+        "height": 1.02,
+        "width": 1.04
+      },
+      "home": "flats_elena_door",
+      "manner": "sunny",
+      "card": "Nights suit her, she says, and looks like she means it.",
+      "knows": [
+        "tasha",
+        "ken",
+        "luis",
+        "hana"
+      ]
+    },
+    {
+      "id": "bud",
+      "name": "Bud",
+      "full_name": "Bud Ostrowski",
+      "age": 41,
+      "role": "freight_night",
+      "look": {
+        "base": "dale",
+        "tint": [
+          0.8,
+          0.86,
+          0.96
+        ],
+        "height": 1.04,
+        "width": 1.0
+      },
+      "home": "exit_depot",
+      "manner": "gruff",
+      "card": "Has not seen a November afternoon in four years.",
+      "own": [
+        "Is it light out? Don't tell me.",
+        "Nights. Don't ask."
+      ],
+      "knows": [
+        "tasha",
+        "ken",
+        "luis",
+        "hana"
+      ]
+    },
+    {
+      "id": "joyce",
+      "name": "Joyce",
+      "full_name": "Joyce Whitcomb",
+      "age": 48,
+      "role": "freight_night",
+      "look": {
+        "base": "deb",
+        "tint": [
+          0.92,
+          0.82,
+          0.9
+        ],
+        "height": 0.98,
+        "width": 0.96
+      },
+      "home": "end_ash",
+      "manner": "proper",
+      "card": "Wears a cardigan over the hi-vis and nobody has said a word.",
+      "knows": [
+        "tasha",
+        "ken",
+        "luis",
+        "hana",
+        "rick",
+        "jo",
+        "player"
+      ]
+    },
+    {
+      "id": "harold",
+      "name": "Harold",
+      "full_name": "Harold Beasley",
+      "age": 74,
+      "role": "retired",
+      "look": {
+        "base": "howard",
+        "tint": [
+          0.78,
+          0.88,
+          0.84
+        ],
+        "height": 1.02,
+        "width": 1.05
+      },
+      "home": "end_ridge",
+      "manner": "proper",
+      "card": "Winds his watch on the library bench at ten every morning.",
+      "own": [
+        "I'm afraid I'm expected. Good day to you.",
+        "Another time, young man."
+      ],
+      "knows": [
+        "ruth",
+        "arnie"
+      ]
+    },
+    {
+      "id": "mavis",
+      "name": "Mavis",
+      "full_name": "Mavis Tolliver",
+      "age": 77,
+      "role": "retired",
+      "look": {
+        "base": "linda",
+        "tint": [
+          0.78,
+          0.78,
+          0.8
+        ],
+        "height": 1.02,
+        "width": 0.98
+      },
+      "home": "end_tower_lane",
+      "manner": "proper",
+      "card": "Feeds the park pigeons from a bag she pretends is not bread.",
+      "own": [
+        "It's seed. It is not bread. Good morning.",
+        "I mustn't keep you, dear."
+      ],
+      "knows": [
+        "ruth",
+        "dot"
+      ]
+    },
+    {
+      "id": "vern",
+      "name": "Vern",
+      "full_name": "Vern Sadowski",
+      "age": 70,
+      "role": "retired",
+      "look": {
+        "base": "hank",
+        "tint": [
+          0.84,
+          0.92,
+          0.8
+        ],
+        "height": 1.0,
+        "width": 1.06
+      },
+      "home": "flats_tyler_door",
+      "manner": "gruff",
+      "card": "Thirty years on number two machine and still talks over noise that is not there.",
+      "own": [
+        "WHAT? No. I'm busy.",
+        "Speak up or don't."
+      ],
+      "knows": [
+        "hal",
+        "rick",
+        "nadia",
+        "hank"
+      ]
+    },
+    {
+      "id": "clara",
+      "name": "Clara",
+      "full_name": "Clara Dunmore",
+      "age": 69,
+      "role": "retired",
+      "look": {
+        "base": "ruth",
+        "tint": [
+          0.92,
+          0.82,
+          0.9
+        ],
+        "height": 0.95,
+        "width": 1.04
+      },
+      "home": "end_ridge",
+      "manner": "sunny",
+      "card": "Has a library card with a two-digit number on it.",
+      "own": [
+        "Oh, I'd love to, but my book's due back.",
+        "Lovely to see you! I'm late for nothing at all."
+      ],
+      "knows": [
+        "ruth",
+        "elena"
+      ]
+    },
+    {
+      "id": "ike",
+      "name": "Ike",
+      "full_name": "Ike Rosen",
+      "age": 81,
+      "role": "retired",
+      "look": {
+        "base": "vic",
+        "tint": [
+          0.78,
+          0.78,
+          0.8
+        ],
+        "height": 0.94,
+        "width": 0.97
+      },
+      "home": "end_tower_lane",
+      "manner": "dry",
+      "card": "Reads the Corbin Falls paper front to back and disagrees with it.",
+      "own": [
+        "I've read the paper. There's nothing to discuss.",
+        "At my age you ration it."
+      ],
+      "knows": [
+        "ruth"
+      ]
+    },
+    {
+      "id": "opal",
+      "name": "Opal",
+      "full_name": "Opal Greer",
+      "age": 72,
+      "role": "retired",
+      "look": {
+        "base": "dot",
+        "tint": [
+          1.0,
+          0.93,
+          0.8
+        ],
+        "height": 1.04,
+        "width": 0.96
+      },
+      "home": "flats_elena_door",
+      "manner": "weary",
+      "card": "Sits in the shelter for the company and lets the bus go.",
+      "knows": [
+        "sam"
+      ]
+    },
+    {
+      "id": "connie",
+      "name": "Connie",
+      "full_name": "Connie Brzezinski",
+      "age": 42,
+      "role": "at_home",
+      "look": {
+        "base": "tasha",
+        "tint": [
+          1.0,
+          0.93,
+          0.8
+        ],
+        "height": 1.03,
+        "width": 1.06
+      },
+      "home": "flats_tyler_door",
+      "manner": "loud",
+      "card": "Knows the price of everything at Sunny's and what it was last year.",
+      "own": [
+        "Eggs are up eleven cents. Eleven! I can't stop.",
+        "Not now, I've got a wash in."
+      ],
+      "knows": [
+        "sunny",
+        "priya",
+        "player"
+      ]
+    },
+    {
+      "id": "noreen",
+      "name": "Noreen",
+      "full_name": "Noreen Fitch",
+      "age": 58,
+      "role": "at_home",
+      "look": {
+        "base": "ingrid",
+        "tint": [
+          0.92,
+          0.82,
+          0.9
+        ],
+        "height": 0.96,
+        "width": 0.95
+      },
+      "home": "end_lowell",
+      "manner": "proper",
+      "card": "Irons on Tuesdays and can be found nowhere else on a Tuesday.",
+      "knows": [
+        "sunny",
+        "arnie"
+      ]
+    },
+    {
+      "id": "gail",
+      "name": "Gail",
+      "full_name": "Gail Rasmussen",
+      "age": 35,
+      "role": "at_home",
+      "look": {
+        "base": "chloe",
+        "tint": [
+          0.78,
+          0.78,
+          0.8
+        ],
+        "height": 0.97,
+        "width": 1.05
+      },
+      "home": "end_tanner",
+      "manner": "weary",
+      "card": "Three loads a week at the Wash-O-Mat and the same chair for all of them.",
+      "own": [
+        "I've got twenty-two minutes to sit down. This is them.",
+        "Not today."
+      ],
+      "knows": [
+        "sunny"
+      ]
+    },
+    {
+      "id": "thelma",
+      "name": "Thelma",
+      "full_name": "Thelma Yoder",
+      "age": 63,
+      "role": "at_home",
+      "look": {
+        "base": "jo",
+        "tint": [
+          0.78,
+          0.88,
+          0.84
+        ],
+        "height": 0.96,
+        "width": 1.06
+      },
+      "home": "end_ash",
+      "manner": "sunny",
+      "card": "Buys one more can than she needs, for the church box.",
+      "own": [
+        "Bless you, I'm in a hurry.",
+        "Can't stop, dear. You look thin."
+      ],
+      "knows": [
+        "sunny",
+        "manny"
+      ]
+    },
+    {
+      "id": "trudy",
+      "name": "Trudy",
+      "full_name": "Trudy Malone",
+      "age": 46,
+      "role": "at_home",
+      "look": {
+        "base": "deb",
+        "tint": [
+          1.0,
+          0.86,
+          0.78
+        ],
+        "height": 1.04,
+        "width": 1.02
+      },
+      "home": "flats_luis_door",
+      "manner": "dry",
+      "card": "Has returned the same paint to Kessler's three times.",
+      "own": [
+        "It's the wrong white again. Don't ask.",
+        "I'm in the middle of something. I'm always in the middle of something."
+      ],
+      "knows": [
+        "jonah",
+        "arnie"
+      ]
+    },
+    {
+      "id": "wendell",
+      "name": "Wendell",
+      "full_name": "Wendell Stubbs",
+      "age": 51,
+      "role": "clerk",
+      "look": {
+        "base": "howard",
+        "tint": [
+          0.8,
+          0.86,
+          0.96
+        ],
+        "height": 1.03,
+        "width": 1.08
+      },
+      "home": "end_ridge",
+      "manner": "proper",
+      "card": "Stamps things at the Annex and squares the stack afterwards.",
+      "own": [
+        "Window opens at eight. I am not the window.",
+        "You'll want form twelve. Good day."
+      ],
+      "knows": [
+        "chloe",
+        "may",
+        "jo"
+      ]
+    },
+    {
+      "id": "phyllis",
+      "name": "Phyllis",
+      "full_name": "Phyllis Arnott",
+      "age": 59,
+      "role": "clerk",
+      "look": {
+        "base": "ruth",
+        "tint": [
+          1.0,
+          0.93,
+          0.8
+        ],
+        "height": 0.96,
+        "width": 1.07
+      },
+      "home": "end_tower_lane",
+      "manner": "weary",
+      "card": "Twenty-two years at the same desk, which is closing in February with the rest.",
+      "own": [
+        "February, and then who knows. Excuse me.",
+        "I only get the half hour."
+      ],
+      "knows": [
+        "chloe",
+        "may",
+        "jo"
+      ]
+    },
+    {
+      "id": "neil",
+      "name": "Neil",
+      "full_name": "Neil Pruett",
+      "age": 27,
+      "role": "clerk",
+      "look": {
+        "base": "jonah",
+        "tint": [
+          0.78,
+          0.78,
+          0.8
+        ],
+        "height": 0.95,
+        "width": 0.93
+      },
+      "home": "end_lowell",
+      "manner": "shy",
+      "card": "Eats lunch at the counter facing the pie case.",
+      "knows": [
+        "chloe",
+        "jo"
+      ]
+    },
+    {
+      "id": "sheila",
+      "name": "Sheila",
+      "full_name": "Sheila Kaminski",
+      "age": 40,
+      "role": "commuter",
+      "look": {
+        "base": "may",
+        "tint": [
+          0.92,
+          0.82,
+          0.9
+        ],
+        "height": 1.04,
+        "width": 1.05
+      },
+      "home": "flats_elena_door",
+      "manner": "gruff",
+      "card": "Has the exact fare in her glove before the bus is in sight.",
+      "own": [
+        "If I miss this bus it's an hour. Move.",
+        "Not before work."
+      ],
+      "knows": [
+        "sam"
+      ]
+    },
+    {
+      "id": "doug",
+      "name": "Doug",
+      "full_name": "Doug Faber",
+      "age": 46,
+      "role": "commuter",
+      "look": {
+        "base": "sunny",
+        "tint": [
+          0.8,
+          0.86,
+          0.96
+        ],
+        "height": 1.02,
+        "width": 0.95
+      },
+      "home": "end_lowell",
+      "manner": "weary",
+      "card": "Sleeps on the bus both ways and has never missed the stop.",
+      "knows": [
+        "sam"
+      ]
+    },
+    {
+      "id": "irene",
+      "name": "Irene",
+      "full_name": "Irene Castell",
+      "age": 32,
+      "role": "commuter",
+      "look": {
+        "base": "hana",
+        "tint": [
+          1.0,
+          0.93,
+          0.8
+        ],
+        "height": 1.03,
+        "width": 1.04
+      },
+      "home": "flats_tyler_door",
+      "manner": "sunny",
+      "card": "Types at the county offices in the Falls and reads on the shelter bench.",
+      "own": [
+        "One more page before the bus. Sorry!",
+        "Can't stop, it's the good part."
+      ],
+      "knows": [
+        "sam",
+        "elena"
+      ]
+    },
+    {
+      "id": "russ",
+      "name": "Russ",
+      "full_name": "Russ Vandermeer",
+      "age": 53,
+      "role": "commuter",
+      "look": {
+        "base": "ed",
+        "tint": [
+          0.84,
+          0.92,
+          0.8
+        ],
+        "height": 1.03,
+        "width": 0.94
+      },
+      "home": "end_tower_lane",
+      "manner": "dry",
+      "card": "Followed his job to the Falls and comes home every night out of spite.",
+      "own": [
+        "I talk all day in the Falls. I'm done by the shelter.",
+        "Ask the bus."
+      ],
+      "knows": [
+        "sam",
+        "nadia",
+        "hank"
+      ]
+    },
+    {
+      "id": "leon",
+      "name": "Leon",
+      "full_name": "Leon Tisdale",
+      "age": 44,
+      "role": "postman",
+      "look": {
+        "base": "sam",
+        "tint": [
+          0.8,
+          0.86,
+          0.96
+        ],
+        "height": 1.01,
+        "width": 0.93
+      },
+      "home": "end_lowell",
+      "manner": "sunny",
+      "card": "Carries the mail and knows whose envelope has a window in it.",
+      "own": [
+        "Nothing for you today. That's the good news.",
+        "Can't stop, the mail doesn't."
+      ],
+      "knows": [
+        "rick",
+        "jo",
+        "arnie",
+        "jonah",
+        "ruth",
+        "elena",
+        "hank",
+        "dale",
+        "player"
+      ]
+    },
+    {
+      "id": "burt",
+      "name": "Burt",
+      "full_name": "Burt Lomax",
+      "age": 57,
+      "role": "county_works",
+      "look": {
+        "base": "gene",
+        "tint": [
+          0.84,
+          0.92,
+          0.8
+        ],
+        "height": 0.95,
+        "width": 1.03
+      },
+      "home": "end_furnace",
+      "manner": "gruff",
+      "card": "Sweeps Mill Street for the county and takes the leaves personally.",
+      "own": [
+        "Mind the pile.",
+        "I just did that bit."
+      ],
+      "knows": [
+        "rick",
+        "ruth",
+        "arnie",
+        "sam"
+      ]
+    },
+    {
+      "id": "chet",
+      "name": "Chet",
+      "full_name": "Chet Barlow",
+      "age": 59,
+      "role": "regular",
+      "look": {
+        "base": "hank",
+        "tint": [
+          1.0,
+          0.86,
+          0.78
+        ],
+        "height": 0.97,
+        "width": 0.95
+      },
+      "home": "flats_tyler_door",
+      "manner": "dry",
+      "card": "Has the stool nearest the door at the Millrace and the first one of the day.",
+      "own": [
+        "I'm busy. You can tell because I'm sitting here.",
+        "Buy me one or keep walking. I'm kidding. Keep walking."
+      ],
+      "knows": [
+        "nadia",
+        "hank",
+        "vern",
+        "walt"
+      ]
+    },
+    {
+      "id": "norm",
+      "name": "Norm",
+      "full_name": "Norm Pelletier",
+      "age": 62,
+      "role": "regular",
+      "look": {
+        "base": "arnie",
+        "tint": [
+          0.78,
+          0.88,
+          0.84
+        ],
+        "height": 0.97,
+        "width": 0.96
+      },
+      "home": "flats_luis_door",
+      "manner": "weary",
+      "card": "Walks to the mill gates most days, looks, and walks back.",
+      "own": [
+        "Just looking. Same as yesterday.",
+        "Nothing to say that the gate doesn't."
+      ],
+      "knows": [
+        "nadia",
+        "hank",
+        "hal",
+        "walt"
+      ]
+    },
+    {
+      "id": "sal",
+      "name": "Sal",
+      "full_name": "Sal Bruno",
+      "age": 55,
+      "role": "regular",
+      "look": {
+        "base": "rick",
+        "tint": [
+          0.78,
+          0.78,
+          0.8
+        ],
+        "height": 1.02,
+        "width": 0.93
+      },
+      "home": "end_tanner",
+      "manner": "loud",
+      "card": "Was going to open a pizza place in the Halloran's building, any year now.",
+      "own": [
+        "Right there. Ovens in the back. You'll see.",
+        "Can't talk, I'm meeting a guy. There's always a guy."
+      ],
+      "knows": [
+        "nadia",
+        "hank",
+        "rick"
+      ]
+    },
+    {
+      "id": "wanda",
+      "name": "Wanda",
+      "full_name": "Wanda Koss",
+      "age": 51,
+      "role": "regular",
+      "look": {
+        "base": "jo",
+        "tint": [
+          0.8,
+          0.86,
+          0.96
+        ],
+        "height": 1.04,
+        "width": 0.97
+      },
+      "home": "end_ash",
+      "manner": "gruff",
+      "card": "Ran the mill canteen, and still watches how other people pour coffee.",
+      "own": [
+        "Not unless you're buying.",
+        "I've heard it."
+      ],
+      "knows": [
+        "nadia",
+        "hank",
+        "rick",
+        "jo"
+      ]
+    },
+    {
+      "id": "travis",
+      "name": "Travis",
+      "full_name": "Travis Kern",
+      "age": 17,
+      "role": "young",
+      "look": {
+        "base": "kyle",
+        "tint": [
+          0.84,
+          0.92,
+          0.8
+        ],
+        "height": 0.96,
+        "width": 0.92
+      },
+      "home": "flats_tyler_door",
+      "manner": "loud",
+      "card": "Shoots at the park hoop with a ball that is going flat.",
+      "own": [
+        "Can't, I'm on a streak.",
+        "Whatever. Later."
+      ],
+      "knows": [
+        "priya"
+      ]
+    },
+    {
+      "id": "jodie",
+      "name": "Jodie",
+      "full_name": "Jodie Fenn",
+      "age": 17,
+      "role": "young",
+      "look": {
+        "base": "tess",
+        "tint": [
+          0.78,
+          0.78,
+          0.8
+        ],
+        "height": 0.97,
+        "width": 0.95
+      },
+      "home": "flats_elena_door",
+      "manner": "dry",
+      "card": "Buys one soda at Sunny's and makes it last till dark.",
+      "own": [
+        "I'm not doing anything. That's the point.",
+        "Uh huh."
+      ],
+      "knows": [
+        "priya",
+        "sunny"
+      ]
+    },
+    {
+      "id": "marty",
+      "name": "Marty",
+      "full_name": "Marty Oakes",
+      "age": 18,
+      "role": "young",
+      "look": {
+        "base": "wes",
+        "tint": [
+          1.0,
+          0.93,
+          0.8
+        ],
+        "height": 0.95,
+        "width": 0.9
+      },
+      "home": "end_lowell",
+      "manner": "shy",
+      "card": "Stands with the others and says about four words an afternoon.",
+      "knows": [
+        "priya"
+      ]
+    },
+    {
+      "id": "milt",
+      "name": "Milt",
+      "full_name": "Milt Hargrove",
+      "age": 76,
+      "role": "retired",
+      "look": {
+        "base": "hal",
+        "tint": [
+          1.0,
+          0.93,
+          0.8
+        ],
+        "height": 0.97,
+        "width": 1.04
+      },
+      "home": "flats_elena_door",
+      "manner": "dry",
+      "card": "Buys the paper at Sunny's at seven and has an opinion by seven ten.",
+      "own": [
+        "It's all in the paper. Read the paper.",
+        "I've an opinion. You can't afford it."
+      ],
+      "knows": [
+        "sunny",
+        "ruth"
+      ]
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "full_name": "Pearl Whitlock",
+      "age": 73,
+      "role": "retired",
+      "look": {
+        "base": "evelyn",
+        "tint": [
+          1.0,
+          0.86,
+          0.78
+        ],
+        "height": 0.95,
+        "width": 1.06
+      },
+      "home": "end_ridge",
+      "manner": "sunny",
+      "card": "Knits in the laundromat because it is warmer than her kitchen.",
+      "own": [
+        "Can't stop, I'll drop a stitch!",
+        "Aren't you kind. No."
+      ],
+      "knows": [
+        "dot",
+        "linda"
+      ]
+    },
+    {
+      "id": "cecil",
+      "name": "Cecil",
+      "full_name": "Cecil Amato",
+      "age": 68,
+      "role": "retired",
+      "look": {
+        "base": "arnie",
+        "tint": [
+          0.92,
+          0.82,
+          0.9
+        ],
+        "height": 0.95,
+        "width": 1.03
+      },
+      "home": "end_tanner",
+      "manner": "loud",
+      "card": "Was the mill's union man and still shakes hands like it.",
+      "own": [
+        "Solidarity! Gotta go.",
+        "I'd shake your hand but I'd be here all day!"
+      ],
+      "knows": [
+        "hal",
+        "tasha",
+        "rick"
+      ]
+    },
+    {
+      "id": "hattie",
+      "name": "Hattie",
+      "full_name": "Hattie Okonski",
+      "age": 79,
+      "role": "retired",
+      "look": {
+        "base": "dot",
+        "tint": [
+          0.78,
+          0.78,
+          0.8
+        ],
+        "height": 0.96,
+        "width": 1.05
+      },
+      "home": "flats_tyler_door",
+      "manner": "gruff",
+      "card": "Counts her change at the counter, twice, out loud.",
+      "own": [
+        "I'm counting.",
+        "Don't rush me."
+      ],
+      "knows": [
+        "sunny",
+        "rick"
+      ]
+    },
+    {
+      "id": "della",
+      "name": "Della",
+      "full_name": "Della Truax",
+      "age": 38,
+      "role": "at_home",
+      "look": {
+        "base": "brooke",
+        "tint": [
+          0.78,
+          0.88,
+          0.84
+        ],
+        "height": 1.02,
+        "width": 1.08
+      },
+      "home": "end_ash",
+      "manner": "sunny",
+      "card": "Takes in sewing, and carries it up Mill Street in a pillowcase.",
+      "own": [
+        "Hems by Friday! Can't stop.",
+        "Oh hi! Bye!"
+      ],
+      "knows": [
+        "sunny",
+        "linda"
+      ]
+    },
+    {
+      "id": "myrna",
+      "name": "Myrna",
+      "full_name": "Myrna Stoltz",
+      "age": 52,
+      "role": "at_home",
+      "look": {
+        "base": "ingrid",
+        "tint": [
+          1.0,
+          0.93,
+          0.8
+        ],
+        "height": 0.94,
+        "width": 1.02
+      },
+      "home": "end_furnace",
+      "manner": "dry",
+      "card": "Reads the notices in the Annex window as if they might have changed.",
+      "own": [
+        "Same notices as Tuesday. I checked.",
+        "I'm on an errand. It's a slow errand."
+      ],
+      "knows": [
+        "chloe",
+        "sunny"
+      ]
+    },
+    {
+      "id": "stella",
+      "name": "Stella",
+      "full_name": "Stella Novotny",
+      "age": 31,
+      "role": "at_home",
+      "look": {
+        "base": "dani",
+        "tint": [
+          0.92,
+          0.82,
+          0.9
+        ],
+        "height": 0.98,
+        "width": 0.95
+      },
+      "home": "flats_luis_door",
+      "manner": "weary",
+      "card": "Does the washing for three households and is paid for two.",
+      "knows": [
+        "sunny"
+      ]
+    },
+    {
+      "id": "hector",
+      "name": "Hector",
+      "full_name": "Hector Ruiz",
+      "age": 43,
+      "role": "commuter",
+      "look": {
+        "base": "luis",
+        "tint": [
+          0.78,
+          0.78,
+          0.8
+        ],
+        "height": 0.97,
+        "width": 1.07
+      },
+      "home": "end_tanner",
+      "manner": "proper",
+      "card": "Keeps the books for a feed store in the Falls and his own to the penny.",
+      "own": [
+        "My bus is in four minutes. Good day.",
+        "I'm afraid I keep to a schedule."
+      ],
+      "knows": [
+        "sam",
+        "howard"
+      ]
+    },
+    {
+      "id": "glenn",
+      "name": "Glenn",
+      "full_name": "Glenn Tuttle",
+      "age": 36,
+      "role": "commuter",
+      "look": {
+        "base": "brandon",
+        "tint": [
+          0.78,
+          0.88,
+          0.84
+        ],
+        "height": 0.93,
+        "width": 0.92
+      },
+      "home": "end_ash",
+      "manner": "shy",
+      "card": "Stands at the same crack in the shelter's pavement every morning.",
+      "knows": [
+        "sam"
+      ]
+    },
+    {
+      "id": "roy",
+      "name": "Roy",
+      "full_name": "Roy Dempsey",
+      "age": 64,
+      "role": "regular",
+      "look": {
+        "base": "ed",
+        "tint": [
+          0.8,
+          0.86,
+          0.96
+        ],
+        "height": 1.0,
+        "width": 0.92
+      },
+      "home": "end_furnace",
+      "manner": "gruff",
+      "card": "Still carries his mill badge in his wallet behind the licence.",
+      "own": [
+        "Not interested.",
+        "You weren't there. Leave it."
+      ],
+      "knows": [
+        "nadia",
+        "hank",
+        "hal",
+        "walt"
+      ]
+    },
+    {
+      "id": "flo",
+      "name": "Flo",
+      "full_name": "Flo Marek",
+      "age": 57,
+      "role": "regular",
+      "look": {
+        "base": "linda",
+        "tint": [
+          0.84,
+          0.92,
+          0.8
+        ],
+        "height": 1.06,
+        "width": 1.05
+      },
+      "home": "flats_elena_door",
+      "manner": "loud",
+      "card": "Sings along to the Millrace jukebox whether or not it is on.",
+      "own": [
+        "Can't hear you, hon, I've got a song on!",
+        "Buy a girl a drink or buy a girl some peace!"
+      ],
+      "knows": [
+        "nadia",
+        "hank"
+      ]
+    },
+    {
+      "id": "kenny",
+      "name": "Kenny",
+      "full_name": "Kenny Stroud",
+      "age": 18,
+      "role": "young",
+      "look": {
+        "base": "andre",
+        "tint": [
+          1.0,
+          0.86,
+          0.78
+        ],
+        "height": 0.93,
+        "width": 0.95
+      },
+      "home": "flats_luis_door",
+      "manner": "sunny",
+      "card": "Rides nobody's bicycle around the bandstand until dark.",
+      "own": [
+        "Can't stop, no brakes!",
+        "Hey! Bye!"
+      ],
+      "knows": [
+        "priya"
+      ]
+    },
+    {
+      "id": "trish",
+      "name": "Trish",
+      "full_name": "Trish Womack",
+      "age": 17,
+      "role": "young",
+      "look": {
+        "base": "priya",
+        "tint": [
+          0.78,
+          0.88,
+          0.84
+        ],
+        "height": 1.03,
+        "width": 1.03
+      },
+      "home": "end_tanner",
+      "manner": "gruff",
+      "card": "Waits for the bus with her hood up and one earphone in.",
+      "own": [
+        "What.",
+        "No."
+      ],
+      "knows": [
+        "priya"
+      ]
+    },
+    {
+      "id": "wade",
+      "name": "Wade",
+      "full_name": "Wade Holloway",
+      "age": 34,
+      "role": "county_works",
+      "look": {
+        "base": "devon",
+        "tint": [
+          0.92,
+          0.82,
+          0.9
+        ],
+        "height": 0.98,
+        "width": 0.9
+      },
+      "home": "end_lowell",
+      "manner": "weary",
+      "card": "Empties the Mill Street bins and reads what people threw out.",
+      "own": [
+        "Bins don't empty themselves. I asked.",
+        "Working."
+      ],
+      "knows": [
+        "rick",
+        "sam"
+      ]
+    }
+  ],
+  "lines": {
+    "hello": {
+      "morning": [
+        "Morning.",
+        "Mornin'.",
+        "Morning. Cold one."
+      ],
+      "afternoon": [
+        "Afternoon.",
+        "Hey.",
+        "How you doing."
+      ],
+      "evening": [
+        "Evening.",
+        "Hey there.",
+        "Evening. Dark already."
+      ],
+      "night": [
+        "Night.",
+        "Late one.",
+        "Hey."
+      ]
+    },
+    "hello_by_name": [
+      "{hello}, {name}.",
+      "{name}.",
+      "Hey, {name}."
+    ],
+    "brush_off": [
+      "Can't stop, sorry.",
+      "Not now, pal.",
+      "I'm running late.",
+      "Take care now."
+    ],
+    "doing": {
+      "order": [
+        "{item}, when you get a second.",
+        "Can I get {item}?",
+        "{item}. Thanks."
+      ],
+      "order_bar": [
+        "{item}, when you're ready.",
+        "Same as always. {item}.",
+        "Just {item}."
+      ],
+      "pay": [
+        "What do I owe you?",
+        "Keep the change.",
+        "Thanks. See you tomorrow."
+      ],
+      "smoke": [
+        "Stepping out a minute.",
+        "Save my seat."
+      ],
+      "browse": [
+        "Where'd they move the bread to."
+      ],
+      "fold": [
+        "One sock. Always one sock."
+      ],
+      "gone": [
+        "Here it comes. Finally."
+      ]
+    },
+    "remarks": [
+      "Four degrees. Feels like less.",
+      "Freight's late again.",
+      "Bus is never on time anymore.",
+      "Dark by five. Every day.",
+      "Smells like rain. It won't, though.",
+      "Can't see the top of the stack again.",
+      "My knees know what month it is.",
+      "Coffee's gone up a dime."
+    ],
+    "manners": {
+      "gruff": {
+        "hello": {
+          "morning": [
+            "Morning.",
+            "Yep."
+          ],
+          "afternoon": [
+            "Yep.",
+            "Hey."
+          ],
+          "evening": [
+            "Evening.",
+            "Yep."
+          ],
+          "night": [
+            "Hm."
+          ]
+        },
+        "hello_by_name": [
+          "{name}.",
+          "{hello}, {name}."
+        ],
+        "brush_off": [
+          "Not now.",
+          "I'm busy.",
+          "Later."
+        ],
+        "doing": {
+          "order": [
+            "{item}.",
+            "{item}. And don't burn it."
+          ],
+          "order_bar": [
+            "{item}.",
+            "The usual."
+          ],
+          "pay": [
+            "Here."
+          ]
+        },
+        "remarks": [
+          "Cold.",
+          "Late again.",
+          "Used to be you could set your watch by that freight."
+        ]
+      },
+      "sunny": {
+        "hello": {
+          "morning": [
+            "Morning!",
+            "Good morning to you!"
+          ],
+          "afternoon": [
+            "Hi there!",
+            "Afternoon!"
+          ],
+          "evening": [
+            "Evening! Keep warm.",
+            "Hi there!"
+          ],
+          "night": [
+            "You're up late!",
+            "Night now!"
+          ]
+        },
+        "hello_by_name": [
+          "{hello}, {name}!",
+          "There's {name}!",
+          "Hey, {name}!"
+        ],
+        "brush_off": [
+          "Oh, I can't stop, sorry!",
+          "Wish I could! Running late.",
+          "Next time, promise."
+        ],
+        "doing": {
+          "order": [
+            "{item}, please, whenever you can!",
+            "Could I have {item}? Thank you!"
+          ],
+          "order_bar": [
+            "{item}, please!",
+            "Just {item} for me, thanks!"
+          ],
+          "pay": [
+            "Thank you! See you tomorrow.",
+            "Keep it, keep it."
+          ]
+        },
+        "remarks": [
+          "Could be worse. Could be raining.",
+          "Almost see the sun today. Almost.",
+          "I like the fog. Makes the lamps look friendly."
+        ]
+      },
+      "dry": {
+        "hello": {
+          "morning": [
+            "Morning. Allegedly.",
+            "Still November, I see."
+          ],
+          "afternoon": [
+            "Afternoon. What's left of it.",
+            "Hey."
+          ],
+          "evening": [
+            "Evening. Again.",
+            "Dark already. Shocking."
+          ],
+          "night": [
+            "Still up. Me too.",
+            "Night."
+          ]
+        },
+        "hello_by_name": [
+          "{name}. Still here, I see.",
+          "{hello}, {name}."
+        ],
+        "brush_off": [
+          "I'd love to. I won't, though.",
+          "Some other November.",
+          "I'm busy. Can't you tell."
+        ],
+        "doing": {
+          "order": [
+            "{item}. Surprise me by getting it right.",
+            "{item}, same as every day."
+          ],
+          "order_bar": [
+            "{item}. You know the rest.",
+            "{item}. No rush. I'm not going anywhere."
+          ],
+          "pay": [
+            "Here. Don't spend it all in one town."
+          ]
+        },
+        "remarks": [
+          "Thirty days hath November. Somebody ought to count again.",
+          "Fog's in. Fog's always in.",
+          "They say the bus is under review. So is everything."
+        ]
+      },
+      "shy": {
+        "hello": {
+          "morning": [
+            "Morning.",
+            "Oh. Morning."
+          ],
+          "afternoon": [
+            "Hi.",
+            "Oh, hi."
+          ],
+          "evening": [
+            "Evening.",
+            "Hi."
+          ],
+          "night": [
+            "Night."
+          ]
+        },
+        "hello_by_name": [
+          "Hi, {name}.",
+          "{hello}, {name}."
+        ],
+        "brush_off": [
+          "Sorry. I've got to go.",
+          "Oh. Um. Sorry.",
+          "I should get going."
+        ],
+        "doing": {
+          "order": [
+            "Um. {item}, please.",
+            "Just {item}. Thanks."
+          ],
+          "order_bar": [
+            "Just {item}, please."
+          ],
+          "pay": [
+            "Thanks.",
+            "Here you go. Thanks."
+          ]
+        },
+        "remarks": [
+          "Cold.",
+          "Hm."
+        ]
+      },
+      "weary": {
+        "hello": {
+          "morning": [
+            "Morning.",
+            "Is it morning? Morning."
+          ],
+          "afternoon": [
+            "Hey.",
+            "Afternoon."
+          ],
+          "evening": [
+            "Evening.",
+            "Long day. Evening."
+          ],
+          "night": [
+            "Night.",
+            "Long one."
+          ]
+        },
+        "hello_by_name": [
+          "{hello}, {name}.",
+          "{name}."
+        ],
+        "brush_off": [
+          "Not today.",
+          "I'm beat. Sorry.",
+          "Got to get home."
+        ],
+        "doing": {
+          "order": [
+            "{item}. And coffee, whatever else.",
+            "{item}, I guess."
+          ],
+          "order_bar": [
+            "{item}. Long day.",
+            "{item}."
+          ],
+          "pay": [
+            "Thanks.",
+            "There you go."
+          ]
+        },
+        "remarks": [
+          "Long week.",
+          "Feet are killing me.",
+          "One more shift. Then one more."
+        ]
+      },
+      "proper": {
+        "hello": {
+          "morning": [
+            "Good morning.",
+            "Good morning to you."
+          ],
+          "afternoon": [
+            "Good afternoon.",
+            "Afternoon."
+          ],
+          "evening": [
+            "Good evening.",
+            "Evening."
+          ],
+          "night": [
+            "Good night.",
+            "Rather late, isn't it."
+          ]
+        },
+        "hello_by_name": [
+          "{hello}, {name}.",
+          "Hello, {name}."
+        ],
+        "brush_off": [
+          "Another time, perhaps.",
+          "You'll have to excuse me.",
+          "I'm expected somewhere."
+        ],
+        "doing": {
+          "order": [
+            "{item}, please.",
+            "I'll have {item}, thank you."
+          ],
+          "order_bar": [
+            "{item}, please.",
+            "Only {item}, thank you."
+          ],
+          "pay": [
+            "Thank you kindly.",
+            "And something for yourself."
+          ]
+        },
+        "remarks": [
+          "It was a handsome street once.",
+          "They used to sweep these steps daily.",
+          "The library is to be three days a week. Three."
+        ]
+      },
+      "loud": {
+        "hello": {
+          "morning": [
+            "MORNING!",
+            "Hey hey! Morning!"
+          ],
+          "afternoon": [
+            "Hey hey!",
+            "There he is!"
+          ],
+          "evening": [
+            "Evening, evening!",
+            "Hey hey!"
+          ],
+          "night": [
+            "Still at it, huh!",
+            "Night!"
+          ]
+        },
+        "hello_by_name": [
+          "{name}! Hey!",
+          "{hello}, {name}!",
+          "Look who it is! {name}!"
+        ],
+        "brush_off": [
+          "Can't, can't, gotta go!",
+          "Catch me later!",
+          "Next time! I mean it!"
+        ],
+        "doing": {
+          "order": [
+            "{item}! And keep the coffee coming!",
+            "Gimme {item}!"
+          ],
+          "order_bar": [
+            "{item}! And one for nobody, I'm broke!",
+            "{item}, and make it count!"
+          ],
+          "pay": [
+            "Put it on my tab! Kidding. Here.",
+            "Worth every penny!"
+          ]
+        },
+        "remarks": [
+          "You hear that freight? Shook my fillings!",
+          "Colder than a landlord out here!",
+          "Somebody tell the sun it's still got a job!"
+        ]
+      }
+    }
+  }
+}

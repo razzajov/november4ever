@@ -49,6 +49,8 @@ namespace NovemberForever.Sim
         public TownLife Town;
         /// <summary>The observer's feed: what the town does and how moods move, for watching. Reads only.</summary>
         public TownWatch Watch;
+        /// <summary>The rest of the population: named, on routines, never talked to. Never null once loaded; Count is 0 when there are none.</summary>
+        public Fillers Fillers;
         /// <summary>Counts every model call, for the debug view. Wraps whichever client is in use.</summary>
         public LlmMeter Meter;
         /// <summary>
@@ -131,6 +133,9 @@ namespace NovemberForever.Sim
             g.Conversation.Game = g;
             g.Conversation.OverhearCallsPerDay = g.Town.Settings.OverhearCallsPerDay;
             if (townProblem != null) g.Conversation.Templates.Problems.Add(townProblem);
+            string fillerProblem;
+            g.Fillers = new Fillers(g, FillerSettings.Load(dataDir, out fillerProblem), fillerProblem);
+            if (g.Fillers.Problem != null) g.Conversation.Templates.Problems.Add(g.Fillers.Problem);
             g.Conversation.SetIntent = (id, kind, reason) => g.Residents.SetIntent(id, kind, reason, "overheard");
             g.SavePath = savePath;
             g.Tick();
