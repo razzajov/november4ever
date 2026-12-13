@@ -57,6 +57,8 @@ namespace NovemberForever.Sim
         public EndingState Ending;
         /// <summary>The locals' lives with each other, by rules. Never null once loaded.</summary>
         public TownLife Town;
+        /// <summary>The harsh things no calendar holds, decided from the town's seed. Never null once loaded.</summary>
+        public StarkEvents Stark;
         /// <summary>The observer's feed: what the town does and how moods move, for watching. Reads only.</summary>
         public TownWatch Watch;
         /// <summary>The rest of the population: named, on routines, never talked to. Never null once loaded; Count is 0 when there are none.</summary>
@@ -135,6 +137,7 @@ namespace NovemberForever.Sim
             g.Town = new TownLife(g, TownLifeSettings.Load(dataDir, out townProblem));
             g.Town.Happened += e => g.Residents.NoteTown(e.Text);
             g.Watch = new TownWatch(g);
+            g.Stark = new StarkEvents(g, StarkDef.Load(dataDir));
             if (g.Life != null) g.StartLife();
 
             if (llm == null)
@@ -270,6 +273,7 @@ namespace NovemberForever.Sim
             Leaving.Advance(now);
             Body.Advance(now);
             if (Town != null) Town.Advance(now);
+            if (Stark != null) Stark.Advance(now);
             if (Watch != null) Watch.Poll();
             Body.FinishStay();
         }
@@ -377,6 +381,8 @@ namespace NovemberForever.Sim
             if (line.Length == 0) return null;
             Phone.CancelReachOut(with);   // The player got there first.
             Phone.AddFromPlayer(with, line);
+            // A text to the dead, or to someone with no phone on them, goes on the thread and stays there. The model is not asked.
+            if (Residents.Unreachable(with, Clock.AbsMinute)) return null;
             double deliver = Clock.AbsMinute + Phone.ReplyDelay(with);
             var reply = await Conversation.Text(with, Phone.Thread(with), deliver, cancel).ConfigureAwait(true);
             if (!reply.Failed) Phone.Queue(with, Math.Max(deliver, Clock.AbsMinute + 1), reply.Say, reply.Replies);
@@ -438,6 +444,7 @@ namespace NovemberForever.Sim
             data.Economy = Economy.State;
             data.Phone = Phone.State;
             data.Town = Town.State;
+            data.Stark = Stark.State;
             data.Leaving = Leaving.State;
             data.Housing = Housing.State;
             data.Body = Body.State;
@@ -455,6 +462,7 @@ namespace NovemberForever.Sim
             if ((data.Life ?? "") != (Life == null ? "" : Life.Id)) return false;   // A save from another life.
             Residents.ReadFrom(data);
             Town.Restore(data.Town);
+            Stark.Restore(data.Stark);
             Watch.Resync();
             if (Life != null)
             {
