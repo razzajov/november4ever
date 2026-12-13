@@ -468,8 +468,8 @@ namespace NovemberForever.Town
             float shopX0 = r.X0;
             if (p.Doors.Count > 1 && p.Doors[1] < r.MidX) shopX0 = StairHall(r, p.Doors[1], zk + 0.07f) + 0.05f;
 
-            // ---- The stockroom partition: panelled studwork, its door behind the counter ----
-            float sd0 = r.X1 - 2.0f, sd1 = sd0 + DoorWidth, head = 2.2f;     // as wide as the doors outside, so the NavMesh bakes through
+            // ---- The stockroom partition: panelled studwork, its double doors behind the counter ----
+            float sd0 = r.X1 - 2.15f, sd1 = sd0 + 1.7f, head = 2.2f;     // double doors for carrying stock through; wide enough for the NavMesh in a thin wall
             r.Box("panelling", shopX0, 0, zk - 0.07f, sd0, r.Ceil, zk + 0.07f);
             r.Box("panelling", sd1, 0, zk - 0.07f, r.X1, r.Ceil, zk + 0.07f);
             r.Box("panelling", sd0, head, zk - 0.07f, sd1, r.Ceil, zk + 0.07f);

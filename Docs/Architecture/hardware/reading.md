@@ -19,7 +19,7 @@ The independent hardware store of the 1910s to 1930s, as it survives in towns li
 - **Shop door**: the front's double door at x = 0.9 (the front's bays move it off centre). You come in on the walk to the back, with the gondolas on your left and the stove and the counter on your right.
 - **Street door to the flats**: the front's second door at x = -6.0, into the stair hall. The stair hall's wall is the west wall of the shop and carries the paint.
 - **Front windows**: the two shop windows (x -3.15 to -0.35 and 3.85 to 6.65), sill 0.7 m, head 2.7 m. A display platform 0.5 m high stands behind each.
-- **Stockroom door**: in the panelled partition, behind the counter (x 4.75 to 6.15, 1.4 m like the outside doors so the walking agent fits), a working door.
+- **Stockroom doors**: a pair in the panelled partition, behind the counter (x 4.6 to 6.3, 1.7 m), wide enough to carry stock through and for the walking agent to bake through a thin wall.
 - **Back door**: x = -4.5, staff only, into the stockroom.
 - **Back window**: one, over Arnie's desk (x 4.25 to 5.35, sill 1.4 m, head 2.4 m), east of the lumber rack outside, so the rack does not cover it. The outside draws this same window (`BuildingBuilder.BackGlass`).
 
