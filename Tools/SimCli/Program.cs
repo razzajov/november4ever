@@ -14,7 +14,6 @@ namespace NovemberForever.SimCli
     /// dotnet run -- twoday          scripted two-day run against the real model, as the placeholder player
     /// dotnet run -- town 7          a week of the locals' own lives with nobody playing: who met whom, and how it went. No model
     /// dotnet run -- week            Tyler's week with no model: he works every shift and answers nobody
-    /// dotnet run -- bakeoff 2       the scripted two days once per run for every model in bakeoff.json, written up blind
     /// </summary>
     static class Program
     {
@@ -40,11 +39,10 @@ namespace NovemberForever.SimCli
             if (mode == "week") return Week();
             if (mode == "town") return TownWeek(args.Length > 1 ? int.Parse(args[1]) : 7);
             if (mode == "twoday") return await TwoDay(args.Length > 1 ? args[1] : null);
-            if (mode == "bakeoff") return await Bakeoff.Run(Root(), args.Length > 1 ? int.Parse(args[1]) : 2, args.Length > 2 ? args[2] : Path.Combine(Root(), "Docs", "model-bakeoff"));
             if (mode == "prompt") { var g = NewSession(null, null); Console.WriteLine(g.Conversation.BuildSystemPrompt(args.Length > 1 ? args[1] : "deb")); return 0; }
             if (mode == "write-town-life") { File.WriteAllText(Path.Combine(DataDir(), TownLifeSettings.FileName), Json.Write(TownLifeSettings.Defaults()) + "\n"); Console.WriteLine("Default town life settings written."); return 0; }
             if (mode == "write-prompts") { PromptTemplates.WriteDefaults(DataDir()); Console.WriteLine("Default prompt files written to " + Path.Combine(DataDir(), PromptTemplates.Folder)); return 0; }
-            Console.WriteLine("Modes: test, talk <local>, twoday, bakeoff <runs>, week, town <days>, prompt <local>, write-prompts");
+            Console.WriteLine("Modes: test, talk <local>, twoday, week, town <days>, prompt <local>, write-prompts");
             return 1;
         }
 
@@ -156,11 +154,11 @@ namespace NovemberForever.SimCli
         /// The milestone test without graphics: talk to both locals on day one, save, reload,
         /// sleep, and talk again on day two. Prints everything so a person can judge the feel.
         /// </summary>
-        internal static async Task<int> TwoDay(string only, ILlmClient llm = null)
+        static async Task<int> TwoDay(string only)
         {
             string save = Path.Combine(Path.GetTempPath(), "nf-twoday-" + Guid.NewGuid().ToString("N") + ".json");
-            var g = NewSession(llm, save, GameSession.NoLife);
-            if (llm == null && g.Llm.Problem() != null) { Console.WriteLine("Model not set up: " + g.Llm.Problem()); return 1; }
+            var g = NewSession(null, save, GameSession.NoLife);
+            if (g.Llm.Problem() != null) { Console.WriteLine("Model not set up: " + g.Llm.Problem()); return 1; }
             int failures = 0, replies = 0;
             Action<GameSession> hook = s =>
             {
@@ -211,7 +209,7 @@ namespace NovemberForever.SimCli
             // Save, throw the session away, load into a new one.
             g.Save();
             Console.WriteLine("\n--- saved; reloading into a fresh session, then sleeping to day 2 ---");
-            g = NewSession(llm, save, GameSession.NoLife);
+            g = NewSession(null, save, GameSession.NoLife);
             hook(g);
             if (!g.TryLoadSave()) { Console.WriteLine("SAVE DID NOT LOAD"); return 1; }
             g.Clock.SkipTo(1, 17 * 60); g.Residents.Tick(); // 16:00 passes: word gets around
