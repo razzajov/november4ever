@@ -127,8 +127,67 @@ namespace NovemberForever.Town
             _doorsOut.Add(new LocalDoor { Centre = c, Yaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg, Width = width, Height = height, Mat = mat, Entrance = entrance });
         }
 
+
+        /// <summary>The room the last Build fitted out, for the lighting: null when the building has no inside.</summary>
+        public sealed class InteriorPlan
+        {
+            public string Id, Mood;
+            public Vector3 Min, Max;
+            public List<LocalLight> Fixtures = new List<LocalLight>();
+        }
+
+        /// <summary>Set by Build for an enterable building; the generator hands it to an InteriorRoom.</summary>
+        public static InteriorPlan LastInterior { get; private set; }
+
+        /// <summary>
+        /// Starts recording a room for the lighting: its box (in mb's current space) and its kind of light.
+        /// Every enterable building gets one from Build; a template that builds its own rooms may call it itself.
+        /// </summary>
+        internal static void BeginInterior(MeshBuilder mb, string id, string mood, float x0, float x1, float z0, float z1, float ceil)
+        {
+            if (_plainPass) return;
+            Vector3 a = mb.Matrix.MultiplyPoint3x4(new Vector3(x0, 0, z0)), b = mb.Matrix.MultiplyPoint3x4(new Vector3(x1, ceil, z1));
+            LastInterior = new InteriorPlan { Id = id, Mood = mood, Min = Vector3.Min(a, b), Max = Vector3.Max(a, b) };
+        }
+
+        /// <summary>
+        /// Records a light fitting at a point in mb's current space, for the room being built. Geometry is
+        /// the caller's: this only says where light comes from. See LocalLight for the kinds.
+        /// </summary>
+        internal static void Fixture(MeshBuilder mb, string kind, Vector3 at, float yaw = 0f)
+        {
+            if (LastInterior == null || _plainPass) return;
+            LastInterior.Fixtures.Add(new LocalLight(kind, mb.Matrix.MultiplyPoint3x4(at), yaw + mb.Matrix.rotation.eulerAngles.y));
+        }
+
+        /// <summary>Middles and tops of the front windows of the building being built.</summary>
+        static readonly List<Vector2> _windowBays = new List<Vector2>();
+
+        /// <summary>
+        /// Window fittings along the shop front: daylight falls in through them by day, and at night the
+        /// room's light spills out of them onto the pavement. At most four, spread along the front.
+        /// </summary>
+        static void ShopWindows(MeshBuilder mb, BuildingPlan p, float xi0, float xi1, float zi1, float ceil, float dx)
+        {
+            var at = new List<Vector2>(_windowBays);
+            if (at.Count == 0)
+            {
+                // No bays to go by (the Carnegie front): every four metres or so, clear of the door.
+                int n = Mathf.Max(1, Mathf.RoundToInt((xi1 - xi0) / 4f));
+                for (int i = 0; i < n; i++)
+                {
+                    float x = xi0 + (i + 0.5f) * (xi1 - xi0) / n;
+                    if (Mathf.Abs(x - dx) > 1.2f) at.Add(new Vector2(x, Mathf.Min(ceil - 0.3f, 2.6f)));
+                }
+            }
+            int step = Mathf.Max(1, Mathf.CeilToInt(at.Count / 4f));
+            for (int i = step / 2; i < at.Count; i += step)
+                Fixture(mb, "window", new Vector3(at[i].x, Mathf.Min(at[i].y, ceil) - 0.25f, zi1 - 0.15f), 180f);
+        }
+
         public static void Build(MeshBuilder mb, BuildingPlan p, System.Random rng, List<LocalAnchor> anchors, List<SignLabel> signs, List<LocalProp> props = null, List<LocalDoor> doors = null)
         {
+            if (!_plainPass) { LastInterior = null; _windowBays.Clear(); }
             if (props == null) props = new List<LocalProp>();
             _doorsOut = doors;
             _entranceDone = false;
@@ -225,6 +284,7 @@ namespace NovemberForever.Town
                     if (civic) mb.Box("stone", new Vector3(x0, 0, 0), new Vector3(x1, 0.5f, 0.08f));
                     float inset = civic ? Mathf.Max(0.5f, bw * 0.5f - 0.75f) : _front.On ? 0.22f : 0.35f;
                     float sill = civic ? 0.9f : 0.7f;
+                    if (p.Enterable) _windowBays.Add(new Vector2((x0 + x1) * 0.5f, ShopTop(p, windowTop, storeys, groundH)));
                     Bay(mb, GroundWall(p), x0, x1, 0, groundH, x0 + inset, x1 - inset, sill, ShopTop(p, windowTop, storeys, groundH), p.Enterable ? Fill.OpenWindow : civic ? Fill.Glass : Fill.Shop, null, p.Vacant && rng.NextDouble() < 0.5 ? "plywood" : p.Vacant ? "vacant" : "glass");
                     string neon;
                     if (!_neonHung && p.Id != null && Neon.TryGetValue(p.Id, out neon))
@@ -419,8 +479,10 @@ namespace NovemberForever.Town
             float xi0 = -hw + Wall, xi1 = hw - Wall, zi0 = -d + Wall, zi1 = -Wall, ceil = Mathf.Min(groundH - 0.2f, h - 0.75f);
             float dx = p.Doors[0];
             var room = new Room { Mb = mb, P = p, Anchors = anchors, Props = props, X0 = xi0, X1 = xi1, Z0 = zi0, Z1 = zi1, Ceil = ceil, Door = dx };
+            BeginInterior(mb, p.Id, p.Interior, xi0, xi1, zi0, zi1, ceil);
             Shell(room, FloorOf(p.Interior), WallOf(p.Interior));
             anchors.Add(new LocalAnchor(p.Id + "_inside", new Vector3(dx, 0, zi1 - 1.3f), 180));
+            ShopWindows(mb, p, xi0, xi1, zi1, ceil, dx);
             if (p.Interior == "diner") Diner(mb, p, anchors, xi0, xi1, zi0, zi1, ceil, dx, props);
             else if (p.Interior == "library") Library(mb, p, anchors, xi0, xi1, zi0, carnegie ? zi1 - Recess : zi1, ceil, dx, props);      // the Carnegie front sets its doorway back
             else if (!Furnish(room)) anchors.Add(new LocalAnchor(p.Id, new Vector3(dx, 0, (zi0 + zi1) * 0.5f), 0));
@@ -591,6 +653,7 @@ namespace NovemberForever.Town
                 mb.Box("steel", new Vector3(px1 - 2.11f, 0, zi0 + 0.05f), new Vector3(px1 - 2.05f, 0.86f, zi0 + 0.7f));
                 mb.Box("metal", new Vector3(xi0 + 4.6f, 1.5f, zi0), new Vector3(px1 - 2.0f, 1.55f, zi0 + 0.4f));
                 props.Add(new LocalProp("fridge", new Vector3(px1 - 1.1f, 0, zi0 + 0.42f), 0));
+                CeilingLights(mb, xi0, px1, zi0, zk, ceil);      // the kitchen has its own tubes, behind the partition
                 anchors.Add(new LocalAnchor(p.Id, new Vector3(xi0 + 1.3f, 0, zi0 + 1.78f), 180));
                 anchors.Add(new LocalAnchor(p.Id + "_kitchen", new Vector3(xi0 + 1.3f, 0, zi0 + 1.78f), 180));
             }
@@ -637,6 +700,12 @@ namespace NovemberForever.Town
             mb.Box("wood", new Vector3(Mathf.Min(d0, d1), 0, dz - 0.35f), new Vector3(Mathf.Max(d0, d1), 1.0f, dz + 0.35f));
             mb.Box("wood", new Vector3(d1 - 0.35f, 0, dz - 1.6f), new Vector3(d1 + 0.35f, 1.0f, dz - 0.35f));
             mb.Box("metal_dark", new Vector3((d0 + d1) * 0.5f - 0.25f, 1.0f, dz - 0.2f), new Vector3((d0 + d1) * 0.5f + 0.25f, 1.38f, dz - 0.12f));
+            // A reading lamp on the desk: Elena's pool of warm light when the room is dark around it.
+            float lx = (d0 + d1) * 0.5f + side * 0.9f;
+            mb.Box("metal_dark", new Vector3(lx - 0.08f, 1.0f, dz - 0.08f), new Vector3(lx + 0.08f, 1.03f, dz + 0.08f));
+            mb.Box("metal_dark", new Vector3(lx - 0.012f, 1.03f, dz - 0.012f), new Vector3(lx + 0.012f, 1.36f, dz + 0.012f));
+            mb.Box("light", new Vector3(lx - 0.16f, 1.34f, dz - 0.07f), new Vector3(lx + 0.16f, 1.42f, dz + 0.07f));
+            Fixture(mb, "lamp", new Vector3(lx, 1.32f, dz));
             anchors.Add(new LocalAnchor(p.Id, new Vector3((d0 + d1) * 0.5f, 0, dz - 0.95f), 0));
             anchors.Add(new LocalAnchor(p.Id + "_desk", new Vector3((d0 + d1) * 0.5f, 0, dz - 0.95f), 0));
             anchors.Add(new LocalAnchor(p.Id + "_desk_front", new Vector3((d0 + d1) * 0.5f, 0, dz + 1.2f), 180));

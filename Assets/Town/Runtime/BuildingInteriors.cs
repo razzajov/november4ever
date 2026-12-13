@@ -23,6 +23,8 @@ namespace NovemberForever.Town
             public void Box(string mat, float x0, float y0, float z0, float x1, float y1, float z1) { Mb.Box(mat, new Vector3(x0, y0, z0), new Vector3(x1, y1, z1)); }
             /// <summary>A door hung in an opening in an inside wall: yaw 0 for a wall running along x, 90 for one along z.</summary>
             public void HangDoor(float x, float z, float yaw, float width, float height, string mat = "door_flat") { DoorLeaf(Mb, new Vector3(x, 0, z), yaw, width, height, mat); }
+            /// <summary>A light fitting for the lighting to light from: see LocalLight for the kinds. y is the bulb's height.</summary>
+            public void Light(string kind, float x, float y, float z, float yaw = 0) { Fixture(Mb, kind, new Vector3(x, y, z), yaw); }
         }
 
         static string FloorOf(string interior)
@@ -88,6 +90,7 @@ namespace NovemberForever.Town
                 {
                     float x = x0 + (i + 0.5f) * (x1 - x0) / nx, z = z0 + (j + 0.5f) * (z1 - z0) / nz;
                     mb.Box("light", new Vector3(x - 0.6f, ceil - 0.06f, z - 0.13f), new Vector3(x + 0.6f, ceil, z + 0.13f));
+                    Fixture(mb, "ceiling", new Vector3(x, ceil - 0.1f, z));
                 }
         }
 
@@ -249,6 +252,7 @@ namespace NovemberForever.Town
             r.Prop("pool_table", tx, tz, 0);
             r.Box("light", tx - 0.5f, r.Ceil - 0.9f, tz - 0.12f, tx + 0.5f, r.Ceil - 0.82f, tz + 0.12f);
             r.Box("metal_dark", tx - 0.01f, r.Ceil - 0.82f, tz - 0.01f, tx + 0.01f, r.Ceil, tz + 0.01f);
+            r.Light("pendant", tx, r.Ceil - 0.95f, tz);
             r.Anchor(r.P.Id + "_pool", tx - 1.9f, tz, 90);
             r.Prop("jukebox", r.X0 + 4.4f, r.Z0 + 0.5f, 0);
             r.Prop("arcade", r.X0 + 5.6f, r.Z0 + 0.45f, 0);
