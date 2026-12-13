@@ -113,7 +113,9 @@ namespace NovemberForever.Game
         Vector3 FillerPlace(string spotId, Vector3 spot, int rank, int index)
         {
             Vector3 place = FillerPlaceRaw(spotId, spot, rank, index);
-            if (Player == null || Session.Fillers.House(spotId) != null) return place;
+            if (Session.Fillers.House(spotId) != null) return place;
+            if (!(rank == 0 && spotId.Contains("_stool_") && HasAnchor(spotId))) place = ClearOfStools(place, index);
+            if (Player == null) return place;
             // Never on top of the player: whoever is due where the player stands takes the nearest clear ground beside it.
             Vector3 gap = place - Player.transform.position; gap.y = 0;
             if (gap.magnitude >= 0.9f) return place;
@@ -125,6 +127,27 @@ namespace NovemberForever.Game
                 if (!NavMesh.SamplePosition(want, out clear, 0.4f, NavMesh.AllAreas)) continue;
                 Vector3 off = clear.position - Player.transform.position; off.y = 0;
                 if (off.magnitude >= 0.9f) return clear.position;
+            }
+            return place;
+        }
+
+        List<Transform> stoolAnchors;
+
+        /// <summary>Nobody stands where a stool is. Someone placed on one steps back behind it, a little to one side.</summary>
+        Vector3 ClearOfStools(Vector3 place, int index)
+        {
+            if (stoolAnchors == null)
+            {
+                stoolAnchors = new List<Transform>();
+                if (townAnchors != null) foreach (Transform child in townAnchors) if (child.name.Contains("_stool_")) stoolAnchors.Add(child);
+            }
+            foreach (var stool in stoolAnchors)
+            {
+                Vector3 gap = place - stool.position; gap.y = 0;
+                if (gap.magnitude >= 0.5f) continue;
+                Vector3 back = stool.position + stool.rotation * new Vector3(((index * 31) % 5 - 2) * 0.12f, 0, -(0.85f + (index % 3) * 0.2f));
+                NavMeshHit hit;
+                return NavMesh.SamplePosition(back, out hit, 0.6f, NavMesh.AllAreas) ? hit.position : back;
             }
             return place;
         }

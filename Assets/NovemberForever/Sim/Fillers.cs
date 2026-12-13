@@ -770,7 +770,7 @@ namespace NovemberForever.Sim
         static void In(FillerStep s, string item, bool sit)
         {
             if (s == null) return;
-            s.Inside = true; s.Item = item ?? ""; s.Sit = sit && s.Rank == 0;
+            s.Inside = true; s.Item = item ?? ""; s.Sit = sit;   // Ranks stands up anyone who is not first at their spot
         }
 
         /// <summary>
