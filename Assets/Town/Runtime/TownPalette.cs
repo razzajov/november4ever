@@ -21,6 +21,11 @@ namespace NovemberForever.Town
             { "asphalt", new Def("asphalt", 4f, 0.30f, 0.30f, 0.31f) },
             { "road_line", new Def("plain", 2f, 0.66f, 0.63f, 0.48f) },
             { "concrete", new Def("slab", 3f, 0.62f, 0.62f, 0.60f) },
+            // Sidewalks by district: the core's kept slab, the Flats' older grey, Ridge's mossy slab, the rail side's tarmac.
+            { "sidewalk_flats", new Def("slab", 3f, 0.54f, 0.54f, 0.51f) },
+            { "sidewalk_ridge", new Def("slab", 2.6f, 0.53f, 0.55f, 0.50f) },
+            { "sidewalk_rail", new Def("asphalt", 4f, 0.38f, 0.38f, 0.38f) },
+            { "blacktop_worn", new Def("asphalt", 4f, 0.36f, 0.36f, 0.36f) },
             { "curb", new Def("stucco", 3f, 0.68f, 0.68f, 0.66f) },
             { "ground", new Def("grass", 4f, 0.40f, 0.41f, 0.33f) },
             { "dirt", new Def("dirt", 4f, 0.44f, 0.39f, 0.33f) },

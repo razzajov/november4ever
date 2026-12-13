@@ -249,6 +249,27 @@ def kept_clear(plan, layout):
     return list(walkable_grid_rects(plan, layout, walk_full).values()) + list(gate_paths(plan, layout, walk, road).values())
 
 
+SIDEWALK_MAT = {"core": "concrete", "flats": "sidewalk_flats", "ridge": "sidewalk_ridge", "rail": "sidewalk_rail"}
+
+
+def walk_by_district(streets, centre, widths, walk, curb):
+    """The sidewalk, laid in each district's own way: the core's kept slab, the Flats' older grey, Ridge's mossy slab,
+    tarmac on the rail side. Where two streets' sidewalks meet, the busier district's wins (core, then Flats)."""
+    rank = {"core": 0, "flats": 1, "ridge": 2, "rail": 3}
+    left, pieces = walk, {}
+    for s in sorted(streets, key=lambda s: rank.get(s.get("district"), 9)):
+        band = centre[s["id"]].buffer(sum(widths[s["id"]]) + 1.5, cap_style=2, join_style=2, mitre_limit=3)
+        g = left.intersection(band)
+        if g.is_empty:
+            continue
+        mat = SIDEWALK_MAT.get(s.get("district"), "concrete")
+        pieces[mat] = unary_union([pieces[mat], g]) if mat in pieces else g
+        left = left.difference(band)
+    if not left.is_empty:
+        pieces["concrete"] = unary_union([pieces["concrete"], left]) if "concrete" in pieces else left
+    return [{"mat": m, "y": R2(curb), "tris": tris_of(g), "walk": True} for m, g in pieces.items()]
+
+
 def build_streets(plan, layout, lots_out, door_ways, lots_out_alleys=()):
     curb = layout.get("curb_height", 0.15)
     lot_y = curb - 0.03
@@ -326,9 +347,9 @@ def build_streets(plan, layout, lots_out, door_ways, lots_out_alleys=()):
     land = world.difference(claimed).difference(alleys_u).difference(unary_union(enter) if enter else Polygon())
 
     walkable_areas = {a["id"] for a in plan["areas"] if a.get("walkable") or layout_areas.get(a["id"], {}).get("walkable")}
-    ground = [{"mat": "asphalt", "y": 0.0, "tris": tris_of(road), "walk": True},
-              {"mat": "concrete", "y": R2(curb), "tris": tris_of(walk), "walk": True},
-              {"mat": "ground", "y": R2(lot_y), "tris": tris_of(land, 6.0), "walk": False}]
+    land_piece = {"mat": "ground", "y": R2(lot_y), "tris": tris_of(land, 6.0), "walk": False}
+    ground = [{"mat": "asphalt", "y": 0.0, "tris": tris_of(road), "walk": True}] + \
+        walk_by_district(streets, centre, widths, walk, curb) + [land_piece]
     for mat, g in alley_ground.items():
         ground.append({"mat": mat, "y": R2(curb), "tris": tris_of(g, 3.0), "walk": True})
     for aid, kind, g, mat, y in pieces:
@@ -340,7 +361,7 @@ def build_streets(plan, layout, lots_out, door_ways, lots_out_alleys=()):
     if not gaps.is_empty:
         ground.append({"mat": "ground", "y": R2(lot_y), "tris": tris_of(gaps, 2.0), "walk": True})
         land = land.difference(gaps)
-        ground[2]["tris"] = tris_of(land, 6.0)
+        land_piece["tris"] = tris_of(land, 6.0)
 
     # ---- Upright faces: kerbs where road meets sidewalk, and drops where low ground meets the land ----
     walls = []

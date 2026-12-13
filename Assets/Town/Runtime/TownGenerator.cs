@@ -415,7 +415,7 @@ namespace NovemberForever.Town
                         case GravelWalk: mat = "gravel"; top = _curb; break;
                         case Grass: mat = "ground"; top = _curb; break;
                         case Water: mat = "water"; top = -1.0f; break;
-                        case Blacktop: mat = "asphalt_patch"; top = _curb - 0.03f; break;
+                        case Blacktop: mat = "blacktop_worn"; top = _curb - 0.03f; break;
                         case Gravel: mat = "gravel"; top = 0.05f; break;
                         default: mat = "ground"; top = _curb - 0.03f; break;
                     }
