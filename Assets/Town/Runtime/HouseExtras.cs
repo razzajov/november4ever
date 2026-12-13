@@ -192,17 +192,17 @@ namespace NovemberForever.Town
                         break;
                     case "antlers":
                     {
-                        // An eight-point rack on a plaque over the door, bleached by the weather.
-                        var pl = new Vector3(door, fl + 2.45f, zf + 0.04f);
-                        mb.Box("wood", pl + new Vector3(-0.17f, -0.2f, -0.02f), pl + new Vector3(0.17f, 0.2f, 0.03f));
+                        // A ten-point rack on a dark plaque over the door, bleached by the weather: big enough to read from the street.
+                        var pl = new Vector3(door, fl + 2.5f, zf + 0.04f);
+                        mb.Box("plain_dark", pl + new Vector3(-0.22f, -0.26f, -0.02f), pl + new Vector3(0.22f, 0.26f, 0.04f));
                         foreach (float sx in new[] { -1f, 1f })
                         {
-                            Vector3 b0 = pl + new Vector3(sx * 0.06f, 0.05f, 0.08f), b1 = b0 + new Vector3(sx * 0.28f, 0.12f, 0.12f), b2 = b1 + new Vector3(sx * 0.12f, 0.25f, 0.05f), b3 = b2 + new Vector3(-sx * 0.12f, 0.2f, 0f);
-                            mb.Beam("bone", b0, b1, 0.035f, 0.03f); mb.Beam("bone", b1, b2, 0.03f, 0.025f); mb.Beam("bone", b2, b3, 0.025f, 0.012f);
-                            for (int i = 0; i < 3; i++)
+                            Vector3 b0 = pl + new Vector3(sx * 0.08f, 0.1f, 0.1f), b1 = b0 + new Vector3(sx * 0.45f, 0.18f, 0.18f), b2 = b1 + new Vector3(sx * 0.2f, 0.4f, 0.06f), b3 = b2 + new Vector3(-sx * 0.2f, 0.3f, 0f);
+                            mb.Beam("bone", b0, b1, 0.055f, 0.045f); mb.Beam("bone", b1, b2, 0.045f, 0.035f); mb.Beam("bone", b2, b3, 0.035f, 0.015f);
+                            for (int i = 0; i < 4; i++)
                             {
-                                var tb = Vector3.Lerp(b1, b2, i / 2f);
-                                mb.Beam("bone", tb, tb + new Vector3(-sx * 0.03f, 0.2f - i * 0.03f, 0.02f), 0.02f, 0.008f);
+                                var tb = Vector3.Lerp(b1, b3, i / 3.5f);
+                                mb.Beam("bone", tb, tb + new Vector3(-sx * 0.05f, 0.3f - i * 0.04f, 0.03f), 0.03f, 0.01f);
                             }
                         }
                         break;

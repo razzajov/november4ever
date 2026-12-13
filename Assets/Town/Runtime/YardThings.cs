@@ -139,8 +139,14 @@ namespace NovemberForever.Town
                     return true;
                 case "shrub":
                     // A foundation yew that has outgrown the window.
-                    mb.Prism("evergreen", V(0, 0, 0), hw * 0.7f, 0.35f, 6, hw);
-                    mb.Prism("evergreen", V(0, 0.35f, 0), hw, F(r, 0.6f, 1.1f), 6, hw * F(r, 0.45f, 0.7f));
+                    for (int i = 0; i < 4; i++)
+                    {
+                        // Three or four clumps grown into each other, the one against the wall tallest.
+                        var c = V(F(r, -0.35f, 0.35f) * hw, 0, F(r, -0.3f, 0.3f) * hd);
+                        float rad = hw * F(r, 0.45f, 0.75f), tall = F(r, 0.55f, 1.15f);
+                        mb.Prism(i == 3 && Chance(r, 0.3f) ? "hedge_brown" : "shrub_green", c, rad * 0.6f, tall * 0.45f, 7, rad);
+                        mb.Prism("shrub_green", c + V(0, tall * 0.45f, 0), rad, tall * 0.55f, 7, rad * F(r, 0.25f, 0.5f));
+                    }
                     size.y = 1.2f; return true;
                 case "fridge": Fridge(mb, r); size = V(0.75f, Chance(r, 0f) ? 0 : 0.7f, 1.7f); return true;
                 case "oil_tank": OilTank(mb, r); size = V(0.75f, 1.2f, 1.6f); return true;
@@ -727,7 +733,7 @@ namespace NovemberForever.Town
             for (float z = -hd; z < hd - 0.05f; z += 1.22f)
             {
                 float z1 = Mathf.Min(hd, z + 1.2f), top = 2.4f - F(r, 0f, 0.12f), lean = F(r, -0.08f, 0.08f);
-                string sheet = Chance(r, 0.15f) ? "plywood" : Chance(r, 0.5f) ? "plywood_old" : "plywood_grey";
+                string sheet = Chance(r, 0.4f) ? "plywood_old" : "plywood_grey";
                 if (z > -hd + 1f && z < hd - 2.4f && Chance(r, 0.22f))
                 {
                     // The sheet kids pulled off to get in, lying flat in the weeds on the inside.

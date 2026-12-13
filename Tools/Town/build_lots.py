@@ -844,13 +844,13 @@ def build(plan, block_ids):
             ux, uz = ux / n, uz / n
             arng = rng_for("alley_end", a["id"] + str(e0))
             side = arng.choice([-1, 1])
-            for along in (4.0, 6.5, 9.0):
+            for along in (11.0, 14.0, 17.0):
                 x = e0[0] + ux * along + (-uz) * side * (a["width"] / 2 + 1.3)
                 z = e0[1] + uz * along + ux * side * (a["width"] / 2 + 1.3)
                 if any(p.contains(Point(x, z)) for p in lot_poly.values()) and not any(
                         Polygon(it2["geom"]).buffer(1.0).contains(Point(x, z)) for l2 in lots for it2 in l2.get("items", []) if it2["kind"] not in GROUND):
-                    alley_trees.append({"x": x, "z": z, "kind": arng.choice(["silver_maple", "ailanthus", "box_elder"]), "size": "big",
-                                        "lean": round(arng.uniform(9, 15), 1), "lean_to": round(math.degrees(math.atan2(uz * side, -ux * side)), 1)})
+                    alley_trees.append({"x": x, "z": z, "kind": arng.choice(["silver_maple", "ailanthus", "silver_maple"]), "size": "big",
+                                        "lean": round(arng.uniform(6, 10), 1), "lean_to": round(math.degrees(math.atan2(uz * side, -ux * side)), 1)})
                     break
     for t in plan["trees"] + YARD_TREES + HAND_TREES + alley_trees:
         x, z = t["x"], t["z"]

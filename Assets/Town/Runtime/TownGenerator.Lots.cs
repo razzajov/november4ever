@@ -102,11 +102,13 @@ namespace NovemberForever.Town
             TownPalette.Define("roof_red", "shingle", 1.6f, 0.36f, 0.25f, 0.23f);
             TownPalette.Define("roof_light", "shingle", 1.6f, 0.45f, 0.43f, 0.40f);
             TownPalette.Define("moss", "grass", 1.2f, 0.27f, 0.31f, 0.22f);
-            TownPalette.Define("stain", "dirt", 1.5f, 0.30f, 0.28f, 0.25f);
+            TownPalette.Define("stain", "dirt", 1.5f, 0.46f, 0.44f, 0.40f);
+            TownPalette.Define("walk_stain", "slab", 3f, 0.53f, 0.52f, 0.49f);
+            TownPalette.Define("shrub_green", "grass", 1.5f, 0.30f, 0.35f, 0.26f);
             TownPalette.Define("concrete_old", "slab", 3f, 0.50f, 0.49f, 0.46f);
             TownPalette.Define("concrete_patch", "slab", 3f, 0.62f, 0.61f, 0.57f);
             TownPalette.Define("asphalt_mend", "asphalt", 4f, 0.32f, 0.32f, 0.32f);
-            TownPalette.Define("crack", "asphalt", 4f, 0.24f, 0.24f, 0.24f);
+            TownPalette.Define("crack", "asphalt", 4f, 0.31f, 0.31f, 0.31f);
         }
 
         /// <summary>After the streets are furnished: builds every lot, fence, alley and tree in the file.</summary>
@@ -210,12 +212,12 @@ namespace NovemberForever.Town
                     for (int k = 0; k < cracks; k++)
                     {
                         // A crack wandering across, a few centimetres wide.
-                        float at = LotF(r, u0 + 0.5f, u1 - 0.5f), c0 = LotF(r, -h + 0.4f, 0f), c1 = LotF(r, 0f, h - 0.4f);
+                        float at = LotF(r, u0 + 0.5f, u1 - 0.5f), c0 = LotF(r, -h + 0.4f, 0f), c1 = c0 + LotF(r, 0.4f, 1.1f);
                         Vector2 prev = p + dir * at + side * c0;
-                        for (int j = 1; j <= 4; j++)
+                        for (int j = 1; j <= 7; j++)
                         {
-                            Vector2 next = p + dir * (at + LotF(r, -0.35f, 0.35f) * j) + side * Mathf.Lerp(c0, c1, j / 4f);
-                            Vector2 sd2 = (next - prev).normalized; sd2 = new Vector2(-sd2.y, sd2.x) * 0.025f;
+                            Vector2 next = p + dir * (at + LotF(r, -0.12f, 0.12f) * j) + side * Mathf.Lerp(c0, c1, j / 7f);
+                            Vector2 sd2 = (next - prev).normalized; sd2 = new Vector2(-sd2.y, sd2.x) * 0.011f;
                             _cover.QuadFacing("crack", new Vector3(prev.x - sd2.x, y + 0.016f, prev.y - sd2.y), new Vector3(next.x - sd2.x, y + 0.016f, next.y - sd2.y), new Vector3(next.x + sd2.x, y + 0.016f, next.y + sd2.y), new Vector3(prev.x + sd2.x, y + 0.016f, prev.y + sd2.y), Vector3.up);
                             prev = next;
                         }
@@ -402,10 +404,10 @@ namespace NovemberForever.Town
                     }
                 }
                 // Streaks down the face where the water comes over the top, more where nobody keeps it.
-                int streaks = Mathf.RoundToInt(segLen * (0.3f + neglect * 0.7f));
+                int streaks = Mathf.RoundToInt(segLen * (0.15f + neglect * 0.4f));
                 for (int k = 0; k < streaks; k++)
                 {
-                    float at = LotF(dice, 0.1f, Mathf.Max(0.15f, segLen - 0.4f)), wdt = LotF(dice, 0.15f, 0.55f), down = LotF(dice, 0.25f, 0.85f);
+                    float at = LotF(dice, 0.1f, Mathf.Max(0.15f, segLen - 0.4f)), wdt = LotF(dice, 0.08f, 0.3f), down = LotF(dice, 0.25f, 0.85f);
                     var s0w = A + dir * at + n * 0.008f; var s1w = s0w + dir * wdt;
                     float gl = Mathf.Lerp(ga, gb, at / Mathf.Max(0.01f, segLen)) + 0.15f;
                     float bot = Mathf.Max(gl, top - (top - gl) * down);
@@ -415,11 +417,13 @@ namespace NovemberForever.Town
                 for (int k = 0; k < Mathf.RoundToInt(segLen * 0.35f); k++)
                 {
                     var c = A + dir * LotF(dice, 0f, segLen) + n * LotF(dice, 0.3f, 1.6f);
-                    float rx = LotF(dice, 0.2f, 0.6f), rz = LotF(dice, 0.15f, 0.45f), gy = ground(c.x, c.z) + 0.012f;
-                    string sm = LotF(dice, 0f, 1f) < 0.5f ? "stain" : "leaves";
-                    for (int q = 0; q < 7; q++)
+                    float rx = LotF(dice, 0.15f, 0.4f), rz = LotF(dice, 0.12f, 0.3f), gy = ground(c.x, c.z) + 0.012f;
+                    string sm = "walk_stain";
+                    var ks = new float[10];
+                    for (int q = 0; q < 10; q++) ks[q] = LotF(dice, 0.75f, 1.1f);
+                    for (int q = 0; q < 10; q++)
                     {
-                        float a0 = q * Mathf.PI * 2f / 7f, a1 = (q + 1) * Mathf.PI * 2f / 7f, k0 = LotF(dice, 0.7f, 1.1f), k1 = LotF(dice, 0.7f, 1.1f);
+                        float a0 = q * Mathf.PI * 2f / 10f, a1 = (q + 1) * Mathf.PI * 2f / 10f, k0 = ks[q], k1 = ks[(q + 1) % 10];
                         mb.TriFacing(sm, new Vector3(c.x, gy, c.z), new Vector3(c.x + Mathf.Cos(a0) * rx * k0, gy, c.z + Mathf.Sin(a0) * rz * k0), new Vector3(c.x + Mathf.Cos(a1) * rx * k1, gy, c.z + Mathf.Sin(a1) * rz * k1), Vector3.up);
                     }
                 }
@@ -595,8 +599,8 @@ namespace NovemberForever.Town
                 for (int i = 0; i < lines.Length; i++)
                 {
                     float y = 1.075f + (lines.Length - 1) * 0.12f - i * 0.24f, hgt = i == 0 ? 0.2f : 0.15f;
-                    Sign(go.transform, new SignLabel { Text = lines[i], Position = new Vector3(0, y, 0.016f), Height = hgt, MaxWidth = 1.1f, Color = ink, Yaw = 0f });
-                    Sign(go.transform, new SignLabel { Text = lines[i], Position = new Vector3(0, y, -0.016f), Height = hgt, MaxWidth = 1.1f, Color = ink, Yaw = 180f });
+                    Sign(go.transform, new SignLabel { Text = lines[i], Position = new Vector3(0, y, 0.016f), Height = hgt, MaxWidth = 0.8f, Color = ink, Yaw = 0f });
+                    Sign(go.transform, new SignLabel { Text = lines[i], Position = new Vector3(0, y, -0.016f), Height = hgt, MaxWidth = 0.8f, Color = ink, Yaw = 180f });
                 }
             }
         }

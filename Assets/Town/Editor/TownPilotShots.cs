@@ -116,10 +116,10 @@ namespace NovemberForever.Town.Editor
                 Eye(cam, new Vector3(-13f, 1.7f, -119.5f), new Vector3(-19.5f, 1.4f, -113f), outDir, "34_firewood_on_tanner", true);
                 Eye(cam, new Vector3(-31f, 1.7f, -118.5f), new Vector3(-36f, 2.0f, -110f), outDir, "35_the_mendozas_radio", true);
                 Eye(cam, new Vector3(-58.5f, 1.7f, -119.5f), new Vector3(-64f, 2.8f, -111f), outDir, "36_the_chicken_plant_house", true);
-                Eye(cam, new Vector3(-102.5f, 1.7f, -40f), new Vector3(-95.5f, 2.6f, -46f), outDir, "37_antlers_on_garrow", true);
-                Eye(cam, new Vector3(-84f, 1.7f, -82.5f), new Vector3(-86f, 1.0f, -93f), outDir, "38_hutches_from_water_alley", true);
+                Eye(cam, new Vector3(-100.4f, 1.7f, -40f), new Vector3(-95.5f, 2.6f, -46f), outDir, "37_antlers_on_garrow", true);
+                Eye(cam, new Vector3(-84f, 2.3f, -81.5f), new Vector3(-86f, 0.8f, -93f), outDir, "38_hutches_from_water_alley", true);
                 Eye(cam, new Vector3(-1f, 1.7f, -40f), new Vector3(-10f, 1.5f, -45f), outDir, "39_the_empty_double_on_court", true);
-                Eye(cam, new Vector3(-102.5f, 1.7f, -59.5f), new Vector3(-96f, 1.3f, -64f), outDir, "40_alterations_on_garrow", true);
+                Eye(cam, new Vector3(-100.4f, 1.7f, -59.5f), new Vector3(-96f, 1.3f, -64f), outDir, "40_alterations_on_garrow", true);
 
                 File.WriteAllText(Path.Combine(outDir, "pilot.txt"), report.ToString());
                 Debug.Log(report.ToString());

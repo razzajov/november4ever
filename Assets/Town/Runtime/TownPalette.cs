@@ -44,7 +44,7 @@ namespace NovemberForever.Town
             { "glass", new Def("glass", 2f, 0.30f, 0.35f, 0.38f) },
             { "glass_blind", new Def("blind", 1f, 0.66f, 0.64f, 0.57f) },
             { "plywood", new Def("wood", 1.4f, 0.60f, 0.49f, 0.35f) },
-            { "plywood_old", new Def("wood", 1.4f, 0.47f, 0.42f, 0.35f) },
+            { "plywood_old", new Def("wood", 1.4f, 0.43f, 0.40f, 0.36f) },
             { "plywood_grey", new Def("wood", 1.4f, 0.42f, 0.41f, 0.38f) },
             { "asphalt_patch", new Def("asphalt", 4f, 0.22f, 0.22f, 0.23f) },
             { "leaf", new Def("plain", 2f, 0.44f, 0.33f, 0.20f) },
