@@ -1292,14 +1292,14 @@ namespace NovemberForever.Town
             }
 
             // ---- The stockroom across the back: a cased opening at the stair end, the coolers against the rest ----
-            float od0 = xs + 0.35f, od1 = od0 + 1.7f;
+            float od0 = xs + 0.35f, od1 = od0 + 1.9f;
             r.Box("partition", xs, 0, zS - T, od0, r.Ceil, zS + T);
             r.Box("partition", od1, 0, zS - T, r.X1, r.Ceil, zS + T);
-            r.Box("partition", od0, 2.2f, zS - T, od1, r.Ceil, zS + T);
-            r.Box("trim_dark", od0 - 0.06f, 0, zS - T - 0.02f, od0, 2.26f, zS + T + 0.02f);
-            r.Box("trim_dark", od1, 0, zS - T - 0.02f, od1 + 0.06f, 2.26f, zS + T + 0.02f);
-            r.Box("trim_dark", od0 - 0.06f, 2.2f, zS - T - 0.02f, od1 + 0.06f, 2.26f, zS + T + 0.02f);
-            r.Box("paint_white", od0 + 0.45f, 2.32f, zS + T, od1 - 0.45f, 2.5f, zS + T + 0.012f);                 // EMPLOYEES ONLY
+            r.Box("partition", od0, 2.3f, zS - T, od1, r.Ceil, zS + T);
+            r.Box("trim_dark", od0 - 0.06f, 0, zS - T - 0.02f, od0, 2.36f, zS + T + 0.02f);
+            r.Box("trim_dark", od1, 0, zS - T - 0.02f, od1 + 0.06f, 2.36f, zS + T + 0.02f);
+            r.Box("trim_dark", od0 - 0.06f, 2.3f, zS - T - 0.02f, od1 + 0.06f, 2.36f, zS + T + 0.02f);
+            r.Box("paint_white", od0 + 0.5f, 2.42f, zS + T, od1 - 0.5f, 2.6f, zS + T + 0.012f);                 // EMPLOYEES ONLY
             r.QuadFacing("concrete_floor", new Vector3(xs, 0.007f, r.Z0), new Vector3(xs, 0.007f, zS), new Vector3(r.X1, 0.007f, zS), new Vector3(r.X1, 0.007f, r.Z0), Vector3.up);
             // The coolers, a row of glass doors with a boxed soffit over them carrying their lights and pipes.
             float c0 = od1 + 0.5f, c1 = r.X1 - 0.15f;
@@ -1319,7 +1319,7 @@ namespace NovemberForever.Town
             r.Box("metal_dark", xs + 1.2f, r.Ceil - 0.5f, r.Z0 + 1.2f, xs + 1.22f, r.Ceil, r.Z0 + 1.22f);
             r.Box("light", xs + 1.15f, r.Ceil - 0.6f, r.Z0 + 1.15f, xs + 1.27f, r.Ceil - 0.5f, r.Z0 + 1.27f);
             r.Light("pendant", xs + 1.21f, r.Ceil - 0.65f, r.Z0 + 1.21f);
-            r.Anchor(p.Id + "_stock", od0 + 0.85f, r.Z0 + 1.3f, 90);
+            r.Anchor(p.Id + "_stock", od0 + 0.95f, r.Z0 + 1.25f, 90);
 
             // ---- The counter: down the side wall by the door, a return at its back end ----
             float ka = r.X1 - 2.6f, kb = r.X1 - 2.0f, kz0 = r.Z1 - 4.1f, kz1 = r.Z1 - 1.5f;
@@ -1331,6 +1331,9 @@ namespace NovemberForever.Town
             r.Box("counter_top", r.X1 - 0.44f, 0.9f, kz0 + 0.02f, r.X1, 0.93f, kz1 - 0.3f);
             r.Box("trim_dark", r.X1 - 0.3f, 1.2f, kz0 + 0.2f, r.X1, 2.35f, kz1 - 0.5f);
             r.PanelSide("shelf_cigarettes", r.X1 - 0.305f, kz0 + 0.25f, kz1 - 0.55f, 1.25f, 2.3f, false);
+            foreach (float sy in new[] { 1.24f, 1.5f, 1.76f, 2.02f })
+                r.Box("metal", r.X1 - 0.36f, sy, kz0 + 0.2f, r.X1 - 0.3f, sy + 0.025f, kz1 - 0.5f);                      // the rack's rails
+            r.Box("trim_dark", r.X1 - 0.4f, 2.3f, kz0 + 0.2f, r.X1, 2.36f, kz1 - 0.5f);
             // On the counter: the till, the lottery terminal at the door end, the coffee on the return.
             float km = kz0 + 1.6f;
             r.Prop("register", (ka + kb) * 0.5f, km + 0.65f, 90, 1.05f);
@@ -1340,13 +1343,13 @@ namespace NovemberForever.Town
             // The sweets down its front, where a child's eye is.
             r.Box("trim_dark", ka - 0.22f, 0.1f, kz0 + 0.9f, ka, 0.8f, kz1 - 0.2f);
             r.PanelSide("shelf_grocery", ka - 0.225f, kz0 + 0.9f, kz1 - 0.2f, 0.12f, 0.8f, false);
-            r.Anchor(p.Id, r.X1 - 1.2f, km, 270);                                      // Sunny behind it
+            r.Anchor(p.Id, r.X1 - 1.5f, km, 270);                                      // Sunny behind it
             r.Anchor(p.Id + "_counter", ka - 0.95f, km, 90);
             // The end of the counter: a stool on the shop side for whoever is doing homework, one behind for Priya.
             Stool(r, ka - 0.5f, kz0 + 0.3f, 0.72f);
             r.Anchor(p.Id + "_homework", ka - 0.5f, kz0 + 0.3f, 90);
-            Stool(r, r.X1 - 1.2f, kz0 + 0.45f, 0.72f);
-            r.Anchor(p.Id + "_priya", r.X1 - 1.2f, kz0 + 0.45f, 270);
+            Stool(r, r.X1 - 1.5f, kz0 + 0.45f, 0.72f);
+            r.Anchor(p.Id + "_priya", r.X1 - 1.5f, kz0 + 0.45f, 270);
 
             // ---- The floor: shelving on the stair wall, two low gondolas, three aisles, the last from the door ----
             float w0 = xs + T, w1 = xs + 0.42f, wz0 = zS + 2.2f, wz1 = r.Z1 - 3.0f;
@@ -1357,16 +1360,17 @@ namespace NovemberForever.Town
             {
                 float g0 = wz0, g1 = wz1;
                 r.Box("metal_dark", gx - 0.33f, 0, g0, gx + 0.33f, 0.12f, g1);
-                r.Box("metal", gx - 0.03f, 0.12f, g0, gx + 0.03f, 1.6f, g1);
-                r.PanelSide("shelf_grocery", gx + 0.3f, g0 + 0.03f, g1 - 0.03f, 0.12f, 1.6f, true, 1f);
-                r.PanelSide("shelf_grocery", gx - 0.3f, g0 + 0.03f, g1 - 0.03f, 0.12f, 1.6f, false, 1f);
-                foreach (float sy in new[] { 0.45f, 0.85f, 1.25f })
+                r.Box("metal", gx - 0.03f, 0.12f, g0, gx + 0.03f, 1.4f, g1);
+                r.PanelSide("shelf_grocery", gx + 0.3f, g0 + 0.03f, g1 - 0.03f, 0.12f, 1.4f, true, 1f);
+                r.PanelSide("shelf_grocery", gx - 0.3f, g0 + 0.03f, g1 - 0.03f, 0.12f, 1.4f, false, 1f);
+                foreach (float sy in new[] { 0.42f, 0.74f, 1.06f })
                 {
                     r.Box("metal", gx - 0.31f, sy - 0.02f, g0 + 0.03f, gx - 0.03f, sy, g1 - 0.03f);
                     r.Box("metal", gx + 0.03f, sy - 0.02f, g0 + 0.03f, gx + 0.31f, sy, g1 - 0.03f);
                 }
-                r.Box("metal", gx - 0.33f, 0.12f, g0 - 0.02f, gx + 0.33f, 1.62f, g0);
-                r.Box("metal", gx - 0.33f, 0.12f, g1, gx + 0.33f, 1.62f, g1 + 0.02f);
+                r.Box("paint_white", gx - 0.33f, 0.12f, g0 - 0.02f, gx + 0.33f, 1.42f, g0);
+                r.Box("paint_white", gx - 0.33f, 0.12f, g1, gx + 0.33f, 1.42f, g1 + 0.02f);
+                r.Box("sign_red", gx - 0.33f, 1.3f, g1 + 0.02f, gx + 0.33f, 1.4f, g1 + 0.025f);                       // the price strip on the end facing the door
             }
             // By the front: the ice cream chest under the window, the cash machine by the door, papers by the Gills' door.
             float iz = r.Z1 - 0.55f, ix = Mathf.Max(w1 + 1.0f, dx - 2.9f);
@@ -1378,6 +1382,12 @@ namespace NovemberForever.Town
 
             // ---- Built in: sills and the radiator under the windows, the old tin ceiling, strip lights hung from it ----
             WindowSills(r);
+            // Plaster on the inside of the front wall, round the windows and the shop door.
+            var fholes = new List<Vector4>();
+            float ftop = DoorHeight + 0.1f;
+            foreach (var w in FrontGlass(r)) if (w.x > xs) { fholes.Add(new Vector4(w.x, w.y, FrontSill(r), w.z)); ftop = Mathf.Max(ftop, w.z); }
+            fholes.Add(new Vector4(dx - DoorWidth * 0.5f - 0.1f, dx + DoorWidth * 0.5f + 0.1f, 0f, ftop));       // the door and any light over it
+            AroundHoles(xs + T, r.X1, 0, r.Ceil, fholes, (a0, a1, b0, b1) => r.PanelBack("wall_inside", a0, a1, b0, b1, r.Z1 - 0.012f, (a1 - a0) / 2f, (b1 - b0) / 2f));
             foreach (var w in FrontGlass(r)) if (w.x > xs) Radiator(r, w.x + 0.2f, Mathf.Min(w.y - 0.2f, w.x + 1.2f), r.Z1, -1f);
             float la = f0 + aisle * 0.5f + (aisle + 0.7f) * 0.5f, lb = (f1 + ka) * 0.5f, ly = r.Ceil - 0.45f;
             foreach (float x in new[] { la, lb })
