@@ -434,14 +434,14 @@ namespace NovemberForever.Town
                     r.Box("metal", x - 0.012f, hc - 0.135f, hz - 0.135f, x + 0.012f, hc + 0.135f, hz + 0.135f);
                     r.Box("metal_dark", x - 0.02f, hc + 0.12f, hz - 0.015f, x + 0.02f, r.Ceil, hz + 0.015f);
                 }
-                foreach (float x in vents) r.Pipe("metal", new Vector3(x, hc, r.Z0), new Vector3(x, hc, hz), 0.11f, 10);
+                foreach (float x in vents) r.Pipe("metal", new Vector3(x, hc, r.Z0), new Vector3(x, hc, hz), 0.11f, 14);
                 for (int i = 0; i < dryers.Count; i++)
                     if (i != blank)
                     {
                         // Each dryer's round duct straight up off its back, then an elbow back into the header.
-                        r.Prism("metal", new Vector3(dryers[i], 1.6f, zCor - 0.12f), 0.08f, hy + 0.13f - 1.6f, 8);
-                        r.Pipe("metal", new Vector3(dryers[i], hc, zCor - 0.12f), new Vector3(dryers[i], hc, hz), 0.08f, 8);
-                        r.Pipe("metal_dark", new Vector3(dryers[i], hc, zCor - 0.2f), new Vector3(dryers[i], hc, zCor - 0.16f), 0.095f, 8);
+                        r.Prism("metal", new Vector3(dryers[i], 1.6f, zCor - 0.12f), 0.08f, hy + 0.13f - 1.6f, 14);
+                        r.Pipe("metal", new Vector3(dryers[i], hc, zCor - 0.12f), new Vector3(dryers[i], hc, hz), 0.08f, 14);
+                        r.Pipe("metal_dark", new Vector3(dryers[i], hc, zCor - 0.2f), new Vector3(dryers[i], hc, zCor - 0.16f), 0.095f, 14);
                     }
                 // Lint caught in the joints, and the duct taped where it split.
                 r.Pipe("metal_dark", new Vector3(hx0 + 1.1f, hc, hz), new Vector3(hx0 + 1.25f, hc, hz), 0.145f, 10);
@@ -626,13 +626,21 @@ namespace NovemberForever.Town
             foreach (float gx in new[] { dx - 1.5f, dx + 1.55f })
             {
                 if (gx - 0.35f < shopX0 + 1.3f) continue;
-                r.Prop("hardware_shelf", gx, gz, 90);
-                r.Box("plain_dark", gx - 0.35f, 2.0f, gz - 0.95f, gx + 0.35f, 2.03f, gz + 0.95f);
-                // Painted steel end caps over the prop's own ends, with a price-card holder strip.
-                foreach (float ez in new[] { gz - 1.0f, gz + 0.975f })
+                // Built here rather than from the stand-in prop, whose ends read as crumpled card: a kick plinth,
+                // a pegboard spine, the stock photo on both faces, painted steel ends with a price-card strip.
+                float g0 = gz - 0.95f, g1 = gz + 0.95f;
+                r.Box("metal_dark", gx - 0.33f, 0, g0, gx + 0.33f, 0.12f, g1);
+                r.Box("metal_green", gx - 0.04f, 0.12f, g0, gx + 0.04f, 1.95f, g1);
+                r.PanelSide("shelf_hardware", gx + 0.3f, g0 + 0.03f, g1 - 0.03f, 0.12f, 1.95f, true, 1f);
+                r.PanelSide("shelf_hardware", gx - 0.3f, g0 + 0.03f, g1 - 0.03f, 0.12f, 1.95f, false, 1f);
+                foreach (float sy in new[] { 0.5f, 0.95f, 1.4f })
+                    for (int k = -1; k <= 1; k += 2)
+                        r.Box("metal", gx + k * 0.04f - (k < 0 ? 0.28f : 0), sy - 0.02f, g0 + 0.03f, gx + k * 0.04f + (k > 0 ? 0.28f : 0), sy, g1 - 0.03f);
+                r.Box("plain_dark", gx - 0.35f, 1.95f, g0, gx + 0.35f, 2.0f, g1);
+                foreach (float ez in new[] { g0 - 0.025f, g1 })
                 {
-                    r.Box("metal_green", gx - 0.37f, 0.12f, ez, gx + 0.37f, 2.03f, ez + 0.025f);
-                    r.Box("metal_dark", gx - 0.37f, 0, ez, gx + 0.37f, 0.12f, ez + 0.025f);
+                    r.Box("metal_green", gx - 0.35f, 0.12f, ez, gx + 0.35f, 2.0f, ez + 0.025f);
+                    r.Box("metal_dark", gx - 0.35f, 0, ez, gx + 0.35f, 0.12f, ez + 0.025f);
                     r.Box("metal", gx - 0.2f, 1.25f, ez - 0.004f, gx + 0.2f, 1.3f, ez + 0.029f);
                 }
             }
