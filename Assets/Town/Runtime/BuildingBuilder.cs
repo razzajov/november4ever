@@ -56,7 +56,9 @@ namespace NovemberForever.Town
     public struct LocalProp
     {
         public string Kind; public Vector3 Position; public float Yaw;
-        public LocalProp(string kind, Vector3 position, float yaw) { Kind = kind; Position = position; Yaw = yaw; }
+        /// <summary>Furniture in someone's home: left out of the NavMesh bake (see TownGenerator.Building).</summary>
+        public bool Home;
+        public LocalProp(string kind, Vector3 position, float yaw) { Kind = kind; Position = position; Yaw = yaw; Home = false; }
     }
 
     public struct SignLabel

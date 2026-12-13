@@ -758,7 +758,11 @@ namespace NovemberForever.Town
             foreach (var s in signs) Sign(go.transform, s);
             // Anchors and props find the ground themselves. Indoors that is the levelled pad, which is the floor.
             foreach (var a in anchors) Anchor(a.Name, ground + rot * a.Position, rot * Quaternion.Euler(0, a.Yaw, 0));
-            foreach (var f in props) Prop(f.Kind, ground + rot * f.Position, rot.eulerAngles.y + f.Yaw, null, true);
+            foreach (var f in props)
+            {
+                var made = Prop(f.Kind, ground + rot * f.Position, rot.eulerAngles.y + f.Yaw, null, true);
+                if (f.Home && made != null) HomeFurniture(made);
+            }
         }
 
         /// <summary>
@@ -1163,6 +1167,27 @@ namespace NovemberForever.Town
                 if (Mathf.Abs(used.x - at.x) < 1.3f && Mathf.Abs(used.z - at.z) < 1.3f) return;
             _curbUsed.Add(at);
             Prop(kind, at, Yaw(n), null, true);
+        }
+
+        /// <summary>
+        /// A home's furniture still stops the player, but stays out of the NavMesh bake: a Garrow flats bedroom is three
+        /// metres across, and with the agent's half metre kept clear of every bed and dresser nothing was left to walk
+        /// on, so the boys' room, the living room and Deb's room had no NavMesh at all. A local steers round the
+        /// furniture instead, by its NavMeshObstacle.
+        /// </summary>
+        static void HomeFurniture(GameObject made)
+        {
+            made.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+            var col = made.GetComponentInChildren<Collider>();
+            if (col == null) return;
+            var obstacle = made.AddComponent<NavMeshObstacle>();
+            obstacle.carving = false;
+            var box = col as BoxCollider;
+            if (box != null && box.transform == made.transform) { obstacle.center = box.center; obstacle.size = box.size; return; }
+            var b = col.bounds;
+            var local = made.transform.InverseTransformVector(b.size);
+            obstacle.center = made.transform.InverseTransformPoint(b.center);
+            obstacle.size = new Vector3(Mathf.Abs(local.x), Mathf.Abs(local.y), Mathf.Abs(local.z));
         }
 
         GameObject Prop(string kind, Vector3 pos, float yaw, string color, bool collide)

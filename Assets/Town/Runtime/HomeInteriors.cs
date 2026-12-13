@@ -595,7 +595,7 @@ namespace NovemberForever.Town
             yaw = -yaw;         // the file's turns are as seen from the street; building space is the mirror
             var at = RoomPoint(hb, r, x, z);
             at.y += t.Y;
-            hb.Props.Add(new LocalProp(t.Kind, at, yaw));
+            hb.Props.Add(new LocalProp(t.Kind, at, yaw) { Home = true });
             // Things that give light.
             string kind = HomePlan.BaseKind(t.Kind);
             if (kind == "lamp_table") Fixture(hb.Mb, "lamp", at + new Vector3(0, 0.5f, 0));
