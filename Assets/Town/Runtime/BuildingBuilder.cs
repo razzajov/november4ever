@@ -320,6 +320,8 @@ namespace NovemberForever.Town
                     mb.PanelFront("rollup", x0 + 0.3f, x1 - 0.3f, 0, top, 0.02f);
                     mb.PanelBack("rollup", x0 + 0.3f, x1 - 0.3f, 0, top, -Wall - 0.02f);
                     mb.Box("trim_dark", new Vector3(x0 + 0.2f, top, 0), new Vector3(x1 - 0.2f, top + 0.15f, 0.06f));
+                    // An oil-dark concrete apron, ramped down from the door's sill across the walk to the kerb's level.
+                    if (garage) mb.QuadFacing("garage_floor", new Vector3(x0 + 0.15f, 0.02f, 0), new Vector3(x1 - 0.15f, 0.02f, 0), new Vector3(x1 - 0.15f, -p.Curb + 0.03f, 1.6f), new Vector3(x0 + 0.15f, -p.Curb + 0.03f, 1.6f), Vector3.up);
                 }
                 else if (house)
                 {

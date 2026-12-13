@@ -1106,12 +1106,14 @@ namespace NovemberForever.Town
             if (plan.Doors.Count > 0)
             {
                 float dx = plan.Doors[0], y = BuildingBuilder.DoorHeight + 0.55f;
-                mb.Box("metal", new Vector3(dx - 1.4f, y, 0), new Vector3(dx + 1.4f, y + 0.08f, 1.3f));
-                mb.Box("trim_dark", new Vector3(dx - 1.42f, y - 0.12f, 1.25f), new Vector3(dx + 1.42f, y + 0.1f, 1.33f));
+                mb.Box("metal", new Vector3(dx - 1.6f, y, 0), new Vector3(dx + 1.6f, y + 0.1f, 1.8f));
+                mb.Box("trim_dark", new Vector3(dx - 1.63f, y - 0.2f, 1.72f), new Vector3(dx + 1.63f, y + 0.14f, 1.82f));
+                mb.Box("trim_dark", new Vector3(dx - 1.63f, y - 0.2f, 0), new Vector3(dx - 1.55f, y + 0.14f, 1.8f));
+                mb.Box("trim_dark", new Vector3(dx + 1.55f, y - 0.2f, 0), new Vector3(dx + 1.63f, y + 0.14f, 1.8f));
                 foreach (float s in new[] { -1f, 1f })
-                    mb.Beam("metal_dark", new Vector3(dx + s * 1.2f, y + 0.08f, 1.2f), new Vector3(dx + s * 1.2f, y + 0.9f, 0.02f), 0.03f);
+                    mb.Beam("metal_dark", new Vector3(dx + s * 1.4f, y + 0.1f, 1.7f), new Vector3(dx + s * 1.4f, y + 1.1f, 0.02f), 0.035f);
                 // A lamp under it.
-                mb.Box("metal_dark", new Vector3(dx - 0.12f, y - 0.14f, 0.55f), new Vector3(dx + 0.12f, y, 0.75f));
+                mb.Box("metal_dark", new Vector3(dx - 0.12f, y - 0.14f, 0.8f), new Vector3(dx + 0.12f, y, 1.0f));
             }
             mb.ToObject("GarageFront", garage, _pal, false);
         }
