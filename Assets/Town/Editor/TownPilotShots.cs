@@ -100,14 +100,14 @@ namespace NovemberForever.Town.Editor
                 Eye(cam, new Vector3(-7f, 1.7f, -82f), new Vector3(-60f, 1.9f, -82f), outDir, "16_water_alley_west", true);
                 Eye(cam, new Vector3(-30f, 1.7f, -82.5f), new Vector3(-42f, 2.4f, -95f), outDir, "17_water_alley_into_a_yard", true);
                 Eye(cam, new Vector3(-88f, 1.7f, -116.2f), new Vector3(-50f, 3.2f, -110f), outDir, "20_tanner_street_fronts", true);
-                Eye(cam, new Vector3(-18f, 1.7f, -115.6f), new Vector3(-55f, 2.6f, -111.5f), outDir, "21_tanner_street_fronts_west", true);
-                Eye(cam, new Vector3(-100.2f, 1.7f, -86f), new Vector3(-92f, 3.2f, -58f), outDir, "22_garrow_street_side", true);
+                Eye(cam, new Vector3(-18.1f, 1.7f, -116.6f), new Vector3(-55f, 2.6f, -111.5f), outDir, "21_tanner_street_fronts_west", true);
+                Eye(cam, new Vector3(-101.65f, 1.7f, -85.6f), new Vector3(-92f, 3.2f, -58f), outDir, "22_garrow_street_side", true);
                 Eye(cam, new Vector3(0.6f, 1.7f, -86f), new Vector3(-14f, 3.5f, -58f), outDir, "23_court_street_side", true);
-                Eye(cam, new Vector3(-56f, 1.7f, -5.4f), new Vector3(-84f, 3.5f, -8.6f), outDir, "24_mill_street_south_side", true);
+                Eye(cam, new Vector3(-54.9f, 1.7f, -6.2f), new Vector3(-84f, 3.5f, -8.6f), outDir, "24_mill_street_south_side", true);
                 Eye(cam, new Vector3(-108f, 1.7f, -124f), new Vector3(-70f, 4f, -90f), outDir, "25_corner_garrow_and_tanner", true);
                 Eye(cam, new Vector3(-1.5f, 1.7f, -3.5f), new Vector3(-11f, 3.5f, -24f), outDir, "26_the_ruin_from_court_street", true);
                 Eye(cam, new Vector3(-58f, 1.7f, -116.4f), new Vector3(-74f, 1.6f, -111f), outDir, "27_porches_on_tanner", true);
-                Eye(cam, new Vector3(0.8f, 1.7f, -52.4f), new Vector3(-7f, 1.8f, -72f), outDir, "28_court_street_fronts", true);
+                Eye(cam, new Vector3(-0.13f, 1.7f, -52.03f), new Vector3(-7f, 1.8f, -72f), outDir, "28_court_street_fronts", true);
                 Eye(cam, new Vector3(-51.5f, 1.8f, -62f), new Vector3(-75f, 1.2f, -65f), outDir, "30_over_the_fence_west", true);
                 Eye(cam, new Vector3(-51.5f, 1.8f, -75f), new Vector3(-28f, 1.6f, -72f), outDir, "31_over_the_fence_east", true);
                 Eye(cam, new Vector3(-45f, 1.7f, -82f), new Vector3(-45.5f, 1.4f, -100f), outDir, "32_garages_on_water_alley", true);

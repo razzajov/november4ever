@@ -1,4 +1,4 @@
-Pilot shots: built in 2592 ms, NavMesh 829 ms
+Pilot shots: built in 2644 ms, NavMesh 874 ms
 Meshes: 1999, triangles: 5312346
 Lots: 26, fences: 51, trees: 83, alleys: 3
 alley the_cut: PathComplete, 137 m from the diner door
