@@ -5,7 +5,7 @@
 // the 256px texture, and a prefab at Assets/Characters/Resources/Characters/<name>.prefab (lowercase = the local's data id).
 // Each prefab also gets a BodyRig (hips, head, hands, feet by their real bone names) for seats and things held in the hand.
 // Controller: see BuildController. Clips beyond idle, walk and talk are optional: a state is made for each one the model has
-// (run; sit, lie, lean for the whole body; smoke, drink, eat, phone on the right arm; read, carry on both arms).
+// (run; sit, lie, lean for the whole body; smoke, drink, eat, phone, carry on the right arm; read on both arms).
 // Clips: any .fbx dropped into Assets/Characters/Animation/_Source (gitignored, raw library files) is imported as Humanoid
 // and its clip is saved to Assets/Characters/Animation/Clips/<name>.anim. Humanoid clips play on every local.
 using System.Collections.Generic;
@@ -39,8 +39,8 @@ namespace NovemberForever.Characters
         };
 
         // Arm actions by the layer that plays them: one arm, so the other keeps doing what the body does, or both.
-        static readonly string[] OneArm = { "smoke", "drink", "eat", "phone" };
-        static readonly string[] BothArms = { "read", "carry" };
+        static readonly string[] OneArm = { "smoke", "drink", "eat", "phone", "carry" };
+        static readonly string[] BothArms = { "read" };
 
         // Generic (Kimodo) clips trimmed to one seamless cycle: clip name -> first and last frame at 30 fps.
         // Every local shares Tyler_st's walk.bvh, so one window fits all. Measured with the pose difference
