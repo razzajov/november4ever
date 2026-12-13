@@ -1,15 +1,15 @@
-Fourteenth build (4aa8690): the 9 exported blocks from the lots file, the rest generic. 2,078 meshes.
-Built in 4.1 s (NavMesh 1.2 s). Editor render on Mill Street: 5.14 ms a frame (Camera.Render in batch mode, not play mode; it varies run to run with whatever else the PC is doing).
+Fifteenth build (01a54c6): the 9 exported blocks from the lots file, the rest generic.
+Built in 4.3 s (NavMesh 1.2 s). Editor render on Mill Street: 4.03 ms a frame (Camera.Render in batch mode, not play mode; it varies run to run).
 Counted by TownBlockShots: every triangle by where its centre lies, LOD0 only for the per-block split.
 
-Triangles: whole town 6574331 (all meshes, all LODs); LOD0 only 6092574
-  core_nw           178177  (2541 per 100 m2)
-  core_ne           182017  (2703 per 100 m2)
-  core_n2w          153583  (2338 per 100 m2)
-  pilot             301226  (3025 per 100 m2)
-  library_block     245724  (2578 per 100 m2)
-  flats_w1          267582  (2920 per 100 m2)
-  flats_e1          230480  (2628 per 100 m2)
-  flats_w2           85332  (1025 per 100 m2)
+Triangles: whole town 6431470 (all meshes, all LODs); LOD0 only 5964879
+  core_nw           178379  (2544 per 100 m2)
+  core_ne           182159  (2705 per 100 m2)
+  core_n2w          153435  (2336 per 100 m2)
+  pilot             294169  (2954 per 100 m2)
+  library_block     245650  (2577 per 100 m2)
+  flats_w1          267546  (2920 per 100 m2)
+  flats_e1          230462  (2628 per 100 m2)
+  flats_w2          101548  (1220 per 100 m2)
   flats_e2          186015  (2335 per 100 m2)
-  outside blocks   4262438  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
+  outside blocks   4125516  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)

@@ -11,3 +11,5 @@ at x 900, z -400), laid flat at y = 0 with its own ground and trees. The town's 
 the pocket's ground reads as a slab hanging above the hills. It is not a height bug in the area or terrain code, so nothing
 was changed. To keep it out of the air views, either cull the pockets from those cameras (far clip under about 1.1 km, or a
 layer the air cameras skip), or place the pockets farther out or below the horizon.
+
+Fifteenth build: the air cameras now draw no farther than 850 m (the town lies within about 700 m of them), so the pocket no longer shows.

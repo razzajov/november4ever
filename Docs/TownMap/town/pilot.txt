@@ -1,13 +1,13 @@
-Pilot shots: built in 4041 ms, NavMesh 1146 ms
-Meshes: 2078, triangles: 6574331
+Pilot shots: built in 4116 ms, NavMesh 1183 ms
+Meshes: 2048, triangles: 6431470
 Lots: 160, fences: 794, trees: 949, alleys: 10
-alley lamplight_alley: PathComplete, 115 m from the diner door
-alley kessler_alley: PathComplete, 116 m from the diner door
-alley cherry_alley: PathComplete, 208 m from the diner door
-alley the_cut: PathComplete, 138 m from the diner door
-alley annex_alley: PathComplete, 118 m from the diner door
-alley water_alley: PathComplete, 161 m from the diner door
-alley library_lane: PathComplete, 237 m from the diner door
-alley coke_alley: PathComplete, 261 m from the diner door
-alley slag_alley: PathComplete, 256 m from the diner door
-alley ember_alley: PathComplete, 366 m from the diner door
+alley lamplight_alley: PathComplete, 114 m from the diner door
+alley kessler_alley: PathComplete, 115 m from the diner door
+alley cherry_alley: PathComplete, 206 m from the diner door
+alley the_cut: PathComplete, 142 m from the diner door
+alley annex_alley: PathComplete, 122 m from the diner door
+alley water_alley: PathComplete, 164 m from the diner door
+alley library_lane: PathComplete, 236 m from the diner door
+alley coke_alley: PathComplete, 263 m from the diner door
+alley slag_alley: PathComplete, 255 m from the diner door
+alley ember_alley: PathComplete, 363 m from the diner door

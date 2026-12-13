@@ -1,15 +1,15 @@
-Town shots: built in 4138 ms, NavMesh 1229 ms, blocks 9
-Triangles: whole town 6574331 (all meshes, all LODs); LOD0 only 6092574
-  core_nw           178177  (2541 per 100 m2)
-  core_ne           182017  (2703 per 100 m2)
-  core_n2w          153583  (2338 per 100 m2)
-  pilot             301226  (3025 per 100 m2)
-  library_block     245724  (2578 per 100 m2)
-  flats_w1          267582  (2920 per 100 m2)
-  flats_e1          230480  (2628 per 100 m2)
-  flats_w2           85332  (1025 per 100 m2)
+Town shots: built in 4347 ms, NavMesh 1191 ms, blocks 9
+Triangles: whole town 6431470 (all meshes, all LODs); LOD0 only 5964879
+  core_nw           178379  (2544 per 100 m2)
+  core_ne           182159  (2705 per 100 m2)
+  core_n2w          153435  (2336 per 100 m2)
+  pilot             294169  (2954 per 100 m2)
+  library_block     245650  (2577 per 100 m2)
+  flats_w1          267546  (2920 per 100 m2)
+  flats_e1          230462  (2628 per 100 m2)
+  flats_w2          101548  (1220 per 100 m2)
   flats_e2          186015  (2335 per 100 m2)
-  outside blocks   4262438  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
+  outside blocks   4125516  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
 Town extent x -98..98, z -325..163.5; middle (0.0, -80.8)
 town_air_from_south_west: from (-302.9, 46.0, -383.6) at (0.0, 9.2, -80.8)
 town_air_from_south_east: from (302.9, 34.1, -383.6) at (0.0, 9.2, -80.8)
@@ -50,4 +50,4 @@ alley_flats_e1: from (9.5, 5.0, -175.0) at (98.0, 5.7, -175.0)
 alley_flats_w2: no alley inside the block; not shot
 alley_flats_e2: down ember_alley
 alley_flats_e2: from (12.5, 3.3, -283.0) at (98.0, 2.7, -283.0)
-Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 5.14 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
+Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 4.03 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)

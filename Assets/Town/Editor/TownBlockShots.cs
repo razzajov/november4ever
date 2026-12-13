@@ -67,11 +67,15 @@ namespace NovemberForever.Town.Editor
                 var centre = new Vector3(mid.x, 2f, mid.y);
                 float reach = Mathf.Max(maxX - minX, maxZ - minZ) * 0.62f;
                 TownBatch.Capture(cam, 640, 360, Path.Combine(outDir, "warmup.png"));
+                // The off-map pockets (Birchwood at x 900) stand on their own flat ground well past the town's terrain;
+                // from the air they read as a slab floating over the hills. The whole town lies within 700 m of these cameras.
+                cam.farClipPlane = 850f;
                 // The heights are above the ground under the camera: north of the town the hills stand higher than 34 m.
                 Shot(cam, new Vector3(mid.x - reach, 46f, mid.y - reach), centre, outDir, "town_air_from_south_west", true, report);
                 Shot(cam, new Vector3(mid.x + reach, 40f, mid.y - reach), centre, outDir, "town_air_from_south_east", true, report);
                 Shot(cam, new Vector3(mid.x, 34f, maxZ + reach * 0.4f), centre, outDir, "town_air_from_north", true, report);
                 RenderSettings.fog = fog;
+                cam.farClipPlane = 1500f;
 
                 var streets = root.Layout.Streets;
                 var alleys = root.Layout.Lots.Alleys;
