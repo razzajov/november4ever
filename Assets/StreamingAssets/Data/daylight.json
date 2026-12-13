@@ -42,6 +42,21 @@
       "laundromat": "06:00-22:00",
       "bodega": "05:30-00:30",
       "bar": "11:00-02:30"
+    },
+    "about_moods": "How each kind of room is lit, by interior template; default covers the rest. After real rooms: fluorescent shops lit evenly cool-white (laundromat photos), a warm diner glaring onto the pavement at night (Hopper's Nighthawks), a bar in low warm pools, homes lit only once it gets dark. fixture is one ceiling fitting; fill is the bounce off floor and walls; ambient is the inside ambient with the lights on, plus daylight_share of the outside ambient; window is daylight in per front window at noon; spill is the room's light out of each window at night; flicker 0 to 1 is how tired the tubes are.",
+    "lit_within": 45,
+    "step_in_seconds": 0.6,
+    "moods": {
+      "default":    { "color": [0.97, 0.98, 1.00], "fixture": 7.0, "fill": 2.5, "ambient": [0.24, 0.25, 0.25], "daylight_share": 0.35, "window": 5.0, "spill": 4.0 },
+      "laundromat": { "color": [0.92, 0.97, 1.00], "fixture": 8.0, "fill": 2.8, "ambient": [0.26, 0.28, 0.28], "daylight_share": 0.35, "window": 5.0, "spill": 5.0, "flicker": 0.5 },
+      "diner":      { "color": [1.00, 0.93, 0.74], "fixture": 8.0, "fill": 2.8, "ambient": [0.30, 0.27, 0.20], "daylight_share": 0.35, "window": 5.0, "spill": 7.0 },
+      "library":    { "color": [1.00, 0.92, 0.78], "fixture": 6.0, "fill": 2.2, "ambient": [0.24, 0.22, 0.19], "daylight_share": 0.4, "window": 6.0, "spill": 4.0 },
+      "bodega":     { "color": [0.95, 0.98, 1.00], "fixture": 8.0, "fill": 2.6, "ambient": [0.25, 0.26, 0.26], "daylight_share": 0.35, "window": 5.0, "spill": 6.0, "flicker": 0.2 },
+      "bar":        { "color": [1.00, 0.72, 0.45], "fixture": 3.0, "fill": 1.0, "ambient": [0.13, 0.09, 0.06], "daylight_share": 0.2, "window": 3.0, "spill": 3.0 },
+      "garage":     { "color": [0.95, 0.98, 1.00], "fixture": 8.0, "fill": 2.5, "ambient": [0.22, 0.23, 0.24], "daylight_share": 0.4, "window": 5.0, "spill": 3.0, "flicker": 0.3 },
+      "breakroom":  { "color": [0.95, 0.98, 1.00], "fixture": 7.0, "fill": 2.2, "ambient": [0.23, 0.24, 0.24], "daylight_share": 0.3, "window": 4.0, "spill": 3.0, "flicker": 0.4 },
+      "care_home":  { "color": [1.00, 0.95, 0.85], "fixture": 6.5, "fill": 2.4, "ambient": [0.25, 0.24, 0.21], "daylight_share": 0.4, "window": 6.0, "spill": 4.0 },
+      "home":       { "color": [1.00, 0.80, 0.55], "fixture": 4.0, "fill": 1.2, "ambient": [0.16, 0.12, 0.08], "daylight_share": 0.35, "window": 4.0, "spill": 3.0, "dusk_only": true }
     }
   }
 }

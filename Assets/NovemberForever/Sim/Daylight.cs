@@ -58,6 +58,38 @@ namespace NovemberForever.Sim
             public float Height = 2.4f;
             /// <summary>Opening hours by place id, as "06:00-24:00". A place not listed keeps its lights on.</summary>
             public Dictionary<string, string> Hours = new Dictionary<string, string>();
+            /// <summary>How each kind of room is lit, by interior template ("diner", "home"...). "default" covers the rest.</summary>
+            public Dictionary<string, MoodDef> Moods = new Dictionary<string, MoodDef>();
+            /// <summary>Rooms further than this from the camera keep their lights off; their windows still glow.</summary>
+            public float LitWithin = 45f;
+            /// <summary>Seconds the inside look takes to settle on stepping through a door.</summary>
+            public float StepInSeconds = 0.6f;
+        }
+
+        /// <summary>
+        /// The light of one kind of room, after real places: the even cool-white of a laundromat's
+        /// fluorescent panels, a diner's warm glare that spills out on the pavement, a bar's low pools.
+        /// </summary>
+        public sealed class MoodDef
+        {
+            /// <summary>Colour of the fittings.</summary>
+            public float[] Color = { 1.0f, 0.95f, 0.86f };
+            /// <summary>Strength of one ceiling fitting. Pendants, lamps and strips are set against it.</summary>
+            public float Fixture = 7f;
+            /// <summary>A soft light from the middle of the room standing in for light bounced off floor and walls, lighting the ceiling.</summary>
+            public float Fill = 2.5f;
+            /// <summary>The ambient indoors while the lights are on, added to the share of the outside ambient below.</summary>
+            public float[] Ambient = { 0.26f, 0.25f, 0.23f };
+            /// <summary>How much of the outside ambient reaches in, 0 to 1.</summary>
+            public float DaylightShare = 0.4f;
+            /// <summary>Daylight falling in through each front window at noon.</summary>
+            public float Window = 6f;
+            /// <summary>The room's light spilling out of each window onto the pavement at night.</summary>
+            public float Spill = 5f;
+            /// <summary>Lights go on only when it gets dark, as at home; otherwise they follow opening hours.</summary>
+            public bool DuskOnly;
+            /// <summary>0 to 1: how much the tubes hum and flicker. A tired laundromat flickers; a home does not.</summary>
+            public float Flicker;
         }
 
         public string Sunrise = "07:10";
@@ -111,6 +143,14 @@ namespace NovemberForever.Sim
             if (!Rgb(Lamps.Color) || !Rgb(Lamps.ColdColor) || Lamps.Head == null || Lamps.Head.Length != 3) return "lamps need a color, a cold color and a head position";
             if (Rooms == null) Rooms = new RoomDef();
             if (Rooms.Hours == null) Rooms.Hours = new Dictionary<string, string>();
+            if (Rooms.Moods == null) Rooms.Moods = new Dictionary<string, MoodDef>();
+            foreach (var m in Rooms.Moods)
+            {
+                var v = m.Value;
+                if (v == null || !Rgb(v.Color) || !Rgb(v.Ambient)) return "rooms.moods." + m.Key + " needs color and ambient as three numbers from 0 to 1";
+                if (v.Fixture < 0 || v.Fill < 0 || v.Window < 0 || v.Spill < 0 || v.DaylightShare < 0 || v.DaylightShare > 1 || v.Flicker < 0 || v.Flicker > 1)
+                    return "rooms.moods." + m.Key + " has a value out of range";
+            }
             foreach (var h in Rooms.Hours)
             {
                 int open, close;
@@ -201,6 +241,15 @@ namespace NovemberForever.Sim
             double m = Wrap(minuteOfDay);
             if (open == close) return true;
             return Wrap(m - open) < Wrap(close - open);
+        }
+
+        /// <summary>The light for a kind of room: its own mood, else "default", else the built-in one.</summary>
+        public MoodDef Mood(string interior)
+        {
+            MoodDef m;
+            if (Rooms.Moods != null && interior != null && Rooms.Moods.TryGetValue(interior, out m)) return m;
+            if (Rooms.Moods != null && Rooms.Moods.TryGetValue("default", out m)) return m;
+            return new MoodDef();
         }
 
         static bool ParseHours(string hours, out int open, out int close)

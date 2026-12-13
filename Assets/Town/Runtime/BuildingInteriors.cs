@@ -21,6 +21,10 @@ namespace NovemberForever.Town
             public void Prop(string kind, float x, float z, float yaw, float y = 0) { Props.Add(new LocalProp(kind, new Vector3(x, y, z), yaw)); }
             public void Anchor(string name, float x, float z, float yaw) { Anchors.Add(new LocalAnchor(name, new Vector3(x, 0, z), yaw)); }
             public void Box(string mat, float x0, float y0, float z0, float x1, float y1, float z1) { Mb.Box(mat, new Vector3(x0, y0, z0), new Vector3(x1, y1, z1)); }
+            /// <summary>A door hung in an opening in an inside wall: yaw 0 for a wall running along x, 90 for one along z.</summary>
+            public void HangDoor(float x, float z, float yaw, float width, float height, string mat = "door_flat") { DoorLeaf(Mb, new Vector3(x, 0, z), yaw, width, height, mat); }
+            /// <summary>A light fitting for the lighting to light from: see LocalLight for the kinds. y is the bulb's height.</summary>
+            public void Light(string kind, float x, float y, float z, float yaw = 0) { Fixture(Mb, kind, new Vector3(x, y, z), yaw); }
         }
 
         static string FloorOf(string interior)
@@ -28,7 +32,8 @@ namespace NovemberForever.Town
             switch (interior)
             {
                 case "library": case "annex": return "carpet";
-                case "hardware": case "bar": return "floorboards";
+                case "hardware": return "floorboards";
+                case "bar": return "bar_floor";
                 case "garage": return "garage_floor";
                 default: return "lino";
             }
@@ -38,7 +43,7 @@ namespace NovemberForever.Town
         {
             switch (interior)
             {
-                case "bar": return "panelling";
+                case "bar": return "wall_smoke";
                 case "garage": case "breakroom": return "block_inside";
                 case "laundromat": case "annex": return "wall_green";
                 default: return "wall_inside";
@@ -68,7 +73,7 @@ namespace NovemberForever.Town
                 case "hardware": Hardware(r); break;
                 case "annex": Annex(r); break;
                 case "bodega": Bodega(r); break;
-                case "bar": Bar(r); break;
+                case "bar": Bar(r); return true;        // MillraceFront.cs; it hangs its own lights
                 case "garage": GarageRoom(r); break;
                 case "breakroom": Breakroom(r); break;
                 case "care_home": CareHome(r); break;
@@ -86,6 +91,7 @@ namespace NovemberForever.Town
                 {
                     float x = x0 + (i + 0.5f) * (x1 - x0) / nx, z = z0 + (j + 0.5f) * (z1 - z0) / nz;
                     mb.Box("light", new Vector3(x - 0.6f, ceil - 0.06f, z - 0.13f), new Vector3(x + 0.6f, ceil, z + 0.13f));
+                    Fixture(mb, "ceiling", new Vector3(x, ceil - 0.1f, z));
                 }
         }
 
@@ -174,6 +180,9 @@ namespace NovemberForever.Town
             // Clinic: a room in the east corner with its doorway toward the front.
             r.Box("wall_green", xp - 0.07f, 0, r.Z0, xp + 0.07f, r.Ceil, r.Z1 - 3.4f);
             r.Box("wall_green", xp, 0, r.Z1 - 3.47f, r.X1 - 1.4f, r.Ceil, r.Z1 - 3.33f);
+            // Its door: a wide one, for a wheelchair, under a lintel.
+            r.Box("wall_green", r.X1 - 1.4f, 2.2f, r.Z1 - 3.47f, r.X1, r.Ceil, r.Z1 - 3.33f);
+            r.HangDoor(r.X1 - 0.7f, r.Z1 - 3.4f, 0, 1.18f, 2.17f);
             r.Prop("exam_table", r.X1 - 0.6f, r.Z0 + 2.2f, 270);
             r.Prop("office_desk", xp + 1.0f, r.Z0 + 0.6f, 0);
             r.Prop("filing_cabinet", xp + 2.4f, r.Z0 + 0.4f, 0);
@@ -223,40 +232,6 @@ namespace NovemberForever.Town
             r.Prop("magazine_rack", side > 0 ? r.X0 + 0.4f : r.X1 - 0.4f, r.Z0 + 3.9f, side > 0 ? 90 : 270);
             r.Prop("atm", Mathf.Clamp(r.Door - side * 2.2f, r.X0 + 0.5f, r.X1 - 0.5f), r.Z1 - 0.5f, 180);
             r.Anchor(r.P.Id + "_coolers", r.MidX, r.Z0 + 1.7f, 180);
-        }
-
-        // ---- The Millrace ----
-
-        static void Bar(Room r)
-        {
-            // The bar down the west side, bottles behind it.
-            float bx = r.X0 + 2.3f, bz0 = r.Z0 + 1.6f, bz1 = r.Z1 - 3.2f;
-            Counter(r, bx - 0.3f, bz0, bx + 0.3f, bz1, "panelling");
-            r.Box("steel", bx + 0.3f, 0.22f, bz0 + 0.1f, bx + 0.36f, 0.27f, bz1 - 0.1f);     // foot rail
-            for (float z = bz0 + 1.2f; z < bz1 - 0.8f; z += 2.4f) r.Prop("back_bar", r.X0 + 0.28f, z, 90);
-            for (float z = bz0 + 0.5f; z < bz1 - 0.2f; z += 0.85f) r.Prop("bar_stool", bx + 0.75f, z, 270);
-            r.Box("metal_dark", bx - 0.12f, 1.05f, r.MidZ - 0.2f, bx + 0.02f, 1.4f, r.MidZ + 0.2f);   // beer taps
-            r.Anchor(r.P.Id, bx - 1.05f, r.MidZ, 90);
-            r.Anchor(r.P.Id + "_counter", bx + 1.5f, r.MidZ, 270);
-            r.Anchor(r.P.Id + "_stool", bx + 1.4f, bz0 + 1.4f, 270);
-            // Pool table at the back, the machines against the back wall.
-            float tx = r.X1 - 3.4f, tz = r.Z0 + 3.0f;
-            r.Prop("pool_table", tx, tz, 0);
-            r.Box("light", tx - 0.5f, r.Ceil - 0.9f, tz - 0.12f, tx + 0.5f, r.Ceil - 0.82f, tz + 0.12f);
-            r.Box("metal_dark", tx - 0.01f, r.Ceil - 0.82f, tz - 0.01f, tx + 0.01f, r.Ceil, tz + 0.01f);
-            r.Anchor(r.P.Id + "_pool", tx - 1.9f, tz, 90);
-            r.Prop("jukebox", r.X0 + 4.4f, r.Z0 + 0.5f, 0);
-            r.Prop("arcade", r.X0 + 5.6f, r.Z0 + 0.45f, 0);
-            r.Prop("tv", r.X0 + 7.0f, r.Z0 + 0.45f, 0);
-            r.Mb.PanelSide("poster_beer", r.X1 - 0.02f, tz - 0.7f, tz + 0.7f, 1.3f, 2.2f, false);
-            // Booths under the front windows, clear of the door.
-            bool anchored = false;
-            for (float x = bx + 1.6f; x + 1.9f < r.X1; x += 2.05f)
-            {
-                if (x < r.Door + 1.5f && x + 1.9f > r.Door - 1.5f) continue;
-                Booth(r.Mb, x, r.Z1);
-                if (!anchored) { r.Anchor(r.P.Id + "_booth", x + 0.95f, r.Z1 - 1.9f, 0); anchored = true; }
-            }
         }
 
         // ---- Dale's Auto and Parts ----
@@ -345,6 +320,7 @@ namespace NovemberForever.Town
             r.Box("wall_inside", xw - 0.07f, 0, r.Z0, xw + 0.07f, r.Ceil, r.Z1 - 3.0f);
             r.Box("wall_inside", xw - 0.07f, 0, r.Z1 - 1.5f, xw + 0.07f, r.Ceil, r.Z1);
             r.Box("wall_inside", xw - 0.07f, 2.2f, r.Z1 - 3.0f, xw + 0.07f, r.Ceil, r.Z1 - 1.5f);
+            r.HangDoor(xw, r.Z1 - 2.25f, 90, 1.46f, 2.17f);                    // a pair of doors into the wing
             int rooms = 3;
             float rw = (r.X1 - xw) / rooms;
             for (int i = 0; i < rooms; i++)
@@ -353,6 +329,7 @@ namespace NovemberForever.Town
                 r.Box("wall_inside", x0, 0, zc - 0.07f, gap - 0.65f, r.Ceil, zc + 0.07f);
                 r.Box("wall_inside", gap + 0.65f, 0, zc - 0.07f, x1, r.Ceil, zc + 0.07f);
                 r.Box("wall_inside", gap - 0.65f, 2.2f, zc - 0.07f, gap + 0.65f, r.Ceil, zc + 0.07f);
+                r.HangDoor(gap, zc, 0, 1.26f, 2.17f);
                 if (i > 0) r.Box("wall_inside", x0 - 0.07f, 0, r.Z0, x0 + 0.07f, r.Ceil, zc);
                 r.Prop("hospital_bed", x0 + 0.7f, r.Z0 + 1.2f, 90);
                 r.Prop("armchair", x1 - 0.7f, r.Z0 + 3.6f, 270);
