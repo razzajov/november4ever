@@ -170,7 +170,7 @@ namespace NovemberForever.Town
         /// <summary>Chain-link on galvanised posts: dull grey once it has weathered, rust-brown once nobody cares; the top rail sags between posts and the mesh bellies where it has been leant on.</summary>
         static void ChainLink(MeshBuilder mb, System.Random r, Vector3 a, Vector3 dir, float len, float h, float keep, bool wire)
         {
-            const float mesh = 0.6f;                                                    // the picture's repeat, in metres
+            const float mesh = 0.4f;                                                    // the picture's repeat, in metres
             string net = keep > 0.8f ? "chainlink" : keep > 0.35f ? "chainlink_old" : "chainlink_rust";
             string steel = keep < 0.35f ? "rust" : keep < 0.8f ? "steel_dull" : "steel";
             int bays = Mathf.Max(1, Mathf.RoundToInt(len / 3.0f));
@@ -228,6 +228,7 @@ namespace NovemberForever.Town
         static void Hedge(MeshBuilder mb, System.Random r, Vector3 a, Vector3 dir, Vector3 side, float len, float h, float keep)
         {
             bool clipped = keep > 0.7f;
+            if (clipped) { ClippedHedge(mb, r, a, dir, side, len, h); return; }
             float u = F(r, 0.15f, 0.35f);
             while (u < len - 0.15f)
             {
@@ -260,6 +261,49 @@ namespace NovemberForever.Town
                 }
                 u += rad * F(r, 0.6f, 1.0f);                                   // the clumps grow into each other
             }
+        }
+
+        /// <summary>
+        /// A hedge somebody shears: one body of leaf, its faces bellied and its top wavy where the shears wandered,
+        /// a few shoots standing up since the last cut, and the stems showing at the foot.
+        /// </summary>
+        static void ClippedHedge(MeshBuilder mb, System.Random r, Vector3 a, Vector3 dir, Vector3 side, float len, float h)
+        {
+            side = side.normalized;
+            float u = 0f, wPrev = F(r, 0.3f, 0.38f), hPrev = h * F(r, 0.9f, 1.0f), bPrev = F(r, -0.05f, 0.05f);
+            Vector3 Pt(float uu, float s, float y) { return a + dir * uu + side * s + Vector3.up * y; }
+            mb.QuadFacing("hedge", Pt(0, -wPrev, 0.15f), Pt(0, wPrev, 0.15f), Pt(0, wPrev * 0.8f, hPrev), Pt(0, -wPrev * 0.8f, hPrev), -dir);
+            while (u < len - 0.01f)
+            {
+                float e = Mathf.Min(len, u + F(r, 0.45f, 0.75f));
+                float w = F(r, 0.3f, 0.4f), ht = Mathf.Clamp(hPrev + F(r, -0.09f, 0.09f), h * 0.82f, h * 1.06f), b = Mathf.Clamp(bPrev + F(r, -0.04f, 0.04f), -0.08f, 0.08f);
+                if (Chance(r, 0.03f)) ht = h * 0.6f;                                   // where the dog gets over
+                string leaf = Chance(r, 0.07f) ? "hedge_brown" : "hedge";
+                foreach (float sg in new[] { -1f, 1f })
+                {
+                    // Each face bellies out at the middle and draws in toward the top.
+                    Vector3 f0 = Pt(u, sg * wPrev + bPrev, 0.15f), f1 = Pt(e, sg * w + b, 0.15f);
+                    Vector3 m0 = Pt(u, sg * (wPrev + 0.05f) + bPrev, hPrev * 0.55f), m1 = Pt(e, sg * (w + 0.05f) + b, ht * 0.55f);
+                    Vector3 t0 = Pt(u, sg * wPrev * 0.8f + bPrev, hPrev), t1 = Pt(e, sg * w * 0.8f + b, ht);
+                    mb.QuadFacing(leaf, f0, f1, m1, m0, side * sg);
+                    mb.QuadFacing(leaf, m0, m1, t1, t0, side * sg + Vector3.up * 0.4f);
+                }
+                mb.QuadFacing(leaf, Pt(u, -wPrev * 0.8f + bPrev, hPrev), Pt(e, -w * 0.8f + b, ht), Pt(e, w * 0.8f + b, ht + 0.03f), Pt(u, wPrev * 0.8f + bPrev, hPrev + 0.03f), Vector3.up);
+                if (Chance(r, 0.35f))
+                {
+                    var c = Pt(F(r, u, e), F(r, -0.15f, 0.15f) + b, ht - 0.05f);
+                    mb.Prism(leaf, c, F(r, 0.12f, 0.2f), F(r, 0.1f, 0.22f), 6, 0.05f);   // a lump the shears missed
+                }
+                if (Chance(r, 0.4f))
+                {
+                    var c = Pt(F(r, u, e), F(r, -0.2f, 0.2f), ht - 0.05f);
+                    mb.Beam("bark", c, c + Vector3.up * F(r, 0.2f, 0.45f) + side * F(r, -0.1f, 0.1f), 0.012f, 0.004f);
+                }
+                var s0 = Pt(F(r, u, e), F(r, -0.15f, 0.15f), 0f);
+                mb.Beam("bark", s0, s0 + Vector3.up * 0.2f, 0.035f, 0.025f);
+                u = e; wPrev = w; hPrev = ht; bPrev = b;
+            }
+            mb.QuadFacing("hedge", Pt(len, -wPrev + bPrev, 0.15f), Pt(len, wPrev + bPrev, 0.15f), Pt(len, wPrev * 0.8f + bPrev, hPrev), Pt(len, -wPrev * 0.8f + bPrev, hPrev), dir);
         }
 
         static void Iron(MeshBuilder mb, System.Random r, Vector3 a, Vector3 dir, float len, float h)

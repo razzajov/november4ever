@@ -23,7 +23,7 @@ OUT = ROOT / "Assets" / "StreamingAssets" / "Data" / "town" / "harlan_mills_lots
 # Lots written by hand: the pilot block, the example the generator is held to. Laid over the plan, lot by lot.
 BY_HAND_FILE = ROOT / "Docs" / "TownMap" / "pilot" / "lots_by_hand.json"
 BY_HAND = json.loads(BY_HAND_FILE.read_text())["lots"] if BY_HAND_FILE.exists() else {}
-WALL_KINDS = {"stone": "retaining_stone", "block": "retaining_block", "concrete": "retaining_concrete"}
+WALL_KINDS = {"stone": "retaining_stone", "block": "retaining_block", "concrete": "retaining_concrete", "brick": "retaining_brick", "ties": "retaining_ties"}
 
 # Ground a thing in the plan is, rather than a thing standing on it: plan kind -> (material, lies over the lot's base ground)
 GROUND = {
@@ -543,6 +543,8 @@ def build(plan, block_ids):
                     if hand.get("things"):
                         feat.append("things=" + ",".join(hand["things"]))
                     feat.append("upkeep=%.2f" % o["upkeep"])
+                    if hand.get("light"):
+                        feat.append("light=on")
                     if feat:
                         main["feature"] = ";".join(feat)
                 o["buildings"].append(main)
@@ -556,10 +558,14 @@ def build(plan, block_ids):
                 corners = [(cx + dx * math.cos(ang) + dz * math.sin(ang), cz - dx * math.sin(ang) + dz * math.cos(ang)) for dx, dz in ((-hw2, -hd2), (hw2, -hd2), (hw2, hd2), (-hw2, hd2))]
                 items.append({"kind": a["kind"], "geom": corners, **({"what": a["what"]} if a.get("what") else {})})
             # Foundation shrubs at the front corners, where a household that keeps its yard has planted them.
-            for i in range(hand.get("shrubs", 0)):
-                sx = (width / 2 - 0.5) * (-1 if i % 2 == 0 else 1)
-                cx, cz = world(sx, 0.55, fx, fz, yaw)
-                items.append({"kind": "shrub", "geom": [(cx - 0.45, cz - 0.45), (cx + 0.45, cz - 0.45), (cx + 0.45, cz + 0.45), (cx - 0.45, cz + 0.45)]})
+            srng = rng_for("shrubs", l["id"])
+            spots = [-(width / 2 - 0.5), width / 2 - 0.5] + [d0 + sg * 1.25 for d0 in (main.get("doors") or [0]) for sg in (-1, 1)]
+            spots = [x for x in spots if abs(x) <= width / 2 - 0.35 and all(abs(x - d0) > 1.0 for d0 in (main.get("doors") or [0]))]
+            srng.shuffle(spots)
+            for sx in spots[:hand.get("shrubs", 0)]:
+                r_ = srng.uniform(0.3, 0.6)                 # one overgrown, one barely there
+                cx, cz = world(sx, srng.uniform(0.45, 0.8), fx, fz, yaw)
+                items.append({"kind": "shrub", "geom": [(cx - r_, cz - r_), (cx + r_, cz - r_), (cx + r_, cz + r_), (cx - r_, cz + r_)]})
             for t in hand.get("trees", []):
                 cx, cz = world(t["x"], t["z"], fx, fz, yaw)
                 HAND_TREES.append({"x": r2(cx), "z": r2(cz), "kind": t["kind"], "size": t["size"], "lot": l["id"]})
@@ -718,7 +724,7 @@ def build(plan, block_ids):
             o["ground"].insert(0, {"kind": "base", "mat": mat, "layer": 0, "tris": triangles(lp)})
 
         # The front yard levelled behind a wall at the sidewalk, with its walks and steps.
-        tz = terrace(o, l, lp, main, street_edge.get(l.get("block")), hand, rng) if hand and main and not main.get("place") and main["style"] == "house" else None
+        tz = terrace(o, l, lp, main, street_edge.get(l.get("block")), hand, rng) if hand and hand.get("terrace", True) and main and not main.get("place") and main["style"] == "house" else None
         if tz is not None:
             o["terrace"] = tz
             terraced[l["id"]] = Polygon(tz["_region"]).buffer(0.3)

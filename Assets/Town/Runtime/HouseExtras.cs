@@ -13,6 +13,7 @@ namespace NovemberForever.Town
         {
             public int Porch = -1;
             public float Floor = -1f, Upkeep = -1f;
+            public bool Light;
             public List<string> Things = new List<string>();
 
             public static HouseSpec Parse(string feature)
@@ -26,6 +27,7 @@ namespace NovemberForever.Town
                     string key = part.Substring(0, eq).Trim(), val = part.Substring(eq + 1).Trim();
                     if (key == "porch") int.TryParse(val, out s.Porch);
                     else if (key == "floor") float.TryParse(val, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out s.Floor);
+                    else if (key == "light") s.Light = val == "on";
                     else if (key == "upkeep") float.TryParse(val, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out s.Upkeep);
                     else if (key == "things") foreach (var t in val.Split(',')) if (t.Trim().Length > 0) s.Things.Add(t.Trim());
                 }
@@ -123,7 +125,7 @@ namespace NovemberForever.Town
                     {
                         // The boom box on the porch rail, an orange cord run in under the door.
                         var rb = new Vector3(x, fl + 0.9f, zFront + 0.12f);
-                        mb.Box("metal", rb + new Vector3(-0.3f, 0, -0.08f), rb + new Vector3(0.3f, 0.3f, 0.08f));
+                        mb.Box("metal", rb + new Vector3(-0.38f, 0, -0.1f), rb + new Vector3(0.38f, 0.36f, 0.1f));
                         foreach (float sx in new[] { -0.17f, 0.17f })
                         {
                             var sp = rb + new Vector3(sx, 0.14f, 0.082f);
@@ -150,8 +152,8 @@ namespace NovemberForever.Town
                         {
                             float a0 = i * Mathf.PI / 5f, a1 = (i + 1) * Mathf.PI / 5f;
                             Vector3 p0 = dc + (du * Mathf.Cos(a0) + dv * Mathf.Sin(a0)) * 0.5f, p1 = dc + (du * Mathf.Cos(a1) + dv * Mathf.Sin(a1)) * 0.5f;
-                            mb.TriFacing("plastic_white", dc - nrm * 0.12f, p1, p0, -nrm);
-                            mb.TriFacing("metal", dc - nrm * 0.12f, p0, p1, nrm);
+                            mb.TriFacing("plastic_white", dc - nrm * 0.12f, p0, p1, nrm);
+                            mb.TriFacing("metal_dark", dc - nrm * 0.12f, p1, p0, -nrm);
                         }
                         mb.Beam("metal", dc - nrm * 0.1f, new Vector3(dc.x, dc.y - 0.3f, zf + 0.02f), 0.035f);
                         mb.Beam("metal", dc, dc - nrm * -0.45f, 0.012f);
@@ -198,11 +200,11 @@ namespace NovemberForever.Town
                         foreach (float sx in new[] { -1f, 1f })
                         {
                             Vector3 b0 = pl + new Vector3(sx * 0.08f, 0.1f, 0.1f), b1 = b0 + new Vector3(sx * 0.45f, 0.18f, 0.18f), b2 = b1 + new Vector3(sx * 0.2f, 0.4f, 0.06f), b3 = b2 + new Vector3(-sx * 0.2f, 0.3f, 0f);
-                            mb.Beam("bone", b0, b1, 0.055f, 0.045f); mb.Beam("bone", b1, b2, 0.045f, 0.035f); mb.Beam("bone", b2, b3, 0.035f, 0.015f);
+                            mb.Beam("bone", b0, b1, 0.075f, 0.06f); mb.Beam("bone", b1, b2, 0.06f, 0.045f); mb.Beam("bone", b2, b3, 0.045f, 0.02f);
                             for (int i = 0; i < 4; i++)
                             {
                                 var tb = Vector3.Lerp(b1, b3, i / 3.5f);
-                                mb.Beam("bone", tb, tb + new Vector3(-sx * 0.05f, 0.3f - i * 0.04f, 0.03f), 0.03f, 0.01f);
+                                mb.Beam("bone", tb, tb + new Vector3(-sx * 0.05f, 0.34f - i * 0.04f, 0.03f), 0.045f, 0.015f);
                             }
                         }
                         break;

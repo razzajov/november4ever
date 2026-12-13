@@ -1,5 +1,5 @@
 {
-  "note": "The pilot block written lot by lot: who lives there and what you can see of them. Read by Tools/Town/build_lots.py, which lays it over the plan. Positions are in the house's own frame: x to its right as you face the street, z out of the front (positive is the front yard, negative is behind the front wall). storeys, width, depth and setback (metres further back from the street; negative brings it forward) change the house. porch: 0 full, 1 part, 2 closed in, 3 a stoop. walk: concrete, broken, worn, gravel, stones, shared or diagonal. wall: the retaining wall at the sidewalk. shrubs: foundation shrubs at the front corners. trees: trees the household planted. front_trees: how many of the plan's front-yard trees to keep. A sign_stake's what is its lettering, lines split by |. walk branch: one walk, the other door's path worn off it. add_world and trees_world: the same, in plan coordinates, for a lot with no house.",
+  "note": "The pilot block written lot by lot: who lives there and what you can see of them. Read by Tools/Town/build_lots.py, which lays it over the plan. Positions are in the house's own frame: x to its right as you face the street, z out of the front (positive is the front yard, negative is behind the front wall). storeys, width, depth and setback (metres further back from the street; negative brings it forward) change the house. porch: 0 full, 1 part, 2 closed in, 3 a stoop. walk: concrete, broken, worn, gravel, stones, shared or diagonal. wall: the retaining wall at the sidewalk. shrubs: foundation shrubs at the front corners. trees: trees the household planted. front_trees: how many of the plan's front-yard trees to keep. A sign_stake's what is its lettering, lines split by |. walk branch: one walk, the other door's path worn off it. add_world and trees_world: the same, in plan coordinates, for a lot with no house. light: the porch light is left on. wall also takes brick or ties (railroad ties). terrace false: the yard slopes to the sidewalk with no wall.",
   "lots": {
     "lot_305": {
       "household": "Kayla and Dom Rusnak, a baby and a four-year-old, renting from the landlord on Court Street; he stocks shelves nights at the Shop 'n Save in the county seat",
@@ -10,7 +10,7 @@
         "pumpkins"
       ],
       "walk": "broken",
-      "wall": "block",
+      "wall": "ties",
       "remove": [
         "garage"
       ],
@@ -51,7 +51,7 @@
       "remove": [
         "washline"
       ],
-      "shrubs": 2
+      "shrubs": 1
     },
     "lot_307": {
       "household": "the landlord's double, half empty: upstairs FOR RENT since spring; downstairs a nurse's aide at the county home, nights",
@@ -138,7 +138,8 @@
           "kind": "silver_maple",
           "size": "big"
         }
-      ]
+      ],
+      "light": true
     },
     "lot_310": {
       "household": "Bobby Sedlak, 34, behind the counter at the auto-parts in the county seat; a '78 Camaro on blocks out back that he has been doing up since 2001",
@@ -146,7 +147,8 @@
       "width": 6.4,
       "porch": 3,
       "things": [
-        "cooler"
+        "coffee_can",
+        "boots"
       ],
       "walk": "diagonal",
       "wall": "concrete",
@@ -182,7 +184,7 @@
         "dish"
       ],
       "walk": "broken",
-      "wall": "block",
+      "wall": "ties",
       "remove": [
         "garage"
       ],
@@ -233,9 +235,10 @@
         "plastic_chairs"
       ],
       "walk": "branch",
-      "wall": "block",
+      "wall": "brick",
       "lift": 0.2,
-      "front_trees": 0
+      "front_trees": 0,
+      "terrace": false
     },
     "lot_314": {
       "household": "Stan Wozniak, 77, forty-one years in the bar mill; chickens against the borough ordinance, and the best-kept yard on Tanner Street",
@@ -275,7 +278,8 @@
           "d": 1.0,
           "yaw": 0
         }
-      ]
+      ],
+      "shrubs": 0
     },
     "lot_315": {
       "household": "Tara and Josh Plesko, renting; both drive forty minutes to the county seat, gone before light and home after dark; nothing on the porch",
@@ -305,7 +309,8 @@
         }
       ],
       "lift": 0.25,
-      "front_trees": 0
+      "front_trees": 0,
+      "terrace": false
     },
     "lot_316": {
       "household": "Rose Galati, 74, takes in alterations, the card in the front window; her wash line runs the length of the yard",
@@ -346,7 +351,7 @@
       "remove": [
         "garage"
       ],
-      "shrubs": 2,
+      "shrubs": 3,
       "lift": 0.6
     },
     "lot_317": {
@@ -359,7 +364,7 @@
         "barber_pole"
       ],
       "walk": "branch",
-      "wall": "block",
+      "wall": "brick",
       "remove": [
         "washline"
       ],
@@ -374,7 +379,7 @@
           "what": "HAIRCUTS $5|WALK IN"
         }
       ],
-      "shrubs": 2,
+      "shrubs": 1,
       "lift": 0.55,
       "front_trees": 0
     },
@@ -386,18 +391,20 @@
       "things": [
         "antlers",
         "boots",
-        "cooler"
+        "chairs"
       ],
       "walk": "gravel",
       "wall": "block",
-      "shrubs": 2,
+      "shrubs": 0,
       "lift": 0.45
     },
     "lot_328": {
       "household": "a driver for Hrabak's trucking, home two nights in seven; his boots stay by the door",
       "porch": 3,
       "things": [
-        "boots"
+        "boots",
+        "flag",
+        "plastic_chairs"
       ]
     },
     "lot_329": {
@@ -463,13 +470,13 @@
         "lights"
       ],
       "walk": "shared",
-      "wall": "block",
-      "shrubs": 2,
+      "wall": "brick",
+      "shrubs": 1,
       "lift": 0.95,
       "front_trees": 0
     },
     "lot_321": {
-      "household": "nobody: the borough, by lien. Kostecki's Hardware burned in March 1998; the back wall left standing, the rest pushed into a heap",
+      "household": "nobody: the borough, by lien. A furniture store, three floors; the roof came in under snow in February 2001 and the borough pulled the front down. The back wall still stands, the rest pushed into a heap",
       "add_world": [
         {
           "kind": "rubble",
