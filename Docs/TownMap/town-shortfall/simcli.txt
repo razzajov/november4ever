@@ -1,1 +1,1 @@
-﻿601 checks passed, 0 failed.
+﻿973 checks passed, 0 failed.
