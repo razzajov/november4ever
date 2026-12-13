@@ -89,6 +89,25 @@ namespace NovemberForever.Game
         /// </summary>
         Vector3 FillerPlace(string spotId, Vector3 spot, int rank, int index)
         {
+            Vector3 place = FillerPlaceRaw(spotId, spot, rank, index);
+            if (Player == null || Session.Fillers.House(spotId) != null) return place;
+            // Never on top of the player: whoever is due where the player stands takes the nearest clear ground beside it.
+            Vector3 gap = place - Player.transform.position; gap.y = 0;
+            if (gap.magnitude >= 0.9f) return place;
+            for (int k = 0; k < 8; k++)
+            {
+                float turn = (k * 45f + index * 67f) * Mathf.Deg2Rad;
+                Vector3 want = Player.transform.position + new Vector3(Mathf.Cos(turn), 0, Mathf.Sin(turn)) * 1.2f;
+                NavMeshHit clear;
+                if (!NavMesh.SamplePosition(want, out clear, 0.4f, NavMesh.AllAreas)) continue;
+                Vector3 off = clear.position - Player.transform.position; off.y = 0;
+                if (off.magnitude >= 0.9f) return clear.position;
+            }
+            return place;
+        }
+
+        Vector3 FillerPlaceRaw(string spotId, Vector3 spot, int rank, int index)
+        {
             NavMeshHit hit;
             // A doorstep is where it is, path or no path: they walk the last of it across their own yard.
             if (Session.Fillers.House(spotId) != null) return spot;
@@ -115,6 +134,19 @@ namespace NovemberForever.Game
             if (fillerBody == null || cam == null) return;
             if (Time.unscaledTime - fillersCheckedAt < 0.25f) return;
             fillersCheckedAt = Time.unscaledTime;
+            float timed = Time.realtimeSinceStartup;
+            UpdateFillersNow(fillers);
+            float took = (Time.realtimeSinceStartup - timed) * 1000f;
+            FillerUpdateWorstMs = Mathf.Max(FillerUpdateWorstMs, took);
+            FillerUpdateTotalMs += took; FillerUpdateCount++;
+        }
+
+        /// <summary>What working out who has a body costs, four times a second: for the scripted check, which resets these per view.</summary>
+        public float FillerUpdateWorstMs, FillerUpdateTotalMs;
+        public int FillerUpdateCount;
+
+        void UpdateFillersNow(Fillers fillers)
+        {
 
             double now = Session.Clock.AbsMinute;
             // After a sleep or a long wait everyone is somewhere else: start again, with nobody caught walking through a wall.
@@ -141,7 +173,9 @@ namespace NovemberForever.Game
                     }
                     bool far = (body.transform.position - eye).sqrMagnitude > hide * hide;
                     // Home, through the gate, onto the bus: gone once they have got there.
-                    if (far || (!step.Visible && body.Arrived)) RemoveFiller(i);
+                    // Anyone who should have been indoors a while ago and is somehow not there goes as soon as nobody is looking.
+                    bool overdue = !step.Visible && now - step.From > 8 && !InView(body.transform.position, eye);
+                    if (far || overdue || (!step.Visible && body.Arrived)) RemoveFiller(i);
                     continue;
                 }
 
@@ -223,8 +257,14 @@ namespace NovemberForever.Game
             float bestGap = TalkRange;
             foreach (var actor in FillerBodies)
             {
-                float gap = Vector3.Distance(Player.transform.position, actor.transform.position);
-                if (gap < bestGap) { bestGap = gap; best = actor; }
+                Vector3 to = actor.transform.position - Player.transform.position;
+                float gap = to.magnitude;
+                if (gap >= bestGap) continue;
+                // Not through a wall: someone on the other side of one is not someone you are talking to.
+                if (Physics.Linecast(Player.transform.position + Vector3.up * 1.4f, actor.transform.position + Vector3.up * 1.4f, out RaycastHit wall, ~0, QueryTriggerInteraction.Ignore)
+                    && wall.collider.GetComponentInParent<FillerActor>() == null && wall.collider.GetComponentInParent<PlayerController>() == null
+                    && wall.distance < gap - 0.6f) continue;
+                bestGap = gap; best = actor;
             }
             return best;
         }

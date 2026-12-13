@@ -37,6 +37,11 @@ namespace NovemberForever.Game
         readonly Dictionary<string, double> greeted = new Dictionary<string, double>();
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
+        /// <summary>Whether fillers take the sitting pose where the sim says they sit. Off until benches and stools have seats to sit on.</summary>
+        public static bool SeatsReady = false;
+        /// <summary>How much of a look's tint reaches the body. The tint is over the whole texture, face included, so it is kept to a cast.</summary>
+        const float TintStrength = 0.5f;
+
         public void Init(GameRoot root, int index, FillerDef def, Vector3 at)
         {
             game = root;
@@ -49,7 +54,7 @@ namespace NovemberForever.Game
 
             var look = def.Look ?? new FillerLookDef();
             var prefab = Resources.Load<GameObject>("Characters/" + look.Base);
-            Color tint = look.Tint != null && look.Tint.Length >= 3 ? new Color(look.Tint[0], look.Tint[1], look.Tint[2]) : Color.white;
+            Color tint = look.Tint != null && look.Tint.Length >= 3 ? Color.Lerp(Color.white, new Color(look.Tint[0], look.Tint[1], look.Tint[2]), TintStrength) : Color.white;
             if (prefab != null)
             {
                 var model = Instantiate(prefab, transform);
@@ -74,7 +79,8 @@ namespace NovemberForever.Game
             if (animator != null)
                 foreach (var p in animator.parameters)
                 {
-                    if (p.name == "Sitting") hasSitting = true;
+                    // Not yet: there is no seat under them until the action clips and seat anchors land, and a sitting pose on the pavement is worse than standing.
+                    if (p.name == "Sitting") hasSitting = SeatsReady;
                     if (p.name == "Carrying") hasCarrying = true;
                 }
             path = new NavMeshPath();
@@ -183,6 +189,8 @@ namespace NovemberForever.Game
                        && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path)
                        && path.status != NavMeshPathStatus.PathInvalid && path.corners.Length > 1;
                 if (!ok) path.ClearCorners();
+                // Past the end of the walkable ground and on the last of it across a yard: straight to the step, no going back.
+                else if (Flat(target - transform.position).magnitude <= Flat(target - b.position).magnitude + 0.4f) path.ClearCorners();
                 else if (Flat(a.position - transform.position).magnitude > 0.5f) corner = 0;   // walk to the path first
             }
 

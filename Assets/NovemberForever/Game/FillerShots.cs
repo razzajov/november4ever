@@ -104,13 +104,15 @@ namespace NovemberForever.Game
 
                 log.WriteLine("--- " + view.Label + "  " + game.Session.Clock.Label);
                 // Let them be given bodies and get on with it, and time the frames meanwhile.
+                game.FillerUpdateWorstMs = game.FillerUpdateTotalMs = 0; game.FillerUpdateCount = 0;
                 float began = Time.realtimeSinceStartup; int frames = 0; float worst = 0f;
                 while (Time.realtimeSinceStartup - began < 6f) { frames++; worst = Mathf.Max(worst, Time.unscaledDeltaTime); yield return null; }
                 float average = (Time.realtimeSinceStartup - began) / Mathf.Max(1, frames);
 
                 double now = game.Session.Clock.AbsMinute;
                 log.WriteLine("    out " + fillers.Out(now) + ", bodies " + game.FillerBodies.Count + ", walking " + game.FillerBodies.FindAll(f => f.Step.Kind == "walk").Count
-                    + ", locals in view " + game.Locals.FindAll(l => l.Visible).Count + ", frame " + (average * 1000f).ToString("0.0") + " ms (worst " + (worst * 1000f).ToString("0.0") + ")");
+                    + ", locals in view " + game.Locals.FindAll(l => l.Visible).Count + ", frame " + (average * 1000f).ToString("0.0") + " ms (worst " + (worst * 1000f).ToString("0.0") + ")"
+                    + ", of which the filler pass " + (game.FillerUpdateTotalMs / Mathf.Max(1, game.FillerUpdateCount)).ToString("0.00") + " ms four times a second (worst " + game.FillerUpdateWorstMs.ToString("0.0") + ")");
                 foreach (var body in game.FillerBodies)
                 {
                     float gap = Vector3.Distance(body.transform.position, game.Player.transform.position);
@@ -178,7 +180,9 @@ namespace NovemberForever.Game
                 var house = fillers.HomeOf(i);
                 if (house == null) continue;
                 FillerStep leave = null, back = null;
-                var steps = fillers.Day(i, day);
+                // A day each, later than the last, because the clock only runs forward.
+                int theirs = day + shown;
+                var steps = fillers.Day(i, theirs);
                 for (int k = 0; k < steps.Count; k++)
                 {
                     var s = steps[k];
