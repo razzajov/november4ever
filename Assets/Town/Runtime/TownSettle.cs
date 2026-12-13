@@ -81,6 +81,7 @@ namespace NovemberForever.Town
                 t.SetPositionAndRotation(new Vector3(c.x, y, c.z), tilt * flat);
                 settled++;
             }
+            LastLeftOffRoad = _leftOffRoad;
             LastSettled = settled; LastSettledLift = lifted; LastSettledDropped = _settleDropped.Count;
             foreach (var go in _settleDropped) { if (Application.isPlaying) Object.Destroy(go); else Object.DestroyImmediate(go); }
             _settleDropped.Clear();

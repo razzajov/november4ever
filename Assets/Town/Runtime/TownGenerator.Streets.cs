@@ -177,6 +177,22 @@ namespace NovemberForever.Town
         }
 
         /// <summary>Is this point on a street (road or sidewalk), whichever way the street runs?</summary>
+        /// <summary>
+        /// Inside a carriageway (the road, kerb to kerb): no yard or street thing may stand there but a vehicle (evaluations
+        /// Q and R: posts, a bench and a lumber pile in Depot Road at town_rail_2).
+        /// </summary>
+        bool OnRoad(Vector2 p, float margin = 0.2f)
+        {
+            if (_ways == null) return false;
+            foreach (var w in _ways)
+            {
+                float t = Vector2.Dot(p - w.A, w.D);
+                if (t < -w.RoadA + margin || t > w.L + w.RoadB - margin) continue;
+                if (Mathf.Abs(Vector2.Dot(p - w.A, w.Normals[0])) <= w.Rh - margin) return true;
+            }
+            return false;
+        }
+
         bool OnStreet(Vector2 p, float margin = 0f)
         {
             foreach (var w in _ways)

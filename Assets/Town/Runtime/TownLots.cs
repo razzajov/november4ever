@@ -256,5 +256,7 @@ namespace NovemberForever.Town
         public float Lean, LeanTo;
         /// <summary>A tree of the woods round the town, not of a yard: drawn cheap, and solid only in the first row.</summary>
         public bool Woods;
+        /// <summary>Years it has been growing, where the plan says (volunteers on a cleared lot). Zero: a tree of its size.</summary>
+        public int Age;
     }
 }

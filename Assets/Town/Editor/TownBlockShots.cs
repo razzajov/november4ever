@@ -219,7 +219,7 @@ namespace NovemberForever.Town.Editor
                 if (terr != null) { var v = nearestVehicle(new Vector3(terr.X, 0, terr.Z)); if (v != null) close.Add(("close_car_terrace", v, v.position)); }
                 var pk = lotsData.Lots.SelectMany(l => l.Items.Where(i => i.Kind == "pickup")).FirstOrDefault();
                 if (pk != null) { var v = nearestVehicle(new Vector3(pk.X, 0, pk.Z)); if (v != null) close.Add(("close_pickup", v, v.position)); }
-                var blocksCar = lotsData.Lots.SelectMany(l => l.Items.Where(i => i.Kind == "car_on_blocks")).FirstOrDefault();
+                var blocksCar = lotsData.Lots.SelectMany(l => l.Items.Where(i => i.Kind == "car_on_blocks")).OrderBy(i => Mathf.Abs(TownTerrain.Height(i.X + 2f, i.Z) - TownTerrain.Height(i.X - 2f, i.Z)) + Mathf.Abs(TownTerrain.Height(i.X, i.Z + 2f) - TownTerrain.Height(i.X, i.Z - 2f))).FirstOrDefault();      // the one on the flattest ground
                 if (blocksCar != null) close.Add(("close_car_on_blocks", null, new Vector3(blocksCar.X, TownTerrain.Height(blocksCar.X, blocksCar.Z) + root.Layout.CurbHeight, blocksCar.Z)));
                 foreach (var kind in new[] { "backhoe", "tow_truck", "box_truck", "school_bus", "cruiser", "camper", "utility_trailer", "boat_trailer" })
                 {
@@ -306,6 +306,15 @@ namespace NovemberForever.Town.Editor
             // Up Garrow Street from Ash, 450 m to St. Brigid's spire, which closes the street at its north end.
             ("outer_garrow_north_spire", "Garrow Street looking north to St. Brigid's spire", new Vector3(-107f, Eye, -150f), new Vector3(-105f, 22f, 300f)),
             ("alley_kessler_closed_end", "Kessler Alley looking east at its fenced end", new Vector3(72f, Eye, 37.5f), new Vector3(97f, 1.1f, 38.4f)),
+            // Shortfall round 2 (evaluations Q and R): the river, the weir and the far bank, the hills that wall the town,
+            // the mill's gate and forecourt with their guard hut, time clock and masts, and the schoolyard's court.
+            ("outer_river_weir", "the river below the mill: the weir and the far bank", new Vector3(-394f, Eye, -8f), new Vector3(-420f, -1f, -48f)),
+            ("outer_far_bank", "up the river from the mill's bank to the wooded far bank and the bypass", new Vector3(-391f, 6.5f, 4f), new Vector3(-468f, 4f, 40f)),        // over the mill's river wall
+            ("outer_tanner_hill", "Court Street's foot looking up at Tanner Hill", new Vector3(2f, Eye, -336f), new Vector3(4f, 30f, -520f)),
+            ("outer_ridge_from_core", "Court Street from Mill Street up to the ridge", new Vector3(3.5f, Eye, 12f), new Vector3(2f, 48f, 320f)),
+            ("outer_mill_gate", "the mill gate: guard hut, barrier and light mast", new Vector3(-301f, Eye, -3f), new Vector3(-322f, 2f, -4f)),
+            ("outer_mill_forecourt", "the mill forecourt: time clock, the shift's cars, the forklift, the mast", new Vector3(-298f, Eye, -78f), new Vector3(-322f, 1.2f, -96f)),
+            ("town_schoolyard_court", "the schoolyard's ball court, staff cars and portable from the Furnace Street corner", new Vector3(-28f, 3.2f, -326f), new Vector3(-50f, 0.3f, -296f)),
         };
 
         /// <summary>How far into the alley the camera stands, where 4 m puts it behind a fence or gate at the mouth.</summary>

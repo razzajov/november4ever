@@ -21,7 +21,7 @@ namespace NovemberForever.Town
         }
 
         /// <summary>Builds the tree and returns its trunk's thickness at the ground, or 0 when it is too slight to walk into.</summary>
-        public static float Build(MeshBuilder mb, string kind, string size, System.Random r)
+        public static float Build(MeshBuilder mb, string kind, string size, System.Random r, int age = 0)
         {
             kind = kind ?? "maple"; size = size ?? "small";
             if (size == "stump" || kind == "stump")
@@ -40,6 +40,7 @@ namespace NovemberForever.Town
                 case "scrub": h.Height = F(r, 1.6f, 3.4f); h.Trunk = F(r, 0.03f, 0.055f); h.Depth = 1; h.Stems = 2 + r.Next(4); h.Spread = 0.5f; h.Up = 0.9f; break;
                 case "hedge": h.Height = F(r, 1.8f, 3.0f); h.Trunk = F(r, 0.04f, 0.07f); h.Depth = 2; h.Stems = 3 + r.Next(3); h.Spread = 0.9f; h.Up = 0.5f; break;
                 case "small": h.Height = F(r, 4.2f, 7.0f); h.Trunk = F(r, 0.10f, 0.18f); h.Depth = 3; h.Spread = 0.9f; h.Up = 0.55f; break;
+                case "medium": h.Height = F(r, 7f, 10f); h.Trunk = F(r, 0.18f, 0.3f); h.Depth = 3; h.Spread = 0.95f; h.Up = 0.5f; break;
                 default: h.Height = F(r, 12f, 17f); h.Trunk = F(r, 0.45f, 0.75f); h.Depth = 4; h.Kids = 3; h.Spread = 1.0f; h.Up = 0.45f; break;
             }
             switch (kind)
@@ -54,7 +55,17 @@ namespace NovemberForever.Town
                 case "oak": case "sycamore": case "beech": h.Spread *= 1.25f; h.Trunk *= 1.15f; break;
                 case "apple": case "pear": case "sour_cherry": case "hawthorn": h.Height = Mathf.Min(h.Height, F(r, 3.5f, 5.5f)); h.Spread *= 1.3f; h.Up -= 0.15f; h.Trunk = Mathf.Min(h.Trunk, 0.22f); break;
             }
-            string bark = kind == "birch" || kind == "aspen" || kind == "sycamore" ? "trim" : "bark";
+            // Grown from nothing since the house went: sized by its years, and the clonal kinds (sumac, ailanthus, box elder,
+            // locust) a thicket of stems, not one tree (evaluations Q and R: one even mature tree everywhere).
+            if (age > 0 && size != "big")
+            {
+                h.Height = Mathf.Clamp(1.2f + 0.38f * age * F(r, 0.8f, 1.15f), 1.8f, 9f);
+                h.Trunk = Mathf.Clamp(0.011f * age, 0.03f, 0.2f);
+                h.Depth = age < 8 ? 2 : 3;
+                if (kind == "sumac" || kind == "ailanthus" || kind == "box_elder" || kind == "black_locust") { h.Stems = 2 + r.Next(3); h.Spread *= 1.2f; }
+            }
+            // Pale-barked kinds in a grey-white bark, not the white trim paint that read as an untextured tree.
+            string bark = kind == "birch" || kind == "aspen" || kind == "sycamore" ? "bark_pale" : "bark";
             for (int s = 0; s < h.Stems; s++)
             {
                 var foot = h.Stems == 1 ? Vector3.zero : new Vector3(F(r, -0.35f, 0.35f), 0, F(r, -0.35f, 0.35f)) * (size == "big" ? 1.2f : 0.7f);
@@ -98,13 +109,20 @@ namespace NovemberForever.Town
             var lean = new Vector3(F(r, -1f, 1f), 0, F(r, -1f, 1f)) * tall * 0.03f;
             var top = Vector3.up * fork + lean;
             mb.Prism("bark", Vector3.zero, thick * 0.5f, fork, 4, thick * 0.32f);
-            int limbs = size == "small" ? 2 : 3;
-            float turn = F(r, 0f, 6.28f), spread = kind == "birch" || kind == "poplar" ? 0.16f : 0.24f;
+            // Not one Y on every tree (evaluations Q and R): a straight leader on birch and poplar, two to four limbs on
+            // the rest, each with a bend half way, and the odd tree leaning or forked low.
+            bool leader = kind == "birch" || kind == "poplar" || r.NextDouble() < 0.2;
+            int limbs = leader ? 1 + r.Next(2) : (size == "small" ? 2 : 2 + r.Next(3));
+            float turn = F(r, 0f, 6.28f), spread = kind == "birch" || kind == "poplar" ? 0.16f : F(r, 0.18f, 0.3f);
+            if (leader) Stick(mb, "bark", top, top + Vector3.up * tall * F(r, 0.35f, 0.5f) + lean, thick * 0.4f);
             for (int i = 0; i < limbs; i++)
             {
                 float a = turn + i * 6.28f / limbs + F(r, -0.5f, 0.5f);
-                var tip = top + new Vector3(Mathf.Cos(a) * tall * spread, tall * F(r, 0.25f, 0.4f), Mathf.Sin(a) * tall * spread);
-                Stick(mb, "bark", top, tip, thick * 0.45f);
+                float rise = tall * F(r, 0.2f, 0.4f) * (leader ? 0.6f : 1f);
+                var tip = top + new Vector3(Mathf.Cos(a) * tall * spread, rise, Mathf.Sin(a) * tall * spread);
+                var bend = Vector3.Lerp(top, tip, 0.5f) + new Vector3(F(r, -1f, 1f), F(r, 0f, 0.5f), F(r, -1f, 1f)) * tall * 0.04f;
+                Stick(mb, "bark", top, bend, thick * 0.45f);
+                Stick(mb, "bark", bend, tip, thick * 0.3f);
             }
             // The crown in November: bare twigs on two or three crossed cards, see-through, grey-brown with a thin haze;
             // a few oaks and beeches still hold brown leaves. Narrow on birch and poplar.

@@ -105,6 +105,7 @@ namespace NovemberForever.Town
             string trim = brick ? "trim" : (k.Chance(0.7f) ? "trim" : "trim_dark");
             if (spec.Upkeep >= 0f && spec.Upkeep < 0.35f) trim = "wood_grey";                // paint gone, the wood showing
             string roofMat = new[] { "roof", "roof_grey", "roof_brown", "roof_green", "roof_red", "roof_light" }[k.Int(6)];
+            if (!string.IsNullOrEmpty(spec.RoofMat)) roofMat = spec.RoofMat;                    // the district's roofing, from the lot data
 
             // ---- Foundation, body and walls ----
             string found = k.Chance(0.6f) ? "block" : "stone";

@@ -114,8 +114,11 @@ namespace NovemberForever.Town
             TownPalette.Define("shrub_green", "grass", 1.5f, 0.30f, 0.35f, 0.26f);
             TownPalette.Define("concrete_old", "slab", 3f, 0.50f, 0.49f, 0.46f);
             TownPalette.Define("concrete_patch", "slab", 3f, 0.62f, 0.61f, 0.57f);
-            TownPalette.Define("asphalt_mend", "asphalt", 4f, 0.32f, 0.32f, 0.32f);
+            TownPalette.Define("asphalt_mend", "asphalt", 4f, 0.36f, 0.36f, 0.36f);         // a patch a shade darker, not black
             TownPalette.Define("crack", "asphalt", 4f, 0.31f, 0.31f, 0.31f);
+            TownPalette.Define("bark_pale", "bark", 1.5f, 0.60f, 0.58f, 0.54f);
+            TownPalette.Define("concrete_pale", "slab", 2f, 0.74f, 0.73f, 0.69f);
+            TownPalette.Define("block_pale", "block", 1.6f, 0.70f, 0.69f, 0.65f);
         }
 
         /// <summary>After the streets are furnished: builds every lot, fence, alley and tree in the file.</summary>
@@ -362,7 +365,7 @@ namespace NovemberForever.Town
                     {
                         float at = LotF(r, u0 + 1f, u1 - 1f);
                         float mid = (lo(at) + hi(at)) * 0.5f;
-                        LotBlob(wet, p + dir * at + side * (mid + (r.NextDouble() < 0.5 ? -track : track)), LotF(r, 0.5f, 1.3f), LotF(r, 0.22f, 0.4f), Mathf.Atan2(dir.y, dir.x), r, y + 0.016f);
+                        Puddle(p + dir * at + side * (mid + (r.NextDouble() < 0.5 ? -track : track)), LotF(r, 0.7f, 1.6f), LotF(r, 0.35f, 0.6f), Mathf.Atan2(dir.y, dir.x), y + 0.012f);
                     }
                 }
                 // The pole line, on one edge, with the wires sagging between. An alley with its own line in the data
@@ -494,21 +497,30 @@ namespace NovemberForever.Town
         /// <summary>A stand-in lot for the things along an alley, so they are placed as a yard's are.</summary>
         readonly LotSpec _alleyLot = new LotSpec { Id = "alley", Upkeep = 0.4f };
 
-        /// <summary>A knee-high tuft of grass gone to straw: three blade cards crossed, bent by the wind.</summary>
+        /// <summary>
+        /// A knee-high tuft of grass gone to straw: two crossed see-through cards of drawn blades and dead stems (shortfall
+        /// evaluations Q and R: the old three solid fans read as crumpled cardboard cones).
+        /// </summary>
         void Tuft(MeshBuilder mb, Vector3 c, float tall, float rad, System.Random dice)
         {
-            string gm = LotF(dice, 0f, 1f) < 0.6f ? "tall_grass" : "straw";
-            float turn = LotF(dice, 0f, Mathf.PI), bend = LotF(dice, -0.12f, 0.12f);
-            for (int k = 0; k < 3; k++)
+            float w = rad * 3.4f, h = tall * 1.35f, turn = LotF(dice, 0f, Mathf.PI);
+            var lean = new Vector3(LotF(dice, -0.08f, 0.08f), 0, LotF(dice, -0.08f, 0.08f)) * h;
+            for (int k = 0; k < 2; k++)
             {
-                float a = turn + k * Mathf.PI / 3f;
-                var u = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * rad;
-                var lean = new Vector3(bend, 0, LotF(dice, -0.1f, 0.1f));
-                Vector3 p0 = c - u * 0.35f, p1 = c + u * 0.35f, p2 = c + u + Vector3.up * tall + lean, p3 = c - u + Vector3.up * tall * LotF(dice, 0.7f, 1f) + lean;
-                var nrm = Vector3.Cross(Vector3.up, u);
-                mb.QuadFacing(gm, p0, p1, p2, p3, nrm);
-                mb.QuadFacing(gm, p0, p1, p2, p3, -nrm);
+                float a = turn + k * Mathf.PI * 0.5f + LotF(dice, -0.2f, 0.2f);
+                var u = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (w * 0.5f);
+                Vector3 bl = c - u, br = c + u, tr = c + u + Vector3.up * h + lean, tl = c - u + Vector3.up * h + lean;
+                mb.Panel("wear_grass", bl, br, tr, tl);
+                mb.Panel("wear_grass", br, bl, tl, tr);
             }
+        }
+
+        /// <summary>Standing water: a soft-edged dark decal laid flat on the ground, never a solid shape above it.</summary>
+        void Puddle(Vector2 c, float rx, float rz, float turn, float y)
+        {
+            float cs = Mathf.Cos(turn), sn = Mathf.Sin(turn);
+            System.Func<float, float, Vector3> at = (lx, lz) => new Vector3(c.x + lx * cs - lz * sn, y, c.y + lx * sn + lz * cs);
+            _cover.Panel("wear_puddle", at(-rx, -rz), at(rx, -rz), at(rx, rz), at(-rx, rz));
         }
 
         /// <summary>November: leaves banked against the foot of a fence, more on one side than the other, gone where someone raked.</summary>
@@ -884,19 +896,7 @@ namespace NovemberForever.Town
                 float y = _terraceTop.TryGetValue(lot, out top) && InTris(lot.Terrace.Tris, x, z) ? top : _curb - 0.03f + TownTerrain.Height(new Vector3(x, 0, z));
                 var c = new Vector3(x, y - 0.03f, z);
                 float tall = LotF(dice, 0.35f, 0.85f) * clumpScale, rad = LotF(dice, 0.18f, 0.4f) * Mathf.Sqrt(clumpScale);
-                // Three blades of card crossed, each a fan of grass narrowing to its tips and bent over by the wind.
-                string gm = LotF(dice, 0f, 1f) < 0.6f ? "tall_grass" : "straw";
-                float turn = LotF(dice, 0f, Mathf.PI), bend = LotF(dice, -0.12f, 0.12f);
-                for (int k = 0; k < 3; k++)
-                {
-                    float a = turn + k * Mathf.PI / 3f;
-                    var u = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * rad;
-                    var lean = new Vector3(bend, 0, LotF(dice, -0.1f, 0.1f));
-                    Vector3 p0 = c - u * 0.35f, p1 = c + u * 0.35f, p2 = c + u + Vector3.up * tall + lean, p3 = c - u + Vector3.up * tall * LotF(dice, 0.7f, 1f) + lean;
-                    var nrm = Vector3.Cross(Vector3.up, u);
-                    mb.QuadFacing(gm, p0, p1, p2, p3, nrm);
-                    mb.QuadFacing(gm, p0, p1, p2, p3, -nrm);
-                }
+                Tuft(mb, c, tall, rad, dice);
             }
         }
 
@@ -925,12 +925,46 @@ namespace NovemberForever.Town
         {
             // Bins and the like are never left standing in front of a back door or on its path to the alley.
             if (Movable.Contains(it.Kind) && OnBackRoute(new Vector2(it.X, it.Z), 1.7f)) return;
+            if (_lotsOffRoad && OnRoad(new Vector2(it.X, it.Z))) { _leftOffRoad++; return; }       // nothing of a yard's in the road
             var pos = new Vector3(it.X, _curb - 0.03f, it.Z);
             string prop;
             // Vehicles with a model of their own in the kit (Tools/Town/props: the asset pipeline's backhoe, tow truck, box
             // truck, cruiser, camper, utility trailer and boat on its trailer; the pickup is car_3; the school bus is the
             // bus): placed as the street's cars are, and set on their wheels after (SettleVehicles). The code-built ones in
             // YardThings stay only for when no model is listed.
+            if (it.Kind == "car_on_blocks" && _kit != null && _kit.Piece("car_blocks") != null)
+            {
+                // The rusted car model with its wheels gone, up on cinder blocks: a stack under each corner from the ground
+                // there to the sills, so on a slope the stacks differ and the car stays level (evaluations Q and R: two boxes
+                // on a 20-degree ramp).
+                var rb = LotDice(it.X, it.Z, 3);
+                float yawB = it.Yaw - 90f + (rb.NextDouble() < 0.5 ? 180f : 0f);
+                var rotB = Quaternion.Euler(0, yawB, 0);
+                var corners = new[] { new Vector3(1.35f, 0, 0.62f), new Vector3(1.35f, 0, -0.62f), new Vector3(-1.35f, 0, 0.62f), new Vector3(-1.35f, 0, -0.62f) };
+                float topB = float.MinValue;
+                var g = new float[4];
+                for (int i = 0; i < 4; i++) { var w = pos + rotB * corners[i]; g[i] = GroundUnder(w, null, _l.Lots); topB = Mathf.Max(topB, g[i]); }
+                float sill = topB + 0.42f;
+                var keepRng = _rng; _rng = rb;
+                try
+                {
+                    var car = Prop("car_blocks", new Vector3(it.X, 0f, it.Z), yawB, null, true);
+                    if (car != null) car.transform.localPosition = new Vector3(it.X, sill - 0.12f, it.Z);
+                }
+                finally { _rng = keepRng; }
+                var mbB = Chunk(_propChunks, pos);
+                for (int i = 0; i < 4; i++)
+                {
+                    var w = pos + rotB * corners[i];
+                    for (float y = g[i]; y < sill - 0.02f; y += 0.2f)
+                    {
+                        float yt = Mathf.Min(y + 0.2f, sill);
+                        mbB.Box("block", new Vector3(w.x - 0.2f, y, w.z - 0.1f), new Vector3(w.x + 0.2f, yt, w.z + 0.1f));
+                    }
+                }
+                mbB.Prism("tyre", new Vector3(pos.x, g[0], pos.z) + rotB * new Vector3(0.4f, 0, 1.4f), 0.33f, 0.2f, 8);
+                return;
+            }
             string model = KitVehicle(it);
             if (model != null)
             {
@@ -939,7 +973,7 @@ namespace NovemberForever.Town
                 var keepRng = _rng; _rng = rv;
                 try
                 {
-                    _forcePrefab = model == "pickup" ? KitPrefabNamed("car_3") : model == "school_bus" ? _kit.Piece("bus") : null;
+                    _forcePrefab = model == "pickup" ? KitPrefabNamed("car_3") : model == "school_bus" ? (_kit.Piece("school_bus") ?? _kit.Piece("bus")) : null;
                     Prop(model == "school_bus" ? "school_bus" : model, pos, yawV, null, true);
                 }
                 finally { _forcePrefab = null; _rng = keepRng; }
@@ -1040,7 +1074,7 @@ namespace NovemberForever.Town
             float lean = t.Lean > 0f ? t.Lean : LotF(LotDice(t.X, t.Z, 21), 0f, 5f), toward = t.Lean > 0f ? t.LeanTo : LotF(LotDice(t.X, t.Z, 22), 0f, 360f);
             var tilt = Quaternion.AngleAxis(lean, Quaternion.Euler(0, toward, 0) * Vector3.right);
             mb.Matrix = Matrix4x4.TRS(pos, tilt * Quaternion.Euler(0, LotF(r, 0, 360f), 0), Vector3.one);
-            float trunk = LotTrees.Build(mb, t.Kind, t.Size, r);
+            float trunk = LotTrees.Build(mb, t.Kind, t.Size, r, t.Age);
             mb.Matrix = Matrix4x4.identity;
             if (trunk < 0.1f) return;
             var go = new GameObject("tree");

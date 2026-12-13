@@ -33,7 +33,7 @@ namespace NovemberForever.Town
             foreach (var t in d.AreaDress)
             {
                 // The forecourt's asphalt lies 5 cm over the land; the schoolyard's blacktop at the yards' level.
-                float baseY = t.Area == "papermill" ? 0.05f : _curb - 0.03f;
+                float baseY = t.Area == "papermill" ? 0.05f : t.Area == "river" ? -1.0f : _curb - 0.03f;
                 DressThing(t, baseY);
             }
         }
@@ -57,6 +57,86 @@ namespace NovemberForever.Town
                     OwnProp("oil_drum", pos + right * 0.65f + fwd * 0.2f, t.Yaw + 30f, null, false, dice);
                     OwnProp("oil_drum", pos - right * 0.3f + fwd * 0.62f, t.Yaw + 70f, null, false, dice);
                     return;
+                case "car":
+                case "dumpster":
+                {
+                    // The staff's and the shift's cars, the kitchen's dumpster: the street's own pieces.
+                    var keep = _rng; _rng = dice;
+                    try { Prop(t.Kind, pos, t.Yaw - 90f, null, true); }
+                    finally { _rng = keep; }
+                    return;
+                }
+                case "box_truck":
+                case "pipe_rack":
+                {
+                    // A delivery truck backed to the dock (the kit's model), pipe on its rack: as the yards place them.
+                    var spec = new LotItemSpec { Kind = t.Kind, X = t.X, Z = t.Z, W = t.W, D = t.D, Yaw = t.Yaw };
+                    var keep = _rng; _rng = dice;
+                    try { LotItem(_alleyLot, spec); }
+                    finally { _rng = keep; }
+                    return;
+                }
+                case "planter":
+                    // A concrete planter by the door with the summer's dead stalks in it.
+                    mb = Chunk(_propChunks, ground);
+                    mb.Matrix = Matrix4x4.TRS(ground, rot, Vector3.one);
+                    mb.Box("concrete", new Vector3(-hw, 0, -hd), new Vector3(hw, 0.6f, hd));
+                    mb.Box("soil", new Vector3(-hw + 0.08f, 0.6f, -hd + 0.08f), new Vector3(hw - 0.08f, 0.62f, hd - 0.08f));
+                    mb.Matrix = Matrix4x4.identity;
+                    for (int i = 0; i < 4; i++) Tuft(mb, ground + rot * new Vector3(LotF(dice, -hw * 0.5f, hw * 0.5f), 0.62f, LotF(dice, -hd * 0.6f, hd * 0.6f)), LotF(dice, 0.4f, 0.7f), 0.25f, dice);
+                    Solid(ground, rot, new Vector3(0, 0.3f, 0), new Vector3(t.W, 0.6f, t.D));
+                    return;
+                case "fence_run":
+                {
+                    // A run of chain link: the kindergarten corner fenced off from the big yard.
+                    var a2 = new Vector2(t.X, t.Z) - new Vector2(fwd.x, fwd.z) * hd; var b2 = new Vector2(t.X, t.Z) + new Vector2(fwd.x, fwd.z) * hd;
+                    LotFences.Build(_lots, new LotFenceSpec { Kind = "chain_link", A = new[] { a2.x, a2.y }, B = new[] { b2.x, b2.y }, Height = t.W, Upkeep = 0.5f, Lot = "schoolyard" }, baseY);
+                    return;
+                }
+                case "paint_court":
+                {
+                    // A full ball court in fresher white paint, big enough to read from the street in fog: sidelines and
+                    // baselines, the centre line and circle, a key and a three-point arc at each end.
+                    float y = baseY + 0.013f;
+                    var c = new Vector3(t.X, y, t.Z);
+                    var A = c - fwd * hd - right * hw; var B = c + fwd * hd - right * hw; var C = c + fwd * hd + right * hw; var D = c - fwd * hd + right * hw;
+                    Line(A, B, 0.16f, "paint_white"); Line(B, C, 0.16f, "paint_white"); Line(C, D, 0.16f, "paint_white"); Line(D, A, 0.16f, "paint_white");
+                    Line(c - right * hw, c + right * hw, 0.16f, "paint_white");
+                    for (int i = 0; i < 16; i++)
+                    {
+                        float a0 = i * Mathf.PI / 8f, a1 = (i + 1) * Mathf.PI / 8f;
+                        Line(c + (fwd * Mathf.Cos(a0) + right * Mathf.Sin(a0)) * 1.8f, c + (fwd * Mathf.Cos(a1) + right * Mathf.Sin(a1)) * 1.8f, 0.14f, "paint_white");
+                    }
+                    foreach (float s in new[] { -1f, 1f })
+                    {
+                        var end = c + fwd * (s * hd);
+                        var k0 = end - right * 2.4f; var k1 = end + right * 2.4f;
+                        Line(k0, k0 - fwd * (s * 5.8f), 0.14f, "paint_white"); Line(k1, k1 - fwd * (s * 5.8f), 0.14f, "paint_white");
+                        Line(k0 - fwd * (s * 5.8f), k1 - fwd * (s * 5.8f), 0.14f, "paint_white");
+                        for (int i = 0; i < 12; i++)
+                        {
+                            float a0 = -Mathf.PI * 0.5f + i * Mathf.PI / 12f, a1 = a0 + Mathf.PI / 12f;
+                            Line(end - fwd * (s * 1.6f) + (-fwd * s * Mathf.Cos(a0) + right * Mathf.Sin(a0)) * 6.0f, end - fwd * (s * 1.6f) + (-fwd * s * Mathf.Cos(a1) + right * Mathf.Sin(a1)) * 6.0f, 0.12f, "paint_white");
+                        }
+                    }
+                    return;
+                }
+                case "weir":
+                {
+                    // The mill's weir: a concrete sill across the river a hand above the water, its downstream face a
+                    // stepped apron with the white of the water going over it, a wing wall into each bank.
+                    TownPalette.Define("foam", "plain", 2f, 0.80f, 0.82f, 0.82f);
+                    mb = Chunk(_facadeChunks, ground);
+                    mb.Matrix = Matrix4x4.TRS(ground, rot, Vector3.one);
+                    mb.Box("retaining_concrete", new Vector3(-hw, -2.2f, -hd), new Vector3(hw, 0.35f, hd));
+                    mb.Box("retaining_concrete", new Vector3(hw, -2.2f, -hd), new Vector3(hw + 1.6f, -0.15f, hd));
+                    mb.Box("retaining_concrete", new Vector3(hw + 1.6f, -2.2f, -hd), new Vector3(hw + 3.0f, -0.6f, hd));
+                    mb.QuadFacing("foam", new Vector3(hw, 0.36f, -hd), new Vector3(hw, 0.36f, hd), new Vector3(hw + 1.6f, -0.13f, hd), new Vector3(hw + 1.6f, -0.13f, -hd), new Vector3(1, 1.5f, 0));
+                    mb.QuadFacing("foam", new Vector3(hw + 1.6f, -0.14f, -hd), new Vector3(hw + 1.6f, -0.14f, hd), new Vector3(hw + 4.5f, 0.02f, hd), new Vector3(hw + 4.5f, 0.02f, -hd), Vector3.up);
+                    foreach (float s in new[] { -1f, 1f }) mb.Box("retaining_stone", new Vector3(-hw - 1f, -2.2f, s * hd - (s > 0 ? 0f : 1.2f)), new Vector3(hw + 3.2f, 1.6f, s * hd + (s > 0 ? 1.2f : 0f)));
+                    mb.Matrix = Matrix4x4.identity;
+                    return;
+                }
                 case "light_mast":
                     OwnProp("floodlight", pos, t.Yaw, null, true, dice);
                     return;
@@ -191,7 +271,7 @@ namespace NovemberForever.Town
                     return;
                 }
                 case "puddle":
-                    LotBlob("puddle", new Vector2(t.X, t.Z), hd, hw, t.Yaw * Mathf.Deg2Rad, dice, baseY + 0.016f, 0.25f);
+                    Puddle(new Vector2(t.X, t.Z), hd, hw, t.Yaw * Mathf.Deg2Rad, baseY + 0.012f);
                     return;
                 case "time_clock":
                 {

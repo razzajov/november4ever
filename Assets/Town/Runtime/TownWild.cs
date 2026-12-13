@@ -357,6 +357,7 @@ namespace NovemberForever.Town
                 var at = under ? new Vector3(lx + side * LotF(dice, 0.6f, lw - 0.8f), 0, LotF(dice, lz0 + 0.8f, lz1 - 0.8f))
                                : new Vector3(LotF(dice, -hw + 1f, hw - 1f), 0, LotF(dice, 2.8f, 4.2f));
                 if (!under && at.x > x0 - 1.5f && at.x < x1 + 0.5f) continue;
+                { var aw = pos + rot * at; if (OnRoad(new Vector2(aw.x, aw.z))) continue; }      // never out in the road
                 var keep = mb.Matrix;
                 mb.Matrix = keep * Matrix4x4.TRS(at, Quaternion.Euler(0, LotF(dice, 0f, 360f), 0), Vector3.one);
                 switch (kind)
@@ -372,12 +373,16 @@ namespace NovemberForever.Town
             }
             // A signboard on two posts at the front corner, by the gate.
             float sx = side < 0 ? hw - 1.2f : -hw + 1.2f, sz = 5.5f;
-            mb.Box("wood_grey", new Vector3(sx - 1.3f, 0, sz), new Vector3(sx - 1.15f, 2.6f, sz + 0.15f));
-            mb.Box("wood_grey", new Vector3(sx + 1.15f, 0, sz), new Vector3(sx + 1.3f, 2.6f, sz + 0.15f));
-            mb.Box("sign_white", new Vector3(sx - 1.4f, 1.6f, sz + 0.15f), new Vector3(sx + 1.4f, 2.5f, sz + 0.22f));
+            // The board stands at the gate, inside the yard: where the road comes within 5.5 m of the front, it moves in to
+            // the front's edge, or goes (evaluations Q and R: its posts stood in Depot Road).
+            for (; sz > 1.0f; sz -= 0.75f) { var bw = pos + rot * new Vector3(sx, 0, sz + 1.5f); if (!OnRoad(new Vector2(bw.x, bw.z), -0.6f)) break; }
+            bool board = sz > 1.0f;
+            if (board) mb.Box("wood_grey", new Vector3(sx - 1.3f, 0, sz), new Vector3(sx - 1.15f, 2.6f, sz + 0.15f));
+            if (board) mb.Box("wood_grey", new Vector3(sx + 1.15f, 0, sz), new Vector3(sx + 1.3f, 2.6f, sz + 0.15f));
+            if (board) mb.Box("sign_white", new Vector3(sx - 1.4f, 1.6f, sz + 0.15f), new Vector3(sx + 1.4f, 2.5f, sz + 0.22f));
             mb.Matrix = Matrix4x4.identity;
             string text = BoardText(what, p.Sign);
-            if (!string.IsNullOrEmpty(text))
+            if (board && !string.IsNullOrEmpty(text))
             {
                 var holder = EmptyAt(pos, rot);
                 Sign(holder, new SignLabel { Text = text, Position = new Vector3(sx, 2.05f, sz + 0.24f), Height = 0.3f, MaxWidth = 2.6f, Color = new Color(0.2f, 0.18f, 0.17f) });

@@ -61,7 +61,7 @@ namespace NovemberForever.Town
             { "roof_green", new Def("shingle", 1.6f, 0.29f, 0.31f, 0.28f) },
             { "roof_patch", new Def("shingle", 1.4f, 0.21f, 0.21f, 0.22f) },
             { "siding_asbestos", new Def("asbestos", 1.2f, 0.70f, 0.69f, 0.64f) },
-            { "tarpaper", new Def("tar", 2f, 0.25f, 0.25f, 0.26f) },
+            { "tarpaper", new Def("tar", 2f, 0.32f, 0.32f, 0.33f) },
             { "wood_grey", new Def("wood", 1.4f, 0.47f, 0.45f, 0.42f) },
             { "lattice", new Def("lattice", 1.2f, 0.42f, 0.40f, 0.36f) },
             { "roof_flat", new Def("tar", 4f, 0.31f, 0.31f, 0.32f) },
@@ -85,6 +85,7 @@ namespace NovemberForever.Town
             { "mailbox", new Def("plain", 2f, 0.24f, 0.32f, 0.46f) },
             { "tyre", new Def("plain", 2f, 0.10f, 0.10f, 0.10f) },
             // The school yard's paint, all of it years old.
+            { "manhole", new Def("metal", 1f, 0.40f, 0.39f, 0.37f) },
             { "paint_yellow", new Def("plain", 2f, 0.78f, 0.68f, 0.30f) },
             { "paint_white", new Def("plain", 2f, 0.70f, 0.69f, 0.64f) },
             { "fence_steel", new Def("metal", 2f, 0.50f, 0.50f, 0.48f) },

@@ -69,6 +69,14 @@ DISTRICT_ROOFS = {"company": {"side": 0.85}, "court": {"hip": 0.6, "front": 0.2}
                   "ridge": {}}
 
 
+DISTRICT_ROOFMAT = {"company": ["roof_red", "roof_red", "roof_red", "roof_brown"], "court": ["roof_green", "roof_green", "roof_grey"],
+                    "core": ["roof", "roof", "roof_brown"], "rail": ["roof_light", "roof_grey"]}
+# Porch kinds: 0 full across the front, 1 part, 2 closed in, 3 a stoop.
+DISTRICT_PORCH = {"company": [0, 0, 0, 1], "court": [2, 2, 3, 3, 1]}
+# The front fence each district put up, where the plan's own is board or chain link.
+DISTRICT_FRONT_FENCE = {"company": "chain_link", "court": "hedge"}
+
+
 def district_of(block):
     return DISTRICT_OF_BLOCK.get(block or "", "ridge")
 
@@ -939,6 +947,15 @@ def build(plan, block_ids):
                         feat.append("light=on")
                     if roof:
                         feat.append("roof=" + roof)
+                    # The district in one look (shortfall evaluations Q and R: Flats and East alike in fog): the company
+                    # roofed its doubles in red, the 1920s builders east of Court in green and grey; the company row has
+                    # full porches across the front, the foursquares a closed-in porch or a stoop.
+                    dmat = DISTRICT_ROOFMAT.get(district_of(l.get("block")))
+                    if dmat:
+                        feat.append("roofmat=" + rng_for("roofmat", l["id"]).choice(dmat))
+                    if ("porch" not in hand or hand.get("auto")) and district_of(l.get("block")) in DISTRICT_PORCH:
+                        feat = [f_ for f_ in feat if not f_.startswith("porch=")]
+                        feat.append("porch=%d" % rng_for("porch", l["id"]).choice(DISTRICT_PORCH[district_of(l.get("block"))]))
                     if feat:
                         main["feature"] = ";".join(feat)
                 o["buildings"].append(main)
@@ -1035,7 +1052,7 @@ def build(plan, block_ids):
                             o["wings"].append({"kind": "fire_stair", "of": 0, "x0": r2(x0), "x1": r2(x0 + 2.4), "z0": r2(-depth - 1.2), "z1": r2(-depth), "height": r2((storeys - 1) * 3.1 + 0.4)})
                     if storeys >= 2 and rng.random() < 0.55:
                         x0 = rng.uniform(-hw + 0.6, hw - 2.8)
-                        o["wings"].append({"kind": "roof_hut", "of": 0, "x0": r2(x0), "x1": r2(x0 + 2.2), "z0": r2(-depth + 0.8), "z1": r2(-depth + 3.4), "height": r2(height), "wall": rng.choice(["brick_brown", "block", "tarpaper"])})
+                        o["wings"].append({"kind": "roof_hut", "of": 0, "x0": r2(x0), "x1": r2(x0 + 2.2), "z0": r2(-depth + 0.8), "z1": r2(-depth + 3.4), "height": r2(height), "wall": rng.choice(["brick_brown", "block", "siding_asbestos"])})
                     if rng.random() < 0.5:
                         x0 = rng.uniform(-hw + 0.5, hw - 1.2)
                         o["wings"].append({"kind": "roof_stack", "of": 0, "x0": r2(x0), "x1": r2(x0 + 0.7), "z0": r2(-depth * 0.5 - 0.35), "z1": r2(-depth * 0.5 + 0.35), "height": r2(height), "wall": "brick_brown"})
@@ -1174,6 +1191,18 @@ def build(plan, block_ids):
             on_street = (not on_alley) and block_edge[l["block"]].distance(mid) < 0.6
             pieces = [seg]
             height = FENCE_HEIGHT[kind]
+            if on_street and kind in ("board", "chain_link") and DISTRICT_FRONT_FENCE.get(district_of(l.get("block"))) and not (fl and seg.distance(Point(fl[0], fl[1])) < 1.0):
+                # The district's own front fence: chain link along the company row, a hedge east of Court.
+                fk = DISTRICT_FRONT_FENCE[district_of(l.get("block"))]
+                gaps = [Point(world(dx, 0, fl[0], fl[1], fl[2])) for dx in (main.get("doors") or [0])] if (fl and main) else []
+                cut = unary_union([seg.interpolate(seg.project(g)).buffer(0.75) for g in gaps if seg.distance(g) < 9]) if gaps else None
+                d_ = seg.difference(cut) if cut is not None and not cut.is_empty else seg
+                for q in ([d_] if d_.geom_type == "LineString" else list(getattr(d_, "geoms", []))):
+                    if q.geom_type == "LineString" and q.length > 0.7 and not any(t.contains(q.interpolate(0.5, normalized=True)) for t in terraced.values()):
+                        (qa, qb) = q.coords[0], q.coords[-1]
+                        out["fences"].append({"kind": fk, "a": [r2(qa[0]), r2(qa[1])], "b": [r2(qb[0]), r2(qb[1])], "height": LOW_IN_FRONT[fk],
+                                              "upkeep": l.get("upkeep", 0.5), "lot": l["id"]})
+                continue
             if on_street:
                 if kind not in LOW_IN_FRONT:
                     continue
@@ -1284,6 +1313,13 @@ def build(plan, block_ids):
             keep_front[fl_] = keep_front.get(fl_, 0) + 1
             if keep_front[fl_] > HANDS[fl_]["front_trees"]:
                 continue
+        why = t.get("why") or ""
+        if "lot line" in why or "hedge" in why or "came after" in why:
+            # Volunteers along an old line come up where the seed fell, not on a spacing (evaluations Q and R: rows).
+            jr = rng_for("tree_jitter", round(x, 1), round(z, 1))
+            if jr.random() < 0.3:
+                continue
+            x, z = x + jr.uniform(-1.6, 1.6), z + jr.uniform(-1.6, 1.6)
         if area.contains(Point(x, z)):
             # A trunk does not grow up through a fence: keep it a little off the lot line, on its own side.
             q = nearest_points(lines, Point(x, z))[0]
@@ -1292,6 +1328,10 @@ def build(plan, block_ids):
             if 0.01 < dd < clear:
                 x, z = q.x + (x - q.x) / dd * clear, q.y + (z - q.y) / dd * clear
             tr = {"x": r2(x), "z": r2(z), "kind": t["kind"], "size": t["size"]}
+            # How long it has been growing, where the plan says: the game sizes it by its years, not as a grown tree.
+            m_age = re.search(r"(\d+) years", why)
+            if m_age:
+                tr["age"] = int(m_age.group(1))
             if t.get("lean"):
                 tr["lean"], tr["leanTo"] = t["lean"], t["lean_to"]
             out["trees"].append(tr)
@@ -1507,16 +1547,34 @@ def plant_woods(plan, out):
             north_hill = aid == "south_hill"            # faces north, onto the town: hemlock and spruce on it
             # Depth into the woods, from its edges that face open ground (not the edges out past the fog).
             rim = polys[aid].exterior.intersection(reach.buffer(-8))
-            step = 5.5
-            z = z0
-            while z < z1:
-                x = x0 + rng.uniform(0, step)
-                while x < x1:
-                    px, pz = x + rng.uniform(-2.2, 2.2), z + rng.uniform(-2.2, 2.2)
+            # Clumps with clearings between, not a grid (evaluations Q and R: the woods were an even field of one tree):
+            # a clump centre every 16 m or so, jittered, a quarter of them left as clearings, each clump 3 to 14 trees of
+            # mixed age within 4 to 10 m, the odd lone tree between.
+            step = 16.0
+            spots = []
+            zc = z0
+            while zc < z1:
+                xc = x0 + rng.uniform(0, step)
+                while xc < x1:
+                    cx_, cz_ = xc + rng.uniform(-7, 7), zc + rng.uniform(-7, 7)
+                    roll = rng.random()
+                    if roll < 0.25:
+                        pass                                    # a clearing
+                    elif roll < 0.35:
+                        spots.append((cx_, cz_))                 # a lone tree
+                    else:
+                        n_ = rng.randint(3, 14); rad = rng.uniform(4, 10)
+                        for _ in range(n_):
+                            a_ = rng.uniform(0, 2 * math.pi); q_ = rad * math.sqrt(rng.random())
+                            spots.append((cx_ + math.cos(a_) * q_, cz_ + math.sin(a_) * q_))
+                    xc += step * rng.uniform(0.8, 1.25)
+                zc += step * rng.uniform(0.85, 1.15)
+            for px, pz in spots:
+                if True:
                     pt = Point(px, pz)
                     if P.contains(pt):
                         d = pt.distance(rim) if not rim.is_empty else pt.distance(town)
-                        keep = 1.0 if d < 30 else 0.5 if d < 80 else 0.22 if d < 200 else 0.0
+                        keep = 1.0 if d < 30 else 0.55 if d < 80 else 0.25 if d < 200 else 0.0
                         if rng.random() < keep:
                             # A few hemlocks among the bare hardwoods; a wall of them read as flat grey cones in the fog
                             # (evaluations O and P), so the hill is mostly the twig-card woods.
@@ -1526,11 +1584,9 @@ def plant_woods(plan, out):
                                 kind = rng.choice(["sumac", "box_elder", "bramble", "ailanthus"])   # brush at the edge
                             else:
                                 kind = rng.choice(["oak", "maple", "birch", "black_locust", "ash", "beech", "wild_cherry", "poplar", "sugar_maple"])
-                            size = "small" if kind in ("sumac", "bramble") else rng.choice(["big", "big", "medium"])
+                            size = "small" if kind in ("sumac", "bramble") else rng.choice(["big", "medium", "medium", "small"])
                             out["trees"].append({"x": r2(px), "z": r2(pz), "kind": kind, "size": size, "woods": True})
                             planted += 1
-                    x += step * rng.uniform(0.8, 1.25)
-                z += step * rng.uniform(0.85, 1.15)
         elif a["kind"] in ("field", "meadow"):
             # Hedgerows on the field lines, with gaps where a gate or a lane went through.
             rng = rng_for("hedgerow", aid)
@@ -1550,8 +1606,29 @@ def plant_woods(plan, out):
     # A farm fence where a field meets a road: wire on wooden posts, 4.5 m back from the kerb, with a field gate.
     farm_fences = 0
     road_band = unary_union([walk_full, road]).buffer(4.5)
+    # The south edge is not the east edge (shortfall evaluations Q and R: the same wire fence ended both): the south
+    # meadow by Furnace Street has no farm fence but the ditch of Tanner Run, grown up in alders and willows along the
+    # road band, with the old branch embankment behind; the east keeps the farm wire and the ploughing.
+    alders = 0
     for a in areas:
-        if a["kind"] not in ("field", "meadow"):
+        if a["kind"] != "meadow":
+            continue
+        rng = rng_for("alder_ditch", a["id"])
+        line = road_band.exterior.intersection(polys[a["id"]].buffer(-1.5)).intersection(reach)
+        for g in getattr(line, "geoms", [line]):
+            if g.is_empty or g.geom_type != "LineString" or g.length < 12:
+                continue
+            u = rng.uniform(0, 3)
+            while u < g.length:
+                if rng.random() < 0.85:
+                    p = g.interpolate(u)
+                    out["trees"].append({"x": r2(p.x + rng.uniform(-1.5, 1.5)), "z": r2(p.y + rng.uniform(-1.5, 1.5)), "kind": rng.choice(["alder", "willow", "alder", "box_elder"]),
+                                         "size": rng.choice(["small", "medium", "small"]), "woods": True})
+                    alders += 1
+                u += rng.uniform(2.5, 5.5) if rng.random() < 0.85 else rng.uniform(10, 16)
+    print("  alders and willows along the south ditch: %d" % alders)
+    for a in areas:
+        if a["kind"] != "field":
             continue
         rng = rng_for("farm_fence", a["id"])
         line = road_band.exterior.intersection(polys[a["id"]].buffer(-0.5)).intersection(reach)
@@ -1603,9 +1680,15 @@ def fill_big_yards(out):
             c = maximum_inscribed_circle(free)
             (cx, cz), (ex, ez) = c.coords[0], c.coords[1]
             r = math.hypot(ex - cx, ez - cz)
-            if 2 * r <= 11.0:
+            if 2 * r <= 9.6:
                 break
-            if l["buildings"]:
+            if l["buildings"] and rng.random() < 0.35:
+                # A big lawn somebody keeps: a hedge across it, or the vegetable garden, before another shed.
+                k, w, d = rng.choice([("grape_arbor", 2.6, 3.6), ("vegetable_garden", 4.2, 5.5), ("flower_bed", 1.4, 4.0)])
+                l["items"].append({"kind": k, "x": r2(cx), "z": r2(cz), "w": w, "d": d, "yaw": r2(yaw0 + 90 + rng.uniform(-6, 6))})
+                occ.append(Point(cx, cz).buffer(max(w, d) / 2 + 0.6))
+                added[0] += 1
+            elif l["buildings"]:
                 k, w, d = house_kinds[rng.randrange(len(house_kinds))]
                 l["items"].append({"kind": k, "x": r2(cx), "z": r2(cz), "w": w, "d": d, "yaw": r2(yaw0 + rng.uniform(-6, 6))})
                 occ.append(Point(cx, cz).buffer(max(w, d) / 2 + 0.6))
@@ -1616,11 +1699,14 @@ def fill_big_yards(out):
                     occ.append(Point(tx, tz).buffer(2.5))
                 added[0] += 1
             else:
-                for j in range(rng.randint(2, 4)):
-                    a = rng.uniform(0, 2 * math.pi); q = rng.uniform(0, min(r * 0.5, 3.5))
+                # An empty lot: what the house left (a rubble heap, dumped things) and a volunteer clump by it.
+                k, w, d = rng.choice([("rubble", 2.8, 3.6), ("junk", 1.4, 2.4), ("rubble", 2.0, 3.0), ("tyres", 1.0, 1.0)])
+                l["items"].append({"kind": k, "x": r2(cx), "z": r2(cz), "w": w, "d": d, "yaw": r2(rng.uniform(0, 180))})
+                for j in range(rng.randint(1, 3)):
+                    a = rng.uniform(0, 2 * math.pi); q = rng.uniform(2.0, min(r * 0.6, 4.0))
                     tx, tz = cx + math.cos(a) * q, cz + math.sin(a) * q
-                    out["trees"].append({"x": r2(tx), "z": r2(tz), "kind": rng.choice(wild), "size": rng.choice(["small", "medium"])})
-                occ.append(Point(cx, cz).buffer(min(r, 5.0)))
+                    out["trees"].append({"x": r2(tx), "z": r2(tz), "kind": rng.choice(wild), "size": "small", "age": rng.randint(4, 15)})
+                occ.append(Point(cx, cz).buffer(min(r, 4.0)))
                 added[1] += 1
     print("  deep yards filled: %d household things with a yard tree, %d volunteer clumps on empty lots" % tuple(added))
 
@@ -1825,6 +1911,59 @@ def dress_alleys(plan, out):
                     added["alley"] += 1
             u += step
 
+    # The four core alleys each with its own thing (shortfall evaluations Q and R: the same picture four times):
+    # Lamplight Alley the diner's grease and crate yard, Kessler Alley the hardware's loading dock with the delivery
+    # truck at it, Cherry Alley a walled yard with its gate, Plum Alley a row of garages down one side.
+    OWN_THING = {
+        "lamplight_alley": [("grease_drum", 0.38, 1, 0.7, 0.7, 0.45), ("grease_drum", 0.40, 1, 0.7, 0.7, 0.45), ("crates", 0.43, 1, 1.0, 1.2, 0.6),
+                            ("crates", 0.45, 1, 1.0, 1.2, 0.6), ("kegs", 0.47, 1, 1.0, 1.4, 0.6), ("pallets", 0.36, 1, 1.0, 1.2, 0.6)],
+        "kessler_alley": [("loading_dock", 0.55, -1, 1.2, 6.0, 0.6), ("box_truck", 0.55, -1, 2.4, 6.8, 2.1), ("lumber_rack", 0.42, -1, 1.0, 4.0, 0.55),
+                          ("pallets", 0.66, -1, 1.0, 1.2, 0.6)],
+    }
+    for a in out["alleys"]:
+        L = LineString(a["points"])
+        for kind, f_, side, w, dd, inset in OWN_THING.get(a["id"], []):
+            u = f_ * L.length
+            p, p2 = L.interpolate(u), L.interpolate(min(L.length, u + 0.5))
+            p1 = L.interpolate(max(0.0, u - 0.5))
+            tx, tz = p2.x - p1.x, p2.y - p1.y
+            n = math.hypot(tx, tz) or 1.0
+            tx, tz = tx / n, tz / n
+            nx, nz = -tz * side, tx * side
+            off = a["width"] / 2 - inset
+            cx, cz = p.x + nx * off, p.y + nz * off
+            g = _box(cx, cz, w, dd, heading(tx, tz))
+            if routes_u.contains(Point(cx, cz)) or gates.contains(Point(cx, cz)):
+                continue
+            a["things"].append({"kind": kind, "x": r2(cx), "z": r2(cz), "w": w, "d": dd, "yaw": r2(heading(tx, tz)), "side": side})
+            added["alley"] += 1
+    # Cherry Alley: the north side's back fences are one brick wall now, a yard walled in, with its gate.
+    cherry = next((a for a in out["alleys"] if a["id"] == "cherry_alley"), None)
+    if cherry:
+        cl = LineString(cherry["points"]).buffer(cherry["width"] / 2 + 0.6)
+        walled = 0
+        for f in out["fences"]:
+            if f["kind"] in ("board", "broken_board", "chain_link", "picket") and cl.contains(Point(f["a"])) and cl.contains(Point(f["b"])) and (f["a"][1] + f["b"][1]) / 2 > cherry["points"][0][1]:
+                f["kind"], f["height"] = "brick_wall", 2.0
+                walled += 1
+        print("  cherry alley: %d back fence pieces walled in brick" % walled)
+    # Plum Alley: a garage on every south-side lot that has room for one, doors on the alley.
+    plum = next((a for a in out["alleys"] if a["id"] == "plum_alley"), None)
+    if plum:
+        for l in out["lots"]:
+            if l["kind"] == "named" or l.get("back_route") or not l["buildings"] or any(it["kind"] in ("garage", "carriage_house") for it in l["items"]):
+                continue
+            P = Polygon(l["outline"]).buffer(0)
+            if P.centroid.y > plum["points"][0][1] or P.distance(LineString(plum["points"])) > plum["width"] / 2 + 0.6:
+                continue
+            q = nearest_points(P.exterior, LineString(plum["points"]))[0]
+            gx, gz = q.x, q.y - 3.3
+            g = _box(gx, gz, 3.4, 6.0, 0)
+            solid = [_bpoly(b).buffer(0.6) for b in l["buildings"]]
+            if P.buffer(-0.2).contains(g) and not any(g.intersects(s) for s in solid):
+                l["items"].append({"kind": "garage", "x": r2(gx), "z": r2(gz), "w": 3.4, "d": 6.0, "yaw": 0.0, "door": "alley", "why": "plum_alley garage row"})
+                added["lot"] += 1
+
     # The yards along the company lanes, the court alleys and the rail lanes: what each household keeps at the back.
     lot_things = {"company": [("coal_bin", 1.6, 2.0, 0.55), ("washline", 0.3, 7.0, 0.5)],
                   "court": [("garage", 3.4, 6.0, 0.8)],
@@ -1899,6 +2038,74 @@ def dress_alleys(plan, out):
                     out["fences"] = kept
                 break
     print("  alleys: %d yards stepped back off the line, %d things along the alleys, %d things in the yards behind them" % (stepped, added["alley"], added["lot"]))
+
+
+LOSS_BLOCKS = ("east_", "flats_", "orchard_", "core_", "pilot", "library_block", "laurel_")
+
+
+def show_losses(plan, out):
+    """The emptied lots read as lost houses from the street (shortfall evaluations Q and R: they read as parkland).
+    On every vacant lot in the house blocks: the front steps left standing near the sidewalk with a stub of walk up to
+    them, the foundation's lip in pale block behind with the rubble of the house in it, a lone gatepost at the front
+    corner, a lilac by where the porch was. What the plan already lists (steps, cellar hole, chimney base) is kept and
+    counts. Nothing tall but the one lilac is left between the sidewalk and the steps."""
+    lines = [LineString(s["points"]) for s in plan["streets"] if len(s.get("points") or []) > 1]
+    streets_u = unary_union(lines)
+    added = 0
+    for l in out["lots"]:
+        if not l.get("vacant") or l["buildings"] or not str(l.get("id", "")).startswith("lot_"):
+            continue
+        blk = next((b["id"] for b in out["blocks"] if Polygon(l["outline"]).buffer(0).within(box(*b["rect"]).buffer(1.0))), "")
+        if not blk.startswith(LOSS_BLOCKS):
+            continue
+        P = Polygon(l["outline"]).buffer(0)
+        if P.area < 60:
+            continue
+        rng = rng_for("losses", l["id"])
+        q_edge, q_street = nearest_points(P.exterior, streets_u)
+        if q_edge.distance(q_street) > 14:
+            continue                                         # a lot off the street (behind another): nothing faces the walk
+        nx, nz = q_edge.x - q_street.x, q_edge.y - q_street.y
+        n = math.hypot(nx, nz) or 1.0
+        nx, nz = nx / n, nz / n                              # from the street into the lot
+        # Slide along the front to the middle of the lot's frontage.
+        front = P.exterior.intersection(Point(q_edge.x, q_edge.y).buffer(30)).intersection(streets_u.buffer(q_edge.distance(q_street) + 1.5))
+        if not front.is_empty:
+            c_ = front.centroid
+            q_edge = Point(c_.x, c_.y)
+        face = heading(-nx, -nz)                             # the steps face the street
+        have = {it["kind"] for it in l["items"]}
+        sx, sz = q_edge.x + nx * 2.6, q_edge.y + nz * 2.6
+        if not P.buffer(-0.5).contains(Point(sx, sz)):
+            continue
+        if not ({"front_steps", "chimney_base", "cellar_hole"} & have) or True:
+            l["items"].append({"kind": "front_steps", "x": r2(sx), "z": r2(sz), "w": 1.4, "d": 1.2, "yaw": r2(face), "why": "steps to a house that is gone"})
+        # The stub of walk from the sidewalk to them.
+        walk = LineString([(q_edge.x - nx * 0.2, q_edge.y - nz * 0.2), (sx - nx * 0.5, sz - nz * 0.5)]).buffer(0.55, cap_style=2).intersection(P)
+        t = triangles(walk) if not walk.is_empty else []
+        if t:
+            l["ground"].append({"kind": "concrete_walk", "mat": "concrete", "layer": 4, "tris": t})
+        # The foundation behind the steps, with the house in it as rubble.
+        fw, fd = rng.uniform(6.5, 8.0), rng.uniform(7.5, 9.5)
+        fcx, fcz = sx + nx * (0.6 + fd / 2), sz + nz * (0.6 + fd / 2)
+        foot = _box(fcx, fcz, fw, fd, face)
+        if P.buffer(-0.4).contains(foot):
+            l["items"].append({"kind": "foundation_lip", "x": r2(fcx), "z": r2(fcz), "w": r2(fw), "d": r2(fd), "yaw": r2(face), "why": "the foundation of the house"})
+            l["items"].append({"kind": "rubble", "x": r2(fcx + rng.uniform(-1.5, 1.5)), "z": r2(fcz + rng.uniform(-1.5, 1.5)), "w": 2.8, "d": 3.6, "yaw": r2(rng.uniform(0, 180))})
+            # Trees out of the old house: what stands there now grew up since, so only scrub at its edge.
+            out["trees"][:] = [tr for tr in out["trees"] if tr.get("woods") or not foot.buffer(0.5).contains(Point(tr["x"], tr["z"]))]
+        # A lone gatepost at the front corner, a lilac where the porch was.
+        gx, gz = q_edge.x + nx * 0.4 + nz * rng.choice([-1, 1]) * rng.uniform(3.0, 5.0), q_edge.y + nz * 0.4 - nx * rng.choice([-1, 1]) * rng.uniform(3.0, 5.0)
+        if P.contains(Point(gx, gz)):
+            l["items"].append({"kind": "gatepost", "x": r2(gx), "z": r2(gz), "w": 0.4, "d": 0.4, "yaw": r2(face)})
+        lx_, lz_ = sx + nz * rng.uniform(2.0, 3.5), sz - nx * rng.uniform(2.0, 3.5)
+        if P.contains(Point(lx_, lz_)):
+            out["trees"].append({"x": r2(lx_), "z": r2(lz_), "kind": "lilac", "size": "scrub"})
+        # Clear the view from the walk to the steps: no tree between them but the lilac.
+        clear = LineString([(q_edge.x - nx * 2, q_edge.y - nz * 2), (sx, sz)]).buffer(2.5)
+        out["trees"][:] = [tr for tr in out["trees"] if tr.get("woods") or tr.get("kind") == "lilac" or not clear.contains(Point(tr["x"], tr["z"]))]
+        added += 1
+    print("  losses shown on %d emptied lots: steps, walk, foundation lip and rubble, gatepost, lilac" % added)
 
 
 def tidy_scrub(out):
@@ -1979,6 +2186,13 @@ SCHOOLYARD_DRESS = [
     ("bike_rack", 0.44, 0.70, 90, 0.8, 3.2), ("bench", 0.66, 0.46, 0, 0.6, 1.8), ("bench", 0.33, 0.62, 180, 0.6, 1.8),
     ("bench", 0.95, 0.45, 270, 0.6, 1.8), ("drinking_fountain", 0.56, 0.70, 180, 0.6, 0.6), ("flagpole", 0.50, 0.74, 0, 0.5, 0.5),
     ("backstop", 0.10, 0.86, 135, 0.4, 7.0), ("portable", 0.86, 0.36, 0, 3.2, 9.0), ("hoop_post", 0.20, 0.52, 90, 1.2, 1.2),
+    # Scaled to the yard (shortfall evaluations Q and R: still a bare sheet): a full ball court in fresh paint across the
+    # south half where the street sees it, with a hoop at each end; the staff's cars nose-in by the building; the
+    # kitchen's dumpster; concrete planters by the doors; the kindergarten corner fenced off in chain link.
+    ("paint_court", 0.50, 0.21, 90, 13.0, 25.0), ("hoop_post", 0.24, 0.21, 90, 1.2, 1.2), ("hoop_post", 0.76, 0.21, 270, 1.2, 1.2),
+    ("car", 0.74, 0.86, 0, 1.8, 4.6), ("car", 0.79, 0.86, 0, 1.8, 4.6), ("car", 0.89, 0.86, 0, 1.8, 4.6), ("car", 0.94, 0.86, 0, 1.8, 4.6),
+    ("dumpster", 0.66, 0.95, 90, 1.9, 3.2), ("planter", 0.42, 0.93, 0, 1.0, 2.4), ("planter", 0.58, 0.93, 0, 1.0, 2.4),
+    ("fence_run", 0.16, 0.70, 90, 1.2, 16.0), ("fence_run", 0.31, 0.62, 0, 1.2, 9.0), ("bench", 0.10, 0.78, 0, 0.6, 1.8),
 ]
 # The papermill's forecourt: the asphalt between the mill's buildings and Depot Road, where Mill Street ends at the
 # gate. Placed in the world (x, z), round the shift's own corners: the bays by the machine hall where the day shift
@@ -1987,10 +2201,16 @@ FORECOURT_DRESS = [
     ("paint_bays", -316.0, -104.0, 0, 5.2, 30.0), ("wheel_stops", -316.0, -104.0, 0, 5.2, 30.0),
     ("paint_bays", -316.0, -62.0, 0, 5.2, 22.0), ("wheel_stops", -316.0, -62.0, 0, 5.2, 22.0),
     ("time_clock", -325.0, -84.0, 90, 2.4, 3.2), ("pallets", -318.5, -121.5, 15, 1.0, 1.2), ("pallets", -317.0, -123.2, 80, 1.0, 1.2),
-    ("pallets", -315.2, -121.0, 40, 1.0, 1.2), ("pallets", -318.8, -119.0, 5, 1.0, 1.2), ("forklift", -314.5, -116.5, 120, 1.2, 2.6),
+    ("pallets", -315.2, -121.0, 40, 1.0, 1.2), ("pallets", -318.8, -119.0, 5, 1.0, 1.2), ("forklift", -311.0, -95.0, 120, 1.2, 2.6),
     ("puddle", -309.0, -114.0, 20, 3.0, 5.0), ("puddle", -300.0, -95.0, 70, 2.0, 3.5), ("puddle", -312.0, -80.0, 0, 1.6, 2.4),
     ("puddle", -296.0, -128.0, 40, 2.2, 4.0), ("guard_hut", -322.0, 4.5, 180, 2.4, 2.8), ("barrier_arm", -321.0, -16.0, 0, 0.4, 5.0),
-    ("drums", -326.0, -110.0, 0, 1.4, 1.4), ("light_mast", -306.0, -88.0, 0, 0.5, 0.5),
+    ("drums", -326.0, -110.0, 0, 1.4, 1.4), ("light_mast", -309.0, -98.0, 0, 0.5, 0.5),
+    # The rest of a works' forecourt at the scale of it (shortfall evaluations Q and R): the shift's cars in the bays, a
+    # box truck backed to the hall's dock, stacked stock (pallets, pipe on a rack, drums), a second light mast by the gate.
+    ("car", -316.0, -114.0, 90, 1.8, 4.6), ("car", -316.0, -108.8, 90, 1.8, 4.6), ("car", -316.0, -98.4, 90, 1.8, 4.6),
+    ("car", -316.0, -70.0, 90, 1.8, 4.6), ("car", -316.0, -59.6, 90, 1.8, 4.6), ("box_truck", -322.5, -146.0, 0, 2.4, 6.8),
+    ("pallets", -314.0, -128.0, 10, 1.0, 1.2), ("pallets", -312.6, -128.4, 80, 1.0, 1.2), ("pipe_rack", -309.0, -132.0, 0, 1.2, 5.0),
+    ("drums", -306.0, -128.0, 30, 1.4, 1.4), ("light_mast", -316.0, -24.0, 0, 0.5, 0.5),
 ]
 
 
@@ -2017,6 +2237,14 @@ def dress_areas(plan, out):
             skipped.append(kind)
             continue
         out["area_dress"].append({"area": "papermill", "kind": kind, "x": x, "z": z, "yaw": yaw, "w": w, "d": d})
+    # The mill's weir across the river below the mill, where the race was taken off (shortfall evaluations Q and R: the
+    # river, the reason for the town, was in no picture): a straight concrete sill bank to bank.
+    river = next((Polygon(a["outline"]).buffer(0) for a in layout["areas"] if a.get("id") == "river" and a.get("outline")), None)
+    if river is not None:
+        cut_ = river.intersection(LineString([(-520, -48), (-360, -48)]))
+        if not cut_.is_empty:
+            (ax, az), (bx, bz) = cut_.coords[0], cut_.coords[-1]
+            out["area_dress"].append({"area": "river", "kind": "weir", "x": r2((ax + bx) / 2), "z": r2((az + bz) / 2), "yaw": 90.0, "w": 1.4, "d": r2(abs(bx - ax) + 2.0)})
     print("  area dressing: %d things (%s left out, on a street or outside the mill)" % (len(out["area_dress"]), ", ".join(skipped) or "none"))
 
 
@@ -2038,6 +2266,7 @@ def main():
     plant_street_trees(plan, out)
     tidy_fences(plan, out)
     dress_alleys(plan, out)
+    show_losses(plan, out)
     tidy_scrub(out)
     layout = json.loads(LAYOUT.read_text())
     if layout.get("streets_from_lots"):

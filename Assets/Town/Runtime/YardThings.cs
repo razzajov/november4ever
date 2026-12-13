@@ -159,11 +159,30 @@ namespace NovemberForever.Town
                 case "above_ground_pool": mb.Prism("sheet_blue", Vector3.zero, Mathf.Min(hw, hd), 1.2f, 12); mb.Prism("tarp_brown", V(0, 1.15f, 0), Mathf.Min(hw, hd) * 0.98f, 0.06f, 12); size.y = 1.2f; return true;
                 case "flagpole": mb.Prism("steel", Vector3.zero, 0.05f, 6f, 6, 0.03f); mb.QuadFacing("sign_red", V(0.03f, 5.0f, 0), V(1.0f, 4.7f, 0.1f), V(1.0f, 5.3f, 0.1f), V(0.03f, 5.9f, 0), Vector3.forward); mb.QuadFacing("sign_red", V(0.03f, 5.0f, 0), V(1.0f, 4.7f, 0.1f), V(1.0f, 5.3f, 0.1f), V(0.03f, 5.9f, 0), Vector3.back); return true;
                 case "beehives": for (int i = 0; i < 3; i++) { mb.BoxAt("trim", (i - 1) * 0.75f, 0.2f, 0, 0.5f, 0.6f + (i % 2) * 0.25f, 0.42f); mb.BoxAt("metal", (i - 1) * 0.75f, 0.8f + (i % 2) * 0.25f, 0, 0.56f, 0.04f, 0.48f); } return true;
-                case "gate": case "lone_gate": case "gatepost": mb.Beam("steel", V(-hw, 0, 0), V(-hw, 1.6f, 0), 0.08f); mb.Beam("steel", V(hw, 0, 0), V(hw, 1.6f, 0), 0.08f); return true;
+                case "gatepost":
+                    // The one post left of a front gate, in pale concrete with its cap and a rusted hinge pin: it reads from the street.
+                    mb.Box("concrete_pale", V(-0.17f, 0, -0.17f), V(0.17f, 1.35f, 0.17f)); mb.Box("concrete_pale", V(-0.22f, 1.35f, -0.22f), V(0.22f, 1.45f, 0.22f)); mb.Beam("rust", V(0.17f, 0.4f, 0), V(0.3f, 0.4f, 0), 0.03f); mb.Beam("rust", V(0.17f, 1.0f, 0), V(0.3f, 1.0f, 0), 0.03f); size = V(0.35f, 1.45f, 0.35f); return true;
+                case "gate": case "lone_gate": mb.Beam("steel", V(-hw, 0, 0), V(-hw, 1.6f, 0), 0.08f); mb.Beam("steel", V(hw, 0, 0), V(hw, 1.6f, 0), 0.08f); return true;
                 case "fire_ring": for (int i = 0; i < 8; i++) { float a = i * 0.785f; mb.BoxAt("stone", Mathf.Cos(a) * 0.55f, 0, Mathf.Sin(a) * 0.55f, 0.3f, 0.2f, 0.25f); } mb.Prism("plain_dark", Vector3.zero, 0.42f, 0.04f, 8); return true;
                 case "hay_bale": mb.Prism("straw", Vector3.zero, 0.75f, 1.2f, 10); size = V(1.5f, 1.2f, 1.5f); return true;
                 case "survey_stake": mb.Beam("wood", Vector3.zero, V(0.03f, 0.7f, 0), 0.04f); mb.Box("sign_orange", V(-0.01f, 0.5f, -0.06f), V(0.05f, 0.62f, 0.06f)); return true;
-                case "front_steps": case "carriage_step": for (int i = 0; i < 3; i++) mb.Box("concrete", V(-hw, 0, -hd + i * d / 3f), V(hw, 0.6f - i * 0.2f, -hd + (i + 1) * d / 3f)); size.y = 0.6f; return true;
+                case "front_steps": case "carriage_step":
+                    // Steps to a house that is gone: three treads in pale concrete up to nothing, the pipe rail still in them.
+                    for (int i = 0; i < 3; i++) mb.Box("concrete_pale", V(-hw, 0, -hd + i * d / 3f), V(hw, 0.66f - i * 0.22f, -hd + (i + 1) * d / 3f));
+                    if (it.Kind == "front_steps") foreach (float x in new[] { -hw + 0.05f, hw - 0.05f }) { mb.Beam("steel_dull", V(x, 0.66f, -hd + 0.05f), V(x, 1.5f, -hd + 0.05f), 0.04f); mb.Beam("steel_dull", V(x, 1.5f, -hd + 0.05f), V(x, 0.95f, hd), 0.04f); mb.Beam("steel_dull", V(x, 0.95f, hd), V(x, 0.2f, hd), 0.04f); }
+                    size.y = 0.66f; return true;
+                case "foundation_lip":
+                    {
+                        // Where the house stood: its foundation wall broken off a hand above the grass, pale block lighter
+                        // than the ground, gone in one place where the cellar was filled from.
+                        float lip = F(r, 0.3f, 0.45f), th = 0.25f;
+                        mb.Box("block_pale", V(-hw, -0.1f, -hd), V(hw, lip, -hd + th));
+                        mb.Box("block_pale", V(-hw, -0.1f, -hd + th), V(-hw + th, lip * F(r, 0.7f, 1f), hd - th));
+                        mb.Box("block_pale", V(hw - th, -0.1f, -hd + th), V(hw, lip, hd * 0.2f));
+                        mb.Box("block_pale", V(-hw, -0.1f, hd - th), V(hw * 0.3f, lip * F(r, 0.6f, 1f), hd));
+                        mb.QuadFacing("dirt", V(-hw + th, 0.02f, -hd + th), V(hw - th, 0.02f, -hd + th), V(hw - th, 0.02f, hd - th), V(-hw + th, 0.02f, hd - th), Vector3.up);
+                        size.y = 0f; return true;
+                    }
                 case "chimney_base": mb.Box("brick_red", V(-hw, 0, -hd), V(hw, F(r, 0.8f, 1.8f), hd)); size.y = 1f; return true;
                 case "charred_timbers": for (int i = 0; i < 6; i++) mb.Beam("plain_dark", V(F(r, -hw, hw), 0.05f, F(r, -hd, hd)), V(F(r, -hw, hw), F(r, 0.05f, 0.9f), F(r, -hd, hd)), 0.14f); return true;
                 case "cellar_hole": mb.Box("block", V(-hw, -0.1f, -hd), V(hw, 0.25f, -hd + 0.25f)); mb.Box("block", V(-hw, -0.1f, hd - 0.25f), V(hw, 0.25f, hd)); mb.Box("block", V(-hw, -0.1f, -hd), V(-hw + 0.25f, 0.25f, hd)); mb.Box("block", V(hw - 0.25f, -0.1f, -hd), V(hw, 0.25f, hd)); mb.QuadFacing("plain_dark", V(-hw + 0.25f, 0.03f, -hd + 0.25f), V(-hw + 0.25f, 0.03f, hd - 0.25f), V(hw - 0.25f, 0.03f, hd - 0.25f), V(hw - 0.25f, 0.03f, -hd + 0.25f), Vector3.up); return true;
@@ -727,17 +746,60 @@ namespace NovemberForever.Town
             return top;
         }
 
+        /// <summary>
+        /// A 14-foot aluminium fishing boat on its trailer (shortfall evaluations Q and R: the generated one was a shattered
+        /// mass): a V hull with flared sides, a bow deck and three bench seats, a dull band along the gunwale, the outboard
+        /// tilted up on the transom, a half-pulled tarp; under it a galvanised A-frame trailer on one axle with the winch post
+        /// and a jack at the hitch. Long along z, the bow at +z.
+        /// </summary>
         static float Boat(MeshBuilder mb, System.Random r, float hw, float hd)
         {
-            hw = Mathf.Min(hw, 0.9f);
-            mb.Box("rust", V(-hw * 0.8f, 0.45f, -hd * 0.8f), V(hw * 0.8f, 0.55f, hd * 0.7f));
-            Wheels(mb, hw, -hd * 0.3f, 0.3f);
-            mb.Beam("rust", V(0, 0.5f, hd * 0.7f), V(0, 0.4f, hd), 0.07f);
-            mb.Box("plastic_white", V(-hw, 0.55f, -hd * 0.85f), V(hw, 1.15f, hd * 0.35f));
-            mb.QuadFacing("plastic_white", V(-hw, 0.55f, hd * 0.35f), V(0, 0.75f, hd * 0.8f), V(0, 1.2f, hd * 0.8f), V(-hw, 1.15f, hd * 0.35f), V(-1, 0, 1));
-            mb.QuadFacing("plastic_white", V(hw, 0.55f, hd * 0.35f), V(0, 0.75f, hd * 0.8f), V(0, 1.2f, hd * 0.8f), V(hw, 1.15f, hd * 0.35f), V(1, 0, 1));
-            mb.Box(Chance(r, 0.7f) ? "tarp_blue" : "tarp_brown", V(-hw - 0.03f, 1.15f, -hd * 0.87f), V(hw + 0.03f, 1.22f, hd * 0.4f));
-            return 1.2f;
+            float len = Mathf.Min(hd * 2f, 4.6f), half = len * 0.5f, beam = 0.78f, keel = 0.62f, gun = 1.18f;
+            string hull = Pick(r, "steel_dull", "metal", "steel_dull"), band = Pick(r, "sign_green", "sheet_blue", "car_red", "plain_dark");
+            // Trailer: two rails, cross members, the tongue to the hitch, the axle and wheels, the jack, the winch post.
+            foreach (float x in new[] { -0.55f, 0.55f }) mb.Box("steel_dull", V(x - 0.04f, 0.42f, -half + 0.2f), V(x + 0.04f, 0.5f, half - 0.4f));
+            for (float z = -half + 0.4f; z < half - 0.4f; z += 0.9f) mb.Box("steel_dull", V(-0.58f, 0.42f, z - 0.03f), V(0.58f, 0.47f, z + 0.03f));
+            mb.Beam("steel_dull", V(-0.55f, 0.46f, half - 0.4f), V(0, 0.44f, half + 0.9f), 0.07f);
+            mb.Beam("steel_dull", V(0.55f, 0.46f, half - 0.4f), V(0, 0.44f, half + 0.9f), 0.07f);
+            mb.Box("metal_dark", V(-0.06f, 0.38f, half + 0.85f), V(0.06f, 0.48f, half + 1.05f));
+            mb.Box("steel_dull", V(0.12f, 0, half + 0.6f), V(0.18f, 0.5f, half + 0.66f));
+            mb.Box("steel_dull", V(-0.05f, 0.45f, half - 0.05f), V(0.05f, 1.0f, half + 0.05f));
+            mb.Beam("steel_dull", V(-0.75f, 0.3f, -0.2f), V(0.75f, 0.3f, -0.2f), 0.06f);
+            Wheels(mb, 0.85f, -0.2f, 0.3f);
+            foreach (float x in new[] { -0.85f, 0.85f }) mb.QuadFacing("metal_dark", V(x, 0.62f, -0.75f), V(x, 0.62f, 0.35f), V(x, 0.45f, 0.35f), V(x, 0.45f, -0.75f), V(Mathf.Sign(x), 0, 0));
+            // The hull: a V bottom from the keel to the chines, flared sides to the gunwale, narrowing to the bow.
+            System.Func<float, float> w = z => z < half - 1.4f ? 1f : Mathf.Lerp(1f, 0.08f, (z - (half - 1.4f)) / 1.4f);
+            int n = 6;
+            for (int i = 0; i < n; i++)
+            {
+                float z0 = -half + len * i / n, z1 = -half + len * (i + 1) / n;
+                float k0 = keel + (z0 > half - 1.4f ? (z0 - half + 1.4f) * 0.25f : 0f), k1 = keel + (z1 > half - 1.4f ? (z1 - half + 1.4f) * 0.25f : 0f);
+                foreach (float s in new[] { -1f, 1f })
+                {
+                    var c0 = V(s * beam * 0.8f * w(z0), keel + 0.14f, z0); var c1 = V(s * beam * 0.8f * w(z1), keel + 0.14f, z1);
+                    var g0 = V(s * beam * w(z0), gun, z0); var g1 = V(s * beam * w(z1), gun, z1);
+                    mb.QuadFacing(hull, V(0, k0, z0), V(0, k1, z1), c1, c0, V(s, -1, 0));
+                    mb.QuadFacing(hull, c0, c1, g1, g0, V(s, 0.2f, 0));
+                    mb.QuadFacing(hull, c0 + V(-s * 0.03f, 0.02f, 0), c1 + V(-s * 0.03f, 0.02f, 0), g1 + V(-s * 0.03f, 0, 0), g0 + V(-s * 0.03f, 0, 0), V(-s, 0.2f, 0));   // inside
+                    mb.QuadFacing(band, g0 + V(s * 0.005f, -0.14f, 0), g1 + V(s * 0.005f, -0.14f, 0), g1 + V(s * 0.005f, -0.02f, 0), g0 + V(s * 0.005f, -0.02f, 0), V(s, 0, 0));
+                }
+            }
+            // Floor inside, transom, bow deck, seats.
+            mb.QuadFacing("steel_dull", V(-beam * 0.75f, keel + 0.16f, -half + 0.05f), V(beam * 0.75f, keel + 0.16f, -half + 0.05f), V(beam * 0.3f, keel + 0.3f, half - 0.4f), V(-beam * 0.3f, keel + 0.3f, half - 0.4f), Vector3.up);
+            mb.Box(hull, V(-beam, keel, -half - 0.04f), V(beam, gun, -half));
+            mb.QuadFacing(hull, V(-beam * w(half - 0.9f), gun - 0.02f, half - 0.9f), V(beam * w(half - 0.9f), gun - 0.02f, half - 0.9f), V(0.02f, gun + 0.04f, half), V(-0.02f, gun + 0.04f, half), Vector3.up);
+            foreach (float z in new[] { -half + 0.5f, 0f, half - 1.2f }) mb.Box("wood_grey", V(-beam * w(z) + 0.05f, gun - 0.3f, z - 0.14f), V(beam * w(z) - 0.05f, gun - 0.25f, z + 0.14f));
+            // The outboard, tilted up over the transom.
+            mb.Box("plain_dark", V(-0.18f, gun - 0.05f, -half - 0.45f), V(0.18f, gun + 0.38f, -half - 0.05f));
+            mb.Beam("plain_dark", V(0, gun, -half - 0.3f), V(0, gun - 0.05f, -half - 1.05f), 0.12f, 0.08f);
+            // A tarp over the front half, sagging between the gunwales.
+            if (Chance(r, 0.7f))
+            {
+                string tarp = Chance(r, 0.7f) ? "tarp_blue" : "tarp_brown";
+                mb.QuadFacing(tarp, V(-beam - 0.02f, gun + 0.01f, -0.2f), V(beam + 0.02f, gun + 0.01f, -0.2f), V(beam * 0.4f, gun + 0.02f, half - 0.6f), V(-beam * 0.4f, gun + 0.02f, half - 0.6f), Vector3.up);
+                mb.QuadFacing(tarp, V(-beam - 0.02f, gun + 0.01f, -0.2f), V(beam + 0.02f, gun + 0.01f, -0.2f), V(beam * 0.4f, gun + 0.02f, half - 0.6f), V(-beam * 0.4f, gun + 0.02f, half - 0.6f), Vector3.down);
+            }
+            return gun + 0.3f;
         }
 
         static void Toys(MeshBuilder mb, System.Random r, float hw, float hd)

@@ -472,7 +472,7 @@ namespace NovemberForever.Town
                 Flat(w.P(u, n, v - d * 0.5f), w.P(u + len, n, v + d * 0.5f), "asphalt_patch", 0.006f);
             }
             for (float u = 19f; u < w.L; u += 47f)
-                Chunk(_paintChunks, w.P3(u, n, 0, 0)).Prism("metal_dark", w.P3(u, n, (rng.Next(2) == 0 ? -1 : 1) * 1.6f, 0.002f), 0.42f, 0.008f, 10);
+                Chunk(_paintChunks, w.P3(u, n, 0, 0)).Prism("manhole", w.P3(u, n, (rng.Next(2) == 0 ? -1 : 1) * 1.6f, 0.002f), 0.34f, 0.004f, 16);   // iron grey, round, flush (evaluation Q: a black octagon)
             if (!w.Walk) return;
             for (float u = 12f; u < w.L; u += 38f)
                 foreach (float s in new[] { 1f, -1f })
@@ -1249,6 +1249,19 @@ namespace NovemberForever.Town
             obstacle.size = new Vector3(Mathf.Abs(local.x), Mathf.Abs(local.y), Mathf.Abs(local.z));
         }
 
+        int _leftOffRoad;
+        const bool _lotsOffRoad = true;
+        public static int LastLeftOffRoad;
+
+        readonly List<(GameObject model, Vector2 at)> _carsPlaced = new List<(GameObject, Vector2)>();
+
+        bool NearSameCar(GameObject model, Vector3 pos, float reach)
+        {
+            var p = new Vector2(pos.x, pos.z);
+            foreach (var c in _carsPlaced) if (c.model == model && (c.at - p).sqrMagnitude < reach * reach) return true;
+            return false;
+        }
+
         /// <summary>When set, Prop uses this model instead of picking one of its kind's (a pickup is the pickup car).</summary>
         GameObject _forcePrefab;
 
@@ -1272,6 +1285,13 @@ namespace NovemberForever.Town
         GameObject Prop(string kind, Vector3 pos, float yaw, string color, bool collide)
         {
             if (_measure) return null;
+            // Nothing but a vehicle stands in a carriageway (it still takes its turn at the dice).
+            if (kind != "car" && kind != "bus" && kind != "boxcar" && !OnWheels.Contains(kind) && !_indoorProps && OnRoad(new Vector2(pos.x, pos.z)))
+            {
+                PropBuilder.Build(new MeshBuilder(), kind, _rng, color);
+                _leftOffRoad++;
+                return null;
+            }
             // Nothing solid stands on a back door's way to the alley: a parked car or a dumpster there is left out
             // (it still takes its turn at the dice, so the rest of the town stays put).
             if (collide && !_indoorProps && kind != "pole" && kind != "streetlight" && kind != "hydrant" && OnBackRoute(new Vector2(pos.x, pos.z), kind == "car" ? 3.2f : 2.0f))
@@ -1295,7 +1315,15 @@ namespace NovemberForever.Town
                 marker.localPosition = pos;
                 marker.localRotation = rot;
             }
-            var prefab = _forcePrefab != null ? _forcePrefab : _kit != null ? _kit.Piece(kind, Mathf.RoundToInt(pos.x * 7.3f) * 31 + Mathf.RoundToInt(pos.z * 3.7f)) : null;
+            int pickAt = Mathf.RoundToInt(pos.x * 7.3f) * 31 + Mathf.RoundToInt(pos.z * 3.7f);
+            var prefab = _forcePrefab != null ? _forcePrefab : _kit != null ? _kit.Piece(kind, pickAt) : null;
+            if (_forcePrefab == null && prefab != null && kind == "car")
+            {
+                // No two of the same car within 60 m (evaluation Q: two identical green sedans in one frame): try the
+                // other models in turn until one is not parked near.
+                for (int tries = 1; tries < 7 && NearSameCar(prefab, pos, 60f); tries++) prefab = _kit.Piece(kind, pickAt + tries);
+                _carsPlaced.Add((prefab, new Vector2(pos.x, pos.z)));
+            }
             if (prefab != null)
             {
                 // The hand-built piece still takes its turns at the dice, so swapping in a model never reshuffles the town.

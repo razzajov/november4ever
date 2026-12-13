@@ -351,7 +351,7 @@ namespace NovemberForever.Town
             // the squares numbered with a filled corner square for the king.
             for (int g = 0; g < 2; g++)
             {
-                var c = at(0.13f + g * 0.14f, 0.36f - g * 0.06f);
+                var c = at(0.13f, 0.40f + g * 0.14f);
                 float h = 2.6f;
                 for (int k = -1; k <= 1; k++)
                 {
@@ -360,7 +360,7 @@ namespace NovemberForever.Town
                 }
                 mb.QuadFacing("paint_blue_faded", c + new Vector3(0.1f, 0.0005f, 0.1f), c + new Vector3(h - 0.1f, 0.0005f, 0.1f), c + new Vector3(h - 0.1f, 0.0005f, h - 0.1f), c + new Vector3(0.1f, 0.0005f, h - 0.1f), Vector3.up);
             }
-            var hs = at(0.72f, 0.14f);
+            var hs = at(0.92f, 0.58f);
             float sq = 0.85f;
             int[] row = { 1, 1, 2, 1, 2, 1, 1 };
             for (int i = 0; i < row.Length; i++)
