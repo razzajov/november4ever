@@ -1355,10 +1355,10 @@ namespace NovemberForever.Town
             float w0 = xs + T, w1 = xs + 0.42f, wz0 = zS + 2.2f, wz1 = r.Z1 - 3.0f;
             r.Box("trim_dark", w0, 0, wz0, w1, 2.1f, wz1 - 0.3f);
             r.PanelSide("shelf_grocery", w1 + 0.005f, wz0, wz1 - 0.3f, 0.08f, 2.1f, true, Mathf.Max(1f, Mathf.Round((wz1 - wz0) / 2f)));
-            float f0 = w1, f1 = ka - 1.3f, aisle = (f1 - f0 - 1.4f) / 3f;
-            foreach (float gx in new[] { f0 + aisle + 0.35f, f0 + 2f * aisle + 1.05f })
+            float f0 = w1, f1 = ka - 0.22f, aisle = (f1 - f0 - 1.32f) / 3f;      // three aisles of 1.6 m: the walking agent is 1 m across
+            foreach (float gx in new[] { f0 + aisle + 0.33f, f0 + 2f * aisle + 0.99f })
             {
-                float g0 = wz0, g1 = wz1;
+                float g0 = zS + 2.5f, g1 = r.Z1 - 2.6f;
                 r.Box("metal_dark", gx - 0.33f, 0, g0, gx + 0.33f, 0.12f, g1);
                 r.Box("metal", gx - 0.03f, 0.12f, g0, gx + 0.03f, 1.4f, g1);
                 r.PanelSide("shelf_grocery", gx + 0.3f, g0 + 0.03f, g1 - 0.03f, 0.12f, 1.4f, true, 1f);
@@ -1389,7 +1389,7 @@ namespace NovemberForever.Town
             fholes.Add(new Vector4(dx - DoorWidth * 0.5f - 0.1f, dx + DoorWidth * 0.5f + 0.1f, 0f, ftop));       // the door and any light over it
             AroundHoles(xs + T, r.X1, 0, r.Ceil, fholes, (a0, a1, b0, b1) => r.PanelBack("wall_inside", a0, a1, b0, b1, r.Z1 - 0.012f, (a1 - a0) / 2f, (b1 - b0) / 2f));
             foreach (var w in FrontGlass(r)) if (w.x > xs) Radiator(r, w.x + 0.2f, Mathf.Min(w.y - 0.2f, w.x + 1.2f), r.Z1, -1f);
-            float la = f0 + aisle * 0.5f + (aisle + 0.7f) * 0.5f, lb = (f1 + ka) * 0.5f, ly = r.Ceil - 0.45f;
+            float la = f0 + aisle + 0.33f, lb = f1 - aisle * 0.5f, ly = r.Ceil - 0.45f;
             foreach (float x in new[] { la, lb })
                 foreach (float z in new[] { zS + 2.6f, r.Z1 - 2.0f })
                 {

@@ -18,7 +18,7 @@ The building is 12 m by 10 m, two storeys, on the corner of Garrow and Tanner.
 | Room | Size (inside) | Notes |
 | --- | --- | --- |
 | Shop floor | 9.3 m x 7.0 m | Lino over the old boards, pressed tin ceiling |
-| Stockroom | 9.3 m x 2.3 m | Concrete floor, a cased opening 1.7 m wide at the stair end |
+| Stockroom | 9.3 m x 2.3 m | Concrete floor, a cased opening 1.9 m wide at the stair end |
 | Stair hall | 2.1 m x 9.5 m | Behind a wall. Not built inside yet: the flat is a later job |
 
 The ceiling is the building's ground storey height, with the original pressed tin painted cream.
@@ -29,12 +29,12 @@ The ceiling is the building's ground storey height, with the original pressed ti
 - **Front windows**: two, in the second and fourth bays, the same glass as outside (`FrontGlass`). Sills at 0.7 m.
 - **The Gills' street door**: in the first bay, outside only. It opens to the stair hall, which the shop's wall closes off.
 - **The Gills' inside door**: a panelled door marked PRIVATE in the stair hall's wall, near the front. Sunny and Priya come down by it. It stays shut until the flat is built.
-- **Stockroom**: a cased opening with no door, marked EMPLOYEES ONLY. It is 1.7 m wide because the town's walking agent is 1 m across.
+- **Stockroom**: a cased opening with no door, marked EMPLOYEES ONLY. It is 1.9 m wide because the town's walking agent is 1 m across.
 - **No back door and no back windows**: the plan has none, so deliveries come through the front.
 
 ## How you move through it
 
-In at the shop door. The counter is on the right hand as designed (mirrored if the stair is on the other side), and the last aisle runs straight back from the door to the coolers. There are three aisles between the wall shelving and two low gondolas, with a cross aisle in front of the coolers. The stockroom opening is at the far corner, at the stair end.
+In at the shop door. The counter is on the right hand as designed (mirrored if the stair is on the other side), and the last aisle runs straight back from the door to the coolers. There are three aisles of 1.6 m between the wall shelving and two low gondolas, with a cross aisle of 1.7 m in front of the coolers. The aisles are wider than a real corner shop's because the town's walking agent is 1 m across. The stockroom opening is at the far corner, at the stair end.
 
 Anchors:
 - `bodega`: Sunny behind the counter, facing the shop;
@@ -54,7 +54,7 @@ The game still sends everyone at Sunny's to `bodega`. The others are there for w
 4. The stair hall's wall with the Gills' private door.
 5. The stockroom partition with its cased opening.
 6. The boxed soffit over the coolers.
-7. Wall shelving on the stair wall, and two low gondolas (1.6 m, so Sunny can see over them).
+7. Wall shelving on the stair wall, and two low gondolas (1.4 m, so Sunny can see over them).
 8. The mop sink in the stockroom.
 9. Window sills and a radiator under each front window.
 10. The pressed tin ceiling, with fluorescent strips hung below it on rods.
