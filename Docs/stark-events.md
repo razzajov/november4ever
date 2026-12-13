@@ -30,6 +30,22 @@ The people closest know at once, and so does anyone standing there. Everyone els
 
 Aftermath beats (`after`) run on their own clock: `bring` (someone turns up with food, and feelings move), `blame` (the town settles on someone, fairly or not), `gather` (a funeral or a wake with a place and time, where who came is remembered).
 
+## What is left to see
+
+The event itself is never staged. What it leaves behind is. An outcome lists `marks`, each with a `prop`, where it is (`home`, `place`, `gather` or `town`), how long it lasts (`days`, or `until` back, flags or gather) and an optional `seen` line the player gets the first time they stand there.
+
+| Prop | Where it turns up |
+| --- | --- |
+| `boarded_door` | The burned-out door, with soot above it, until the household moves back. |
+| `flowers` | On the step of someone who died for a week, and on the ramp barrier after a fatal crash. |
+| `wreath` | On the door where the funeral is, on the day. |
+| `tape` | Across the siding after a yard accident, and at the mill gate after the unexplained death. |
+| `glass` | Swept glass and a scrape on the ramp after a crash. |
+| `red_tag` | A meter box with a red tag beside the door after a shutoff. |
+| `power_out` | The whole town: no street lamps, lit windows or room lights until the power is back. |
+
+`StarkEvents.Marks()` works this out from the events each time, so nothing extra is saved. `GameRoot.Aftermath.cs` draws each prop from grey boxes at the place's door or anchor, and `DayNight.PowerOn` turns the lights off. A real model can replace a grey-box prop under the same name later.
+
 ## Goals
 
 Some events ask something of the player, with a deadline. The game checks them. They are met by being somewhere or by a conversation the game validates, never by the model saying so.
@@ -56,6 +72,7 @@ The older checks run with stark events off (`StarkEvents.OffByDefault`), so a wr
 
 ## Not done yet
 
-- Nothing here has been run inside Unity. `LocalActor` hides a local who is away, and that line is unverified.
+- Nothing here has been run inside Unity. `LocalActor` hiding a local who is away, the aftermath props and the power cut are written against the existing town code but have never been seen on screen. Expect to nudge sizes and offsets.
+- The props are grey boxes, not models.
 - The 3D world has no churchyard, hospital or lockup to walk into. Those places are off-map. The funeral is at the church.
 - No goals screen and no deputy conversation UI beyond the ordinary choice the game offers when the player holds something to tell.

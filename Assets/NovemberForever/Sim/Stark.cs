@@ -112,10 +112,51 @@ namespace NovemberForever.Sim
     }
 
     /// <summary>One way a kind of event can turn out.</summary>
+    /// <summary>
+    /// Something left behind where it happened, for a while: boards on a burned door, flowers on a step,
+    /// tape on the ramp. The simulation says what is where and until when. The 3D town draws it.
+    /// </summary>
+    public class StarkMarkDef
+    {
+        public string Id;
+        /// <summary>What the town draws, from StarkProps: flowers, wreath, boarded_door, tape, glass, red_tag, power_out.</summary>
+        public string Prop;
+        /// <summary>"home" (their door), "place" (where it happened), "gather" (where the funeral is) or "town" (everywhere).</summary>
+        public string At = "place";
+        /// <summary>Days after the event before it appears.</summary>
+        public int AfterDays;
+        /// <summary>How many days it stays. Not used when "until" is set.</summary>
+        public int Days = 3;
+        /// <summary>"back" (until they are home, back at work or moved back in), "flags" (until the power is back) or "gather" (from when the funeral is called until the end of its day).</summary>
+        public string Until = "";
+        /// <summary>What the player is told the first time they stand there while it lasts.</summary>
+        public string Seen = "";
+    }
+
+    /// <summary>One thing left in the town right now.</summary>
+    public class StarkMark
+    {
+        public int Event;
+        public string Mark, Prop;
+        /// <summary>The place it is at. Empty for the whole town.</summary>
+        public string Place = "";
+        public double Until;
+        public string Seen = "";
+        /// <summary>Stays the same for as long as the mark does: for whatever is drawing it.</summary>
+        public string Key { get { return Event + "." + Mark + "." + Place; } }
+    }
+
+    public static class StarkProps
+    {
+        public static readonly string[] All = { "flowers", "wreath", "boarded_door", "tape", "glass", "red_tag", "power_out" };
+    }
+
     public class StarkOutcomeDef
     {
         public string Id;
         public int Weight = 1;
+        /// <summary>What is left to see afterwards.</summary>
+        public List<StarkMarkDef> Marks = new List<StarkMarkDef>();
         /// <summary>The one it happens to dies. Never a child, whatever this file says.</summary>
         public bool Grave;
         /// <summary>The place they are kept at for a while (a hospital, the lockup), by id, and for how many days, least and most.</summary>
@@ -251,6 +292,7 @@ namespace NovemberForever.Sim
                 if (k.Who == null) k.Who = new StarkWho();
                 if (k.Outcomes == null) k.Outcomes = new List<StarkOutcomeDef>();
                 foreach (var o in k.Outcomes) if (o.After == null) o.After = new List<StarkBeatDef>();
+                foreach (var o in k.Outcomes) if (o.Marks == null) o.Marks = new List<StarkMarkDef>();
             }
             return def;
         }
@@ -286,6 +328,22 @@ namespace NovemberForever.Sim
                     if (o.Displaced && !Range(o.DisplacedDays)) return oat + " needs displaced_days, least and most";
                     if (o.Flags != null && !Range(o.FlagHours)) return oat + " needs flag_hours, least and most";
                     if (!string.IsNullOrEmpty(o.Mood) && !Tags.Has(Tags.Moods, o.Mood)) return oat + " has mood '" + o.Mood + "', which is not a mood";
+                    var markIds = new HashSet<string>();
+                    foreach (var m in o.Marks)
+                    {
+                        if (string.IsNullOrEmpty(m.Id) || !markIds.Add(m.Id)) return oat + ": every mark needs its own id";
+                        string mat = oat + " mark '" + m.Id + "'";
+                        if (Array.IndexOf(StarkProps.All, m.Prop) < 0) return mat + " has prop '" + m.Prop + "'; it is one of " + string.Join(", ", StarkProps.All);
+                        if (m.At != "home" && m.At != "place" && m.At != "gather" && m.At != "town") return mat + " is at '" + m.At + "'; it is home, place, gather or town";
+                        if (m.Until != "" && m.Until != "back" && m.Until != "flags" && m.Until != "gather") return mat + " lasts until '" + m.Until + "'; it is back, flags, gather or nothing";
+                        if (m.Until == "" && m.Days < 1) return mat + " needs days, or an until";
+                        if (m.AfterDays < 0) return mat + " cannot appear before the event";
+                        if (k.Scope == "town" && m.At != "town") return mat + ": a town-wide event leaves its mark on the town";
+                        if (k.Scope == "person" && m.At == "town") return mat + ": only a town-wide event marks the whole town";
+                        if (m.Until == "flags" && o.Flags == null) return mat + " lasts until flags end, and the outcome sets none";
+                        if (m.Until == "back" && string.IsNullOrEmpty(o.Away) && o.IdleDays == null && !o.Displaced) return mat + " lasts until they are back, and nobody goes anywhere";
+                        if ((m.Until == "gather" || m.At == "gather") && !o.After.Exists(b => b.Kind == "gather")) return mat + " needs a gathering, and the outcome has none";
+                    }
                     if (o.Goal != null)
                     {
                         if (k.Scope != "town" || o.Goal.Kind != "check_on") return oat + ": only a town-wide event carries a goal, and its kind is check_on";
@@ -422,6 +480,8 @@ namespace NovemberForever.Sim
         public int BackDay;
         public double Until = -1;
         public StarkMystery Mystery;
+        /// <summary>The marks the player has already stood in front of.</summary>
+        public List<string> SeenMarks = new List<string>();
     }
 
     /// <summary>Something that follows an event, waiting for its time.</summary>
@@ -1023,6 +1083,7 @@ namespace NovemberForever.Sim
         {
             if (g.Story == null || g.Ending != null) return;
             int day = GameClock.DayOf(now), minute = GameClock.MinuteOf(now);
+            WatchMarks(now);
             foreach (var goal in State.Goals)
             {
                 if (goal.Status != "open" || goal.Kind != "check_on" || now > goal.ByAbs) continue;
@@ -1749,6 +1810,72 @@ namespace NovemberForever.Sim
                 "town", sim.World.TownName);
         }
 
+        // ---- What is left to see ----
+
+        /// <summary>
+        /// Everything stark events have left in the town at this moment: worked out from the events
+        /// and the file each time, so nothing extra is saved and a mark cannot outlive its reason.
+        /// </summary>
+        public List<StarkMark> Marks() { return Marks(sim.Clock.AbsMinute); }
+
+        public List<StarkMark> Marks(double now)
+        {
+            var list = new List<StarkMark>();
+            if (!Enabled) return list;
+            foreach (var e in State.Events)
+            {
+                StarkKindDef kind;
+                var o = OutcomeOf(e, out kind);
+                if (o == null) continue;
+                double at = GameClock.Abs(e.Day, e.Minute);
+                foreach (var m in o.Marks)
+                {
+                    double from = at + m.AfterDays * (double)GameClock.MinutesPerDay, until;
+                    string place;
+                    if (m.Until == "gather" || m.At == "gather")
+                    {
+                        if (e.Gather == null || !e.Gather.Called) continue;
+                        if (m.Until == "gather") until = GameClock.Abs(e.Gather.Day + 1, 0);
+                        else until = from + m.Days * (double)GameClock.MinutesPerDay;
+                    }
+                    else if (m.Until == "back" || m.Until == "flags")
+                    {
+                        // Over the moment they are back, or the power is: BackDay is set, or the flags' hour has passed.
+                        if (e.Until < 0 || (m.Until == "back" && e.BackDay > 0)) continue;
+                        until = e.Until;
+                    }
+                    else until = from + m.Days * (double)GameClock.MinutesPerDay;
+                    if (now < from || now >= until) continue;
+
+                    if (m.At == "town") place = "";
+                    else if (m.At == "gather") place = e.Gather.Place;
+                    else if (m.At == "home") { LocalDef d; place = sim.Defs.TryGetValue(e.Subject ?? "", out d) ? d.Home ?? "" : ""; if (place == "") continue; }
+                    else { place = e.Place ?? ""; if (place == "") continue; }
+                    list.Add(new StarkMark { Event = e.Id, Mark = m.Id, Prop = m.Prop, Place = place, Until = until, Seen = Fill(m.Seen, e, kind, o) });
+                }
+            }
+            return list;
+        }
+
+        /// <summary>The power is out across the town: no lamps, no lit windows.</summary>
+        public bool PowerOut(double now) { return Marks(now).Exists(m => m.Prop == "power_out"); }
+
+        /// <summary>The first time the player stands where something was left, they are told what they are looking at.</summary>
+        void WatchMarks(double now)
+        {
+            if (string.IsNullOrEmpty(g.PlayerPlace)) return;
+            foreach (var m in Marks(now))
+            {
+                if (m.Place != g.PlayerPlace || string.IsNullOrWhiteSpace(m.Seen)) continue;
+                var e = Event(m.Event);
+                if (e == null || e.SeenMarks.Contains(m.Mark)) continue;
+                e.SeenMarks.Add(m.Mark);
+                // Somebody who watched it happen does not need the boards described to them the same hour.
+                if (e.PlayerSaw && now - GameClock.Abs(e.Day, e.Minute) < 120) continue;
+                g.Story.Tell("event", m.Seen, true, GameClock.DayOf(now), GameClock.MinuteOf(now));
+            }
+        }
+
         // ---- Save and load ----
 
         /// <summary>After a save is read: who is dead, who is away, who is out of work and who is burned out are put back as the events say.</summary>
@@ -1760,6 +1887,7 @@ namespace NovemberForever.Sim
             if (State.Due == null) State.Due = new List<StarkDue>();
             if (State.Dead == null) State.Dead = new Dictionary<string, int>();
             if (State.Goals == null) State.Goals = new List<StarkGoal>();
+            foreach (var e in State.Events) if (e.SeenMarks == null) e.SeenMarks = new List<string>();
             // A save from before this existed picks up from today: nothing is made to have happened in the past.
             if (fresh) { State.ResolvedDay = sim.Clock.Day; State.UpkeepDay = sim.Clock.Day; }
             sim.Away.Clear(); sim.OutOfWork.Clear(); sim.Displaced.Clear();

@@ -105,6 +105,15 @@
               "got": "{from} left a covered dish on the step, because of {name}. You have not washed the dish yet.",
               "watch": "{from} took a dish round to {to}."
             }
+          ],
+          "marks": [
+            {
+              "id": "tape",
+              "prop": "tape",
+              "at": "place",
+              "days": 2,
+              "seen": "Yellow tape across one of the sidings at the yard, and a hard hat left on the ballast where nobody has wanted to pick it up."
+            }
           ]
         },
         {
@@ -169,6 +178,29 @@
               "player_came": "{player} came to {name}'s funeral and stood at the back. I saw.",
               "player_missed": "{player} was not at {name}'s funeral. I looked.",
               "watch": "{name}'s funeral at {place}. {count} came."
+            }
+          ],
+          "marks": [
+            {
+              "id": "tape",
+              "prop": "tape",
+              "at": "place",
+              "days": 4,
+              "seen": "Yellow tape across one of the sidings at the yard. Nobody is working that track. Somebody has tied flowers to the fence."
+            },
+            {
+              "id": "flowers",
+              "prop": "flowers",
+              "at": "home",
+              "days": 7,
+              "seen": "Flowers on the step at {name}'s door, still in the cellophane, and a jar candle that has gone out in the wet."
+            },
+            {
+              "id": "wreath",
+              "prop": "wreath",
+              "at": "gather",
+              "until": "gather",
+              "seen": "A wreath on the door, and a card in the porch with {full}'s name on it in somebody's careful capitals."
             }
           ]
         }
@@ -316,7 +348,16 @@
               "watch": "{blamer} is blaming {blamed} for the fire."
             }
           ],
-          "shared": true
+          "shared": true,
+          "marks": [
+            {
+              "id": "boards",
+              "prop": "boarded_door",
+              "at": "home",
+              "until": "back",
+              "seen": "The door is boarded over with new plywood and the brick above it is black to the gutter. It still smells of wet smoke."
+            }
+          ]
         }
       ]
     },
@@ -510,6 +551,22 @@
               "player_missed": "{player} was not at {name}'s funeral. I looked.",
               "watch": "{name}'s funeral at {place}. {count} came."
             }
+          ],
+          "marks": [
+            {
+              "id": "flowers",
+              "prop": "flowers",
+              "at": "home",
+              "days": 7,
+              "seen": "Flowers on the step at {name}'s door, still in the cellophane, and a jar candle that has gone out in the wet."
+            },
+            {
+              "id": "wreath",
+              "prop": "wreath",
+              "at": "gather",
+              "until": "gather",
+              "seen": "A wreath on the door, and a card in the porch with {full}'s name on it in somebody's careful capitals."
+            }
           ]
         }
       ]
@@ -557,6 +614,15 @@
               "blames": "You hold the road crew to blame for {name}'s crash, and {blamed} is the road crew. That ramp was not gritted.",
               "blamed": "{blamer} is saying {name}'s crash is on the road crew, meaning you. You were on the Corbin Road run that night. You cannot be on two roads.",
               "watch": "{blamer} is blaming {blamed} for the ramp not being gritted."
+            }
+          ],
+          "marks": [
+            {
+              "id": "glass",
+              "prop": "glass",
+              "at": "place",
+              "days": 2,
+              "seen": "Glass in the gutter on the ramp, swept into a line, and a long black scrape down the barrier."
             }
           ]
         },
@@ -609,6 +675,15 @@
               "did": "You went over to County General and sat with {to}. You brought a paper and ended up reading it out loud.",
               "got": "{from} came to County General and read you the paper out loud, the whole thing, even the notices.",
               "watch": "{from} went over to County General to sit with {to}."
+            }
+          ],
+          "marks": [
+            {
+              "id": "glass",
+              "prop": "glass",
+              "at": "place",
+              "days": 3,
+              "seen": "Glass in the gutter on the ramp, swept into a line, and a long black scrape down the barrier."
             }
           ]
         },
@@ -672,6 +747,36 @@
               "player_came": "{player} came to {name}'s funeral and stayed for the whole of it.",
               "player_missed": "{player} was not at {name}'s funeral. I looked.",
               "watch": "{name}'s funeral at {place}. {count} came."
+            }
+          ],
+          "marks": [
+            {
+              "id": "glass",
+              "prop": "glass",
+              "at": "place",
+              "days": 5,
+              "seen": "Glass in the gutter on the ramp, swept into a line, and a long black scrape down the barrier."
+            },
+            {
+              "id": "roadside",
+              "prop": "flowers",
+              "at": "place",
+              "days": 10,
+              "seen": "Flowers taped to the barrier on the ramp, and a photograph of {full} in a plastic sleeve, already fogged."
+            },
+            {
+              "id": "flowers",
+              "prop": "flowers",
+              "at": "home",
+              "days": 7,
+              "seen": "Flowers on the step at {name}'s door, still in the cellophane, and a jar candle that has gone out in the wet."
+            },
+            {
+              "id": "wreath",
+              "prop": "wreath",
+              "at": "gather",
+              "until": "gather",
+              "seen": "A wreath on the door, and a card in the porch with {full}'s name on it in somebody's careful capitals."
             }
           ]
         }
@@ -787,6 +892,22 @@
               "player_missed": "{player} was not at {name}'s funeral. I looked.",
               "watch": "{name}'s funeral at {place}. {count} came."
             }
+          ],
+          "marks": [
+            {
+              "id": "flowers",
+              "prop": "flowers",
+              "at": "home",
+              "days": 7,
+              "seen": "Flowers on the step at {name}'s door, still in the cellophane, and a jar candle that has gone out in the wet."
+            },
+            {
+              "id": "wreath",
+              "prop": "wreath",
+              "at": "gather",
+              "until": "gather",
+              "seen": "A wreath on the door, and a card in the porch with {full}'s name on it in somebody's careful capitals."
+            }
           ]
         }
       ]
@@ -849,6 +970,22 @@
               "player_missed": "{player} was not at {name}'s funeral. I looked.",
               "watch": "{name}'s funeral at {place}. {count} came."
             }
+          ],
+          "marks": [
+            {
+              "id": "flowers",
+              "prop": "flowers",
+              "at": "home",
+              "days": 7,
+              "seen": "Flowers on the step at {name}'s door, still in the cellophane, and a jar candle that has gone out in the wet."
+            },
+            {
+              "id": "wreath",
+              "prop": "wreath",
+              "at": "gather",
+              "until": "gather",
+              "seen": "A wreath on the door, and a card in the porch with {full}'s name on it in somebody's careful capitals."
+            }
           ]
         }
       ]
@@ -901,7 +1038,16 @@
               "watch": "{from} took a heater round to {to}."
             }
           ],
-          "shared": true
+          "shared": true,
+          "marks": [
+            {
+              "id": "tag",
+              "prop": "red_tag",
+              "at": "home",
+              "days": 6,
+              "seen": ""
+            }
+          ]
         }
       ],
       "pass_chance": 35
@@ -962,7 +1108,16 @@
             "failed_fact": "The night the lines came down I sat in the cold until morning. I thought {player} might come. Nobody came.",
             "fail_kind": "exposure",
             "fail_outcome": "found_cold"
-          }
+          },
+          "marks": [
+            {
+              "id": "dark",
+              "prop": "power_out",
+              "at": "town",
+              "until": "flags",
+              "seen": ""
+            }
+          ]
         }
       ]
     },
@@ -1140,6 +1295,29 @@
               "player_came": "{player} came to {name}'s funeral, when a lot of people were afraid of being seen there.",
               "player_missed": "{player} was not at {name}'s funeral. I looked.",
               "watch": "{name}'s funeral at {place}. {count} came."
+            }
+          ],
+          "marks": [
+            {
+              "id": "tape",
+              "prop": "tape",
+              "at": "place",
+              "days": 5,
+              "seen": "Police tape across the mill gate, gone slack in the rain. Nobody has told anybody anything."
+            },
+            {
+              "id": "flowers",
+              "prop": "flowers",
+              "at": "home",
+              "days": 7,
+              "seen": "Flowers on the step at {name}'s door, still in the cellophane, and a jar candle that has gone out in the wet."
+            },
+            {
+              "id": "wreath",
+              "prop": "wreath",
+              "at": "gather",
+              "until": "gather",
+              "seen": "A wreath on the door, and a card in the porch with {full}'s name on it in somebody's careful capitals."
             }
           ]
         }

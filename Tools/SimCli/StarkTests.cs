@@ -86,6 +86,7 @@ namespace NovemberForever.SimCli
             TheStormAndTheDoor();
             await TheUnexplainedDeath();
             StarkSaves();
+            WhatIsLeftToSee();
             await NoModelCalls();
         }
 
@@ -567,6 +568,64 @@ namespace NovemberForever.SimCli
             TownTo(old, 30, 0);
             old.Stark.Restore(null);
             Check(old.Stark.State.Events.Count == 0 && old.Stark.State.ResolvedDay == 30 && old.Residents.Away.Count == 0, "an old save starts clean on the day it is loaded: nothing is made to have happened already");
+        }
+
+        /// <summary>The aftermath the 3D town draws: what is where, and until when, with no graphics loaded.</summary>
+        static void WhatIsLeftToSee()
+        {
+            // A fire: boards on the door for as long as the household is out of it.
+            var f = StarkTown(7);
+            TownTo(f, 16, 2 * 60);
+            Check(f.Stark.Marks().Count == 0 || f.Stark.Marks().All(m => m.Event == 1), "before anything by chance, nothing is left in the town but Hal's");
+            var fire = Make(f, "house_fire", "sunny", null);
+            if (fire == null) { Check(false, "the Gills' fire"); return; }
+            var boards = f.Stark.Marks().FirstOrDefault(m => m.Event == fire.Id);
+            Check(boards != null && boards.Prop == "boarded_door" && boards.Place == "gill_home_door", "the Gills' door is boarded");
+            int home = GameClock.DayOf(fire.Until);
+            TownTo(f, home - 1, 12 * 60);
+            Check(f.Stark.Marks().Exists(m => m.Event == fire.Id && m.Prop == "boarded_door"), "and stays boarded for the weeks they are away");
+            TownTo(f, home, 23 * 60);
+            Check(!f.Stark.Marks().Exists(m => m.Event == fire.Id), "the boards come down the day they move back");
+
+            // A death: flowers on the step for a week, a wreath at the church on the day.
+            var g = StarkTown(7);
+            TownTo(g, 16, 9 * 60);
+            var e = Make(g, "sudden_death", "ruth", "dies");
+            if (e == null) { Check(false, "Ruth dies"); return; }
+            string ruthHome = g.Residents.Defs["ruth"].Home;
+            Check(g.Stark.Marks().Exists(m => m.Event == e.Id && m.Prop == "flowers" && m.Place == ruthHome), "flowers at Ruth's door the same day");
+            Check(!g.Stark.Marks().Exists(m => m.Event == e.Id && m.Prop == "wreath"), "no wreath before there is a funeral to hang it for");
+            TownTo(g, e.Day + 2, 0);
+            TownTo(g, e.Gather == null ? e.Day + 6 : e.Gather.Day, 11 * 60);
+            Check(e.Gather != null && g.Stark.Marks().Exists(m => m.Event == e.Id && m.Prop == "wreath" && m.Place == e.Gather.Place), "on the day there is a wreath where the funeral is");
+            if (e.Gather == null) return;
+            TownTo(g, e.Gather.Day + 1, 60);
+            Check(!g.Stark.Marks().Exists(m => m.Event == e.Id && m.Prop == "wreath"), "and it is gone the morning after");
+            TownTo(g, e.Day + 7, 12 * 60);
+            Check(!g.Stark.Marks().Exists(m => m.Event == e.Id), "a week on the flowers have gone too");
+
+            // The ice storm: the whole town dark until the power is back.
+            var s = StarkTown(7);
+            TownTo(s, 16, 18 * 60);
+            Check(!s.Stark.PowerOut(s.Clock.AbsMinute), "an ordinary evening has its lights");
+            var storm = Make(s, "ice_storm", null, null);
+            if (storm == null) { Check(false, "the storm"); return; }
+            Check(s.Stark.PowerOut(s.Clock.AbsMinute) && s.Stark.Marks().Exists(m => m.Prop == "power_out" && m.Place == ""), "with the lines down the town is dark");
+            TownTo(s, GameClock.DayOf(storm.Until) + 1, 0);
+            Check(!s.Stark.PowerOut(s.Clock.AbsMinute), "and lit again when the power is back");
+
+            // The player walks up to it: told once what they are looking at.
+            var t = StarkTyler(5);
+            RunTo(t, 16, 14 * 60 + 30, true);
+            var crash = Make(t, "car_crash", "howard", "hurt");
+            if (crash == null) { Check(false, "Howard crashes"); return; }
+            int seen = t.Story.State.JournalTotal;
+            t.PlayerPlace = crash.Place;
+            t.Clock.AdvanceMinutes(2); t.Tick();
+            Check(t.Story.Unseen(seen).Count(x => x.Text.Contains("Glass in the gutter")) == 1, "standing on the ramp, Tyler sees the glass and the scrape");
+            t.Clock.AdvanceMinutes(30); t.Tick();
+            Check(t.Story.Unseen(seen).Count(x => x.Text.Contains("Glass in the gutter")) == 1, "and is not told twice");
+            Check(!crash.PlayerKnows || t.Story.Unseen(seen).Exists(x => x.Text.Contains("Howard")), "seeing glass is not the same as knowing whose it was, unless somebody says");
         }
 
         static async Task NoModelCalls()
