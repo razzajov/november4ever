@@ -285,6 +285,14 @@ namespace NovemberForever.Sim
         public TownLifeState Town;
         /// <summary>What the player is carrying. Missing in a save from before that existed.</summary>
         public CarryState Carry;
+        /// <summary>Stark events and what has followed from them. Missing in a save from before they existed.</summary>
+        public StarkState Stark;
+        /// <summary>Leaving, housing, the body and the ending. Missing in a save from before they existed.</summary>
+        public LeavingState Leaving;
+        public HousingState Housing;
+        public BodyState Body;
+        public WorkState Work;
+        public EndingState Ending;
     }
 
     public static class Tags

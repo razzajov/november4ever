@@ -1,0 +1,277 @@
+{
+  "ways": [
+    {
+      "id": "bus",
+      "label": "Take the bus to Corbin Falls and stay on it",
+      "from": [
+        "bus_stop"
+      ],
+      "departs": [
+        "07:30",
+        "09:10",
+        "16:15"
+      ],
+      "board_minutes": 15,
+      "fare": 2.5,
+      "fare_note": "Bus fare, one way",
+      "minutes": 40,
+      "ending": [
+        "Sam takes the two-fifty and does not ask. He looks at the bag, and then at the road.",
+        "At Corbin Falls everyone else gets off. You do not. The coach to the city leaves from the same bay."
+      ],
+      "ending_with": [
+        "Sam takes two fares and does not ask. He looks at the bags, and then at the road.",
+        "At Corbin Falls {name} gets down first and holds the door of the coach."
+      ]
+    },
+    {
+      "id": "walk",
+      "label": "Walk out Corbin Road, past the town line",
+      "meet": "bench",
+      "minutes": 60,
+      "ending": [
+        "Past the last streetlight, past Birchwood House with its one lit corridor. An hour on the verge with trucks going by.",
+        "The sign is green and smaller than you remembered. Leaving {town}. You do not stop at it."
+      ],
+      "ending_with": [
+        "Past the last streetlight, past Birchwood House. {name} walks on the road side and carries the heavier bag.",
+        "The sign is green and smaller than you remembered. Leaving {town}. Neither of you says anything at it."
+      ]
+    },
+    {
+      "id": "hitch",
+      "label": "Stand on the Route 9 on-ramp with a thumb out",
+      "from": [
+        "overpass"
+      ],
+      "minutes": 25,
+      "risks": [
+        {
+          "outcome": "caught",
+          "chance": 40,
+          "minutes": 75,
+          "note": "An hour and more on the hard shoulder. Nobody slows down. A county plough goes by and the driver looks at you the whole way past."
+        }
+      ],
+      "ending": [
+        "The eleventh truck stops. The driver moves a thermos off the seat and asks where you are headed.",
+        "You say the first city you can think of. He says he can get you halfway."
+      ],
+      "ending_with": [
+        "A pickup stops for two when nothing would stop for one. {name} gets in the middle.",
+        "The driver asks where you are headed. {name} answers before you can."
+      ]
+    },
+    {
+      "id": "drive",
+      "label": "Drive past the town line",
+      "from": [
+        "flats_tyler_door"
+      ],
+      "if": [
+        "car=runs"
+      ],
+      "unavailable": "The Corolla does not start.",
+      "minutes": 10,
+      "ending": [
+        "The Corolla starts on the second try and you do not let it think about it.",
+        "Corbin Road, the care home, the green sign. The heater smells of dust. You keep it under fifty in case."
+      ],
+      "ending_with": [
+        "The Corolla starts on the second try. {name} puts a bag on the back seat and gets in without a word.",
+        "Corbin Road, the care home, the green sign. {name} finds a radio station that is mostly static and leaves it on."
+      ]
+    },
+    {
+      "id": "freight",
+      "label": "Get on a freight out of the yard",
+      "from": [
+        "rail_yard",
+        "rail_yard_gate"
+      ],
+      "departs": [
+        "05:10",
+        "11:15",
+        "16:50",
+        "23:30"
+      ],
+      "board_minutes": 10,
+      "companions": false,
+      "risks": [
+        {
+          "outcome": "caught",
+          "chance": 30,
+          "note": "Ed Novak has you by the collar before the couplings take up the slack. He walks you to the gate himself and says he will be telling Marcus.",
+          "effects": [
+            {
+              "local": "ed",
+              "warmth": -3,
+              "trust": -8,
+              "fact": "I pulled the Brandt boy off the ladder of a moving car in my yard. He would not say where he thought he was going."
+            },
+            {
+              "local": "marcus",
+              "warmth": -1,
+              "trust": -5,
+              "mood": "distracted",
+              "fact": "Ed caught Tyler trying to ride a freight out of the yard. I have seen what that does to a man. He did not come to me first."
+            }
+          ]
+        },
+        {
+          "outcome": "hurt",
+          "chance": 18,
+          "note": "Your foot goes between the step and the ballast. The train does not notice. The yard does, eventually."
+        },
+        {
+          "outcome": "dead",
+          "chance": 4,
+          "note": "You get one hand on the ladder. The train takes the rest."
+        }
+      ],
+      "ending": [
+        "The ladder is colder than anything you have ever held. Then you are on the deck of a grain car, lying flat, and the yard lights are sliding away.",
+        "The crossing bells on Mill Street go by underneath you. Nobody at the barrier looks up."
+      ]
+    }
+  ],
+  "along": {
+    "min_warmth": 82,
+    "min_trust": 75,
+    "notice_minutes": 60,
+    "within_days": 7,
+    "arrives_minutes": 20,
+    "waits_minutes": 45,
+    "stood_up_warmth": -15,
+    "stood_up_trust": -25,
+    "yes": "{name} is quiet for a while, and then says yes. {place}, {weekday} at {time}.",
+    "no": "{name} is not coming with you.",
+    "minor": "{name} is a child. This is not theirs to decide, and not yours.",
+    "stood_up": "{name} waited at {place} with a bag until {time}. You did not come.",
+    "agreed_fact": "I told {me} I would leave town with them. {place}, {weekday} at {time}. I have not told anyone.",
+    "stood_up_fact": "I stood at {place} with a bag on day {day}, ready to leave town with {me}. They never came.",
+    "told_fact": "{me} told me to my face that they are leaving town.",
+    "locals": {
+      "deb": {
+        "never": true,
+        "says": "Deb has Cody, the night shift and a lease with her name spelled wrong on it. She tells you to go, and she means it, and she is not coming."
+      },
+      "walt": {
+        "never": true,
+        "says": "Walt taps his chest with two fingers. Thirty-one years of that mill are in there. He is not going anywhere a bus goes."
+      },
+      "rick": {
+        "never": true,
+        "says": "Rick looks at the grill as if it had asked the question."
+      },
+      "elena": {
+        "if": [
+          "elena_job=go"
+        ],
+        "min_warmth": 76,
+        "min_trust": 68,
+        "says": "Elena looks up at the window over Pell Street, where her father is. Not while he needs her here."
+      },
+      "hal": {
+        "never": true,
+        "says": "Hal is in room 9 at Birchwood House. He asks you to describe the road instead."
+      }
+    }
+  },
+  "ending": {
+    "max_people": 5,
+    "known_above": 55,
+    "title_left": "You left {town}.",
+    "title_died": "{me} died in {town}.",
+    "told": "{name} heard it from you.",
+    "untold": "{name} hears it from someone else, a day late.",
+    "with": "{name} is in the seat beside you, not asleep.",
+    "died": "{name} is told.",
+    "plan": "You were due at {place} on {weekday} at {time}.",
+    "owed": "You still owed {amount} for {label}.",
+    "waiting": "{name} is at {place} at {time} on {weekday}, with a bag. Nobody comes.",
+    "money": "You go with {amount}.",
+    "debts": "{amount} stays behind, unpaid.",
+    "last": "November goes on.",
+    "lives": {
+      "tyler": {
+        "cody": [
+          {
+            "if": [
+              "housing=evicted"
+            ],
+            "told": "Cody asked if there are trains where you are going. He had already packed once that month and knew how.",
+            "untold": "Cody finds out at the library, from the way Elena says his name. He stops asking Mom when you are coming to Dani's."
+          },
+          {
+            "told": "Cody asked if there are trains where you are going. He keeps your bed made for a week, then puts his books on it.",
+            "untold": "Cody finds out at the library, from the way Elena says his name. He keeps your bed made for a month.",
+            "died": "Cody is told in the kitchen, by Mom, with her coat still on. He asks who is going to sign things now."
+          }
+        ],
+        "deb": [
+          {
+            "if": [
+              "housing=evicted"
+            ],
+            "told": "Deb said go, on Dani's landing, with her coat on for work. She said it was the first sensible thing anyone had done all month.",
+            "untold": "Deb waits a week for you to turn up at Dani's door. Then she stops leaving the chain off."
+          },
+          {
+            "told": "Deb said go, and held on a second too long. She takes an extra night a week and does not say why.",
+            "untold": "Deb finds the key on the nail and the room half empty when she gets in off the night bus. She sits on your bed until Cody's alarm goes.",
+            "died": "Deb gets the call at Birchwood House, at the desk, in front of Ingrid. She finishes the shift."
+          }
+        ],
+        "elena": [
+          {
+            "told": "Elena wrote the test centre's number inside the cover of the workbook and made you take it.",
+            "untold": "Elena has chapter 7 out on the back table at three. She leaves it there until closing.",
+            "with": "Elena has the workbook in her bag. She says you are still sitting the test, wherever it is.",
+            "died": "Elena puts the workbook in the drawer under the returns desk. It is still there in the spring."
+          }
+        ],
+        "walt": [
+          {
+            "told": "Walt shook your hand like you were starting a job. He never did tell you where your father is.",
+            "untold": "Walt hears it on Sam's bus. He still has the thing about your father he meant to say.",
+            "died": "Walt hears it on the scanner before anyone rings him. He turns it off for the first time in years."
+          }
+        ],
+        "rick": [
+          {
+            "if": [
+              "job=lost"
+            ],
+            "told": "Rick said he was sorry about the rota. He put a wrapped sandwich on the counter and went back to the grill.",
+            "untold": "Rick hears it at the register. He takes the card out of the window a week later and does not say who for."
+          },
+          {
+            "if": [
+              "job=quit"
+            ],
+            "untold": "Rick hears it at the register. Your apron is still on its hook."
+          },
+          {
+            "told": "Rick said the fryer would be there if it did not work out. He meant it as a kindness.",
+            "untold": "Rick opens at 4:45 and works the fryer himself. He leaves your name on the rota until Friday.",
+            "died": "Rick shuts the Lamplight for an afternoon. There is a handwritten sign. It does not say why."
+          }
+        ],
+        "marcus": [
+          {
+            "told": "Marcus told you not to write. Then he wrote his number on the back of your hand, in case.",
+            "untold": "Marcus stands outside the Lamplight at twenty past five with two cigarettes lit.",
+            "died": "Marcus carries a corner. He does not say anything at the Millrace after, and nobody makes him."
+          }
+        ],
+        "dale": [
+          {
+            "told": "Dale wrote off nothing. He says you can post it.",
+            "untold": "Dale keeps the Corolla's alternator on the bench with your name on a tag."
+          }
+        ]
+      }
+    }
+  }
+}

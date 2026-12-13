@@ -36,6 +36,8 @@ namespace NovemberForever.Sim
         public bool NeedsTaste;
         /// <summary>Nobody takes it while they are on a shift.</summary>
         public bool NotAtWork;
+        /// <summary>How much hunger it takes off the player when they have it themselves, as in body.json. 0 for a drink.</summary>
+        public int Feeds;
     }
 
     public class SellDef
@@ -340,6 +342,7 @@ namespace NovemberForever.Sim
             if (g.Player.Age < one.MinAge) return null;
             bool cold = IsCold(held);
             if (--held.UsesLeft <= 0) Remove(held);
+            if (one.Feeds > 0 && g.Body != null) g.Body.Feed(one.Feeds);
             string verb = one.Hands == "eat" ? "eat" : one.Hands == "smoke" ? "smoke" : "drink";
             return "You " + verb + " " + (item.GivenAs.Length > 0 ? one.Name : "the " + Bare(one)) + (cold ? ". It is cold." : ".");
         }

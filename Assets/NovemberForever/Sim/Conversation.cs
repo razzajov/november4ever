@@ -659,6 +659,13 @@ namespace NovemberForever.Sim
                 foreach (var line in state.Overheard) sb.Append("- ").Append(line).Append("\n");
             }
             if (!texting) sb.Append(InHandsLines(localId, v));
+            // Stark events: the game decided what happened and who knows. Here it is only given a voice.
+            var news = Game != null && Game.Stark != null ? Game.Stark.LinesFor(localId) : null;
+            if (news != null && news.Count > 0)
+            {
+                sb.Append(Game.Stark.Def.NewsHeading).Append("\n");
+                foreach (var line in news) sb.Append("- ").Append(line).Append("\n");
+            }
             v["right_now"] = Block(sb);
 
             sb.Append(def.KnowsPlayer).Append(" (").Append(player.Pronouns).Append(")\n")

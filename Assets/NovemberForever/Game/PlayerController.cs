@@ -9,8 +9,11 @@ namespace NovemberForever.Game
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerController : MonoBehaviour
     {
-        public float WalkSpeed = 3.2f;
+        /// <summary>A brisk walk. Shift runs at BriskSpeed, where the run clip takes over (BodyAnimation.RunAbove).</summary>
+        public float WalkSpeed = 2.2f;
         public float BriskSpeed = 5.0f;
+        /// <summary>For scripted play: a ScriptedMove runs as if Shift were held.</summary>
+        public bool ScriptedBrisk;
         public float MouseSensitivity = 0.12f;
         public float Yaw;
         public float Pitch = 10f;
@@ -139,7 +142,7 @@ namespace NovemberForever.Game
             {
                 Vector2 input = Vector2.zero;
                 bool brisk = false;
-                if (ScriptedMove.HasValue) input = ScriptedMove.Value;
+                if (ScriptedMove.HasValue) { input = ScriptedMove.Value; brisk = ScriptedBrisk; }
                 else if (keys != null)
                 {
                     if (keys.wKey.isPressed || keys.upArrowKey.isPressed) input.y += 1;

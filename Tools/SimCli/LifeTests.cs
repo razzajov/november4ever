@@ -35,8 +35,10 @@ namespace NovemberForever.SimCli
                 int today = g.Clock.Day, from, to;
                 if (work && g.Economy.OnShift)
                 {
-                    g.Economy.ShiftOn(today, out from, out to);
-                    g.Work(target < GameClock.Abs(today, to) ? GameClock.MinuteOf(target) : to);
+                    // A night shift belongs to the day it started on.
+                    int shiftDay = g.Economy.WorkingDay;
+                    g.Economy.ShiftOn(shiftDay, out from, out to);
+                    g.Work(target < GameClock.Abs(shiftDay, to) ? GameClock.MinuteOf(target) : to);
                     continue;
                 }
                 if (work && g.Economy.ShiftOn(today, out from, out to) && now >= GameClock.Abs(today, from) && now < GameClock.Abs(today, to) && g.Economy.Shift(today) == null)

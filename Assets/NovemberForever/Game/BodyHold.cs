@@ -20,6 +20,8 @@ namespace NovemberForever.Game
         const float HipToBed = 0.12f;
 
         readonly Transform model;
+        readonly Animator animator;
+        readonly AnimatorCullingMode culling;
         readonly BodyRig rig;
         readonly Transform shadow;
         readonly Vector3 restPosition;
@@ -33,6 +35,8 @@ namespace NovemberForever.Game
         {
             model = animator != null ? animator.transform : null;
             if (model == null) return;
+            this.animator = animator;
+            culling = animator.cullingMode;
             rig = model.GetComponentInChildren<BodyRig>();
             shadow = model.Find("BlobShadow");
             restPosition = model.localPosition;
@@ -45,6 +49,9 @@ namespace NovemberForever.Game
         public void Seat(TownSeats.Seat seat)
         {
             if (model == null || seat == null) return;
+            // The hips are measured from the pose, so the pose has to be there even off screen: a culled body keeps
+            // its standing pose, and that would put a standing body's hips on the seat and sink the legs into the floor.
+            if (!held) animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             held = true;
             Vector3 top = seat.Position + Vector3.up * seat.Height;
             bool lying = seat.Pose == TownSeats.Lie;
@@ -70,6 +77,7 @@ namespace NovemberForever.Game
         {
             if (!held || model == null) return;
             held = false;
+            animator.cullingMode = culling;
             model.localPosition = restPosition;
             if (shadow != null) { shadow.gameObject.SetActive(true); shadow.localPosition = shadowRest; }
         }

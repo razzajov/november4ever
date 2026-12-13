@@ -38,6 +38,7 @@ namespace NovemberForever.Game
         Animator animator;
         Renderer[] renderers;
         NavMeshPath path;
+        NovemberForever.Town.DoorUser doorUser;
         Vector3 pathTarget;
         float pathAge = 99f;
         int corner;
@@ -75,6 +76,10 @@ namespace NovemberForever.Game
             AttachProp(def.Prop);
             renderers = GetComponentsInChildren<Renderer>();
             path = new NavMeshPath();
+            // Doors open ahead of them as they walk their routes. Locals have keys to where they work and live.
+            doorUser = gameObject.AddComponent<NovemberForever.Town.DoorUser>();
+            doorUser.HasKeys = true;
+            doorUser.enabled = Visible;
             InitActions();
         }
 
@@ -181,6 +186,11 @@ namespace NovemberForever.Game
                 Vector3 stopAt = player.position + (apart > 0.01f ? fromPlayer / apart : player.forward) * StopShort;
                 if (apart > StopShort + 0.25f) MoveToward(stopAt, WalkSpeed * 1.2f * MoodPace, dt);
                 else Face(player.position - transform.position, dt);
+            }
+            else if (game.Session.Residents.IsAway(Id))
+            {
+                // In a hospital bed, in the lockup, or dead: not in town. Gone from sight at once, wherever they were standing.
+                SetVisible(false);
             }
             else
             {
@@ -290,6 +300,7 @@ namespace NovemberForever.Game
             if (Visible == visible) return;
             Visible = visible;
             foreach (var r in renderers) if (r != null) r.enabled = visible;
+            if (doorUser != null) doorUser.enabled = visible;   // nobody out of sight opens a door
         }
     }
 }

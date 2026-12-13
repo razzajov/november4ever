@@ -49,12 +49,24 @@ namespace NovemberForever.Sim
         public Things Things;
         /// <summary>Why shop.json could not be used, or null.</summary>
         public string ShopProblem;
+        /// <summary>The ways out of town, and who has been asked to come.</summary>
+        public WaysOut Leaving;
+        /// <summary>Whether the player has a home, and whose floor they are on if not.</summary>
+        public Housing Housing;
+        /// <summary>Hunger, cold and the hospital.</summary>
+        public Body Body;
+        /// <summary>Whether the player still has their job.</summary>
+        public Employment Employment;
+        /// <summary>Set once the character has left town or died. Nothing happens after it.</summary>
+        public EndingState Ending;
         /// <summary>The locals' lives with each other, by rules. Never null once loaded.</summary>
         public TownLife Town;
+        /// <summary>The harsh things no calendar holds, decided from the town's seed. Never null once loaded.</summary>
+        public StarkEvents Stark;
         /// <summary>The observer's feed: what the town does and how moods move, for watching. Reads only.</summary>
         public TownWatch Watch;
         /// <summary>How written activities become sitting, lying, leaning and things in the hand. Never null once loaded.</summary>
-        public BodyActionSettings Body = new BodyActionSettings();
+        public BodyActionSettings Doings = new BodyActionSettings();
         /// <summary>Counts every model call, for the debug view. Wraps whichever client is in use.</summary>
         public LlmMeter Meter;
         /// <summary>
@@ -69,7 +81,7 @@ namespace NovemberForever.Sim
         public Doing DoingOf(string localId)
         {
             var where = Residents.WhereIs(localId);
-            return Things.Held(localId, Body.For(where.Activity, where.Place, where.Body, where.Hands));
+            return Things.Held(localId, Doings.For(where.Activity, where.Place, where.Body, where.Hands));
         }
 
         /// <summary>The life name that means "no life: play the placeholder in player.json".</summary>
@@ -133,12 +145,17 @@ namespace NovemberForever.Sim
             string shopProblem;
             g.Things = new Things(g, ShopSettings.Load(dataDir, g.World, out shopProblem));
             g.ShopProblem = shopProblem;
+            g.Leaving = new WaysOut(g, WaysOutDef.Load(dataDir));
+            g.Housing = new Housing(g, HousingDef.Load(dataDir));
+            g.Body = new Body(g, BodyDef.Load(dataDir));
+            g.Employment = new Employment(g, WorkDef.Load(dataDir));
             string townProblem;
             g.Town = new TownLife(g, TownLifeSettings.Load(dataDir, out townProblem));
             g.Town.Happened += e => g.Residents.NoteTown(e.Text);
             g.Watch = new TownWatch(g);
+            g.Stark = new StarkEvents(g, StarkDef.Load(dataDir));
             string bodyProblem;
-            g.Body = BodyActionSettings.Load(dataDir, out bodyProblem);
+            g.Doings = BodyActionSettings.Load(dataDir, out bodyProblem);
             g.BodyProblem = bodyProblem;
             if (g.Life != null) g.StartLife();
 
@@ -251,10 +268,12 @@ namespace NovemberForever.Sim
         {
             Residents.Tick();
             if (Story == null) { if (Watch != null) Watch.Poll(); return; }
+            if (Ending != null) return;   // The game is over. November goes on, but not for this save.
             // Nothing on the calendar is finer than a minute, so there is no need to look every frame.
             double now = Clock.AbsMinute;
             if (lifeTickedAt >= 0 && Math.Floor(now) == Math.Floor(lifeTickedAt)) return;
             lifeTickedAt = now;
+            Housing.EnsureDues(now);
             for (int pass = 0; pass < 6; pass++)
             {
                 pending.Clear();
@@ -267,8 +286,14 @@ namespace NovemberForever.Sim
                 var run = pending.ToArray();
                 foreach (var p in run) p.Run();
             }
+            Employment.Advance(now);
+            Housing.Advance(now);
+            Leaving.Advance(now);
+            Body.Advance(now);
             if (Town != null) Town.Advance(now);
+            if (Stark != null) Stark.Advance(now);
             if (Watch != null) Watch.Poll();
+            Body.FinishStay();
         }
 
         /// <summary>Makes the next Tick look at the calendar even within the same minute. For after state is replaced.</summary>
@@ -278,11 +303,21 @@ namespace NovemberForever.Sim
         public void SleepUntilMorning()
         {
             int wake = Math.Max(0, TimeUtil.ParseHm(Life != null ? Life.WakeTime : World.Clock.WakeTime));
+            // Off a night shift, the day is what gets slept through.
+            int afterNight = Employment.WakeAfterNight();
+            if (afterNight >= 0) wake = afterNight;
             int day = Clock.MinuteOfDay < wake ? Clock.Day : Clock.Day + 1;
-            if (Life != null) PlayerPlace = Life.Home;
+            if (Ending != null) return;
             Things.PutDown();
+            Employment.State.SleptAbs = Clock.AbsMinute;
+            string bed = Housing.Bed();
+            int collapses = Body.State.Collapses.Count;
             Clock.SkipTo(day, wake);
             Tick();
+            // A night that ended in the hospital has no morning after of its own.
+            if (Ending != null || Body.State.Collapses.Count != collapses) return;
+            Housing.Morning(bed);
+            ForceTick();
         }
 
         /// <summary>How long before a plan the player is pulled out of a wait, so they can still get there.</summary>
@@ -340,15 +375,17 @@ namespace NovemberForever.Sim
         }
 
         /// <summary>
-        /// Work the shift until the given minute of today, or its end. Stops early for a text or
-        /// something on the calendar. The player has to be clocked in.
+        /// Work the shift until the given time of day, or its end. Stops early for a text or
+        /// something on the calendar. The player has to be clocked in. On a night shift a time
+        /// before the shift's start means the next morning.
         /// </summary>
         public WaitResult Work(int untilMinute)
         {
-            int from, to;
-            if (Life == null || Life.Job == null || !Economy.OnShift || !Economy.ShiftOn(Clock.Day, out from, out to))
+            int from, to, day = Economy.WorkingDay;
+            if (Life == null || Life.Job == null || day == 0 || !Economy.ShiftOn(day, out from, out to))
                 return new WaitResult { Reason = "time" };
-            var result = WaitUntil(Clock.Day, Math.Min(untilMinute, to), Life.Job.Place, false);
+            if (to > GameClock.MinutesPerDay && untilMinute <= from) untilMinute += GameClock.MinutesPerDay;
+            var result = WaitUntil(day, Math.Min(untilMinute, to), Life.Job.Place, false);
             return result;
         }
 
@@ -363,6 +400,8 @@ namespace NovemberForever.Sim
             if (line.Length == 0) return null;
             Phone.CancelReachOut(with);   // The player got there first.
             Phone.AddFromPlayer(with, line);
+            // A text to the dead, or to someone with no phone on them, goes on the thread and stays there. The model is not asked.
+            if (Residents.Unreachable(with, Clock.AbsMinute)) return null;
             double deliver = Clock.AbsMinute + Phone.ReplyDelay(with);
             var reply = await Conversation.Text(with, Phone.Thread(with), deliver, cancel).ConfigureAwait(true);
             if (!reply.Failed) Phone.Queue(with, Math.Max(deliver, Clock.AbsMinute + 1), reply.Say, reply.Replies);
@@ -427,6 +466,12 @@ namespace NovemberForever.Sim
             data.Phone = Phone.State;
             data.Town = Town.State;
             data.Carry = Things.Carry;
+            data.Stark = Stark.State;
+            data.Leaving = Leaving.State;
+            data.Housing = Housing.State;
+            data.Body = Body.State;
+            data.Work = Employment.State;
+            data.Ending = Ending;
             data.PlayerX = PlayerX; data.PlayerZ = PlayerZ; data.HasPlayerPosition = HasPlayerPosition;
             SaveSystem.Save(SavePath, data);
         }
@@ -441,6 +486,7 @@ namespace NovemberForever.Sim
             Town.Restore(data.Town);
             Things.Carry = data.Carry ?? new CarryState();
             if (Things.Carry.Pocket == null) Things.Carry.Pocket = new List<HeldItem>();
+            Stark.Restore(data.Stark);
             Watch.Resync();
             if (Life != null)
             {
@@ -450,6 +496,13 @@ namespace NovemberForever.Sim
                 if (Story.State.Flags == null) Story.State.Flags = new Dictionary<string, string>();
                 if (Story.State.Fired == null) Story.State.Fired = new List<string>();
                 if (Story.State.Journal == null) Story.State.Journal = new List<JournalEntry>();
+                Leaving.State = data.Leaving ?? new LeavingState();
+                if (Leaving.State.Told == null) Leaving.State.Told = new List<string>();
+                if (Leaving.State.StoodUp == null) Leaving.State.StoodUp = new List<string>();
+                Housing.Restore(data.Housing);
+                Body.Restore(data.Body);
+                Employment.Restore(data.Work);
+                Ending = data.Ending;
                 lifeTickedAt = Clock.AbsMinute;
             }
             PlayerX = data.PlayerX; PlayerZ = data.PlayerZ; HasPlayerPosition = data.HasPlayerPosition;

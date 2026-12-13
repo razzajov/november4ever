@@ -20,6 +20,7 @@ namespace NovemberForever.Game
 
         const float ThoughtsLookRange = 25f, ThoughtsNearRange = 12f;
         float thoughtsScroll, thoughtsHeight;
+        const float ThoughtsWheelSpeed = 2.5f; // pixels per raw scroll unit (was 0.6)
         GUIStyle thoughtsHead, thoughtsText, thoughtsThink, thoughtsFaint, thoughtsPill;
 
         struct ThoughtsBlock
@@ -36,7 +37,13 @@ namespace NovemberForever.Game
             if (keys.tKey.wasPressedThisFrame && !Typing) { ThoughtsOpen = !ThoughtsOpen; thoughtsScroll = 0; }
             if (!ThoughtsOpen || DebugOpen) return;
             var mouse = Mouse.current;
-            if (mouse != null) thoughtsScroll -= mouse.scroll.ReadValue().y * 0.6f;
+            if (mouse != null) thoughtsScroll -= mouse.scroll.ReadValue().y * ThoughtsWheelSpeed;
+            // Keyboard: the wheel alone is slow on long readouts.
+            float page = Mathf.Max(100f, Screen.height * 0.5f);
+            if (keys.pageDownKey.wasPressedThisFrame) thoughtsScroll += page;
+            if (keys.pageUpKey.wasPressedThisFrame) thoughtsScroll -= page;
+            if (keys.homeKey.wasPressedThisFrame) thoughtsScroll = 0;
+            if (keys.endKey.wasPressedThisFrame) thoughtsScroll = float.MaxValue; // clamped when drawn
         }
 
         /// <summary>Who to read: the person you are texting or talking with, then whoever you are looking at.</summary>

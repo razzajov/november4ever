@@ -74,6 +74,9 @@
     { "id": "deputy_house_door", "name": "the county's house on Court Street", "visible": false },
     { "id": "finch_house_door", "name": "the white house on Linden Street", "visible": false },
     { "id": "savings_and_loan", "name": "the Savings and Loan on Mill Street", "public": true },
-    { "id": "hanrahan_house_door", "name": "the Hanrahan house on Ash Street", "visible": false }
+    { "id": "hanrahan_house_door", "name": "the Hanrahan house on Ash Street", "visible": false },
+    { "id": "county_general", "name": "County General in Corbin Falls", "visible": false, "at": "corbin_falls" },
+    { "id": "county_lockup", "name": "the county lockup in Corbin Falls", "visible": false, "at": "corbin_falls" },
+    { "id": "churchyard", "name": "St. Brigid's churchyard", "visible": false, "at": "church" }
   ]
 }
