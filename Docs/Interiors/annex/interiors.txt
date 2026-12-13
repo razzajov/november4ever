@@ -7,6 +7,6 @@ annex: 10 anchors, back door at (-30.6, 11.9, -19.4)
   annex_counter at (-31.3, 11.9, -13.7) facing 270: camera clear
   annex_deputy at (-33.6, 11.9, -17.8) facing 180: camera pulled in to 1.78 m by Leaf_L
   annex_inside at (-30.0, 11.9, -9.1) facing 180: camera pulled in to 0.08 m by Leaf_L
-  annex_vault at (-36.0, 11.9, -14.4) facing 215: camera clear
-  annex_waiting at (-29.0, 11.9, -17.4) facing 270: camera pulled in to 1.06 m by Place_annex
+  annex_vault at (-37.2, 11.9, -14.6) facing 185: camera clear
+  annex_waiting at (-28.9, 11.9, -17.4) facing 0: camera pulled in to 1.94 m by Place_annex
   behind_b: skipped, Place_annex 1.05 m from the lens at -0.85
