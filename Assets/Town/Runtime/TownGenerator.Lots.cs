@@ -126,7 +126,15 @@ namespace NovemberForever.Town
             _cover = new MeshBuilder { Ground = true };
             foreach (var a in d.Alleys) AlleyDress(a);
             foreach (var lot in d.Lots) LotBuild(lot);
-            foreach (var f in d.Fences) { LotFences.Build(_lots, f, _curb - 0.03f); LeafDrift(f); if (f.Kind == "gate") AlleyGateLink(f); }
+            int across = 0; var acrossAt = new System.Collections.Generic.SortedSet<string>();
+            foreach (var f in d.Fences)
+            {
+                // A lot's fence never crosses a road: where the data runs one over the carriageway (a field's corner
+                // rounded across Corbin Road), that piece is left out.
+                if (DataStreets && f.A != null && f.B != null && OnStreet(new Vector2((f.A[0] + f.B[0]) * 0.5f, (f.A[1] + f.B[1]) * 0.5f), -0.6f)) { across++; acrossAt.Add(f.Lot + " near (" + Mathf.Round(f.A[0]) + ", " + Mathf.Round(f.A[1]) + ")"); continue; }
+                LotFences.Build(_lots, f, _curb - 0.03f); LeafDrift(f); if (f.Kind == "gate") AlleyGateLink(f);
+            }
+            if (across > 0) Debug.LogWarning("Town: " + across + " fence pieces in the lots file stand on a street; left out: " + string.Join("; ", acrossAt));
             foreach (var t in d.Trees) LotTree(t);
             _cover.ToObject("LotCover", lots, _pal, false);
         }
