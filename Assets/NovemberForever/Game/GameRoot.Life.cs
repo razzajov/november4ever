@@ -29,7 +29,7 @@ namespace NovemberForever.Game
             if (Time.unscaledTime - placeCheckedAt < 0.2f) return here;
             placeCheckedAt = Time.unscaledTime;
             here = null;
-            if (NearHome()) { here = Session.Player.Home; return here; }
+            if (NearHome()) { here = HomeNow(); return here; }
             float best = PlaceRange;
             foreach (var place in Session.World.Places)
             {
@@ -124,8 +124,9 @@ namespace NovemberForever.Game
             if (!HasLife) return false;
             string place = Here();
             if (place == null) return false;
-            if (place == Session.Player.Home) return true;
-            if (Session.Story.ThingsAt(place).Count > 0) return true;
+            if (place == HomeNow()) return true;
+            if (Session.Story.ThingsAt(place).Count > 0 && place != Session.Housing.LostHome) return true;
+            if (HasLeavingRows(place)) return true;
             var job = Session.Life.Job;
             return job != null && place == job.Place && (Session.Economy.OnShift || Session.Economy.CannotClockIn() == null);
         }
@@ -144,7 +145,7 @@ namespace NovemberForever.Game
             list.Clear();
             if (def == null) { list = null; return; }
             listTitle = char.ToUpper(def.Name[0]) + def.Name.Substring(1);
-            bool home = place == Session.Player.Home;
+            bool home = place == HomeNow();
             var economy = Session.Economy;
             var story = Session.Story;
 
@@ -182,7 +183,8 @@ namespace NovemberForever.Game
                     list.Add(new ListItem { Label = "Clock in", Do = () => { string p = economy.ClockIn(); Toast(p ?? "You clock in. " + TimeUtil.FormatHm(from) + " to " + TimeUtil.FormatHm(to) + "."); SaveNow(); } });
             }
 
-            foreach (var thing in story.ThingsAt(place))
+            // Behind a changed lock, what is inside is out of reach.
+            foreach (var thing in place == Session.Housing.LostHome ? new List<ThingDef>() : story.ThingsAt(place))
             {
                 var t = thing;
                 list.Add(new ListItem { Label = "Look at " + t.Name, Keep = true, Do = () => Think(story.Look(t.Id)) });
@@ -196,6 +198,7 @@ namespace NovemberForever.Game
                 }
             }
 
+            AddLeavingRows(list, place, def);
             if (home) list.Add(new ListItem { Label = "Sleep until " + Session.Life.WakeTime, Do = () => StartCoroutine(SleepRoutine()) });
             if (home || def.Wait) list.Add(new ListItem { Label = "Wait here a while", Do = () => OpenWait(def) });
             list.Add(new ListItem { Label = "Never mind", Do = () => { } });
@@ -211,6 +214,8 @@ namespace NovemberForever.Game
             var result = skip();
             foreach (var actor in Locals) actor.Warp();
             SaveNow();
+            if (Session.Ending != null) { sleeping = false; yield break; }   // The ending takes the screen from here.
+            PutPlayerAtSimPlace();
             fadeText = TimeUtil.FormatHm(Session.Clock.MinuteOfDay);
             yield return new WaitForSecondsRealtime(1.2f);
             for (float t = 1f; t > 0f; t -= Time.unscaledDeltaTime * 2f) { fade = t; yield return null; }
@@ -292,6 +297,7 @@ namespace NovemberForever.Game
                 if (Session.Phone.Thread(contact) == null && Session.Phone.CanText(contact)) rows.Add(new PhoneRow { With = contact });
             foreach (var due in Session.Life.Owed)
                 if (string.IsNullOrEmpty(due.To) && !due.InPerson && Session.Economy.Remaining(due.Id) > 0 && due.Day <= Session.Clock.Day + 7) rows.Add(new PhoneRow { Bill = due });
+            rows.Add(new PhoneRow { With = NotesThread });
             return rows;
         }
 
@@ -308,7 +314,7 @@ namespace NovemberForever.Game
         public void OpenThread(string with)
         {
             PhoneThread = with;
-            Session.Phone.MarkRead(with);
+            if (with != NotesThread) Session.Phone.MarkRead(with);
         }
 
         void UpdatePhone(Keyboard keys)
@@ -337,8 +343,9 @@ namespace NovemberForever.Game
                 return;
             }
 
-            Session.Phone.MarkRead(PhoneThread);
             if (keys.escapeKey.wasPressedThisFrame) { PhoneThread = null; return; }
+            if (PhoneThread == NotesThread) return;
+            Session.Phone.MarkRead(PhoneThread);
             if (PhoneSending) return;
             var thread = Session.Phone.Thread(PhoneThread);
             if (keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame) { OpenInput(); return; }
@@ -406,7 +413,7 @@ namespace NovemberForever.Game
             if ((near == null || AtWork()) && HasPlaceMenu())
             {
                 string place = Here();
-                if (place == Session.Player.Home) return "E   Home";
+                if (place == HomeNow()) return "E   Home";
                 var job = Session.Life.Job;
                 if (job != null && place == job.Place) return Session.Economy.OnShift ? "E   The kitchen" : "E   Clock in";
                 return "E   Look around";
@@ -487,6 +494,11 @@ namespace NovemberForever.Game
                         GUI.Label(new Rect(x, y + 6, w, 28), "Pay " + rows[i].Bill.Label + ", " + Money.Format(Session.Economy.Remaining(rows[i].Bill.Id)), new GUIStyle(line) { fontStyle = FontStyle.Bold });
                         GUI.Label(new Rect(x, y + 32, w, 26), "You have " + Money.Format(Session.Economy.Cents), faint);
                     }
+                    else if (rows[i].With == NotesThread)
+                    {
+                        GUI.Label(new Rect(x, y + 6, w, 28), "Notes", new GUIStyle(line) { fontStyle = FontStyle.Bold });
+                        GUI.Label(new Rect(x, y + 32, w, 26), NotesPreview(), new GUIStyle(faint) { wordWrap = false, clipping = TextClipping.Clip });
+                    }
                     else
                     {
                         int unread = Session.Phone.Unread(rows[i].With);
@@ -505,6 +517,7 @@ namespace NovemberForever.Game
                 return;
             }
 
+            if (PhoneThread == NotesThread) { DrawNotes(box); return; }
             GUI.Label(new Rect(x, y, w, 34), Session.Phone.NameOf(PhoneThread), head);
             y = box.yMax - 44;
             var t = Session.Phone.Thread(PhoneThread);

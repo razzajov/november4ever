@@ -442,10 +442,43 @@ namespace NovemberForever.Sim
                 sb.Append(dueDay >= Clock.Day ? (dueDay == Clock.Day ? ", due today" : ", due day " + dueDay) : ", overdue").Append(".");
             }
             sb.Append("\n");
+            string standing = Standing(localId);
+            if (standing.Length > 0) sb.Append(standing);
             int from, to;
             if (Economy.ShiftOn(Clock.Day, out from, out to))
                 sb.Append("- Works ").Append(TimeUtil.FormatHm(from)).Append(" to ").Append(TimeUtil.FormatHm(to)).Append(" today at ").Append(Residents.PlaceName(Life.Job.Place)).Append(".\n");
             return sb.ToString().TrimEnd('\n');
+        }
+
+        /// <summary>
+        /// Where the played character stands with a roof, the goals they are held to, and anyone
+        /// they have arranged to leave with, for writing their suggested replies. So a player with
+        /// nowhere to sleep is offered the words to ask for a floor.
+        /// </summary>
+        string Standing(string localId)
+        {
+            var sb = new System.Text.StringBuilder();
+            if (Housing != null && Housing.Active)
+            {
+                if (Housing.Host != null)
+                    sb.Append("- Is sleeping on ").Append(Housing.Host == localId ? "your" : Residents.Defs[Housing.Host].Name + "'s").Append(" floor, night ").Append(Housing.State.HostNights + 1).Append(".\n");
+                else if (!Housing.Housed)
+                    sb.Append("- Has lost their home. The locks were changed. Has nowhere to sleep tonight.\n");
+                else if (Housing.State.Status == "notice" && Housing.State.LockoutAbs >= 0)
+                    sb.Append("- A final notice is on the door: the locks change ").Append(Goals.By(this, Housing.State.LockoutAbs).Replace("by ", "")).Append(" unless the rent is paid.\n");
+            }
+            foreach (var goal in Goals.Open(this))
+            {
+                if (goal.Kind == "rent" || goal.Kind == "roof") continue;
+                if (goal.Kind == "along")
+                {
+                    if (goal.Who == localId) sb.Append("- Has arranged to leave town with you, ").Append(Goals.By(this, goal.ByAbs).Replace("by ", "")).Append(", from ").Append(Residents.PlaceName(goal.Place)).Append(".\n");
+                    else sb.Append("- Has arranged to leave town for good with ").Append(Residents.Defs[goal.Who].Name).Append(". Has told nobody else.\n");
+                    continue;
+                }
+                sb.Append("- Has on their mind: ").Append(Goals.Line(this, goal)).Append(".\n");
+            }
+            return sb.ToString();
         }
 
         public void Save()

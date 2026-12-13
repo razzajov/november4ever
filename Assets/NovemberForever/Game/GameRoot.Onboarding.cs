@@ -158,20 +158,7 @@ namespace NovemberForever.Game
 
         void DrawOnboarding(float W, float H)
         {
-            if (stepShown != null && stepAlpha > 0.01f)
-            {
-                // Plain words on a dark strip at the top, between the notes on the left and the clock on the
-                // right, clear of the list and the phone. The plainer line, for someone stuck, is yellow.
-                var line = new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 24, fontStyle = FontStyle.Bold, wordWrap = true };
-                float width = Mathf.Max(420f, W - 1340f);
-                float height = line.CalcHeight(new GUIContent(stepShown), width - 40f) + 18f;
-                var strip = new Rect(W - 540f - width, 24f, width, height);
-                Fill(strip, new Color(0, 0, 0, 0.55f * stepAlpha));
-                Fill(new Rect(strip.x, strip.y, 4, strip.height), new Color(SubtitleYellow.r, SubtitleYellow.g, SubtitleYellow.b, stepAlpha));
-                Color ink = stepLevel > 0 ? SubtitleYellow : Color.white;
-                ink.a = stepAlpha;
-                Outlined(new Rect(strip.x + 20f, strip.y, strip.width - 40f, strip.height), stepShown, line, ink);
-            }
+            if (stepShown != null && stepAlpha > 0.01f) DrawStrip(W, stepShown, stepLevel > 0, stepAlpha);
             if (hintShown == null || hintAlpha <= 0.01f) return;
             // Under the usual hint out in the world; under the text box while typing.
             float y = Typing ? H - 36f : H - 128f;
@@ -182,6 +169,24 @@ namespace NovemberForever.Game
             float x = (W - keyW - textW) / 2f;
             if (keyW > 0f) Outlined(new Rect(x, y, keyW, 32f), hintShown.Keys, key, new Color(SubtitleYellow.r, SubtitleYellow.g, SubtitleYellow.b, 0.9f * hintAlpha));
             Outlined(new Rect(x + keyW, y, textW + 8f, 32f), hintShown.Text, text, new Color(1, 1, 1, 0.82f * hintAlpha));
+        }
+
+        /// <summary>
+        /// Plain words on a dark strip at the top, between the notes on the left and the clock on the
+        /// right, clear of the list and the phone. The first moments' steps use it, and after them the
+        /// goal line. yellow is for the plainer line someone stuck needs, or a deadline close at hand.
+        /// </summary>
+        void DrawStrip(float W, string text, bool yellow, float alpha)
+        {
+            var line = new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 24, fontStyle = FontStyle.Bold, wordWrap = true };
+            float width = Mathf.Max(420f, W - 1340f);
+            float height = line.CalcHeight(new GUIContent(text), width - 40f) + 18f;
+            var strip = new Rect(W - 540f - width, 24f, width, height);
+            Fill(strip, new Color(0, 0, 0, 0.55f * alpha));
+            Fill(new Rect(strip.x, strip.y, 4, strip.height), new Color(SubtitleYellow.r, SubtitleYellow.g, SubtitleYellow.b, alpha));
+            Color ink = yellow ? SubtitleYellow : Color.white;
+            ink.a = alpha;
+            Outlined(new Rect(strip.x + 20f, strip.y, strip.width - 40f, strip.height), text, line, ink);
         }
 
         /// <summary>The keys, on the pause menu: the player's on the left, ours for looking under the game on the right.</summary>

@@ -187,6 +187,8 @@ namespace NovemberForever.Game
         {
             if (!Ready) return;
             var keys = Keyboard.current;
+            // Once the character has left or died, the ending has the screen and nothing else moves.
+            if (Session.Ending != null && !sleeping) { UpdateEnding(keys); return; }
 
             bool wantPause = menuOpen || sleeping;
             Time.timeScale = wantPause ? 0f : (Typing ? (float)Session.World.Clock.TypingTimeScale : 1f) * ObserverSpeed;
@@ -196,6 +198,7 @@ namespace NovemberForever.Game
             UpdateDoors();
             UpdateAftermath();
             UpdateOnboarding();
+            UpdateGoals();
 
             Player.InputEnabled = !Observing && !Typing && !menuOpen && !sleeping && WaitPlace == null && !ListOpen && !PhoneOpen && !MapOpen && payDue == null;
             Player.Coast = Typing;
@@ -238,6 +241,7 @@ namespace NovemberForever.Game
             if (keys.tabKey.wasPressedThisFrame && !Typing) OpenPhone();
             if (keys.mKey.wasPressedThisFrame && !Typing) OpenMap();
             if (keys.gKey.wasPressedThisFrame && !Typing && !Waiting && OwedToPartner() != null) OpenPay(OwedToPartner());
+            if (keys.qKey.wasPressedThisFrame && Partner != null && !Typing && !Waiting && CanAsk()) OpenAskList();
             if (keys.f5Key.wasPressedThisFrame) { SaveNow(); Toast("Saved."); }
         }
 
@@ -283,7 +287,8 @@ namespace NovemberForever.Game
 
         public bool NearHome()
         {
-            return Vector3.Distance(Player.transform.position, AnchorPosition(Session.Player.Home)) < 2.5f;
+            string home = HomeNow();
+            return !string.IsNullOrEmpty(home) && HasAnchor(home) && Vector3.Distance(Player.transform.position, AnchorPosition(home)) < 2.5f;
         }
 
         public void Interact()
@@ -606,6 +611,7 @@ namespace NovemberForever.Game
             ShowSubtitle(reply.Speaker, reply.Say, false);
             LastReply = reply;
             if (reply.Move == "leave") EndConversation("local_left");
+            else HeardAsk(actor, reply);
         }
 
         public void EndConversation(string reason)
@@ -642,8 +648,10 @@ namespace NovemberForever.Game
             if (remember.IsFaulted) Debug.LogWarning("[texts] " + remember.Exception.GetBaseException().Message);
             Session.SleepUntilMorning();
             foreach (var actor in Locals) actor.Warp();
-            fadeText = "Day " + Session.Clock.Day + "\n" + Session.Clock.Weekday + ", still November";
             SaveNow();
+            if (Session.Ending != null) { sleeping = false; yield break; }   // The ending takes the screen from here.
+            PutPlayerAtSimPlace();
+            fadeText = "Day " + Session.Clock.Day + "\n" + Session.Clock.Weekday + ", still November";
             yield return new WaitForSecondsRealtime(2.2f);
             for (float t = 1f; t > 0f; t -= Time.unscaledDeltaTime * 1.5f) { fade = t; yield return null; }
             fade = 0f;
@@ -655,6 +663,7 @@ namespace NovemberForever.Game
         {
             Session.SleepUntilMorning();
             foreach (var actor in Locals) actor.Warp();
+            PutPlayerAtSimPlace();
             SaveNow();
         }
 

@@ -98,6 +98,7 @@ namespace NovemberForever.SimCli
             OtherJobs();
             await StarkChecks();
             OnboardingChecks();
+            await GoalChecks();
             Console.WriteLine(passed + " checks passed, " + failed + " failed.");
             return failed == 0 ? 0 : 1;
         }

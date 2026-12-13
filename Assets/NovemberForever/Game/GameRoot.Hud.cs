@@ -92,6 +92,7 @@ namespace NovemberForever.Game
                 return;
             }
             if (!Ready) { Outlined(new Rect(0, 0, W, H), "November", bigStyle, Color.white); return; }
+            if (Session.Ending != null && !sleeping && endingSince >= 0f) { DrawEnding(W, H); return; }
 
             // Typing: handle keys before the text field swallows them.
             if (Typing)
@@ -188,10 +189,12 @@ namespace NovemberForever.Game
             else if (Partner != null && !Typing && !Waiting)
             {
                 string give = OwedToPartner() != null && payDue == null ? "        G   Give money" : "";
+                if (CanAsk() && !ListOpen) give += "        Q   Ask";
                 Outlined(new Rect(0, H - 46f, W, 34f), (offering ? "1 2 3   Say one of these        Enter   Say something else        Esc   Leave it there" : "Enter   Say something        Esc   Leave it there") + give, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter }, new Color(1, 1, 1, 0.6f));
             }
 
             DrawOnboarding(W, H);
+            DrawGoalLine(W);
             DrawMinimap(W, H);
             DrawLife(W, H);
             DrawMap(W, H);

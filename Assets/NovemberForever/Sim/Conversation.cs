@@ -28,6 +28,12 @@ namespace NovemberForever.Sim
         public List<string> Notes = new List<string>();
         /// <summary>Open questions this line settled, as "id=answer". Already checked and applied.</summary>
         public List<string> Settled = new List<string>();
+        /// <summary>A big ask the player made in their own words, as the local reported it: "stay", "come" or "leaving". Already decided by the game.</summary>
+        public string Asked;
+        public bool AskedYes;
+        public string AskedWhy;
+        /// <summary>What the player is told about the answer, or null.</summary>
+        public string AskedLine;
         /// <summary>The model call or its output failed and a safe line was used instead.</summary>
         public bool Failed;
         public string FailReason;
@@ -703,6 +709,7 @@ namespace NovemberForever.Sim
                     sb.Append(".\n");
                 }
             }
+            sb.Append(AskLines(localId, v, texting));
             v["open_questions"] = Block(sb);
 
             string self = Game == null ? "" : Game.PlayerSelf(localId);
@@ -828,6 +835,7 @@ namespace NovemberForever.Sim
                     else reply.Notes.Add("settled ignored: " + rejected + ".");
                 }
             ParseAfter(o, reply);
+            ParseAsked(o, localId, reply);
             reply.Replies = CleanSuggestions(o["replies"] as JArray, def, reply.Notes);
             return reply;
         }
