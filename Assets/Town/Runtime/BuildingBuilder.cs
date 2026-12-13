@@ -560,7 +560,7 @@ namespace NovemberForever.Town
             BeginInterior(mb, p.Id, p.Interior, xi0, xi1, zi0, zi1, ceil);
             Shell(room, FloorOf(p.Interior), WallOf(p.Interior));
             anchors.Add(new LocalAnchor(p.Id + "_inside", new Vector3(dx, 0, zi1 - 1.3f), 180));
-            ShopWindows(mb, p, xi0, xi1, zi1, ceil, dx);
+            if (!millrace) ShopWindows(mb, p, xi0, xi1, zi1, ceil, dx);     // the Millrace's windows are blacked
             if (p.Interior == "diner") Diner(mb, p, anchors, xi0, xi1, zi0, zi1, ceil, dx, props);
             else if (p.Interior == "library") Library(mb, p, anchors, xi0, xi1, zi0, carnegie ? zi1 - Recess : zi1, ceil, dx, props);      // the Carnegie front sets its doorway back
             else if (!Furnish(room)) anchors.Add(new LocalAnchor(p.Id, new Vector3(dx, 0, (zi0 + zi1) * 0.5f), 0));
