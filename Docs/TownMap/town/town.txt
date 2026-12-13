@@ -1,23 +1,23 @@
-Town shots: built in 4206 ms, NavMesh 1188 ms, blocks 9
-Triangles: whole town 6592291 (all meshes, all LODs); LOD0 only 6110534
-  core_nw           178529  (2546 per 100 m2)
-  core_ne           183967  (2732 per 100 m2)
-  core_n2w          151372  (2305 per 100 m2)
+Town shots: built in 4138 ms, NavMesh 1229 ms, blocks 9
+Triangles: whole town 6574331 (all meshes, all LODs); LOD0 only 6092574
+  core_nw           178177  (2541 per 100 m2)
+  core_ne           182017  (2703 per 100 m2)
+  core_n2w          153583  (2338 per 100 m2)
   pilot             301226  (3025 per 100 m2)
-  library_block     249963  (2622 per 100 m2)
-  flats_w1          272823  (2977 per 100 m2)
-  flats_e1          231924  (2644 per 100 m2)
-  flats_w2           89511  (1076 per 100 m2)
-  flats_e2          190187  (2388 per 100 m2)
-  outside blocks   4261032  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
+  library_block     245724  (2578 per 100 m2)
+  flats_w1          267582  (2920 per 100 m2)
+  flats_e1          230480  (2628 per 100 m2)
+  flats_w2           85332  (1025 per 100 m2)
+  flats_e2          186015  (2335 per 100 m2)
+  outside blocks   4262438  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
 Town extent x -98..98, z -325..163.5; middle (0.0, -80.8)
 town_air_from_south_west: from (-302.9, 46.0, -383.6) at (0.0, 9.2, -80.8)
 town_air_from_south_east: from (302.9, 34.1, -383.6) at (0.0, 9.2, -80.8)
 town_air_from_north: from (0.0, 77.7, 284.6) at (0.0, 9.2, -80.8)
 town_core_nw: on street mill
 town_core_nw: from (-51.3, 14.1, 5.8) at (-97.0, 14.3, 8.5)
-town_core_ne: on street mill
-town_core_ne: from (53.3, 14.2, 5.8) at (97.0, 14.5, 8.5)
+town_core_ne: on street mill, stepped back 3 m
+town_core_ne: from (50.3, 14.3, 5.8) at (97.0, 14.5, 8.5)
 town_core_n2w: on street linden
 town_core_n2w: from (-51.3, 31.0, 165.0) at (-97.0, 31.2, 162.5)
 town_pilot: on street garrow
@@ -28,8 +28,26 @@ town_flats_w1: on street garrow
 town_flats_w1: from (-99.3, 5.8, -175.0) at (-97.0, 4.3, -223.0)
 town_flats_e1: on street court
 town_flats_e1: from (7.0, 5.0, -175.0) at (9.5, 4.6, -223.0)
-town_flats_w2: on street ash, lifted to 3 m, stepped back 18 m, STILL BLOCKED
-town_flats_w2: from (-33.3, 5.1, -234.8) at (-97.0, 3.8, -237.0)
+town_flats_w2: on street furnace (fixed camera)
+town_flats_w2: from (-52.0, 1.7, -328.0) at (-52.0, 1.2, -290.0)
+town_flats_w2_over_the_fence: from (-52.0, 5.1, -331.0) at (-52.0, 0.1, -290.0)
 town_flats_e2: on street ash
 town_flats_e2: from (53.3, 3.8, -234.8) at (97.0, 3.9, -237.0)
-Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 3.77 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
+alley_core_nw: down lamplight_alley
+alley_core_nw: from (-8.5, 15.7, 37.5) at (-98.0, 14.8, 37.5)
+alley_core_ne: down kessler_alley, stepped back 3 m
+alley_core_ne: from (9.5, 15.8, 37.5) at (98.0, 15.1, 37.5)
+alley_core_n2w: down cherry_alley
+alley_core_n2w: from (-8.5, 26.3, 129.0) at (-98.0, 25.8, 129.0)
+alley_pilot: down annex_alley
+alley_pilot: from (-8.5, 11.6, -37.0) at (-98.0, 12.1, -37.0)
+alley_library_block: down library_lane
+alley_library_block: from (53.0, 7.6, -110.0) at (53.0, 12.7, -24.0)
+alley_flats_w1: down coke_alley
+alley_flats_w1: from (-8.5, 5.0, -178.0) at (-98.0, 5.8, -178.0)
+alley_flats_e1: down slag_alley, stepped back 3 m
+alley_flats_e1: from (9.5, 5.0, -175.0) at (98.0, 5.7, -175.0)
+alley_flats_w2: no alley inside the block; not shot
+alley_flats_e2: down ember_alley
+alley_flats_e2: from (12.5, 3.3, -283.0) at (98.0, 2.7, -283.0)
+Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 5.14 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)

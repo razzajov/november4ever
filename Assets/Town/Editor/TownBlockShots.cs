@@ -19,9 +19,13 @@ namespace NovemberForever.Town.Editor
     /// street's centre line plus half the road and the sidewalk), and take the one that runs along it for the longest
     /// stretch; with no street, the alley that runs along a side. Stand in the middle of that sidewalk (or alley) at the
     /// middle of the stretch, 1.7 m up, and look along it toward the end farther from the middle of the town, aiming 1 m
-    /// inside the block's corner at 2.2 m so the fronts are in view. Then, if anything stands within 3.5 m in the middle
-    /// of the picture (a parked car, a pole, a mailbox), step back along the street 3 m at a time, up to five times, and
-    /// if that does not clear it, lift the eye to 3 m and try again. A block with no street or alley on any side is not shot.
+    /// inside the block's corner at 2.2 m so the fronts are in view. Then, if a prop stands within 3.5 m in the lower two
+    /// thirds of the picture (a parked car, a pole, a mailbox, a tree; buildings, fences and ground do not count), step back
+    /// along the street 3 m at a time, up to five times, and if that does not clear it, lift the eye to 3 m and try again.
+    /// A block with no street or alley on any side is not shot. FixedCameras overrides the rule for named blocks.
+    ///
+    /// Each block also gets one alley view: the longest alley run inside its rect, standing in the alley's middle 4 m in
+    /// from the end nearer the middle of the town, 1.7 m up, looking along it to the far end, cleared the same way.
     /// </summary>
     public static class TownBlockShots
     {
@@ -70,29 +74,71 @@ namespace NovemberForever.Town.Editor
                 RenderSettings.fog = fog;
 
                 var streets = root.Layout.Streets;
+                var alleys = root.Layout.Lots.Alleys;
+                var others = OtherRenderers(root);
                 foreach (var b in blocks)
                 {
-                    Vector2 stand, along, outward, far;
+                    Vector3 from, at;
+                    Vector2 along;
                     string on;
-                    if (!PickFront(b, streets, root.Layout.Lots.Alleys, mid, out stand, out along, out outward, out far, out on))
+                    Vector3 fixedFrom, fixedAt;
+                    if (FixedCameras.TryGetValue(b.Id, out var fixedCam))
                     {
-                        report.AppendLine($"town_{b.Id}: no street or alley along any side; not shot");
-                        continue;
+                        // A block whose rule view says nothing (flats_w2: the long blank flank of the flats) gets its camera by hand.
+                        fixedFrom = fixedCam.from; fixedAt = fixedCam.at; on = fixedCam.on;
+                        from = fixedFrom; at = fixedAt;
+                        var d = new Vector2(at.x - from.x, at.z - from.z).normalized; along = d;
                     }
-                    var aim = far - along * 1f - outward * 1f;
-                    var at = new Vector3(aim.x, 2.2f, aim.y);
-                    float eyeH = Eye;
-                    var from = new Vector3(stand.x, eyeH, stand.y);
-                    string moved = "";
-                    for (int tryNo = 0; tryNo < 12; tryNo++)
+                    else
                     {
-                        if (!Blocked(cam, from, at)) break;
-                        if (tryNo < 5) { from -= new Vector3(along.x, 0, along.y) * 3f; moved = $"stepped back {3 * (tryNo + 1)} m"; }
-                        else if (tryNo == 5) { from = new Vector3(stand.x, 3f, stand.y); moved = "lifted to 3 m"; }
-                        else { from -= new Vector3(along.x, 0, along.y) * 3f; moved = $"lifted to 3 m, stepped back {3 * (tryNo - 5)} m"; }
+                        Vector2 stand, outward, far;
+                        if (!PickFront(b, streets, alleys, mid, out stand, out along, out outward, out far, out on))
+                        {
+                            report.AppendLine($"town_{b.Id}: no street or alley along any side; not shot");
+                            continue;
+                        }
+                        var aim = far - along * 1f - outward * 1f;
+                        at = new Vector3(aim.x, 2.2f, aim.y);
+                        from = new Vector3(stand.x, Eye, stand.y);
                     }
-                    report.AppendLine($"town_{b.Id}: on {on}" + (moved.Length > 0 ? ", " + moved : "") + (Blocked(cam, from, at) ? ", STILL BLOCKED" : ""));
+                    string moved = Clear(cam, others, ref from, at, along);
+                    report.AppendLine($"town_{b.Id}: on {on}" + moved);
                     Shot(cam, from, at, outDir, "town_" + b.Id, true, report);
+                    if (b.Id == "flats_w2")
+                    {
+                        // From Furnace Street at eye height the schoolyard's south fence fills the picture, so a second view over it.
+                        var over = new Vector3(-52f, 5f, -331f);
+                        Shot(cam, over, new Vector3(-52f, 0.5f, -290f), outDir, "town_flats_w2_over_the_fence", true, report);
+                    }
+                }
+
+                // One view down each block's alley, like the pilot's 10 to 17: the longest alley run inside the block, standing
+                // in its middle 4 m in from the end nearer the middle of the town, looking along it to the far end.
+                foreach (var b in blocks)
+                {
+                    float x0 = b.Rect[0], z0 = b.Rect[1], x1 = b.Rect[2], z1 = b.Rect[3];
+                    Vector2 bestA = Vector2.zero, bestB = Vector2.zero; float bestLen = 0f; string bestId = null;
+                    foreach (var al in alleys)
+                        for (int i = 1; i < al.Points.Count; i++)
+                        {
+                            var p = new Vector2(al.Points[i - 1][0], al.Points[i - 1][1]);
+                            var q = new Vector2(al.Points[i][0], al.Points[i][1]);
+                            // Clip the run to the block's rect.
+                            Vector2 c0, c1;
+                            if (!Clip(p, q, x0, z0, x1, z1, out c0, out c1)) continue;
+                            float len = (c1 - c0).magnitude;
+                            if (len > bestLen) { bestLen = len; bestA = c0; bestB = c1; bestId = al.Id; }
+                        }
+                    if (bestId == null || bestLen < 12f) { report.AppendLine($"alley_{b.Id}: no alley inside the block; not shot"); continue; }
+                    var near = (bestA - mid).sqrMagnitude <= (bestB - mid).sqrMagnitude ? bestA : bestB;
+                    var farEnd = near == bestA ? bestB : bestA;
+                    var dir = (farEnd - near).normalized;
+                    var stand = near + dir * 4f;
+                    var from = new Vector3(stand.x, Eye, stand.y);
+                    var at = new Vector3(farEnd.x, 1.9f, farEnd.y);
+                    string moved = Clear(cam, others, ref from, at, dir);      // steps back toward the alley mouth
+                    report.AppendLine($"alley_{b.Id}: down {bestId}" + moved);
+                    Shot(cam, from, at, outDir, "alley_" + b.Id, true, report);
                 }
 
                 // A rough frame time: the editor rendering one 1376 x 768 frame looking west down Mill Street, fog on.
@@ -122,6 +168,57 @@ namespace NovemberForever.Town.Editor
             cam.transform.LookAt(at);
             TownBatch.Capture(cam, 1376, 768, Path.Combine(outDir, name + ".png"));
             report.AppendLine($"{name}: from ({from.x:0.0}, {from.y:0.0}, {from.z:0.0}) at ({at.x:0.0}, {at.y:0.0}, {at.z:0.0})");
+        }
+
+        /// <summary>Blocks whose camera is set by hand, not by the rule.</summary>
+        static readonly Dictionary<string, (Vector3 from, Vector3 at, string on)> FixedCameras = new Dictionary<string, (Vector3, Vector3, string)>
+        {
+            // On Furnace Street, looking north into the schoolyard.
+            { "flats_w2", (new Vector3(-52f, Eye, -328f), new Vector3(-52f, 1.6f, -290f), "street furnace (fixed camera)") },
+        };
+
+        /// <summary>
+        /// Step back along the way 3 m at a time, up to five times, then lift the eye to 3 m and step back again, until
+        /// nothing stands near. Returns what was done, for the report.
+        /// </summary>
+        static string Clear(Camera cam, List<Renderer> others, ref Vector3 from, Vector3 at, Vector2 back)
+        {
+            var start = from;
+            string moved = "";
+            for (int tryNo = 0; tryNo < 12; tryNo++)
+            {
+                if (!Blocked(cam, others, from, at)) return moved;
+                if (tryNo < 5) { from = start - new Vector3(back.x, 0, back.y) * 3f * (tryNo + 1); moved = $", stepped back {3 * (tryNo + 1)} m"; }
+                else if (tryNo == 5) { from = new Vector3(start.x, 3f, start.z); moved = ", lifted to 3 m"; }
+                else { from = new Vector3(start.x, 3f, start.z) - new Vector3(back.x, 0, back.y) * 3f * (tryNo - 5); moved = $", lifted to 3 m, stepped back {3 * (tryNo - 5)} m"; }
+            }
+            return moved + (Blocked(cam, others, from, at) ? ", STILL BLOCKED" : "");
+        }
+
+        /// <summary>Every renderer that is not a prop: buildings, ground, fences, walls. The near test hides them.</summary>
+        static List<Renderer> OtherRenderers(TownRoot root)
+        {
+            var props = root.transform.Find("Props");
+            var list = new List<Renderer>();
+            foreach (var r in root.GetComponentsInChildren<Renderer>())
+                if (props == null || !r.transform.IsChildOf(props)) list.Add(r);
+            return list;
+        }
+
+        /// <summary>The part of the segment p-q inside the rect, if any.</summary>
+        static bool Clip(Vector2 p, Vector2 q, float x0, float z0, float x1, float z1, out Vector2 c0, out Vector2 c1)
+        {
+            float t0 = 0f, t1 = 1f; var d = q - p;
+            c0 = c1 = Vector2.zero;
+            foreach (var (pd, qv) in new[] { (-d.x, p.x - x0), (d.x, x1 - p.x), (-d.y, p.y - z0), (d.y, z1 - p.y) })
+            {
+                if (Mathf.Abs(pd) < 1e-6f) { if (qv < 0) return false; continue; }
+                float t = qv / pd;
+                if (pd < 0) { if (t > t1) return false; if (t > t0) t0 = t; }
+                else { if (t < t0) return false; if (t < t1) t1 = t; }
+            }
+            c0 = p + d * t0; c1 = p + d * t1;
+            return true;
         }
 
         /// <summary>The longest stretch of street (else alley) along a side of the block, and where to stand on it.</summary>
@@ -190,12 +287,13 @@ namespace NovemberForever.Town.Editor
         }
 
         /// <summary>
-        /// Something stands within 3.5 m in the middle half of the picture. At eye height, looking along the street, the
-        /// ground that near lies below the frame and the house fronts to the side lie outside the middle, so what is left is
-        /// a car, a pole, a mailbox or a hydrant in the way.
+        /// A prop stands within 3.5 m in the lower two thirds of the picture: a parked car, a pole, a mailbox, a hydrant, a
+        /// tree. Everything else (buildings, ground, fences, walls) is hidden for the test, so a block's own fronts beside the
+        /// sidewalk never count.
         /// </summary>
-        static bool Blocked(Camera cam, Vector3 from, Vector3 at)
+        static bool Blocked(Camera cam, List<Renderer> others, Vector3 from, Vector3 at)
         {
+            foreach (var r in others) r.enabled = false;
             from.y += TownTerrain.Height(from); at.y += TownTerrain.Height(at);
             cam.transform.position = from;
             cam.transform.LookAt(at);
@@ -210,13 +308,14 @@ namespace NovemberForever.Town.Editor
             RenderTexture.active = prev; cam.targetTexture = null; rt.Release();
             cam.farClipPlane = far; cam.clearFlags = flags; cam.backgroundColor = bg;
             int hit = 0, n = 0;
-            for (int y = 19; y < 96; y++)                // the upper four fifths
-                for (int x = 43; x < 129; x++)           // the middle half
+            for (int y = 0; y < 64; y++)                 // the lower two thirds
+                for (int x = 0; x < 172; x++)            // the whole width
                 {
                     var c = tex.GetPixel(x, y); n++;
                     if (!(c.r > 0.95f && c.g < 0.05f && c.b > 0.95f)) hit++;
                 }
             UnityEngine.Object.DestroyImmediate(tex);
+            foreach (var r in others) r.enabled = true;
             return hit > n * 0.02f;
         }
 
