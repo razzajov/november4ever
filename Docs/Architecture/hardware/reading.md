@@ -21,7 +21,7 @@ Left and right are as you face the building from Mill Street.
 - **Shop door**: the front's double door, just left of the middle (the front's bays move it off centre). You come in on the walk between two gondolas, facing the counter and the wall of drawers behind it.
 - **Street door to the flat**: the front's second door, at the left-hand end, into the stair hall. The stair hall's wall is the left-hand wall of the shop and carries the paint.
 - **Front windows**: the two shop windows, both right of the door, sill 0.7 m, head 2.7 m, with painted sills and reveals inside and a display platform 0.5 m high behind each.
-- **Stockroom doors**: a pair in the panelled partition at the right-hand end, past the end of the counter (1.7 m), wide enough to carry stock through.
+- **Stockroom doors**: a pair in the panelled partition at the left-hand end, past the near end of the counter and on the back door's side (1.7 m), wide enough to carry stock through, so a delivery goes in at the back door and straight through to the shop.
 - **Back door**: left of the middle (4.5 m), staff only, into the stockroom.
 - **Back window**: one, a real opening, at the right-hand end over Arnie's desk (1.1 m wide, sill 1.4 m, head 2.4 m), clear of the lumber rack outside. The wall outside is built round the same opening (`BuildingBuilder.BackGlass`, `BackWall`).
 
@@ -29,7 +29,7 @@ A note on door widths: every opening someone walks through is 1.4 m or more, wid
 
 ## How you move through it
 
-From the door, straight up the walk between the gondolas to the counter. Staff get behind the counter round either end; the stockroom doors are past its right-hand end. The stove and the armchair have the open floor between the right-hand gondola and the side shelving. Aisles: the walk from the door 2.35 m; in front of the counter 1.4 m; behind the counter 1.85 m; past the counter's ends 2.4 m and more; the stockroom 2.3 m. Anchors:
+From the door, straight up the walk between the gondolas to the counter. Staff get behind the counter round either end; the stockroom doors are past its left-hand end, by the paint wall. The stove and the armchair have the open floor between the right-hand gondola and the side shelving. Aisles: the walk from the door 2.35 m; in front of the counter 1.4 m; behind the counter 1.85 m; past the counter's ends 2.4 m and more; the stockroom 2.3 m. Anchors:
 
 - `hardware`: behind the counter, facing the door (Jonah's place);
 - `hardware_counter`: the customer's side of the counter;
@@ -65,4 +65,4 @@ From the door, straight up the walk between the gondolas to the counter. Staff g
 
 From the locals' files: Jonah Kessler behind the counter; Arnie, his father, in the back with the books and the letter of intent he has not told Jonah about; Walt selling his tools one at a time (they go in the chest at the end of the counter); Brandon, in twice a week for the house, buying four tins of white; Chloe, whose flat is up the stair.
 
-What is built in for them: Brandon's four tins of white put by at the end of the counter with a slip on them; Jonah's mug and the day book by the till, its keys toward him; Walt's tools in the chest at the counter's end; on Arnie's desk the ledger, with a long lawyer's envelope squared up under it. By the door, a pallet of rock salt for the season, one sack slit and leaking. The dead end of the stockroom past the back door holds cartons of stock, a hand truck and the brooms for sale.
+What is built in for them: Brandon's four tins of white put by at the end of the counter with a slip on them; Jonah's mug and the day book by the till, its keys toward him; Walt's tools in the chest at the counter's end; on Arnie's desk the ledger, with a long lawyer's envelope squared up under it. By the door, a pallet of rock salt for the season, one sack slit and leaking; paint tins stacked in the windows and snow shovels stood against the glass; galvanised pails hung over the gondolas. The dead end of the stockroom past the back door holds cartons of stock, a hand truck and the brooms for sale.

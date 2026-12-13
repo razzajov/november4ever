@@ -379,7 +379,9 @@ namespace NovemberForever.Town
             float dw = 0.92f;
             for (float x = r.X0 + 0.9f + dw * 0.5f; x + dw * 0.5f < laundX1 - 0.05f; x += dw)
                 if (Mathf.Abs(x - bx) > 0.7f + dw * 0.5f) dryers.Add(x);
+            // The blank is the one just left of the doorway, so dryers stand on both sides of it.
             int blank = dryers.Count - 1;
+            for (int i = 0; i < dryers.Count; i++) if (dryers[i] < bx && i > 0) blank = i;
             for (int i = 0; i < dryers.Count; i++)
             {
                 float x = dryers[i];
@@ -576,8 +578,9 @@ namespace NovemberForever.Town
             float shopX0 = r.X0;
             if (p.Doors.Count > 1) shopX0 = StairHall(r, r.X(p.Doors[1]), zk + 0.07f) + 0.05f;
 
-            // ---- The stockroom partition: panelled studwork, its double doors at the far end of the counter ----
-            float sd1 = r.X1 - 0.45f, sd0 = sd1 - 1.7f, head = 2.2f;      // double doors, wide enough for the NavMesh in a thin wall
+            // ---- The stockroom partition: panelled studwork, its double doors past the near end of the counter, on the
+            // back door's side, so stock comes in and goes straight through ----
+            float sd0 = shopX0 + 0.9f, sd1 = sd0 + 1.7f, head = 2.2f;      // double doors, wide enough for the NavMesh in a thin wall
             r.Box("panelling", shopX0, 0, zk - 0.07f, sd0, r.Ceil, zk + 0.07f);
             r.Box("panelling", sd1, 0, zk - 0.07f, r.X1, r.Ceil, zk + 0.07f);
             r.Box("panelling", sd0, head, zk - 0.07f, sd1, r.Ceil, zk + 0.07f);
@@ -585,12 +588,13 @@ namespace NovemberForever.Town
             r.Box("trim_dark", sd1, 0, zk + 0.07f, sd1 + 0.07f, head + 0.07f, zk + 0.1f);
             r.Box("trim_dark", sd0 - 0.07f, head, zk + 0.07f, sd1 + 0.07f, head + 0.07f, zk + 0.1f);
             r.Box("trim_dark", sd1 + 0.07f, 0, zk + 0.07f, r.X1, 0.1f, zk + 0.1f);
+            r.Box("trim_dark", shopX0, 0, zk + 0.07f, sd0 - 0.07f, 0.1f, zk + 0.1f);
             r.HangDoor((sd0 + sd1) * 0.5f, zk, 0, sd1 - sd0, head);
             // The partition stops under the cornice, which runs on straight across above it: the original back of the shop.
             r.Box("trim", shopX0, r.Ceil - 0.12f, zk + 0.07f, r.X1, r.Ceil, zk + 0.16f);
 
             // ---- The wall of drawers and shelves on the partition, behind the counter ----
-            float wx0 = shopX0 + 3.4f, wx1 = sd0 - 0.25f, zd = zk + 0.42f;
+            float wx0 = Mathf.Max(shopX0 + 3.4f, sd1 + 0.6f), wx1 = r.X1 - 1.2f, zd = zk + 0.42f;
             r.Box("trim_dark", wx0, 0, zk + 0.07f, wx1, 3.0f, zd);
             r.Box("wood", wx0 - 0.05f, 2.96f, zk + 0.07f, wx1 + 0.05f, 3.04f, zd + 0.05f);
             // Drawers in rows up to counter height, each with its pull; shelves of stock above.
@@ -646,6 +650,17 @@ namespace NovemberForever.Town
             {
                 r.Box("wood", w.x, 0, r.Z1 - 0.85f, w.y, 0.5f, r.Z1);
                 r.Box("trim_dark", w.x, 0, r.Z1 - 0.87f, w.y, 0.12f, r.Z1 - 0.85f);
+                // On each: a pyramid of paint tins, and snow shovels stood against the glass for the season.
+                float wm = (w.x + w.y) * 0.5f, wz = r.Z1 - 0.45f;
+                for (int row = 0; row < 3; row++)
+                    for (int k = 0; k < 3 - row; k++)
+                        r.Prism(row == 1 ? "paint_red_faded" : "paint_white", new Vector3(wm - 0.5f + row * 0.1f + k * 0.2f, 0.5f + row * 0.19f, wz), 0.09f, 0.19f, 10);
+                for (int k = 0; k < 2; k++)
+                {
+                    float sx2 = wm + 0.45f + k * 0.35f;
+                    r.Beam("wood", new Vector3(sx2, 0.85f, r.Z1 - 0.55f), new Vector3(sx2 + 0.05f, 1.75f, r.Z1 - 0.25f), 0.035f);
+                    r.Box(k == 0 ? "metal" : "paint_red_faded", sx2 - 0.2f, 0.5f, r.Z1 - 0.62f, sx2 + 0.2f, 0.95f, r.Z1 - 0.58f);
+                }
             }
             // A gondola either side of the walk from the door to the counter.
             float gz = (zc1 + r.Z1 - 0.85f) * 0.5f;
@@ -663,6 +678,15 @@ namespace NovemberForever.Town
                     for (int k = -1; k <= 1; k += 2)
                         r.Box("metal", gx + k * 0.04f - (k < 0 ? 0.28f : 0), sy - 0.02f, g0 + 0.03f, gx + k * 0.04f + (k > 0 ? 0.28f : 0), sy, g1 - 0.03f);
                 r.Box("plain_dark", gx - 0.35f, 1.95f, g0, gx + 0.35f, 2.0f, g1);
+                // Galvanised pails hung from a rod over it, the way the store has always used the air.
+                r.Box("metal_dark", gx - 0.015f, 2.6f, g0 + 0.15f, gx + 0.015f, 2.63f, g1 - 0.15f);
+                foreach (float rz in new[] { g0 + 0.15f, g1 - 0.15f }) r.Box("metal_dark", gx - 0.005f, 2.63f, rz - 0.005f, gx + 0.005f, r.Ceil, rz + 0.005f);
+                for (int k = 0; k < 4; k++)
+                {
+                    float bz = g0 + 0.4f + k * 0.37f;
+                    r.Prism("metal", new Vector3(gx, 2.18f, bz), 0.12f, 0.26f, 8, 0.15f);
+                    r.Box("metal_dark", gx - 0.005f, 2.44f, bz - 0.005f, gx + 0.005f, 2.6f, bz + 0.005f);
+                }
                 foreach (float ez in new[] { g0 - 0.025f, g1 })
                 {
                     r.Box("metal_green", gx - 0.35f, 0.12f, ez, gx + 0.35f, 2.0f, ez + 0.025f);
@@ -695,8 +719,17 @@ namespace NovemberForever.Town
                     for (int j = 0; j < 2; j++)
                     {
                         float o = (j - 0.5f) * 0.5f;
-                        if (across) r.Box("paint_white", px - 0.58f, y0, pzc + o - 0.24f, px + 0.58f, y0 + 0.14f, pzc + o + 0.24f);
-                        else r.Box("paint_white", px + o * 2f - 0.27f, y0, pzc - 0.48f, px + o * 2f + 0.27f, y0 + 0.14f, pzc + 0.48f);
+                        // White sacks with the brand's blue band round the middle.
+                        if (across)
+                        {
+                            r.Box("paint_white", px - 0.58f, y0, pzc + o - 0.24f, px + 0.58f, y0 + 0.13f, pzc + o + 0.24f);
+                            r.Box("paint_blue_faded", px - 0.15f, y0 - 0.003f, pzc + o - 0.245f, px + 0.15f, y0 + 0.133f, pzc + o + 0.245f);
+                        }
+                        else
+                        {
+                            r.Box("paint_white", px + o * 2f - 0.27f, y0, pzc - 0.48f, px + o * 2f + 0.27f, y0 + 0.13f, pzc + 0.48f);
+                            r.Box("paint_blue_faded", px + o * 2f - 0.275f, y0 - 0.003f, pzc - 0.12f, px + o * 2f + 0.275f, y0 + 0.133f, pzc + 0.12f);
+                        }
                     }
                 }
                 r.QuadFacing("wear_base", new Vector3(px + 0.6f, 0.009f, pzc - 0.3f), new Vector3(px + 0.6f, 0.009f, pzc + 0.3f), new Vector3(px + 1.0f, 0.009f, pzc + 0.2f), new Vector3(px + 1.0f, 0.009f, pzc - 0.2f), Vector3.up);
@@ -741,8 +774,12 @@ namespace NovemberForever.Town
             r.Prop("office_desk", wx, r.Z0 + 0.6f, 0);
             r.Prop("filing_cabinet", wx + 1.2f, r.Z0 + 0.4f, 0);
             // On Arnie's desk: the ledger, and a long envelope from a lawyer's office squared up under it.
-            r.Box("paint_green_faded", wx - 0.35f, 0.76f, r.Z0 + 0.45f, wx + 0.05f, 0.8f, r.Z0 + 0.75f);
-            r.Box("paint_white", wx - 0.38f, 0.755f, r.Z0 + 0.5f, wx + 0.0f, 0.76f, r.Z0 + 0.62f);
+            // The ledger lies open; the envelope sits on top of the other papers, squared to the desk's edge, not opened again.
+            r.Box("paint_green_faded", wx - 0.45f, 0.76f, r.Z0 + 0.45f, wx - 0.05f, 0.78f, r.Z0 + 0.75f);
+            r.Box("paint_white", wx - 0.44f, 0.78f, r.Z0 + 0.46f, wx - 0.26f, 0.785f, r.Z0 + 0.74f);
+            r.Box("paint_white", wx - 0.24f, 0.78f, r.Z0 + 0.46f, wx - 0.06f, 0.785f, r.Z0 + 0.74f);
+            r.Box("plain", wx + 0.08f, 0.76f, r.Z0 + 0.6f, wx + 0.4f, 0.775f, r.Z0 + 0.88f);
+            r.Box("paint_white", wx + 0.1f, 0.775f, r.Z0 + 0.72f, wx + 0.38f, 0.782f, r.Z0 + 0.86f);
             // The far end past the back door: cartons of stock, a hand truck, the brooms that are for sale.
             bool farLow = bdx < wx;
             float far = farLow ? r.X0 : r.X1, s2 = farLow ? 1f : -1f, room = Mathf.Abs(bdx - far) - 0.7f - 0.6f;
