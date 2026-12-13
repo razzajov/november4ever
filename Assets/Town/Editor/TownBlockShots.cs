@@ -13,12 +13,15 @@ namespace NovemberForever.Town.Editor
     /// Pictures of the whole town, one eye-level view per block plus three air views, with cameras placed by rule so
     /// nobody picks a flattering angle; and the town's triangles counted block by block.
     ///   Unity -batchmode -projectPath . -executeMethod NovemberForever.Town.Editor.TownBlockShots.Shoot -townShotsOut Logs/town_shots
-    /// The pilot block keeps its own 33 cameras in TownPilotShots and is skipped here.
+    /// Only the blocks in the lots file are shot; the pilot block also keeps its own 33 cameras in TownPilotShots.
     ///
-    /// The rule for a block: of the two longest sides of its rect, take the one nearer the middle of the town (the outer
-    /// side may face a river, a rail yard or nothing). Stand on the sidewalk 2 m outside the middle of that side, 1.7 m up,
-    /// and look along the street toward the end of that side farther from the middle of the town, aiming 1 m inside the
-    /// block's corner at 2.2 m so the fronts are in view.
+    /// The rule for a block: find the streets in the layout that run along a side of the block's rect (the side lies at the
+    /// street's centre line plus half the road and the sidewalk), and take the one that runs along it for the longest
+    /// stretch; with no street, the alley that runs along a side. Stand in the middle of that sidewalk (or alley) at the
+    /// middle of the stretch, 1.7 m up, and look along it toward the end farther from the middle of the town, aiming 1 m
+    /// inside the block's corner at 2.2 m so the fronts are in view. Then, if anything stands within 3.5 m in the middle
+    /// of the picture (a parked car, a pole, a mailbox), step back along the street 3 m at a time, up to five times, and
+    /// if that does not clear it, lift the eye to 3 m and try again. A block with no street or alley on any side is not shot.
     /// </summary>
     public static class TownBlockShots
     {
@@ -66,32 +69,29 @@ namespace NovemberForever.Town.Editor
                 Shot(cam, new Vector3(mid.x, 34f, maxZ + reach * 0.4f), centre, outDir, "town_air_from_north", true, report);
                 RenderSettings.fog = fog;
 
+                var streets = root.Layout.Streets;
                 foreach (var b in blocks)
                 {
-                    if (b.Id == "pilot") continue;
-                    float x0 = b.Rect[0], z0 = b.Rect[1], x1 = b.Rect[2], z1 = b.Rect[3];
-                    Vector2 a, e, outward;
-                    if (x1 - x0 >= z1 - z0)
+                    Vector2 stand, along, outward, far;
+                    string on;
+                    if (!PickFront(b, streets, root.Layout.Lots.Alleys, mid, out stand, out along, out outward, out far, out on))
                     {
-                        // Long sides run along x: the south side (z0) or the north side (z1), whichever is nearer the middle.
-                        bool south = Mathf.Abs(z0 - mid.y) <= Mathf.Abs(z1 - mid.y);
-                        float z = south ? z0 : z1;
-                        outward = new Vector2(0, south ? -1 : 1);
-                        a = new Vector2(x0, z); e = new Vector2(x1, z);
+                        report.AppendLine($"town_{b.Id}: no street or alley along any side; not shot");
+                        continue;
                     }
-                    else
-                    {
-                        bool west = Mathf.Abs(x0 - mid.x) <= Mathf.Abs(x1 - mid.x);
-                        float x = west ? x0 : x1;
-                        outward = new Vector2(west ? -1 : 1, 0);
-                        a = new Vector2(x, z0); e = new Vector2(x, z1);
-                    }
-                    var far = (a - mid).sqrMagnitude >= (e - mid).sqrMagnitude ? a : e;
-                    var stand = (a + e) * 0.5f + outward * SidewalkOut;
-                    var along = (far - (a + e) * 0.5f).normalized;
                     var aim = far - along * 1f - outward * 1f;
-                    var from = new Vector3(stand.x, Eye, stand.y);
                     var at = new Vector3(aim.x, 2.2f, aim.y);
+                    float eyeH = Eye;
+                    var from = new Vector3(stand.x, eyeH, stand.y);
+                    string moved = "";
+                    for (int tryNo = 0; tryNo < 12; tryNo++)
+                    {
+                        if (!Blocked(cam, from, at)) break;
+                        if (tryNo < 5) { from -= new Vector3(along.x, 0, along.y) * 3f; moved = $"stepped back {3 * (tryNo + 1)} m"; }
+                        else if (tryNo == 5) { from = new Vector3(stand.x, 3f, stand.y); moved = "lifted to 3 m"; }
+                        else { from -= new Vector3(along.x, 0, along.y) * 3f; moved = $"lifted to 3 m, stepped back {3 * (tryNo - 5)} m"; }
+                    }
+                    report.AppendLine($"town_{b.Id}: on {on}" + (moved.Length > 0 ? ", " + moved : "") + (Blocked(cam, from, at) ? ", STILL BLOCKED" : ""));
                     Shot(cam, from, at, outDir, "town_" + b.Id, true, report);
                 }
 
@@ -122,6 +122,102 @@ namespace NovemberForever.Town.Editor
             cam.transform.LookAt(at);
             TownBatch.Capture(cam, 1376, 768, Path.Combine(outDir, name + ".png"));
             report.AppendLine($"{name}: from ({from.x:0.0}, {from.y:0.0}, {from.z:0.0}) at ({at.x:0.0}, {at.y:0.0}, {at.z:0.0})");
+        }
+
+        /// <summary>The longest stretch of street (else alley) along a side of the block, and where to stand on it.</summary>
+        static bool PickFront(LotBlockSpec b, List<StreetSpec> streets, List<AlleySpec> alleys, Vector2 mid,
+            out Vector2 stand, out Vector2 along, out Vector2 outward, out Vector2 far, out string on)
+        {
+            stand = along = outward = far = Vector2.zero; on = null;
+            float x0 = b.Rect[0], z0 = b.Rect[1], x1 = b.Rect[2], z1 = b.Rect[3];
+            float best = 0f;
+            // Candidate lines: (fixed coordinate, runs along x?, from, to, sidewalk centre offset from the block side, name)
+            var lines = new List<(float c, bool alongX, float s0, float s1, float half, float width, string name)>();
+            foreach (var st in streets)
+            {
+                bool alongX = Mathf.Abs(st.Start[1] - st.End[1]) < 0.01f;
+                bool alongZ = Mathf.Abs(st.Start[0] - st.End[0]) < 0.01f;
+                if (!alongX && !alongZ) continue;
+                float c = alongX ? st.Start[1] : st.Start[0];
+                float a0 = alongX ? Mathf.Min(st.Start[0], st.End[0]) : Mathf.Min(st.Start[1], st.End[1]);
+                float a1 = alongX ? Mathf.Max(st.Start[0], st.End[0]) : Mathf.Max(st.Start[1], st.End[1]);
+                lines.Add((c, alongX, a0, a1, st.RoadWidth * 0.5f + st.SidewalkWidth, st.SidewalkWidth, "street " + st.Id));
+            }
+            foreach (var al in alleys)
+                for (int i = 1; i < al.Points.Count; i++)
+                {
+                    var p = al.Points[i - 1]; var q = al.Points[i];
+                    bool alongX = Mathf.Abs(p[1] - q[1]) < 0.3f, alongZ = Mathf.Abs(p[0] - q[0]) < 0.3f;
+                    if (!alongX && !alongZ) continue;
+                    float c = alongX ? (p[1] + q[1]) * 0.5f : (p[0] + q[0]) * 0.5f;
+                    lines.Add((c, alongX, Mathf.Min(alongX ? p[0] : p[1], alongX ? q[0] : q[1]), Mathf.Max(alongX ? p[0] : p[1], alongX ? q[0] : q[1]),
+                        al.Width * 0.5f, -al.Width, "alley " + al.Id));
+                }
+            foreach (bool streetsFirst in new[] { true, false })
+            {
+                foreach (var ln in lines)
+                {
+                    bool isStreet = ln.width > 0;
+                    if (isStreet != streetsFirst) continue;
+                    // The four sides: (coordinate, along x?, outward sign)
+                    var sides = new[] { (z0, true, -1f), (z1, true, 1f), (x0, false, -1f), (x1, false, 1f) };
+                    foreach (var sd in sides)
+                    {
+                        if (sd.Item2 != ln.alongX) continue;
+                        float side = sd.Item1, sign = sd.Item3;
+                        // The street's centre line must lie outside the side, at half the road plus the sidewalk (an alley's at half its width).
+                        float gap = (ln.c - side) * sign;
+                        if (Mathf.Abs(gap - ln.half) > 1.5f) continue;
+                        float s0 = Mathf.Max(ln.s0, sd.Item2 ? x0 : z0), s1 = Mathf.Min(ln.s1, sd.Item2 ? x1 : z1);
+                        float len = s1 - s0;
+                        if (len <= best) continue;
+                        best = len;
+                        float off = isStreet ? ln.width * 0.5f : ln.half;               // middle of the sidewalk, or the alley's middle
+                        float m = (s0 + s1) * 0.5f;
+                        outward = sd.Item2 ? new Vector2(0, sign) : new Vector2(sign, 0);
+                        var e0 = sd.Item2 ? new Vector2(s0, side) : new Vector2(side, s0);
+                        var e1 = sd.Item2 ? new Vector2(s1, side) : new Vector2(side, s1);
+                        far = (e0 - mid).sqrMagnitude >= (e1 - mid).sqrMagnitude ? e0 : e1;
+                        var centre = sd.Item2 ? new Vector2(m, side) : new Vector2(side, m);
+                        stand = centre + outward * off;
+                        along = (far - centre).normalized;
+                        on = ln.name;
+                    }
+                }
+                if (best > 0f) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Something stands within 3.5 m in the middle half of the picture. At eye height, looking along the street, the
+        /// ground that near lies below the frame and the house fronts to the side lie outside the middle, so what is left is
+        /// a car, a pole, a mailbox or a hydrant in the way.
+        /// </summary>
+        static bool Blocked(Camera cam, Vector3 from, Vector3 at)
+        {
+            from.y += TownTerrain.Height(from); at.y += TownTerrain.Height(at);
+            cam.transform.position = from;
+            cam.transform.LookAt(at);
+            float far = cam.farClipPlane; var flags = cam.clearFlags; var bg = cam.backgroundColor;
+            cam.farClipPlane = 3.5f; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.magenta;
+            var rt = new RenderTexture(172, 96, 24);
+            cam.targetTexture = rt;
+            cam.Render();
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            var tex = new Texture2D(172, 96, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, 172, 96), 0, 0); tex.Apply();
+            RenderTexture.active = prev; cam.targetTexture = null; rt.Release();
+            cam.farClipPlane = far; cam.clearFlags = flags; cam.backgroundColor = bg;
+            int hit = 0, n = 0;
+            for (int y = 19; y < 96; y++)                // the upper four fifths
+                for (int x = 43; x < 129; x++)           // the middle half
+                {
+                    var c = tex.GetPixel(x, y); n++;
+                    if (!(c.r > 0.95f && c.g < 0.05f && c.b > 0.95f)) hit++;
+                }
+            UnityEngine.Object.DestroyImmediate(tex);
+            return hit > n * 0.02f;
         }
 
         /// <summary>Every triangle counted once, by where its middle lies; the lower LODs of kit pieces left out.</summary>

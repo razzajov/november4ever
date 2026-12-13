@@ -1,13 +1,13 @@
-Error and exception lines in the Unity logs of the twelfth build (case-insensitive match on "error" or "exception").
+Error and exception lines in the Unity logs of the thirteenth build (case-insensitive match on "error" or "exception").
 
-pilot_after13.log: 1 line(s)
+pilot_after15.log: 1 line(s)
   [Licensing::Module] Error: Access token is unavailable; failed to update
 
-verify13.log: 1 line(s)
+verify15.log: 1 line(s)
   [Licensing::Module] Error: Access token is unavailable; failed to update
 
-town_shots.log: 1 line(s)
+town_shots15.log: 1 line(s)
   [Licensing::Module] Error: Access token is unavailable; failed to update
 
-C# compile errors ("error CS"): 0 in all three logs.
-The one line in each log is Unity licensing reporting it could not refresh its access token; the batch runs still exited (Verify exited 2 because RESULT: FAIL, see verify.txt).
+C# compile errors ("error CS"): 0 in all three logs (one name clash in the new TownBlockShots.cs was fixed before these runs).
+The one line in each log is Unity licensing reporting it could not refresh its access token.

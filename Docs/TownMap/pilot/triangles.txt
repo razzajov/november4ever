@@ -1,3 +1,4 @@
+Thirteenth build (fe9b57f): whole town 6,592,291 triangles in 2,079 meshes; pilot block 301,226 at LOD0 (see ../town/triangles.txt).
 Twelfth build (957d631): whole town 9,729,809 triangles in 2,204 meshes; pilot block 300,820 at LOD0 (block rect count, see ../town/triangles.txt).
 Eleventh pilot build (aecc029): whole town 5,344,550 triangles in 2,011 meshes; pilot block 297,402 at LOD0.
 Tenth pilot build (e4ddfad): whole town 5,348,582 triangles in 2,011 meshes; pilot block 301,434 at LOD0.

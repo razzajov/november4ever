@@ -1,27 +1,15 @@
-Twelfth build (957d631), the whole town from the lots file: 2,204 meshes.
+Thirteenth build (fe9b57f): the 9 blocks whose streets the game lays, from the lots file; the rest of the town generic. 2,079 meshes.
+Built in 4.2 s (NavMesh 1.2 s). Editor render on Mill Street: 3.77 ms a frame (Camera.Render in batch mode, not play mode).
 Counted by TownBlockShots: every triangle by where its centre lies, LOD0 only for the per-block split.
-Block rects come from the lots file; orchard_low and orchard_hill overlap by 3.8 m, and the first block in the list takes the overlap.
 
-Triangles: whole town 9729809 (all meshes, all LODs); LOD0 only 9236066
-  core_nw           178711  (2548 per 100 m2)
-  core_ne           183975  (2732 per 100 m2)
-  core_n2w          151196  (2302 per 100 m2)
-  core_n2e          224238  (3224 per 100 m2)
-  pilot             300820  (3021 per 100 m2)
-  library_block     249945  (2622 per 100 m2)
-  flats_w1          272793  (2977 per 100 m2)
-  flats_e1          231694  (2642 per 100 m2)
+Triangles: whole town 6592291 (all meshes, all LODs); LOD0 only 6110534
+  core_nw           178529  (2546 per 100 m2)
+  core_ne           183967  (2732 per 100 m2)
+  core_n2w          151372  (2305 per 100 m2)
+  pilot             301226  (3025 per 100 m2)
+  library_block     249963  (2622 per 100 m2)
+  flats_w1          272823  (2977 per 100 m2)
+  flats_e1          231924  (2644 per 100 m2)
   flats_w2           89511  (1076 per 100 m2)
-  flats_e2          190163  (2387 per 100 m2)
-  east_1            488034  (3301 per 100 m2)
-  east_2            520742  (3756 per 100 m2)
-  east_3            491925  (3684 per 100 m2)
-  orchard_low       156815  (2075 per 100 m2)
-  orchard_hill      713225  (2408 per 100 m2)
-  laurel_top         32066  (347 per 100 m2)
-  depot_north       756297  (1619 per 100 m2)
-  rail_1            270093  (2325 per 100 m2)
-  rail_2            450093  (2944 per 100 m2)
-  rail_3            293693  (2225 per 100 m2)
-  park_block        441810  (1882 per 100 m2)
-  outside blocks   2548227  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
+  flats_e2          190187  (2388 per 100 m2)
+  outside blocks   4261032  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
