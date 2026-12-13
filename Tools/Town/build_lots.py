@@ -2189,7 +2189,7 @@ def cars_off_lawns(out):
                 keep.append(it); continue
             body = _box(it["x"], it["z"], it.get("w", 1.8), it.get("d", 4.6), it.get("yaw", 0))
             on_pad = any(pd.buffer(0.4).contains(Point(it["x"], it["z"])) for pd in pads)
-            on_walk = walk_u is not None and body.intersects(walk_u)
+            on_walk = walk_u is not None and body.intersects(walk_u.buffer(1.0))      # not across the walk, nor up against it
             if on_pad and not on_walk:
                 keep.append(it); continue
             best = max((pd for pd in pads if pd.area > 9.0), key=lambda q: q.area, default=None)
@@ -2529,8 +2529,8 @@ def dress_river_and_works(plan, out):
         if not e or (-50 < z < -44):
             continue
         for side, xe in ((-1, e[0]), (1, e[1])):
-            if rng.random() < 0.35:
-                continue
+            if rng.random() < 0.35 or (side > 0 and -80 < z < 20):
+                continue                                    # the mill bank above and below the weir is kept open to the water
             for k in range(rng.randint(1, 3)):
                 out["trees"].append({"x": r2(xe - side * rng.uniform(0.8, 4.5)), "z": r2(z + rng.uniform(-3, 3)), "kind": rng.choice(["willow", "alder", "alder", "box_elder", "willow"]),
                                      "size": rng.choice(["medium", "small", "big"]), "lean": r2(rng.uniform(6, 16)), "lean_to": r2(270.0 if side > 0 else 90.0)})
@@ -2645,7 +2645,7 @@ def edges_round3(plan, out):
                         if rng.random() < 0.88:
                             out["trees"].append({"x": r2(p.x + rng.uniform(-1.4, 1.4)), "z": r2(p.y + rng.uniform(-1.4, 1.4)),
                                                  "kind": rng.choice(["hawthorn", "hawthorn", "box_elder", "sumac", "wild_cherry", "black_locust", "ailanthus"]),
-                                                 "size": rng.choice(["small", "scrub", "scrub", "medium"]), "woods": True})
+                                                 "size": rng.choice(["small", "scrub", "scrub", "medium"])})
                             n_h += 1
                         if rng.random() < 0.3:
                             D.append({"area": "east_fields", "kind": "goldenrod", "x": r2(p.x + rng.uniform(-3, 3)), "z": r2(p.y + rng.uniform(-3, 3)), "yaw": r2(rng.uniform(0, 180)), "w": 2.5, "d": 2.0})

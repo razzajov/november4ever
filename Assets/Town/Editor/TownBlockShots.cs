@@ -226,7 +226,7 @@ namespace NovemberForever.Town.Editor
                     // The one of its kind with the clearest view from beside it (evaluations S and T: close_box_truck was a
                     // brick wall): nothing between the camera and the body.
                     Transform pick = null;
-                    foreach (var v in vehicles.Where(x => x.name == kind))
+                    foreach (var v in vehicles.Where(x => x.name == kind).OrderBy(x => lotsData.Fences.Count(f => f.A != null && (new Vector2(f.A[0] - x.position.x, f.A[1] - x.position.z)).sqrMagnitude < 144f)))
                     {
                         if (pick == null) pick = v;
                         var sd = Quaternion.Euler(0, v.eulerAngles.y, 0) * Vector3.forward;
@@ -327,13 +327,13 @@ namespace NovemberForever.Town.Editor
             ("alley_kessler_closed_end", "Kessler Alley looking east at its fenced end", new Vector3(72f, Eye, 37.5f), new Vector3(97f, 1.1f, 38.4f)),
             // Shortfall round 2 (evaluations Q and R): the river, the weir and the far bank, the hills that wall the town,
             // the mill's gate and forecourt with their guard hut, time clock and masts, and the schoolyard's court.
-            ("outer_river_weir", "the river below the mill: the weir and the far bank", new Vector3(-394f, Eye, -8f), new Vector3(-420f, -1f, -48f)),
+            ("outer_river_weir", "the weir from the mill bank: the crest, the water over its steps, the pond behind and the far bank", new Vector3(-399f, 2.8f, -26f), new Vector3(-417f, -0.5f, -52f)),
             ("outer_far_bank", "up the river from the mill's bank to the wooded far bank and the bypass", new Vector3(-391f, 6.5f, 4f), new Vector3(-468f, 4f, 40f)),        // over the mill's river wall
             ("outer_tanner_hill", "past the waterworks to Tanner Hill's woods, from the allotments' gate (the old frame stood in a tree)", new Vector3(30f, Eye, -340f), new Vector3(-6f, 22f, -520f)),
             ("outer_ridge_from_core", "Court Street from Mill Street up to the ridge", new Vector3(3.5f, Eye, 12f), new Vector3(2f, 48f, 320f)),
             ("outer_mill_gate", "the mill gate: guard hut, barrier and light mast", new Vector3(-301f, Eye, -3f), new Vector3(-322f, 2f, -4f)),
-            ("outer_mill_forecourt", "the mill forecourt: time clock, the shift's cars, the forklift, the mast", new Vector3(-298f, Eye, -78f), new Vector3(-322f, 1.2f, -96f)),
-            ("town_rexall_gap", "the Rexall gap across Mill Street from the library bench: the painted side wall and its ghost stair", new Vector3(57f, Eye, -7.5f), new Vector3(80f, 5f, 21f)),
+            ("outer_mill_forecourt", "the mill forecourt: time clock, the shift's cars, the forklift, the mast", new Vector3(-306f, Eye, -50f), new Vector3(-318f, 1.0f, -118f)),
+            ("town_rexall_gap", "the Rexall gap across Mill Street from the library bench: the painted side wall and its ghost stair", new Vector3(60f, Eye, -3.2f), new Vector3(80f, 5f, 21f)),
                 ("town_schoolyard_court", "the schoolyard's ball court, staff cars and portable from the Furnace Street corner", new Vector3(-28f, 3.2f, -326f), new Vector3(-50f, 0.3f, -296f)),
         };
 
