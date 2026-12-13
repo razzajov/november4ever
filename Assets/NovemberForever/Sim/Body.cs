@@ -191,7 +191,7 @@ namespace NovemberForever.Sim
         {
             var life = LifeRules ?? new LifeBody();
             int day = GameClock.DayOf(at);
-            if (life.ShiftMeal && State.ShiftMealDay != day)
+            if (g.Employment.ShiftMeal(life.ShiftMeal) && State.ShiftMealDay != day)
             {
                 var shift = g.Economy.Shift(day);
                 if (shift != null && shift.InMinute >= 0 && shift.Status != "excused" && GameClock.Abs(day, shift.InMinute) <= at) { State.ShiftMealDay = day; return true; }
@@ -384,6 +384,7 @@ namespace NovemberForever.Sim
             var visitors = new List<string>();
             foreach (var id in order)
             {
+                if (g.Residents.IsAway(id, at)) continue;
                 var s = g.Residents.States[id];
                 if (s.Warmth >= h.VisitAbove && visitors.Count < h.MaxVisitors)
                 {
