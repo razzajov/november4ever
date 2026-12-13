@@ -524,6 +524,12 @@ namespace NovemberForever.SimCli
                 lines.Add(sb.ToString());
             }
             lines.Add("town seed " + g.Town.State.Seed + " meetings " + g.Town.State.Encounters);
+            // The ways out, the home, the body, the job and any ending, as they would be written to a save.
+            lines.Add("leaving " + Json.Write(g.Leaving.State));
+            lines.Add("housing " + Json.Write(g.Housing.State));
+            lines.Add("body " + Json.Write(g.Body.State));
+            lines.Add("work " + Json.Write(g.Employment.State));
+            lines.Add("ending " + (g.Ending == null ? "none" : Json.Write(g.Ending)));
             return lines;
         }
 
