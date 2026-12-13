@@ -1379,8 +1379,8 @@ namespace NovemberForever.Town
             // The end of the counter: a stool on the shop side for whoever is doing homework, one behind for Priya.
             Stool(r, ka - 0.5f, kz0 + 0.3f, 0.72f);
             r.Anchor(p.Id + "_homework", ka - 0.5f, kz0 + 0.3f, 90);
-            Stool(r, r.X1 - 1.1f, kz0 + 0.3f, 0.72f);
-            r.Anchor(p.Id + "_priya", r.X1 - 1.1f, kz0 + 0.3f, 270);
+            Stool(r, r.X1 - 1.5f, kz0 + 0.3f, 0.72f);
+            r.Anchor(p.Id + "_priya", r.X1 - 1.5f, kz0 + 0.3f, 270);
 
             // ---- The floor: two low gondolas across the shop on the stair side, the way from the door straight
             // back to the coolers left clear. Aisles of 1.6 m: the walking agent is 1 m across. ----
