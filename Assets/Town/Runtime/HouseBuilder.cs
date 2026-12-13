@@ -9,14 +9,25 @@ namespace NovemberForever.Town
     /// a ridge and porch roof that sag, walls a little out of plumb, windows of slightly different sizes set
     /// unevenly, siding redone in another colour or asbestos shingle, gutters that droop, a lean-to at the back,
     /// grime at the foot of the walls and moss on the roof. Everything stays inside the plan's footprint and
-    /// the doors and anchors stay where the plain builder puts them.
+    /// the doors and anchors stay where the plan puts them, so the porch steps meet the front walk and the gap in the fence.
     /// </summary>
     public static partial class BuildingBuilder
     {
         static bool _plainPass;
 
+        /// <summary>The doors as the plan gave them, kept from before the plain pass moves them.</summary>
+        static List<float> _doorsAsPlanned;
+
         /// <summary>True when this plan is drawn by House instead of the plain bays.</summary>
-        static bool LivedIn(BuildingPlan p) { return p.Style == "house" && !p.Enterable && string.IsNullOrEmpty(p.Sign) && !_plainPass; }
+        static bool LivedIn(BuildingPlan p)
+        {
+            bool lived = p.Style == "house" && !p.Enterable && string.IsNullOrEmpty(p.Sign) && !_plainPass;
+            // The plain pass that runs first slides each door into the middle of a window bay. The lot data laid the front
+            // walk and the gap in the front fence to the doors as planned, so House puts them back there: otherwise the
+            // porch steps come down beside the walk, into the fence.
+            if (lived) _doorsAsPlanned = new List<float>(p.Doors);
+            return lived;
+        }
 
         sealed class Look
         {
@@ -28,7 +39,11 @@ namespace NovemberForever.Town
 
         static void House(MeshBuilder mb, BuildingPlan p, List<LocalAnchor> anchors)
         {
+            // The look is seeded from the door the plain pass settled on, so putting the doors back changes no house's looks.
             int seed = Mathf.RoundToInt(p.Width * 131f) * 7919 + Mathf.RoundToInt(p.Depth * 97f) * 104729 + Mathf.RoundToInt(p.Height * 53f) * 31 + Mathf.RoundToInt(p.Doors[0] * 17f);
+            if (_doorsAsPlanned != null && _doorsAsPlanned.Count == p.Doors.Count)
+                for (int i = 0; i < p.Doors.Count; i++) p.Doors[i] = _doorsAsPlanned[i];
+            _doorsAsPlanned = null;
             var k = new Look { R = new System.Random(seed) };
             float hw = p.Width * 0.5f, d = p.Depth, h = p.Height;
             int storeys = Mathf.Max(1, Mathf.RoundToInt(h / 2.9f));
