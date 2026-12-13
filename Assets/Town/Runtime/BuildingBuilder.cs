@@ -31,6 +31,16 @@ namespace NovemberForever.Town
         /// <summary>Set by Build: how high the rooms inside reach, when a home has upper floors. The solid cap over an
         /// enterable building starts above this and the ground storey, whichever is higher.</summary>
         public float RoomTop;
+        /// <summary>A door in the back wall (the town plan's back_doors), out to the yard and the alley.</summary>
+        public bool HasBackDoor;
+        /// <summary>The back door's centre along the back wall, building x. Build may slide it to fit the wall.</summary>
+        public float BackDoor;
+        /// <summary>The anchor just outside the back door.</summary>
+        public string BackDoorAnchor;
+        /// <summary>"staff", "residents" or "anyone": who may come in by it. See TownDoor.Who.</summary>
+        public string BackDoorWho = "anyone";
+        /// <summary>Held open while the place is open, such as the Wash-O-Mat's on its brick.</summary>
+        public bool BackDoorPropped;
     }
 
     public struct LocalAnchor
@@ -118,14 +128,15 @@ namespace NovemberForever.Town
         /// opening at least width + 0.1 wide and height + 0.05 tall. The first door a building hangs on its front
         /// wall is its entrance, the one locked when the place is shut. TownGenerator makes each one a TownDoor.
         /// </summary>
-        internal static void DoorLeaf(MeshBuilder mb, Vector3 centre, float yaw, float width, float height, string mat)
+        internal static void DoorLeaf(MeshBuilder mb, Vector3 centre, float yaw, float width, float height, string mat, string backWho = null, bool propped = false)
         {
             if (_doorsOut == null || _plainPass) return;
             Vector3 c = mb.Matrix.MultiplyPoint3x4(centre);
             Vector3 f = mb.Matrix.MultiplyVector(Quaternion.Euler(0, yaw, 0) * Vector3.forward);
-            bool entrance = !_entranceDone && Mathf.Abs(Mathf.DeltaAngle(yaw, 0)) < 1f;
+            bool back = backWho != null;
+            bool entrance = !back && !_entranceDone && Mathf.Abs(Mathf.DeltaAngle(yaw, 0)) < 1f;
             if (entrance) _entranceDone = true;
-            _doorsOut.Add(new LocalDoor { Centre = c, Yaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg, Width = width, Height = height, Mat = mat, Entrance = entrance });
+            _doorsOut.Add(new LocalDoor { Centre = c, Yaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg, Width = width, Height = height, Mat = mat, Entrance = entrance, Back = back, Who = backWho, Propped = propped });
         }
 
         /// <summary>The room the last Build fitted out, for the lighting: null when the building has no inside.</summary>
@@ -319,7 +330,8 @@ namespace NovemberForever.Town
             // ---- Side and back walls ----
             mb.Box(p.Wall, new Vector3(-hw, 0, -d), new Vector3(-hw + Wall, h, -Wall));
             mb.Box(p.Wall, new Vector3(hw - Wall, 0, -d), new Vector3(hw, h, -Wall));
-            mb.Box(p.Wall, new Vector3(-hw + Wall, 0, -d), new Vector3(hw - Wall, h, -d + Wall));
+            if (p.HasBackDoor && !house) BackWall(mb, p, hw, d, h);
+            else mb.Box(p.Wall, new Vector3(-hw + Wall, 0, -d), new Vector3(hw - Wall, h, -d + Wall));
 
             // ---- Roof ----
             if (carnegie) { }
@@ -447,6 +459,10 @@ namespace NovemberForever.Town
                 string name = k < p.DoorAnchors.Count ? p.DoorAnchors[k] : null;
                 if (!string.IsNullOrEmpty(name)) anchors.Add(new LocalAnchor(name, new Vector3(p.Doors[k], 0, 1.0f), 0));
             }
+            // Out in the yard, at the foot of the back step, facing away from the door. It stays down on the ground
+            // like the front door's (the Carnegie plinth does not lift it).
+            if (p.HasBackDoor && !house && !string.IsNullOrEmpty(p.BackDoorAnchor))
+                anchors.Add(new LocalAnchor(p.BackDoorAnchor, new Vector3(p.BackDoor, 0, -d - BackStepOut - 0.6f), 180));
 
             // ---- Interior ----
             if (!p.Enterable)
@@ -499,7 +515,7 @@ namespace NovemberForever.Town
                 for (int i = anchorsBefore; i < anchors.Count; i++)
                 {
                     var a = anchors[i];
-                    if (!p.DoorAnchors.Contains(a.Name)) { a.Position.y += p.Plinth; anchors[i] = a; }
+                    if (!p.DoorAnchors.Contains(a.Name) && a.Name != p.BackDoorAnchor) { a.Position.y += p.Plinth; anchors[i] = a; }
                 }
                 for (int i = propsBefore; i < props.Count; i++) { var f = props[i]; f.Position.y += p.Plinth; props[i] = f; }
             }
@@ -553,6 +569,53 @@ namespace NovemberForever.Town
             }
             if (!string.IsNullOrEmpty(p.Id)) anchors.Add(new LocalAnchor(p.Id, new Vector3(dx, 0, 1.0f), 0));
             foreach (var extra in p.ExtraAnchors) anchors.Add(new LocalAnchor(extra, new Vector3(dx, 0, 1.0f), 0));
+        }
+
+        /// <summary>How far the back step stands out from the back wall.</summary>
+        const float BackStepOut = 1.1f;
+
+        /// <summary>
+        /// The back wall with its door: a service door, narrower and plainer than the front's, under a steel lintel,
+        /// with a caged bulb over it and a concrete step down to the yard. In a building you can walk into it is a real
+        /// door (DoorLeaf) that swings for whoever may use it; otherwise a shut steel door. The wall is the slab from
+        /// z = -d to -d + Wall, its outside face at z = -d.
+        /// </summary>
+        static void BackWall(MeshBuilder mb, BuildingPlan p, float hw, float d, float h)
+        {
+            const float w = DoorWidth;                  // as wide as the front's, so the NavMesh bakes through it as it does there
+            float x = Mathf.Clamp(p.BackDoor, -hw + Wall + w * 0.5f + 0.15f, hw - Wall - w * 0.5f - 0.15f);
+            p.BackDoor = x;
+            float ox0 = x - w * 0.5f, ox1 = x + w * 0.5f, oy1 = 2.2f, zb = -d, zi = -d + Wall;
+            mb.Box(p.Wall, new Vector3(-hw + Wall, 0, zb), new Vector3(ox0, h, zi));
+            mb.Box(p.Wall, new Vector3(ox1, 0, zb), new Vector3(hw - Wall, h, zi));
+            mb.Box(p.Wall, new Vector3(ox0, oy1, zb), new Vector3(ox1, h, zi));
+            // Outside: a rusted steel lintel, dark jambs, a worn threshold, and the stop across the head inside.
+            mb.Box("metal_dark", new Vector3(ox0 - 0.22f, oy1, zb - 0.05f), new Vector3(ox1 + 0.22f, oy1 + 0.17f, zb + 0.02f));
+            mb.Box("trim_dark", new Vector3(ox0 - 0.07f, 0, zb - 0.035f), new Vector3(ox0, oy1, zb + 0.02f));
+            mb.Box("trim_dark", new Vector3(ox1, 0, zb - 0.035f), new Vector3(ox1 + 0.07f, oy1, zb + 0.02f));
+            mb.Box("trim_dark", new Vector3(ox0, oy1 - 0.035f, zi - 0.09f), new Vector3(ox1, oy1, zi - 0.045f));
+            string mat = p.Interior == "home" || p.BackDoorWho == "residents" ? "door_flat" : "door_steel";
+            if (p.Enterable && _doorsOut != null && !_plainPass)
+                DoorLeaf(mb, new Vector3(x, 0, -d + Wall * 0.5f), 180f, w - 0.02f, oy1 - 0.035f, mat, p.BackDoorWho ?? "anyone", p.BackDoorPropped);
+            else
+            {
+                mb.Box("trim_dark", new Vector3(ox0, 0, zb + 0.08f), new Vector3(ox1, oy1, zb + 0.14f));
+                mb.PanelBack(mat, ox0, ox1, 0, oy1, zb + 0.075f);
+            }
+            RecordBackHole(ox0, ox1, 0, oy1, zi);
+            // The step: a slab at floor level, then steps down to the yard, however far that is (the Carnegie
+            // library's floor stands on its plinth).
+            float drop = p.Curb + p.Plinth, sw0 = x - w * 0.5f - 0.35f, sw1 = x + w * 0.5f + 0.35f;
+            mb.Box("concrete", new Vector3(sw0, -drop - 0.3f, zb - BackStepOut), new Vector3(sw1, 0, zb));
+            int steps = Mathf.CeilToInt(drop / 0.18f - 0.01f);
+            for (int i = 1; i < steps; i++)
+            {
+                float top = -drop * i / steps;
+                mb.Box("concrete", new Vector3(sw0, -drop - 0.3f, zb - BackStepOut - 0.3f * i), new Vector3(sw1, top, zb - BackStepOut - 0.3f * (i - 1)));
+            }
+            // A caged bulb over the door.
+            mb.Box("metal_dark", new Vector3(x - 0.11f, oy1 + 0.32f, zb - 0.2f), new Vector3(x + 0.11f, oy1 + 0.36f, zb));
+            mb.Box("light", new Vector3(x - 0.07f, oy1 + 0.2f, zb - 0.17f), new Vector3(x + 0.07f, oy1 + 0.32f, zb - 0.05f));
         }
 
         static string PickGlass(BuildingPlan p, System.Random rng, float blinds)

@@ -8,6 +8,9 @@
     { "id": "hall", "level": 0, "x": [6.95, 8.55], "z": [0, 8.2], "floor": "lino_yellow", "wall": "wall_nicotine",
       "stair": { "to": 1, "toward": "back", "rail": "right" },
       "lights": [ { "kind": "ceiling", "at": [0.8, 1.2] } ] },
+    { "id": "back_passage", "level": 0, "x": [8.55, 10.35], "z": [0.6, 11.5], "floor": "lino_yellow", "wall": "wall_nicotine",
+      "_": "Beside the stair, back to the back door: out to the back lot and Lamplight Alley (the plan's back_door_flats_tyler).",
+      "lights": [ { "kind": "bare", "at": [0.9, 8.0] } ] },
     { "id": "landing", "level": 1, "x": [6.95, 8.55], "z": [8.2, 9.9], "floor": "lino_yellow", "wall": "wall_nicotine", "open": ["front"],
       "lights": [ { "kind": "bare", "at": [0.8, 0.9] } ] },
 
@@ -23,6 +26,7 @@
   ],
 
   "openings": [
+    { "between": ["hall", "back_passage"], "along": 1.15, "width": 1.6, "door": "none" },
     { "between": ["landing", "flat_hall"], "door": "door_flat" },
     { "between": ["living", "boys"], "along": 2.4, "door": "door_flat" },
     { "between": ["living", "kitchen"], "along": 1.07, "door": "none" },
@@ -70,10 +74,10 @@
   ],
 
   "panels": [
-    { "pic": "home_mailboxes_garrow", "room": "hall", "wall": "right", "along": 0.9, "y": 1.0, "w": 0.9, "h": 0.45 },
-    { "pic": "home_notice_rent", "room": "hall", "wall": "right", "along": 0.95, "y": 1.6, "w": 0.3, "h": 0.42 },
+    { "pic": "home_mailboxes_garrow", "room": "hall", "wall": "left", "along": 0.75, "y": 1.0, "w": 0.9, "h": 0.45 },
+    { "pic": "home_notice_rent", "room": "hall", "wall": "left", "along": 0.8, "y": 1.6, "w": 0.3, "h": 0.42 },
     { "pic": "door_flat", "room": "hall", "wall": "left", "along": 1.9, "y": 0, "w": 1.0, "h": 2.1 },
-    { "pic": "door_flat", "room": "hall", "wall": "right", "along": 1.95, "y": 0, "w": 1.0, "h": 2.1 },
+    { "pic": "door_flat", "room": "back_passage", "wall": "right", "along": 2.4, "y": 0, "w": 1.0, "h": 2.1, "_": "1R's door, off the passage to the back" },
     { "pic": "home_rug_mat", "room": "hall", "wall": "floor", "at": [0.8, 0.9], "w": 1.0, "h": 0.6 },
     { "pic": "door_flat", "room": "landing", "wall": "right", "along": 0.85, "y": 0, "w": 1.0, "h": 2.1 },
 

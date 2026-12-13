@@ -117,6 +117,9 @@ namespace NovemberForever.Town
             r.Mb.PanelFront(picture, x0, x1, 0.08f, height, r.Z0 + 0.355f, tiles);
         }
 
+        /// <summary>True where x is in front of the back door, which nothing may stand against.</summary>
+        static bool NearBackDoor(Room r, float x, float clear = 1.15f) { return r.P.HasBackDoor && Mathf.Abs(x - r.P.BackDoor) < clear; }
+
         // ---- Wash-O-Mat ----
 
         static void Laundromat(Room r)
@@ -124,7 +127,7 @@ namespace NovemberForever.Town
             float zFront = r.Z1 - 2.6f;
             // Washers down the west wall, dryers across the back.
             for (float z = r.Z0 + 1.6f; z < zFront; z += 0.82f) r.Prop("washer", r.X0 + 0.45f, z, 90);
-            for (float x = r.X0 + 1.9f; x < r.X1 - 2.2f; x += 1.02f) r.Prop("dryer", x, r.Z0 + 0.5f, 0);
+            for (float x = r.X0 + 1.9f; x < r.X1 - 2.2f; x += 1.02f) if (!NearBackDoor(r, x)) r.Prop("dryer", x, r.Z0 + 0.5f, 0);
             r.Prop("vending", r.X1 - 0.5f, r.Z0 + 1.0f, 270);
             // Folding table down the middle.
             float tx = r.MidX - 0.3f, tz0 = r.Z0 + 3.2f, tz1 = Mathf.Min(tz0 + 3.0f, zFront - 0.6f);
@@ -197,7 +200,7 @@ namespace NovemberForever.Town
             float cmid = (r.X0 + 1.3f + xp) * 0.5f;
             r.Prop("office_desk", r.X0 + 2.6f, r.Z0 + 0.6f, 0);
             r.Prop("office_desk", r.X0 + 5.2f, r.Z0 + 0.6f, 0);
-            for (float x = r.X0 + 7.2f; x < xp - 0.5f; x += 0.55f) r.Prop("filing_cabinet", x, r.Z0 + 0.4f, 0);
+            for (float x = r.X0 + 7.2f; x < xp - 0.5f; x += 0.55f) if (!NearBackDoor(r, x, 1.0f)) r.Prop("filing_cabinet", x, r.Z0 + 0.4f, 0);
             r.Mb.PanelFront("poster_calendar", r.X0 + 3.6f, r.X0 + 4.3f, 1.3f, 2.2f, r.Z0 + 0.02f);
             r.Anchor(r.P.Id, cmid, zc - 1.0f, 0);
             r.Anchor(r.P.Id + "_counter", cmid, zc + 1.2f, 180);

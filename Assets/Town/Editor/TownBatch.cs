@@ -198,6 +198,43 @@ namespace NovemberForever.Town.Editor
                         ok = false;
                     }
                 }
+                // Back doors (the plan's back_doors): the way through from inside, the way on to the alley or lane as the plan
+                // draws it, and for a staff or residents' door, that a walker without keys does not get through it.
+                int backs = 0;
+                foreach (var place in root.Layout.Places)
+                {
+                    var bd = place.BackDoor;
+                    if (bd == null || string.IsNullOrEmpty(bd.Id)) continue;
+                    backs++;
+                    var outside = root.Anchors.Find(bd.Id);
+                    var inside = root.Anchors.Find(place.Id + "_inside");
+                    if (outside == null || inside == null) { report.AppendLine("back door " + bd.Id + ": MISSING " + (outside == null ? bd.Id : place.Id + "_inside")); ok = false; continue; }
+                    float straight = Vector3.Distance(Flat(inside.position), Flat(outside.position));
+                    float through = WalkLength(inside.position, outside.position, NavMesh.AllAreas);
+                    bool throughOk = through > 0 && through < straight * 1.6f + 6f;
+                    string line = string.Format("back door {0,-24} {1,-9} in to out {2,5:0.0} m (straight {3:0.0})", bd.Id, bd.Who, through, straight);
+                    if (!throughOk) { report.AppendLine(line + "  NOT THROUGH THE DOOR"); ok = false; continue; }
+                    if (bd.To != null && bd.To.Length >= 2)
+                    {
+                        NavMeshHit end;
+                        var to = new Vector3(bd.To[0], outside.position.y, bd.To[1]);
+                        float onward = NavMesh.SamplePosition(to, out end, 4f, NavMesh.AllAreas) ? WalkLength(outside.position, end.position, NavMesh.AllAreas) : -1f;
+                        bool onOk = onward > 0 && onward < bd.ToMetres * 1.5f + 4f;
+                        line += string.Format(", out to the alley {0,5:0.0} m (plan {1:0.0})", onward, bd.ToMetres);
+                        if (!onOk) { report.AppendLine(line + "  BLOCKED OR ROUND ABOUT"); ok = false; continue; }
+                    }
+                    int area;
+                    if (TownDoor.KeyAreas.TryGetValue(place.Id, out area))
+                    {
+                        float without = WalkLength(inside.position, outside.position, NavMesh.AllAreas & ~(1 << area));
+                        bool kept = without < 0 || without > through + 8f;
+                        line += without < 0 ? ", no way through without keys" : string.Format(", without keys the way round is {0:0} m", without);
+                        if (!kept) { report.AppendLine(line + "  NOT KEPT TO KEYS"); ok = false; continue; }
+                    }
+                    else if (bd.Who != "anyone") { report.AppendLine(line + "  NO KEY AREA"); ok = false; continue; }
+                    report.AppendLine(line + "  ok");
+                }
+                report.AppendLine("Back doors: " + backs + ", keyed areas: " + TownDoor.KeyAreas.Count);
                 int enterable = 0;
                 foreach (var place in root.Layout.Places) if (place.Enterable && place.Kind != "spot") enterable++;
                 report.AppendLine("Doors: " + doors.Length + ", " + entrances + " of them entrances, for " + enterable + " enterable places (plus the care home)");
@@ -215,6 +252,20 @@ namespace NovemberForever.Town.Editor
                 Debug.LogError("Town: verify failed. " + e);
             }
             Finish(code);
+        }
+
+        static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+
+        /// <summary>The length of the walk between two points on the NavMesh through the given areas, or -1 when there is none.</summary>
+        static float WalkLength(Vector3 a, Vector3 b, int areas)
+        {
+            NavMeshHit ha, hb;
+            if (!NavMesh.SamplePosition(a, out ha, 1.0f, NavMesh.AllAreas) || !NavMesh.SamplePosition(b, out hb, 1.0f, NavMesh.AllAreas)) return -1f;
+            var path = new NavMeshPath();
+            if (!NavMesh.CalculatePath(ha.position, hb.position, areas, path) || path.status != NavMeshPathStatus.PathComplete) return -1f;
+            float len = 0;
+            for (int i = 1; i < path.corners.Length; i++) len += Vector3.Distance(path.corners[i - 1], path.corners[i]);
+            return len;
         }
 
         static void Shots(TownRoot root, string outDir)
@@ -274,6 +325,21 @@ namespace NovemberForever.Town.Editor
             {
                 var d2 = root.Anchors.Find(id + "_door");
                 if (d2 != null) Shot(cam, d2.position + d2.forward * 9f + d2.right * 5f + Vector3.up * 1.8f, d2.position + Vector3.up * 3.2f, Path.Combine(outDir, "4_front_" + id + ".png"));
+            }
+            // Each back door: from the yard as you come up from the alley, and from inside on the way out to it.
+            foreach (var place in root.Layout.Places)
+            {
+                if (place.BackDoor == null || string.IsNullOrEmpty(place.BackDoor.Id)) continue;
+                var bdA = root.Anchors.Find(place.BackDoor.Id);
+                if (bdA == null) continue;
+                Vector3 backAt = bdA.position - bdA.forward * 1.7f;          // the anchor stands out in the yard, facing away from the door
+                Shot(cam, bdA.position + bdA.forward * 8f + bdA.right * 2.5f + Vector3.up * 1.7f, backAt + Vector3.up * 1.6f, Path.Combine(outDir, "34_back_" + place.Id + "_yard.png"));
+                var inRoom = root.Anchors.Find(place.Id + "_inside");
+                if (inRoom != null)
+                {
+                    Vector3 fromIn = Vector3.Lerp(inRoom.position, backAt, 0.45f) + Vector3.up * 1.65f;
+                    Shot(cam, fromIn, backAt + Vector3.up * 1.2f, Path.Combine(outDir, "35_back_" + place.Id + "_inside.png"));
+                }
             }
             // The kit's pieces in rows, each at yaw 0 and seen from in front (+Z), to check which way they face.
             if (root.Kit != null)

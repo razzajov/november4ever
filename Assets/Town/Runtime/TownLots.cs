@@ -220,6 +220,8 @@ namespace NovemberForever.Town
         public float Height = 1.5f;
         public float Upkeep = 0.5f;
         public string Lot;
+        /// <summary>For a gate: held open, because a back door's way to the alley runs through it.</summary>
+        public bool Open;
     }
 
     public class LotTreeSpec

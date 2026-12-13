@@ -71,6 +71,7 @@
   "start_trust": 38,
   "start_mood": "neutral",
   "home": "flats_elena_door",
+  "keys": ["library"],
   "schedule": [
     {
       "from": "00:00",

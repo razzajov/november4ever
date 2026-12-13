@@ -1169,12 +1169,16 @@ TRIPS = [
 ]
 # Back doors: a way out of a named building that does not use its front door. Used only by the back way.
 BACK_DOORS = [
-    {"id": "back_door_diner", "place": "diner", "who": "staff", "points": [[-42, 0], [-42, 37.5]], "what": "The Lamplight's kitchen door onto Lamplight Alley, past the grease drum"},
-    {"id": "back_door_laundromat", "place": "laundromat", "who": "anyone", "points": [[-14, 0], [-14, 37.5]], "what": "The Wash-O-Mat's back door, propped open with a brick for the dryer heat"},
-    {"id": "back_door_flats_tyler", "place": "flats_tyler", "who": "residents", "points": [[-86, 0], [-86, 37.5]], "what": "The flats' back stair into the back lot with the dead Corolla, and out to the alley"},
-    {"id": "back_door_hardware", "place": "hardware", "who": "staff", "points": [[42, 0], [42, 37.5]], "what": "Kessler's back room and lumber yard onto Kessler Alley"},
-    {"id": "back_door_library", "place": "library", "who": "staff", "points": [[44, 0], [44, -24], [53, -24]], "what": "The library's staff door to the top of Library Lane"},
-    {"id": "back_door_annex", "place": "annex", "who": "anyone", "points": [[-30, 0], [-30, -37]], "what": "Through the Annex car park to Annex Alley"},
+    # "door" is where the back door stands in the back wall (world x, z), placed where the room inside leaves a way to it:
+    # the Lamplight's at the kitchen's far end past the fryers, Kessler's in the back room, the flats' at the end of a
+    # passage beside the stair. The game builds the door there (BuildingBuilder.BackWall); the points run from the street
+    # through the building to that door and out to the alley.
+    {"id": "back_door_diner", "place": "diner", "who": "staff", "door": [-48.9, 17.5], "points": [[-42, 0], [-48.9, 17.5], [-48.9, 37.5]], "what": "The Lamplight's kitchen door onto Lamplight Alley, past the grease drum"},
+    {"id": "back_door_laundromat", "place": "laundromat", "who": "anyone", "propped": True, "door": [-14, 17.5], "points": [[-14, 0], [-14, 37.5]], "what": "The Wash-O-Mat's back door, propped open with a brick for the dryer heat"},
+    {"id": "back_door_flats_tyler", "place": "flats_tyler", "who": "residents", "door": [-84.3, 19.5], "points": [[-86, 0], [-84.3, 19.5], [-84.3, 37.5]], "what": "The flats' back stair into the back lot with the dead Corolla, and out to the alley"},
+    {"id": "back_door_hardware", "place": "hardware", "who": "staff", "door": [37.5, 19.5], "points": [[42, 0], [37.5, 19.5], [37.5, 37.5]], "what": "Kessler's back room and lumber yard onto Kessler Alley"},
+    {"id": "back_door_library", "place": "library", "who": "staff", "door": [44, -19.5], "points": [[44, 0], [44, -24], [53, -24]], "what": "The library's staff door to the top of Library Lane"},
+    {"id": "back_door_annex", "place": "annex", "who": "anyone", "door": [-30.6, -19.5], "points": [[-30, 0], [-30.6, -19.5], [-30.6, -37]], "what": "Through the Annex car park to Annex Alley"},
 ]
 
 

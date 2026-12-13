@@ -492,14 +492,22 @@ namespace NovemberForever.Town
                 float x = LotF(dice, -hw + 0.5f, hw - 1.5f), len = LotF(dice, 1.2f, Mathf.Min(4f, h - 0.5f)), wd = LotF(dice, 0.4f, 1.4f);
                 mb.QuadFacing("roof_patch", new Vector3(x, h - len, z), new Vector3(x + wd, h - len * 0.7f, z), new Vector3(x + wd, h - 0.3f, z), new Vector3(x, h - 0.3f, z), back);
             }
-            // The back door and its step, a little off centre, and a light over it.
+            // The back door and its step, a little off centre, and a light over it. A building the plan gives a real
+            // back door has it built in its wall (BuildingBuilder.BackWall): the rest of the back is dressed round that.
             float dx = LotF(dice, -hw + 1.5f, hw - 2.5f);
             float sill = 0.3f;
-            mb.QuadFacing(LotF(dice, 0f, 1f) < 0.5f ? "door_green" : "metal_dark", new Vector3(dx, sill, z - 0.01f), new Vector3(dx + 1.0f, sill, z - 0.01f), new Vector3(dx + 1.0f, sill + 2.1f, z - 0.01f), new Vector3(dx, sill + 2.1f, z - 0.01f), back);
-            mb.Box("trim_dark", new Vector3(dx - 0.08f, sill, -d - 0.05f), new Vector3(dx + 1.08f, sill + 2.2f, -d - 0.02f));
-            mb.Box("concrete", new Vector3(dx - 0.3f, -0.4f, -d - 0.9f), new Vector3(dx + 1.3f, sill - 0.15f, -d));
-            mb.Box("concrete", new Vector3(dx - 0.3f, -0.4f, -d - 0.45f), new Vector3(dx + 1.3f, sill, -d));
-            mb.Box("metal_dark", new Vector3(dx + 0.35f, sill + 2.35f, -d - 0.25f), new Vector3(dx + 0.65f, sill + 2.5f, -d));
+            bool real = p.HasBackDoor;
+            if (real) dx = p.BackDoor - 0.7f;
+            float doorPick = LotF(dice, 0f, 1f);
+            if (!real)
+            {
+                mb.QuadFacing(doorPick < 0.5f ? "door_green" : "metal_dark", new Vector3(dx, sill, z - 0.01f), new Vector3(dx + 1.0f, sill, z - 0.01f), new Vector3(dx + 1.0f, sill + 2.1f, z - 0.01f), new Vector3(dx, sill + 2.1f, z - 0.01f), back);
+                mb.Box("trim_dark", new Vector3(dx - 0.08f, sill, -d - 0.05f), new Vector3(dx + 1.08f, sill + 2.2f, -d - 0.02f));
+                mb.Box("concrete", new Vector3(dx - 0.3f, -0.4f, -d - 0.9f), new Vector3(dx + 1.3f, sill - 0.15f, -d));
+                mb.Box("concrete", new Vector3(dx - 0.3f, -0.4f, -d - 0.45f), new Vector3(dx + 1.3f, sill, -d));
+                mb.Box("metal_dark", new Vector3(dx + 0.35f, sill + 2.35f, -d - 0.25f), new Vector3(dx + 0.65f, sill + 2.5f, -d));
+            }
+            float doorW = real ? 1.4f : 1.0f;
             // Windows in rows, dark behind old glass; a few boarded. Ground floor windows only now and then.
             for (int k = 0; k < storeys; k++)
             {
@@ -507,7 +515,7 @@ namespace NovemberForever.Town
                 if (wh < 0.6f) continue;
                 for (float x = -hw + 1.4f; x + 1f < hw - 0.8f; x += LotF(dice, 2.8f, 3.6f))
                 {
-                    if (x + 1.0f > dx - 0.4f && x < dx + 1.4f && k == 0) continue;
+                    if (x + 1.0f > dx - 0.4f && x < dx + doorW + 0.4f && k == 0) continue;
                     if (k == 0 && LotF(dice, 0f, 1f) < 0.5f) continue;
                     string glass = LotF(dice, 0f, 1f) < 0.18f ? "plywood_old" : "glass_screen";
                     mb.QuadFacing(glass, new Vector3(x, y0, z), new Vector3(x + 1.0f, y0, z), new Vector3(x + 1.0f, y0 + wh, z), new Vector3(x, y0 + wh, z), back);
@@ -553,7 +561,7 @@ namespace NovemberForever.Town
             // A dumpster by the door.
             if (p.Style != "warehouse" && LotF(dice, 0f, 1f) < 0.55f)
             {
-                float bx = dx + (dx > 0 ? -2.6f : 1.8f);
+                float bx = dx + (dx > 0 ? -2.6f : doorW + 0.8f);
                 if (bx > -hw && bx + 1.9f < hw)
                 {
                     mb.Box("metal_green", new Vector3(bx, 0, -d - 1.5f), new Vector3(bx + 1.9f, 1.1f, -d - 0.35f));

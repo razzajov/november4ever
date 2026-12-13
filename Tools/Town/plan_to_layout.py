@@ -51,6 +51,22 @@ def main():
                 v = q[k]
                 p[k] = [[r2(a), r2(b)] for a, b in v] if k == "footprint" else [r2(x) for x in v]
 
+    # Back doors: the plan says where each stands and who may use it; the game builds it in the back wall.
+    backs = {b["place"]: b for b in plan.get("back_doors", [])}
+    for p in layout["places"]:
+        b = backs.get(p["id"])
+        if b and b.get("door"):
+            from shapely.geometry import LineString as _L, Point as _P
+            line = _L(b["points"])
+            out = line.length - line.project(_P(b["door"]))
+            e = {"id": b["id"], "at": [r2(b["door"][0]), r2(b["door"][1])], "who": b.get("who", "anyone"),
+                 "to": [r2(b["points"][-1][0]), r2(b["points"][-1][1])], "to_metres": r2(out)}
+            if b.get("propped"):
+                e["propped"] = True
+            p["back_door"] = e
+        else:
+            p.pop("back_door", None)
+
     # Areas: the plan's outlines, with what the game knows about each kept (gates, anchors, waiting spots).
     la = {a["id"]: a for a in layout["areas"]}
     lines = {}

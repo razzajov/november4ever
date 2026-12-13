@@ -12,7 +12,7 @@ namespace NovemberForever.Town
     {
         /// <summary>
         /// An opening cut in an outside wall during this Build (a window or a door), for the rooms inside to leave clear.
-        /// Face: 'f' the front wall, 'p' the +x side wall, 'm' the -x side. A0..A1 run along the wall in building space
+        /// Face: 'f' the front wall, 'b' the back wall, 'p' the +x side wall, 'm' the -x side. A0..A1 run along the wall in building space
         /// (x on the front, z on the sides); Inner is the wall's inside face and Pic where the window's inside goes.
         /// </summary>
         struct Hole { public float A0, A1, Y0, Y1, Inner, Pic; public bool Window; public char Face; }
@@ -23,6 +23,12 @@ namespace NovemberForever.Town
         static void RecordHole(float x0, float x1, float y0, float y1, bool window)
         {
             if (_recordHoles) _holes.Add(new Hole { A0 = x0, A1 = x1, Y0 = y0, Y1 = y1, Window = window, Face = 'f', Inner = -Wall, Pic = -0.168f });
+        }
+
+        /// <summary>The back door's opening, in the back wall whose inside face is at z = inner.</summary>
+        static void RecordBackHole(float x0, float x1, float y0, float y1, float inner)
+        {
+            if (_recordHoles) _holes.Add(new Hole { A0 = x0, A1 = x1, Y0 = y0, Y1 = y1, Window = false, Face = 'b', Inner = inner, Pic = inner });
         }
 
         /// <summary>Where the rooms of a home go in a building: its inside faces, floor heights and storeys.</summary>
@@ -289,7 +295,8 @@ namespace NovemberForever.Town
                 foreach (var h in _holes)
                 {
                     if (h.Face != face) continue;
-                    float hx0 = face == 'f' ? hb.Xi1 - h.A1 : hb.Zf - h.A1, hx1 = face == 'f' ? hb.Xi1 - h.A0 : hb.Zf - h.A0;     // to the file's
+                    bool across = face == 'f' || face == 'b';
+                    float hx0 = across ? hb.Xi1 - h.A1 : hb.Zf - h.A1, hx1 = across ? hb.Xi1 - h.A0 : hb.Zf - h.A0;     // to the file's
                     if (hx1 <= from || hx0 >= to || h.Y1 <= y0 || h.Y0 >= y1) continue;
                     holes.Add(new Vector4(hx0, hx1, h.Y0, h.Y1));
                     if (h.Window && hx0 >= from - 0.05f && hx1 <= to + 0.05f && h.Y1 <= y1 + 0.3f) InsideWindow(hb, r, h);

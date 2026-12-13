@@ -260,7 +260,7 @@ namespace NovemberForever.Game
                 NavMeshHit a, b;
                 bool ok = NavMesh.SamplePosition(transform.position, out a, 2f, NavMesh.AllAreas)
                        && NavMesh.SamplePosition(target, out b, 2f, NavMesh.AllAreas)
-                       && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path)
+                       && NavMesh.CalculatePath(a.position, b.position, AreaMask, path)
                        && path.status != NavMeshPathStatus.PathInvalid && path.corners.Length > 1;
                 if (!ok) path.ClearCorners();
             }
@@ -287,6 +287,34 @@ namespace NovemberForever.Game
 
             transform.position = pos;
             if (!InConversation) Face(step, dt);
+        }
+
+        int areaMask = NavMesh.AllAreas, areaMaskVersion = -1;
+
+        /// <summary>
+        /// Where this local's routes may go: everywhere but the staff and residents' back doors of places they have no
+        /// keys to (TownDoor.KeyAreas). So Tyler goes out through the Lamplight's kitchen door, and nobody else cuts through.
+        /// </summary>
+        int AreaMask
+        {
+            get
+            {
+                if (areaMaskVersion != NovemberForever.Town.TownDoor.KeyAreasVersion)
+                {
+                    areaMaskVersion = NovemberForever.Town.TownDoor.KeyAreasVersion;
+                    areaMask = NovemberForever.Town.TownDoor.AreaMaskFor(HasKeysTo);
+                }
+                return areaMask;
+            }
+        }
+
+        /// <summary>Keys to a place: it is their home, or it is in their keys (where they work).</summary>
+        public bool HasKeysTo(string place)
+        {
+            if (Def == null || string.IsNullOrEmpty(place)) return false;
+            string home = Def.Home ?? "";
+            if (home == place || home == place + "_door") return true;
+            return Def.Keys != null && Def.Keys.Contains(place);
         }
 
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }

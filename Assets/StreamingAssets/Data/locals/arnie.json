@@ -92,6 +92,7 @@
   "start_trust": 20,
   "start_mood": "neutral",
   "home": "kessler_house_door",
+  "keys": ["hardware"],
   "schedule": [
     {
       "from": "00:00",

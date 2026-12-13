@@ -113,6 +113,7 @@ namespace NovemberForever.Town
         TownAnchors Run(bool navMesh)
         {
             Clear(_root);
+            if (!_measure) { TownDoor.KeyAreas.Clear(); TownDoor.KeyAreasVersion++; }
             var ground = Container("Ground", false);
             var lots = Container("Lots", true);
             _hubs = Container("Hubs", false);
@@ -566,6 +567,19 @@ namespace NovemberForever.Town
                 u += rc * flip * axis;
             }
 
+            if (p.BackDoor != null && p.BackDoor.At != null && p.BackDoor.At.Length >= 2 && !partRoom && plan.Style != "warehouse")
+            {
+                // The plan puts the back door at a point on the back wall: where that is along the building's own x.
+                var origin = w.P3(u, n, w.Front, _curb);
+                var local = Quaternion.Inverse(rot) * new Vector3(p.BackDoor.At[0] - origin.x, 0, p.BackDoor.At[1] - origin.z);
+                plan.HasBackDoor = true;
+                plan.BackDoor = local.x;
+                plan.BackDoorAnchor = string.IsNullOrEmpty(p.BackDoor.Id) ? p.Id + "_back_door" : p.BackDoor.Id;
+                plan.BackDoorWho = string.IsNullOrEmpty(p.BackDoor.Who) ? "anyone" : p.BackDoor.Who;
+                plan.BackDoorPropped = p.BackDoor.Propped;
+                if (Mathf.Abs(local.z + plan.Depth) > 1.5f)
+                    Debug.LogWarning("Town: " + p.Id + "'s back door in the plan is " + Mathf.Abs(local.z + plan.Depth).ToString("0.0") + " m off its back wall.");
+            }
             if (p.Enterable) AddZone(Span(w.P(u - plan.Width * 0.5f, n, w.Front), w.P(u + plan.Width * 0.5f, n, w.Front + plan.Depth)), Hole);
             Building(plan, w.P3(u, n, w.Front, _curb), rot, true);
 
@@ -661,7 +675,11 @@ namespace NovemberForever.Town
                 var doors = new List<LocalDoor>();
                 BuildingBuilder.Build(mb, plan, _rng, anchors, signs, props, doors);
                 go = mb.ToObject(name, _hubs, _pal, true);
-                foreach (var d in doors) TownDoor.Make(go.transform, d, _pal, _kit, d.Entrance ? plan.Id : null);
+                foreach (var d in doors)
+                {
+                    TownDoor.Make(go.transform, d, _pal, _kit, d.Entrance || d.Back ? plan.Id : null);
+                    if (d.Back) BackDoorWay(go.transform, plan, d);
+                }
                 // A solid cap over the room, so the roof never bakes as a walkable island.
                 float groundH = plan.Height / (1.13f + (Mathf.Max(1, Mathf.RoundToInt(plan.Height / 3.1f)) - 1)) * 1.13f;
                 var cap = new GameObject(name + "_Cap");
@@ -713,6 +731,44 @@ namespace NovemberForever.Town
             // Anchors and props find the ground themselves. Indoors that is the levelled pad, which is the floor.
             foreach (var a in anchors) Anchor(a.Name, ground + rot * a.Position, rot * Quaternion.Euler(0, a.Yaw, 0));
             foreach (var f in props) Prop(f.Kind, ground + rot * f.Position, rot.eulerAngles.y + f.Yaw, null, true);
+        }
+
+        /// <summary>
+        /// The way through a back door for the NavMesh. A link from the yard to the floor inside, as the front doors have.
+        /// A back door only staff or residents use also marks its doorway with a NavMesh area of its own (TownDoor.KeyAreas),
+        /// so that only locals with keys to the place plan routes through it: nobody cuts through the Lamplight's kitchen
+        /// on the way to the alley. The player is kept out by the door's lock (GameRoot.UpdateDoors).
+        /// </summary>
+        static void BackDoorWay(Transform building, BuildingPlan plan, LocalDoor d)
+        {
+            int area = 0;                                          // Walkable
+            if (d.Who == "staff" || d.Who == "residents")
+            {
+                if (!TownDoor.KeyAreas.TryGetValue(plan.Id, out area))
+                {
+                    area = 3 + TownDoor.KeyAreas.Count;            // 0 to 2 are Unity's own: Walkable, Not Walkable, Jump
+                    if (area > 31) { Debug.LogWarning("Town: no NavMesh area left for " + plan.Id + "'s back door; anyone may use it."); area = 0; }
+                    else { TownDoor.KeyAreas[plan.Id] = area; TownDoor.KeyAreasVersion++; }
+                }
+            }
+            var turn = Quaternion.Euler(0, d.Yaw, 0);            // +z out of the room
+            if (area != 0)
+            {
+                var mark = new GameObject("BackDoorArea_" + plan.Id);
+                mark.transform.SetParent(building, false);
+                mark.transform.localPosition = d.Centre;
+                mark.transform.localRotation = turn;
+                var vol = mark.AddComponent<NavMeshModifierVolume>();
+                vol.center = new Vector3(0, 1.2f, 0);
+                vol.size = new Vector3(d.Width + 0.8f, 3.0f, 1.7f);
+                vol.area = area;
+            }
+            var link = building.gameObject.AddComponent<NavMeshLink>();
+            link.startPoint = d.Centre + turn * new Vector3(0, 0, 1.2f);
+            link.endPoint = d.Centre + turn * new Vector3(0, 0, -1.4f);
+            link.width = 0.6f;
+            link.bidirectional = true;
+            link.area = area;
         }
 
         /// <summary>The room's box and light fittings, for the game's interior lighting to light.</summary>
