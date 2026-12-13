@@ -197,9 +197,10 @@ namespace NovemberForever.EditorTools
                             cam.transform.LookAt(bt.TransformPoint(new Vector3(0, 1.2f, 0)));
                             dayNight.ApplyAt(minute);
                             Capture(cam, 1280, 720, Path.Combine(outDir, stamp + "_" + id + "_back_inside.png"));
+                            back.Pose(0f);          // shut, so the open leaf is not in the way of the views along the back wall
                             foreach (var side in new[] { -1f, 1f })
                             {
-                                cam.transform.position = bt.TransformPoint(new Vector3(side * 0.4f, 1.6f, -0.7f));
+                                cam.transform.position = bt.TransformPoint(new Vector3(side * 0.4f, 1.6f, -0.9f));
                                 cam.transform.LookAt(bt.TransformPoint(new Vector3(side * 5f, 1.3f, -0.7f)));
                                 dayNight.ApplyAt(minute);
                                 Capture(cam, 1280, 720, Path.Combine(outDir, stamp + "_" + id + "_behind_" + (side < 0 ? "a" : "b") + ".png"));

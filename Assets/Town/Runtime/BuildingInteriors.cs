@@ -210,6 +210,16 @@ namespace NovemberForever.Town
             return list.ToArray();
         }
 
+        /// <summary>A lining over the inside of the back wall (bare brick, block), cut round the back door's opening.</summary>
+        static void BackLining(Room r, string mat, float tile, float z, float top)
+        {
+            float o0 = r.X1, o1 = r.X1;
+            if (r.P.HasBackDoor) { o0 = r.P.BackDoor - DoorWidth * 0.5f; o1 = r.P.BackDoor + DoorWidth * 0.5f; }
+            if (o0 > r.X0) r.Mb.PanelFront(mat, r.X0, o0, 0, top, z, (o0 - r.X0) / tile, top / tile);
+            if (o1 < r.X1) r.Mb.PanelFront(mat, o1, r.X1, 0, top, z, (r.X1 - o1) / tile, top / tile);
+            if (r.P.HasBackDoor && top > 2.2f) r.Mb.PanelFront(mat, o0, o1, 2.2f, top, z, (o1 - o0) / tile, (top - 2.2f) / tile);
+        }
+
         /// <summary>The back windows from inside: glass, frame, a sill, and a window fitting for the daylight.</summary>
         static void BackWindows(Room r)
         {
@@ -332,8 +342,8 @@ namespace NovemberForever.Town
 
             // ---- The corridor behind: bare boards, bare brick, the ducts, the water heater and the mop sink ----
             r.Mb.Quad("floorboards", new Vector3(r.X0, 0.007f, r.Z0), new Vector3(r.X0, 0.007f, zCor), new Vector3(r.X1, 0.007f, zCor), new Vector3(r.X1, 0.007f, r.Z0));
-            r.Mb.PanelFront("brick_red", r.X0, r.X1, 0, r.Ceil, r.Z0 + 0.011f, (r.X1 - r.X0) / 3f, r.Ceil / 3f);
-            r.Mb.PanelFront("wear_base", r.X0, r.X1, 0, 1.1f, r.Z0 + 0.013f, (r.X1 - r.X0) / 4f);
+            BackLining(r, "brick_red", 3f, r.Z0 + 0.011f, r.Ceil);
+            BackLining(r, "wear_base", 4f, r.Z0 + 0.013f, 1.1f);
             BackWindows(r);
             float[] vents = DryerVents(p);
             float hz = r.Z0 + 0.22f, hy = 2.42f;
@@ -472,7 +482,7 @@ namespace NovemberForever.Town
             r.Box("trim", shopX0, r.Ceil - 0.12f, zk + 0.07f, r.X1, r.Ceil, zk + 0.16f);
 
             // ---- The counter, and the wall of drawers and shelves behind it ----
-            float cx0 = r.X1 - 2.6f, cx1 = cx0 + 0.65f, cz0 = zk + 1.15f, cz1 = r.Z1 - 1.95f;
+            float cx0 = r.X1 - 2.6f, cx1 = cx0 + 0.65f, cz0 = zk + 1.6f, cz1 = r.Z1 - 2.5f;      // 1.5 m clear at each end, so behind the counter joins the floor
             r.Box("wood", cx0, 0, cz0, cx1, 1.0f, cz1);
             r.Box("trim_dark", cx0 - 0.03f, 0, cz0, cx0, 0.12f, cz1);
             for (float z = cz0 + 0.45f; z < cz1 - 0.3f; z += 0.9f) r.Box("trim_dark", cx0 - 0.02f, 0.15f, z - 0.02f, cx0, 0.95f, z + 0.02f);
@@ -549,7 +559,7 @@ namespace NovemberForever.Town
 
             // ---- The stockroom: racking, cartons, the back door, Arnie's desk under the window ----
             BackWindows(r);
-            r.Mb.PanelFront("block_inside", r.X0, r.X1, 0, r.Ceil, r.Z0 + 0.011f, (r.X1 - r.X0) / 2.5f, r.Ceil / 2.5f);
+            BackLining(r, "block_inside", 2.5f, r.Z0 + 0.011f, r.Ceil);
             float bdx = p.HasBackDoor ? p.BackDoor : r.X0 + 1.5f;
             var glass = BackGlass(p);
             float wx = glass != null && glass.Count > 0 ? (glass[0].x + glass[0].y) * 0.5f : r.X1 - 2f;
