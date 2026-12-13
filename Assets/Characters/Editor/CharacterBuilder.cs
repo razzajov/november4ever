@@ -48,6 +48,8 @@ namespace NovemberForever.Characters
         static readonly Dictionary<string, Vector2Int> WalkCycle = new Dictionary<string, Vector2Int>
         {
             { "walk", new Vector2Int(26, 57) },
+            // The run (CMU take 09_03, Tools/Characters/project.toml): one stride pair, frames 6-29 meet within 1.8 degrees per joint.
+            { "run", new Vector2Int(6, 29) },
         };
 
         [MenuItem("November Forever/Characters/Rebuild All")]

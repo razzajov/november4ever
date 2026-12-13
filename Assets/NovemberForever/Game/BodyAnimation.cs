@@ -18,7 +18,11 @@ namespace NovemberForever.Game
         /// <summary>Ground speed of the shared walk clip (Kimodo walk, frames 26-57: 1.64 m per 31 frames at 30 fps).</summary>
         public const float WalkClipSpeed = 1.6f;
 
-        /// <summary>Ground speed of the shared run clip, measured the same way. Set with the clip's cycle in CharacterBuilder.</summary>
+        /// <summary>
+        /// Ground speed of the shared run clip: CMU motion capture take 09_03, frames 6-29 (the cycle in CharacterBuilder),
+        /// 2.56 m in 23 frames at 30 fps = 3.34 m/s for the actor, whose hips stand 0.85 m; the locals' hips stand about
+        /// 8% higher, so their stride covers about 3.6 m/s.
+        /// </summary>
         public const float RunClipSpeed = 3.6f;
 
         /// <summary>A body starts to run above the first speed and drops back to a walk below the second.</summary>
@@ -38,8 +42,8 @@ namespace NovemberForever.Game
         /// </summary>
         public const float WalkYawCorrection = -5.5f;
 
-        /// <summary>The same for the run clip.</summary>
-        public const float RunYawCorrection = 0f;
+        /// <summary>The same for the run clip: it strides 1.1 degrees to the right (GaitProbe, all 43 locals: -0.2 to 2.7).</summary>
+        public const float RunYawCorrection = -1.1f;
 
         /// <summary>The Animator layers that carry arm actions over the body: one arm, and both.</summary>
         public const string HandLayer = "Hand", ArmsLayer = "Arms";
