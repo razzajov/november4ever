@@ -1,6 +1,24 @@
-Pilot shots: built in 2593 ms, NavMesh 819 ms
-Meshes: 2011, triangles: 5344550
-Lots: 26, fences: 108, trees: 82, alleys: 3
+Pilot shots: built in 10078 ms, NavMesh 3690 ms
+Meshes: 2204, triangles: 9729809
+Lots: 381, fences: 2013, trees: 3484, alleys: 21
+alley lamplight_alley: PathComplete, 114 m from the diner door
+alley kessler_alley: PathComplete, 115 m from the diner door
+alley cherry_alley: PathComplete, 206 m from the diner door
+alley plum_alley: PathComplete, 207 m from the diner door
 alley the_cut: PathComplete, 137 m from the diner door
-alley annex_alley: PathComplete, 117 m from the diner door
-alley water_alley: PathComplete, 159 m from the diner door
+alley annex_alley: PathComplete, 116 m from the diner door
+alley water_alley: PathComplete, 160 m from the diner door
+alley library_lane: PathComplete, 236 m from the diner door
+alley coke_alley: PathComplete, 259 m from the diner door
+alley slag_alley: PathComplete, 254 m from the diner door
+alley ember_alley: PathComplete, 364 m from the diner door
+alley turnpike_alley: NOT ON NAVMESH
+alley tenth_alley: PathComplete, 364 m from the diner door
+alley eleventh_alley: PathComplete, 473 m from the diner door
+alley halloran_alley: PathComplete, 192 m from the diner door
+alley orchard_lane: NOT ON NAVMESH
+alley laurel_lane: PathPartial, 469 m from the diner door
+alley sexton_lane: PathPartial, 227 m from the diner door
+alley cinder_lane_1: PathComplete, 236 m from the diner door
+alley cinder_lane_2: PathComplete, 256 m from the diner door
+alley cinder_lane_3: PathPartial, 356 m from the diner door

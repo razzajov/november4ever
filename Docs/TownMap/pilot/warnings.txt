@@ -1,1 +1,1 @@
-No Unity log lines starting "Town:" in the eleventh build (Logs/pilot_after12.log, Logs/verify12.log).
+No Unity log lines starting "Town:" in the twelfth build (pilot shots, verify, town shots).

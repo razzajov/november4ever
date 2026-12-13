@@ -1,0 +1,6 @@
+SimCli offline tests, run on the twelfth checkout (957d631)
+Command: cd Tools/SimCli; dotnet run -- test   (scripted model, no network)
+(SimCli.csproj is gitignored; copied from the main game folder to build)
+
+422 checks passed, 0 failed.
+Exit code: 0
