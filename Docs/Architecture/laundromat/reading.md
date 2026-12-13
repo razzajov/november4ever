@@ -17,8 +17,8 @@ That is what is built here.
 
 | Room | Size (inside) | Ceiling |
 | --- | --- | --- |
-| Public floor | 8.9 m x 7.5 m | 2.85 m tile ceiling, dropped from the 3.36 m plaster |
-| Service corridor behind the dryers | 11.5 m x 1.2 m | 3.36 m, the old plaster, exposed |
+| Public floor | 8.9 m x 7.0 m | 2.85 m tile ceiling, dropped from the 3.36 m plaster |
+| Service corridor behind the dryers | 11.5 m x 1.7 m | 3.36 m, the old plaster, exposed |
 | Stair hall to Riley's room (closed for now) | 2.4 m x 8.3 m | stair rises to the upper floor |
 
 The walls are the exterior's 0.25 m brick. The bulkhead is 0.8 m deep (the depth of a dryer).
@@ -34,7 +34,7 @@ The walls are the exterior's 0.25 m brick. The bulkhead is 0.8 m deep (the depth
 
 ## How you move through it
 
-Door, then straight down the aisle between the washer island and the folding counter to the bulkhead doorway, the corridor and the back door. West of the island, a second aisle runs between the island and the wall of washers. Every aisle is 1.3 m or more; the doorway in the bulkhead is 1.1 m. The anchors:
+Door, then straight down the aisle between the washer island and the folding counter to the bulkhead doorway, the corridor and the back door. West of the island, a second aisle runs between the island and the wall of washers. Every aisle is 1.3 m or more; the doorway in the bulkhead is 1.4 m, as wide as the back door, because the walking agent is 1 m across and a narrower opening does not bake as a way through. The anchors:
 
 - `laundromat`: at the island's east side, watching a machine;
 - `laundromat_machines`: in the west aisle, at the wall of washers;

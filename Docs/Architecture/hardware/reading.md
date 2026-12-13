@@ -19,13 +19,13 @@ The independent hardware store of the 1910s to 1930s, as it survives in towns li
 - **Shop door**: the front's double door at x = 0.9 (the front's bays move it off centre). You come in on the walk to the back, with the gondolas on your left and the stove and the counter on your right.
 - **Street door to the flats**: the front's second door at x = -6.0, into the stair hall. The stair hall's wall is the west wall of the shop and carries the paint.
 - **Front windows**: the two shop windows (x -3.15 to -0.35 and 3.85 to 6.65), sill 0.7 m, head 2.7 m. A display platform 0.5 m high stands behind each.
-- **Stockroom door**: in the panelled partition, behind the counter (x 5.1 to 6.1), a working door.
+- **Stockroom door**: in the panelled partition, behind the counter (x 4.75 to 6.15, 1.4 m like the outside doors so the walking agent fits), a working door.
 - **Back door**: x = -4.5, staff only, into the stockroom.
 - **Back window**: one, over Arnie's desk (x 4.25 to 5.35, sill 1.4 m, head 2.4 m), east of the lumber rack outside, so the rack does not cover it. The outside draws this same window (`BuildingBuilder.BackGlass`).
 
 ## How you move through it
 
-From the door, the walk runs straight back between gondola run A and the stove. The customer's side of the counter is reached past the stove; staff go behind the counter from the stockroom door or round its front end. Aisles: west aisle 1.45 m, between the gondolas 1.4 m, the back cross aisle 0.93 m, the staff aisle 1.15 m, the stove to the counter 1.33 m. Anchors:
+From the door, the walk runs straight back between gondola run A and the stove. The customer's side of the counter is reached past the stove; staff go behind the counter from the stockroom door or round its front end. Aisles: west aisle 1.45 m, between the gondolas 1.4 m, the back cross aisle 1.3 m, the staff aisle 1.6 m, the stove to the counter 1.3 m. (The walking agent is 1 m across, so a way through needs about 1.3 m, more than the playbook's 0.9 m.) Anchors:
 
 - `hardware`: behind the counter (Jonah's place);
 - `hardware_counter`: the customer's side of the counter;
@@ -54,7 +54,7 @@ From the door, the walk runs straight back between gondola run A and the stove. 
 
 1. **1920s**: the plaster ceiling and cornice, the floorboards, the counter, the drawer wall, the ladder, the stove, the pendants.
 2. **1970s**: the panelled partition for a stockroom (the cornice above it still runs straight through), the fluorescent strips on chains hung under the pendants, the paint tinting machine.
-3. **Since**: a worn path in the boards from the door to the counter; dead pendant and strip.
+3. **Since**: dead pendant and strip; the tinting machine on the paint wall.
 
 ## Who uses it
 
