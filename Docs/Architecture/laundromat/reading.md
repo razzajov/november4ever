@@ -19,7 +19,7 @@ That is what is built here.
 | --- | --- | --- |
 | Public floor | 8.9 m x 7.0 m | 2.85 m tile ceiling, dropped from the 3.36 m plaster |
 | Service corridor behind the dryers | 11.5 m x 1.7 m | 3.36 m, the old plaster, exposed |
-| Stair hall to Riley's room (closed for now) | 2.4 m x 8.3 m | stair rises to the upper floor |
+| Stair hall to Riley's room (closed for now) | 2.4 m x 8.3 m | the flight stops a riser short of the floor above, where its stairwell will be cut when Riley's room is built |
 
 The walls are the exterior's 0.25 m brick. The bulkhead is 0.8 m deep (the depth of a dryer).
 
@@ -32,15 +32,17 @@ Left and right are as you face the building from Mill Street.
 - **Street door to the room upstairs**: the front's second door, at the right-hand end. It opens into the stair hall, not the shop; the stair hall's stud wall is the right-hand wall of the laundry.
 - **Front windows**: the two shop windows of the front bays, sill 0.7 m, head 2.7 m, with deep painted sills and reveals inside. The tile ceiling at 2.85 m clears their heads.
 - **Back door**: in the middle of the back wall, propped open with a brick for the dryer heat. The doorway in the bulkhead is on the same line, so the way out is straight.
-- **Back window**: one, in the corridor, 3.1 m right of the door (1 m wide, sill 1.0 m, head 2.2 m). The outside draws this same window instead of a random one (`BuildingBuilder.BackGlass`).
+- **Back window**: one, a real opening, in the corridor 3.1 m right of the door (1 m wide, sill 1.0 m, head 2.2 m). The back wall is built round the same opening outside and in (`BuildingBuilder.BackGlass`, `BackWall`), so you see the yard through it.
 - **Dryer vents**: the four vent hoods on the back wall outside, 1.6 to 4.3 m left of the door, are where the header duct in the corridor goes out through the wall (`BuildingBuilder.DryerVents`, used inside and out).
+
+A note on door widths: the bulkhead doorway and the back door are 1.4 m, wider than the playbook's 0.75 to 0.9 m, because the town's walking agent is 1 m across and a narrower opening does not bake as a way through.
 
 ## How you move through it
 
 Door, then straight down the aisle between the washer island and the folding counter to the bulkhead doorway, the corridor and the back door. West of the island, a second aisle runs between the island and the wall of washers. Every aisle is 1.3 m or more; the doorway in the bulkhead is 1.4 m, as wide as the back door, because the walking agent is 1 m across and a narrower opening does not bake as a way through. The anchors:
 
 - `laundromat`: at the island, on the side of the walk from the door, watching a machine;
-- `laundromat_machines`: in the aisle along the left-hand wall of washers;
+- `laundromat_machines`: in the aisle along the left-hand wall of washers, looking down it to the street;
 - `laundromat_table`: at the folding counter (Deb sits on it with a word search);
 - `laundromat_chairs`: in front of the chairs on the stair hall's wall, facing out over the room;
 - `laundromat_inside`: just inside the door.
@@ -52,7 +54,7 @@ Door, then straight down the aisle between the washer island and the folding cou
 3. The folding counter, a built-in cabinet with a laminate top.
 4. The boxed stair to the room upstairs, with the under-stair cupboard and the fuse board opening onto the corridor.
 5. The suspended tile ceiling and its grid, with troffers.
-6. The header duct, the dryers' risers and the four stubs through the back wall.
+6. The header duct, each dryer's round duct rising off its back and elbowing into the header, and the four stubs through the back wall.
 7. The water heater on its plinth with its flue, the mop sink, a shelf for soap and bleach.
 8. Window sills and reveals; skirting; the change machine set into the stud wall; a steam radiator under the window right of the door.
 
@@ -60,6 +62,7 @@ Door, then straight down the aisle between the washer island and the folding cou
 
 - **Daylight**: the two front windows, and the corridor's one back window.
 - **Troffers**: six in the tile ceiling, two of them dead (one at the back by the vending machine, one at the front by the payphone). Four lit.
+- **Mood**: `laundromat` in `daylight.json`: cool white, tired tubes, a low fill so the corners under the dead troffers stay dim and the windows tell noon from night.
 - **Corridor**: one bare bulb on a flex, left of the doorway.
 
 ## Time layers

@@ -624,9 +624,12 @@ namespace NovemberForever.Town
             float x = Mathf.Clamp(p.BackDoor, -hw + Wall + w * 0.5f + 0.15f, hw - Wall - w * 0.5f - 0.15f);
             p.BackDoor = x;
             float ox0 = x - w * 0.5f, ox1 = x + w * 0.5f, oy1 = 2.2f, zb = -d, zi = -d + Wall;
-            mb.Box(p.Wall, new Vector3(-hw + Wall, 0, zb), new Vector3(ox0, h, zi));
-            mb.Box(p.Wall, new Vector3(ox1, 0, zb), new Vector3(hw - Wall, h, zi));
-            mb.Box(p.Wall, new Vector3(ox0, oy1, zb), new Vector3(ox1, h, zi));
+            // The wall round the door and round any windows the inside has planned (BackGlass): real openings, so
+            // you see out of them from inside and in from the yard.
+            var holes = new List<Vector4> { new Vector4(ox0, ox1, 0, oy1) };
+            var glass = BackGlass(p);
+            if (glass != null) holes.AddRange(glass);
+            AroundHoles(-hw + Wall, hw - Wall, 0, h, holes, (a0, a1, b0, b1) => mb.Box(p.Wall, new Vector3(a0, b0, zb), new Vector3(a1, b1, zi)));
             // Outside: a rusted steel lintel, dark jambs, a worn threshold, and the stop across the head inside.
             mb.Box("metal_dark", new Vector3(ox0 - 0.22f, oy1, zb - 0.05f), new Vector3(ox1 + 0.22f, oy1 + 0.17f, zb + 0.02f));
             mb.Box("trim_dark", new Vector3(ox0 - 0.07f, 0, zb - 0.035f), new Vector3(ox0, oy1, zb + 0.02f));

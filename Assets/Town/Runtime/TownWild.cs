@@ -593,13 +593,13 @@ namespace NovemberForever.Town
             }
             float doorW = real ? 1.4f : 1.0f;
             // Windows in rows, dark behind old glass; a few boarded. Ground floor windows only now and then.
-            // A place whose inside is planned says where its ground floor windows are (BuildingBuilder.BackGlass); the dice
+            // A place whose inside is planned says where its ground floor windows are (BuildingBuilder.BackGlass), real
+            // openings in its wall (BackWall) that only need framing here; the dice
             // are still rolled for the ones it does not use, so nothing else on the lot moves.
             var planned = BuildingBuilder.BackGlass(p);
             if (planned != null)
                 foreach (var w in planned)
                 {
-                    mb.QuadFacing("glass_screen", new Vector3(w.x, w.z, z), new Vector3(w.y, w.z, z), new Vector3(w.y, w.w, z), new Vector3(w.x, w.w, z), back);
                     mb.Box("trim", new Vector3(w.x - 0.06f, w.z - 0.08f, -d - 0.07f), new Vector3(w.y + 0.06f, w.z, -d));
                     mb.Box("trim_dark", new Vector3(w.x - 0.05f, w.z, -d - 0.06f), new Vector3(w.x, w.w, -d));
                     mb.Box("trim_dark", new Vector3(w.y, w.z, -d - 0.06f), new Vector3(w.y + 0.05f, w.w, -d));
