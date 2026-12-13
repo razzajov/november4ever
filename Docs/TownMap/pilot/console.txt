@@ -1,12 +1,11 @@
-Error and exception lines in the Unity logs of the twentieth build (case-insensitive match on "error" or "exception").
+Error and exception lines in the Unity logs of the twenty-second build (e8c4001) (case-insensitive match on "error" or "exception").
 
 verify22.log: 1 line(s)
   [Licensing::Module] Error: Access token is unavailable; failed to update
 
-town_shots22.log: 1 line(s)
+shots22.log: 1 line(s)
   [Licensing::Module] Error: Access token is unavailable; failed to update
 
-pilot_after22.log: 1 line(s)
+pilot22.log: 1 line(s)
   [Licensing::Module] Error: Access token is unavailable; failed to update
 
-C# compile errors ("error CS"): 0. The one line in each log is Unity licensing failing to refresh its token.

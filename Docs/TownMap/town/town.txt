@@ -1,88 +1,116 @@
-Town shots: built in 10208 ms, NavMesh 3384 ms, blocks 21
-Triangles: whole town 9460849 (all meshes, all LODs); LOD0 only 8983315
-  core_nw           177786  (2535 per 100 m2)
-  core_ne           181756  (2699 per 100 m2)
-  core_n2w          152862  (2327 per 100 m2)
-  core_n2e          189671  (2727 per 100 m2)
-  pilot             300093  (3014 per 100 m2)
-  library_block     245370  (2574 per 100 m2)
-  flats_w1          266851  (2912 per 100 m2)
-  flats_e1          230081  (2623 per 100 m2)
-  flats_w2           98031  (1178 per 100 m2)
-  flats_e2          185441  (2328 per 100 m2)
-  east_1            431207  (2917 per 100 m2)
-  east_2            473520  (3416 per 100 m2)
-  east_3            453015  (3392 per 100 m2)
-  orchard_low       152001  (2011 per 100 m2)
-  orchard_hill      836996  (2826 per 100 m2)
-  laurel_top         75182  (813 per 100 m2)
-  depot_north       710461  (1521 per 100 m2)
-  rail_1            259670  (2235 per 100 m2)
-  rail_2            412832  (2700 per 100 m2)
-  rail_3            254445  (1928 per 100 m2)
-  park_block        308441  (1314 per 100 m2)
-  outside blocks   2587603  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
-Town extent x -289.08..261.5, z -332.63..281.78; middle (-13.8, -25.4)
-town_air_from_south_west: from (-394.7, 46.0, -406.4) at (-13.8, 12.7, -25.4)
-town_air_from_south_east: from (367.1, 33.9, -406.4) at (-13.8, 12.7, -25.4)
-town_air_from_north: from (-13.8, 71.3, 434.2) at (-13.8, 12.7, -25.4)
+Twenty-second build, every shot, verify and count taken at commit e8c4001 (branch claude/project-thread-d2vtn7).
+
+Town shots: built in 15907 ms, NavMesh 3933 ms, blocks 30
+Triangles: whole town 11327337 (all meshes, all LODs); LOD0 only 10829052
+  core_nw           175771  (2507 per 100 m2)
+  core_ne           180252  (2676 per 100 m2)
+  core_n2w          152571  (2323 per 100 m2)
+  core_n2e          183732  (2642 per 100 m2)
+  pilot             297514  (2988 per 100 m2)
+  library_block     243641  (2556 per 100 m2)
+  flats_w1          257228  (2807 per 100 m2)
+  flats_e1          222686  (2539 per 100 m2)
+  flats_w2           98030  (1178 per 100 m2)
+  flats_e2          180657  (2268 per 100 m2)
+  east_1            439643  (2974 per 100 m2)
+  east_2            461997  (3333 per 100 m2)
+  east_3            437175  (3274 per 100 m2)
+  orchard_low       146745  (1942 per 100 m2)
+  orchard_hill      846666  (2859 per 100 m2)
+  laurel_top         72563  (785 per 100 m2)
+  depot_north       777054  (1663 per 100 m2)
+  rail_1            238897  (2057 per 100 m2)
+  rail_2            453456  (2966 per 100 m2)
+  rail_3            282630  (2141 per 100 m2)
+  park_block        305335  (1301 per 100 m2)
+  loose_depot       578588  (1017 per 100 m2)
+  loose_edge        295603  (2690 per 100 m2)
+  loose_furnace          0  (0 per 100 m2)
+  loose_hill_lane      2799  (118 per 100 m2)
+  loose_lowell          68  (92 per 100 m2)
+  loose_mill_west     41380  (339 per 100 m2)
+  loose_orchard       3567  (1499 per 100 m2)
+  loose_ridge       724977  (2311 per 100 m2)
+  loose_tower_lane         0  (0 per 100 m2)
+  outside blocks   2727827  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
+Town extent x -396.36..275.81, z -344.68..341; middle (-60.3, -1.8)
+town_air_from_south_west: from (-485.4, 46.0, -427.0) at (-60.3, 13.9, -1.8)
+town_air_from_south_east: from (364.8, 33.8, -427.0) at (-60.3, 13.9, -1.8)
+town_air_from_north: from (-60.3, 100.6, 511.0) at (-60.3, 13.9, -1.8)
 town_core_nw: on street mill
-town_core_nw: from (-52.0, 14.1, 5.8) at (-82.0, 14.4, 8.3)
+town_core_nw: from (-52.0, 14.1, 5.8) at (-22.0, 14.9, 8.3)
 town_core_ne: on street mill, stepped back 3 m
 town_core_ne: from (49.0, 14.3, 5.8) at (82.0, 14.6, 8.3)
 town_core_n2w: on street linden
-town_core_n2w: from (-52.0, 31.0, 165.0) at (-82.0, 31.2, 162.5)
-town_core_n2e: on street linden
-town_core_n2e: from (58.0, 31.0, 165.0) at (88.0, 31.2, 162.5)
+town_core_n2w: from (-52.0, 31.0, 165.0) at (-22.0, 31.2, 162.5)
+town_core_n2e: on street linden, slid -3 m along the street clear of a parked car
+town_core_n2e: from (55.0, 31.0, 165.0) at (85.0, 31.2, 162.5)
 town_pilot: on street garrow
 town_pilot: from (-99.3, 10.9, -60.8) at (-96.8, 10.0, -90.8)
 town_library_block: on street court
 town_library_block: from (7.0, 10.1, -60.0) at (9.5, 8.9, -90.0)
-town_flats_w1: on street garrow, slid +3 m along the street clear of a parked car, stepped back 6 m
-town_flats_w1: from (-99.3, 5.9, -171.8) at (-96.8, 4.8, -207.8)
-town_flats_e1: on street court, lifted to 3 m
-town_flats_e1: from (7.0, 6.4, -174.0) at (9.5, 4.9, -204.0)
+town_flats_w1: on street garrow
+town_flats_w1: from (-99.3, 5.8, -174.8) at (-96.8, 5.0, -204.8)
+town_flats_e1: on street court
+town_flats_e1: from (7.0, 5.1, -174.0) at (9.5, 4.9, -204.0)
 town_flats_w2: on street furnace (fixed camera)
 town_flats_w2: from (-52.0, 1.7, -328.0) at (-52.0, 1.2, -290.0)
 town_flats_w2_over_the_fence: from (-52.0, 5.1, -331.0) at (-52.0, 0.1, -290.0)
-town_flats_e2: on street court, stepped back 6 m
-town_flats_e2: from (7.0, 3.4, -274.0) at (9.5, 3.5, -310.0)
-town_east_1: on street pell, slid -3 m along the street clear of a parked car, stepped back 6 m
-town_east_1: from (108.8, 11.2, -51.0) at (111.3, 10.1, -87.0)
-town_east_2: on street pell, slid +3 m along the street clear of a parked car, stepped back 6 m
-town_east_2: from (108.8, 5.3, -175.0) at (111.3, 4.7, -211.0)
-town_east_3: on street pell
-town_east_3: from (108.8, 2.3, -284.0) at (111.3, 2.3, -314.0)
+town_flats_e2: on street court
+town_flats_e2: from (7.0, 3.3, -280.0) at (9.5, 3.5, -310.0)
+town_east_1: on street pell
+town_east_1: from (108.8, 10.8, -60.0) at (111.3, 9.9, -90.0)
+town_east_2: on street pell, stepped back 6 m
+town_east_2: from (108.8, 5.4, -172.0) at (111.3, 4.8, -208.0)
+town_east_3: on street pell, slid +3 m along the street clear of a parked car, stepped back 9 m
+town_east_3: from (108.8, 2.4, -278.0) at (111.3, 2.3, -317.0)
 town_orchard_low: on street mill_east
 town_orchard_low: from (146.0, 12.6, 5.3) at (176.0, 11.4, 7.8)
 town_orchard_hill: on street alder
 town_orchard_hill: from (108.8, 18.7, 80.0) at (111.3, 23.3, 110.0)
 town_laurel_top: on street ridge
 town_laurel_top: from (137.4, 45.5, 277.5) at (166.9, 43.9, 271.4)
-town_depot_north: on street garrow, stepped back 3 m
-town_depot_north: from (-108.8, 25.8, 134.2) at (-111.3, 30.9, 167.2)
-town_rail_1: on street garrow
-town_rail_1: from (-108.8, 10.8, -58.8) at (-111.3, 10.0, -88.8)
-town_rail_2: on street garrow, stepped back 3 m
-town_rail_2: from (-108.8, 5.9, -171.8) at (-111.3, 4.9, -204.8)
-town_rail_3: on street garrow, slid -3 m along the street clear of a parked car, stepped back 3 m
-town_rail_3: from (-108.8, 2.2, -274.8) at (-111.3, 2.1, -307.8)
-town_park_block: on street linden, stepped back 6 m
-town_park_block: from (2.0, 32.2, 175.0) at (38.0, 33.0, 177.5)
+town_depot_north: on street garrow, stepped back 6 m
+town_depot_north: from (-108.8, 25.4, 131.2) at (-111.3, 30.9, 167.2)
+town_rail_1: on street mill_west by the crossing (fixed camera)
+town_rail_1: from (-251.0, 1.7, -5.0) at (-268.0, 1.2, -90.0)
+town_rail_2: on street depot (fixed camera)
+town_rail_2: from (-229.0, 1.7, -140.0) at (-268.0, 2.0, -215.0)
+town_rail_3: on street depot (fixed camera), stepped back 3 m
+town_rail_3: from (-255.1, 1.7, -245.7) at (-300.0, 2.0, -300.0)
+town_park_block: on street linden
+town_park_block: from (8.0, 32.2, 175.0) at (38.0, 33.0, 177.5)
+town_loose_depot: on street depot
+town_loose_depot: from (-220.8, 1.7, 79.9) at (-221.0, 2.2, 49.8)
+town_loose_edge: no street or alley along any side; not shot
+town_loose_furnace: on street furnace, stepped back 3 m
+town_loose_furnace: from (-252.9, 1.7, -293.5) at (-284.8, 2.2, -284.7)
+town_loose_hill_lane: on street hill_lane
+town_loose_hill_lane: from (253.3, 13.2, 79.1) at (255.7, 17.7, 109.1)
+town_loose_lowell: on street lowell
+town_loose_lowell: from (258.0, -3.8, -330.7) at (262.6, -3.6, -360.4)
+town_loose_mill_west: on street garrow
+town_loose_mill_west: from (-108.8, 13.3, 3.2) at (-111.3, 14.4, 33.2)
+town_loose_orchard: on street corbin_road
+town_loose_orchard: from (275.2, 8.8, 18.6) at (304.1, 9.8, 26.9)
+town_loose_ridge: on street ridge, slid +3 m along the street clear of a parked car
+town_loose_ridge: from (221.0, 38.5, 259.7) at (249.7, 36.8, 250.5)
+town_loose_tower_lane: on street ridge
+town_loose_tower_lane: from (100.1, 46.8, 292.0) at (130.2, 47.4, 293.2)
 alley_core_nw: down lamplight_alley
-alley_core_nw: from (-8.5, 15.7, 37.5) at (-98.0, 14.8, 37.5)
+alley_core_nw: from (-94.0, 14.7, 37.5) at (-4.5, 15.9, 37.5)
 alley_core_ne: down kessler_alley, stepped back 3 m
 alley_core_ne: from (9.5, 15.8, 37.5) at (98.0, 15.1, 37.5)
 alley_core_n2w: down cherry_alley
-alley_core_n2w: from (-8.5, 26.3, 129.0) at (-98.0, 25.8, 129.0)
+alley_core_n2w: from (-94.0, 25.6, 129.0) at (-4.5, 26.5, 129.0)
 alley_core_n2e: down plum_alley
 alley_core_n2e: from (12.5, 26.3, 129.0) at (107.5, 25.9, 129.0)
 alley_pilot: down annex_alley
-alley_pilot: from (-8.5, 11.6, -37.0) at (-98.0, 12.1, -37.0)
+alley_pilot: from (-94.0, 11.9, -37.0) at (-4.5, 11.8, -37.0)
 alley_library_block: down library_lane, stepped back 3 m
 alley_library_block: from (53.0, 12.4, -25.0) at (53.0, 7.6, -114.0)
 alley_flats_w1: down coke_alley
-alley_flats_w1: from (-8.5, 5.0, -178.0) at (-98.0, 5.8, -178.0)
+alley_flats_w1: from (-94.0, 5.6, -178.0) at (-4.5, 5.2, -178.0)
 alley_flats_e1: down slag_alley, stepped back 3 m
 alley_flats_e1: from (9.5, 5.0, -175.0) at (98.0, 5.7, -175.0)
 alley_flats_w2: no alley inside the block; not shot
@@ -109,12 +137,31 @@ alley_rail_2: from (-146.0, 5.5, -120.3) at (-146.0, 2.8, -231.6)
 alley_rail_3: down cinder_lane_3
 alley_rail_3: from (-146.4, 2.4, -240.3) at (-150.0, 1.7, -320.4)
 alley_park_block: no alley inside the block; not shot
-outer_depot_road_south: Depot Road by the rail yard, looking south, stepped back 12 m
-outer_depot_road_south: from (-225.5, 1.7, 136.9) at (-216.0, 1.6, 60.0)
-outer_lowell_north: Lowell Street looking north, stepped back 6 m
-outer_lowell_north: from (235.9, 0.8, -146.0) at (231.0, 7.5, -10.0)
+alley_loose_depot: no alley inside the block; not shot
+alley_loose_edge: no alley inside the block; not shot
+alley_loose_furnace: no alley inside the block; not shot
+alley_loose_hill_lane: no alley inside the block; not shot
+alley_loose_lowell: no alley inside the block; not shot
+alley_loose_mill_west: no alley inside the block; not shot
+alley_loose_orchard: no alley inside the block; not shot
+alley_loose_ridge: no alley inside the block; not shot
+alley_loose_tower_lane: no alley inside the block; not shot
+outer_depot_road_south: Depot Road by the rail yard, looking south, stepped back 6 m
+outer_depot_road_south: from (-224.7, 1.7, 131.0) at (-216.0, 1.6, 60.0)
+outer_lowell_north: Lowell Street looking north
+outer_lowell_north: from (235.7, 1.0, -140.0) at (231.0, 7.5, -10.0)
 outer_ridge_church: Ridge Avenue at the church
 outer_ridge_church: from (-96.0, 45.2, 269.5) at (-105.0, 48.3, 281.0)
-outer_under_overpass: under the Route 9 overpass on Depot Road
-outer_under_overpass: from (-221.8, 1.7, 176.5) at (-232.0, 6.0, 230.0)
-Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 4.47 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
+outer_under_overpass: under the Route 9 overpass on Depot Road, stepped back 3 m
+outer_under_overpass: from (-221.2, 1.7, 173.6) at (-232.0, 6.0, 230.0)
+outer_garrow_south: Garrow Street's south end, looking at the tannery ruin
+outer_garrow_south: from (-109.0, 1.7, -300.0) at (-104.0, 8.8, -372.0)
+outer_court_south: Court Street's south end, looking at the waterworks
+outer_court_south: from (-3.5, 2.7, -305.0) at (2.0, 2.9, -360.0)
+outer_pell_south: Pell Street's south end, looking at the salt shed
+outer_pell_south: from (98.5, 2.0, -318.0) at (110.0, 3.5, -392.0)
+outer_substation: the substation by the papermill
+outer_substation: from (-308.0, 1.7, -112.0) at (-332.0, 3.0, -131.0)
+outer_east_fields: the fields east of Lowell Street
+outer_east_fields: from (242.0, 0.4, -150.0) at (330.0, -1.6, -175.0)
+Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 4.35 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
