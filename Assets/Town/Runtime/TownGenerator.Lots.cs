@@ -1,0 +1,769 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace NovemberForever.Town
+{
+    /// <summary>
+    /// Blocks the town plan has laid out lot by lot (TownLotsData). Inside them nothing is invented: every house,
+    /// addition, garage, fence, wash line and tree is where the plan put it, and the alleys can be walked.
+    /// </summary>
+    public sealed partial class TownGenerator
+    {
+        /// <summary>Ground the lots file owns. Frontage along it is left open: the lots bring their own fronts and fences.</summary>
+        const int BLots = 32;
+
+        MeshBuilder _cover;
+
+        static Vector2 LotV(float[] p) { return new Vector2(p[0], p[1]); }
+
+        /// <summary>Dice of its own for each thing, from where it stands, so adding a lot never reshuffles another.</summary>
+        static System.Random LotDice(float x, float z, int salt = 0)
+        {
+            unchecked { return new System.Random(Mathf.RoundToInt(x * 37.1f) * 73856093 ^ Mathf.RoundToInt(z * 53.7f) * 19349663 ^ (salt + 1) * 83492791); }
+        }
+
+        static float LotF(System.Random r, float a, float b) { return a + (float)r.NextDouble() * (b - a); }
+
+        /// <summary>Before anything is placed: claims the blocks, and lays the alleys as ground that can be walked.</summary>
+        void LotsBegin()
+        {
+            var d = _l.Lots;
+            if (d == null) return;
+            LotPalette();
+            foreach (var b in d.Blocks)
+                if (b.Rect != null && b.Rect.Length >= 4) AddBlock(Rect.MinMaxRect(b.Rect[0], b.Rect[1], b.Rect[2], b.Rect[3]), BLots);
+            foreach (var a in d.Alleys)
+            {
+                if (DataStreets) break;                      // the lots file lays the alleys' ground itself
+                for (int i = 0; i + 1 < a.Points.Count; i++)
+                {
+                    var r = AlleyRect(LotV(a.Points[i]), LotV(a.Points[i + 1]), a.Width);
+                    AddZone(r, a.Surface == "patched_asphalt" ? Yard : GravelWalk);
+                    AddBlock(r, BWalk);
+                }
+            }
+        }
+
+        static Rect AlleyRect(Vector2 p, Vector2 q, float width)
+        {
+            float h = width * 0.5f;
+            bool ew = Mathf.Abs(q.x - p.x) > Mathf.Abs(q.y - p.y);
+            return ew ? Rect.MinMaxRect(Mathf.Min(p.x, q.x), p.y - h, Mathf.Max(p.x, q.x), p.y + h)
+                      : Rect.MinMaxRect(p.x - h, Mathf.Min(p.y, q.y), p.x + h, Mathf.Max(p.y, q.y));
+        }
+
+        bool InCorridor(Vector2 at)
+        {
+            if (DataStreets) return OnStreet(at);
+            foreach (var w in _ways) if (w.Corridor.Contains(at)) return true;
+            return false;
+        }
+
+        static bool _lotPalette;
+
+        /// <summary>Ground and yard surfaces the street never needed.</summary>
+        static void LotPalette()
+        {
+            if (_lotPalette) return;
+            _lotPalette = true;
+            TownPalette.Define("lawn", "grass", 4f, 0.41f, 0.41f, 0.31f);
+            TownPalette.Define("rough_grass", "grass", 5f, 0.47f, 0.45f, 0.33f);
+            TownPalette.Define("weeds", "grass", 3f, 0.38f, 0.38f, 0.30f);
+            TownPalette.Define("cinder", "gravel", 1.2f, 0.33f, 0.32f, 0.31f);
+            TownPalette.Define("asphalt_old", "asphalt", 4f, 0.40f, 0.40f, 0.40f);
+            TownPalette.Define("worn", "dirt", 3f, 0.38f, 0.34f, 0.28f);
+            TownPalette.Define("leaves", "dirt", 2f, 0.45f, 0.34f, 0.23f);
+            TownPalette.Define("ruts", "gravel", 1.0f, 0.29f, 0.28f, 0.27f);
+            TownPalette.Define("soil", "dirt", 3f, 0.30f, 0.26f, 0.22f);
+            TownPalette.Define("hedge", "grass", 0.5f, 0.33f, 0.36f, 0.26f);
+            TownPalette.Define("hedge_brown", "grass", 0.5f, 0.42f, 0.36f, 0.27f);
+            TownPalette.Define("puddle", "water", 3f, 0.30f, 0.32f, 0.33f);
+            TownPalette.Define("siding_yellow", "siding", 1.8f, 0.74f, 0.69f, 0.48f);
+            TownPalette.Define("siding_tan", "siding", 1.8f, 0.64f, 0.57f, 0.46f);
+            TownPalette.Define("siding_red", "siding", 1.8f, 0.56f, 0.38f, 0.34f);
+            TownPalette.Define("rust", "metal", 2f, 0.45f, 0.30f, 0.22f);
+            TownPalette.Define("steel_dull", "metal", 2f, 0.46f, 0.46f, 0.44f);
+            TownPalette.Define("pumpkin", "plain", 2f, 0.72f, 0.40f, 0.16f);
+            TownPalette.Define("rot_orange", "plain", 2f, 0.42f, 0.30f, 0.18f);
+            TownPalette.Define("retaining_stone", "ashlar", 1.6f, 0.55f, 0.53f, 0.50f);
+            TownPalette.Define("retaining_block", "block", 1.6f, 0.52f, 0.52f, 0.50f);
+            TownPalette.Define("retaining_concrete", "slab", 2f, 0.56f, 0.55f, 0.52f);
+            WildPalette();
+            TownPalette.Define("tarp_blue", "plain", 2f, 0.27f, 0.37f, 0.52f);
+            TownPalette.Define("tarp_brown", "plain", 2f, 0.38f, 0.33f, 0.26f);
+            TownPalette.Define("evergreen", "grass", 2f, 0.19f, 0.25f, 0.21f);
+            TownPalette.Define("sumac_red", "plain", 2f, 0.27f, 0.13f, 0.12f);
+            TownPalette.Define("plastic_red", "plain", 2f, 0.62f, 0.26f, 0.22f);
+            TownPalette.Define("plastic_yellow", "plain", 2f, 0.72f, 0.64f, 0.30f);
+            TownPalette.Define("plastic_white", "plain", 2f, 0.84f, 0.84f, 0.80f);
+            TownPalette.Define("sheet_white", "plain", 2f, 0.86f, 0.86f, 0.84f);
+            TownPalette.Define("sheet_blue", "plain", 2f, 0.52f, 0.60f, 0.70f);
+            TownPalette.Define("sheet_pink", "plain", 2f, 0.74f, 0.58f, 0.58f);
+            TownPalette.Define("straw", "grass", 2f, 0.62f, 0.56f, 0.38f);
+            TownPalette.Define("bone", "plain", 2f, 0.74f, 0.70f, 0.62f);
+            TownPalette.Define("lamp_lit", "plain", 2f, 1.0f, 0.86f, 0.55f);
+            TownPalette.Define("tall_grass", "grass", 1.2f, 0.47f, 0.44f, 0.31f);
+            TownPalette.Define("retaining_brick", "brick", 1.6f, 0.45f, 0.30f, 0.26f);
+            TownPalette.Define("retaining_ties", "wood", 1.4f, 0.30f, 0.26f, 0.22f);
+            TownPalette.Define("roof_grey", "shingle", 1.6f, 0.38f, 0.38f, 0.37f);
+            TownPalette.Define("roof_red", "shingle", 1.6f, 0.36f, 0.25f, 0.23f);
+            TownPalette.Define("roof_light", "shingle", 1.6f, 0.45f, 0.43f, 0.40f);
+            TownPalette.Define("moss", "grass", 1.2f, 0.27f, 0.31f, 0.22f);
+            TownPalette.Define("stain", "dirt", 1.5f, 0.46f, 0.44f, 0.40f);
+            TownPalette.Define("walk_stain", "slab", 3f, 0.53f, 0.52f, 0.49f);
+            TownPalette.Define("shrub_green", "grass", 1.5f, 0.30f, 0.35f, 0.26f);
+            TownPalette.Define("concrete_old", "slab", 3f, 0.50f, 0.49f, 0.46f);
+            TownPalette.Define("concrete_patch", "slab", 3f, 0.62f, 0.61f, 0.57f);
+            TownPalette.Define("asphalt_mend", "asphalt", 4f, 0.32f, 0.32f, 0.32f);
+            TownPalette.Define("crack", "asphalt", 4f, 0.31f, 0.31f, 0.31f);
+        }
+
+        /// <summary>After the streets are furnished: builds every lot, fence, alley and tree in the file.</summary>
+        void LotsBuild(Transform lots)
+        {
+            var d = _l.Lots;
+            if (d == null || _measure) return;
+            _cover = new MeshBuilder { Ground = true };
+            foreach (var a in d.Alleys) AlleyDress(a);
+            foreach (var lot in d.Lots) LotBuild(lot);
+            int across = 0; var acrossAt = new System.Collections.Generic.SortedSet<string>();
+            var scrapLots = new HashSet<string>();
+            foreach (var l in d.Lots) if (!string.IsNullOrEmpty(l.Household) && (l.Household.Contains("Salvage") || l.Household.Contains("wreck") || l.Household.Contains("scrap"))) scrapLots.Add(l.Id);
+            foreach (var f in d.Fences)
+            {
+                // A lot's fence never crosses a road: where the data runs one over the carriageway (a field's corner
+                // rounded across Corbin Road), that piece is left out.
+                if (DataStreets && f.A != null && f.B != null && OnStreet(new Vector2((f.A[0] + f.B[0]) * 0.5f, (f.A[1] + f.B[1]) * 0.5f), -0.6f)) { across++; acrossAt.Add(f.Lot + " near (" + Mathf.Round(f.A[0]) + ", " + Mathf.Round(f.A[1]) + ")"); continue; }
+                var built = f;
+                if (f.Kind == "board" && f.Lot != null && scrapLots.Contains(f.Lot))
+                {
+                    // A salvage yard's wall is whatever came in: boards, sheets of tin, a run of chain-link.
+                    double roll = LotDice(f.A[0], f.A[1], 91).NextDouble();
+                    built = new LotFenceSpec { Kind = roll < 0.4 ? "board" : roll < 0.75 ? "tin" : "chain_link", A = f.A, B = f.B, Height = roll < 0.75 ? Mathf.Max(f.Height, 2.4f) : 2.1f, Upkeep = f.Upkeep, Lot = f.Lot };
+                }
+                LotFences.Build(_lots, built, _curb - 0.03f); LeafDrift(f); if (f.Kind == "gate") AlleyGateLink(f);
+            }
+            if (across > 0) Debug.LogWarning("Town: " + across + " fence pieces in the lots file stand on a street; left out: " + string.Join("; ", acrossAt));
+            foreach (var t in d.Trees) LotTree(t);
+            _cover.ToObject("LotCover", lots, _pal, false);
+        }
+
+        void LotCover(string mat, float[] t, int layer)
+        {
+            if (t == null) return;
+            float y = _curb - 0.03f + 0.035f + 0.03f * layer;
+            for (int i = 0; i + 5 < t.Length; i += 6)
+                CoverTri(string.IsNullOrEmpty(mat) ? "ground" : mat, new Vector3(t[i], y, t[i + 1]), new Vector3(t[i + 2], y, t[i + 3]), new Vector3(t[i + 4], y, t[i + 5]), 0);
+        }
+
+        void LotQuad(string mat, Vector2 a, Vector2 b, Vector2 c, Vector2 d, float y)
+        {
+            _cover.QuadFacing(mat, new Vector3(a.x, y, a.y), new Vector3(b.x, y, b.y), new Vector3(c.x, y, c.y), new Vector3(d.x, y, d.y), Vector3.up);
+        }
+
+        /// <summary>Smooth wander, -amp..amp, along a line: edges, strips and ruts never run true.</summary>
+        static float Wob(float u, float seed, float amp, float per)
+        {
+            return (Mathf.PerlinNoise(u / per + seed * 7.31f, seed * 3.17f) - 0.5f) * 2.4f * amp;
+        }
+
+        /// <summary>A strip along a line with both edges wandering: lo and hi give the edge offsets at each step.</summary>
+        void LotStrip(string mat, Vector2 p, Vector2 dir, Vector2 side, float u0, float u1, float step, System.Func<float, Vector2> edges, float y)
+        {
+            Vector2? lastLo = null, lastHi = null;
+            for (float u = u0; ; u += step)
+            {
+                float uu = Mathf.Min(u, u1);
+                var e = edges(uu);
+                bool on = e.y - e.x > 0.04f;
+                Vector2 lo = p + dir * uu + side * e.x, hi = p + dir * uu + side * e.y;
+                if (on && lastLo.HasValue) LotQuad(mat, lastLo.Value, lo, hi, lastHi.Value, y);
+                if (on) { lastLo = lo; lastHi = hi; } else { lastLo = null; lastHi = null; }
+                if (uu >= u1) break;
+            }
+        }
+
+        /// <summary>An irregular round patch: a puddle, a dug-up square gone soft at the edges, a bare spot.</summary>
+        void LotBlob(string mat, Vector2 c, float rx, float rz, float turn, System.Random r, float y, float rag = 0f)
+        {
+            int n = rag > 0f ? 16 : 11;
+            var ring = new Vector3[n];
+            float cs = Mathf.Cos(turn), sn = Mathf.Sin(turn);
+            for (int i = 0; i < n; i++)
+            {
+                float a = i * Mathf.PI * 2f / n, k = rag > 0f ? LotF(r, 1f - rag, 1.1f) : LotF(r, 0.82f, 1.1f);
+                float lx = Mathf.Cos(a) * rx * k, lz = Mathf.Sin(a) * rz * k;
+                ring[i] = new Vector3(c.x + lx * cs - lz * sn, y, c.y + lx * sn + lz * cs);
+            }
+            var mid = new Vector3(c.x, y, c.y);
+            for (int i = 0; i < n; i++) _cover.TriFacing(mat, mid, ring[i], ring[(i + 1) % n], Vector3.up);
+        }
+
+        /// <summary>
+        /// What makes an alley an alley: its own surface with edges the yards have eaten into, grass down the crown
+        /// where no wheel runs, two worn tracks, patches and puddles, a pole line. Nothing on it runs true.
+        /// </summary>
+        void AlleyDress(AlleySpec a)
+        {
+            for (int i = 0; i + 1 < a.Points.Count; i++)
+            {
+                Vector2 p = LotV(a.Points[i]), q = LotV(a.Points[i + 1]);
+                float len = (q - p).magnitude;
+                if (len < 1f) continue;
+                Vector2 dir = (q - p) / len, side = new Vector2(-dir.y, dir.x);
+                float h = a.Width * 0.5f, y = _curb + 0.02f;
+                float seed = (p.x * 0.013f + p.y * 0.007f + i) % 10f;
+                var r = LotDice(p.x + q.x, p.y + q.y, 11);
+                // Keep clear of the streets at each end: the sidewalk crosses the mouth.
+                float u0 = 0, u1 = len;
+                while (u0 < len && InCorridor(p + dir * u0)) u0 += 0.25f;
+                while (u1 > u0 && InCorridor(p + dir * u1)) u1 -= 0.25f;
+                if (u1 - u0 < 2f) continue;
+                bool paved = a.Surface == "patched_asphalt";
+                if (paved)
+                {
+                    // Gravel under everything, the old asphalt on top with its edges crumbled back, then the patches.
+                    LotStrip("gravel", p, dir, side, u0, u1, 1.5f, u => new Vector2(-h - 0.25f + Wob(u, seed, 0.3f, 6f), h + 0.25f + Wob(u, seed + 1, 0.3f, 6f)), y);
+                    LotStrip("asphalt_old", p, dir, side, u0, u1, 1.2f, u => new Vector2(-h + 0.35f + Mathf.Abs(Wob(u, seed + 2, 0.45f, 4f)), h - 0.35f - Mathf.Abs(Wob(u, seed + 3, 0.45f, 4f))), y + 0.006f);
+                    // Patches laid along the wheel tracks, long and ragged, each a slightly different black; cracks between.
+                    int patches = Mathf.RoundToInt((u1 - u0) / 5f);
+                    for (int k = 0; k < patches; k++)
+                    {
+                        float at = LotF(r, u0 + 1.5f, u1 - 1.5f), across = (r.NextDouble() < 0.5 ? -1f : 1f) * LotF(r, 0.45f, 0.9f);
+                        LotBlob(r.NextDouble() < 0.75 ? "asphalt_mend" : "gravel", p + dir * at + side * across, LotF(r, 1.2f, 3.2f), LotF(r, 0.3f, 0.6f), Mathf.Atan2(dir.y, dir.x) + LotF(r, -0.12f, 0.12f), r, y + 0.012f + k * 0.0004f, 0.22f);
+                    }
+                    int cracks = Mathf.RoundToInt((u1 - u0) / 3f);
+                    for (int k = 0; k < cracks; k++)
+                    {
+                        // A crack wandering across, a few centimetres wide.
+                        float at = LotF(r, u0 + 0.5f, u1 - 0.5f), c0 = LotF(r, -h + 0.4f, 0f), c1 = c0 + LotF(r, 0.4f, 1.1f);
+                        Vector2 prev = p + dir * at + side * c0;
+                        for (int j = 1; j <= 7; j++)
+                        {
+                            Vector2 next = p + dir * (at + LotF(r, -0.12f, 0.12f) * j) + side * Mathf.Lerp(c0, c1, j / 7f);
+                            Vector2 sd2 = (next - prev).normalized; sd2 = new Vector2(-sd2.y, sd2.x) * 0.011f;
+                            _cover.QuadFacing("crack", new Vector3(prev.x - sd2.x, y + 0.016f, prev.y - sd2.y), new Vector3(next.x - sd2.x, y + 0.016f, next.y - sd2.y), new Vector3(next.x + sd2.x, y + 0.016f, next.y + sd2.y), new Vector3(prev.x + sd2.x, y + 0.016f, prev.y + sd2.y), Vector3.up);
+                            prev = next;
+                        }
+                    }
+                    // Weeds in the crack along each edge.
+                    LotStrip("weeds", p, dir, side, u0, u1, 1.0f, u => new Vector2(-h - 0.3f, -h - 0.3f + Mathf.Max(0f, 0.2f + Wob(u, seed + 4, 0.45f, 2.5f))), y + 0.014f);
+                    LotStrip("weeds", p, dir, side, u0, u1, 1.0f, u => new Vector2(h + 0.3f - Mathf.Max(0f, 0.2f + Wob(u, seed + 5, 0.45f, 2.5f)), h + 0.3f), y + 0.014f);
+                }
+                else
+                {
+                    string surface = a.Surface == "dirt" ? "dirt" : "cinder";
+                    LotStrip(surface, p, dir, side, u0, u1, 1.5f, u => new Vector2(-h - 0.2f + Wob(u, seed, 0.3f, 5f), h + 0.2f + Wob(u, seed + 1, 0.3f, 5f)), y);
+                    // Two tracks worn darker where the wheels run, coming and going.
+                    float track = Mathf.Min(h * 0.5f, 0.8f);
+                    LotStrip("ruts", p, dir, side, u0, u1, 1.0f, u => { float c = -track + Wob(u, seed + 6, 0.12f, 6f), w = Mathf.Max(0f, 0.09f + Wob(u, seed + 7, 0.09f, 3f)); return new Vector2(c - w, c + w); }, y + 0.008f);
+                    LotStrip("ruts", p, dir, side, u0, u1, 1.0f, u => { float c = track + Wob(u, seed + 6, 0.12f, 6f), w = Mathf.Max(0f, 0.09f + Wob(u, seed + 8, 0.09f, 3f)); return new Vector2(c - w, c + w); }, y + 0.008f);
+                    // Grass up the crown between them, thick in one stretch and gone in the next.
+                    if (a.Width >= 2.6f)
+                        LotStrip("weeds", p, dir, side, u0, u1, 0.8f, u => { float c = Wob(u, seed + 9, 0.12f, 7f), w = Mathf.Max(0f, 0.2f + Wob(u, seed + 10, 0.17f, 3f)); return new Vector2(c - w, c + w); }, y + 0.012f);
+                    // The yards' grass coming over each edge.
+                    LotStrip("weeds", p, dir, side, u0, u1, 0.9f, u => new Vector2(-h - 0.3f, -h - 0.3f + Mathf.Max(0f, 0.25f + Wob(u, seed + 11, 0.55f, 2.8f))), y + 0.012f);
+                    LotStrip("weeds", p, dir, side, u0, u1, 0.9f, u => new Vector2(h + 0.3f - Mathf.Max(0f, 0.25f + Wob(u, seed + 12, 0.55f, 2.8f)), h + 0.3f), y + 0.012f);
+                    // Standing water in the tracks.
+                    int puddles = Mathf.RoundToInt((u1 - u0) / 14f);
+                    for (int k = 0; k < puddles; k++)
+                    {
+                        float at = LotF(r, u0 + 1f, u1 - 1f);
+                        LotBlob("puddle", p + dir * at + side * (r.NextDouble() < 0.5 ? -track : track), LotF(r, 0.5f, 1.3f), LotF(r, 0.22f, 0.4f), Mathf.Atan2(dir.y, dir.x), r, y + 0.016f);
+                    }
+                }
+                // The pole line, on one edge, with the wires sagging between.
+                if (len > 40f)
+                {
+                    float sgn = r.NextDouble() < 0.5 ? 1f : -1f;
+                    Vector3? last = null;
+                    for (float at = u0 + LotF(r, 6f, 12f); at < u1 - 4f; at += LotF(r, 30f, 38f))
+                    {
+                        var g = p + dir * at + side * sgn * (h - 0.35f);
+                        var pos = new Vector3(g.x, _curb, g.y);
+                        Prop("pole", pos, Mathf.Atan2(side.x, side.y) * Mathf.Rad2Deg + LotF(r, -6f, 6f), null, true);
+                        if (last.HasValue)
+                        {
+                            var acr = new Vector3(dir.y, 0, -dir.x) * 0.55f;
+                            Wire(last.Value + Vector3.up * 8.05f - acr, pos + Vector3.up * 8.05f - acr, 0.9f);
+                            Wire(last.Value + Vector3.up * 8.05f + acr, pos + Vector3.up * 8.05f + acr, 0.9f);
+                            Wire(last.Value + Vector3.up * 7.0f, pos + Vector3.up * 7.0f, 1.2f);
+                        }
+                        last = pos;
+                    }
+                }
+            }
+        }
+
+        /// <summary>November: leaves banked against the foot of a fence, more on one side than the other, gone where someone raked.</summary>
+        void LeafDrift(LotFenceSpec f)
+        {
+            if (f.A == null || f.B == null || f.Kind == "gate") return;
+            Vector2 a = new Vector2(f.A[0], f.A[1]) + LotFences.Nudge(f.A[0], f.A[1], f.Height), b = new Vector2(f.B[0], f.B[1]) + LotFences.Nudge(f.B[0], f.B[1], f.Height);
+            float len = (b - a).magnitude;
+            if (len < 1f) return;
+            Vector2 dir = (b - a) / len, side = new Vector2(-dir.y, dir.x);
+            float seed = (a.x * 0.021f + a.y * 0.011f) % 10f;
+            float raked = Mathf.Clamp01(f.Upkeep);
+            float y = _curb - 0.03f + 0.035f + 0.03f * 5 + 0.004f;
+            float more = f.Kind == "hedge" ? 0.25f : 0f;
+            LotStrip("leaves", a, dir, side, 0f, len, 0.7f, u => new Vector2(0.03f, 0.03f + Mathf.Max(0f, 0.12f + more - raked * 0.25f + Wob(u, seed, 0.4f, 1.6f))), y);
+            LotStrip("leaves", a, dir, side, 0f, len, 0.7f, u => new Vector2(-0.03f - Mathf.Max(0f, 0.05f + more - raked * 0.3f + Wob(u, seed + 3, 0.35f, 1.6f)), -0.03f), y);
+        }
+
+        void LotBuild(LotSpec lot)
+        {
+            foreach (var g in lot.Ground) LotCover(g.Mat, g.Tris, g.Layer);
+
+            var bases = new List<Vector3>();
+            var rots = new List<Quaternion>();
+            foreach (var b in lot.Buildings)
+            {
+                string style = string.IsNullOrEmpty(b.Style) ? "house" : b.Style;
+                var plan = new BuildingPlan
+                {
+                    Width = b.Width, Depth = b.Depth, Height = b.Height, Style = style, Curb = _curb, Vacant = b.Vacant,
+                    Wall = !string.IsNullOrEmpty(b.Wall) ? b.Wall : PickWall(style == "house"),
+                };
+                if (!string.IsNullOrEmpty(b.Sign)) { plan.Sign = b.Sign; plan.SignMat = "sign_white"; }
+                if (!string.IsNullOrEmpty(b.Feature) && style == "house") plan.Feature = b.Feature;
+                float reach = Mathf.Max(0f, b.Width * 0.5f - 1.2f);
+                if (b.Doors != null) foreach (float door in b.Doors) plan.Doors.Add(Mathf.Clamp(door, -reach, reach));
+                if (plan.Doors.Count == 0) plan.Doors.Add(0f);
+                var pos = new Vector3(b.X, _curb, b.Z);
+                var rot = Quaternion.Euler(0, b.Yaw, 0);
+                _works = lot.Household;
+                Building(plan, pos, rot, false);
+                _works = null;
+                pos.y += TownTerrain.Height(pos + rot * new Vector3(plan.Doors[0], 0, 0.5f));
+                bases.Add(pos);
+                rots.Add(rot);
+            }
+
+            foreach (var w in lot.Wings)
+            {
+                if (w.Of < 0 || w.Of >= bases.Count) continue;
+                var b = lot.Buildings[w.Of];
+                var mb = Chunk(_facadeChunks, bases[w.Of]);
+                mb.Matrix = Matrix4x4.TRS(bases[w.Of], rots[w.Of], Vector3.one);
+                bool solid = LotWings.Build(mb, b, w, LotDice(b.X + w.X0 * 3.1f, b.Z + w.Z0 * 1.7f, 7));
+                mb.Matrix = Matrix4x4.identity;
+                mb.Warp = null;
+                if (!solid) continue;
+                var go = new GameObject("Wing");
+                go.transform.SetParent(_facades, false);
+                go.transform.localPosition = bases[w.Of];
+                go.transform.localRotation = rots[w.Of];
+                var box = go.AddComponent<BoxCollider>();
+                box.center = new Vector3((w.X0 + w.X1) * 0.5f, w.Height * 0.5f, (w.Z0 + w.Z1) * 0.5f);
+                box.size = new Vector3(Mathf.Abs(w.X1 - w.X0), Mathf.Max(0.3f, w.Height), Mathf.Abs(w.Z1 - w.Z0));
+            }
+
+            if (lot.Terrace != null && bases.Count > 0) LotTerrace(lot, bases[0]);
+            foreach (var it in lot.Items) LotItem(lot, it);
+            LotTufts(lot);
+        }
+
+        /// <summary>Lots whose front yard is levelled: the height of the yard's top, so what stands in it stands on it.</summary>
+        readonly Dictionary<LotSpec, float> _terraceTop = new Dictionary<LotSpec, float>();
+
+        static bool InTris(float[] t, float x, float z)
+        {
+            if (t == null) return false;
+            for (int i = 0; i + 5 < t.Length; i += 6)
+            {
+                float ax = t[i], az = t[i + 1], bx = t[i + 2], bz = t[i + 3], cx = t[i + 4], cz = t[i + 5];
+                float d1 = (x - bx) * (az - bz) - (ax - bx) * (z - bz), d2 = (x - cx) * (bz - cz) - (bx - cx) * (z - cz), d3 = (x - ax) * (cz - az) - (cx - ax) * (z - az);
+                bool neg = d1 < 0 || d2 < 0 || d3 < 0, pos = d1 > 0 || d2 > 0 || d3 > 0;
+                if (!(neg && pos)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// The front yard as the company graded it: level with the house, held up at the sidewalk by a wall, with steps
+        /// cut into the wall where the walk comes through and the side lines showing the step down to the neighbour.
+        /// </summary>
+        void LotTerrace(LotSpec lot, Vector3 houseBase)
+        {
+            var t = lot.Terrace;
+            if (t.Tris == null || t.Tris.Length < 6) return;
+            float top = houseBase.y + t.Lift;
+            _terraceTop[lot] = top;
+            var mb = Chunk(_facadeChunks, houseBase);
+            string wall = string.IsNullOrEmpty(t.Wall) ? "retaining_block" : t.Wall;
+            System.Func<float, float, float> ground = (x, z) => _curb + TownTerrain.Height(new Vector3(x, 0, z));
+            // The yard.
+            for (int i = 0; i + 5 < t.Tris.Length; i += 6)
+                mb.TriFacing(string.IsNullOrEmpty(t.Mat) ? "lawn" : t.Mat, new Vector3(t.Tris[i], top, t.Tris[i + 1]), new Vector3(t.Tris[i + 2], top, t.Tris[i + 3]), new Vector3(t.Tris[i + 4], top, t.Tris[i + 5]), Vector3.up);
+            float yawR = lot.Buildings[0].Yaw * Mathf.Deg2Rad;
+            var inward = new Vector3(-Mathf.Sin(yawR), 0, -Mathf.Cos(yawR));
+            var dice = LotDice(houseBase.x, houseBase.z, 13);
+            // The wall at the sidewalk, with a coping a little proud of it.
+            foreach (var s in t.Front)
+            {
+                if (s == null || s.Length < 4) continue;
+                Vector3 A = new Vector3(s[0], 0, s[1]), B = new Vector3(s[2], 0, s[3]);
+                var n = -inward;
+                float ga = ground(A.x, A.z) - 0.15f, gb = ground(B.x, B.z) - 0.15f;
+                var dir = (B - A).normalized;
+                var In = inward * 0.28f;
+                mb.QuadFacing(wall, A + Vector3.up * ga, B + Vector3.up * gb, B + Vector3.up * top, A + Vector3.up * top, n);
+                // The ends of the wall, so a run never shows its inside.
+                foreach (var E in new[] { A, B })
+                {
+                    float ge = E == A ? ga : gb;
+                    mb.QuadFacing(wall, E + Vector3.up * ge, E + In + Vector3.up * ge, E + In + Vector3.up * top, E + Vector3.up * top, dir);
+                    mb.QuadFacing(wall, E + Vector3.up * ge, E + In + Vector3.up * ge, E + In + Vector3.up * top, E + Vector3.up * top, -dir);
+                }
+                mb.QuadFacing(wall, A + In + Vector3.up * top, B + In + Vector3.up * top, B + Vector3.up * top, A + Vector3.up * top, Vector3.up);
+                float segLen = Vector3.Distance(A, B), neglect = 1f - lot.Upkeep;
+                if (wall != "retaining_concrete" && wall != "retaining_ties")
+                {
+                    // The coping: slabs along the top, a little proud of the face, each laid by hand and not quite in line.
+                    // Where nobody keeps it, one has gone and the rest are mossed.
+                    string cap = wall == "retaining_stone" ? "stone" : "concrete";
+                    for (float c = 0f; c < segLen - 0.05f; )
+                    {
+                        float e = Mathf.Min(segLen, c + LotF(dice, 0.7f, 1.2f));
+                        if (LotF(dice, 0f, 1f) < neglect * 0.18f) { c = e; continue; }
+                        float lift = LotF(dice, -0.01f, 0.015f), out1 = LotF(dice, 0.03f, 0.07f);
+                        var c0 = A + dir * c + n * out1; var c1 = A + dir * e + n * out1;
+                        float ht = top + 0.07f + lift;
+                        mb.QuadFacing(cap, c0 + Vector3.up * ht, c1 + Vector3.up * ht, c1 + In + Vector3.up * ht, c0 + In + Vector3.up * ht, Vector3.up);
+                        mb.QuadFacing(cap, c0 + Vector3.up * top, c1 + Vector3.up * top, c1 + Vector3.up * ht, c0 + Vector3.up * ht, n);
+                        if (LotF(dice, 0f, 1f) < neglect * 0.7f)
+                            mb.QuadFacing("moss", c0 + dir * 0.05f + Vector3.up * (ht + 0.004f), c1 - dir * LotF(dice, 0.05f, 0.5f) + Vector3.up * (ht + 0.004f), c1 + In * LotF(dice, 0.3f, 0.9f) + Vector3.up * (ht + 0.004f), c0 + In * LotF(dice, 0.3f, 0.9f) + Vector3.up * (ht + 0.004f), Vector3.up);
+                        c = e + 0.012f;
+                    }
+                }
+                // Streaks down the face where the water comes over the top, more where nobody keeps it.
+                int streaks = Mathf.RoundToInt(segLen * (0.15f + neglect * 0.4f));
+                for (int k = 0; k < streaks; k++)
+                {
+                    float at = LotF(dice, 0.1f, Mathf.Max(0.15f, segLen - 0.4f)), wdt = LotF(dice, 0.08f, 0.3f), down = LotF(dice, 0.25f, 0.85f);
+                    var s0w = A + dir * at + n * 0.008f; var s1w = s0w + dir * wdt;
+                    float gl = Mathf.Lerp(ga, gb, at / Mathf.Max(0.01f, segLen)) + 0.15f;
+                    float bot = Mathf.Max(gl, top - (top - gl) * down);
+                    mb.QuadFacing("stain", s0w + Vector3.up * bot, s1w + Vector3.up * (bot + LotF(dice, 0.05f, 0.2f)), s1w + Vector3.up * top, s0w + Vector3.up * top, n);
+                }
+                // Stains and leaf on the sidewalk in front of it.
+                for (int k = 0; k < Mathf.RoundToInt(segLen * 0.35f); k++)
+                {
+                    var c = A + dir * LotF(dice, 0f, segLen) + n * LotF(dice, 0.3f, 1.6f);
+                    float rx = LotF(dice, 0.15f, 0.4f), rz = LotF(dice, 0.12f, 0.3f), gy = ground(c.x, c.z) + 0.012f;
+                    string sm = "walk_stain";
+                    var ks = new float[10];
+                    for (int q = 0; q < 10; q++) ks[q] = LotF(dice, 0.75f, 1.1f);
+                    for (int q = 0; q < 10; q++)
+                    {
+                        float a0 = q * Mathf.PI * 2f / 10f, a1 = (q + 1) * Mathf.PI * 2f / 10f, k0 = ks[q], k1 = ks[(q + 1) % 10];
+                        mb.TriFacing(sm, new Vector3(c.x, gy, c.z), new Vector3(c.x + Mathf.Cos(a0) * rx * k0, gy, c.z + Mathf.Sin(a0) * rz * k0), new Vector3(c.x + Mathf.Cos(a1) * rx * k1, gy, c.z + Mathf.Sin(a1) * rz * k1), Vector3.up);
+                    }
+                }
+                // Weeds along the foot where the sidewalk meets it.
+                if (lot.Upkeep < 0.6f)
+                    mb.QuadFacing("weeds", A + n * 0.02f + Vector3.up * (ga + 0.15f), B + n * 0.02f + Vector3.up * (gb + 0.15f), B + n * 0.02f + Vector3.up * (gb + 0.15f + LotF(dice, 0.1f, 0.3f)), A + n * 0.02f + Vector3.up * (ga + 0.15f + LotF(dice, 0.05f, 0.25f)), n);
+            }
+            // Where it meets the neighbour's yard: a face from the ground up, seen from both sides.
+            foreach (var s in t.Sides)
+            {
+                if (s == null || s.Length < 4) continue;
+                Vector3 A = new Vector3(s[0], 0, s[1]), B = new Vector3(s[2], 0, s[3]);
+                float ga = ground(A.x, A.z) - 0.1f, gb = ground(B.x, B.z) - 0.1f;
+                if (top - Mathf.Min(ga, gb) < 0.12f) continue;
+                var side = Vector3.Cross(Vector3.up, (B - A).normalized);
+                mb.QuadFacing(wall, A + Vector3.up * ga, B + Vector3.up * gb, B + Vector3.up * top, A + Vector3.up * top, side);
+                mb.QuadFacing(wall, A + Vector3.up * ga, B + Vector3.up * gb, B + Vector3.up * top, A + Vector3.up * top, -side);
+            }
+            // The walks, and the steps where they come down through the wall.
+            foreach (var w in t.Walks)
+            {
+                if (w.A == null || w.B == null) continue;
+                Vector3 a = new Vector3(w.A[0], 0, w.A[1]), b = new Vector3(w.B[0], 0, w.B[1]);
+                float len = Vector3.Distance(a, b);
+                if (w.Kind != null && w.Kind.StartsWith("path:"))
+                {
+                    // A walk across the yard with no steps: along the front of a double, or from the stem to a door.
+                    if (len < 0.3f) continue;
+                    Vector3 pu = (b - a) / len, ps = Vector3.Cross(Vector3.up, pu) * (w.Width * 0.5f), pl = Vector3.up * (top + 0.016f);
+                    string pk = w.Kind.Substring(5);
+                    if (pk == "stones")
+                        for (float d = 0.3f; d < len - 0.2f; d += LotF(dice, 0.65f, 0.85f))
+                        {
+                            var c = a + pu * d + pl;
+                            mb.QuadFacing("concrete", c - pu * 0.24f - ps * 1.1f, c + pu * 0.24f - ps * 1.1f, c + pu * 0.24f + ps * 1.1f, c - pu * 0.24f + ps * 1.1f, Vector3.up);
+                        }
+                    else if (pk == "concrete" || pk == "broken")
+                        TerraceSlabs(mb, a, pu, len, ps, top + 0.016f, pk == "broken" ? 0.8f : (1f - lot.Upkeep) * 0.6f, dice);
+                    else
+                        mb.QuadFacing(pk == "worn" ? "worn" : "gravel", a - ps + pl, b - ps + pl, b + ps + pl, a + ps + pl, Vector3.up);
+                    continue;
+                }
+                if (len < 1f) continue;
+                Vector3 u = (a - b) / len, sd = Vector3.Cross(Vector3.up, u) * (w.Width * 0.5f);
+                Vector3 s0 = b + u * 0.95f;                          // where the stairs end and the yard begins
+                float gb = ground(b.x, b.z);
+                float rise = top - gb;
+                int n = Mathf.Clamp(Mathf.CeilToInt(rise / 0.19f), 1, 6);
+                for (int i = 0; i < n; i++)
+                {
+                    // Each tread from its own front edge back to the top of the cut, so the flight is solid.
+                    float y = gb + rise * (i + 1) / n - 0.01f;
+                    Vector3 f0 = b + u * (0.95f * i / n - (i == 0 ? 0.3f : 0f)), f1 = s0;
+                    mb.QuadFacing("concrete", f0 - sd + Vector3.up * y, f1 - sd + Vector3.up * y, f1 + sd + Vector3.up * y, f0 + sd + Vector3.up * y, Vector3.up);
+                    mb.QuadFacing("concrete", f0 - sd + Vector3.up * (gb - 0.2f), f0 + sd + Vector3.up * (gb - 0.2f), f0 + sd + Vector3.up * y, f0 - sd + Vector3.up * y, -u);
+                }
+                // The cheeks of the cut.
+                foreach (float sg in new[] { -1f, 1f })
+                {
+                    Vector3 p0 = b + sd * sg * 1.05f - u * 0.3f, p1 = s0 + sd * sg * 1.05f;
+                    mb.QuadFacing(wall, p0 + Vector3.up * (gb - 0.15f), p1 + Vector3.up * (gb - 0.15f), p1 + Vector3.up * top, p0 + Vector3.up * top, -sd * sg);
+                }
+                // The walk across the yard to the porch steps.
+                float y0 = top + 0.012f;
+                switch (w.Kind)
+                {
+                    case "stones":
+                        for (float d = 0.3f; d < len - 1.2f; d += LotF(dice, 0.65f, 0.85f))
+                        {
+                            var c = s0 + u * (d + 0.25f) + Vector3.up * y0 + new Vector3(LotF(dice, -0.12f, 0.12f), 0, LotF(dice, -0.12f, 0.12f));
+                            mb.QuadFacing("concrete", c - u * 0.24f - sd * 0.55f, c + u * 0.24f - sd * 0.55f, c + u * 0.24f + sd * 0.55f, c - u * 0.24f + sd * 0.55f, Vector3.up);
+                        }
+                        break;
+                    case "broken":
+                        TerraceSlabs(mb, s0, u, len - 0.95f, sd, y0, 0.75f + (1f - lot.Upkeep) * 0.25f, dice);
+                        break;
+                    case "concrete":
+                        TerraceSlabs(mb, s0, u, len - 0.95f, sd, y0, (1f - lot.Upkeep) * 0.6f, dice);
+                        break;
+                    default:
+                    {
+                        string m = w.Kind == "worn" ? "worn" : w.Kind == "gravel" ? "gravel" : "concrete";
+                        float pinch = w.Kind == "worn" ? 0.3f : 0f;
+                        var lift = Vector3.up * y0;
+                        mb.QuadFacing(m, s0 - sd + lift, a - sd * (1f - pinch) + lift, a + sd * (1f - pinch) + lift, s0 + sd + lift, Vector3.up);
+                        break;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// A concrete walk laid in slabs and left to the frost: joints with grass in them, slabs heaved at one edge,
+        /// a corner broken off, one patched, one gone to dirt. Severity 0 is a walk somebody keeps; 1 is one nobody has.
+        /// </summary>
+        void TerraceSlabs(MeshBuilder mb, Vector3 from, Vector3 u, float run, Vector3 sd, float y, float sev, System.Random dice)
+        {
+            float d = 0f;
+            while (d < run - 0.05f)
+            {
+                float e = Mathf.Min(run, d + LotF(dice, 0.8f, 1.0f));
+                float roll = LotF(dice, 0f, 1f);
+                string m = roll < sev * 0.22f ? (LotF(dice, 0f, 1f) < 0.5f ? "dirt" : "weeds") : roll < sev * 0.22f + 0.12f ? "concrete_patch" : roll < 0.55f ? "concrete_old" : "concrete";
+                float heave = LotF(dice, 0f, 0.04f) * sev, shift = LotF(dice, -0.05f, 0.05f) * sev;
+                bool front = LotF(dice, 0f, 1f) < 0.5f;
+                var off = sd.normalized * shift;
+                Vector3 p0 = from + u * d - sd + off, p1 = from + u * e - sd + off, p2 = from + u * e + sd + off, p3 = from + u * d + sd + off;
+                float h0 = y + (front ? 0f : heave), h1 = y + (front ? heave : 0f);
+                if (m != "dirt" && m != "weeds" && sev > 0.35f && LotF(dice, 0f, 1f) < sev * 0.5f)
+                {
+                    // Cracked across the diagonal, the two halves at different heights.
+                    mb.TriFacing(m, new Vector3(p0.x, h0, p0.z), new Vector3(p1.x, h1, p1.z), new Vector3(p2.x, h1, p2.z), Vector3.up);
+                    mb.TriFacing(m, new Vector3(p0.x, h0 + 0.025f, p0.z), new Vector3(p2.x, h1 + 0.025f, p2.z), new Vector3(p3.x, h0 + 0.025f, p3.z), Vector3.up);
+                }
+                else mb.QuadFacing(m, new Vector3(p0.x, h0, p0.z), new Vector3(p1.x, h1, p1.z), new Vector3(p2.x, h1, p2.z), new Vector3(p3.x, h0, p3.z), Vector3.up);
+                if (heave > 0.008f && m != "dirt" && m != "weeds")
+                {
+                    // The raised edge shows its thickness.
+                    Vector3 ea = front ? p1 : p0, eb = front ? p2 : p3;
+                    mb.QuadFacing("concrete_old", new Vector3(ea.x, y - 0.05f, ea.z), new Vector3(eb.x, y - 0.05f, eb.z), new Vector3(eb.x, y + heave, eb.z), new Vector3(ea.x, y + heave, ea.z), front ? u : -u);
+                }
+                d = e + 0.03f + sev * 0.035f;
+            }
+        }
+
+        /// <summary>
+        /// Where nobody mows: knee-high tufts of grass gone straw-coloured, thick along the fences and around
+        /// whatever stands in the yard. Lots kept above a third of their upkeep get none.
+        /// </summary>
+        void LotTufts(LotSpec lot)
+        {
+            bool wild = lot.Vacant || lot.Upkeep < 0.3f || lot.Use == "rubble_lot";
+            if (!wild || lot.Outline == null || lot.Outline.Count < 3) return;
+            float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+            foreach (var q in lot.Outline) { x0 = Mathf.Min(x0, q[0]); x1 = Mathf.Max(x1, q[0]); z0 = Mathf.Min(z0, q[1]); z1 = Mathf.Max(z1, q[1]); }
+            var dice = LotDice(x0, z0, 31);
+            int n = Mathf.Clamp(Mathf.RoundToInt((x1 - x0) * (z1 - z0) / (lot.Vacant ? 1.2f : 3.5f)), 10, 320);
+            var mb = Chunk(_propChunks, new Vector3((x0 + x1) * 0.5f, _curb, (z0 + z1) * 0.5f));
+            // Wild growth comes in clumps: thick along the lot lines and round what stands in the yard, a few patches
+            // out in the open, and the middle left as rough grass. Each clump has its own height.
+            n = Mathf.RoundToInt(n * 0.75f);
+            var clumps = new List<Vector3>();                // x, z, radius
+            int nc = Mathf.Max(2, n / 9);
+            for (int k = 0; k < nc; k++)
+            {
+                float roll = LotF(dice, 0f, 1f);
+                Vector2 c;
+                if (roll < 0.6f)
+                {
+                    int e = (int)LotF(dice, 0f, lot.Outline.Count - 0.001f);
+                    var pa = lot.Outline[e]; var pb = lot.Outline[(e + 1) % lot.Outline.Count];
+                    c = Vector2.Lerp(new Vector2(pa[0], pa[1]), new Vector2(pb[0], pb[1]), LotF(dice, 0.05f, 0.95f));
+                    var mid = new Vector2((x0 + x1) * 0.5f, (z0 + z1) * 0.5f);
+                    c += (mid - c).normalized * LotF(dice, 0.8f, 1.8f);
+                }
+                else if (roll < 0.8f && lot.Items.Count > 0)
+                {
+                    var it = lot.Items[(int)LotF(dice, 0f, lot.Items.Count - 0.001f)];
+                    c = new Vector2(it.X, it.Z) + new Vector2(LotF(dice, -1.5f, 1.5f), LotF(dice, -1.5f, 1.5f));
+                }
+                else c = new Vector2(LotF(dice, x0, x1), LotF(dice, z0, z1));
+                clumps.Add(new Vector3(c.x, c.y, LotF(dice, 0.8f, 2.6f)));
+            }
+            for (int i = 0; i < n; i++)
+            {
+                var cl = clumps[i % clumps.Count];
+                float ang = LotF(dice, 0f, 6.283f), dist = cl.z * Mathf.Sqrt(LotF(dice, 0f, 1f));
+                float x = cl.x + Mathf.Cos(ang) * dist, z = cl.y + Mathf.Sin(ang) * dist;
+                float clumpScale = 0.7f + ((i % clumps.Count) * 0.37f % 0.6f);
+                if (!InOutline(lot.Outline, x, z) || !InOutline(lot.Outline, x + 0.6f, z) || !InOutline(lot.Outline, x - 0.6f, z) || !InOutline(lot.Outline, x, z + 0.6f) || !InOutline(lot.Outline, x, z - 0.6f)) continue;
+                bool clear = true;
+                foreach (var b in lot.Buildings)
+                {
+                    var l = Quaternion.Euler(0, -b.Yaw, 0) * new Vector3(x - b.X, 0, z - b.Z);
+                    if (Mathf.Abs(l.x) < b.Width * 0.5f + 0.4f && l.z < 1.2f && l.z > -b.Depth - 4.5f) { clear = false; break; }
+                }
+                if (!clear) continue;
+                foreach (var it in lot.Items)
+                    if (Mathf.Abs(x - it.X) < Mathf.Max(it.W, it.D) * 0.5f + 0.3f && Mathf.Abs(z - it.Z) < Mathf.Max(it.W, it.D) * 0.5f + 0.3f) { clear = false; break; }
+                if (!clear) continue;
+                float top;
+                float y = _terraceTop.TryGetValue(lot, out top) && InTris(lot.Terrace.Tris, x, z) ? top : _curb - 0.03f + TownTerrain.Height(new Vector3(x, 0, z));
+                var c = new Vector3(x, y - 0.03f, z);
+                float tall = LotF(dice, 0.35f, 0.85f) * clumpScale, rad = LotF(dice, 0.18f, 0.4f) * Mathf.Sqrt(clumpScale);
+                // Three blades of card crossed, each a fan of grass narrowing to its tips and bent over by the wind.
+                string gm = LotF(dice, 0f, 1f) < 0.6f ? "tall_grass" : "straw";
+                float turn = LotF(dice, 0f, Mathf.PI), bend = LotF(dice, -0.12f, 0.12f);
+                for (int k = 0; k < 3; k++)
+                {
+                    float a = turn + k * Mathf.PI / 3f;
+                    var u = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * rad;
+                    var lean = new Vector3(bend, 0, LotF(dice, -0.1f, 0.1f));
+                    Vector3 p0 = c - u * 0.35f, p1 = c + u * 0.35f, p2 = c + u + Vector3.up * tall + lean, p3 = c - u + Vector3.up * tall * LotF(dice, 0.7f, 1f) + lean;
+                    var nrm = Vector3.Cross(Vector3.up, u);
+                    mb.QuadFacing(gm, p0, p1, p2, p3, nrm);
+                    mb.QuadFacing(gm, p0, p1, p2, p3, -nrm);
+                }
+            }
+        }
+
+        static bool InOutline(List<float[]> poly, float x, float z)
+        {
+            bool inside = false;
+            for (int i = 0, j = poly.Count - 1; i < poly.Count; j = i++)
+            {
+                float xi = poly[i][0], zi = poly[i][1], xj = poly[j][0], zj = poly[j][1];
+                if ((zi > z) != (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) inside = !inside;
+            }
+            return inside;
+        }
+
+        /// <summary>Yard things the street already has a piece for.</summary>
+        static readonly Dictionary<string, string> LotProps = new Dictionary<string, string>
+        {
+            { "parked_car", "car" }, { "pickup", "car" }, { "towed_car", "car" }, { "cruiser", "car" }, { "dumpster", "dumpster" }, { "bench", "bench" },
+            { "garden_bench", "bench" }, { "picnic_table", "picnic_table" }, { "tyres", "tyre_stack" }, { "tyre_stack", "tyre_stack" }, { "oil_drums", "oil_drum" },
+            { "crates", "crates" }, { "hydrant", "hydrant" }, { "mailbox", "mailbox" },
+        };
+
+        void LotItem(LotSpec lot, LotItemSpec it)
+        {
+            var pos = new Vector3(it.X, _curb - 0.03f, it.Z);
+            string prop;
+            if (LotProps.TryGetValue(it.Kind, out prop))
+            {
+                var r0 = LotDice(it.X, it.Z, 3);
+                // The street's pieces are long in x; a yard thing's heading is that of its long side.
+                float yaw = it.Yaw - 90f + (prop == "car" && r0.NextDouble() < 0.5 ? 180f : 0f);
+                Prop(prop, pos, yaw, null, true);
+                if (it.Kind == "tyres" || it.Kind == "oil_drums")
+                    Prop(prop, pos + Quaternion.Euler(0, it.Yaw, 0) * new Vector3(0.75f, 0, 0.2f), yaw + 40f, null, false);
+                return;
+            }
+            float top;
+            if (_terraceTop.TryGetValue(lot, out top) && InTris(lot.Terrace.Tris, it.X, it.Z)) pos.y = top;
+            else pos.y += TownTerrain.Height(pos);
+            float skew = it.Kind == "garage" || it.Kind == "shed" || it.Kind == "carriage_house" ? (float)(LotDice(it.X, it.Z, 9).NextDouble() - 0.5) * 5f : 0f;   // nobody squared them to the lot
+            if (it.Kind == "trailer")
+            {
+                // Dead trailers were dropped where there was room, one at a time, years apart: never a row. Where the data
+                // has more than four on a lot, some have since been hauled off; the rest stand turned and staggered.
+                var td = LotDice(it.X, it.Z, 13);
+                int n = 0;
+                foreach (var o in lot.Items) if (o.Kind == "trailer") n++;
+                if (n > 4 && td.NextDouble() < (n - 4f) / n + 0.1f) return;
+                skew = (float)(td.NextDouble() - 0.5) * 36f;
+                pos += Quaternion.Euler(0, it.Yaw, 0) * new Vector3(0, 0, (float)(td.NextDouble() - 0.5) * 4f);
+            }
+            var rot = Quaternion.Euler(0, it.Yaw + skew, 0);
+            var mb = Chunk(_propChunks, pos);
+            mb.Matrix = Matrix4x4.TRS(pos, rot, Vector3.one);
+            Vector3 size;
+            bool known = YardThings.Build(mb, it, lot, LotDice(it.X, it.Z, 5), out size);
+            mb.Matrix = Matrix4x4.identity;
+            mb.Warp = null;
+            if (!known) { LotUnknown(it.Kind); return; }
+            if (size.y < 0.5f) return;                       // low things are stepped over
+            var go = new GameObject(it.Kind);
+            go.transform.SetParent(_props, false);
+            go.transform.localPosition = pos;
+            go.transform.localRotation = rot;
+            var box = go.AddComponent<BoxCollider>();
+            box.center = new Vector3(0, size.y * 0.5f, 0);
+            box.size = size;
+            if (it.Kind == "sign_stake" && !string.IsNullOrEmpty(it.What))
+            {
+                // Lettered by hand on both faces, in house paint.
+                var ink = LotDice(it.X, it.Z, 17).NextDouble() < 0.5 ? new Color(0.45f, 0.08f, 0.06f) : new Color(0.08f, 0.08f, 0.09f);
+                var lines = it.What.Split('|');
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    float y = 1.075f + (lines.Length - 1) * 0.12f - i * 0.24f, hgt = i == 0 ? 0.2f : 0.15f;
+                    Sign(go.transform, new SignLabel { Text = lines[i], Position = new Vector3(0, y, 0.016f), Height = hgt, MaxWidth = 0.8f, Color = ink, Yaw = 0f });
+                    Sign(go.transform, new SignLabel { Text = lines[i], Position = new Vector3(0, y, -0.016f), Height = hgt, MaxWidth = 0.8f, Color = ink, Yaw = 180f });
+                }
+            }
+        }
+
+        readonly HashSet<string> _lotUnknown = new HashSet<string>();
+
+        void LotUnknown(string kind)
+        {
+            if (_lotUnknown.Add(kind)) Debug.LogWarning("Town: no yard thing for '" + kind + "'. It is left out.");
+        }
+
+        void LotTree(LotTreeSpec t)
+        {
+            var pos = new Vector3(t.X, _curb - 0.03f, t.Z);
+            pos.y += TownTerrain.Height(pos);
+            var r = LotDice(t.X, t.Z, 9);
+            if (t.Woods) { WoodsTree(t, pos, r); return; }
+            var mb = Chunk(_propChunks, pos);
+            // Nothing grows quite plumb: a degree or few off, more where the data says it leans over an alley.
+            float lean = t.Lean > 0f ? t.Lean : LotF(LotDice(t.X, t.Z, 21), 0f, 5f), toward = t.Lean > 0f ? t.LeanTo : LotF(LotDice(t.X, t.Z, 22), 0f, 360f);
+            var tilt = Quaternion.AngleAxis(lean, Quaternion.Euler(0, toward, 0) * Vector3.right);
+            mb.Matrix = Matrix4x4.TRS(pos, tilt * Quaternion.Euler(0, LotF(r, 0, 360f), 0), Vector3.one);
+            float trunk = LotTrees.Build(mb, t.Kind, t.Size, r);
+            mb.Matrix = Matrix4x4.identity;
+            if (trunk < 0.1f) return;
+            var go = new GameObject("tree");
+            go.transform.SetParent(_props, false);
+            go.transform.localPosition = pos;
+            var capsule = go.AddComponent<CapsuleCollider>();
+            capsule.radius = trunk * 0.5f + 0.05f;
+            capsule.height = 3f;
+            capsule.center = new Vector3(0, 1.5f, 0);
+        }
+    }
+}

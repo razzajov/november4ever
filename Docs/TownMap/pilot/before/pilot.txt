@@ -1,0 +1,3 @@
+Pilot shots: built in 2312 ms, NavMesh 782 ms
+Meshes: 1851, triangles: 4866287
+No lots file: the town as it was.

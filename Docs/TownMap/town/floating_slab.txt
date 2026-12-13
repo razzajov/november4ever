@@ -1,0 +1,15 @@
+The flat slab with trees on the north-east horizon of town_air_from_south_west.
+
+Found with a throwaway probe (not committed) that built the town and cast rays from the air camera through the slab's pixels,
+testing every triangle:
+  PocketScenery/Pocket_birchwood_Scenery, material Town_ground, renderer bounds centre (900, 0, 20), size 520 x 3.5 x 280
+  Pockets/Pocket_birchwood_Ground, material Town_asphalt, bounds centre (900, -0.7, 17.5), size 92 x 1.8 x 43
+  hits at about (830 to 861, 0, -120 to 141), 1.16 to 1.28 km from the camera; the terrain height there is 0.
+
+It is the Birchwood pocket: one of the off-map sets TownPockets.cs builds far east of the town (the bus room is the other,
+at x 900, z -400), laid flat at y = 0 with its own ground and trees. The town's terrain does not reach x 900, so from the air
+the pocket's ground reads as a slab hanging above the hills. It is not a height bug in the area or terrain code, so nothing
+was changed. To keep it out of the air views, either cull the pockets from those cameras (far clip under about 1.1 km, or a
+layer the air cameras skip), or place the pockets farther out or below the horizon.
+
+Fifteenth build: the air cameras now draw no farther than 850 m (the town lies within about 700 m of them), so the pocket no longer shows.

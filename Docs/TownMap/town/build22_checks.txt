@@ -1,0 +1,19 @@
+Twenty-second build (e8c4001): checks against dab175d (the last build before the street pass) and against 5eab4c8 (before this build).
+
+Verify: RESULT: PASS, 198 anchors (the bus room was NOT ON NAVMESH at 5eab4c8: the east rise had lifted the ground 20 m under it; it now has a level pad like Birchwood's).
+Keep anchors (12, from Docs/Town/harlan_mills.json): all 0.00 m from dab175d.
+
+fail: []
+walks >15% vs dab175d:
+  cemetery: 374 -> 458 m (+22%)
+  cemetery_memorial: 422 -> 497 m (+18%)
+  dales_garage: 321 -> 268 m (-17%)
+  dales_garage_bay: 318 -> 266 m (-16%)
+  dales_garage_door: 308 -> 255 m (-17%)
+  dales_garage_inside: 310 -> 257 m (-17%)
+  dales_garage_office: 318 -> 266 m (-16%)
+  end_tower_lane: 567 -> 474 m (-16%)
+  exit_corbin_road: 365 -> 450 m (+23%)
+walks changed >3% vs 5eab4c8 (before this build):  (none: no walk moved more than 3% in this build)
+
+Terrain: the new rises and the embankment, with and without, at every anchor, every place's centre, every street's line every tenth of a segment, and the cemetery and water tower on a 4 m grid (1,242 points): only the Birchwood and bus room pockets, at x 900, are lifted (about 20 m, by the east farm ridge). Both stand on level pads at 0 m, so each now sits in a 20 m pit cut in that hillside, out of sight of the town. Nothing else is lifted by more than 1 cm.

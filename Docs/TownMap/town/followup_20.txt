@@ -1,0 +1,816 @@
+Follow-up on the twentieth build (bafbbba), traced with throwaway editor probes (not committed).
+
+1. DALE'S GARAGE
+The interior contents and inner pieces are turned with the shell (all at rotY 265.4 or 355.4), and no lot ground lies under
+the floor: the only Not Walkable things inside are the props' box colliders and the roof cap (y 4.75 to 6.25). The navmesh
+grid over the footprint (second probe, below) shows the floor as one piece that the door never joins: across the doorway,
+0.5 m inside the wall line, the default navmesh keeps only a 0.5 m sliver, not linked through. The door is 1.4 m wide; less
+the agent's 0.5 m radius either side, 0.4 m is left, and with the building turned 4.6 degrees off the grid the default
+voxels (radius / 3 = 0.167 m) lose that way through. With 0.125 m voxels the door joins the floor and all four garage
+anchors are reached (0.1 and 0.08 m as well).
+Fix (TownGenerator.cs): NavMeshSurface voxel size 0.125 m. Cost: the navmesh takes 5.4 s instead of 3.4 s.
+
+2. THE "GRAVEL" INSIDE THE DINER AND LAUNDROMAT DOORS
+There is no gravel there. Straight down, every 0.25 m through each doorway: the sidewalk (Ground/Street_13, Town_concrete)
+runs to 0.5 m inside the door line, then the building's own threshold (Hubs/Place_diner, Town_concrete, 2.6 cm above the
+floor) for 0.5 m, then the room floor (Hubs/Place_diner, Town_lino, y 12.625) from 1.25 m in. No renderer with a gravel
+material reaches either door, and the floor meets the threshold with no gap. What reads as gravel is the Town_lino texture,
+a grey speckle that looks like loose stones in the fog; the same floor shows through the diner's windows under the stools.
+The laundromat is the same; Dale's garage too. The bar's floor is Town_floorboards and reads right.
+Suggestion: a plainer or tiled lino texture for these floors.
+
+3. THE CEMETERY WALK
+The path from the fryer runs as expected: up Court, in at the park's south gate (1.3, 176), straight through the park to
+its north gate (3.3, 266), over the bank to Ridge, along Ridge to the cemetery path at (-34.5, 292) and up it (451 m).
+From the north gate it bends north-east to (17.7, 282) before turning west along Ridge; the ground between the park and
+Ridge is walkable all the way (rows at z 270 to 286, and links across x = 0, all complete), so that corner is the path
+finder's line onto Ridge, not a blockage. Ishida's house goes the same way (375 m). The walk is longer than before the street
+pass because the cemetery anchor itself moved 52.6 m north with the plan.
+
+4. NEW WITH THE FINER NAVMESH: end_lowell
+end_lowell (253.9, -336) is now PathPartial: the walk down Lowell stops at (245.6, -285.9). Along the line to the anchor the
+road (Ground/Street_22) has one gap in its navmesh at (247.8, -299.1), where the road surface steps down 0.15 m (y -4.97 to
+-5.12): a kerb face across Lowell's roadway near the Furnace East junction. The default voxels bridged it; finer ones do not.
+That kerb across the road is in the lots file's street walls.
+
+--- first probe (garage colliders, doorways, path corners) ---
+=== 1. Dale's garage
+anchor dales_garage: (-205.65, 0.15, 107.30) forward (0.08, 0.00, -1.00)
+anchor dales_garage_door: (-215.15, 0.15, 113.19) forward (-1.00, 0.00, -0.08)
+anchor dales_garage_inside: (-212.61, 0.15, 113.39) forward (1.00, 0.00, 0.08)
+anchor dales_garage_bay: (-211.36, 0.15, 109.06) forward (1.00, 0.00, 0.08)
+anchor dales_garage_office: (-211.59, 0.15, 121.95) forward (1.00, 0.00, 0.08)
+Hubs/Place_dales_garage: pos (-214.09, 0.15, 112.37) rotY 265.4, renderer bounds (-206.24, -0.90, 113.00) size (17.96, 14.19, 23.35), children 0
+colliders whose bounds meet the garage's bounds:
+navmesh over the garage bounds (rows north to south, x west to east, 0.5 m): # reached from the door, + navmesh not reached, . none
+z   125.7 ............................................
+z   125.2 ............................................
+z   124.7 ............................................
+z   124.2 ............................................
+z   123.7 ............................................
+z   123.2 ............................................
+z   122.7 ............................................
+z   122.2 ............................................
+z   121.7 ............................................
+z   121.2 ............................................
+z   120.7 ............................................
+z   120.2 ............................................
+z   119.7 ............................................
+z   119.2 ............................................
+z   118.7 ............................................
+z   118.2 ............................................
+z   117.7 ............................................
+z   117.2 ............................................
+z   116.7 ............................................
+z   116.2 ............................................
+z   115.7 ............................................
+z   115.2 ............................................
+z   114.7 ............................................
+z   114.2 ............................................
+z   113.7 ............................................
+z   113.2 ............................................
+z   112.7 ............................................
+z   112.2 ............................................
+z   111.7 ............................................
+z   111.2 ............................................
+z   110.7 ............................................
+z   110.2 ............................................
+z   109.7 ............................................
+z   109.2 ............................................
+z   108.7 ............................................
+z   108.2 ............................................
+z   107.7 ............................................
+z   107.2 ............................................
+z   106.7 ............................................
+z   106.2 ............................................
+z   105.7 ............................................
+z   105.2 ............................................
+z   104.7 ............................................
+z   104.2 ............................................
+z   103.7 ............................................
+z   103.2 ............................................
+z   102.7 ............................................
+z   102.2 ............................................
+z   101.7 ............................................
+z   101.2 ............................................
+z   100.7 ............................................
+(x runs from -218.2 to -196.3)
+=== 2. Inside the diner and laundromat doors
+--- diner_door at (-42.00, 12.62, 6.50)
+   0.50 m (in is -): [Ground/Street_13 y 12.569 mat Town_concrete]
+   0.25 m (in is -): [Ground/Street_13 y 12.578 mat Town_concrete]
+   0.00 m (in is -): [Ground/Street_13 y 12.586 mat Town_concrete]
+  -0.25 m (in is -): [Ground/Street_13 y 12.595 mat Town_concrete]
+  -0.50 m (in is -): [Ground/Street_13 y 12.604 mat Town_concrete]
+  -0.75 m (in is -): [Hubs/Place_diner y 12.651 mat Town_concrete] [Ground/Street_13 y 12.612 mat Town_concrete]
+  -1.00 m (in is -): [Hubs/Place_diner y 12.651 mat Town_concrete] [Ground/Street_13 y 12.621 mat Town_concrete]
+  -1.25 m (in is -): [Hubs/Place_diner y 12.625 mat Town_lino]
+  -1.50 m (in is -): [Hubs/Place_diner y 12.625 mat Town_lino]
+  -1.75 m (in is -): [Hubs/Place_diner y 12.625 mat Town_lino]
+  -2.00 m (in is -): [Hubs/Place_diner y 12.625 mat Town_lino]
+  -2.25 m (in is -): [Hubs/Place_diner y 12.625 mat Town_lino]
+  -2.50 m (in is -): [Hubs/Place_diner y 12.625 mat Town_lino]
+--- laundromat_door at (-15.50, 12.79, 6.50)
+   0.50 m (in is -): [Ground/Street_13 y 12.728 mat Town_concrete]
+   0.25 m (in is -): [Ground/Street_13 y 12.738 mat Town_concrete]
+   0.00 m (in is -): [Ground/Street_13 y 12.748 mat Town_concrete]
+  -0.25 m (in is -): [Ground/Street_13 y 12.758 mat Town_concrete]
+  -0.50 m (in is -): [Ground/Street_13 y 12.768 mat Town_concrete]
+  -0.75 m (in is -): [Hubs/Place_laundromat y 12.818 mat Town_concrete] [Ground/Street_13 y 12.778 mat Town_concrete]
+  -1.00 m (in is -): [Hubs/Place_laundromat y 12.818 mat Town_concrete] [Ground/Street_13 y 12.788 mat Town_concrete]
+  -1.25 m (in is -): [Hubs/Place_laundromat y 12.792 mat Town_lino]
+  -1.50 m (in is -): [Hubs/Place_laundromat y 12.792 mat Town_lino]
+  -1.75 m (in is -): [Hubs/Place_laundromat y 12.792 mat Town_lino]
+  -2.00 m (in is -): [Hubs/Place_laundromat y 12.792 mat Town_lino]
+  -2.25 m (in is -): [Hubs/Place_laundromat y 12.792 mat Town_lino]
+  -2.50 m (in is -): [Hubs/Place_laundromat y 12.792 mat Town_lino]
+--- bar_door at (-197.00, 0.18, 5.50)
+   0.50 m (in is -): [Ground/Street_6 y 0.193 mat Town_concrete]
+   0.25 m (in is -): [Ground/Street_6 y 0.194 mat Town_concrete]
+   0.00 m (in is -): [Ground/Street_6 y 0.192 mat Town_concrete]
+  -0.25 m (in is -): [Ground/Street_6 y 0.190 mat Town_concrete]
+  -0.50 m (in is -): [Ground/Street_6 y 0.187 mat Town_concrete]
+  -0.75 m (in is -): [Hubs/Place_bar y 0.212 mat Town_concrete] [Ground/Street_6 y 0.185 mat Town_concrete]
+  -1.00 m (in is -): [Hubs/Place_bar y 0.212 mat Town_concrete] [Ground/Street_6 y 0.182 mat Town_concrete]
+  -1.25 m (in is -): [Hubs/Place_bar y 0.186 mat Town_floorboards]
+  -1.50 m (in is -): [Hubs/Place_bar y 0.186 mat Town_floorboards]
+  -1.75 m (in is -): [Hubs/Place_bar y 0.186 mat Town_floorboards]
+  -2.00 m (in is -): [Hubs/Place_bar y 0.186 mat Town_floorboards]
+  -2.25 m (in is -): [Hubs/Place_bar y 0.186 mat Town_floorboards]
+  -2.50 m (in is -): [Hubs/Place_bar y 0.186 mat Town_floorboards]
+=== 3. Paths from the fryer (the diner anchor)
+cemetery: PathComplete, 451 m, 32 corners
+    (-35.6, 12.7, 15.5)
+    (-48.3, 12.7, 15.3)
+    (-48.7, 12.7, 15.0)
+    (-48.7, 12.7, 14.2)
+    (-47.3, 12.7, 12.0)
+    (-42.2, 12.7, 8.0)
+    (-42.0, 12.7, 7.5)
+    (-40.7, 12.6, 6.2)
+    (-37.7, 12.6, 5.3)
+    (-33.3, 12.4, 3.7)
+    (-22.7, 12.3, 1.5)
+    (-18.0, 12.4, 1.5)
+    (-4.7, 12.8, 7.0)
+    (-3.8, 12.9, 8.2)
+    (-2.8, 16.8, 67.3)
+    (-2.0, 22.8, 113.7)
+    (-1.8, 23.3, 118.5)
+    (-1.2, 23.5, 120.7)
+    (-1.2, 24.0, 124.3)
+    (-2.8, 27.3, 147.7)
+    (-2.8, 27.4, 148.3)
+    (0.0, 30.0, 170.7)
+    (1.3, 30.8, 176.2)
+    (3.3, 42.3, 266.3)
+    (17.7, 43.7, 282.3)
+    (17.3, 43.8, 283.2)
+    (-19.7, 44.6, 291.5)
+    (-34.2, 44.8, 291.7)
+    (-34.5, 44.8, 292.0)
+    (-37.2, 46.6, 334.0)
+    (-35.7, 46.8, 338.8)
+    (-35.0, 46.8, 341.6)
+ishida_house: PathComplete, 375 m, 35 corners
+    (-35.6, 12.7, 15.5)
+    (-48.3, 12.7, 15.3)
+    (-48.7, 12.7, 15.0)
+    (-48.7, 12.7, 14.2)
+    (-47.3, 12.7, 12.0)
+    (-42.2, 12.7, 8.0)
+    (-42.0, 12.7, 7.5)
+    (-40.7, 12.6, 6.2)
+    (-37.7, 12.6, 5.3)
+    (-33.3, 12.4, 3.7)
+    (-22.7, 12.3, 1.5)
+    (-18.0, 12.4, 1.5)
+    (-4.7, 12.8, 7.0)
+    (-3.8, 12.9, 8.2)
+    (-2.8, 14.4, 40.3)
+    (-1.2, 15.4, 55.7)
+    (-1.2, 16.7, 67.3)
+    (-1.8, 16.9, 68.3)
+    (-2.0, 17.1, 69.7)
+    (-2.0, 17.4, 73.0)
+    (6.8, 23.9, 122.5)
+    (6.8, 24.1, 123.5)
+    (5.8, 24.6, 127.5)
+    (2.8, 25.7, 136.2)
+    (1.3, 31.8, 184.2)
+    (-1.2, 38.0, 217.5)
+    (-1.2, 38.3, 219.0)
+    (5.2, 41.7, 242.3)
+    (5.2, 41.8, 243.3)
+    (5.0, 41.9, 248.0)
+    (3.3, 42.3, 266.3)
+    (3.7, 42.4, 266.7)
+    (28.3, 44.0, 286.8)
+    (38.0, 44.7, 293.5)
+    (40.2, 44.8, 295.1)
+park_gate: PathComplete, 244 m, 24 corners
+    (-35.6, 12.7, 15.5)
+    (-48.3, 12.7, 15.3)
+    (-48.7, 12.7, 15.0)
+    (-48.7, 12.7, 14.2)
+    (-47.3, 12.7, 12.0)
+    (-42.2, 12.7, 8.0)
+    (-42.0, 12.7, 7.5)
+    (-40.7, 12.6, 6.2)
+    (-37.7, 12.6, 5.3)
+    (-33.3, 12.4, 3.7)
+    (-22.7, 12.3, 1.5)
+    (-18.0, 12.4, 1.5)
+    (-4.7, 12.8, 7.0)
+    (-3.8, 12.9, 8.2)
+    (-2.8, 16.8, 67.3)
+    (-2.0, 22.8, 113.7)
+    (-1.8, 23.3, 118.5)
+    (-1.2, 23.5, 120.7)
+    (-1.2, 24.0, 124.3)
+    (-2.8, 27.3, 147.7)
+    (-2.8, 27.4, 148.3)
+    (0.0, 30.0, 170.7)
+    (1.3, 30.8, 176.2)
+    (2.0, 32.0, 185.5)
+cemetery_memorial: PathComplete, 496 m, 38 corners
+    (-35.6, 12.7, 15.5)
+    (-48.3, 12.7, 15.3)
+    (-48.7, 12.7, 15.0)
+    (-48.7, 12.7, 14.2)
+    (-47.3, 12.7, 12.0)
+    (-42.2, 12.7, 8.0)
+    (-42.0, 12.7, 7.5)
+    (-40.7, 12.6, 6.2)
+    (-37.7, 12.6, 5.3)
+    (-33.3, 12.4, 3.7)
+    (-22.7, 12.3, 1.5)
+    (-18.0, 12.4, 1.5)
+    (-4.7, 12.8, 7.0)
+    (-3.8, 12.9, 8.2)
+    (-2.8, 16.8, 67.3)
+    (-2.0, 22.8, 113.7)
+    (-1.8, 23.3, 118.5)
+    (-1.2, 23.5, 120.7)
+    (-1.2, 24.0, 124.3)
+    (-2.8, 27.3, 147.7)
+    (-2.8, 27.4, 148.3)
+    (0.0, 30.0, 170.7)
+    (1.3, 30.8, 176.2)
+    (3.3, 42.3, 266.3)
+    (17.7, 43.7, 282.3)
+    (17.3, 43.8, 283.2)
+    (-19.7, 44.6, 291.5)
+    (-34.2, 44.8, 291.7)
+    (-34.5, 44.8, 292.0)
+    (-37.2, 46.6, 334.0)
+    (-33.7, 46.8, 339.7)
+    (-24.2, 46.9, 343.3)
+    (-15.3, 47.2, 351.5)
+    (-15.0, 47.2, 351.8)
+    (-14.7, 47.3, 352.5)
+    (-14.3, 47.3, 352.8)
+    (-6.5, 47.3, 355.3)
+    (5.0, 47.4, 363.6)
+navmesh on x = 2, z 180 to 300 (park south gate, park, north gate, bank, Ridge):
+  z   180: terrain 31.09 nav y 31.31    Ground/Street_20 y 31.24
+  z   181: terrain 31.22 nav y 31.44    Ground/Street_20 y 31.37
+  z   182: terrain 31.34 nav y 31.56    Ground/Street_20 y 31.49
+  z   183: terrain 31.46 nav y 31.69    Ground/Street_20 y 31.61
+  z   184: terrain 31.59 nav y 31.81    Ground/Street y 31.74
+  z   185: terrain 31.71 nav y 31.95    Ground/Street y 31.88
+  z   186: terrain 31.84 nav y 32.09    Ground/Street y 32.02
+  z   187: terrain 31.96 nav y 32.23    Ground/Street y 32.16
+  z   188: terrain 32.09 nav y 32.36    Ground/Street y 32.30
+  z   189: terrain 32.22 nav y 32.48    Ground/Street y 32.44
+  z   190: terrain 32.36 nav y 32.62    Ground/Street y 32.58
+  z   191: terrain 32.50 nav y 32.79    Ground/Street y 32.72
+  z   192: terrain 32.66 nav y 32.96    Ground/Street y 32.86
+  z   193: terrain 32.81 nav y 33.13    Ground/Street y 33.00
+  z   194: terrain 32.98 nav y 33.30    Ground/Street y 33.14
+  z   195: terrain 33.15 nav y 33.47    Ground/Street y 33.32
+  z   196: terrain 33.33 nav y 33.65    Ground/Street y 33.52
+  z   197: terrain 33.52 nav y 33.88    Ground/Street y 33.72
+  z   198: terrain 33.71 nav y 34.10    Ground/Street y 33.92
+  z   199: terrain 33.91 nav y 34.31    Ground/Street y 34.11
+  z   200: terrain 34.11 nav y 34.48    Ground/Street y 34.31
+  z   201: terrain 34.31 nav y 34.66    Ground/Street y 34.51
+  z   202: terrain 34.52 nav y 34.83    Ground/Street y 34.71
+  z   203: terrain 34.74 nav y 35.01    Ground/Street y 34.91
+  z   204: terrain 34.95 nav y 35.22    Ground/Street y 35.11
+  z   205: terrain 35.17 nav y 35.44    Ground/Street y 35.32
+  z   206: terrain 35.40 nav y 35.65    Ground/Street y 35.55
+  z   207: terrain 35.62 nav y 35.86    Ground/Street y 35.78
+  z   208: terrain 35.85 nav y 36.07    Ground/Street y 36.00
+  z   209: terrain 36.07 nav y 36.29    Ground/Street y 36.23
+  z   210: terrain 36.30 nav y 36.52    Ground/Street y 36.45
+  z   211: terrain 36.53 nav y 36.74    Ground/Street y 36.68
+  z   212: terrain 36.75 nav y 36.96    Ground/Street y 36.90
+  z   213: terrain 36.98 nav y 37.18    Ground/Street y 37.13
+  z   214: terrain 37.20 nav y 37.50    Ground/Street y 37.35
+  z   215: terrain 37.42 nav y 37.72    Ground/Street y 37.57
+  z   216: terrain 37.64 nav y 37.92    Ground/Street y 37.77
+  z   217: terrain 37.86 nav y 38.12    Ground/Street y 37.97
+  z   218: terrain 38.07 nav y 38.31    Ground/Street y 38.17
+  z   219: terrain 38.28 nav y 38.49    Ground/Street y 38.37
+  z   220: terrain 38.49 nav y 38.65    Ground/Street y 38.57
+  z   221: terrain 38.68 nav y 38.84    Ground/Street y 38.78
+  z   222: terrain 38.88 nav y 39.04    Ground/Street y 38.98
+  z   223: terrain 39.07 nav y 39.23    Ground/Street y 39.18
+  z   224: terrain 39.25 nav y 39.39    Ground/Street y 39.38
+  z   225: terrain 39.43 nav y 39.58    Ground/Street y 39.58
+  z   226: terrain 39.60 nav y 39.81    Ground/Street y 39.72
+  z   227: terrain 39.77 nav y 39.96    Ground/Street y 39.86
+  z   228: terrain 39.93 nav y 40.11    Ground/Street y 40.00
+  z   229: terrain 40.08 nav y 40.25    Ground/Street y 40.14
+  z   230: terrain 40.22 nav y 40.39    Ground/Street y 40.28
+  z   231: terrain 40.36 nav y 40.54    Ground/Street y 40.42
+  z   232: terrain 40.49 nav y 40.69    Ground/Street y 40.56
+  z   233: terrain 40.61 nav y 40.84    Ground/Street y 40.70
+  z   234: terrain 40.73 nav y 40.99    Ground/Street y 40.84
+  z   235: terrain 40.84 nav y 41.14    Ground/Street y 40.98
+  z   236: terrain 40.94 nav y 41.22    Ground/Street y 41.07
+  z   237: terrain 41.04 nav y 41.30    Ground/Street y 41.14
+  z   238: terrain 41.12 nav y 41.37    Ground/Street y 41.21
+  z   239: terrain 41.21 nav y 41.45    Ground/Street y 41.28
+  z   240: terrain 41.28 nav y 41.50    Ground/Street y 41.35
+  z   241: terrain 41.35 nav y 41.55    Ground/Street y 41.42
+  z   242: terrain 41.41 nav y 41.61    Ground/Street y 41.49
+  z   243: terrain 41.47 nav y 41.66    Ground/Street y 41.56
+  z   244: terrain 41.52 nav y 41.72    Ground/Street y 41.63
+  z   245: terrain 41.57 nav y 41.77    Ground/Street y 41.70
+  z   246: terrain 41.61 nav y 41.82    Ground/Street y 41.75
+  z   247: terrain 41.65 nav y 41.86    Ground/Street y 41.78
+  z   248: terrain 41.68 nav y 41.87    Ground/Street y 41.81
+  z   249: terrain 41.72 nav y 41.89    Ground/Street y 41.84
+  z   250: terrain 41.74 nav y 41.91    Ground/Street y 41.87
+  z   251: terrain 41.77 nav y 41.93    Ground/Street y 41.89
+  z   252: terrain 41.79 nav y 41.97    Ground/Street y 41.92
+  z   253: terrain 41.81 nav y 42.00    Ground/Street y 41.95
+  z   254: terrain 41.84 nav y 42.03    Ground/Street y 41.97
+  z   255: terrain 41.86 nav y 42.06    Ground/Street y 42.00
+  z   256: terrain 41.88 nav y 42.06    Ground/Street y 42.03
+  z   257: terrain 41.90 nav y 42.15    Ground/Street y 42.05
+  z   258: terrain 41.92 nav y 42.19    Ground/Street y 42.08
+  z   259: terrain 41.94 nav y 42.23    Ground/Street y 42.11
+  z   260: terrain 41.96 nav y 42.27    Ground/Street y 42.14
+  z   261: terrain 41.99 nav y 42.29    Ground/Street y 42.17
+  z   262: terrain 42.02 nav y 42.30    Ground/Street y 42.20
+  z   263: terrain 42.05 nav y 42.31    Ground/Street y 42.23
+  z   264: terrain 42.09 nav y 42.32    Ground/Street y 42.26
+  z   265: terrain 42.13 nav y 42.33    Ground/Street y 42.29
+  z   266: terrain 42.17 nav y 42.33    Ground/Street y 42.32
+  z   267: terrain 42.22 nav y 42.41    Ground/Street_21 y 42.34
+  z   268: terrain 42.27 nav y 42.49    Ground/Street_21 y 42.40
+  z   269: terrain 42.33 nav y 42.56    Ground/Street_21 y 42.48
+  z   270: terrain 42.39 nav y 42.65    Ground/Street_21 y 42.56
+  z   271: terrain 42.46 nav y 42.74    Ground/Street_21 y 42.63
+  z   272: terrain 42.53 nav y 42.83    Ground/Street_21 y 42.69
+  z   273: terrain 42.61 nav y 42.92    Ground/Street_21 y 42.75
+  z   274: terrain 42.70 nav y 43.00    Ground/Street_21 y 42.82
+  z   275: terrain 42.79 nav y 43.09    Ground/Street_21 y 42.92
+  z   276: terrain 42.89 nav y 43.17    Ground/Street_21 y 43.02
+  z   277: terrain 42.99 nav y 43.25    Ground/Street_21 y 43.12
+  z   278: terrain 43.10 nav y 43.33    Ground/Street_21 y 43.22
+  z   279: terrain 43.20 nav y 43.41    Ground/Street_21 y 43.32
+  z   280: terrain 43.30 nav y 43.50    Ground/Street_21 y 43.42
+  z   281: terrain 43.40 nav y 43.59    Ground/Street_21 y 43.52
+  z   282: terrain 43.49 nav y 43.75    Ground/Street_21 y 43.64
+  z   283: terrain 43.59 nav y 43.86    Ground/Street_21 y 43.73
+  z   284: terrain 43.68 nav y 43.93    Ground/Street_21 y 43.83
+  z   285: terrain 43.77 nav y 43.98    Ground/Street_21 y 43.76
+  z   286: terrain 43.85 nav y 43.97    Ground/Street_21 y 43.85
+  z   287: terrain 43.94 nav y 44.04    Ground/Street_21 y 43.93
+  z   288: terrain 44.02 nav y 44.10    Ground/Street_21 y 44.02
+  z   289: terrain 44.10 nav y 44.16    Ground/Street_21 y 44.09
+  z   290: terrain 44.17 NO NAV         Props/car y 45.54
+  z   291: terrain 44.25 NO NAV         Props/car y 45.61
+  z   292: terrain 44.32 nav y 44.50    Ground/Street_21 y 44.47
+  z   293: terrain 44.39 nav y 44.57    Ground/Street_21 y 44.54
+  z   294: terrain 44.46 nav y 44.67    Ground/Street_21 y 44.61
+  z   295: terrain 44.53 NO NAV         Lots/Land_94 y 44.65
+  z   296: terrain 44.59 NO NAV         Lots/Land_94 y 44.71
+  z   297: terrain 44.65 NO NAV         Lots/Land_94 y 44.77
+  z   298: terrain 44.72 NO NAV         Lots/Land_94 y 44.83
+  z   299: terrain 44.78 NO NAV         Lots/Land_94 y 44.89
+  z   300: terrain 44.83 NO NAV         Lots/Land_94 y 44.95
+
+--- second probe (garage navmesh grid, rows between the park and Ridge) ---
+=== 1. Dale's garage
+anchor dales_garage: (-205.65, 0.15, 107.30) forward (0.08, 0.00, -1.00)
+anchor dales_garage_door: (-215.15, 0.15, 113.19) forward (-1.00, 0.00, -0.08)
+anchor dales_garage_inside: (-212.61, 0.15, 113.39) forward (1.00, 0.00, 0.08)
+anchor dales_garage_bay: (-211.36, 0.15, 109.06) forward (1.00, 0.00, 0.08)
+anchor dales_garage_office: (-211.59, 0.15, 121.95) forward (1.00, 0.00, 0.08)
+Hubs/Place_dales_garage: pos (-214.09, 0.15, 112.37) rotY 265.4, renderer bounds (-206.24, -0.90, 113.00) size (17.96, 14.19, 23.35), children 0
+colliders whose bounds meet the garage's bounds:
+   Street_6 (parent Ground, MeshCollider, walkable) bounds (-188.93, 11.27, 66.00) size (157.86, 22.64, 132.00) rotY 0.0
+   Street_9 (parent Ground, MeshCollider, walkable) bounds (-196.60, 11.39, 191.01) size (144.05, 22.88, 134.02) rotY 0.0
+   Street (parent Ground, MeshCollider, walkable) bounds (-83.00, 22.90, 181.80) size (306.00, 49.00, 402.60) rotY 0.0
+   Land_16 (parent Lots, MeshCollider, Not Walkable) bounds (-184.61, 6.13, 70.07) size (149.21, 12.02, 127.13) rotY 0.0
+   Land_17 (parent Lots, MeshCollider, Not Walkable) bounds (-195.47, 18.44, 194.41) size (170.93, 36.64, 141.47) rotY 0.0
+   Fences (parent Lots, MeshCollider, Not Walkable) bounds (-65.77, 21.82, -6.10) size (655.33, 55.17, 788.48) rotY 0.0
+   Place_dales_garage (parent Hubs, MeshCollider, walkable) bounds (-206.24, -0.90, 113.00) size (17.96, 14.19, 23.35) rotY 265.4
+   Place_dales_garage_Cap (parent Blockers, BoxCollider, Not Walkable) bounds (-206.11, 5.50, 113.01) size (18.56, 1.50, 24.07) rotY 265.4
+   office_desk (parent Props, BoxCollider, Not Walkable) bounds (-210.40, 0.72, 122.14) size (0.95, 1.15, 1.37) rotY 265.4
+   filing_cabinet (parent Props, BoxCollider, Not Walkable) bounds (-212.07, 0.81, 122.96) size (0.47, 1.32, 0.63) rotY 175.4
+   car_lift (parent Props, BoxCollider, Not Walkable) bounds (-204.98, 1.65, 105.14) size (3.63, 3.00, 2.07) rotY 355.4
+   car (parent Props, BoxCollider, Not Walkable) bounds (-205.53, 0.84, 109.53) size (4.07, 1.37, 1.95) rotY 355.4
+   tool_chest (parent Props, BoxCollider, Not Walkable) bounds (-198.43, 0.80, 107.88) size (0.66, 1.30, 0.79) rotY 265.4
+   workbench (parent Props, BoxCollider, Not Walkable) bounds (-198.16, 0.82, 104.48) size (0.72, 1.35, 1.15) rotY 265.4
+   tyre_stack (parent Props, BoxCollider, Not Walkable) bounds (-198.83, 0.60, 111.67) size (0.83, 0.90, 0.83) rotY 265.4
+   tyre_stack (parent Props, BoxCollider, Not Walkable) bounds (-198.90, 0.60, 112.57) size (1.08, 0.90, 1.08) rotY 305.4
+   oil_drum (parent Props, BoxCollider, Not Walkable) bounds (-198.07, 0.60, 103.37) size (0.61, 0.90, 0.61) rotY 265.4
+   oil_drum (parent Props, BoxCollider, Not Walkable) bounds (-198.86, 0.60, 103.30) size (0.61, 0.90, 0.61) rotY 265.4
+   tyre_stack (parent Props, BoxCollider, Not Walkable) bounds (-214.50, 0.60, 111.33) size (0.83, 0.90, 0.83) rotY 265.4
+   oil_drum (parent Props, BoxCollider, Not Walkable) bounds (-214.41, 0.60, 110.18) size (0.61, 0.90, 0.61) rotY 265.4
+   tyre_stack (parent Props, BoxCollider, Not Walkable) bounds (-214.32, 0.60, 109.04) size (0.83, 0.90, 0.83) rotY 265.4
+   gas_pump (parent Props, BoxCollider, Not Walkable) bounds (-214.23, 1.10, 107.89) size (0.99, 1.90, 1.24) rotY 265.4
+   bin (parent Props, BoxCollider, Not Walkable) bounds (-215.30, 0.63, 114.98) size (0.58, 0.95, 0.59) rotY 265.4
+navmesh over the garage bounds (rows north to south, x west to east, 0.5 m): # reached from the door, + navmesh not reached, . none
+z   125.7 ######......................................
+z   125.2 ######......................................
+z   124.7 ######......................................
+z   124.2 ######......................................
+z   123.7 ######........................++++++++......
+z   123.2 ######............++++++++++++++++++++......
+z   122.7 ######...+++......++++++++++++++++++++......
+z   122.2 ######...+++++....++++++++++++++++++++......
+z   121.7 ######...++++++...++++++++++++++++++++......
+z   121.2 #######..++++++..+++++++++++++++++++++......
+z   120.7 #######..+++++++++++++++++++++++++++++......
+z   120.2 .....##..+++++++++++++++++++++++++++++......
+z   119.7 .....##..+++++++++++++++++++++++++++++......
+z   119.2 .....##..++++++++++++++++++++++++++++++.....
+z   118.7 .....##..++++++++++++++++++++++++++++++.....
+z   118.2 .....##..++++++++++++++++++++++++++++++.....
+z   117.7 #....##..++++++++++++++++++++++++++++++.....
+z   117.2 #....##..++++++++++++++++++++++++++++++.....
+z   116.7 #....##..++++++++++++++++++++++++++++++.....
+z   116.2 #....##...+++++++++++++++++++++++++++++.....
+z   115.7 #######...+++++++++++++++++++++++++++++.....
+z   115.2 #####.....+++++++++++++++++++++++++++++.....
+z   114.7 #####.....+++++++++++++++++++++++++++++.....
+z   114.2 ########..+++++++++++++++++++++++++++++.....
+z   113.7 ########.++++++++++++++++++++++++++++++.....
+z   113.2 ##########++++++++++++++++++++++++++++......
+z   112.7 ########.....++++++++++++++++++++++++.......
+z   112.2 ########..+........++++++++++++++++++.......
+z   111.7 ######....+.......++++++++++++++++++++......
+z   111.2 ######....++++++++++++++++++++++++++++......
+z   110.7 ######....++++++++++++.........++++++++.....
+z   110.2 ######....+++++++++++..........++++++++.....
+z   109.7 #######...+++++++++++..........++++++++.....
+z   109.2 #######....++++++++++..........++++++++.....
+z   108.7 #######....++++++++++.........+++++++++.....
+z   108.2 #######....++++++++++++++++++++++++++++.....
+z   107.7 #######....++++++++++++++++++++++++++++.....
+z   107.2 #######....++++++++++++++++++++++++++++.....
+z   106.7 #########..+++++++++++++++++++++++++++++....
+z   106.2 #########..++++++++++++........++++++++++...
+z   105.7 #########..++++++++++++........++++++++++...
+z   105.2 #########..++++++++++++........++++++++.....
+z   104.7 #########..++++++++++++........++++++++.....
+z   104.2 #########..++++++++++++........++++++++.....
+z   103.7 #########..+++++++++++++++++++++++++++......
+z   103.2 ##########..++++++++++++++++++++++++........
+z   102.7 ##########..+++++++++++++++.................
+z   102.2 ##########..+...............................
+z   101.7 ##########..................................
+z   101.2 ##########..................................
+z   100.7 ##########..................................
+(x runs from -218.2 to -196.3)
+=== 3. Paths from the fryer (the diner anchor)
+cemetery: PathComplete, 451 m, 32 corners
+    (-35.6, 12.7, 15.5)
+    (-48.3, 12.7, 15.3)
+    (-48.7, 12.7, 15.0)
+    (-48.7, 12.7, 14.2)
+    (-47.3, 12.7, 12.0)
+    (-42.2, 12.7, 8.0)
+    (-42.0, 12.7, 7.5)
+    (-40.7, 12.6, 6.2)
+    (-37.7, 12.6, 5.3)
+    (-33.3, 12.4, 3.7)
+    (-22.7, 12.3, 1.5)
+    (-18.0, 12.4, 1.5)
+    (-4.7, 12.8, 7.0)
+    (-3.8, 12.9, 8.2)
+    (-2.8, 16.8, 67.3)
+    (-2.0, 22.8, 113.7)
+    (-1.8, 23.3, 118.5)
+    (-1.2, 23.5, 120.7)
+    (-1.2, 24.0, 124.3)
+    (-2.8, 27.3, 147.7)
+    (-2.8, 27.4, 148.3)
+    (0.0, 30.0, 170.7)
+    (1.3, 30.8, 176.2)
+    (3.3, 42.3, 266.3)
+    (17.7, 43.7, 282.3)
+    (17.3, 43.8, 283.2)
+    (-19.7, 44.6, 291.5)
+    (-34.2, 44.8, 291.7)
+    (-34.5, 44.8, 292.0)
+    (-37.2, 46.6, 334.0)
+    (-35.7, 46.8, 338.8)
+    (-35.0, 46.8, 341.6)
+ishida_house: PathComplete, 375 m, 35 corners
+    (-35.6, 12.7, 15.5)
+    (-48.3, 12.7, 15.3)
+    (-48.7, 12.7, 15.0)
+    (-48.7, 12.7, 14.2)
+    (-47.3, 12.7, 12.0)
+    (-42.2, 12.7, 8.0)
+    (-42.0, 12.7, 7.5)
+    (-40.7, 12.6, 6.2)
+    (-37.7, 12.6, 5.3)
+    (-33.3, 12.4, 3.7)
+    (-22.7, 12.3, 1.5)
+    (-18.0, 12.4, 1.5)
+    (-4.7, 12.8, 7.0)
+    (-3.8, 12.9, 8.2)
+    (-2.8, 14.4, 40.3)
+    (-1.2, 15.4, 55.7)
+    (-1.2, 16.7, 67.3)
+    (-1.8, 16.9, 68.3)
+    (-2.0, 17.1, 69.7)
+    (-2.0, 17.4, 73.0)
+    (6.8, 23.9, 122.5)
+    (6.8, 24.1, 123.5)
+    (5.8, 24.6, 127.5)
+    (2.8, 25.7, 136.2)
+    (1.3, 31.8, 184.2)
+    (-1.2, 38.0, 217.5)
+    (-1.2, 38.3, 219.0)
+    (5.2, 41.7, 242.3)
+    (5.2, 41.8, 243.3)
+    (5.0, 41.9, 248.0)
+    (3.3, 42.3, 266.3)
+    (3.7, 42.4, 266.7)
+    (28.3, 44.0, 286.8)
+    (38.0, 44.7, 293.5)
+    (40.2, 44.8, 295.1)
+park_gate: PathComplete, 244 m, 24 corners
+    (-35.6, 12.7, 15.5)
+    (-48.3, 12.7, 15.3)
+    (-48.7, 12.7, 15.0)
+    (-48.7, 12.7, 14.2)
+    (-47.3, 12.7, 12.0)
+    (-42.2, 12.7, 8.0)
+    (-42.0, 12.7, 7.5)
+    (-40.7, 12.6, 6.2)
+    (-37.7, 12.6, 5.3)
+    (-33.3, 12.4, 3.7)
+    (-22.7, 12.3, 1.5)
+    (-18.0, 12.4, 1.5)
+    (-4.7, 12.8, 7.0)
+    (-3.8, 12.9, 8.2)
+    (-2.8, 16.8, 67.3)
+    (-2.0, 22.8, 113.7)
+    (-1.8, 23.3, 118.5)
+    (-1.2, 23.5, 120.7)
+    (-1.2, 24.0, 124.3)
+    (-2.8, 27.3, 147.7)
+    (-2.8, 27.4, 148.3)
+    (0.0, 30.0, 170.7)
+    (1.3, 30.8, 176.2)
+    (2.0, 32.0, 185.5)
+cemetery_memorial: PathComplete, 496 m, 38 corners
+    (-35.6, 12.7, 15.5)
+    (-48.3, 12.7, 15.3)
+    (-48.7, 12.7, 15.0)
+    (-48.7, 12.7, 14.2)
+    (-47.3, 12.7, 12.0)
+    (-42.2, 12.7, 8.0)
+    (-42.0, 12.7, 7.5)
+    (-40.7, 12.6, 6.2)
+    (-37.7, 12.6, 5.3)
+    (-33.3, 12.4, 3.7)
+    (-22.7, 12.3, 1.5)
+    (-18.0, 12.4, 1.5)
+    (-4.7, 12.8, 7.0)
+    (-3.8, 12.9, 8.2)
+    (-2.8, 16.8, 67.3)
+    (-2.0, 22.8, 113.7)
+    (-1.8, 23.3, 118.5)
+    (-1.2, 23.5, 120.7)
+    (-1.2, 24.0, 124.3)
+    (-2.8, 27.3, 147.7)
+    (-2.8, 27.4, 148.3)
+    (0.0, 30.0, 170.7)
+    (1.3, 30.8, 176.2)
+    (3.3, 42.3, 266.3)
+    (17.7, 43.7, 282.3)
+    (17.3, 43.8, 283.2)
+    (-19.7, 44.6, 291.5)
+    (-34.2, 44.8, 291.7)
+    (-34.5, 44.8, 292.0)
+    (-37.2, 46.6, 334.0)
+    (-33.7, 46.8, 339.7)
+    (-24.2, 46.9, 343.3)
+    (-15.3, 47.2, 351.5)
+    (-15.0, 47.2, 351.8)
+    (-14.7, 47.3, 352.5)
+    (-14.3, 47.3, 352.8)
+    (-6.5, 47.3, 355.3)
+    (5.0, 47.4, 363.6)
+navmesh on z = 270, x -40 to 20 (between the park's north edge and Ridge):
+  #############################################################   (x = -40 ... 20, one character a metre)
+    x  -40: Ground/Street_15 y 42.76
+    x  -35: Ground/Street_15 y 42.69
+    x  -30: Ground/Street_15 y 42.64
+    x  -25: Ground/Street_15 y 42.58
+    x  -20: Ground/Street_15 y 42.52
+    x  -15: Ground/Street_15 y 42.49
+    x  -10: Ground/Street_15 y 42.49
+    x   -5: Ground/Street_15 y 42.47
+    x    0: Ground/Street_21 y 42.50
+    x    5: Ground/Street_21 y 42.57
+    x   10: Ground/Street_21 y 42.58
+    x   15: Ground/Street_21 y 42.56
+    x   20: Ground/Street_21 y 42.53
+navmesh on z = 276, x -40 to 20 (between the park's north edge and Ridge):
+  #############################################################   (x = -40 ... 20, one character a metre)
+    x  -40: Ground/Street_15 y 43.39
+    x  -35: Ground/Street_15 y 43.32
+    x  -30: Ground/Street_15 y 43.27
+    x  -25: Ground/Street_15 y 43.21
+    x  -20: Ground/Street_15 y 43.16
+    x  -15: Ground/Street_15 y 43.11
+    x  -10: Ground/Street_15 y 43.07
+    x   -5: Ground/Street_15 y 43.05
+    x    0: Ground/Street_21 y 43.02
+    x    5: Ground/Street_21 y 43.01
+    x   10: Ground/Street_21 y 43.01
+    x   15: Ground/Street_21 y 43.00
+    x   20: Ground/Street_21 y 43.00
+navmesh on z = 282, x -40 to 20 (between the park's north edge and Ridge):
+  ###############################################..############   (x = -40 ... 20, one character a metre)
+    x  -40: Ground/Street_15 y 43.87
+    x  -35: Ground/Street_15 y 43.95
+    x  -30: Ground/Street_15 y 43.89
+    x  -25: Ground/Street_15 y 43.83
+    x  -20: Ground/Street_15 y 43.78
+    x  -15: Ground/Street_15 y 43.74
+    x  -10: Ground/Street_15 y 43.70
+    x   -5: Ground/Street_15 y 43.67
+    x    0: Ground/Street_21 y 43.65
+    x    5: Ground/Street_21 y 43.63
+    x   10: Ground/Street_21 y 43.60
+    x   15: Ground/Street_21 y 43.59
+    x   20: Ground/Street_21 y 43.60
+navmesh on z = 286, x -40 to 20 (between the park's north edge and Ridge):
+  ######################################################.....##   (x = -40 ... 20, one character a metre)
+    x  -40: Ground/Street_15 y 44.20
+    x  -35: Ground/Street_15 y 44.14
+    x  -30: Ground/Street_15 y 44.08
+    x  -25: Ground/Street_15 y 44.03
+    x  -20: Ground/Street_15 y 43.98
+    x  -15: Ground/Street_15 y 43.94
+    x  -10: Ground/Street_15 y 43.91
+    x   -5: Ground/Street_15 y 43.88
+    x    0: Ground/Street_21 y 43.85
+    x    5: Ground/Street_21 y 43.84
+    x   10: Ground/Street_21 y 43.83
+    x   15: Props/car y 45.21
+    x   20: Ground/Street_21 y 43.84
+
+--- third probe (links across x = 0; garage at voxel 0.125 and 0.1) ---
+NavMeshSurface: agent 0, overrideVoxelSize False voxel 0.1666667, overrideTileSize False tile 256
+agent radius 0.5 height 2 climb 0.75 slope 45
+--- links across x = 0 north of the park (default navmesh)
+  z 268: (-2) -> (+2): PathComplete, 4.0 m
+  z 272: (-2) -> (+2): PathComplete, 4.0 m
+  z 276: (-2) -> (+2): PathComplete, 4.0 m
+  z 280: (-2) -> (+2): PathComplete, 4.0 m
+  z 284: (-2) -> (+2): PathComplete, 4.0 m
+  z 288: (-2) -> (+2): PathComplete, 4.0 m
+  door -> dales_garage_inside: PathPartial, stops at (-213.67, 0.17, 113.33)
+  door -> dales_garage_bay: PathPartial, stops at (-214.17, 0.17, 106.67)
+  door -> dales_garage_office: PathPartial, stops at (-215.41, 0.17, 121.40)
+  door -> dales_garage: PathPartial, stops at (-214.16, 0.17, 106.60)
+  across the doorway 0.5 m inside (lateral -1.2 .. +1.2 m, 0.1 m): ...........#####.........
+--- rebuilt with voxel 0.125 m in 5467 ms
+  door -> dales_garage_inside: PathComplete, stops at (-212.61, 0.19, 113.39)
+  door -> dales_garage_bay: PathComplete, stops at (-211.36, 0.19, 109.06)
+  door -> dales_garage_office: PathComplete, stops at (-211.59, 0.19, 121.95)
+  door -> dales_garage: PathComplete, stops at (-205.65, 0.19, 107.30)
+  across the doorway 0.5 m inside (lateral -1.2 .. +1.2 m, 0.1 m): .........................
+--- rebuilt with voxel 0.1 m in 8159 ms
+  door -> dales_garage_inside: PathComplete, stops at (-212.61, 0.20, 113.39)
+  door -> dales_garage_bay: PathComplete, stops at (-211.36, 0.20, 109.06)
+  door -> dales_garage_office: PathComplete, stops at (-211.59, 0.20, 121.95)
+  door -> dales_garage: PathComplete, stops at (-205.65, 0.20, 107.30)
+  across the doorway 0.5 m inside (lateral -1.2 .. +1.2 m, 0.1 m): .........................
+
+--- end_lowell ---
+end_lowell (253.86, -5.62, -336.00): PathPartial, stops at (245.63, -4.75, -285.88), 50.8 m short
+   corner (109.50, 0.75, -285.75)
+   corner (109.88, 0.75, -286.13)
+   corner (128.00, 0.19, -288.00)
+   corner (160.00, -1.50, -288.00)
+   corner (241.00, -4.81, -285.88)
+   corner (245.63, -4.75, -285.88)
+   (245.63, -4.75, -285.88): nav y -4.75  Ground/Street_22@-4.81
+   (245.71, -4.76, -286.37): nav y -4.75  Ground/Street_22@-4.81
+   (245.79, -4.77, -286.86): nav y -4.77  Ground/Street_22@-4.82
+   (245.87, -4.77, -287.35): nav y -4.79  Ground/Street_22@-4.83
+   (245.95, -4.78, -287.84): nav y -4.82  Ground/Street_22@-4.83
+   (246.03, -4.79, -288.33): nav y -4.79  Ground/Street_22@-4.84
+   (246.11, -4.80, -288.82): nav y -4.79  Ground/Street_22@-4.84
+   (246.19, -4.81, -289.32): nav y -4.81  Ground/Street_22@-4.85
+   (246.27, -4.81, -289.81): nav y -4.82  Ground/Street_22@-4.86
+   (246.35, -4.82, -290.30): nav y -4.82  Ground/Street_22@-4.86
+   (246.43, -4.83, -290.79): nav y -4.83  Ground/Street_22@-4.87
+   (246.51, -4.84, -291.28): nav y -4.83  Ground/Street_22@-4.88
+   (246.59, -4.85, -291.77): nav y -4.84  Ground/Street_22@-4.88
+   (246.67, -4.85, -292.26): nav y -4.85  Ground/Street_22@-4.89
+   (246.76, -4.86, -292.76): nav y -4.86  Ground/Street_22@-4.89
+   (246.84, -4.87, -293.25): nav y -4.86  Ground/Street_22@-4.90
+   (246.92, -4.88, -293.74): nav y -4.87  Ground/Street_22@-4.91
+   (247.00, -4.89, -294.23): nav y -4.88  Ground/Street_22@-4.91
+   (247.08, -4.89, -294.72): nav y -4.88  Ground/Street_22@-4.92
+   (247.16, -4.90, -295.21): nav y -4.89  Ground/Street_22@-4.93
+   (247.24, -4.91, -295.70): nav y -4.86  Ground/Street_22@-4.93
+   (247.32, -4.92, -296.20): nav y -4.84  Ground/Street_22@-4.94
+   (247.40, -4.92, -296.69): nav y -4.91  Ground/Street_22@-4.94
+   (247.48, -4.93, -297.18): nav y -4.98  Ground/Street_22@-4.95
+   (247.56, -4.94, -297.67): nav y -4.97  Ground/Street_22@-4.96
+   (247.64, -4.95, -298.16): nav y -4.96  Ground/Street_22@-4.96
+   (247.72, -4.96, -298.65): nav y -4.94  Ground/Street_22@-4.97
+   (247.80, -4.96, -299.14): NO NAV       Ground/Street_22@-5.12
+   (247.89, -4.97, -299.64): nav y -5.11  Ground/Street_22@-5.13
+   (247.97, -4.98, -300.13): nav y -5.03  Ground/Street_22@-5.14
+   (248.05, -4.99, -300.62): nav y -4.98  Ground/Street_22@-5.14
+   (248.13, -5.00, -301.11): nav y -4.99  Ground/Street_22@-5.15
+   (248.21, -5.00, -301.60): nav y -5.01  Ground/Street_22@-5.15
+   (248.29, -5.01, -302.09): nav y -5.03  Ground/Street_22@-5.16
+   (248.37, -5.02, -302.59): nav y -5.04  Ground/Street_22@-5.17
+   (248.45, -5.03, -303.08): nav y -5.06  Ground/Street_22@-5.17
+   (248.53, -5.04, -303.57): nav y -5.08  Ground/Street_22@-5.18
+   (248.61, -5.04, -304.06): nav y -5.10  Ground/Street_22@-5.18
+   (248.69, -5.05, -304.55): nav y -5.11  Ground/Street_22@-5.19
+   (248.77, -5.06, -305.04): nav y -5.13  Ground/Street_22@-5.20
+   (248.85, -5.07, -305.53): nav y -5.14  Ground/Street_22@-5.20
+   (248.94, -5.08, -306.03): nav y -5.16  Ground/Street_22@-5.21
+   (249.02, -5.08, -306.52): nav y -5.17  Ground/Street_22@-5.21
+   (249.10, -5.09, -307.01): nav y -5.17  Ground/Street_22@-5.22
+   (249.18, -5.10, -307.50): nav y -5.17  Ground/Street_22@-5.23
+   (249.26, -5.11, -307.99): nav y -5.18  Ground/Street_22@-5.23
+   (249.34, -5.12, -308.48): nav y -5.18  Ground/Street_22@-5.24
+   (249.42, -5.12, -308.97): nav y -5.19  Ground/Street_22@-5.24
+   (249.50, -5.13, -309.47): nav y -5.20  Ground/Street_22@-5.25
+   (249.58, -5.14, -309.96): nav y -5.20  Ground/Street_22@-5.26
+   (249.66, -5.15, -310.45): nav y -5.21  Ground/Street_22@-5.26
+   (249.74, -5.16, -310.94): nav y -5.22  Ground/Street_22@-5.27
+   (249.82, -5.16, -311.43): nav y -5.23  Ground/Street_22@-5.27
+   (249.90, -5.17, -311.92): nav y -5.24  Ground/Street_22@-5.28
+   (249.98, -5.18, -312.41): nav y -5.23  Ground/Street_22@-5.29
+   (250.07, -5.19, -312.91): nav y -5.15  Ground/Street_22@-5.29
+   (250.15, -5.20, -313.40): nav y -5.21  Ground/Street_22@-5.30
+   (250.23, -5.20, -313.89): nav y -5.23  Ground/Street_22@-5.31
+   (250.31, -5.21, -314.38): nav y -5.25  Ground/Street_22@-5.31
+   (250.39, -5.22, -314.87): nav y -5.26  Ground/Street_22@-5.32
+   (250.47, -5.23, -315.36): nav y -5.26  Ground/Street_22@-5.32
+   (250.55, -5.23, -315.85): nav y -5.27  Ground/Street_22@-5.33
+   (250.63, -5.24, -316.35): nav y -5.27  Ground/Street_22@-5.34
+   (250.71, -5.25, -316.84): nav y -5.28  Ground/Street_22@-5.34
+   (250.79, -5.26, -317.33): nav y -5.28  Ground/Street_22@-5.35
+   (250.87, -5.27, -317.82): nav y -5.29  Ground/Street_22@-5.36
+   (250.95, -5.27, -318.31): nav y -5.29  Ground/Street_22@-5.36
+   (251.03, -5.28, -318.80): nav y -5.30  Ground/Street_22@-5.37
+   (251.12, -5.29, -319.29): nav y -5.30  Ground/Street_22@-5.38
+   (251.20, -5.30, -319.79): nav y -5.29  Ground/Street_22@-5.38
+   (251.28, -5.31, -320.28): nav y -5.30  Ground/Street_22@-5.39
+   (251.36, -5.31, -320.77): nav y -5.31  Ground/Street_22@-5.40
+   (251.44, -5.32, -321.26): nav y -5.32  Ground/Street_22@-5.40
+   (251.52, -5.33, -321.75): nav y -5.33  Ground/Street_22@-5.41
+   (251.60, -5.34, -322.24): nav y -5.34  Ground/Street_22@-5.42
+   (251.68, -5.35, -322.74): nav y -5.35  Ground/Street_22@-5.42
+   (251.76, -5.35, -323.23): nav y -5.36  Ground/Street_22@-5.43
+   (251.84, -5.36, -323.72): nav y -5.37  Ground/Street_22@-5.44
+   (251.92, -5.37, -324.21): nav y -5.38  Ground/Street_22@-5.44
+   (252.00, -5.38, -324.70): nav y -5.39  Ground/Street_22@-5.45
+   (252.08, -5.39, -325.19): nav y -5.39  Ground/Street_22@-5.46
+   (252.16, -5.39, -325.68): nav y -5.40  Ground/Street_22@-5.47
+   (252.25, -5.40, -326.18): nav y -5.41  Ground/Street_22@-5.47
+   (252.33, -5.41, -326.67): nav y -5.42  Ground/Street_22@-5.48
+   (252.41, -5.42, -327.16): nav y -5.43  Ground/Street_22@-5.49
+   (252.49, -5.43, -327.65): nav y -5.43  Ground/Street_22@-5.49
+   (252.57, -5.43, -328.14): nav y -5.44  Ground/Street_22@-5.50
+   (252.65, -5.44, -328.63): nav y -5.45  Ground/Street_22@-5.51
+   (252.73, -5.45, -329.12): nav y -5.46  Ground/Street_22@-5.52
+   (252.81, -5.46, -329.62): nav y -5.47  Ground/Street_22@-5.52
+   (252.89, -5.47, -330.11): nav y -5.47  Ground/Street_22@-5.53
+   (252.97, -5.47, -330.60): nav y -5.48  Ground/Street_22@-5.54
+   (253.05, -5.48, -331.09): nav y -5.49  Ground/Street_22@-5.55
+   (253.13, -5.49, -331.58): nav y -5.50  Ground/Street_22@-5.55
+   (253.21, -5.50, -332.07): nav y -5.50  Ground/Street_22@-5.56
+   (253.30, -5.50, -332.56): nav y -5.51  Ground/Street_22@-5.57
+   (253.38, -5.51, -333.06): nav y -5.52  Ground/Street_22@-5.58
+   (253.46, -5.52, -333.55): nav y -5.52  Ground/Street_22@-5.58
+   (253.54, -5.53, -334.04): nav y -5.53  Ground/Street_22@-5.59
+   (253.62, -5.54, -334.53): nav y -5.53  Ground/Street_22@-5.60
+   (253.70, -5.54, -335.02): nav y -5.54  Ground/Street_22@-5.61
+   (253.78, -5.55, -335.51): nav y -5.54  Ground/Street_22@-5.62
+   (253.86, -5.56, -336.00): nav y -5.56  Ground/Street_22@-5.62

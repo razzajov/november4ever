@@ -1,0 +1,106 @@
+Twentieth build (3912ca9): every failing anchor, walked from the diner (as Verify does) and from the Mill Street sidewalk at (-42, 5),
+and the navmesh sampled every 0.25 m straight through four doorways (distance along the door anchor's forward: + is out, - is in).
+Throwaway probe, not committed.
+
+=== from the diner (as Verify)
+dales_garage_inside: PathPartial, anchor (-212.6, 0.2, 113.4), path stops at (-213.7, 0.2, 113.3), 1.1 m short; there: Hubs/Place_dales_garage@0.15
+dales_garage_office: PathPartial, anchor (-211.6, 0.2, 121.9), path stops at (-215.4, 0.2, 121.4), 3.9 m short; there: Ground/Street_6@0.15
+dales_garage: PathPartial, anchor (-205.7, 0.2, 107.3), path stops at (-214.2, 0.2, 106.6), 8.5 m short; there: Ground/Street_6@0.15
+dales_garage_bay: PathPartial, anchor (-211.4, 0.2, 109.1), path stops at (-214.2, 0.2, 106.7), 3.7 m short; there: Ground/Street_6@0.15
+(4 failing)
+=== from the Mill Street sidewalk (-42, 5)
+dales_garage_inside: PathPartial, anchor (-212.6, 0.2, 113.4), path stops at (-213.7, 0.2, 113.3), 1.1 m short; there: Hubs/Place_dales_garage@0.15
+dales_garage_office: PathPartial, anchor (-211.6, 0.2, 121.9), path stops at (-215.4, 0.2, 121.4), 3.9 m short; there: Ground/Street_6@0.15
+dales_garage: PathPartial, anchor (-205.7, 0.2, 107.3), path stops at (-214.2, 0.2, 106.6), 8.5 m short; there: Ground/Street_6@0.15
+dales_garage_bay: PathPartial, anchor (-211.4, 0.2, 109.1), path stops at (-214.2, 0.2, 106.7), 3.7 m short; there: Ground/Street_6@0.15
+(4 failing)
+--- diner_door at (-42.00, 12.62, 6.50), forward (0.00, 0.00, -1.00): navmesh through the doorway, outside to in
+   2.00 m: nav y 12.60  Ground/Street_13@12.51
+   1.75 m: nav y 12.60  Ground/Street_13@12.52
+   1.50 m: nav y 12.60  Ground/Street_13@12.53
+   1.25 m: nav y 12.60  Ground/Street_13@12.54
+   1.00 m: nav y 12.61  Ground/Street_13@12.55
+   0.75 m: nav y 12.61  Ground/Street_13@12.56
+   0.50 m: nav y 12.62  Ground/Street_13@12.57
+   0.25 m: nav y 12.63  Ground/Street_13@12.58
+   0.00 m: nav y 12.64  Hubs/Place_diner@15.18 Ground/Street_13@12.59
+  -0.25 m: nav y 12.64  Hubs/Place_diner@15.29 Ground/Street_13@12.60
+  -0.50 m: nav y 12.65  Hubs/Place_diner@15.39 Ground/Street_13@12.60
+  -0.75 m: nav y 12.67  Hubs/Place_diner@15.50 Ground/Street_13@12.61
+  -1.00 m: nav y 12.67  Hubs/Place_diner@15.60 Ground/Street_13@12.62
+  -1.25 m: nav y 12.67  Hubs/Place_diner@12.62
+  -1.50 m: nav y 12.67  Hubs/Place_diner@12.62
+  -1.75 m: nav y 12.67  Hubs/Place_diner@12.62
+  -2.00 m: nav y 12.67  Hubs/Place_diner@12.62
+  -2.25 m: nav y 12.67  Hubs/Place_diner@12.62
+  -2.50 m: nav y 12.67  Hubs/Place_diner@12.62
+  -2.75 m: nav y 12.67  Hubs/Place_diner@12.62
+  -3.00 m: nav y 12.67  Hubs/Place_diner@12.62
+--- laundromat_door at (-15.50, 12.79, 6.50), forward (0.00, 0.00, -1.00): navmesh through the doorway, outside to in
+   2.00 m: nav y 12.73  Ground/Street_13@12.67
+   1.75 m: nav y 12.73  Ground/Street_13@12.68
+   1.50 m: nav y 12.72  Ground/Street_13@12.69
+   1.25 m: nav y 12.74  Ground/Street_13@12.70
+   1.00 m: nav y 12.75  Ground/Street_13@12.71
+   0.75 m: nav y 12.75  Ground/Street_13@12.72
+   0.50 m: nav y 12.76  Ground/Street_13@12.73
+   0.25 m: nav y 12.78  Ground/Street_13@12.74
+   0.00 m: nav y 12.79  Ground/Street_13@12.75
+  -0.25 m: nav y 12.82  Ground/Street_13@12.76
+  -0.50 m: nav y 12.83  Ground/Street_13@12.77
+  -0.75 m: nav y 12.83  Hubs/Place_laundromat@12.82 Ground/Street_13@12.78
+  -1.00 m: nav y 12.83  Hubs/Place_laundromat@15.21 Ground/Street_13@12.79
+  -1.25 m: nav y 12.83  Hubs/Place_laundromat@12.79
+  -1.50 m: nav y 12.83  Hubs/Place_laundromat@12.79
+  -1.75 m: nav y 12.83  Hubs/Place_laundromat@12.79
+  -2.00 m: nav y 12.83  Hubs/Place_laundromat@12.79
+  -2.25 m: nav y 12.83  Hubs/Place_laundromat@12.79
+  -2.50 m: nav y 12.83  Hubs/Place_laundromat@12.79
+  -2.75 m: nav y 12.83  Hubs/Place_laundromat@12.79
+  -3.00 m: nav y 12.83  Hubs/Place_laundromat@12.79
+--- bar_door at (-197.00, 0.18, 5.50), forward (0.00, 0.00, -1.00): navmesh through the doorway, outside to in
+   2.00 m: nav y 0.09   Ground/Street_6@0.04
+   1.75 m: nav y 0.17   Ground/Street_6@0.04
+   1.50 m: nav y 0.27   Ground/Street_6@0.19
+   1.25 m: nav y 0.29   Ground/Street_6@0.19
+   1.00 m: nav y 0.27   Ground/Street_6@0.19
+   0.75 m: nav y 0.25   Ground/Street_6@0.19
+   0.50 m: nav y 0.25   Ground/Street_6@0.19
+   0.25 m: nav y 0.25   Ground/Street_6@0.19
+   0.00 m: nav y 0.25   Ground/Street_6@0.19
+  -0.25 m: nav y 0.25   Ground/Street_6@0.19
+  -0.50 m: nav y 0.25   Ground/Street_6@0.19
+  -0.75 m: nav y 0.25   Hubs/Place_bar@0.21 Ground/Street_6@0.18
+  -1.00 m: nav y 0.25   Hubs/Place_bar@2.60 Ground/Street_6@0.18
+  -1.25 m: nav y 0.25   Hubs/Place_bar@0.19
+  -1.50 m: nav y 0.25   Hubs/Place_bar@0.19
+  -1.75 m: nav y 0.25   Hubs/Place_bar@0.19
+  -2.00 m: nav y 0.25   Hubs/Place_bar@0.19
+  -2.25 m: nav y 0.25   Hubs/Place_bar@0.19
+  -2.50 m: nav y 0.25   Hubs/Place_bar@0.19
+  -2.75 m: nav y 0.25   Hubs/Place_bar@0.19
+  -3.00 m: nav y 0.25   Hubs/Place_bar@0.19
+
+--- dales_garage_door at (-215.15, 0.15, 113.19), forward (-1.00, 0.00, -0.08): navmesh through the doorway, outside to in
+   2.00 m: nav y 0.15   Ground/Street_6@0.00
+   1.75 m: nav y 0.15   Ground/Street_6@0.00
+   1.50 m: nav y 0.16   Ground/Street_6@0.00
+   1.25 m: nav y 0.16   Ground/Street_6@0.00
+   1.00 m: nav y 0.17   Ground/Street_6@0.00
+   0.75 m: nav y 0.17   Ground/Street_6@0.00
+   0.50 m: nav y 0.19   Ground/Street_6@0.00
+   0.25 m: nav y 0.20   Ground/Street_6@0.15
+   0.00 m: nav y 0.21   Ground/Street_6@0.15
+  -0.25 m: nav y 0.22   Ground/Street_6@0.15
+  -0.50 m: nav y 0.24   Ground/Street_6@0.15
+  -0.75 m: nav y 0.25   Hubs/Place_dales_garage@0.18 Ground/Street_6@0.15
+  -1.00 m: nav y 0.22   Hubs/Place_dales_garage@2.57 Ground/Street_6@0.15
+  -1.25 m: nav y 0.20   Hubs/Place_dales_garage@0.15
+  -1.50 m: nav y 0.17   Hubs/Place_dales_garage@0.15
+  -1.75 m: nav y 0.17   Hubs/Place_dales_garage@0.15
+  -2.00 m: nav y 0.17   Hubs/Place_dales_garage@0.15
+  -2.25 m: nav y 0.17   Hubs/Place_dales_garage@0.15
+  -2.50 m: nav y 0.17   Hubs/Place_dales_garage@0.15
+  -2.75 m: nav y 0.17   Hubs/Place_dales_garage@0.15
+  -3.00 m: nav y 0.17   Hubs/Place_dales_garage@0.15
+--- diner_door at (-42.00, 12.62, 6.50), forward (0.00, 0.00, -1.00): navmesh through the doorway, outside to in

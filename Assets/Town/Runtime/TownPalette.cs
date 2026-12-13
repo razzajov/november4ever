@@ -21,6 +21,11 @@ namespace NovemberForever.Town
             { "asphalt", new Def("asphalt", 4f, 0.30f, 0.30f, 0.31f) },
             { "road_line", new Def("plain", 2f, 0.66f, 0.63f, 0.48f) },
             { "concrete", new Def("slab", 3f, 0.62f, 0.62f, 0.60f) },
+            // Sidewalks by district: the core's kept slab, the Flats' older grey, Ridge's mossy slab, the rail side's tarmac.
+            { "sidewalk_flats", new Def("slab", 3f, 0.54f, 0.54f, 0.51f) },
+            { "sidewalk_ridge", new Def("slab", 2.6f, 0.53f, 0.55f, 0.50f) },
+            { "sidewalk_rail", new Def("asphalt", 4f, 0.38f, 0.38f, 0.38f) },
+            { "blacktop_worn", new Def("asphalt", 4f, 0.36f, 0.36f, 0.36f) },
             { "curb", new Def("stucco", 3f, 0.68f, 0.68f, 0.66f) },
             { "ground", new Def("grass", 4f, 0.40f, 0.41f, 0.33f) },
             { "dirt", new Def("dirt", 4f, 0.44f, 0.39f, 0.33f) },
@@ -44,6 +49,8 @@ namespace NovemberForever.Town
             { "glass", new Def("glass", 2f, 0.30f, 0.35f, 0.38f) },
             { "glass_blind", new Def("blind", 1f, 0.66f, 0.64f, 0.57f) },
             { "plywood", new Def("wood", 1.4f, 0.60f, 0.49f, 0.35f) },
+            { "plywood_old", new Def("wood", 1.4f, 0.43f, 0.40f, 0.36f) },
+            { "plywood_grey", new Def("wood", 1.4f, 0.42f, 0.41f, 0.38f) },
             { "asphalt_patch", new Def("asphalt", 4f, 0.22f, 0.22f, 0.23f) },
             { "leaf", new Def("plain", 2f, 0.44f, 0.33f, 0.20f) },
             { "leaf_dark", new Def("plain", 2f, 0.30f, 0.24f, 0.17f) },
@@ -77,6 +84,16 @@ namespace NovemberForever.Town
             { "hydrant", new Def("plain", 2f, 0.58f, 0.25f, 0.20f) },
             { "mailbox", new Def("plain", 2f, 0.24f, 0.32f, 0.46f) },
             { "tyre", new Def("plain", 2f, 0.10f, 0.10f, 0.10f) },
+            // The school yard's paint, all of it years old.
+            { "paint_yellow", new Def("plain", 2f, 0.66f, 0.58f, 0.30f) },
+            { "paint_white", new Def("plain", 2f, 0.70f, 0.69f, 0.64f) },
+            { "fence_steel", new Def("metal", 2f, 0.50f, 0.50f, 0.48f) },
+            { "paint_faded", new Def("plain", 2f, 0.52f, 0.51f, 0.47f) },
+            { "paint_red_faded", new Def("plain", 2f, 0.50f, 0.34f, 0.31f) },
+            { "paint_blue_faded", new Def("plain", 2f, 0.34f, 0.40f, 0.48f) },
+            { "paint_green_faded", new Def("plain", 2f, 0.38f, 0.45f, 0.34f) },
+            { "metal_green", new Def("metal", 2f, 0.20f, 0.30f, 0.22f) },
+            { "yard_weeds", new Def("grass", 1.2f, 0.47f, 0.44f, 0.31f) },
             { "car_blue", new Def("plain", 2f, 0.31f, 0.38f, 0.50f) },
             { "car_green", new Def("plain", 2f, 0.38f, 0.43f, 0.35f) },
             { "car_red", new Def("plain", 2f, 0.50f, 0.25f, 0.23f) },
@@ -84,7 +101,9 @@ namespace NovemberForever.Town
             { "car_grey", new Def("plain", 2f, 0.52f, 0.53f, 0.54f) },
             { "car_white", new Def("plain", 2f, 0.80f, 0.80f, 0.78f) },
 
-            { "lino", new Def("lino", 1.2f, 0.80f, 0.78f, 0.72f) },
+            // Plain pale lino in 30 cm squares: the old speckled tile read as gravel through a door.
+            { "lino", new Def("lino_tiles", 1.2f, 0.82f, 0.80f, 0.74f) },
+            { "garage_floor", new Def("concrete_stained", 3f, 0.58f, 0.57f, 0.55f) },
             { "carpet", new Def("carpet", 2f, 0.44f, 0.43f, 0.52f) },
             { "wall_inside", new Def("plain", 2f, 0.74f, 0.72f, 0.64f) },
             { "counter", new Def("plain", 2f, 0.55f, 0.30f, 0.26f) },
@@ -161,7 +180,7 @@ namespace NovemberForever.Town
         }
 
         /// <summary>Pictures with see-through parts: painted advertisements worn off a wall, lit signs in a window.</summary>
-        static bool IsDecal(string key) { return key == "chainlink" || key.StartsWith("wear_") || key.StartsWith("moss_") || key.StartsWith("ghost_") || key.StartsWith("neon_") || key.StartsWith("signcut_") || key.StartsWith("signblade_"); }
+        static bool IsDecal(string key) { return key.StartsWith("chainlink") || key.StartsWith("twigs_") || key.StartsWith("wear_") || key.StartsWith("moss_") || key.StartsWith("ghost_") || key.StartsWith("neon_") || key.StartsWith("signcut_") || key.StartsWith("signblade_"); }
 
         public static readonly string[] BrickWalls = { "brick_red", "brick_brown", "brick_tan", "brick_grey", "stucco" };
         public static readonly string[] SidingWalls = { "siding_cream", "siding_grey", "siding_green", "siding_blue", "siding_white" };
@@ -175,6 +194,9 @@ namespace NovemberForever.Town
 
         public TownPalette(TownKit kit) { _kit = kit; }
 
+        /// <summary>Adds a surface, or changes one, before it is first used: a tile from TownTextures, its size in metres and its tint.</summary>
+        public static void Define(string key, string tile, float metres, float r, float g, float b) { Defs[key] = new Def(tile, metres, r, g, b); }
+
         public Material Get(string key)
         {
             Material m;
@@ -185,8 +207,29 @@ namespace NovemberForever.Town
             return m;
         }
 
+        /// <summary>A key ending in this is the same surface on a far landmark: Town/Landmark, the fog capped.</summary>
+        public const string Far = "@far";
+        public static float FarFogCap = 0.75f;
+        static Shader _landmark;
+
+        Material MakeFar(string key)
+        {
+            var baseKey = key.Substring(0, key.Length - Far.Length);
+            var near = Get(baseKey);
+            if (_landmark == null) _landmark = Resources.Load<Shader>("TownLandmark") ?? Shader.Find("Town/Landmark");
+            if (_landmark == null) return near;
+            var m = new Material(_landmark) { name = "Town_" + key, hideFlags = HideFlags.DontSave };
+            var tex = near.HasProperty("_BaseMap") ? near.GetTexture("_BaseMap") : near.mainTexture;
+            m.SetTexture("_BaseMap", tex);
+            if (near.HasProperty("_BaseMap")) m.SetTextureScale("_BaseMap", near.GetTextureScale("_BaseMap"));
+            m.SetColor("_BaseColor", near.HasProperty("_BaseColor") ? near.GetColor("_BaseColor") : near.color);
+            m.SetFloat("_FogCap", FarFogCap);
+            return m;
+        }
+
         Material Make(string key)
         {
+            if (key.EndsWith(Far)) return MakeFar(key);
             Def def;
             if (!Defs.TryGetValue(key, out def)) def = IsPicture(key) ? new Def(key, 1f, 0.90f, 0.90f, 0.90f) : new Def("plain", 2f, 0.55f, 0.55f, 0.55f);
             Material m;
@@ -197,8 +240,10 @@ namespace NovemberForever.Town
                 m = decal != null ? new Material(decal) : new Material(Shader.Find("Town/Decal"));
                 m.name = "Town_" + key;
                 m.hideFlags = HideFlags.DontSave;
-                m.SetTexture("_MainTex", Texture(key));
-                m.SetColor("_Color", key.StartsWith("neon_") ? Color.white : key.StartsWith("sign") ? new Color(0.84f, 0.84f, 0.82f, 1f) : new Color(0.80f, 0.80f, 0.78f, 0.9f));
+                m.SetTexture("_MainTex", Texture(key.StartsWith("chainlink") ? "chainlink" : key));
+                // Chain-link by its age: new and bright, weathered dull, rusted brown.
+                m.SetColor("_Color", key.StartsWith("neon_") ? Color.white : key.StartsWith("sign") ? new Color(0.84f, 0.84f, 0.82f, 1f)
+                    : key == "chainlink_old" ? new Color(0.42f, 0.42f, 0.40f, 0.8f) : key == "chainlink_rust" ? new Color(0.42f, 0.33f, 0.26f, 0.8f) : new Color(0.80f, 0.80f, 0.78f, 0.9f));
                 return m;
             }
             float relief;
