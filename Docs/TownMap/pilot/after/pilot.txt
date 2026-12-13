@@ -1,5 +1,5 @@
-Pilot shots: built in 10059 ms, NavMesh 3270 ms
-Meshes: 2403, triangles: 9460874
+Pilot shots: built in 10142 ms, NavMesh 3329 ms
+Meshes: 2403, triangles: 9460849
 Lots: 381, fences: 2128, trees: 3395, alleys: 21
 alley lamplight_alley: PathComplete, 117 m from the diner door
 alley kessler_alley: PathComplete, 117 m from the diner door
@@ -18,7 +18,7 @@ alley eleventh_alley: PathComplete, 473 m from the diner door
 alley halloran_alley: PathComplete, 194 m from the diner door
 alley orchard_lane: PathComplete, 263 m from the diner door
 alley laurel_lane: PathComplete, 382 m from the diner door
-alley sexton_lane: PathComplete, 234 m from the diner door
+alley sexton_lane: PathComplete, 235 m from the diner door
 alley cinder_lane_1: PathComplete, 235 m from the diner door
 alley cinder_lane_2: PathComplete, 256 m from the diner door
 alley cinder_lane_3: PathComplete, 357 m from the diner door

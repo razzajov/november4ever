@@ -1,60 +1,106 @@
-Nineteenth build (0c37809): why Verify fails.
+Twentieth build (3912ca9): every failing anchor, walked from the diner (as Verify does) and from the Mill Street sidewalk at (-42, 5),
+and the navmesh sampled every 0.25 m straight through four doorways (distance along the door anchor's forward: + is out, - is in).
+Throwaway probe, not committed.
 
-Verify walks every anchor from the diner (the fryer). This build the diner's own door is sealed: from inside, every path
-stops at about z 8 behind the diner's front, and nothing outside is reached, so 154 of 198 anchors read PathPartial.
+=== from the diner (as Verify)
+dales_garage_inside: PathPartial, anchor (-212.6, 0.2, 113.4), path stops at (-213.7, 0.2, 113.3), 1.1 m short; there: Hubs/Place_dales_garage@0.15
+dales_garage_office: PathPartial, anchor (-211.6, 0.2, 121.9), path stops at (-215.4, 0.2, 121.4), 3.9 m short; there: Ground/Street_6@0.15
+dales_garage: PathPartial, anchor (-205.7, 0.2, 107.3), path stops at (-214.2, 0.2, 106.6), 8.5 m short; there: Ground/Street_6@0.15
+dales_garage_bay: PathPartial, anchor (-211.4, 0.2, 109.1), path stops at (-214.2, 0.2, 106.7), 3.7 m short; there: Ground/Street_6@0.15
+(4 failing)
+=== from the Mill Street sidewalk (-42, 5)
+dales_garage_inside: PathPartial, anchor (-212.6, 0.2, 113.4), path stops at (-213.7, 0.2, 113.3), 1.1 m short; there: Hubs/Place_dales_garage@0.15
+dales_garage_office: PathPartial, anchor (-211.6, 0.2, 121.9), path stops at (-215.4, 0.2, 121.4), 3.9 m short; there: Ground/Street_6@0.15
+dales_garage: PathPartial, anchor (-205.7, 0.2, 107.3), path stops at (-214.2, 0.2, 106.6), 8.5 m short; there: Ground/Street_6@0.15
+dales_garage_bay: PathPartial, anchor (-211.4, 0.2, 109.1), path stops at (-214.2, 0.2, 106.7), 3.7 m short; there: Ground/Street_6@0.15
+(4 failing)
+--- diner_door at (-42.00, 12.62, 6.50), forward (0.00, 0.00, -1.00): navmesh through the doorway, outside to in
+   2.00 m: nav y 12.60  Ground/Street_13@12.51
+   1.75 m: nav y 12.60  Ground/Street_13@12.52
+   1.50 m: nav y 12.60  Ground/Street_13@12.53
+   1.25 m: nav y 12.60  Ground/Street_13@12.54
+   1.00 m: nav y 12.61  Ground/Street_13@12.55
+   0.75 m: nav y 12.61  Ground/Street_13@12.56
+   0.50 m: nav y 12.62  Ground/Street_13@12.57
+   0.25 m: nav y 12.63  Ground/Street_13@12.58
+   0.00 m: nav y 12.64  Hubs/Place_diner@15.18 Ground/Street_13@12.59
+  -0.25 m: nav y 12.64  Hubs/Place_diner@15.29 Ground/Street_13@12.60
+  -0.50 m: nav y 12.65  Hubs/Place_diner@15.39 Ground/Street_13@12.60
+  -0.75 m: nav y 12.67  Hubs/Place_diner@15.50 Ground/Street_13@12.61
+  -1.00 m: nav y 12.67  Hubs/Place_diner@15.60 Ground/Street_13@12.62
+  -1.25 m: nav y 12.67  Hubs/Place_diner@12.62
+  -1.50 m: nav y 12.67  Hubs/Place_diner@12.62
+  -1.75 m: nav y 12.67  Hubs/Place_diner@12.62
+  -2.00 m: nav y 12.67  Hubs/Place_diner@12.62
+  -2.25 m: nav y 12.67  Hubs/Place_diner@12.62
+  -2.50 m: nav y 12.67  Hubs/Place_diner@12.62
+  -2.75 m: nav y 12.67  Hubs/Place_diner@12.62
+  -3.00 m: nav y 12.67  Hubs/Place_diner@12.62
+--- laundromat_door at (-15.50, 12.79, 6.50), forward (0.00, 0.00, -1.00): navmesh through the doorway, outside to in
+   2.00 m: nav y 12.73  Ground/Street_13@12.67
+   1.75 m: nav y 12.73  Ground/Street_13@12.68
+   1.50 m: nav y 12.72  Ground/Street_13@12.69
+   1.25 m: nav y 12.74  Ground/Street_13@12.70
+   1.00 m: nav y 12.75  Ground/Street_13@12.71
+   0.75 m: nav y 12.75  Ground/Street_13@12.72
+   0.50 m: nav y 12.76  Ground/Street_13@12.73
+   0.25 m: nav y 12.78  Ground/Street_13@12.74
+   0.00 m: nav y 12.79  Ground/Street_13@12.75
+  -0.25 m: nav y 12.82  Ground/Street_13@12.76
+  -0.50 m: nav y 12.83  Ground/Street_13@12.77
+  -0.75 m: nav y 12.83  Hubs/Place_laundromat@12.82 Ground/Street_13@12.78
+  -1.00 m: nav y 12.83  Hubs/Place_laundromat@15.21 Ground/Street_13@12.79
+  -1.25 m: nav y 12.83  Hubs/Place_laundromat@12.79
+  -1.50 m: nav y 12.83  Hubs/Place_laundromat@12.79
+  -1.75 m: nav y 12.83  Hubs/Place_laundromat@12.79
+  -2.00 m: nav y 12.83  Hubs/Place_laundromat@12.79
+  -2.25 m: nav y 12.83  Hubs/Place_laundromat@12.79
+  -2.50 m: nav y 12.83  Hubs/Place_laundromat@12.79
+  -2.75 m: nav y 12.83  Hubs/Place_laundromat@12.79
+  -3.00 m: nav y 12.83  Hubs/Place_laundromat@12.79
+--- bar_door at (-197.00, 0.18, 5.50), forward (0.00, 0.00, -1.00): navmesh through the doorway, outside to in
+   2.00 m: nav y 0.09   Ground/Street_6@0.04
+   1.75 m: nav y 0.17   Ground/Street_6@0.04
+   1.50 m: nav y 0.27   Ground/Street_6@0.19
+   1.25 m: nav y 0.29   Ground/Street_6@0.19
+   1.00 m: nav y 0.27   Ground/Street_6@0.19
+   0.75 m: nav y 0.25   Ground/Street_6@0.19
+   0.50 m: nav y 0.25   Ground/Street_6@0.19
+   0.25 m: nav y 0.25   Ground/Street_6@0.19
+   0.00 m: nav y 0.25   Ground/Street_6@0.19
+  -0.25 m: nav y 0.25   Ground/Street_6@0.19
+  -0.50 m: nav y 0.25   Ground/Street_6@0.19
+  -0.75 m: nav y 0.25   Hubs/Place_bar@0.21 Ground/Street_6@0.18
+  -1.00 m: nav y 0.25   Hubs/Place_bar@2.60 Ground/Street_6@0.18
+  -1.25 m: nav y 0.25   Hubs/Place_bar@0.19
+  -1.50 m: nav y 0.25   Hubs/Place_bar@0.19
+  -1.75 m: nav y 0.25   Hubs/Place_bar@0.19
+  -2.00 m: nav y 0.25   Hubs/Place_bar@0.19
+  -2.25 m: nav y 0.25   Hubs/Place_bar@0.19
+  -2.50 m: nav y 0.25   Hubs/Place_bar@0.19
+  -2.75 m: nav y 0.25   Hubs/Place_bar@0.19
+  -3.00 m: nav y 0.25   Hubs/Place_bar@0.19
 
-Traced with a throwaway probe (not committed) that built the town, then walked every anchor from a point on the Mill
-Street sidewalk outside the diner (-42, 5) instead. From there everything outdoors is reached: the park and its gate,
-court, bench and bandstand, the cemetery and its memorial, the rail yard and gate, the mill gate, Dale's garage door,
-every street end. What still fails is the inside of buildings, each path stopping on the sidewalk or street just outside
-the door, and the back lot:
-
-diner_inside: PathPartial, anchor (-42.0, 12.6, 9.1), path stops at (-42.0, 12.7, 7.0), 2.1 m short; under it: Town/Hubs/Place_diner (y 15.39), navmesh
-diner: PathPartial, anchor (-35.6, 12.6, 15.5), path stops at (-35.6, 12.7, 6.8), 8.6 m short; under it: Town/Hubs/Place_diner (y 15.32), navmesh
-diner_kitchen: PathPartial, anchor (-35.6, 12.6, 15.5), path stops at (-35.6, 12.7, 6.8), 8.6 m short; under it: Town/Hubs/Place_diner (y 15.32), navmesh
-diner_counter: PathPartial, anchor (-41.2, 12.6, 11.2), path stops at (-41.2, 12.7, 7.0), 4.2 m short; under it: Town/Hubs/Place_diner (y 15.39), navmesh
-diner_behind_counter: PathPartial, anchor (-41.2, 12.6, 13.5), path stops at (-41.2, 12.7, 7.0), 6.7 m short; under it: Town/Hubs/Place_diner (y 15.39), navmesh
-laundromat_inside: PathPartial, anchor (-15.5, 12.8, 9.1), path stops at (-15.5, 12.8, 6.8), 2.2 m short; under it: Town/Ground/Street_13 (y 12.76), navmesh
-laundromat: PathPartial, anchor (-15.0, 12.8, 10.7), path stops at (-15.0, 12.8, 6.8), 3.8 m short; under it: Town/Ground/Street_13 (y 12.76), navmesh
-laundromat_machines: PathPartial, anchor (-9.8, 12.8, 14.3), path stops at (-3.8, 13.2, 14.2), 5.9 m short; under it: Town/Ground/Street_13 (y 13.16), navmesh
-laundromat_table: PathPartial, anchor (-12.6, 12.8, 12.6), path stops at (-11.0, 12.8, 7.0), 5.8 m short; under it: Town/Ground/Street_13 (y 12.77), navmesh
-laundromat_chairs: PathPartial, anchor (-18.4, 12.8, 11.9), path stops at (-18.4, 12.8, 6.8), 5.1 m short; under it: Town/Ground/Street_13 (y 12.76), navmesh
-hardware_inside: PathPartial, anchor (41.1, 12.8, 9.1), path stops at (41.1, 12.8, 6.8), 2.2 m short; under it: Town/Hubs/Place_hardware (y 15.48), navmesh
-hardware: PathPartial, anchor (36.1, 12.8, 10.9), path stops at (36.1, 12.8, 6.8), 4.0 m short; under it: Town/Hubs/Place_hardware (y 15.48), navmesh
-hardware_counter: PathPartial, anchor (38.3, 12.8, 10.9), path stops at (38.3, 12.8, 6.8), 4.0 m short; under it: Town/Hubs/Place_hardware (y 15.48), navmesh
-hardware_back: PathPartial, anchor (39.6, 12.8, 17.9), path stops at (39.6, 12.8, 6.8), 11.0 m short; under it: Town/Hubs/Place_hardware (y 15.48), navmesh
-annex_inside: PathPartial, anchor (-30.0, 11.9, -9.1), path stops at (-30.0, 12.0, -6.8), 2.2 m short; under it: Town/Ground/Street_12 (y 11.97), navmesh
-clinic: PathPartial, anchor (-25.2, 11.9, -17.3), path stops at (-25.2, 12.0, -6.8), 10.4 m short; under it: Town/Ground/Street_12 (y 11.97), navmesh
-clinic_patient: PathPartial, anchor (-22.9, 11.9, -17.1), path stops at (-22.9, 12.0, -6.8), 10.2 m short; under it: Town/Ground/Street_12 (y 11.97), navmesh
-clinic_door: PathPartial, anchor (-22.0, 11.9, -10.2), path stops at (-22.0, 12.0, -6.8), 3.3 m short; under it: Town/Ground/Street_12 (y 11.97), navmesh
-annex: PathPartial, anchor (-32.0, 11.9, -13.2), path stops at (-32.0, 12.0, -6.8), 6.3 m short; under it: Town/Ground/Street_12 (y 11.97), navmesh
-annex_counter: PathPartial, anchor (-32.0, 11.9, -11.0), path stops at (-32.0, 12.0, -6.8), 4.1 m short; under it: Town/Ground/Street_12 (y 11.97), navmesh
-annex_waiting: PathPartial, anchor (-33.6, 11.9, -9.1), path stops at (-33.6, 12.0, -6.8), 2.3 m short; under it: Town/Ground/Street_12 (y 11.96), navmesh
-bar_inside: PathPartial, anchor (-197.0, 0.2, 8.1), path stops at (-197.0, 0.3, 5.8), 2.2 m short; under it: Town/Ground/Street_6 (y 0.19), navmesh
-bar: PathPartial, anchor (-190.5, 0.2, 12.5), path stops at (-190.5, 0.3, 5.9), 6.1 m short; under it: Town/Ground/Street_6 (y 0.25), navmesh
-bar_counter: PathPartial, anchor (-193.1, 0.2, 12.5), path stops at (-192.9, 0.3, 5.9), 6.6 m short; under it: Town/Ground/Street_6 (y 0.21), navmesh
-bar_stool: PathPartial, anchor (-193.0, 0.2, 15.3), path stops at (-192.9, 0.3, 5.9), 9.4 m short; under it: Town/Ground/Street_6 (y 0.21), navmesh
-bar_pool: PathPartial, anchor (-199.5, 0.2, 15.3), path stops at (-199.5, 0.3, 5.8), 9.4 m short; under it: Town/Ground/Street_6 (y 0.18), navmesh
-bar_booth: PathPartial, anchor (-194.1, 0.2, 8.7), path stops at (-193.8, 0.3, 5.8), 2.8 m short; under it: Town/Ground/Street_6 (y 0.21), navmesh
-dales_garage_inside: PathPartial, anchor (-212.6, 0.2, 113.4), path stops at (-214.7, 0.2, 113.2), 2.1 m short; under it: Town/Ground/Street_6 (y 0.15), navmesh
-dales_garage_office: PathPartial, anchor (-211.6, 0.2, 121.9), path stops at (-215.4, 0.2, 121.4), 3.9 m short; under it: Town/Ground/Street_6 (y 0.15), navmesh
-dales_garage: PathPartial, anchor (-205.7, 0.2, 107.3), path stops at (-214.2, 0.2, 106.6), 8.5 m short; under it: Town/Ground/Street_6 (y 0.15), navmesh
-dales_garage_bay: PathPartial, anchor (-211.4, 0.2, 109.1), path stops at (-214.2, 0.2, 106.7), 3.7 m short; under it: Town/Ground/Street_6 (y 0.15), navmesh
-warehouse_inside: PathPartial, anchor (-211.8, 0.2, -70.8), path stops at (-213.9, 0.2, -70.5), 2.1 m short; under it: Town/Ground/Street_5 (y 0.15), navmesh
-warehouse: PathPartial, anchor (-209.3, 0.2, -69.5), path stops at (-213.8, 0.2, -69.8), 4.5 m short; under it: Town/Ground/Street_5 (y 0.15), navmesh
-breakroom_table: PathPartial, anchor (-209.7, 0.2, -72.7), path stops at (-214.1, 0.2, -72.1), 4.5 m short; under it: Town/Ground/Street_5 (y 0.15), navmesh
-breakroom_counter: PathPartial, anchor (-208.0, 0.2, -70.8), path stops at (-213.9, 0.2, -70.0), 5.9 m short; under it: Town/Ground/Street_5 (y 0.15), navmesh
-bodega_inside: PathPartial, anchor (-89.1, 6.4, -127.6), path stops at (-89.2, 6.4, -125.5), 2.1 m short; under it: Town/Hubs/Place_bodega (y 9.12), navmesh
-bodega: PathPartial, anchor (-91.9, 6.4, -127.6), path stops at (-91.9, 6.4, -124.5), 3.1 m short; under it: Town/Ground/Street_12 (y 6.39), navmesh
-bodega_counter: PathPartial, anchor (-91.9, 6.4, -129.7), path stops at (-89.5, 6.4, -125.5), 4.8 m short; under it: Town/Hubs/Place_bodega (y 9.12), navmesh
-bodega_coolers: PathPartial, anchor (-90.0, 6.4, -134.1), path stops at (-98.5, 6.2, -134.0), 8.5 m short; under it: Town/Ground/Street_11 (y 6.18), navmesh
-back_lot: PathPartial, anchor (-93.5, 12.7, 26.3), path stops at (-98.5, 12.8, 26.3), 5.0 m short; under it: Town/Ground/Street_13 (y 12.69), navmesh
-
-Under the diner's doorway, sampled every 0.25 m along x = -42 (and the same at the laundromat, x = -15.5):
-  z 8.00 and in:  navmesh (the diner's floor, y 12.67)
-  z 7.75 - 7.50:  no navmesh; colliders there are the roof overhang, Street_13 (sidewalk, y 12.62) and Land_16 (y 12.59)
-  z 7.25 and out: navmesh (the sidewalk)
-Land_ is the lots' ground, built under the Lots container, which is marked Not Walkable. With the building's front now on
-its footprint's front edge (z 7.5), a strip of that ground lies right under every threshold, and the navmesh is cut
-between the room and the sidewalk. A horizontal ray out through the doorway at waist height hits nothing: the opening
-itself is clear.
+--- dales_garage_door at (-215.15, 0.15, 113.19), forward (-1.00, 0.00, -0.08): navmesh through the doorway, outside to in
+   2.00 m: nav y 0.15   Ground/Street_6@0.00
+   1.75 m: nav y 0.15   Ground/Street_6@0.00
+   1.50 m: nav y 0.16   Ground/Street_6@0.00
+   1.25 m: nav y 0.16   Ground/Street_6@0.00
+   1.00 m: nav y 0.17   Ground/Street_6@0.00
+   0.75 m: nav y 0.17   Ground/Street_6@0.00
+   0.50 m: nav y 0.19   Ground/Street_6@0.00
+   0.25 m: nav y 0.20   Ground/Street_6@0.15
+   0.00 m: nav y 0.21   Ground/Street_6@0.15
+  -0.25 m: nav y 0.22   Ground/Street_6@0.15
+  -0.50 m: nav y 0.24   Ground/Street_6@0.15
+  -0.75 m: nav y 0.25   Hubs/Place_dales_garage@0.18 Ground/Street_6@0.15
+  -1.00 m: nav y 0.22   Hubs/Place_dales_garage@2.57 Ground/Street_6@0.15
+  -1.25 m: nav y 0.20   Hubs/Place_dales_garage@0.15
+  -1.50 m: nav y 0.17   Hubs/Place_dales_garage@0.15
+  -1.75 m: nav y 0.17   Hubs/Place_dales_garage@0.15
+  -2.00 m: nav y 0.17   Hubs/Place_dales_garage@0.15
+  -2.25 m: nav y 0.17   Hubs/Place_dales_garage@0.15
+  -2.50 m: nav y 0.17   Hubs/Place_dales_garage@0.15
+  -2.75 m: nav y 0.17   Hubs/Place_dales_garage@0.15
+  -3.00 m: nav y 0.17   Hubs/Place_dales_garage@0.15
+--- diner_door at (-42.00, 12.62, 6.50), forward (0.00, 0.00, -1.00): navmesh through the doorway, outside to in
