@@ -310,12 +310,12 @@ namespace NovemberForever.Town
         }
 
         /// <summary>A troffer: a recessed fluorescent panel in a tile ceiling, lit or dead.</summary>
-        static void Troffer(Room r, float x, float z, float y, bool lit, bool alongX = false)
+        static void Troffer(Room r, float x, float z, float y, bool lit, bool alongX = false, bool pool = false)
         {
             float hx = alongX ? 0.6f : 0.3f, hz = alongX ? 0.3f : 0.6f;
             r.Box("metal", x - hx - 0.03f, y - 0.03f, z - hz - 0.03f, x + hx + 0.03f, y + 0.005f, z + hz + 0.03f);
             r.Box(lit ? "light" : "plain_dark", x - hx, y - 0.035f, z - hz, x + hx, y - 0.025f, z + hz);
-            if (lit) r.Light("ceiling", x, y - 0.1f, z);
+            if (lit) r.Light(pool ? "pendant" : "ceiling", x, y - 0.1f, z);
         }
 
         /// <summary>
@@ -377,7 +377,7 @@ namespace NovemberForever.Town
             // plywood blank where one dryer was taken out and never replaced, and the stud wall above up to the plaster.
             var dryers = new List<float>();
             float dw = 0.92f;
-            for (float x = r.X0 + 0.9f + dw * 0.5f; x + dw * 0.5f < laundX1 - 0.95f; x += dw)     // none behind the vending machine
+            for (float x = r.X0 + 0.9f + dw * 0.5f; x + dw * 0.5f < laundX1 - 0.05f; x += dw)
                 if (Mathf.Abs(x - bx) > 0.7f + dw * 0.5f) dryers.Add(x);
             // The blank is the one just left of the doorway, so dryers stand on both sides of it.
             int blank = dryers.Count - 1;
@@ -487,7 +487,9 @@ namespace NovemberForever.Town
             float[] tz = { zBulk + 1.5f, r.Z1 - 2.2f };
             for (int i = 0; i < 3; i++)
                 for (int j = 0; j < 2; j++)
-                    Troffer(r, Mathf.Round(tx[i] / 0.6f) * 0.6f + 0.3f, tz[j], drop, !(i == 2 && j == 0) && !(i == 0 && j == 1));
+                    // The two back corners are dead, so the light pools down the middle and the far corners by
+                    // the dryers go grey; each lit panel throws its own pool rather than one even wash.
+                    Troffer(r, Mathf.Round(tx[i] / 0.6f) * 0.6f + 0.3f, tz[j], drop, !(j == 0 && i != 1), false, true);
             // A conduit run across the tiles to the sign, added later than the ceiling.
             r.Box("metal_dark", r.MidX - 0.02f, drop - 0.04f, r.Z1 - 0.6f, laundX1, drop - 0.01f, r.Z1 - 0.57f);
 
@@ -508,8 +510,8 @@ namespace NovemberForever.Town
             r.Box("concrete", ix0, 0, iz0, ix1, 0.1f, iz1);
             float cm = (ix0 + ix1) * 0.5f;
             // The chase stops at the washers' lids, so the room reads over it; the supply comes up from under the floor.
-            r.Box("metal_dark", cm - 0.15f, 0.1f, iz0 + 0.05f, cm + 0.15f, 1.12f, iz1 - 0.05f);
-            r.Box("metal", cm - 0.17f, 1.12f, iz0 + 0.03f, cm + 0.17f, 1.15f, iz1 - 0.03f);
+            r.Box("metal", cm - 0.15f, 0.1f, iz0 + 0.3f, cm + 0.15f, 0.98f, iz1 - 0.3f);
+            r.Box("metal_dark", cm - 0.17f, 0.98f, iz0 + 0.28f, cm + 0.17f, 1.0f, iz1 - 0.28f);
             for (float z = iz0 + 0.42f; z < iz1 - 0.3f; z += 0.82f)
             {
                 r.Prop("washer", ix0 + 0.4f, z, 270, 0.1f);
@@ -557,7 +559,12 @@ namespace NovemberForever.Town
             // Chairs and vending along the stair's wall; the change machine set into it by the front.
             float cz = (fz0 + fz1) * 0.5f;
             r.Prop("waiting_chairs", laundX1 - 0.31f, cz, 270);
-            r.Prop("vending", laundX1 - 0.45f, zBulk + 0.6f, 270);
+            // The soap machine on the wall by the chairs: coin slot, six pull knobs, a window of little boxes.
+            float sv = cz - 1.3f;
+            r.Box("metal_green", laundX1 - 0.25f, 1.0f, sv - 0.3f, laundX1, 1.85f, sv + 0.3f);
+            r.PanelSide("plain_dark", laundX1 - 0.255f, sv - 0.24f, sv + 0.24f, 1.45f, 1.78f, false);
+            for (int k = 0; k < 6; k++) r.Box("metal", laundX1 - 0.3f, 1.25f, sv - 0.22f + k * 0.08f, laundX1 - 0.25f, 1.3f, sv - 0.18f + k * 0.08f);
+            r.Box("metal_dark", laundX1 - 0.28f, 1.05f, sv - 0.25f, laundX1 - 0.25f, 1.15f, sv + 0.25f);
             r.Box("metal", laundX1 - 0.3f, 0.9f, r.Z1 - 2.2f, laundX1, 1.6f, r.Z1 - 1.75f);
             r.Box("metal_dark", laundX1 - 0.31f, 1.2f, r.Z1 - 2.1f, laundX1 - 0.3f, 1.45f, r.Z1 - 1.85f);
             r.PanelSide("poster_notice", laundX1 - 0.01f, cz - 0.7f, cz + 0.7f, 1.25f, 2.2f, false);
@@ -573,7 +580,7 @@ namespace NovemberForever.Town
             r.Anchor(p.Id, ix1 + 0.6f, (iz0 + iz1) * 0.5f, 270);
             r.Anchor(p.Id + "_machines", r.X0 + 1.55f, (wz0 + r.Z1 - 2.5f) * 0.5f, 0);       // in the washer aisle, looking down it to the street
             r.Anchor(p.Id + "_table", fx0 - 0.7f, cz + 0.5f, 90);
-            r.Anchor(p.Id + "_chairs", (fx1 + laundX1 - 0.6f) * 0.5f, cz, 0);       // in front of the chairs, looking down the room to the street
+            r.Anchor(p.Id + "_chairs", (fx1 + laundX1 - 0.6f) * 0.5f, cz, 270);     // at the chairs, looking out across the table to the machines
         }
 
         // ---- Kessler's Hardware ----

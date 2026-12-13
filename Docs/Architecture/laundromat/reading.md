@@ -8,7 +8,7 @@ The two-storey "taxpayer" block found on every small-town main street: a ground 
 
 - dryers built into a stud **bulkhead** across the back wall, loaded from the shop and serviced from a **corridor behind** (lint traps, gas and ducts), with the ducts run out through the back wall;
 - washers in a row on one wall and an **island** of washers back to back on a low curb, with the supply and drain pipes in a **chase** between them;
-- a **folding table**, a row of chairs, a change machine, a soap vending machine, a pay phone;
+- a **folding table**, a row of chairs, a change machine, a soap machine on the wall, a pay phone;
 - a **suspended tile ceiling** under the old plaster, to hide the new wiring and pipes, with fluorescent troffers in it.
 
 That is what is built here.
@@ -61,7 +61,7 @@ Door, then straight down the aisle between the washer island and the folding cou
 ## Light
 
 - **Daylight**: the two front windows, and the corridor's one back window.
-- **Troffers**: six in the tile ceiling, two of them dead (one at the back by the vending machine, one at the front by the payphone). Four lit.
+- **Troffers**: six in the tile ceiling, the two in the back corners by the dryers dead. Four lit, each throwing its own pool down the middle of the room.
 - **Mood**: `laundromat` in `daylight.json`: cool white, tired tubes, a low fill so the corners under the dead troffers stay dim and the windows tell noon from night.
 - **Corridor**: one bare bulb on a flex, left of the doorway.
 
