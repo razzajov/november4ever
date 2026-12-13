@@ -101,7 +101,7 @@ namespace NovemberForever.Town
                 for (int i = 0; i < spots; i++)
                 {
                     float side = k.Chance(0.5f) ? -1 : 1, z0 = k.F(zb + 0.4f, zf - 2.2f), y0 = k.F(fl + 0.2f, h - 1.6f);
-                    float x = side * (hw + 0.014f);
+                    float x = side * (hw + 0.003f);       // proud of the wall, under the bands and windows
                     var pa = new Vector3(x, y0, z0); var pb = new Vector3(x, y0 + k.F(0.6f, 1.3f), z0 + k.F(0.9f, 2.0f));
                     mb.Box(OtherSiding(wall, k), Vector3.Min(pa, pb) - new Vector3(0.006f, 0, 0), Vector3.Max(pa, pb) + new Vector3(0.006f, 0, 0));
                 }
@@ -142,7 +142,7 @@ namespace NovemberForever.Town
             if (!sideGable && rise > 2.2f) Window(mb, k, k.F(-0.15f, 0.15f), h + 0.25f, h + Mathf.Min(1.2f, rise * 0.4f), k.F(0.55f, 0.8f), zf, brick, trim, false);
             // The front door, its frame and a light.
             float dw = 0.92f;
-            mb.PanelFront("door_house_" + (1 + Pick(door, p.Width, p.Depth, 2)), door - dw * 0.5f, door + dw * 0.5f, fl, fl + 2.08f, zf + 0.012f);
+            mb.PanelFront("door_house_" + (1 + Pick(door, p.Width, p.Depth, 2)), door - dw * 0.5f, door + dw * 0.5f, fl, fl + 2.08f, zf + 0.025f);
             mb.Box(trim, new Vector3(door - dw * 0.5f - 0.1f, fl, zf), new Vector3(door - dw * 0.5f, fl + 2.18f, zf + 0.04f));
             mb.Box(trim, new Vector3(door + dw * 0.5f, fl, zf), new Vector3(door + dw * 0.5f + 0.1f, fl + 2.18f, zf + 0.04f));
             mb.Box(trim, new Vector3(door - dw * 0.5f - 0.12f, fl + 2.08f, zf), new Vector3(door + dw * 0.5f + 0.12f, fl + 2.2f, zf + 0.05f));
@@ -210,7 +210,7 @@ namespace NovemberForever.Town
         /// <summary>New siding over the old between two heights, front and both sides, standing just proud of it.</summary>
         static void WrapBand(MeshBuilder mb, string mat, float hw, float zf, float zb, float y0, float y1)
         {
-            mb.Box(mat, new Vector3(-hw - 0.012f, y0, zb - 0.012f), new Vector3(hw + 0.012f, y1, zf + 0.012f));
+            mb.Box(mat, new Vector3(-hw - 0.006f, y0, zb - 0.006f), new Vector3(hw + 0.006f, y1, zf + 0.006f));   // under the doors and windows, which sit at 12 mm
         }
 
         static void Window(MeshBuilder mb, Look k, float cx, float sill, float top, float w, float z, bool brick, string trim, bool wear)

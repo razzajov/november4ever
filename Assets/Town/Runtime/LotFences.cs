@@ -233,12 +233,16 @@ namespace NovemberForever.Town
             {
                 float rad = clipped ? F(r, 0.27f, 0.33f) : F(r, 0.22f, 0.38f);
                 if (!clipped && Chance(r, (1f - keep) * 0.2f)) { u += rad * 1.8f; continue; }      // a gap where one died
-                float top = h * (clipped ? F(r, 0.94f, 1.02f) : F(r, 0.65f, 1.25f));
+                float top = h * (clipped ? F(r, 0.86f, 1.0f) : F(r, 0.6f, 1.15f));
                 string leaf = Chance(r, clipped ? 0.06f : 0.22f) ? "hedge_brown" : "hedge";
                 var c = a + dir * u + side * F(r, -0.1f, 0.1f);
-                // A clump: stems at the foot, leaf from the knee up, thinning to a ragged top.
-                mb.Prism(leaf, c + Vector3.up * 0.3f, rad * 0.75f, (top - 0.3f) * 0.55f, 7, rad);
-                mb.Prism(leaf, c + Vector3.up * (0.3f + (top - 0.3f) * 0.55f), rad, (top - 0.3f) * 0.45f, 7, rad * (clipped ? 0.8f : F(r, 0.3f, 0.6f)));
+                // A clump: bare stems at the foot, a body of leaf, and a domed crown that leans a little off true,
+                // so the top line of the row is lumpy even where it has been clipped.
+                float body = top - 0.25f;
+                var lean = (dir * F(r, -0.08f, 0.08f) + side * F(r, -0.06f, 0.06f));
+                mb.Prism(leaf, c + Vector3.up * 0.25f, rad * 0.7f, body * 0.45f, 7, rad);
+                mb.Prism(leaf, c + Vector3.up * (0.25f + body * 0.45f) + lean * 0.5f, rad, body * 0.3f, 7, rad * F(r, 0.9f, 1.0f));
+                mb.Prism(leaf, c + Vector3.up * (0.25f + body * 0.75f) + lean, rad * 0.95f, body * 0.25f, 7, rad * F(r, 0.3f, 0.5f));
                 for (int k = 0; k < 2; k++)
                 {
                     var s = c + new Vector3(F(r, -0.18f, 0.18f), 0, F(r, -0.18f, 0.18f));

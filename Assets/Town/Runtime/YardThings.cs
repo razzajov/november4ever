@@ -688,13 +688,18 @@ namespace NovemberForever.Town
 
         static void Hoarding(MeshBuilder mb, System.Random r, float hd)
         {
+            // Put up after the fire and never taken down: the sheets gone grey, one replaced, the feet rotting.
             for (float z = -hd; z < hd - 0.05f; z += 1.22f)
             {
-                float z1 = Mathf.Min(hd, z + 1.2f), top = 2.4f - F(r, 0f, 0.06f), lean = F(r, -0.06f, 0.06f);
-                mb.QuadFacing("plywood", V(0.02f, 0.05f, z), V(0.02f, 0.05f, z1), V(0.02f + lean, top, z1), V(0.02f + lean, top, z), Vector3.right);
-                mb.QuadFacing("plywood", V(-0.02f, 0.05f, z), V(-0.02f, 0.05f, z1), V(-0.02f + lean, top, z1), V(-0.02f + lean, top, z), Vector3.left);
+                float z1 = Mathf.Min(hd, z + 1.2f), top = 2.4f - F(r, 0f, 0.12f), lean = F(r, -0.08f, 0.08f);
+                string sheet = Chance(r, 0.15f) ? "plywood" : Chance(r, 0.5f) ? "plywood_old" : "plywood_grey";
+                mb.QuadFacing(sheet, V(0.02f, 0.05f, z), V(0.02f, 0.05f, z1), V(0.02f + lean, top, z1), V(0.02f + lean, top, z), Vector3.right);
+                mb.QuadFacing(sheet, V(-0.02f, 0.05f, z), V(-0.02f, 0.05f, z1), V(-0.02f + lean, top, z1), V(-0.02f + lean, top, z), Vector3.left);
+                float rot = F(r, 0.15f, 0.4f);
+                mb.QuadFacing("dirt", V(0.025f, 0.05f, z), V(0.025f, 0.05f, z1), V(0.025f + lean * rot / top, rot, z1), V(0.025f + lean * rot / top, rot * 0.7f, z), Vector3.right);
+                mb.QuadFacing("dirt", V(-0.025f, 0.05f, z), V(-0.025f, 0.05f, z1), V(-0.025f + lean * rot / top, rot, z1), V(-0.025f + lean * rot / top, rot * 0.7f, z), Vector3.left);
                 mb.Beam("wood_grey", V(-0.07f, -0.3f, z), V(-0.07f + lean, top, z), 0.09f);
-                if (Chance(r, 0.5f)) mb.PanelSide(Pick(r, "sign_white", "sign_red", "sheet_blue", "sign_orange"), 0.035f, z + 0.15f, z + 0.95f, F(r, 0.9f, 1.2f), F(r, 1.7f, 2.1f), true);
+                if (Chance(r, 0.5f)) mb.PanelSide(Pick(r, "sign_white", "sign_red", "sheet_blue", "sign_orange"), 0.04f + Mathf.Max(0f, lean) * 0.9f, z + 0.15f, z + 0.95f, F(r, 0.9f, 1.2f), F(r, 1.7f, 2.1f), true);
             }
         }
 

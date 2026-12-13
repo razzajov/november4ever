@@ -37,7 +37,7 @@ namespace NovemberForever.Town
         {
             float dw = 0.92f, hw = p.Width * 0.5f;
             door = Mathf.Clamp(door, -hw + 0.7f, hw - 0.7f);
-            mb.PanelFront("door_house_" + (1 + Pick(door, p.Depth, p.Width, 2)), door - dw * 0.5f, door + dw * 0.5f, fl, fl + 2.08f, zf + 0.012f);
+            mb.PanelFront("door_house_" + (1 + Pick(door, p.Depth, p.Width, 2)), door - dw * 0.5f, door + dw * 0.5f, fl, fl + 2.08f, zf + 0.025f);
             mb.Box(trim, new Vector3(door - dw * 0.5f - 0.1f, fl, zf), new Vector3(door - dw * 0.5f, fl + 2.18f, zf + 0.04f));
             mb.Box(trim, new Vector3(door + dw * 0.5f, fl, zf), new Vector3(door + dw * 0.5f + 0.1f, fl + 2.18f, zf + 0.04f));
             mb.Box(trim, new Vector3(door - dw * 0.5f - 0.12f, fl + 2.08f, zf), new Vector3(door + dw * 0.5f + 0.12f, fl + 2.2f, zf + 0.05f));
@@ -193,9 +193,26 @@ namespace NovemberForever.Town
                         }
                         break;
                     case "storm_door":
-                        // The storm door hanging off its bottom hinge.
-                        mb.QuadFacing("trim", new Vector3(door + 0.46f, fl + 0.05f, zf + 0.06f), new Vector3(door + 0.46f + 0.6f, fl + 0.02f, zf + 0.6f), new Vector3(door + 0.46f + 0.55f, fl + 2.0f, zf + 0.62f), new Vector3(door + 0.46f, fl + 2.05f, zf + 0.06f), new Vector3(-0.7f, 0, 0.7f));
+                    {
+                        // The aluminium storm door standing open on its closer: a frame, a glass top and a kick panel,
+                        // drawn from both sides so it reads from any angle.
+                        var hinge = new Vector3(door + 0.47f, fl + 0.02f, zf + 0.05f);
+                        var u = new Vector3(Mathf.Cos(0.95f), 0, Mathf.Sin(0.95f)) * 0.86f;
+                        var nrm = new Vector3(-u.z, 0, u.x).normalized;
+                        void Sheet(string m, float a0, float a1, float y0, float y1)
+                        {
+                            Vector3 p0 = hinge + u * a0 + Vector3.up * y0, p1 = hinge + u * a1 + Vector3.up * y0, p2 = hinge + u * a1 + Vector3.up * y1, p3 = hinge + u * a0 + Vector3.up * y1;
+                            mb.QuadFacing(m, p0, p1, p2, p3, nrm);
+                            mb.QuadFacing(m, p3 + nrm * 0.02f, p2 + nrm * 0.02f, p1 + nrm * 0.02f, p0 + nrm * 0.02f, -nrm);
+                        }
+                        Sheet("metal", 0f, 0.07f, 0f, 2.04f);
+                        Sheet("metal", 0.93f, 1f, 0f, 2.04f);
+                        Sheet("metal", 0f, 1f, 1.97f, 2.04f);
+                        Sheet("metal", 0f, 1f, 0f, 0.75f);
+                        Sheet("metal", 0f, 1f, 0.95f, 1.03f);
+                        Sheet("glass", 0.07f, 0.93f, 1.03f, 1.97f);
                         break;
+                    }
                     case "cooler":
                         mb.Box("plastic_red", at + new Vector3(-0.35f, 0, 0.3f), at + new Vector3(0.35f, 0.4f, 0.75f));
                         mb.Box("plastic_white", at + new Vector3(-0.36f, 0.4f, 0.29f), at + new Vector3(0.36f, 0.45f, 0.76f));

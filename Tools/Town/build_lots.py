@@ -37,7 +37,7 @@ GROUND = {
 ALSO_THING = {"vegetable_garden", "flower_bed", "rose_bed"}
 # Not drawn as a yard thing: they are part of the house (see wings) or of the fence.
 PART_OF_HOUSE = {"porch", "rear_addition", "back_steps", "alley_house", "outside_stair"}
-FENCE_HEIGHT = {"board": 1.8, "broken_board": 1.7, "chain_link": 1.5, "chain_link_wire": 2.1, "picket": 0.95, "hedge": 1.25, "iron": 1.2,
+FENCE_HEIGHT = {"board": 1.8, "broken_board": 1.7, "chain_link": 1.5, "chain_link_wire": 2.1, "picket": 0.95, "hedge": 1.1, "iron": 1.2,
                 "stone_wall": 0.9, "brick_wall": 2.0}
 FENCE_RANK = ["stone_wall", "brick_wall", "iron", "board", "chain_link_wire", "chain_link", "broken_board", "hedge", "picket"]
 LOW_IN_FRONT = {"picket": 0.95, "hedge": 0.85, "iron": 1.2, "stone_wall": 0.9, "chain_link": 1.1}
@@ -301,26 +301,58 @@ def terrace(o, l, lp, main, street, hand, rng):
         return None                                  # the house stands at the sidewalk: no yard to level
     kind = hand.get("walk", "concrete")
     doors = main["doors"] or [0.0]
-    walks = []
-    if kind == "shared" and len(doors) > 1:
-        doors, kind = [sum(doors) / len(doors)], "concrete"
-    for i, dx in enumerate(doors):
-        if kind == "diagonal" and i > 0:
-            continue
-        a = world(dx, 0.1, fx, fz, yaw)
-        aim = world(dx + (rng.choice([-1, 1]) * 2.2 if kind == "diagonal" else 0.0), 30, fx, fz, yaw)
-        ray = LineString([a, aim]).intersection(front_u)
+    reach = max(0.0, width / 2 - 1.2)
+    doors = [max(-reach, min(reach, d)) for d in doors]   # where the house will really put them
+    wk = {"broken": "broken", "worn": "worn", "gravel": "gravel", "stones": "stones"}.get(kind, "concrete")
+    wide = 0.8 if wk in ("stones", "worn") else 1.0
+
+    def to_street(lx, lz):
+        a = world(lx, lz, fx, fz, yaw)
+        ray = LineString([a, world(lx, 30, fx, fz, yaw)]).intersection(front_u)
         if ray.is_empty:
             ray = nearest_points(front_u, Point(a))[0]
         bp = ray if ray.geom_type == "Point" else nearest_points(ray, Point(a))[0]
-        b = (bp.x, bp.y)
-        if math.hypot(b[0] - a[0], b[1] - a[1]) < 1.0:
-            continue
-        wk = {"broken": "broken", "worn": "worn", "gravel": "gravel", "stones": "stones", "diagonal": "concrete"}.get(kind, "concrete")
-        walks.append({"kind": wk, "a": [r2(a[0]), r2(a[1])], "b": [r2(b[0]), r2(b[1])], "width": 0.8 if wk in ("stones", "worn") else 1.0})
+        return a, (bp.x, bp.y)
+
+    walks = []
+
+    def stem(lx, lz):
+        a, b = to_street(lx, lz)
+        if math.hypot(b[0] - a[0], b[1] - a[1]) >= 1.0:
+            walks.append({"kind": wk, "a": [r2(a[0]), r2(a[1])], "b": [r2(b[0]), r2(b[1])], "width": wide})
+            return b
+        return None
+
+    def path(p0, p1):
+        # A walk across the yard with no steps: from one door to the other, or from the stem to a door.
+        a, b = world(p0[0], p0[1], fx, fz, yaw), world(p1[0], p1[1], fx, fz, yaw)
+        if math.hypot(b[0] - a[0], b[1] - a[1]) >= 0.5:
+            walks.append({"kind": "path:" + wk, "a": [r2(a[0]), r2(a[1])], "b": [r2(b[0]), r2(b[1])], "width": wide})
+
+    if kind == "shared" and len(doors) > 1:
+        # One walk up the middle, then along the front of the house to both sets of steps.
+        mid = sum(doors) / len(doors)
+        stem(mid, 0.6)
+        path((min(doors) - wide / 2, 0.5), (max(doors) + wide / 2, 0.5))
+    elif kind == "diagonal":
+        # Straight up from the steps in the wall, then cutting across the grass to each door.
+        side = rng.choice([-1, 1])
+        sx = max(-width / 2 + 0.6, min(width / 2 - 0.6, doors[0] + side * 2.2))
+        b = stem(sx, 0.1)
+        if b is not None:
+            bl = local(b[0], b[1], fx, fz, yaw)
+            knee = (sx, max(0.8, min(bl[1] - 1.6, 2.2)))
+            walks[-1]["a"] = [r2(v) for v in world(knee[0], knee[1], fx, fz, yaw)]
+            for d in doors:
+                path(knee, (d, 0.1))
+    else:
+        for d in doors:
+            stem(d, 0.1)
     # Cut the stairs out of the yard and the wall.
     cuts = []
     for w in walks:
+        if w["kind"].startswith("path:"):
+            continue
         ax, az = w["a"]; bx, bz = w["b"]
         n = math.hypot(bx - ax, bz - az)
         ux, uz = (ax - bx) / n, (az - bz) / n

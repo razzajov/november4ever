@@ -384,6 +384,22 @@ namespace NovemberForever.Town
                 if (w.A == null || w.B == null) continue;
                 Vector3 a = new Vector3(w.A[0], 0, w.A[1]), b = new Vector3(w.B[0], 0, w.B[1]);
                 float len = Vector3.Distance(a, b);
+                if (w.Kind != null && w.Kind.StartsWith("path:"))
+                {
+                    // A walk across the yard with no steps: along the front of a double, or from the stem to a door.
+                    if (len < 0.3f) continue;
+                    Vector3 pu = (b - a) / len, ps = Vector3.Cross(Vector3.up, pu) * (w.Width * 0.5f), pl = Vector3.up * (top + 0.016f);
+                    string pk = w.Kind.Substring(5);
+                    if (pk == "stones")
+                        for (float d = 0.3f; d < len - 0.2f; d += LotF(dice, 0.65f, 0.85f))
+                        {
+                            var c = a + pu * d + pl;
+                            mb.QuadFacing("concrete", c - pu * 0.24f - ps * 1.1f, c + pu * 0.24f - ps * 1.1f, c + pu * 0.24f + ps * 1.1f, c - pu * 0.24f + ps * 1.1f, Vector3.up);
+                        }
+                    else
+                        mb.QuadFacing(pk == "worn" ? "worn" : pk == "gravel" ? "gravel" : "concrete", a - ps + pl, b - ps + pl, b + ps + pl, a + ps + pl, Vector3.up);
+                    continue;
+                }
                 if (len < 1f) continue;
                 Vector3 u = (a - b) / len, sd = Vector3.Cross(Vector3.up, u) * (w.Width * 0.5f);
                 Vector3 s0 = b + u * 0.95f;                          // where the stairs end and the yard begins
