@@ -4571,22 +4571,22 @@
    "district": "rail",
    "street": "depot",
    "at": -15,
-   "side": "west",
+   "side": "east",
    "kind": "spot",
    "prop": "bus_shelter",
    "public": true,
    "enterable": false,
    "center": [
-    -219.14,
-    -14.78
+    -209.5,
+    -15.0
    ],
    "door": [
-    -219.14,
-    -14.78
+    -209.5,
+    -15.0
    ],
    "facing": [
-    0.999,
-    -0.05
+    -0.999,
+    0.05
    ]
   },
   {
@@ -4704,46 +4704,46 @@
    "district": "flats",
    "street": "ash",
    "at": -80,
-   "side": "south",
+   "side": "north",
    "kind": "spot",
    "prop": "bus_shelter",
    "public": true,
    "enterable": false,
    "center": [
     -80.0,
-    -235.0
+    -224.7
    ],
    "door": [
     -80.0,
-    -235.0
+    -224.7
    ],
    "facing": [
-    -0.0,
-    1.0
+    0.0,
+    -1.0
    ]
   },
   {
    "id": "stop_pell",
    "name": "Ash and Pell stop",
    "district": "flats",
-   "street": "ash_east",
-   "at": 120,
-   "side": "south",
+   "street": "ash",
+   "at": 84,
+   "side": "north",
    "kind": "spot",
    "prop": "bus_shelter",
    "public": true,
    "enterable": false,
    "center": [
-    120.32,
-    -241.98
+    84.0,
+    -224.7
    ],
    "door": [
-    120.32,
-    -241.98
+    84.0,
+    -224.7
    ],
    "facing": [
-    -0.063,
-    0.998
+    0.0,
+    -1.0
    ]
   },
   {
@@ -4751,7 +4751,7 @@
    "name": "Park gate stop",
    "district": "ridge",
    "street": "linden",
-   "at": 20,
+   "at": -20,
    "side": "north",
    "kind": "spot",
    "prop": "bus_shelter",
@@ -4759,11 +4759,11 @@
    "note": "By the war memorial at the park's south gate.",
    "enterable": false,
    "center": [
-    20.0,
+    -20.0,
     175.3
    ],
    "door": [
-    20.0,
+    -20.0,
     175.3
    ],
    "facing": [

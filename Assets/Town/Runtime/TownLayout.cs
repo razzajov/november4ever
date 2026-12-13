@@ -224,6 +224,36 @@ namespace NovemberForever.Town
         public List<HillSpec> Hills = new List<HillSpec>();
         /// <summary>Gentle unevenness, metres either way.</summary>
         public float Ripple;
+        /// <summary>Ground that climbs away from a line on one side: the hills that close the town in. Not faded at the
+        /// map's edge, so the town sits in a pocket instead of on a plain.</summary>
+        public List<RiseSpec> Rises = new List<RiseSpec>();
+        /// <summary>Raised beds along a line: a railway embankment.</summary>
+        public List<BankSpec> Banks = new List<BankSpec>();
+    }
+
+    public class RiseSpec
+    {
+        /// <summary>[x, z] points.</summary>
+        public List<float[]> Line = new List<float[]>();
+        /// <summary>+1: the ground climbs on the left of the line, walking it from first point to last; -1: on the right.</summary>
+        public float Side = 1f;
+        /// <summary>Metres out from the line before the climb starts.</summary>
+        public float Offset;
+        /// <summary>The climb where it starts, metres up per metre out; it eases off towards Max.</summary>
+        public float RisePerM = 0.2f;
+        public float Max = 30f;
+        public string Why;
+    }
+
+    public class BankSpec
+    {
+        public List<float[]> Line = new List<float[]>();
+        public float Height = 4f;
+        /// <summary>Half the width of the flat top.</summary>
+        public float Top = 2f;
+        /// <summary>How far the side runs out from the top's edge down to the ground.</summary>
+        public float Slope = 8f;
+        public string Why;
     }
 
     public class TiltSpec { public float From; public float To; public float Drop; }

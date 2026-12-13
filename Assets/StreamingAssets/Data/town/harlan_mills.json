@@ -2107,7 +2107,7 @@
    "district": "rail",
    "street": "depot",
    "at": -15,
-   "side": "west",
+   "side": "east",
    "kind": "spot",
    "enterable": false,
    "public": true,
@@ -2115,16 +2115,16 @@
    "doors": [],
    "wait": true,
    "center": [
-    -219.14,
-    -14.78
+    -209.5,
+    -15.0
    ],
    "door": [
-    -219.14,
-    -14.78
+    -209.5,
+    -15.0
    ],
    "facing": [
-    1.0,
-    -0.05
+    -1.0,
+    0.05
    ]
   },
   {
@@ -2236,58 +2236,6 @@
    "district": "flats",
    "street": "ash",
    "at": -80,
-   "side": "south",
-   "kind": "spot",
-   "enterable": false,
-   "public": true,
-   "prop": "bus_shelter",
-   "doors": [],
-   "wait": true,
-   "center": [
-    -80.0,
-    -235.0
-   ],
-   "door": [
-    -80.0,
-    -235.0
-   ],
-   "facing": [
-    -0.0,
-    1.0
-   ]
-  },
-  {
-   "id": "stop_pell",
-   "name": "Ash and Pell stop",
-   "district": "flats",
-   "street": "ash_east",
-   "at": 120,
-   "side": "south",
-   "kind": "spot",
-   "enterable": false,
-   "public": true,
-   "prop": "bus_shelter",
-   "doors": [],
-   "wait": true,
-   "center": [
-    120.32,
-    -241.98
-   ],
-   "door": [
-    120.32,
-    -241.98
-   ],
-   "facing": [
-    -0.06,
-    1.0
-   ]
-  },
-  {
-   "id": "stop_park",
-   "name": "Park gate stop",
-   "district": "ridge",
-   "street": "linden",
-   "at": 20,
    "side": "north",
    "kind": "spot",
    "enterable": false,
@@ -2296,11 +2244,63 @@
    "doors": [],
    "wait": true,
    "center": [
-    20.0,
+    -80.0,
+    -224.7
+   ],
+   "door": [
+    -80.0,
+    -224.7
+   ],
+   "facing": [
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "id": "stop_pell",
+   "name": "Ash and Pell stop",
+   "district": "flats",
+   "street": "ash",
+   "at": 84,
+   "side": "north",
+   "kind": "spot",
+   "enterable": false,
+   "public": true,
+   "prop": "bus_shelter",
+   "doors": [],
+   "wait": true,
+   "center": [
+    84.0,
+    -224.7
+   ],
+   "door": [
+    84.0,
+    -224.7
+   ],
+   "facing": [
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "id": "stop_park",
+   "name": "Park gate stop",
+   "district": "ridge",
+   "street": "linden",
+   "at": -20,
+   "side": "north",
+   "kind": "spot",
+   "enterable": false,
+   "public": true,
+   "prop": "bus_shelter",
+   "doors": [],
+   "wait": true,
+   "center": [
+    -20.0,
     175.3
    ],
    "door": [
-    20.0,
+    -20.0,
     175.3
    ],
    "facing": [
@@ -5512,7 +5512,163 @@
     "height": -1.5
    }
   ],
-  "ripple": 0.8
+  "ripple": 0.8,
+  "rises": [
+   {
+    "line": [
+     [
+      -900,
+      -450
+     ],
+     [
+      900,
+      -450
+     ]
+    ],
+    "side": -1,
+    "offset": 0,
+    "rise_per_m": 0.42,
+    "max": 70,
+    "why": "Tanner Hill: the plan's south_hill, climbing from the branch embankment's foot. The south wall of the town."
+   },
+   {
+    "line": [
+     [
+      -470,
+      560
+     ],
+     [
+      -458,
+      420
+     ],
+     [
+      -440,
+      280
+     ],
+     [
+      -428,
+      170
+     ],
+     [
+      -420,
+      85
+     ],
+     [
+      -412,
+      20
+     ],
+     [
+      -418,
+      -60
+     ],
+     [
+      -440,
+      -150
+     ],
+     [
+      -470,
+      -250
+     ],
+     [
+      -512,
+      -360
+     ],
+     [
+      -560,
+      -480
+     ],
+     [
+      -600,
+      -580
+     ]
+    ],
+    "side": -1,
+    "offset": 28,
+    "rise_per_m": 0.5,
+    "max": 75,
+    "why": "The far bank: a wooded bluff over the river, the plan's far_bank."
+   },
+   {
+    "line": [
+     [
+      -900,
+      395
+     ],
+     [
+      900,
+      395
+     ]
+    ],
+    "side": 1,
+    "offset": 0,
+    "rise_per_m": 0.3,
+    "max": 35,
+    "why": "The north woods climb on behind Ridge Avenue and the cemetery, where the plan's profile reaches 72 m at z 440."
+   },
+   {
+    "line": [
+     [
+      430,
+      -900
+     ],
+     [
+      430,
+      900
+     ]
+    ],
+    "side": -1,
+    "offset": 0,
+    "rise_per_m": 0.12,
+    "max": 22,
+    "why": "East of the Kraus fields the ground rolls up to a farm ridge: a gentler edge than the other three."
+   }
+  ],
+  "banks": [
+   {
+    "line": [
+     [
+      -352,
+      -318
+     ],
+     [
+      -300,
+      -372
+     ],
+     [
+      -230,
+      -418
+     ],
+     [
+      -120,
+      -438
+     ],
+     [
+      20,
+      -440
+     ],
+     [
+      150,
+      -434
+     ],
+     [
+      290,
+      -412
+     ],
+     [
+      400,
+      -372
+     ],
+     [
+      470,
+      -350
+     ]
+    ],
+    "height": 4.0,
+    "top": 2.5,
+    "slope": 8.0,
+    "why": "The old branch line's embankment, 4 m above the bottoms (plan area branch_bank)."
+   }
+  ]
  },
  "streets_from_lots": true
 }

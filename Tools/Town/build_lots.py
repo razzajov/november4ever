@@ -1181,10 +1181,199 @@ def build(plan, block_ids):
     return out
 
 
+# Alley ends a lot bought and fenced, leaving a gate for the neighbours who still cut through. The open end of each
+# stays open, so the back way still works; the closed end is what you see down the alley instead of fog.
+ALLEY_CLOSED_ENDS = {
+    "kessler_alley": ("end", "board", "the Kesslers fenced the end onto Pell in 1994; the gate is never locked"),
+    "cherry_alley": ("start", "chain_link", "the body shop's compound took the Garrow end"),
+    "plum_alley": ("end", "board", "a garage built across the Pell end in the sixties"),
+    "water_alley": ("start", "chain_link", "the Garrow end went with the ruin, fenced by the borough"),
+    "coke_alley": ("start", "broken_board", "a board fence across the Garrow end, half fallen"),
+    "slag_alley": ("end", "chain_link", "the Pell end fenced off for the church's parking"),
+    "ember_alley": ("end", "board", "closed at the Pell end by the house that bought it"),
+    "tenth_alley": ("end", "chain_link", "the far end fenced at the field"),
+    "eleventh_alley": ("end", "broken_board", "the far end fenced at the silt lots"),
+}
+
+
+def close_alley_ends(plan, out):
+    from build_streets import street_shapes
+    layout = json.loads(LAYOUT.read_text())
+    walk_full = street_shapes(plan, layout)[4]
+    closed = []
+    for a in out["alleys"]:
+        spec = ALLEY_CLOSED_ENDS.get(a["id"])
+        if not spec:
+            continue
+        end, kind, why = spec
+        pts = a["points"] if end == "end" else a["points"][::-1]
+        L = LineString(pts)
+        # Walk in from the street end until clear of the sidewalk, then a metre more.
+        u = L.length
+        while u > 0 and walk_full.buffer(0.2).contains(L.interpolate(u)):
+            u -= 0.25
+        u -= 1.0
+        if u < 5:
+            continue
+        p, q = L.interpolate(u), L.interpolate(max(0.0, u - 0.5))
+        dx, dz = p.x - q.x, p.y - q.y
+        n = math.hypot(dx, dz) or 1.0
+        nx, nz = -dz / n, dx / n                     # across the alley
+        hw = a["width"] / 2 + 0.3
+        g0, g1 = -0.6 + 0.9, 0.6 + 0.9               # the gate, a little off the middle, where the foot path runs
+        P = lambda t: [r2(p.x + nx * t), r2(p.y + nz * t)]
+        h = 1.8 if kind != "chain_link" else 1.7
+        out["fences"] += [{"kind": kind, "a": P(-hw), "b": P(g0), "height": h, "upkeep": 0.4, "lot": a["id"]},
+                          {"kind": "gate", "of": kind, "a": P(g0), "b": P(g1), "height": h, "upkeep": 0.4, "lot": a["id"]},
+                          {"kind": kind, "a": P(g1), "b": P(hw), "height": h, "upkeep": 0.4, "lot": a["id"]}]
+        a["closed"] = {"end": end, "why": why}
+        closed.append(a["id"])
+    print("  alley ends closed with a fence and gate: %s" % ", ".join(closed))
+
+
+def plant_woods(plan, out):
+    """The woods round the town, as trees. Thick at the edge the town sees (a wall of trunks and brush), thinning
+    inward, and none past where the fog hides them. Conifers on the north-facing hill, hardwoods and second growth
+    elsewhere. Field and meadow boundaries get hedgerow trees with gaps. Every tree here is marked woods, so the
+    game can draw it cheaper than a yard tree."""
+    layout = json.loads(LAYOUT.read_text())
+    bx, bz = layout.get("bounds_x", [-460, 440]), layout.get("bounds_z", [-470, 380])
+    reach = box(bx[0] - 70, bz[0] - 70, bx[1] + 70, bz[1] + 70)
+    town = unary_union([Polygon(l["outline"]).buffer(0) for l in out["lots"]]).buffer(25).buffer(-15)
+    from build_streets import street_shapes
+    _, _, _, road, walk_full, _ = street_shapes(plan, layout)
+    keep_off = unary_union([walk_full.buffer(3.0), road.buffer(4.0)] +
+                           [Polygon(l["outline"]).buffer(0.5) for l in out["lots"]] +
+                           [LineString(a["points"]).buffer(a["width"] / 2 + 1.5) for a in out["alleys"]])
+    areas = [a for a in plan["areas"] if len(a.get("outline") or []) >= 3]
+    polys = {a["id"]: Polygon(a["outline"]).buffer(0) for a in areas}
+    order = [a["id"] for a in areas]
+    later_over = {}
+    for i, aid in enumerate(order):
+        later = [polys[b] for b in order[i + 1:] if areas[i + 1 + order[i + 1:].index(b)]["kind"] not in ("woods",)]
+        later_over[aid] = unary_union(later) if later else Polygon()
+    planted, hedged = 0, 0
+    for a in areas:
+        aid = a["id"]
+        if a["kind"] == "woods":
+            P = polys[aid].intersection(reach).difference(later_over[aid]).difference(keep_off)
+            if P.is_empty:
+                continue
+            rng = rng_for("woods", aid)
+            x0, z0, x1, z1 = P.bounds
+            north_hill = aid == "south_hill"            # faces north, onto the town: hemlock and spruce on it
+            # Depth into the woods, from its edges that face open ground (not the edges out past the fog).
+            rim = polys[aid].exterior.intersection(reach.buffer(-8))
+            step = 5.5
+            z = z0
+            while z < z1:
+                x = x0 + rng.uniform(0, step)
+                while x < x1:
+                    px, pz = x + rng.uniform(-2.2, 2.2), z + rng.uniform(-2.2, 2.2)
+                    pt = Point(px, pz)
+                    if P.contains(pt):
+                        d = pt.distance(rim) if not rim.is_empty else pt.distance(town)
+                        keep = 1.0 if d < 30 else 0.5 if d < 80 else 0.22 if d < 200 else 0.0
+                        if rng.random() < keep:
+                            if north_hill and rng.random() < 0.45:
+                                kind = rng.choice(["hemlock", "spruce", "Norway_spruce"])
+                            elif d < 12 and rng.random() < 0.5:
+                                kind = rng.choice(["sumac", "box_elder", "bramble", "ailanthus"])   # brush at the edge
+                            else:
+                                kind = rng.choice(["oak", "maple", "birch", "black_locust", "ash", "beech", "wild_cherry", "poplar", "sugar_maple"])
+                            size = "small" if kind in ("sumac", "bramble") else rng.choice(["big", "big", "medium"])
+                            out["trees"].append({"x": r2(px), "z": r2(pz), "kind": kind, "size": size, "woods": True})
+                            planted += 1
+                    x += step * rng.uniform(0.8, 1.25)
+                z += step * rng.uniform(0.85, 1.15)
+        elif a["kind"] in ("field", "meadow"):
+            # Hedgerows on the field lines, with gaps where a gate or a lane went through.
+            rng = rng_for("hedgerow", aid)
+            edge = polys[aid].exterior.intersection(reach).difference(keep_off)
+            for g in getattr(edge, "geoms", [edge]):
+                if g.is_empty or g.length < 10:
+                    continue
+                u = rng.uniform(0, 8)
+                while u < g.length:
+                    if rng.random() < 0.8:
+                        p = g.interpolate(u)
+                        out["trees"].append({"x": r2(p.x + rng.uniform(-1.2, 1.2)), "z": r2(p.y + rng.uniform(-1.2, 1.2)),
+                                             "kind": rng.choice(["hawthorn", "black_locust", "box_elder", "oak", "wild_cherry", "sumac"]),
+                                             "size": rng.choice(["medium", "big", "small"]), "woods": True})
+                        hedged += 1
+                    u += rng.uniform(5, 11) if rng.random() < 0.9 else rng.uniform(18, 30)   # a gap
+    print("  woods planted: %d trees; hedgerows on the field lines: %d trees" % (planted, hedged))
+
+
+def fill_big_yards(out):
+    """No yard keeps open lawn wider than about 11 m. A household fills a deep yard as households do: a vegetable
+    garden, a shed, a pool or an arbor, and a yard tree by it; an empty lot grows a clump of volunteer trees where
+    nobody mows. Measured as the largest empty circle left between the buildings, yard things and trees."""
+    from shapely import maximum_inscribed_circle
+    def bpoly(b):
+        y = math.radians(b["yaw"]); ox, oz = math.sin(y), math.cos(y); rx, rz = oz, -ox; hw = b["width"] / 2; dp = b["depth"]
+        return Polygon([(b["x"] + rx * u + ox * v, b["z"] + rz * u + oz * v) for u, v in ((-hw, 0), (hw, 0), (hw, -dp), (-hw, -dp))])
+    tree_disc = lambda t: Point(t["x"], t["z"]).buffer(2.5)
+    tree_idx = STRtree([tree_disc(t) for t in out["trees"]]) if out["trees"] else None
+    house_kinds = [("vegetable_garden", 4.2, 5.5), ("shed", 2.6, 3.0), ("grape_arbor", 2.6, 3.6), ("above_ground_pool", 4.6, 4.6),
+                   ("swing_set", 2.0, 3.0), ("woodpile", 1.1, 3.6), ("cold_frame", 1.2, 2.4)]
+    yard_trees = ["maple", "apple", "silver_maple", "sour_cherry", "pear", "box_elder", "mulberry"]
+    wild = ["sumac", "ailanthus", "box_elder", "mulberry"]
+    added = [0, 0]
+    for l in out["lots"]:
+        if l["kind"] == "named":
+            continue
+        P = Polygon(l["outline"]).buffer(0)
+        rng = rng_for("fill_yard", l["id"])
+        occ = [bpoly(b) for b in l["buildings"]]
+        occ += [Point(it["x"], it["z"]).buffer(max(it.get("w", 1), it.get("d", 1)) / 2 + 0.5) for it in l["items"] if "x" in it]
+        if tree_idx is not None:
+            occ += [tree_idx.geometries[i] for i in tree_idx.query(P)]
+        yaw0 = l["buildings"][0]["yaw"] if l["buildings"] else 0.0
+        for _ in range(3):
+            free = P.buffer(-0.8).difference(unary_union(occ)) if occ else P.buffer(-0.8)
+            if free.is_empty:
+                break
+            c = maximum_inscribed_circle(free)
+            (cx, cz), (ex, ez) = c.coords[0], c.coords[1]
+            r = math.hypot(ex - cx, ez - cz)
+            if 2 * r <= 11.0:
+                break
+            if l["buildings"]:
+                k, w, d = house_kinds[rng.randrange(len(house_kinds))]
+                l["items"].append({"kind": k, "x": r2(cx), "z": r2(cz), "w": w, "d": d, "yaw": r2(yaw0 + rng.uniform(-6, 6))})
+                occ.append(Point(cx, cz).buffer(max(w, d) / 2 + 0.6))
+                a = rng.uniform(0, 2 * math.pi)
+                tx, tz = cx + math.cos(a) * min(r * 0.6, 5.5), cz + math.sin(a) * min(r * 0.6, 5.5)
+                if P.buffer(-1.5).contains(Point(tx, tz)):
+                    out["trees"].append({"x": r2(tx), "z": r2(tz), "kind": rng.choice(yard_trees), "size": rng.choice(["big", "medium"])})
+                    occ.append(Point(tx, tz).buffer(2.5))
+                added[0] += 1
+            else:
+                for j in range(rng.randint(2, 4)):
+                    a = rng.uniform(0, 2 * math.pi); q = rng.uniform(0, min(r * 0.5, 3.5))
+                    tx, tz = cx + math.cos(a) * q, cz + math.sin(a) * q
+                    out["trees"].append({"x": r2(tx), "z": r2(tz), "kind": rng.choice(wild), "size": rng.choice(["small", "medium"])})
+                occ.append(Point(cx, cz).buffer(min(r, 5.0)))
+                added[1] += 1
+    print("  deep yards filled: %d household things with a yard tree, %d volunteer clumps on empty lots" % tuple(added))
+
+
 def main():
     plan = json.loads(PLAN.read_text())
     blocks = sys.argv[1:] or ready_blocks(plan)       # every block the game's streets can carry; name blocks to export only those
+    if not sys.argv[1:]:
+        # Lots the plan drew outside any block (the rail-side yards on Depot Road, the big houses up Ridge, the
+        # borough's verges and the highway margin) are as much the town as a block's: each goes in with the lots on
+        # its own street, as a loose row of its own.
+        for l in plan["lots"]:
+            if not l.get("block"):
+                l["block"] = "loose_" + (l.get("street") or "edge")
+        blocks = blocks + sorted({l["block"] for l in plan["lots"] if l["block"].startswith("loose_")})
     out = build(plan, blocks)
+    fill_big_yards(out)
+    plant_woods(plan, out)
+    close_alley_ends(plan, out)
     layout = json.loads(LAYOUT.read_text())
     if layout.get("streets_from_lots"):
         from build_streets import build_streets
