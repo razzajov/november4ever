@@ -430,7 +430,7 @@
       ]
     },
     {
-      "id": "wednesday", "with": "rick",
+      "id": "wednesday", "with": "rick", "if": ["job!=lost", "job!=quit"],
       "about": "Tyler is on the rota this Wednesday, six to two, same as always. You have no idea he needs the day. He has never once asked you for a day off. If he asks for Wednesday, you can give it or refuse it.",
       "opens_day": 8, "opens_time": "05:00", "by_day": 10, "by_time": "06:00", "default": "unasked",
       "options": [
@@ -461,7 +461,7 @@
       ]
     },
     {
-      "id": "manager", "with": "rick", "if": ["course_rick!=told"],
+      "id": "manager", "with": "rick", "if": ["course_rick!=told", "job!=lost", "job!=quit"],
       "about": "You have taken Tyler into the office and offered him kitchen manager from January: eleven-fifty an hour and a key. You want a yes. You will not push for it.",
       "opens_day": 14, "opens_time": "10:00", "by_day": 14, "by_time": "21:00", "default": "thinking",
       "options": [
@@ -557,7 +557,7 @@
       "if_there": [ { "note": "Marcus eats his eggs standing at the end of the counter with one hand flat on it. His back went at the yard yesterday. Nobody is allowed to mention it." } ] },
     { "id": "library_board", "day": 5, "time": "10:00", "title": "The library board", "at": ["diner", "diner_door"],
       "if_there": [ { "note": "Your break. Across the street Elena is pinning something to the library board herself. She stands in front of it for longer than it takes to read." } ] },
-    { "id": "pay_envelope", "day": 5, "time": "13:55", "title": "The pay envelope", "at": ["diner"],
+    { "id": "pay_envelope", "day": 5, "time": "13:55", "title": "The pay envelope", "if": ["job!=lost", "job!=quit"], "at": ["diner"],
       "if_there": [
         { "if": ["thursday=yes"], "note": "Rick slides the pay envelope across the pass. \"Thursday's in there.\" It is the longest thing he has said to you all week, and he said it because of Monday." },
         { "if": ["thursday=no"], "note": "Rick puts the pay envelope on the pass without looking up. He has been like that since you said no on Monday." },
@@ -779,12 +779,12 @@
       ],
       "at": ["flats_tyler_door"],
       "if_there": [ { "note": "05:02. The brochure is out of the jacket and pinned under Cody's mint tin, with the deposit circled in pencil. A note: U said January. Im 11 I can do mornings." } ] },
-    { "id": "rick_advance", "day": 14, "time": "10:00", "title": "Rick's office", "if": ["course_rick=told", "shift.10!=missed"], "at": ["diner"],
+    { "id": "rick_advance", "day": 14, "time": "10:00", "title": "Rick's office", "if": ["course_rick=told", "shift.10!=missed", "job!=lost", "job!=quit"], "at": ["diner"],
       "if_there": [
         { "set": { "rick_300": "offered" }, "note": "Rick takes you into the office and shuts the door, which he never does. Three hundred dollars, counted, on the desk beside the rota. \"Against your wages. Go. Come back and fix my walk-in.\"" },
         { "local": "rick", "fact": "I put 300 dollars on the office desk for Tyler's course deposit, against his wages, and told him to go and come back and fix my walk-in." }
       ] },
-    { "id": "rick_offer", "day": 14, "time": "10:00", "title": "Rick's office", "if": ["course_rick!=told"], "at": ["diner"],
+    { "id": "rick_offer", "day": 14, "time": "10:00", "title": "Rick's office", "if": ["course_rick!=told", "job!=lost", "job!=quit"], "at": ["diner"],
       "if_there": [ { "note": "Rick takes you into the office. Kitchen manager from January. Eleven-fifty an hour and a key. \"Think about it,\" he says, to the rota. The brochure is in your jacket, on the hook behind him." } ] },
     { "id": "deb_table", "day": 14, "time": "12:30", "title": "The kitchen table", "if": ["course_deb=told", "!missed.deb_rent"], "interrupt": false,
       "effects": [
