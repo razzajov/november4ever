@@ -242,6 +242,8 @@ namespace NovemberForever.Town
         /// <summary>The climb where it starts, metres up per metre out; it eases off towards Max.</summary>
         public float RisePerM = 0.2f;
         public float Max = 30f;
+        /// <summary>If above zero, how far out the rise reaches before the ground eases back down over 80 m.</summary>
+        public float Reach;
         public string Why;
     }
 

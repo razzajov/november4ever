@@ -82,7 +82,8 @@ namespace NovemberForever.Town
                     if (d <= 0 || r.Max <= 0) continue;
                     // Climbs at RisePerM where it starts and eases off towards Max: a hill's shoulder, not a ramp.
                     float u = r.RisePerM * d / r.Max;
-                    h += r.Max * (1f - Mathf.Exp(-u)) * Smooth(0, 6f, d);
+                    float fall = r.Reach > 0 ? 1f - Smooth(r.Reach, r.Reach + 80f, d) : 1f;
+                    h += r.Max * (1f - Mathf.Exp(-u)) * Smooth(0, 6f, d) * fall;
                 }
             if (_spec.Banks != null)
                 foreach (var b in _spec.Banks)

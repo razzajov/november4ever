@@ -5620,7 +5620,8 @@
     "offset": 0,
     "rise_per_m": 0.12,
     "max": 22,
-    "why": "East of the Kraus fields the ground rolls up to a farm ridge: a gentler edge than the other three."
+    "why": "East of the Kraus fields the ground rolls up to a farm ridge: a gentler edge than the other three. It tops out and falls away again before the off-map pockets at x 900.",
+    "reach": 250
    }
   ],
   "banks": [
