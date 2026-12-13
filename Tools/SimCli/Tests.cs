@@ -68,6 +68,9 @@ namespace NovemberForever.SimCli
 
         public static async Task<int> Run()
         {
+            // The checks below were each written for one fixed run of the town. A stark event landing in the
+            // middle of one would change it, so they are off unless a check turns them on for its own session.
+            StarkEvents.OffByDefault = true;
             Clock();
             DaylightCycle();
             LocalFiles();
@@ -91,6 +94,7 @@ namespace NovemberForever.SimCli
             await TownLifeChecks();
             TownWatchChecks();
             Survival();
+            await StarkChecks();
             Console.WriteLine(passed + " checks passed, " + failed + " failed.");
             return failed == 0 ? 0 : 1;
         }

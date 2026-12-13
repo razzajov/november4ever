@@ -1,0 +1,1149 @@
+{
+  "enabled": true,
+  "first_day": 3,
+  "daily_chance": 7,
+  "quiet_days": 5,
+  "grave_quiet_days": 28,
+  "cast_safe_until_day": 15,
+  "all_know_after_days": 3,
+  "near_above": 65,
+  "never": [
+    "hal"
+  ],
+  "keep": [
+    "rick",
+    "deb",
+    "cody"
+  ],
+  "dead_place": "churchyard",
+  "news_heading": "What has happened in town lately. It is on your mind, and on everybody's. You would bring it up, or go quiet about it, the way you would in life:",
+  "word_line": "{teller} told {listener} about {what}.",
+  "written": [
+    {
+      "local": "hal",
+      "beat": "dies",
+      "kind": "passing",
+      "outcome": "long_illness"
+    }
+  ],
+  "kinds": [
+    {
+      "id": "yard_accident",
+      "weight": 10,
+      "what": "the accident at the yard",
+      "place": "rail_yard",
+      "from": "06:30",
+      "to": "13:30",
+      "talk_days": 12,
+      "who": {
+        "at_places": [
+          "rail_yard"
+        ]
+      },
+      "outcomes": [
+        {
+          "id": "hurt",
+          "weight": 80,
+          "away": "county_general",
+          "away_activity": "in a bed at County General with a crushed hand and two broken ribs, off the yard for a long while",
+          "away_days": [
+            5,
+            11
+          ],
+          "sympathy": 4,
+          "mood": "distracted",
+          "mood_days": 3,
+          "watch": "{name} was hurt at the rail yard. A car rolled that should not have. The ambulance came from Corbin Falls.",
+          "self": "A car rolled at the yard and caught you against the buffer. A crushed hand and two ribs. You do not know yet whether the hand will close again, or what the yard does with a man who cannot couple.",
+          "near": "{full} was hurt at the yard: a car rolled and caught {name} against the buffer. A crushed hand, broken ribs, County General. You keep thinking about the hand.",
+          "far": "{full} was hurt at the rail yard, a car that rolled. The ambulance had to come from Corbin Falls and took forty minutes.",
+          "town": "Somebody on the yard crew was hurt, {full}, when a car rolled. People say the yard has been short-handed since the spring.",
+          "witness": "A shout from the far track, then the yard horn, three long. Men running. {name} is on the ballast, holding one arm against the chest, grey in the face. The ambulance takes forty minutes from Corbin Falls.",
+          "heard": "{teller} says it before anything else: {name} was hurt at the yard. A car rolled. County General.",
+          "text": "{name} got hurt at the yard this morning. A car rolled. They took {name} to County General. Thought you should know.",
+          "back": "{name} is home from County General with one hand strapped up.",
+          "back_line": "{name} came home from County General on day {back_day}, hand strapped, not yet back on the yard.",
+          "after": [
+            {
+              "kind": "blame",
+              "after_days": 1,
+              "time": "12:00",
+              "chance": 70,
+              "ids": [
+                "ed"
+              ],
+              "else": "coworker",
+              "cools": 14,
+              "cools_back": 5,
+              "blames": "You hold {blamed} to blame for what happened to {name}. The crew was short and it was let run short.",
+              "blamed": "{blamer} blames you for what happened to {name} at the yard, and has said so where people could hear.",
+              "watch": "{blamer} is blaming {blamed} for what happened to {name} at the yard."
+            },
+            {
+              "kind": "bring",
+              "after_days": 2,
+              "time": "17:00",
+              "to": "subject",
+              "max": 2,
+              "from_above": 60,
+              "warms": 6,
+              "warms_back": 2,
+              "did": "You went over to County General and sat with {to} for an hour. Neither of you said much.",
+              "got": "{from} came to County General and sat with you for an hour. You did not expect it.",
+              "watch": "{from} went over to County General to sit with {to}."
+            },
+            {
+              "kind": "bring",
+              "after_days": 3,
+              "time": "17:30",
+              "to": "kin",
+              "max": 2,
+              "from_above": 55,
+              "warms": 5,
+              "warms_back": 2,
+              "did": "You took a covered dish round to {to}, because of {name}. You stood on the step and did not go in.",
+              "got": "{from} left a covered dish on the step, because of {name}. You have not washed the dish yet.",
+              "watch": "{from} took a dish round to {to}."
+            }
+          ]
+        },
+        {
+          "id": "dies",
+          "weight": 20,
+          "grave": true,
+          "sympathy": 0,
+          "mood": "hurt",
+          "mood_days": 6,
+          "watch": "{name} was killed at the rail yard. A car rolled. The yard horn went three times and then the yard was quiet.",
+          "near": "{full} was killed at the rail yard on day {day}. A car rolled. You keep going to tell {name} things. You have not really taken it in.",
+          "far": "{full} was killed at the rail yard on day {day}, a car that rolled. You knew {name}. Everybody did. The yard has not been right since.",
+          "town": "A man was killed at the rail yard on day {day}: {full}. The second death on that yard in ten years. People are saying the county should look at it.",
+          "witness": "A shout from the far track, then the yard horn, three long. Men running, and then men standing still. Somebody has put a coat over {name}. Nobody tells you to leave and nobody looks at you.",
+          "heard": "{teller} tells you standing up, as if it could not be said sitting down: {name} was killed at the yard. A car rolled.",
+          "text": "{name} was killed at the yard this morning. I don't have more than that. I'm sorry to put it in a text.",
+          "after": [
+            {
+              "kind": "blame",
+              "after_days": 1,
+              "time": "12:00",
+              "chance": 85,
+              "ids": [
+                "ed"
+              ],
+              "else": "coworker",
+              "cools": 18,
+              "cools_back": 6,
+              "blames": "You hold {blamed} to blame for {name}'s death. The crew was short, and it was let run short, and now this.",
+              "blamed": "{blamer} blames you for {name}'s death at the yard, and has said it to your face.",
+              "watch": "{blamer} is blaming {blamed} for {name}'s death."
+            },
+            {
+              "kind": "bring",
+              "after_days": 1,
+              "time": "17:30",
+              "to": "kin",
+              "max": 3,
+              "from_above": 50,
+              "warms": 6,
+              "warms_back": 2,
+              "did": "You took food round to {to} after {name} died. You did not know what to say, so you said what was in the dish.",
+              "got": "{from} brought food round after {name} died. The counter is full of other people's dishes.",
+              "watch": "{from} took food round to {to}."
+            },
+            {
+              "kind": "gather",
+              "after_days": 3,
+              "place": "church",
+              "from": "10:00",
+              "until": "11:30",
+              "title": "the funeral",
+              "come_above": 50,
+              "always": [
+                "manny"
+              ],
+              "going": "{name}'s funeral is {when} at {place}. You will be there.",
+              "came": "You were at {name}'s funeral on day {gather_day}. The yard crew carried the coffin.",
+              "stayed_away": "You did not go to {name}'s funeral.",
+              "missed": "At {name}'s funeral you noticed who was not there: {missed}.",
+              "told": "{name}'s funeral is {when}, at {place}.",
+              "player_came": "{player} came to {name}'s funeral and stood at the back. I saw.",
+              "player_missed": "{player} was not at {name}'s funeral. I looked.",
+              "watch": "{name}'s funeral at {place}. {count} came."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layoff",
+      "weight": 14,
+      "what": "the layoffs",
+      "place": "",
+      "from": "09:00",
+      "to": "13:30",
+      "talk_days": 12,
+      "who": {
+        "job_has": [
+          "Tri-County Freight",
+          "rail yard",
+          "road crew",
+          "Pruitt Salvage"
+        ],
+        "on_shift": true,
+        "max_age": 62,
+        "not": [
+          "ed",
+          "gene",
+          "dale",
+          "ken"
+        ]
+      },
+      "outcomes": [
+        {
+          "id": "laid_off",
+          "weight": 100,
+          "idle_days": [
+            25,
+            50
+          ],
+          "idle_activity": "at home in the middle of the day, laid off, with the television on and not watching it",
+          "sympathy": 3,
+          "mood": "guarded",
+          "mood_days": 4,
+          "watch": "{name} was laid off. An envelope, and two weeks' pay in it.",
+          "self": "You were laid off on day {day}. An envelope with two weeks in it and a line about the season. You have not worked out what you will tell people, or what January looks like.",
+          "near": "{full} was laid off on day {day}. Two weeks' pay and a handshake. {name} says it is fine. It is not fine.",
+          "far": "{full} was let go on day {day}. Nobody is hiring before spring.",
+          "town": "There were layoffs again on day {day}. {full} was one of them.",
+          "heard": "{teller} tells you {name} was laid off. Two weeks' pay in an envelope.",
+          "text": "{name} got laid off today. Two weeks' pay and that's it. Don't say I told you.",
+          "back": "{name} has been taken back on, short hours.",
+          "back_line": "{name} was taken back on short hours on day {back_day}.",
+          "after": [
+            {
+              "kind": "blame",
+              "after_days": 1,
+              "time": "18:00",
+              "chance": 55,
+              "ids": [],
+              "cools": 12,
+              "cools_back": 4,
+              "blames": "You think it should have been {blamed} who was let go, not {name}. {name} had the years in.",
+              "blamed": "{blamer} thinks it should have been you who was let go and not {name}, and is not hiding it.",
+              "watch": "{blamer} thinks {blamed} should have gone instead of {name}.",
+              "else": "coworker"
+            },
+            {
+              "kind": "bring",
+              "after_days": 4,
+              "time": "18:00",
+              "to": "subject",
+              "max": 1,
+              "from_above": 60,
+              "warms": 5,
+              "warms_back": 2,
+              "did": "You left a bag of groceries at {to}'s door and said it was extra. It was not extra.",
+              "got": "{from} left a bag of groceries at your door and said it was extra. You both know it was not.",
+              "watch": "{from} left groceries at {to}'s door."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "house_fire",
+      "weight": 6,
+      "what": "the fire",
+      "place": "home",
+      "from": "00:30",
+      "to": "23:00",
+      "talk_days": 14,
+      "who": {
+        "own_door": true,
+        "not": [
+          "wes"
+        ]
+      },
+      "outcomes": [
+        {
+          "id": "burned_out",
+          "weight": 100,
+          "displaced": true,
+          "displaced_days": [
+            25,
+            45
+          ],
+          "displaced_why": "since the fire",
+          "sympathy": 5,
+          "mood": "distracted",
+          "mood_days": 5,
+          "watch": "Fire at {place}. Everyone got out. The pumper came from Corbin Falls and there was not much left for it to do.",
+          "self": "There was a fire at home on day {day}. Everyone got out. You are staying at {host_place} with what you were standing in, and you keep remembering things that were in the back room.",
+          "near": "{full} was burned out on day {day}. Everyone got out. {name} is staying at {host_place} and keeps saying it is only things.",
+          "far": "There was a fire at {place} on day {day}. {full} got out with nothing. Old wiring, people say.",
+          "town": "There was a fire at {place} on day {day}. Nobody was hurt. The pumper took thirty-five minutes from Corbin Falls.",
+          "witness": "Smoke first, low and brown, then the upstairs windows go orange one after another. People stand in the road in coats over nightclothes. {name} is counting heads. The pumper from Corbin Falls takes thirty-five minutes.",
+          "heard": "{teller} tells you there was a fire at {place}. Everyone got out. {name} has nothing but the coat.",
+          "text": "Fire at {place}. Everyone's out and okay. {name} lost pretty much all of it.",
+          "back": "{name} is back under a roof of their own.",
+          "back_line": "{name} moved back in on day {back_day}. It still smells of smoke.",
+          "after": [
+            {
+              "kind": "bring",
+              "after_days": 1,
+              "time": "17:00",
+              "to": "subject",
+              "max": 3,
+              "from_above": 50,
+              "warms": 5,
+              "warms_back": 2,
+              "did": "You took blankets and a box of clothes round to {to} after the fire. Some of it will not fit.",
+              "got": "{from} brought blankets and a box of clothes after the fire. Some of it does not fit and you are wearing it anyway.",
+              "watch": "{from} took blankets and clothes round to {to}."
+            },
+            {
+              "kind": "blame",
+              "after_days": 2,
+              "time": "12:00",
+              "chance": 50,
+              "ids": [
+                "vic"
+              ],
+              "cools": 12,
+              "cools_back": 4,
+              "blames": "You hold {blamed} to blame for the fire at {place}. That wiring was older than you are, and he was told.",
+              "blamed": "{blamer} is telling people the fire at {place} was your wiring.",
+              "watch": "{blamer} is blaming {blamed} for the fire."
+            }
+          ],
+          "shared": true
+        }
+      ]
+    },
+    {
+      "id": "arrest",
+      "weight": 10,
+      "what": "the arrest",
+      "place": "",
+      "from": "07:00",
+      "to": "22:00",
+      "talk_days": 10,
+      "who": {
+        "min_age": 18,
+        "max_age": 50,
+        "not": [
+          "alicia",
+          "manny",
+          "may"
+        ]
+      },
+      "outcomes": [
+        {
+          "id": "held",
+          "weight": 100,
+          "away": "county_lockup",
+          "away_activity": "in a cell at the county lockup in Corbin Falls, waiting to see the judge, with no phone",
+          "away_days": [
+            1,
+            3
+          ],
+          "no_phone": true,
+          "sympathy": 3,
+          "talk": 4,
+          "mood": "guarded",
+          "mood_days": 3,
+          "watch": "The county car took {name} from {place}. Nobody seems to know what for.",
+          "self": "The county car picked you up at {place} on day {day}, in front of people, over an old warrant. You were held in Corbin Falls. You know how people looked, and you know who looked away.",
+          "near": "The county car took {full} from {place} on day {day}. An old warrant, they say. You are angry, and you are not sure who at.",
+          "far": "{full} was taken off in the county car on day {day}, from {place}, in front of everyone. An old warrant. People are making it into more.",
+          "town": "The deputy arrested {full} on day {day}, at {place}. Nobody has the whole story, and everybody has some of one.",
+          "witness": "The county car pulls up without its lights. The deputy says {name}'s full name, quietly, and {name} goes without a word, one hand on the roof of the car. Everybody finds something to look at.",
+          "heard": "{teller} tells you the county car took {name} from {place}. Nobody knows what for.",
+          "text": "They arrested {name}. County car, right at {place}. I don't know what for.",
+          "back": "{name} is back from Corbin Falls and is not talking about it.",
+          "back_line": "{name} was let out on day {back_day} with a court date, and is not talking about it.",
+          "after": [
+            {
+              "kind": "blame",
+              "after_days": 1,
+              "time": "12:00",
+              "chance": 65,
+              "ids": [
+                "alicia"
+              ],
+              "cools": 12,
+              "cools_back": 3,
+              "blames": "You hold it against {blamed} that {name} was taken like that, in front of people, when a knock on the door would have done.",
+              "blamed": "{blamer} holds it against you that you picked {name} up where everyone could see.",
+              "watch": "{blamer} is sore at {blamed} over how {name} was arrested."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "overdose",
+      "weight": 8,
+      "what": "what happened",
+      "place": "",
+      "from": "20:00",
+      "to": "23:50",
+      "talk_days": 12,
+      "who": {
+        "min_age": 18,
+        "max_age": 55,
+        "free": true,
+        "not": [
+          "alicia",
+          "manny",
+          "may"
+        ]
+      },
+      "outcomes": [
+        {
+          "id": "found",
+          "weight": 75,
+          "away": "county_general",
+          "away_activity": "in a bed at County General, awake, being asked the same gentle questions by different people",
+          "away_days": [
+            3,
+            7
+          ],
+          "sympathy": 3,
+          "talk": 3,
+          "mood": "distracted",
+          "mood_days": 4,
+          "watch": "An ambulance for {name}, late. Pills, people say. Found in time.",
+          "self": "On day {day} you took too many of something on top of a drink, and somebody found you in time. County General. You do not know yet how to walk back into a room where everyone knows.",
+          "near": "{full} was found on day {day}, pills on top of drink, and taken to County General in time. You did not see it coming. You keep going back over the week looking for it.",
+          "far": "An ambulance took {full} to County General on day {day}. Pills, people say. Found in time.",
+          "town": "{full} was taken to County General on day {day}. People are saying pills. People are also saying they always thought so, which they did not.",
+          "witness": "{name} is on the floor and will not wake. Somebody is saying the name over and over. Somebody else has the phone. It is forty minutes from Corbin Falls and it feels like every one of them.",
+          "heard": "{teller} tells you, low: an ambulance for {name} last night. Pills. Found in time.",
+          "text": "{name} is at County General. Took too much of something. Found in time. That's all I know.",
+          "back": "{name} is home from County General. People are being careful.",
+          "back_line": "{name} came home from County General on day {back_day}. People are being careful around {name}, and {name} can tell.",
+          "after": [
+            {
+              "kind": "bring",
+              "after_days": 2,
+              "time": "16:00",
+              "to": "subject",
+              "max": 2,
+              "from_above": 60,
+              "warms": 7,
+              "warms_back": 2,
+              "did": "You went to County General and sat with {to}. You did not ask why. You talked about nothing until the nurse came.",
+              "got": "{from} came to County General and did not ask why. It was the only visit that did not feel like an inspection.",
+              "watch": "{from} went to County General to sit with {to}."
+            },
+            {
+              "kind": "blame",
+              "after_days": 2,
+              "time": "19:00",
+              "chance": 45,
+              "else": "closest",
+              "cools": 10,
+              "cools_back": 6,
+              "blames": "You think {blamed} was close enough to {name} to have seen it coming, and did not look.",
+              "blamed": "{blamer} thinks you should have seen what was happening to {name}. You have thought it yourself.",
+              "watch": "{blamer} thinks {blamed} should have seen it coming with {name}."
+            }
+          ]
+        },
+        {
+          "id": "dies",
+          "weight": 25,
+          "grave": true,
+          "mood": "hurt",
+          "mood_days": 7,
+          "watch": "{name} was found dead. Pills, people say, and say it quietly.",
+          "near": "{full} was found dead on day {day}. Pills on top of drink. You did not see it coming, and you have gone back over every conversation looking for the place you should have.",
+          "far": "{full} was found dead on day {day}. Pills. You knew {name} to talk to. You keep thinking of the last ordinary thing {name} said to you.",
+          "town": "{full} was found dead on day {day}. People are saying pills, and saying it quietly.",
+          "witness": "{name} is on the floor and will not wake. Somebody is saying the name over and over. The ambulance takes forty minutes from Corbin Falls, and when it comes the men do not hurry.",
+          "heard": "{teller} tells you, and has to start twice: {name} was found dead. Pills.",
+          "text": "{name} died last night. They're saying pills. I didn't want you to hear it at the counter.",
+          "after": [
+            {
+              "kind": "bring",
+              "after_days": 1,
+              "time": "17:30",
+              "to": "kin",
+              "max": 3,
+              "from_above": 50,
+              "warms": 6,
+              "warms_back": 2,
+              "did": "You took food round to {to} after {name} died. Nobody knows what to say about how, so nobody says.",
+              "got": "{from} brought food after {name} died, and did not ask anything. You were grateful for the not asking.",
+              "watch": "{from} took food round to {to}."
+            },
+            {
+              "kind": "blame",
+              "after_days": 2,
+              "time": "19:00",
+              "chance": 60,
+              "else": "closest",
+              "cools": 14,
+              "cools_back": 8,
+              "blames": "You think {blamed} was close enough to {name} to have seen it, and did not look. You know it is not fair. You think it anyway.",
+              "blamed": "{blamer} thinks you should have seen what was happening to {name}. You have not slept for thinking the same.",
+              "watch": "{blamer} thinks {blamed} should have seen it coming with {name}."
+            },
+            {
+              "kind": "gather",
+              "after_days": 4,
+              "place": "church",
+              "from": "10:00",
+              "until": "11:15",
+              "title": "the funeral",
+              "come_above": 50,
+              "always": [
+                "manny"
+              ],
+              "going": "{name}'s funeral is {when} at {place}. You will be there.",
+              "came": "You were at {name}'s funeral on day {gather_day}. Father Manny did not say how, and everyone was grateful and ashamed of being grateful.",
+              "stayed_away": "You did not go to {name}'s funeral.",
+              "missed": "At {name}'s funeral you noticed who was not there: {missed}.",
+              "told": "{name}'s funeral is {when}, at {place}.",
+              "player_came": "{player} came to {name}'s funeral. A lot of people found a reason not to.",
+              "player_missed": "{player} was not at {name}'s funeral. I looked.",
+              "watch": "{name}'s funeral at {place}. {count} came."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "car_crash",
+      "weight": 12,
+      "what": "the crash",
+      "place": "overpass",
+      "place_name": "the Route 9 on-ramp",
+      "from": "06:00",
+      "to": "23:00",
+      "talk_days": 12,
+      "who": {
+        "min_age": 18,
+        "max_age": 80,
+        "free": true
+      },
+      "outcomes": [
+        {
+          "id": "shaken",
+          "weight": 40,
+          "sympathy": 2,
+          "mood": "distracted",
+          "mood_days": 2,
+          "watch": "{name} put the car into the barrier on the Route 9 ramp. Black ice. Walked away from it.",
+          "self": "On day {day} the car went on black ice on the Route 9 ramp and into the barrier. You walked away. The car did not. Your hands were still shaking that night and you have not said so.",
+          "near": "{full} put the car into the barrier on the Route 9 ramp on day {day}. Black ice. Walked away without a mark and has been very quiet since.",
+          "far": "{full} wrecked the car on the Route 9 ramp on day {day}. Black ice. Not hurt.",
+          "town": "There was a crash on the Route 9 ramp on day {day}, {full}, on black ice. Nobody hurt. That ramp should have been gritted.",
+          "witness": "Tyres, then the long scrape of a car along the barrier, then nothing. The driver's door opens after a while. {name} gets out and stands with both hands on the roof.",
+          "heard": "{teller} tells you {name} put the car into the barrier on the Route 9 ramp. Black ice. Not hurt.",
+          "text": "{name} wrecked the car on the Route 9 ramp. Black ice. Not hurt, just shaken up.",
+          "after": [
+            {
+              "kind": "blame",
+              "after_days": 1,
+              "time": "09:00",
+              "chance": 40,
+              "ids": [
+                "brandon"
+              ],
+              "cools": 8,
+              "cools_back": 3,
+              "blames": "You hold the road crew to blame for {name}'s crash, and {blamed} is the road crew. That ramp was not gritted.",
+              "blamed": "{blamer} is saying {name}'s crash is on the road crew, meaning you. You were on the Corbin Road run that night. You cannot be on two roads.",
+              "watch": "{blamer} is blaming {blamed} for the ramp not being gritted."
+            }
+          ]
+        },
+        {
+          "id": "hurt",
+          "weight": 45,
+          "away": "county_general",
+          "away_activity": "in a bed at County General after the crash, one leg in plaster, bored and frightened by turns",
+          "away_days": [
+            4,
+            10
+          ],
+          "sympathy": 4,
+          "mood": "distracted",
+          "mood_days": 3,
+          "watch": "{name} crashed on the Route 9 ramp. Black ice. They had to cut the door off.",
+          "self": "On day {day} the car went on black ice on the Route 9 ramp. They cut you out. A broken leg, and County General, and a bill you have not opened.",
+          "near": "{full} crashed on the Route 9 ramp on day {day}. They had to cut the door off. A broken leg, County General. It could have been a great deal worse and you keep saying so.",
+          "far": "{full} crashed on the Route 9 ramp on day {day}. Black ice. County General, a broken leg.",
+          "town": "There was a bad crash on the Route 9 ramp on day {day}: {full}. They cut the door off. That ramp should have been gritted.",
+          "witness": "Tyres, then a sound like a skip being dropped. The car is on its side against the barrier with one wheel still turning. Somebody inside is saying they are all right, in a voice that is not. It is {name}.",
+          "heard": "{teller} tells you {name} crashed on the Route 9 ramp. They cut the door off. County General.",
+          "text": "{name} crashed on the Route 9 ramp. They had to cut {name} out. County General. Alive, broken leg.",
+          "back": "{name} is home from County General, on crutches.",
+          "back_line": "{name} came home from County General on day {back_day}, on crutches.",
+          "after": [
+            {
+              "kind": "blame",
+              "after_days": 1,
+              "time": "09:00",
+              "chance": 50,
+              "ids": [
+                "brandon"
+              ],
+              "cools": 10,
+              "cools_back": 3,
+              "blames": "You hold the road crew to blame for {name}'s crash, and {blamed} is the road crew. That ramp was not gritted.",
+              "blamed": "{blamer} is saying {name}'s crash is on the road crew, meaning you. You were on the Corbin Road run that night. You cannot be on two roads.",
+              "watch": "{blamer} is blaming {blamed} for the ramp not being gritted."
+            },
+            {
+              "kind": "bring",
+              "after_days": 2,
+              "time": "17:00",
+              "to": "subject",
+              "max": 2,
+              "from_above": 60,
+              "warms": 6,
+              "warms_back": 2,
+              "did": "You went over to County General and sat with {to}. You brought a paper and ended up reading it out loud.",
+              "got": "{from} came to County General and read you the paper out loud, the whole thing, even the notices.",
+              "watch": "{from} went over to County General to sit with {to}."
+            }
+          ]
+        },
+        {
+          "id": "dies",
+          "weight": 15,
+          "grave": true,
+          "mood": "hurt",
+          "mood_days": 6,
+          "watch": "{name} was killed on the Route 9 ramp. Black ice.",
+          "near": "{full} was killed on the Route 9 ramp on day {day}. Black ice. The deputy came to the door. You keep hearing a car outside and thinking it is {name}.",
+          "far": "{full} was killed on the Route 9 ramp on day {day}. Black ice. You saw {name} that week. It was an ordinary week.",
+          "town": "{full} was killed on the Route 9 ramp on day {day}. Black ice. There are flowers tied to the barrier already.",
+          "witness": "Tyres, then a sound like a skip being dropped. The car is on its roof against the barrier. Nobody inside says anything. It is a while before you understand whose car it is.",
+          "heard": "{teller} tells you: {name} was killed on the Route 9 ramp. Black ice.",
+          "text": "{name} was killed on the Route 9 ramp last night. Black ice. I'm sorry. I didn't want you to just hear it.",
+          "after": [
+            {
+              "kind": "bring",
+              "after_days": 1,
+              "time": "17:30",
+              "to": "kin",
+              "max": 3,
+              "from_above": 50,
+              "warms": 6,
+              "warms_back": 2,
+              "did": "You took food round to {to} after {name} died. There were already three dishes on the step.",
+              "got": "{from} brought food round after {name} died. You cannot eat any of it and you cannot throw it away.",
+              "watch": "{from} took food round to {to}."
+            },
+            {
+              "kind": "blame",
+              "after_days": 2,
+              "time": "09:00",
+              "chance": 70,
+              "ids": [
+                "brandon"
+              ],
+              "cools": 16,
+              "cools_back": 5,
+              "blames": "You hold the road crew to blame for {name}'s death, and {blamed} is the road crew. That ramp was not gritted and everybody knew it iced.",
+              "blamed": "{blamer} is saying {name}'s death is on the road crew, meaning you. You were on the Corbin Road run. You have driven the ramp four times since, slowly.",
+              "watch": "{blamer} is blaming {blamed} for {name}'s death."
+            },
+            {
+              "kind": "gather",
+              "after_days": 3,
+              "place": "church",
+              "from": "10:00",
+              "until": "11:30",
+              "title": "the funeral",
+              "come_above": 50,
+              "always": [
+                "manny"
+              ],
+              "going": "{name}'s funeral is {when} at {place}. You will be there.",
+              "came": "You were at {name}'s funeral on day {gather_day}. The church was cold and full.",
+              "stayed_away": "You did not go to {name}'s funeral.",
+              "missed": "At {name}'s funeral you noticed who was not there: {missed}.",
+              "told": "{name}'s funeral is {when}, at {place}.",
+              "player_came": "{player} came to {name}'s funeral and stayed for the whole of it.",
+              "player_missed": "{player} was not at {name}'s funeral. I looked.",
+              "watch": "{name}'s funeral at {place}. {count} came."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sudden_death",
+      "weight": 14,
+      "what": "it",
+      "place": "",
+      "from": "05:00",
+      "to": "22:00",
+      "talk_days": 14,
+      "who": {
+        "min_age": 60
+      },
+      "outcomes": [
+        {
+          "id": "stroke",
+          "weight": 55,
+          "away": "county_general",
+          "away_activity": "in a bed at County General after a stroke, one side slow, working at the words",
+          "away_days": [
+            8,
+            16
+          ],
+          "sympathy": 5,
+          "mood": "distracted",
+          "mood_days": 4,
+          "watch": "{name} was taken ill at {place}. A stroke, they think. The ambulance came from Corbin Falls.",
+          "self": "On day {day} your right hand stopped doing what you told it and the words went. A stroke. County General. Most of it has come back. You know which part has not, and you have not told anyone which.",
+          "near": "{full} had a stroke on day {day}, at {place}. County General. They say {name} was lucky. You saw {name}'s face when they said it.",
+          "far": "{full} had a stroke on day {day}. County General. People say {name} will be home, but not the same.",
+          "town": "{full} was taken ill on day {day}, at {place}. A stroke. The ambulance took forty minutes.",
+          "witness": "{name} stops in the middle of a word and looks at one hand as if it belonged to someone else. Then the knees go. Somebody catches the head. Somebody is on the phone to Corbin Falls saying the address twice.",
+          "heard": "{teller} tells you {name} had a stroke, at {place}. County General.",
+          "text": "{name} had a stroke. County General. Awake and knows people. That's as much as they'll say.",
+          "back": "{name} is home from County General, slower on one side.",
+          "back_line": "{name} came home from County General on day {back_day}, slower on one side and furious about it.",
+          "after": [
+            {
+              "kind": "bring",
+              "after_days": 2,
+              "time": "15:00",
+              "to": "subject",
+              "max": 3,
+              "from_above": 55,
+              "warms": 6,
+              "warms_back": 2,
+              "did": "You went over to County General to see {to}. You did most of the talking. {to} got the words out slowly and you waited for every one.",
+              "got": "{from} came to County General and waited for every word you were trying to get out, and did not finish one for you.",
+              "watch": "{from} went over to County General to see {to}."
+            },
+            {
+              "kind": "bring",
+              "after_days": 3,
+              "time": "17:30",
+              "to": "kin",
+              "max": 2,
+              "from_above": 55,
+              "warms": 5,
+              "warms_back": 2,
+              "did": "You took a covered dish round to {to}, because of {name}. You said to bring the dish back whenever.",
+              "got": "{from} left a covered dish, because of {name}, and said to bring the dish back whenever.",
+              "watch": "{from} took a dish round to {to}."
+            }
+          ]
+        },
+        {
+          "id": "dies",
+          "weight": 45,
+          "grave": true,
+          "mood": "hurt",
+          "mood_days": 6,
+          "watch": "{name} died at {place}. It was very quick.",
+          "near": "{full} died on day {day}, at {place}. It was quick: there one minute. You were not ready. You keep turning to say something to {name}.",
+          "far": "{full} died on day {day}, at {place}. Very sudden. You had known {name} as long as you had known anyone here.",
+          "town": "{full} died on day {day}, at {place}. Very sudden. The town is one fewer, and it can count.",
+          "witness": "{name} sits down, carefully, the way you sit when something is wrong, and says, 'Give me a minute.' There is not a minute. Somebody is on the phone to Corbin Falls. Somebody has taken off a coat to put under the head.",
+          "heard": "{teller} tells you {name} died. At {place}, very sudden.",
+          "text": "{name} died today. Very sudden, at {place}. I'm sorry. I thought you'd want to hear it from someone.",
+          "after": [
+            {
+              "kind": "bring",
+              "after_days": 1,
+              "time": "17:30",
+              "to": "kin",
+              "max": 3,
+              "from_above": 50,
+              "warms": 6,
+              "warms_back": 2,
+              "did": "You took food round to {to} after {name} died, and stayed to wash up what was already there.",
+              "got": "{from} brought food after {name} died, and stayed and washed up. You let them.",
+              "watch": "{from} took food round to {to}."
+            },
+            {
+              "kind": "gather",
+              "after_days": 3,
+              "place": "church",
+              "from": "10:00",
+              "until": "11:30",
+              "title": "the funeral",
+              "come_above": 50,
+              "always": [
+                "manny"
+              ],
+              "going": "{name}'s funeral is {when} at {place}. You will be there.",
+              "came": "You were at {name}'s funeral on day {gather_day}. More people than the church had seen since Easter.",
+              "stayed_away": "You did not go to {name}'s funeral.",
+              "missed": "At {name}'s funeral you noticed who was not there: {missed}.",
+              "told": "{name}'s funeral is {when}, at {place}.",
+              "player_came": "{player} came to {name}'s funeral and stayed for the whole of it.",
+              "player_missed": "{player} was not at {name}'s funeral. I looked.",
+              "watch": "{name}'s funeral at {place}. {count} came."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "passing",
+      "weight": 0,
+      "what": "it",
+      "place": "",
+      "from": "00:00",
+      "to": "23:50",
+      "talk_days": 14,
+      "who": {
+        "min_age": 60
+      },
+      "outcomes": [
+        {
+          "id": "long_illness",
+          "weight": 100,
+          "grave": true,
+          "mood": "sigh",
+          "mood_days": 5,
+          "watch": "{name} died in the night at {place}.",
+          "near": "{full} died in the night on day {day}, at {place}. Everybody knew it was coming and you find you were not ready for it at all.",
+          "far": "{full} died on day {day}, at {place}. It was coming a long time. It is still a door shutting.",
+          "town": "{full} died on day {day}, at {place}. An old man, a long illness. Half the town worked under him or its fathers did.",
+          "heard": "{teller} tells you {name} died in the night, at {place}.",
+          "text": "{name} died in the night. It was quiet. I thought you'd want to know before the counter tells you.",
+          "after": [
+            {
+              "kind": "bring",
+              "after_days": 1,
+              "time": "17:30",
+              "to": "kin",
+              "max": 3,
+              "from_above": 50,
+              "warms": 6,
+              "warms_back": 2,
+              "did": "You took food round to {to} after {name} died. You were not sure {to} would open the door, and {to} did.",
+              "got": "{from} brought food after {name} died. You did not think anyone would.",
+              "watch": "{from} took food round to {to}."
+            },
+            {
+              "kind": "gather",
+              "after_days": 4,
+              "place": "church",
+              "from": "10:00",
+              "until": "11:30",
+              "title": "the funeral",
+              "come_above": 45,
+              "always": [
+                "manny"
+              ],
+              "going": "{name}'s funeral is {when} at {place}. You will be there.",
+              "came": "You were at {name}'s funeral on day {gather_day}. Old mill men in their one suit, in rows, the way they used to stand at shift change.",
+              "stayed_away": "You did not go to {name}'s funeral.",
+              "missed": "At {name}'s funeral you noticed who was not there: {missed}.",
+              "told": "{name}'s funeral is {when}, at {place}.",
+              "player_came": "{player} came to {name}'s funeral. Not many of the young ones did.",
+              "player_missed": "{player} was not at {name}'s funeral. I looked.",
+              "watch": "{name}'s funeral at {place}. {count} came."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shutoff",
+      "weight": 14,
+      "what": "the shutoff",
+      "place": "home",
+      "from": "09:00",
+      "to": "16:00",
+      "talk_days": 10,
+      "quiet": true,
+      "who": {
+        "min_age": 18,
+        "own_door": true,
+        "not": [
+          "wes",
+          "vic",
+          "howard",
+          "evelyn"
+        ]
+      },
+      "outcomes": [
+        {
+          "id": "cut_off",
+          "weight": 100,
+          "sympathy": 2,
+          "mood": "guarded",
+          "mood_days": 4,
+          "watch": "The gas company's van was outside {place}. A red tag on the meter.",
+          "self": "The gas was cut off at home on day {day}: a man in a van, a red tag on the meter, eleven minutes. You have told nobody. You are wearing a coat indoors and boiling a kettle to wash.",
+          "near": "{full}'s gas was cut off on day {day}. You saw the red tag on the meter. {name} has not said a word about it and you do not know whether to.",
+          "far": "The gas van was outside {place} on day {day}. A red tag on {full}'s meter. In November.",
+          "town": "The gas company cut somebody off on day {day}, {full}, at {place}. In November.",
+          "witness": "A white van with the gas company's name on the door, and a man with a clipboard who does not look up. Eleven minutes. When he goes there is a red tag on the meter at {place}, and {name} is in the doorway not looking at it.",
+          "heard": "{teller} tells you, not unkindly, that the gas van was outside {place}. A red tag on {name}'s meter.",
+          "after": [
+            {
+              "kind": "bring",
+              "after_days": 2,
+              "time": "18:30",
+              "to": "subject",
+              "max": 1,
+              "from_above": 60,
+              "warms": 4,
+              "warms_back": 2,
+              "did": "You took an electric heater round to {to} and said you were not using it. {to} took it without looking at you.",
+              "got": "{from} turned up with an electric heater and said they were not using it. You took it. You could not look at them.",
+              "watch": "{from} took a heater round to {to}."
+            }
+          ],
+          "shared": true
+        }
+      ],
+      "pass_chance": 35
+    },
+    {
+      "id": "ice_storm",
+      "weight": 12,
+      "what": "the storm",
+      "scope": "town",
+      "place": "",
+      "from": "17:00",
+      "to": "23:30",
+      "talk_days": 7,
+      "outcomes": [
+        {
+          "id": "lines_down",
+          "weight": 100,
+          "flags": {
+            "power": "out"
+          },
+          "flags_after": {
+            "power": "on"
+          },
+          "flag_hours": [
+            14,
+            40
+          ],
+          "watch": "Freezing rain, and then the lines came down along Mill Street. The whole town is dark.",
+          "town": "The ice storm on day {day} took the lines down along Mill Street. The whole town was dark and cold, and the county got to Harlan Mills last, as it does.",
+          "witness": "Freezing rain since the afternoon. Then a crack like a rifle from the direction of Mill Street, a blue flash on the underside of the cloud, and every light in town goes out together. It is very quiet. It is going to be very cold.",
+          "over": "The fridge shudders and starts. Streetlights come up orange along the road, one at a time. The power is back.",
+          "back": "The power is back on.",
+          "after": [
+            {
+              "kind": "bring",
+              "after_days": 1,
+              "time": "09:00",
+              "to": "old",
+              "max": 4,
+              "from_above": 50,
+              "warms": 5,
+              "warms_back": 2,
+              "did": "The morning after the storm you went round to check on {to}, with a flask. {to} said there was no need and had the door open before you knocked.",
+              "got": "The morning after the storm {from} came round to check on you, with a flask. You said there was no need. There was some need.",
+              "watch": "{from} went round to check on {to} after the storm."
+            }
+          ],
+          "goal": {
+            "kind": "check_on",
+            "min_age": 60,
+            "warmth_above": 50,
+            "by": "07:00",
+            "title": "Look in on {target} at {target_place} before morning.",
+            "open": "{target} is alone at {target_place} with no heat and no light, and the phones are down with the lines. Nobody else is going to go. If somebody is at that door before seven, it will have been you.",
+            "met": "{target} has the door open before you knock, in a coat and two cardigans, saying there was no need. The kitchen is as cold as the street. You stay until the kettle has been boiled on the camping stove and {target} has stopped shaking and started complaining.",
+            "failed": "Nobody went to {target_place} in the night. In the morning a neighbour found {target} in the chair by the dead stove, too cold to stand.",
+            "met_fact": "The night the lines came down, {player} walked through the ice to see if I was all right. Nobody else came. I said there was no need.",
+            "failed_fact": "The night the lines came down I sat in the cold until morning. I thought {player} might come. Nobody came.",
+            "fail_kind": "exposure",
+            "fail_outcome": "found_cold"
+          }
+        }
+      ]
+    },
+    {
+      "id": "exposure",
+      "weight": 0,
+      "what": "it",
+      "place": "home",
+      "from": "00:00",
+      "to": "23:50",
+      "talk_days": 10,
+      "who": {
+        "min_age": 60
+      },
+      "outcomes": [
+        {
+          "id": "found_cold",
+          "weight": 100,
+          "away": "county_general",
+          "away_activity": "in a bed at County General under four blankets, being warmed up slowly, cross about the fuss",
+          "away_days": [
+            3,
+            6
+          ],
+          "sympathy": 4,
+          "mood": "distracted",
+          "mood_days": 3,
+          "watch": "{name} was found in the morning, too cold to stand. A night with no heat. The ambulance came once the road was open.",
+          "self": "The night the lines came down you sat in the chair by the stove and got colder than you understood. They found you in the morning. County General. You are cross about the fuss and you know how close it was.",
+          "near": "{full} was found the morning after the storm, too cold to stand, alone at {place} all night. County General. You keep thinking you could have walked round.",
+          "far": "{full} was found the morning after the storm, half frozen at {place}. County General. Nobody had looked in.",
+          "town": "The morning after the storm they found {full} half frozen at {place}. Nobody had looked in. People are counting who else lives alone.",
+          "heard": "{teller} tells you they found {name} this morning, too cold to stand. A whole night with no heat. County General.",
+          "text": "They found {name} this morning, half frozen. Nobody had gone round. County General.",
+          "back": "{name} is home from County General.",
+          "back_line": "{name} came home from County General on day {back_day}, and has a neighbour's number written by the phone now.",
+          "after": [
+            {
+              "kind": "bring",
+              "after_days": 2,
+              "time": "15:00",
+              "to": "subject",
+              "max": 2,
+              "from_above": 55,
+              "warms": 6,
+              "warms_back": 2,
+              "did": "You went over to County General to see {to}, and did not say what you were both thinking about that night.",
+              "got": "{from} came to County General, and did not say what you were both thinking about that night.",
+              "watch": "{from} went over to County General to see {to}."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unexplained_death",
+      "weight": 6,
+      "what": "it",
+      "place": "mill_gate",
+      "from": "21:30",
+      "to": "23:50",
+      "talk_days": 18,
+      "who": {
+        "min_age": 18,
+        "max_age": 70,
+        "free": true,
+        "not": [
+          "alicia",
+          "manny",
+          "may"
+        ]
+      },
+      "outcomes": [
+        {
+          "id": "found_dead",
+          "weight": 100,
+          "grave": true,
+          "mood": "hurt",
+          "mood_days": 6,
+          "watch": "{name} was found dead at {place}. The deputy has the road taped off, and nobody is saying how.",
+          "near": "{full} was found dead at {place}, late on day {day}. Nobody will say how. The deputy asked you where you were, and you could hear how the question sounded.",
+          "far": "{full} was found dead at {place}, late on day {day}. Not a fall, people say, or not only a fall. The deputy has been knocking on doors.",
+          "town": "{full} was found dead at {place} on day {day}, and nobody can say how. The deputy has been knocking on doors. People are locking theirs, which they never did.",
+          "heard": "{teller} tells you, looking past you at the door: {name} was found dead at {place}. Nobody is saying how.",
+          "text": "{name} was found dead last night down at {place}. The deputy's asking everyone where they were. Be careful what you say.",
+          "mystery": {
+            "days": 7,
+            "deputy": "alicia",
+            "need": 2,
+            "culprit": {
+              "min_age": 18,
+              "max_age": 65,
+              "not": [
+                "manny",
+                "may"
+              ]
+            },
+            "scapegoats": [
+              "wes",
+              "luis",
+              "hana",
+              "kyle"
+            ],
+            "witness_trust": [
+              45,
+              58
+            ],
+            "pieces": [
+              "{culprit}'s car was pulled up by the mill gates with the lights off, well after the hour {culprit} says they were home",
+              "there were two voices shouting down by the mill gates that night, and one of them was {culprit}'s"
+            ],
+            "away_days": 400,
+            "away_place": "county_lockup",
+            "away_activity": "held at the county lockup in Corbin Falls, charged over {name}'s death, with no phone",
+            "culprit_line": "You were with {full} at {place} the night {name} died. There was an argument, and a shove, and the fall did the rest. You walked away and told no one. You will never say this to anybody. When that night comes up you say where you were supposed to be, and then you change the subject.",
+            "culprit_wrong": "They took {scapegoat} for it on day {result_day}. You let them. You have not slept a whole night since.",
+            "scapegoat_line": "People are saying you had something to do with {name}'s death. You did not. You cannot prove where you were that night, and you can feel the town deciding.",
+            "deputy_line": "{name}'s death is on your desk and the county wants it closed by day {deadline}. Everything you have is talk, and the talk points at {scapegoat}. You do not like it. You need someone to tell you what they actually saw. If nobody does, you will have to charge the name you have.",
+            "deputy_has": "{player} has brought you what {told} of the witnesses saw. It points away from {scapegoat}. You need two people's word before the county will listen.",
+            "talk": "People are saying {scapegoat} had something to do with it. Nobody has anything but the saying.",
+            "leads": "You have heard that {witnesses} were both out that night. Neither is talking.",
+            "clue_guarded": "You saw something the night {name} died: {piece}. You have told nobody, not even the deputy, because you have to go on living here. You do not trust {player} enough to say it. If {player} asks about that night, you go careful and give nothing away.",
+            "clue_open": "You saw something the night {name} died: {piece}. You have told nobody, not even the deputy, and it is eating at you. You trust {player}. In this conversation you tell {player} what you saw, plainly, and ask that your name be kept out of it if it can be.",
+            "clue_given": "You have told {player} what you saw the night {name} died: {piece}. You stand by it. You are frightened of what happens when it gets out, and you want to know what {player} means to do with it.",
+            "right_line": "{culprit} was arrested for {name}'s death on day {result_day}. Somebody went to the deputy with what they saw. {scapegoat} had nothing to do with it, and half the town is not meeting {scapegoat}'s eye.",
+            "wrong_line": "{scapegoat} was charged with {name}'s death on day {result_day} and taken to Corbin Falls. Some people say good. Some people say it does not sit right, and say it quietly.",
+            "title": "Before {deadline_when} morning, get the deputy the word of two people who saw something the night {name} died.",
+            "open": "The county wants {name}'s death closed by {deadline_when}. People are already saying it was {scapegoat}, on nothing. Somebody saw something that night and is keeping it. If {deputy} does not hear it from two of them before then, she will charge the name she has.",
+            "clue_told": "{witness} tells you, and it costs something to say: {piece}. {witness} has not told the deputy and does not mean to.",
+            "clue_kept": "{witness} knows something about the night {name} died. You can see it being decided against. Not to you. Not yet.",
+            "told_deputy": "{deputy} writes it down and reads it back to you. 'That is one person's word against a town's,' she says, or two, and you can see which she needs.",
+            "right": "The county car goes to {culprit}'s door at first light on {deadline_when}, without its lights. {scapegoat} is at the Lamplight counter by eight, and nobody mentions it. People who loved {culprit} know who went to the deputy.",
+            "wrong": "The county car takes {scapegoat} on {deadline_when} morning. Whoever was really at the mill gates that night is still in town, buying a paper.",
+            "wrong_held": "The county car takes {scapegoat} on {deadline_when} morning. You knew something, and it stayed in your pocket. {culprit} is still in town, and has heard who was asking.",
+            "choice_about": "{player} may know something about the night {name} died. Whether {player} tells you what a witness saw. What {player} has been told so far:",
+            "choice_told": "{player} tells you, in their own words, what a witness told them about that night",
+            "choice_nothing": "{player} says outright they have nothing to tell you about that night",
+            "right_fact": "The town had me down for {name}'s death. {player} went to the deputy with what was really seen. I will not forget who did that.",
+            "right_grudge": "It was {player} who went to the deputy about {culprit}. Whatever {culprit} did, {player} did that.",
+            "wrong_fact": "I told {player} what I saw the night {name} died, and it cost me to say. {player} did nothing with it, and they took {scapegoat}.",
+            "culprit_knows": "{player} was going round asking about the night {name} died. I am keeping well clear of {player}.",
+            "watch_right": "{deputy} arrested {culprit} for {name}'s death. Somebody told her what they saw.",
+            "watch_wrong": "{deputy} charged {scapegoat} with {name}'s death. Nobody came forward."
+          },
+          "after": [
+            {
+              "kind": "bring",
+              "after_days": 1,
+              "time": "17:30",
+              "to": "kin",
+              "max": 3,
+              "from_above": 50,
+              "warms": 6,
+              "warms_back": 2,
+              "did": "You took food round to {to} after {name} was found. Nobody knows what to say about how, so you talked about the dish.",
+              "got": "{from} brought food round after {name} was found, and did not ask what the deputy had asked you.",
+              "watch": "{from} took food round to {to}."
+            },
+            {
+              "kind": "gather",
+              "after_days": 5,
+              "place": "church",
+              "from": "10:00",
+              "until": "11:30",
+              "title": "the funeral",
+              "come_above": 50,
+              "always": [
+                "manny"
+              ],
+              "going": "{name}'s funeral is {when} at {place}. You will be there, and so will whoever did it, most likely.",
+              "came": "You were at {name}'s funeral on day {gather_day}. Everybody was looking at everybody.",
+              "stayed_away": "You did not go to {name}'s funeral.",
+              "missed": "At {name}'s funeral you noticed who was not there: {missed}.",
+              "told": "{name}'s funeral is {when}, at {place}.",
+              "player_came": "{player} came to {name}'s funeral, when a lot of people were afraid of being seen there.",
+              "player_missed": "{player} was not at {name}'s funeral. I looked.",
+              "watch": "{name}'s funeral at {place}. {count} came."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -421,6 +421,7 @@ namespace NovemberForever.Sim
                 return new StayAnswer { Why = "unknown", Line = "There is nobody to ask." };
             Func<string, string, StayAnswer> no = (why, line) => new StayAnswer { Why = why, Line = Fill.In(string.IsNullOrWhiteSpace(line) ? w.HostNo : line, "name", local.Name, "me", g.Player.Name) };
 
+            if (g.Residents.IsAway(localId)) return no("away", null);
             if (!local.IsAdult) return no("minor", w.HostMinor);
             var life = LifeRules;
             if (life != null && life.Household.Contains(localId)) return no("household", Housed ? null : w.HostHousehold);
