@@ -173,8 +173,17 @@ namespace NovemberForever.Town
                     for (int i = 0; i < 9; i++) { float x = F(r, -hw, hw) * 0.8f, y = Chance(r, 0.5f) ? 0.58f : 1.18f; mb.Beam(it.Kind == "lumber_rack" ? "wood" : Pick(r, "rust", "metal", "metal_dark"), V(x, y, -hd * F(r, 0.6f, 1f)), V(x, y, hd * F(r, 0.6f, 1f)), F(r, 0.06f, 0.14f)); }
                     size.y = 1.5f; return true;
                 case "wreck_stack":
-                    for (int i = 0; i < 2; i++) { string p = Pick(r, TownPalette.CarPaints); float y = i * 1.05f, sk = F(r, -0.15f, 0.15f); mb.Box(i == 1 && Chance(r, 0.5f) ? "rust" : p, V(-0.86f + sk, y + 0.1f, -2.1f), V(0.86f + sk, y + 0.7f, 2.1f)); mb.Box("plain_dark", V(-0.75f + sk, y + 0.7f, -1.2f), V(0.75f + sk, y + 1.0f, 0.5f)); }
-                    size = V(1.8f, 2.1f, 4.3f); return true;
+                {
+                    // Two wrecks, the top one on the roof of the one under it, its own roof stove in (evaluation O: the stacks
+                    // read as plain red and white cubes).
+                    WreckDefs();
+                    WreckCar(mb, r, 0f, true, false);
+                    var under = mb.Matrix;
+                    mb.Matrix = under * Matrix4x4.TRS(V(F(r, -0.1f, 0.1f), 1.32f, F(r, -0.25f, 0.25f)), Quaternion.Euler(F(r, -3f, 3f), F(r, -10f, 10f), F(r, -3f, 3f)), Vector3.one);
+                    WreckCar(mb, r, -0.28f, false, true);
+                    mb.Matrix = under;
+                    size = V(1.8f, 2.3f, 4.4f); return true;
+                }
                 case "tow_truck": case "backhoe": case "bus": case "box_truck":
                     {
                         float bh = it.Kind == "bus" ? 2.9f : 2.3f; string p = it.Kind == "bus" ? "plastic_yellow" : it.Kind == "backhoe" ? "plastic_yellow" : Pick(r, "car_white", "car_red", "car_blue");
@@ -377,8 +386,80 @@ namespace NovemberForever.Town
 
         static void Wheels(MeshBuilder mb, float hw, float z, float rad)
         {
-            mb.Box("tyre", V(-hw - 0.02f, 0, z - rad), V(-hw + 0.2f, rad * 2f, z + rad));
-            mb.Box("tyre", V(hw - 0.2f, 0, z - rad), V(hw + 0.02f, rad * 2f, z + rad));
+            // Round, and sitting on the ground: a box wheel under a trailer read as a crate it floated on (evaluation P).
+            Tyre(mb, V(-hw + 0.09f, rad, z), rad, 0.24f);
+            Tyre(mb, V(hw - 0.09f, rad, z), rad, 0.24f);
+        }
+
+        /// <summary>
+        /// A wheel on an axle along x: an eight-sided tyre with its tread, a dark hub on each face, the bottom flat on
+        /// the ground (centre is the middle of the wheel, rad above the ground). In the builder's space.
+        /// </summary>
+        public static void Tyre(MeshBuilder mb, Vector3 centre, float rad, float width)
+        {
+            const int n = 8;
+            float hw = width * 0.5f;
+            for (int i = 0; i < n; i++)
+            {
+                // Turned half a step, so one flat of the octagon lies on the ground.
+                float a0 = (i + 0.5f) * Mathf.PI * 2f / n, a1 = (i + 1.5f) * Mathf.PI * 2f / n;
+                var p0 = new Vector3(0, -Mathf.Cos(a0), Mathf.Sin(a0)) * (rad / Mathf.Cos(Mathf.PI / n));
+                var p1 = new Vector3(0, -Mathf.Cos(a1), Mathf.Sin(a1)) * (rad / Mathf.Cos(Mathf.PI / n));
+                var o = (p0 + p1).normalized;
+                mb.QuadFacing("tyre", centre + p0 + Vector3.left * hw, centre + p1 + Vector3.left * hw, centre + p1 + Vector3.right * hw, centre + p0 + Vector3.right * hw, o);
+                foreach (float s in new[] { -1f, 1f })
+                {
+                    var face = centre + Vector3.right * (hw * s);
+                    mb.TriFacing(i % 2 == 0 ? "tyre" : "plain_dark", face, face + p0, face + p1, Vector3.right * s);
+                }
+            }
+            foreach (float s in new[] { -1f, 1f })
+                mb.Box("metal_dark", centre + V(s > 0 ? hw : -hw - 0.02f, -rad * 0.35f, -rad * 0.35f), centre + V(s > 0 ? hw + 0.02f : -hw, rad * 0.35f, rad * 0.35f));
+        }
+
+        static bool _wreckDefs;
+
+        /// <summary>Paint gone chalky on the yard's wrecks: the car colours, faded, on the metal tile so they are not flat colour.</summary>
+        static void WreckDefs()
+        {
+            if (_wreckDefs) return;
+            _wreckDefs = true;
+            TownPalette.Define("wreck_red", "metal", 2f, 0.46f, 0.27f, 0.23f);
+            TownPalette.Define("wreck_blue", "metal", 2f, 0.30f, 0.35f, 0.42f);
+            TownPalette.Define("wreck_beige", "metal", 2f, 0.58f, 0.53f, 0.43f);
+            TownPalette.Define("wreck_green", "metal", 2f, 0.32f, 0.38f, 0.32f);
+            TownPalette.Define("wreck_white", "metal", 2f, 0.64f, 0.64f, 0.60f);
+        }
+
+        /// <summary>
+        /// A wreck as the salvage yards stack them: a body with a hood and a trunk lower than the cabin, the glass gone
+        /// dark or out, a door off, rust through the paint, on its wheels or on the roof of the one under it. Long along z.
+        /// </summary>
+        static void WreckCar(MeshBuilder mb, System.Random r, float y, bool wheels, bool crushed)
+        {
+            string p = Pick(r, "wreck_red", "wreck_blue", "wreck_beige", "wreck_green", "wreck_white", "rust");
+            float sk = F(r, -0.12f, 0.12f), cab = crushed ? 0.22f : F(r, 0.4f, 0.5f);
+            float b0 = y + 0.28f, b1 = y + 0.82f;
+            // The body: sills, the hood sloping to the nose, the trunk lid.
+            mb.Box(p, V(-0.86f + sk, b0, -2.15f), V(0.86f + sk, b1 - 0.08f, 2.15f));
+            mb.QuadFacing(p, V(-0.86f + sk, b1 - 0.08f, 0.85f), V(0.86f + sk, b1 - 0.08f, 0.85f), V(0.86f + sk, b1, 0.6f), V(-0.86f + sk, b1, 0.6f), V(0, 1, 0.3f));
+            mb.Box(p, V(-0.86f + sk, b1 - 0.08f, -2.15f), V(0.86f + sk, b1, 0.6f));
+            // The cabin: pillars and a roof, the windows dark.
+            float c0 = -1.25f, c1 = 0.45f;
+            mb.Box(Chance(r, 0.35f) ? "rust" : p, V(-0.74f + sk, b1 + cab - 0.06f, c0 + 0.15f), V(0.74f + sk, b1 + cab, c1 - 0.3f));
+            mb.Box("glass_screen", V(-0.75f + sk, b1, c0 + 0.1f), V(0.75f + sk, b1 + cab - 0.06f, c1 - 0.25f));
+            mb.QuadFacing("glass_screen", V(-0.74f + sk, b1, c1), V(0.74f + sk, b1, c1), V(0.74f + sk, b1 + cab - 0.06f, c1 - 0.3f), V(-0.74f + sk, b1 + cab - 0.06f, c1 - 0.3f), V(0, 0.5f, 1));
+            // Rust through the paint along the sills and over a wheel arch, and a door gone on one side.
+            mb.QuadFacing("rust", V(0.87f + sk, b0, -1.9f), V(0.87f + sk, b0, F(r, -0.5f, 1.2f)), V(0.87f + sk, b0 + F(r, 0.12f, 0.3f), 0.4f), V(0.87f + sk, b0 + 0.1f, -1.9f), Vector3.right);
+            mb.QuadFacing("rust", V(-0.87f + sk, b0, -1.0f), V(-0.87f + sk, b0 + 0.25f, -1.0f), V(-0.87f + sk, b0 + 0.2f, 0.9f), V(-0.87f + sk, b0, 1.3f), Vector3.left);
+            if (Chance(r, 0.5f)) mb.Box("plain_dark", V(0.86f + sk, b0 + 0.05f, -0.9f), V(0.88f + sk, b1 - 0.05f, 0.3f));
+            mb.Box("metal_dark", V(-0.88f + sk, b0 + 0.05f, 2.1f), V(0.88f + sk, b0 + 0.2f, 2.22f));
+            mb.Box("metal_dark", V(-0.88f + sk, b0 + 0.05f, -2.22f), V(0.88f + sk, b0 + 0.2f, -2.1f));
+            if (wheels)
+                foreach (float z in new[] { -1.35f, 1.35f })
+                    foreach (float s in new[] { -1f, 1f })
+                        if (Chance(r, 0.85f)) Tyre(mb, V(s * 0.74f + sk, y + 0.3f, z), 0.3f, 0.2f);
+                        else mb.BoxAt("block", s * 0.7f + sk, y, z, 0.35f, 0.28f, 0.35f);   // the wheel gone, on a block
         }
 
         /// <summary>One-car garage with its door on the +z end (or the +x side). Its state is the household's.</summary>

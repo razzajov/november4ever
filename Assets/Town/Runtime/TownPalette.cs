@@ -25,7 +25,7 @@ namespace NovemberForever.Town
             { "sidewalk_flats", new Def("slab", 3f, 0.54f, 0.54f, 0.51f) },
             { "sidewalk_ridge", new Def("slab", 2.6f, 0.53f, 0.55f, 0.50f) },
             { "sidewalk_rail", new Def("asphalt", 4f, 0.38f, 0.38f, 0.38f) },
-            { "blacktop_worn", new Def("asphalt", 4f, 0.36f, 0.36f, 0.36f) },
+            { "blacktop_worn", new Def("asphalt", 4f, 0.43f, 0.43f, 0.42f) },     // the schoolyard, sun-greyed: its paint has to read on it in fog
             { "curb", new Def("stucco", 3f, 0.68f, 0.68f, 0.66f) },
             { "ground", new Def("grass", 4f, 0.40f, 0.41f, 0.33f) },
             { "dirt", new Def("dirt", 4f, 0.44f, 0.39f, 0.33f) },
@@ -85,7 +85,7 @@ namespace NovemberForever.Town
             { "mailbox", new Def("plain", 2f, 0.24f, 0.32f, 0.46f) },
             { "tyre", new Def("plain", 2f, 0.10f, 0.10f, 0.10f) },
             // The school yard's paint, all of it years old.
-            { "paint_yellow", new Def("plain", 2f, 0.66f, 0.58f, 0.30f) },
+            { "paint_yellow", new Def("plain", 2f, 0.78f, 0.68f, 0.30f) },
             { "paint_white", new Def("plain", 2f, 0.70f, 0.69f, 0.64f) },
             { "fence_steel", new Def("metal", 2f, 0.50f, 0.50f, 0.48f) },
             { "paint_faded", new Def("plain", 2f, 0.52f, 0.51f, 0.47f) },

@@ -335,29 +335,33 @@ namespace NovemberForever.Town
             line("paint_white", L0, L0 + Vector3.forward * deep, 0.11f);
             line("paint_white", R0, R0 + Vector3.forward * deep * 0.55f, 0.11f);           // worn off past here
             line("paint_white", L0 + Vector3.forward * deep, R0 + Vector3.forward * deep - Vector3.right * 4f, 0.11f);
-            // The key, nearly gone: two sides and half the top.
-            line("paint_faded", b0 + new Vector3(-1.8f, 0, 0), b0 + new Vector3(-1.8f, 0, 5.8f), 0.06f);
-            line("paint_faded", b0 + new Vector3(1.8f, 0, 0), b0 + new Vector3(1.8f, 0, 3.2f), 0.06f);
-            line("paint_faded", b0 + new Vector3(-1.8f, 0, 5.8f), b0 + new Vector3(0.2f, 0, 5.8f), 0.09f);
-            ring("paint_faded", b0 + Vector3.forward * 5.8f, 1.8f, -90f, 40f, 0.06f);
+            // The key, repainted by the PTA in 1998 and worn since, filled in so it reads from the street in fog; the
+            // free-throw circle over its top.
+            line("paint_white", b0 + new Vector3(-1.8f, 0, 0), b0 + new Vector3(-1.8f, 0, 5.8f), 0.14f);
+            line("paint_white", b0 + new Vector3(1.8f, 0, 0), b0 + new Vector3(1.8f, 0, 5.8f), 0.14f);
+            line("paint_white", b0 + new Vector3(-1.8f, 0, 5.8f), b0 + new Vector3(1.8f, 0, 5.8f), 0.14f);
+            ring("paint_white", b0 + Vector3.forward * 5.8f, 1.8f, -90f, 90f, 0.12f);
+            mb.QuadFacing("paint_red_faded", b0 + new Vector3(-1.72f, 0.0005f, 0.07f), b0 + new Vector3(1.72f, 0.0005f, 0.07f), b0 + new Vector3(1.72f, 0.0005f, 5.73f), b0 + new Vector3(-1.72f, 0.0005f, 5.73f), Vector3.up);
             ring("paint_white", b0 + Vector3.forward * 1.2f, 6.0f, -78f, 78f, 0.11f);
             line("paint_white", b0 + new Vector3(-5.9f, 0, 0), b0 + new Vector3(-5.9f, 0, 1.2f + 6f * Mathf.Cos(78f * Mathf.Deg2Rad)), 0.11f);
             line("paint_white", b0 + new Vector3(5.9f, 0, 0), b0 + new Vector3(5.9f, 0, 1.2f + 6f * Mathf.Cos(78f * Mathf.Deg2Rad)), 0.11f);
             Prop("hoop", new Vector3(b0.x, _curb - 0.03f, b0.z - 1.25f), 0f, null, false);
 
-            // Two four-square grids and a hopscotch, in yellow.
+            // Two four-square grids and a hopscotch, in yellow, laid on bold enough to read across the yard in fog,
+            // the squares numbered with a filled corner square for the king.
             for (int g = 0; g < 2; g++)
             {
-                var c = at(0.12f + g * 0.13f, 0.73f);
-                float h = 2.4f;
+                var c = at(0.13f + g * 0.14f, 0.36f - g * 0.06f);
+                float h = 2.6f;
                 for (int k = -1; k <= 1; k++)
                 {
-                    line("paint_yellow", c + new Vector3(k * h, 0, -h), c + new Vector3(k * h, 0, h), 0.12f);
-                    line("paint_yellow", c + new Vector3(-h, 0, k * h), c + new Vector3(h, 0, k * h), 0.12f);
+                    line("paint_yellow", c + new Vector3(k * h, 0, -h), c + new Vector3(k * h, 0, h), 0.17f);
+                    line("paint_yellow", c + new Vector3(-h, 0, k * h), c + new Vector3(h, 0, k * h), 0.17f);
                 }
+                mb.QuadFacing("paint_blue_faded", c + new Vector3(0.1f, 0.0005f, 0.1f), c + new Vector3(h - 0.1f, 0.0005f, 0.1f), c + new Vector3(h - 0.1f, 0.0005f, h - 0.1f), c + new Vector3(0.1f, 0.0005f, h - 0.1f), Vector3.up);
             }
-            var hs = at(0.16f, 0.88f);
-            float sq = 0.6f;
+            var hs = at(0.72f, 0.14f);
+            float sq = 0.85f;
             int[] row = { 1, 1, 2, 1, 2, 1, 1 };
             for (int i = 0; i < row.Length; i++)
             {
@@ -365,10 +369,10 @@ namespace NovemberForever.Town
                 for (int j = 0; j < row[i]; j++)
                 {
                     float xa = x0 + j * sq, xb = xa + sq;
-                    line("paint_yellow", new Vector3(xa, y, z0), new Vector3(xb, y, z0), 0.05f);
-                    line("paint_yellow", new Vector3(xa, y, z0 + sq), new Vector3(xb, y, z0 + sq), 0.05f);
-                    line("paint_yellow", new Vector3(xa, y, z0), new Vector3(xa, y, z0 + sq), 0.05f);
-                    line("paint_yellow", new Vector3(xb, y, z0), new Vector3(xb, y, z0 + sq), 0.05f);
+                    line("paint_yellow", new Vector3(xa, y, z0), new Vector3(xb, y, z0), 0.11f);
+                    line("paint_yellow", new Vector3(xa, y, z0 + sq), new Vector3(xb, y, z0 + sq), 0.11f);
+                    line("paint_yellow", new Vector3(xa, y, z0), new Vector3(xa, y, z0 + sq), 0.11f);
+                    line("paint_yellow", new Vector3(xb, y, z0), new Vector3(xb, y, z0 + sq), 0.11f);
                 }
             }
 
@@ -394,14 +398,8 @@ namespace NovemberForever.Town
                 mb.Prism("metal", c, 0.04f, 3.0f, 6);
                 mb.Beam("metal_dark", c + new Vector3(0, 2.95f, 0), c + new Vector3(0.05f, 1.3f, 0.03f), 0.008f);    // the rope, tied off
             }
-            // Bike rack by the door, the dumpster by the kitchen.
-            var bike = at(0.55f, 0.97f); bike.y = _curb - 0.03f;
-            for (int i = 0; i < 6; i++)
-            {
-                var p = bike + Vector3.right * (i * 0.55f);
-                mb.Beam("steel", p, p + new Vector3(0, 0.75f, 0.25f), 0.03f);
-                mb.Beam("steel", p + new Vector3(0, 0, 0.5f), p + new Vector3(0, 0.75f, 0.25f), 0.03f);
-            }
+            // The dumpster by the kitchen. (The bike rack, benches, fountain, flagpole and backstop are in the lots
+            // file's area_dress list: TownDress.)
             var dump = at(0.86f, 0.95f); dump.y = _curb - 0.03f;
             mb.Box("metal_green", dump + new Vector3(-1.7f, 0.1f, -1.0f), dump + new Vector3(1.7f, 1.35f, 1.0f));
             mb.Box("metal_dark", dump + new Vector3(-1.75f, 1.35f, -1.05f), dump + new Vector3(1.75f, 1.42f, 1.05f));
@@ -451,25 +449,22 @@ namespace NovemberForever.Town
                 var e = new Vector3(Mathf.Cos(aa * 3f), 0, Mathf.Sin(aa * 3f)) * sz; var f = new Vector3(-e.z, 0, e.x) * 0.7f;
                 mb.QuadFacing(mr.NextDouble() < 0.35 ? "leaf_dark" : "leaf", p - e - f + Vector3.up * 0.004f, p - e + f + Vector3.up * 0.004f, p + e + f + Vector3.up * 0.004f, p + e - f + Vector3.up * 0.004f, Vector3.up);
             }
-            // Weeds where the blacktop meets the fence, and through the cracks near the corners.
-            for (int i = 0; i < 60; i++)
+            // Weeds where the blacktop meets the fence, in clumps with long bare stretches between: grass gone to straw,
+            // the same tuft cards as the yards (the single triangles read as little grey cones in fog).
+            var wd = new System.Random(_l.Seed * 7 + 31);
+            for (int k = 0; k < 14; k++)
             {
-                double side = mr.NextDouble();
-                float u = (float)mr.NextDouble();
-                Vector3 p = side < 0.25 ? at(u, 0.008f) : side < 0.5 ? at(u, 0.992f) : side < 0.75 ? at(0.008f, u) : at(0.992f, u);
-                p.y = _curb - 0.03f;
-                float hgt = 0.25f + (float)mr.NextDouble() * 0.45f, a0 = (float)mr.NextDouble() * Mathf.PI;
-                var e = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0)) * 0.3f;
-                var f = new Vector3(-e.z, 0, e.x);
-                // A clump: three blade cards crossed at 60 degrees, each narrowing to its tip, seen from both sides.
-                for (int c3 = 0; c3 < 3; c3++)
+                double side = wd.NextDouble();
+                float u = 0.05f + (float)wd.NextDouble() * 0.9f;
+                Vector3 c = side < 0.25 ? at(u, 0.012f) : side < 0.5 ? at(u, 0.988f) : side < 0.75 ? at(0.012f, u) : at(0.988f, u);
+                bool alongX = side < 0.5;
+                int n = 4 + wd.Next(5);
+                for (int i = 0; i < n; i++)
                 {
-                    float ang = a0 + c3 * Mathf.PI / 3f;
-                    var e3 = new Vector3(Mathf.Cos(ang), 0, Mathf.Sin(ang)) * (0.18f + (float)mr.NextDouble() * 0.12f);
-                    var f3 = new Vector3(-e3.z, 0, e3.x);
-                    var tip = p + Vector3.up * hgt * (0.8f + (float)mr.NextDouble() * 0.4f) + f3 * 0.3f;
-                    mb.TriFacing("yard_weeds", p - e3, p + e3, tip, f3);
-                    mb.TriFacing("yard_weeds", p + e3, p - e3, tip, -f3);
+                    var p = c + (alongX ? Vector3.right : Vector3.forward) * ((float)wd.NextDouble() * 2.6f - 1.3f);
+                    p += (alongX ? Vector3.forward * (side < 0.25 ? 1f : -1f) : Vector3.right * (side < 0.75 ? 1f : -1f)) * (float)wd.NextDouble() * 0.35f;
+                    p.y = _curb - 0.03f;
+                    Tuft(mb, p, 0.3f + (float)wd.NextDouble() * 0.5f, 0.18f + (float)wd.NextDouble() * 0.2f, wd);
                 }
             }
         }

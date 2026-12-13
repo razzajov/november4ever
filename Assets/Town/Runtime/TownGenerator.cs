@@ -61,7 +61,7 @@ namespace NovemberForever.Town
         readonly Transform _root;
         readonly TownKit _kit;
         readonly TownPalette _pal;
-        readonly System.Random _rng;
+        System.Random _rng;
         readonly float _curb;
         readonly List<Way> _ways = new List<Way>();
         readonly List<Zone> _zones = new List<Zone>();
@@ -1246,6 +1246,15 @@ namespace NovemberForever.Town
             var local = made.transform.InverseTransformVector(b.size);
             obstacle.center = made.transform.InverseTransformPoint(b.center);
             obstacle.size = new Vector3(Mathf.Abs(local.x), Mathf.Abs(local.y), Mathf.Abs(local.z));
+        }
+
+        /// <summary>A prop that throws its own dice, not the town's, so adding it never reshuffles the rest of the town.</summary>
+        GameObject OwnProp(string kind, Vector3 pos, float yaw, string color, bool collide, System.Random dice)
+        {
+            var keep = _rng;
+            _rng = dice;
+            try { return Prop(kind, pos, yaw, color, collide); }
+            finally { _rng = keep; }
         }
 
         GameObject Prop(string kind, Vector3 pos, float yaw, string color, bool collide)

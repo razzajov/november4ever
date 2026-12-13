@@ -19,6 +19,8 @@ namespace NovemberForever.Town
         public List<LotSpec> Lots = new List<LotSpec>();
         public List<LotFenceSpec> Fences = new List<LotFenceSpec>();
         public List<LotTreeSpec> Trees = new List<LotTreeSpec>();
+        /// <summary>What stands in the schoolyard and on the mill's forecourt, each placed in the world (TownGenerator.AreaDress).</summary>
+        public List<AreaThingSpec> AreaDress = new List<AreaThingSpec>();
         /// <summary>The town's ground and streets, drawn from the plan, when the layout says streets_from_lots.</summary>
         public StreetsData Streets;
 
@@ -103,8 +105,23 @@ namespace NovemberForever.Town
         public string Name;
         public List<float[]> Points = new List<float[]>();
         public float Width = 4;
-        /// <summary>cinder, gravel, dirt or patched_asphalt.</summary>
+        /// <summary>cinder, gravel, dirt, ash or patched_asphalt.</summary>
         public string Surface = "cinder";
+        /// <summary>Who used it, and so how it looks: core, company, court, rail or ridge.</summary>
+        public string District;
+        /// <summary>Its own pole line: x, z and heading of each pole, in order. Null leaves the poles to the game.</summary>
+        public List<float[]> Poles;
+        /// <summary>What its district leaves along its edges: dumpsters, loading bays, drums, weed clumps.</summary>
+        public List<LotItemSpec> Things = new List<LotItemSpec>();
+    }
+
+    /// <summary>A thing in a dressed open area: its kind, where it stands, which way and how big.</summary>
+    public class AreaThingSpec
+    {
+        public string Area;
+        public string Kind;
+        public float X, Z, Yaw;
+        public float W = 1, D = 1;
     }
 
     public class LotSpec
