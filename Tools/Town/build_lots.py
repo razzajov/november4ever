@@ -243,7 +243,7 @@ def wear(o, l, lp, main, items, alleys_u, plan_trees, rng):
             cx, cz, sw, sd, yy = oriented(it["geom"])
             pieces.append((blob((cx, cz), sd / 2 + WORN_AROUND[k], sw / 2 + WORN_AROUND[k], math.radians(90 - yy), rng), "dirt", 2))
         elif k in VEHICLES:
-            pad = g.buffer(0.5, join_style=2)
+            pad = Polygon(it.get("moved") or it["geom"]).buffer(0.4, join_style=2).intersection(lp.buffer(-0.6))
             pieces.append((pad, "gravel" if upkeep > 0.45 else "ruts", 2))
 
     for poly, mat, layer in pieces:
@@ -459,6 +459,7 @@ def build(plan, block_ids):
                 continue
             cx, cz, short_l, long_l, yaw_l = oriented(it["geom"])
             if k in VEHICLES:
+                cx0, cz0 = cx, cz
                 # In from the lot line until a door can open beside it, as long as it stays off the buildings.
                 need = short_l * 0.5 + 1.4
                 solid = unary_union([Polygon(i2["geom"]) for i2 in items if i2 is not it and i2["kind"] not in GROUND] + ([fp] if (b and b.get("footprint")) else []))
@@ -474,6 +475,7 @@ def build(plan, block_ids):
                     if solid.distance(Point(nx, nz)) < short_l * 0.5 + 0.4:
                         break
                     cx, cz = nx, nz
+                it["moved"] = [(x + cx - cx0, z + cz - cz0) for x, z in it["geom"]]     # where it really stands, for the ground under it
             e = {"kind": k, "x": r2(cx), "z": r2(cz), "w": r2(short_l), "d": r2(long_l), "yaw": r2(yaw_l)}
             if k in ("garage", "carriage_house") and not alleys_u.is_empty and it.get("door") == "alley":
                 q = nearest_points(alleys_u, Point(cx, cz))[0]
