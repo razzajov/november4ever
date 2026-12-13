@@ -1,11 +1,9 @@
-Twenty-second build (e8c4001).
-Built in 15.9 s (NavMesh 3.9 s). Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 4.35 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
-Before this build (5eab4c8, the woods drawn as yard trees): 23,562,609 triangles, all meshes and LODs. After: see below.
-Of the after: woods trees (Props/Woods_*) about 0.44 M; yard props and trees (Props/Props_*) 3.8 M; the six car models with
-their LODs 3.6 M; lot fences 0.93 M; facades 0.72 M.
+Twenty-third build (9b2363b).
+Built in 15.7 s (NavMesh 3.8 s). Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 4.99 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
+Woods trees (Props/Woods_*): 527,643 triangles. Yard props and trees (Props/Props_*): 3,778,542. Scenery: 62,383.
 Counted by TownBlockShots: every triangle by where its centre lies, LOD0 only for the per-block split.
 
-Triangles: whole town 11327337 (all meshes, all LODs); LOD0 only 10829052
+Triangles: whole town 11248320 (all meshes, all LODs); LOD0 only 10750035
   core_nw           175771  (2507 per 100 m2)
   core_ne           180252  (2676 per 100 m2)
   core_n2w          152571  (2323 per 100 m2)
@@ -22,17 +20,17 @@ Triangles: whole town 11327337 (all meshes, all LODs); LOD0 only 10829052
   orchard_low       146745  (1942 per 100 m2)
   orchard_hill      846666  (2859 per 100 m2)
   laurel_top         72563  (785 per 100 m2)
-  depot_north       777054  (1663 per 100 m2)
+  depot_north       776702  (1663 per 100 m2)
   rail_1            238897  (2057 per 100 m2)
-  rail_2            453456  (2966 per 100 m2)
-  rail_3            282630  (2141 per 100 m2)
+  rail_2            453609  (2967 per 100 m2)
+  rail_3            282620  (2141 per 100 m2)
   park_block        305335  (1301 per 100 m2)
-  loose_depot       578588  (1017 per 100 m2)
-  loose_edge        295603  (2690 per 100 m2)
+  loose_depot       580931  (1021 per 100 m2)
+  loose_edge        294159  (2677 per 100 m2)
   loose_furnace          0  (0 per 100 m2)
   loose_hill_lane      2799  (118 per 100 m2)
-  loose_lowell          68  (92 per 100 m2)
+  loose_lowell          67  (91 per 100 m2)
   loose_mill_west     41380  (339 per 100 m2)
-  loose_orchard       3567  (1499 per 100 m2)
-  loose_ridge       724977  (2311 per 100 m2)
+  loose_orchard       3542  (1489 per 100 m2)
+  loose_ridge       723045  (2305 per 100 m2)
   loose_tower_lane         0  (0 per 100 m2)

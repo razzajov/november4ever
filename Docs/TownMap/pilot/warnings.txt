@@ -1,35 +1,5 @@
-Unity log lines starting "Town:" in the twenty-second build (e8c4001) (verify, town shots, pilot shots).
+Unity log lines starting "Town:" in the twenty-third build (9b2363b) (verify, town shots, pilot shots).
 
-verify22.log: 10
-  Town: no yard thing for 'column_stubs'. It is left out.
-  Town: no yard thing for 'drain_outfall'. It is left out.
-  Town: no yard thing for 'guardrail_stack'. It is left out.
-  Town: no yard thing for 'lift_piston'. It is left out.
-  Town: no yard thing for 'loading_dock'. It is left out.
-  Town: no yard thing for 'riprap'. It is left out.
-  Town: no yard thing for 'scale_pit'. It is left out.
-  Town: no yard thing for 'stone_blanks'. It is left out.
-  Town: no yard thing for 'storage_unit'. It is left out.
-  Town: no yard thing for 'switch_stand'. It is left out.
-shots22.log: 10
-  Town: no yard thing for 'column_stubs'. It is left out.
-  Town: no yard thing for 'drain_outfall'. It is left out.
-  Town: no yard thing for 'guardrail_stack'. It is left out.
-  Town: no yard thing for 'lift_piston'. It is left out.
-  Town: no yard thing for 'loading_dock'. It is left out.
-  Town: no yard thing for 'riprap'. It is left out.
-  Town: no yard thing for 'scale_pit'. It is left out.
-  Town: no yard thing for 'stone_blanks'. It is left out.
-  Town: no yard thing for 'storage_unit'. It is left out.
-  Town: no yard thing for 'switch_stand'. It is left out.
-pilot22.log: 10
-  Town: no yard thing for 'column_stubs'. It is left out.
-  Town: no yard thing for 'drain_outfall'. It is left out.
-  Town: no yard thing for 'guardrail_stack'. It is left out.
-  Town: no yard thing for 'lift_piston'. It is left out.
-  Town: no yard thing for 'loading_dock'. It is left out.
-  Town: no yard thing for 'riprap'. It is left out.
-  Town: no yard thing for 'scale_pit'. It is left out.
-  Town: no yard thing for 'stone_blanks'. It is left out.
-  Town: no yard thing for 'storage_unit'. It is left out.
-  Town: no yard thing for 'switch_stand'. It is left out.
+verify23.log: 0
+shots23.log: 0
+pilot23.log: 0

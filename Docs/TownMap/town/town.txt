@@ -1,7 +1,7 @@
-Twenty-second build, every shot, verify and count taken at commit e8c4001 (branch claude/project-thread-d2vtn7).
+Twenty-third build, every shot, verify and count taken at commit 9b2363b (branch claude/project-thread-d2vtn7).
 
-Town shots: built in 15907 ms, NavMesh 3933 ms, blocks 30
-Triangles: whole town 11327337 (all meshes, all LODs); LOD0 only 10829052
+Town shots: built in 15689 ms, NavMesh 3814 ms, blocks 30
+Triangles: whole town 11248320 (all meshes, all LODs); LOD0 only 10750035
   core_nw           175771  (2507 per 100 m2)
   core_ne           180252  (2676 per 100 m2)
   core_n2w          152571  (2323 per 100 m2)
@@ -18,21 +18,21 @@ Triangles: whole town 11327337 (all meshes, all LODs); LOD0 only 10829052
   orchard_low       146745  (1942 per 100 m2)
   orchard_hill      846666  (2859 per 100 m2)
   laurel_top         72563  (785 per 100 m2)
-  depot_north       777054  (1663 per 100 m2)
+  depot_north       776702  (1663 per 100 m2)
   rail_1            238897  (2057 per 100 m2)
-  rail_2            453456  (2966 per 100 m2)
-  rail_3            282630  (2141 per 100 m2)
+  rail_2            453609  (2967 per 100 m2)
+  rail_3            282620  (2141 per 100 m2)
   park_block        305335  (1301 per 100 m2)
-  loose_depot       578588  (1017 per 100 m2)
-  loose_edge        295603  (2690 per 100 m2)
+  loose_depot       580931  (1021 per 100 m2)
+  loose_edge        294159  (2677 per 100 m2)
   loose_furnace          0  (0 per 100 m2)
   loose_hill_lane      2799  (118 per 100 m2)
-  loose_lowell          68  (92 per 100 m2)
+  loose_lowell          67  (91 per 100 m2)
   loose_mill_west     41380  (339 per 100 m2)
-  loose_orchard       3567  (1499 per 100 m2)
-  loose_ridge       724977  (2311 per 100 m2)
+  loose_orchard       3542  (1489 per 100 m2)
+  loose_ridge       723045  (2305 per 100 m2)
   loose_tower_lane         0  (0 per 100 m2)
-  outside blocks   2727827  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
+  outside blocks   2650078  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
 Town extent x -396.36..275.81, z -344.68..341; middle (-60.3, -1.8)
 town_air_from_south_west: from (-485.4, 46.0, -427.0) at (-60.3, 13.9, -1.8)
 town_air_from_south_east: from (364.8, 33.8, -427.0) at (-60.3, 13.9, -1.8)
@@ -150,8 +150,8 @@ outer_depot_road_south: Depot Road by the rail yard, looking south, stepped back
 outer_depot_road_south: from (-224.7, 1.7, 131.0) at (-216.0, 1.6, 60.0)
 outer_lowell_north: Lowell Street looking north
 outer_lowell_north: from (235.7, 1.0, -140.0) at (231.0, 7.5, -10.0)
-outer_ridge_church: Ridge Avenue at the church
-outer_ridge_church: from (-96.0, 45.2, 269.5) at (-105.0, 48.3, 281.0)
+outer_ridge_church: Garrow Street looking up at the church across Ridge Avenue, stepped back 3 m
+outer_ridge_church: from (-98.0, 42.1, 243.0) at (-104.5, 55.6, 283.0)
 outer_under_overpass: under the Route 9 overpass on Depot Road, stepped back 3 m
 outer_under_overpass: from (-221.2, 1.7, 173.6) at (-232.0, 6.0, 230.0)
 outer_garrow_south: Garrow Street's south end, looking at the tannery ruin
@@ -164,4 +164,6 @@ outer_substation: the substation by the papermill
 outer_substation: from (-308.0, 1.7, -112.0) at (-332.0, 3.0, -131.0)
 outer_east_fields: the fields east of Lowell Street
 outer_east_fields: from (242.0, 0.4, -150.0) at (330.0, -1.6, -175.0)
-Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 4.35 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
+alley_kessler_closed_end: Kessler Alley looking east at its fenced end
+alley_kessler_closed_end: from (72.0, 15.3, 37.5) at (97.0, 14.4, 38.4)
+Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 4.99 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
