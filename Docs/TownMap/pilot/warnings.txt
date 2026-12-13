@@ -1,1 +1,1 @@
-No Unity log lines starting "Town:" in the sixth after run (Logs/pilot_after6.log).
+No Unity log lines starting "Town:" in the seventh build (Logs/pilot_after8.log, Logs/verify8.log).
