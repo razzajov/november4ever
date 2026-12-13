@@ -758,11 +758,13 @@ namespace NovemberForever.Town
             foreach (var s in signs) Sign(go.transform, s);
             // Anchors and props find the ground themselves. Indoors that is the levelled pad, which is the floor.
             foreach (var a in anchors) Anchor(a.Name, ground + rot * a.Position, rot * Quaternion.Euler(0, a.Yaw, 0));
+            _indoorProps = true;
             foreach (var f in props)
             {
                 var made = Prop(f.Kind, ground + rot * f.Position, rot.eulerAngles.y + f.Yaw, null, true);
                 if (f.Home && made != null) HomeFurniture(made);
             }
+            _indoorProps = false;
         }
 
         /// <summary>
@@ -950,9 +952,65 @@ namespace NovemberForever.Town
         void Fence(Way w, Vector2 n, float u0, float u1)
         {
             if (u1 - u0 < 0.05f) return;
+            // Left open where a back door's way to the alley comes through (the plan's back_route).
+            foreach (var seg in BackSegments())
+            {
+                var p = w.P(u0, n, w.Front + 0.6f);
+                var q = w.P(u1, n, w.Front + 0.6f);
+                float t, s;
+                if (!Cross(p, q, seg[0], seg[1], out t, out s)) continue;
+                float uc = Mathf.Lerp(u0, u1, t), gap = BackPathWidth * 0.5f + 0.6f;
+                Fence(w, n, u0, uc - gap);
+                Fence(w, n, uc + gap, u1);
+                return;
+            }
             var a = w.P(u0, n, w.Front + 0.56f);
             var b = w.P(u1, n, w.Front + 0.64f);
             _lots.Box("fence", new Vector3(a.x, _curb - 0.03f, a.y), new Vector3(b.x, _curb + 1.8f, b.y));
+        }
+
+        List<Vector2[]> _backSegs;
+        bool _indoorProps;      // a building's own furniture and fittings are being placed: no back-route check
+
+        /// <summary>The ways from the back doors to the alleys (the lots file's back_route), as straight pieces.</summary>
+        List<Vector2[]> BackSegments()
+        {
+            if (_backSegs != null) return _backSegs;
+            _backSegs = new List<Vector2[]>();
+            if (_l.Lots == null) return _backSegs;
+            foreach (var lot in _l.Lots.Lots)
+            {
+                var r = lot.BackRoute;
+                if (r == null) continue;
+                for (int i = 0; i + 1 < r.Count; i++)
+                    if (r[i] != null && r[i + 1] != null && r[i].Length >= 2 && r[i + 1].Length >= 2)
+                        _backSegs.Add(new[] { new Vector2(r[i][0], r[i][1]), new Vector2(r[i + 1][0], r[i + 1][1]) });
+            }
+            return _backSegs;
+        }
+
+        /// <summary>True when a point is within reach of a back door's way to the alley.</summary>
+        bool OnBackRoute(Vector2 p, float reach)
+        {
+            foreach (var seg in BackSegments())
+            {
+                Vector2 d = seg[1] - seg[0];
+                float t = d.sqrMagnitude < 1e-4f ? 0f : Mathf.Clamp01(Vector2.Dot(p - seg[0], d) / d.sqrMagnitude);
+                if (Vector2.Distance(p, seg[0] + d * t) < reach) return true;
+            }
+            return false;
+        }
+
+        static bool Cross(Vector2 p, Vector2 q, Vector2 a, Vector2 b, out float t, out float s)
+        {
+            Vector2 r = q - p, e = b - a;
+            float den = r.x * e.y - r.y * e.x;
+            t = s = 0;
+            if (Mathf.Abs(den) < 1e-5f) return false;
+            Vector2 ap = a - p;
+            t = (ap.x * e.y - ap.y * e.x) / den;
+            s = (ap.x * r.y - ap.y * r.x) / den;
+            return t >= 0f && t <= 1f && s >= -0.5f / Mathf.Max(0.5f, e.magnitude) && s <= 1f + 1f / Mathf.Max(0.5f, e.magnitude);
         }
 
         bool Free(Way w, Vector2 n, float u, float width, float depth)
@@ -1193,6 +1251,13 @@ namespace NovemberForever.Town
         GameObject Prop(string kind, Vector3 pos, float yaw, string color, bool collide)
         {
             if (_measure) return null;
+            // Nothing solid stands on a back door's way to the alley: a parked car or a dumpster there is left out
+            // (it still takes its turn at the dice, so the rest of the town stays put).
+            if (collide && !_indoorProps && kind != "pole" && kind != "streetlight" && kind != "hydrant" && OnBackRoute(new Vector2(pos.x, pos.z), kind == "car" ? 3.2f : 2.0f))
+            {
+                PropBuilder.Build(new MeshBuilder(), kind, _rng, color);
+                return null;
+            }
             pos.y += TownTerrain.Height(pos);
             var rot = Quaternion.Euler(0, yaw, 0);
             // Things on wheels and things that sit flat lie on the slope. Everything else stands plumb.
