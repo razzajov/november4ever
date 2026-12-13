@@ -39,7 +39,7 @@ CARS = {
     "forklift": dict(wheels=((437, 720, 88), (875, 730, 80)), sill=0.08, hang=0.08, paint=(0.66, 0.58, 0.30)),
     "motorcycle": dict(wheels=((170, 610, 130), (825, 620, 125)), sill=0.1, hang=0.1, paint=(0.20, 0.20, 0.21), full=True),
     "box_truck": dict(wheels=((155, 675, 68), (742, 690, 72)), sill=0.19, hang=0.05, paint=(0.80, 0.80, 0.78)),
-    "tow_truck": dict(wheels=((145, 735, 67), (725, 735, 75)), sill=0.24, hang=0.05, paint=(0.80, 0.80, 0.78)),
+    "tow_truck": dict(wheels=((153, 818, 66), (822, 812, 70)), sill=0.15, hang=0.03, paint=(0.16, 0.19, 0.27)),
 }
 C = dict(CARS[car]); FULL = C.get("full", False); PART = 1 if FULL else 2
 if tag != "raw": C.pop("flat_back", None)                        # only the single-picture mesh had the lumpy tailgate

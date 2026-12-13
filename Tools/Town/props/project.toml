@@ -72,11 +72,11 @@ texture_size = 256
 seed = 131
 
 [assets.tow_truck]
-prompt = "A 1990s American wrecker tow truck seen from the side and front: a white pickup-style truck cab, behind it a solid boxy black wrecker body with closed tool boxes on both sides, one thick short boom angled up at the very back with a hook hanging on a chain, a wheel-lift bar folded under the back, an amber light bar on the cab roof. Simple solid shapes, no open lattice. Clean and intact with even paint, no rust, no dirt, no damage. Every window is flat opaque black glass. Grey steel wheels, black tyres. No text, no logos."
-height = 2.7
-tris = 2600
+prompt = "A classic 1990s American wrecker tow truck, side view from the front three-quarter: a dark navy blue medium-duty truck cab with a long hood, behind it a short black steel wrecker bed with tall tool boxes on both sides, a single heavy black boom rising from the middle of the bed and angling back over the rear with a steel hook on a chain, a folded wheel-lift under the rear bumper, an amber light bar on the cab roof, black tyres on grey steel wheels. Plain even paint, clean and intact, no rust, no dirt. Every window is flat opaque black glass. No text, no logos."
+height = 2.8
+tris = 2800
 texture_size = 256
-seed = 142
+seed = 152
 
 [assets.box_truck]
 prompt = "A 1990s American box truck: a white cab-over-engine delivery truck cab with a tall plain white rectangular cargo box behind it, a roll-up door at the back, dual rear wheels. Clean and intact with even paint, no rust, no dirt, no damage. Every window is flat opaque black glass. Grey steel wheels, black tyres. No text, no logos."

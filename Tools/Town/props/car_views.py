@@ -59,7 +59,7 @@ KIND = {
 # The yard vehicles (2026-12-13): what each is, and per view what it shows where it is not a car.
 KIND.update({
     "backhoe": "The vehicle is a 1990s backhoe loader tractor in plain faded yellow paint: front loader bucket down, small glass cab, big black rear tyres, the digging arm folded at the back.",
-    "tow_truck": "The vehicle is a 1990s wrecker tow truck: white truck cab, black steel wrecker body with a short boom and hook behind it.",
+    "tow_truck": "The vehicle is a classic 1990s wrecker tow truck: a dark navy blue cab, a black steel bed with tool boxes, a black boom rising over the rear with a hook on a chain, black tyres on grey steel wheels.",
     "box_truck": "The vehicle is a 1990s box truck: a white cab with a tall plain white rectangular cargo box behind it.",
     "cruiser": "The vehicle is a late 1990s police patrol sedan: white with black front doors and black hood, a light bar on the roof, a push bar in front.",
     "camper": "The vehicle is a 1980s travel trailer caravan: a white aluminium box with rounded front corners and one faded brown stripe, a tow hitch on a jack stand.",
@@ -69,7 +69,7 @@ KIND.update({
 OWN = {
     "backhoe": {"front": "Exact front view, symmetrical. The wide loader bucket across the bottom, the engine hood, the glass cab above, two headlights.",
                 "back": "Exact rear view, symmetrical. The folded digging arm and its small bucket up against the back of the cab, two stabiliser legs raised, big black rear tyres at the sides."},
-    "tow_truck": {"back": "Exact rear view, symmetrical. The black wrecker body, the boom with its hook and cable, a folded wheel-lift bar low down, red tail lights at the corners."},
+    "tow_truck": {"back": "Exact rear view, symmetrical. The black steel bed and tool boxes, the black boom rising above with its hook on a chain, red tail lights low at the corners."},
     "box_truck": {"back": "Exact rear view, symmetrical. The tall plain white cargo box with a closed roll-up door, red tail lights low at the corners, a steel bumper."},
     "camper": {"front": "Exact front view, symmetrical. The rounded white front of the trailer with one small dark window, the A-frame tow hitch on its jack stand below.",
                "back": "Exact rear view, symmetrical. The flat white back of the trailer, one small dark window, red tail lights low at the corners, a spare wheel."},
