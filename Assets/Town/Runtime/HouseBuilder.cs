@@ -59,6 +59,11 @@ namespace NovemberForever.Town
 
             // ---- What kind of house ----
             bool sideGable = storeys == 1 ? k.Chance(0.75f) : k.Chance(p.Width > 10.5f ? 0.45f : 0.25f);
+            // The lot data can name the roof: the 1920s foursquares east of Court are hipped, the company doubles side-gabled,
+            // the older frame houses of the core gable-front. A hipped roof runs its sag along the width like a side gable.
+            bool hip = spec.Roof == "hip";
+            if (hip || spec.Roof == "side") sideGable = true;
+            else if (spec.Roof == "front") sideGable = false;
             int porchKind = k.Chance(0.55f) ? 0 : k.Chance(0.55f) ? 1 : k.Chance(0.55f) ? 2 : 3;   // full, part, closed in, stoop
             if (spec.Porch >= 0) porchKind = spec.Porch;
             if (d < 8.5f && porchKind != 3) porchKind = 1;
@@ -78,6 +83,7 @@ namespace NovemberForever.Town
             float leanX = (k.Chance(0.5f) ? 1 : -1) * k.F(0.014f, 0.03f), leanZ = k.F(-0.006f, 0.016f);   // half a degree to a degree
             float skew = k.F(-0.012f, 0.012f);                              // and not quite square to the street
             float rise = sideGable ? bd * 0.5f * k.F(0.55f, 0.85f) : hw * k.F(0.78f, 1.02f);
+            if (hip) rise = Mathf.Min(hw, bd * 0.5f) * k.F(0.55f, 0.72f);           // low and broad
             float sag = k.F(0.06f, 0.16f), wobble = k.F(0.008f, 0.022f), phase = k.F(0, 6.28f);   // enough to see the age, not enough to read as a broken roof
             float runA = sideGable ? -hw : zf, runB = sideGable ? hw : zb;
             mb.Warp = q =>
@@ -140,8 +146,9 @@ namespace NovemberForever.Town
 
             // ---- Roof ----
             float o = k.F(0.22f, 0.4f);
-            float ye = h - o * (rise / (sideGable ? bd * 0.5f : hw));
-            if (sideGable) SideGableRoof(mb, k, hw, zf, zb, h, rise, o, ye, wall, roofMat, trim);
+            float ye = h - o * (rise / (hip ? Mathf.Min(hw, bd * 0.5f) : sideGable ? bd * 0.5f : hw));
+            if (hip) HipRoof(mb, k, hw, zf, zb, h, rise, o, ye, storeys, brick, roofMat, trim);
+            else if (sideGable) SideGableRoof(mb, k, hw, zf, zb, h, rise, o, ye, wall, roofMat, trim);
             else GableFrontRoof(mb, k, hw, zf, zb, h, rise, o, ye, wall, roofMat, trim);
 
             // ---- Windows: each a little different, never quite in line ----
@@ -208,8 +215,8 @@ namespace NovemberForever.Town
                     new Vector3(xa + lw + 0.12f, top - 0.12f, -d - 0.2f), new Vector3(xa - 0.12f, top - 0.12f, -d - 0.2f), new Vector3(0, 1, -0.3f));
                 SideWindow(mb, k, xa < 0 ? -hw : hw, xa >= 0, (zb - d) * 0.5f, fl + 1.0f, fl + 1.8f, 0.6f, brick, trim);
             }
-            Chimney2(mb, k, sideGable, hw, zf, zb, h, rise, fl);
-            if (k.Chance(0.4f))
+            Chimney2(mb, k, sideGable && !hip, hw, zf, zb, h, rise, fl);
+            if (k.Chance(0.4f) && !hip)
             {
                 float ax = k.F(-hw * 0.4f, hw * 0.4f), az = sideGable ? (zf + zb) * 0.5f : k.F(zb + 1f, zf - 1f), ay = sideGable ? h + rise : h + rise * (1f - Mathf.Abs(ax) / hw);
                 mb.Beam("metal_dark", new Vector3(ax, ay - 0.3f, az), new Vector3(ax + 0.05f, ay + 1.6f, az), 0.04f);
@@ -359,6 +366,60 @@ namespace NovemberForever.Town
                 mb.Beam(trim, new Vector3(x, ye - 0.06f, zb - o), new Vector3(x, yr - 0.04f, zm), 0.16f);
             }
             RoofSpots(mb, k, (t, u, s) => new Vector3(Mathf.Lerp(xa, xz, t), Mathf.Lerp(ye, yr, u) + 0.03f, s > 0 ? Mathf.Lerp(zf + o, zm + 0.15f, u) : Mathf.Lerp(zb - o, zm - 0.15f, u)), Vector3.zero, false);
+        }
+
+        /// <summary>A hipped roof, low and broad, the way the 1920s foursquares east of Court were built, with a dormer
+        /// on the front slope of most two-storey ones. The ridge runs along the longer side; a square house comes to a point.</summary>
+        static void HipRoof(MeshBuilder mb, Look k, float hw, float zf, float zb, float h, float rise, float o, float ye, int storeys, bool brick, string roofMat, string trim)
+        {
+            float yr = h + rise, zm = (zf + zb) * 0.5f;
+            float a = hw + o, b = (zf - zb) * 0.5f + o;                     // half the eaves across and front to back
+            var fl = new Vector3(-a, ye, zm + b); var fr = new Vector3(a, ye, zm + b);
+            var bl = new Vector3(-a, ye, zm - b); var br = new Vector3(a, ye, zm - b);
+            Vector3 r0, r1;                                                 // r0 the ridge end toward the front or the left
+            if (b >= a) { r0 = new Vector3(0, yr, zm + (b - a)); r1 = new Vector3(0, yr, zm - (b - a)); }
+            else { r0 = new Vector3(-(a - b), yr, zm); r1 = new Vector3(a - b, yr, zm); }
+            if (b >= a)
+            {
+                mb.TriFacing(roofMat, fl, fr, r0, new Vector3(0, 1, 1));
+                mb.TriFacing(roofMat, bl, br, r1, new Vector3(0, 1, -1));
+                mb.QuadFacing(roofMat, fl, r0, r1, bl, new Vector3(-1, 1, 0));
+                mb.QuadFacing(roofMat, fr, r0, r1, br, new Vector3(1, 1, 0));
+            }
+            else
+            {
+                mb.QuadFacing(roofMat, fl, r0, r1, fr, new Vector3(0, 1, 1));
+                mb.QuadFacing(roofMat, bl, r0, r1, br, new Vector3(0, 1, -1));
+                mb.TriFacing(roofMat, fl, bl, r0, new Vector3(-1, 1, 0));
+                mb.TriFacing(roofMat, fr, br, r1, new Vector3(1, 1, 0));
+            }
+            mb.QuadFacing("trim_dark", fl - Vector3.up * 0.03f, fr - Vector3.up * 0.03f, br - Vector3.up * 0.03f, bl - Vector3.up * 0.03f, Vector3.down);   // soffit
+            // Hip boards up the four corners and a cap along the ridge.
+            mb.Beam("roof_patch", fl + Vector3.up * 0.03f, r0 + Vector3.up * 0.05f, 0.14f);
+            mb.Beam("roof_patch", bl + Vector3.up * 0.03f, (b >= a ? r1 : r0) + Vector3.up * 0.05f, 0.14f);
+            mb.Beam("roof_patch", fr + Vector3.up * 0.03f, (b >= a ? r0 : r1) + Vector3.up * 0.05f, 0.14f);
+            mb.Beam("roof_patch", br + Vector3.up * 0.03f, r1 + Vector3.up * 0.05f, 0.14f);
+            if ((r1 - r0).sqrMagnitude > 0.01f) mb.Beam("roof_patch", r0 + Vector3.up * 0.05f, r1 + Vector3.up * 0.05f, 0.14f);
+            // The fascia board round the eaves.
+            mb.Beam(trim, fl - Vector3.up * 0.06f, fr - Vector3.up * 0.06f, 0.16f);
+            mb.Beam(trim, fr - Vector3.up * 0.06f, br - Vector3.up * 0.06f, 0.16f);
+            mb.Beam(trim, br - Vector3.up * 0.06f, bl - Vector3.up * 0.06f, 0.16f);
+            mb.Beam(trim, bl - Vector3.up * 0.06f, fl - Vector3.up * 0.06f, 0.16f);
+            // The dormer: a little box out of the front slope with one window and a shed roof.
+            float run = Mathf.Min(a, b), slope = (yr - ye) / run;
+            if (storeys >= 2 && a > 2.8f && slope > 0.45f && k.Chance(0.75f))
+            {
+                float u = 0.3f, zd = zm + b - u * run, yd = ye + u * (yr - ye), dw = Mathf.Min(1.0f, a * 0.3f), dd = 2.4f;
+                float top = yd + 1.15f;
+                mb.Box(trim == "trim" ? "siding_asbestos" : roofMat, new Vector3(-dw, yd - 0.15f, zd - dd), new Vector3(dw, top, zd));
+                Window(mb, k, 0f, yd + 0.2f, top - 0.25f, dw * 1.1f, zd, brick, trim, false);
+                mb.QuadFacing(roofMat, new Vector3(-dw - 0.15f, top + 0.05f, zd + 0.25f), new Vector3(dw + 0.15f, top + 0.05f, zd + 0.25f),
+                    new Vector3(dw + 0.15f, top + 0.18f, zd - dd), new Vector3(-dw - 0.15f, top + 0.18f, zd - dd), new Vector3(0, 1, 0.15f));
+                mb.QuadFacing("trim_dark", new Vector3(-dw - 0.15f, top + 0.02f, zd + 0.25f), new Vector3(dw + 0.15f, top + 0.02f, zd + 0.25f),
+                    new Vector3(dw + 0.15f, top + 0.15f, zd - dd), new Vector3(-dw - 0.15f, top + 0.15f, zd - dd), Vector3.down);
+            }
+            RoofSpots(mb, k, (t, uu, s) => s > 0 ? Vector3.Lerp(Vector3.Lerp(fl, fr, 0.15f + 0.7f * t), b >= a ? r0 : Vector3.Lerp(r0, r1, t), uu * 0.8f) + Vector3.up * 0.03f
+                                                 : Vector3.Lerp(Vector3.Lerp(bl, br, 0.15f + 0.7f * t), b >= a ? r1 : Vector3.Lerp(r0, r1, t), uu * 0.8f) + Vector3.up * 0.03f, Vector3.zero, false);
         }
 
         /// <summary>Moss low on the roof, a few patches of newer shingles.</summary>

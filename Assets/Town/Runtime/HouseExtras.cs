@@ -14,6 +14,7 @@ namespace NovemberForever.Town
             public int Porch = -1;
             public float Floor = -1f, Upkeep = -1f;
             public bool Light;
+            public string Roof = "";                                    // hip, side or front: the district's way of building, from the lot data
             public List<string> Things = new List<string>();
 
             public static HouseSpec Parse(string feature)
@@ -28,6 +29,7 @@ namespace NovemberForever.Town
                     if (key == "porch") int.TryParse(val, out s.Porch);
                     else if (key == "floor") float.TryParse(val, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out s.Floor);
                     else if (key == "light") s.Light = val == "on";
+                    else if (key == "roof") s.Roof = val;
                     else if (key == "upkeep") float.TryParse(val, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out s.Upkeep);
                     else if (key == "things") foreach (var t in val.Split(',')) if (t.Trim().Length > 0) s.Things.Add(t.Trim());
                 }

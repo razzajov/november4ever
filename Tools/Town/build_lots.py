@@ -39,12 +39,53 @@ GROUND = {
 ALSO_THING = {"vegetable_garden", "flower_bed", "rose_bed"}
 # Not drawn as a yard thing: they are part of the house (see wings) or of the fence.
 PART_OF_HOUSE = {"porch", "rear_addition", "back_steps", "alley_house", "outside_stair"}
-FENCE_HEIGHT = {"board": 1.8, "broken_board": 1.7, "chain_link": 1.5, "chain_link_wire": 2.1, "picket": 0.95, "hedge": 1.1, "iron": 1.2,
+FENCE_HEIGHT = {"board": 1.8, "broken_board": 1.7, "chain_link": 1.5, "chain_link_wire": 2.1, "farm_wire": 1.2, "picket": 0.95, "hedge": 1.1, "iron": 1.2,
                 "stone_wall": 0.9, "brick_wall": 2.0}
 FENCE_RANK = ["stone_wall", "brick_wall", "iron", "board", "chain_link_wire", "chain_link", "broken_board", "hedge", "picket"]
 LOW_IN_FRONT = {"picket": 0.95, "hedge": 0.85, "iron": 1.2, "stone_wall": 0.9, "chain_link": 1.1}
 SIDING = ["siding_cream", "siding_grey", "siding_green", "siding_blue", "siding_white", "siding_yellow", "siding_tan", "siding_red", "siding_cream",
           "siding_white", "siding_green", "siding_asbestos"]
+# Each part of town was built by different people at a different time, and its houses say so (evaluations O and P: the
+# frame-house districts all looked alike). Walls: what the houses there were sided with. Roofs: how they were framed.
+#   company: the mill's doubles along Garrow, put up in one go and painted the company red and ochre; a few re-sided since.
+#   core: the oldest frame houses off Mill Street, gable to the street, painted the bright colours of the 1890s.
+#   court: the 1920s houses east of Court, hipped foursquares, asbestos shingle and tan.
+#   rail: railroad cottages by the yards, low, side-gabled, grey and green.
+#   ridge: the better houses up the hill, as before.
+DISTRICT_OF_BLOCK = {"pilot": "company", "flats_w1": "company", "flats_w2": "company",
+                     "flats_e1": "court", "flats_e2": "court", "library_block": "court", "east_1": "court", "east_2": "court", "east_3": "court",
+                     "core_n2e": "core", "core_n2w": "core", "core_ne": "core", "core_nw": "core", "orchard_low": "core",
+                     "rail_1": "rail", "rail_2": "rail", "rail_3": "rail", "depot_north": "rail"}
+DISTRICT_WALLS = {
+    "company": ["siding_red", "siding_red", "siding_red", "siding_red", "siding_yellow", "siding_yellow", "siding_yellow", "siding_asbestos", "siding_grey"],
+    "court": ["siding_asbestos", "siding_asbestos", "siding_asbestos", "siding_tan", "siding_tan", "siding_cream", "siding_grey"],
+    "core": ["siding_white", "siding_white", "siding_cream", "siding_blue", "siding_green", "siding_yellow", "siding_blue"],
+    "rail": ["siding_grey", "siding_grey", "siding_green", "siding_tan", "siding_asbestos", "siding_white"],
+}
+# Same wall as the house next door is allowed where houses were built as a run (the company row); elsewhere never.
+DISTRICT_RUNS = {"company"}
+# Share of each district's houses with each roof; what is left is the house builder's own pick.
+DISTRICT_ROOFS = {"company": {"side": 0.85}, "court": {"hip": 0.6, "front": 0.2}, "core": {"front": 0.8}, "rail": {"side": 0.7},
+                  "ridge": {}}
+
+
+def district_of(block):
+    return DISTRICT_OF_BLOCK.get(block or "", "ridge")
+
+
+def pick_roof(district, kind, rng):
+    if kind == "foursquare":
+        return "hip"
+    if kind == "victorian":
+        return "front"
+    r, acc = rng.random(), 0.0
+    for roof, share in DISTRICT_ROOFS.get(district, {}).items():
+        acc += share
+        if r < acc:
+            return roof
+    return ""
+
+
 # Things on wheels: the models are bigger than the plan's box, so they keep off the lot line and its fence.
 VEHICLES = {"parked_car", "pickup", "towed_car", "cruiser", "camper", "boat_on_trailer", "box_truck", "trailer", "van"}
 BRICK = ["brick_red", "brick_brown", "brick_tan", "brick_grey", "brick_red", "stucco"]
@@ -862,8 +903,15 @@ def build(plan, block_ids):
             fp = Polygon([world(-width / 2, 0, fx, fz, yaw), world(width / 2, 0, fx, fz, yaw), world(width / 2, -depth, fx, fz, yaw), world(-width / 2, -depth, fx, fz, yaw)])
             if style == "house":
                 height = 3.3 + rng.uniform(0, 0.3) if storeys <= 1 else storeys * 2.9 - 0.2 + rng.uniform(0.0, 0.7)
-                wall = rng.choice([w for w in SIDING if w != last_wall[0]])     # no two neighbours the same
+                district = district_of(l.get("block"))
+                walls = DISTRICT_WALLS.get(district, SIDING)
+                if district not in DISTRICT_RUNS:
+                    walls = [w for w in walls if w != last_wall[0]]             # no two neighbours the same
+                wall = rng.choice(walls)
                 last_wall[0] = wall
+                roof = pick_roof(district, kind, rng_for("roof", l["id"]))
+                if roof == "hip" and kind in ("house", "small_house"):
+                    kind = "foursquare"
             else:
                 height = storeys * 3.1 + 0.4 + rng.uniform(0, 0.7)
                 wall = rng.choice(BRICK if style != "warehouse" else ["corrugated_grey", "corrugated_rust", "brick_brown"])
@@ -889,6 +937,8 @@ def build(plan, block_ids):
                     feat.append("upkeep=%.2f" % o["upkeep"])
                     if hand.get("light"):
                         feat.append("light=on")
+                    if roof:
+                        feat.append("roof=" + roof)
                     if feat:
                         main["feature"] = ";".join(feat)
                 o["buildings"].append(main)
@@ -1276,12 +1326,29 @@ def tidy_fences(plan, out):
     from build_streets import street_shapes
     _, _, _, road, walk_full, _ = street_shapes(plan, layout)
     streetscape = unary_union([road, walk_full]).buffer(-0.1)
-    kept, dropped, split = [], [], 0
+    deep = streetscape.buffer(-0.3)                      # a piece that only touches the walk's edge is a front fence, not on the street
+    # The game reads each street as straight runs with square ends that reach past the last point by the street's own
+    # half width (TownGenerator.OnStreet), so a junction's corner is street there even where the built walk rounds it off.
+    game_ways = unary_union([LineString(st["points"]).buffer(st.get("road_width", 6) / 2 + st.get("sidewalk_width", 0) - 0.6, cap_style=3, join_style=2)
+                             for st in layout["streets"] if len(st.get("points") or []) > 1])
+    kept, dropped, split, clipped = [], [], 0, []
     for f in out["fences"]:
         (ax, az), (bx, bz) = f["a"], f["b"]
-        if streetscape.contains(Point((ax + bx) / 2, (az + bz) / 2)):
+        if streetscape.contains(Point((ax + bx) / 2, (az + bz) / 2)) or game_ways.contains(Point((ax + bx) / 2, (az + bz) / 2)):
             dropped.append(f.get("lot", "?"))
             continue
+        seg = LineString([(ax, az), (bx, bz)])
+        if seg.intersects(deep):
+            # Only the end of the piece reaches the walk (lot_057's picket at Ridge's east end): cut it back to the lot.
+            rest = seg.difference(streetscape)
+            parts = [g for g in getattr(rest, "geoms", [rest]) if g.geom_type == "LineString" and g.length > 0.6]
+            if not parts:
+                dropped.append(f.get("lot", "?"))
+                continue
+            g = max(parts, key=lambda g: g.length)
+            (ax, az), (bx, bz) = g.coords[0], g.coords[-1]
+            f = dict(f, a=[r2(ax), r2(az)], b=[r2(bx), r2(bz)])
+            clipped.append(f.get("lot", "?"))
         L = math.hypot(bx - ax, bz - az)
         if f["kind"] == "board" and L <= 18 and not str(f.get("lot", "")).endswith("_alley"):
             rng = rng_for("fence_piece", f.get("lot", ""), ax, az)
@@ -1313,6 +1380,7 @@ def tidy_fences(plan, out):
             continue
         kept.append(f)
     out["fences"] = kept
+    print("  fences: %d pieces cut back off the walk (%s)" % (len(clipped), ", ".join(sorted(set(clipped)))))
     print("  fences: %d pieces off the streets (%s); %d board pieces changed or broken up" % (len(dropped), ", ".join(sorted(set(dropped))), split))
 
 
@@ -1475,10 +1543,10 @@ def plant_woods(plan, out):
             cs = list(g.coords)
             for (ax, az), (bx, bz) in zip(cs, cs[1:]):
                 pa, pb = g.project(Point(ax, az)), g.project(Point(bx, bz))
-                kind = "gate" if pa <= gate_at <= pb and math.hypot(bx - ax, bz - az) < 5 else "chain_link_wire"
+                kind = "gate" if pa <= gate_at <= pb and math.hypot(bx - ax, bz - az) < 5 else "farm_wire"
                 f = {"kind": kind, "a": [r2(ax), r2(az)], "b": [r2(bx), r2(bz)], "height": 1.2, "upkeep": 0.35, "lot": a["id"]}
                 if kind == "gate":
-                    f["of"] = "chain_link_wire"
+                    f["of"] = "farm_wire"
                 out["fences"].append(f)
                 farm_fences += 1
     print("  woods planted: %d trees; hedgerows on the field lines: %d trees; %d farm fence pieces by the roads" % (planted, hedged, farm_fences))

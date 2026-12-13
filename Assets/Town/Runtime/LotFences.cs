@@ -50,8 +50,35 @@ namespace NovemberForever.Town
                     case "brick_wall": Wall(mb, r, a, dir, side, len, h, "brick_red", 0.24f, keep); break;
                     case "gate": Gate(mb, r, a, dir, side, len, h, f.Of ?? "board", keep, f.Open); break;
                     case "tin": Tin(mb, r, a, dir, side, len, h); break;
+                    case "farm_wire": FarmWire(mb, r, a, dir, len, h, keep); break;
                 }
             }
+        }
+
+        /// <summary>A field fence: split cedar posts a long stride apart, leaning where the frost has heaved them, four
+        /// strands of wire sagging between. Reads as a farm, not a works yard (evaluation P).</summary>
+        static void FarmWire(MeshBuilder mb, System.Random r, Vector3 a, Vector3 dir, float len, float h, float keep)
+        {
+            int bays = Mathf.Max(1, Mathf.RoundToInt(len / 3.6f));
+            float bay = len / bays;
+            var post = new Vector3[bays + 1];
+            for (int i = 0; i <= bays; i++)
+            {
+                var lean = new Vector3(F(r, -1f, 1f), 0, F(r, -1f, 1f)) * (0.12f * (1.1f - keep));
+                post[i] = a + dir * (i * bay) + lean;
+                Post(mb, "wood_grey", a + dir * (i * bay), h + F(r, -0.08f, 0.1f), F(r, 0.09f, 0.13f), lean);
+            }
+            for (int i = 0; i < bays; i++)
+                for (int k = 0; k < 4; k++)
+                {
+                    float y = 0.3f + k * (h - 0.35f) / 3f, sag = F(r, 0.03f, 0.1f) + (keep < 0.5f ? F(r, 0f, 0.12f) : 0f);
+                    if (keep < 0.5f && k < 2 && Chance(r, 0.15f)) continue;            // a strand down in the grass
+                    var p = post[i]; var q = post[i + 1];
+                    p.y = a.y; q.y = a.y;
+                    var m = Vector3.Lerp(p, q, 0.5f) + Vector3.up * (y - sag);
+                    mb.Beam("wire", p + Vector3.up * y, m, 0.012f);
+                    mb.Beam("wire", m, q + Vector3.up * y, 0.012f);
+                }
         }
 
         /// <summary>Sheets of corrugated tin nailed to posts and rails, rusted, overlapping, not quite level.</summary>
@@ -382,6 +409,15 @@ namespace NovemberForever.Town
                 mb.Beam(frame, p + Vector3.up * 0.1f, qd + Vector3.up * 0.1f, 0.04f);
                 mb.Beam(frame, p + up, qd + up, 0.04f);
                 mb.Beam(frame, qd + Vector3.up * 0.1f, qd + up, 0.04f);
+            }
+            else if (of == "farm_wire")
+            {
+                // A tubular steel field gate: five bars and a diagonal, chained to its post.
+                float gh = Mathf.Min(h, 1.15f);
+                for (int i = 0; i < 5; i++) mb.Beam("steel_dull", p + Vector3.up * (0.15f + i * (gh - 0.15f) / 4f), qd + Vector3.up * (0.15f + i * (gh - 0.15f) / 4f), 0.045f);
+                mb.Beam("steel_dull", p + Vector3.up * 0.15f, p + Vector3.up * gh, 0.05f);
+                mb.Beam("steel_dull", qd + Vector3.up * 0.15f, qd + Vector3.up * gh, 0.05f);
+                mb.Beam("steel_dull", p + Vector3.up * 0.15f, qd + Vector3.up * gh, 0.04f);
             }
             else if (of == "picket" || of == "hedge" || of == "iron")
             {
