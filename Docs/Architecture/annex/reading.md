@@ -20,7 +20,7 @@ All rooms are on the ground floor. The ceiling is 3.1 m, of acoustic tile throug
 
 | Room | Size (inside) | Notes |
 | --- | --- | --- |
-| Vestibule | 4.2 m x 1.2 m | Inner screen of aluminium and glass, with a pair of doors hooked back in office hours |
+| Vestibule | 4.2 m x 1.2 m | Inner screen of aluminium and glass; its inner doors were taken off when the ramp went in, and the hinges are still on the frame |
 | Hall | 4.2 m wide, front to back (11.5 m) | Asphalt tile |
 | Clerk's office | 6.6 m x 8.3 m, behind the counter | Carpet tiles over asphalt tile |
 | Records vault | 2.8 m x 2.9 m | Concrete walls 0.3 m thick |
@@ -40,7 +40,6 @@ Sides are given as seen from the street.
   - one over the deputy's desk, sill 1.0 m;
   - one in the clinic, sill 1.2 m.
 - **Inside doors**:
-  - the vestibule's pair (glass);
   - a pair of waist-high gates through the counter for staff;
   - a pair each to the board room, the deputy's room and the clinic;
   - the open steel door of the vault.
@@ -71,7 +70,8 @@ The game still sends everyone at the Annex to `annex`. The others are there for 
 4. The deputy's partition, glazed above the dado, and her gun locker.
 5. The drinking fountain, recessed into the hall wall.
 6. The clinic's sink on a run of cabinets, with its pipes boxed up the corner.
-7. The dog-leg stair with its half landing and handrail, going up into its well in the ceiling, with a chain and a county notice across its foot.
+7. The dog-leg stair with its half landing and handrail. Its well is open over the whole stair hall into the dark of the shut floor, and a chain with a county notice hangs across its foot.
+9. In the board room: the board's table with five chairs behind it facing the room, name cards, a lectern for public comment, and steel stacking chairs in rows.
 8. Convectors under the front windows, sills at 0.9 m, and the acoustic tile ceiling with its troffers.
 
 ## Light
@@ -91,7 +91,7 @@ The game still sends everyone at the Annex to `annex`. The others are there for 
 1. **1962**: the stone shell, the vestibule screen, the walnut counter, the vault, the asphalt tile, the acoustic tile ceiling, the drinking fountain and the convectors.
 2. **1990s**: carpet tiles in the office. An office at the back became the clinic, with a sink and boxed pipes.
 3. **2002**: security glass on the counter.
-4. **Now**: the floor upstairs is shut, so the stair goes up to nothing that is in use.
+4. **Now**: the vestibule's inner doors are gone, and the floor upstairs is shut, so the stair goes up to nothing that is in use.
 
 ## Who uses it
 

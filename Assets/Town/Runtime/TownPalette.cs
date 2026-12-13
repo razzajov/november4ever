@@ -267,7 +267,7 @@ namespace NovemberForever.Town
                 m.SetTexture("_MainTex", Texture(key.StartsWith("chainlink") ? "chainlink" : key));
                 // Chain-link by its age: new and bright, weathered dull, rusted brown.
                 m.SetColor("_Color", key.StartsWith("home_pane_") ? new Color(0.86f, 0.86f, 0.84f, 1f) : key.StartsWith("neon_") ? Color.white : key.StartsWith("sign") ? new Color(0.84f, 0.84f, 0.82f, 1f)
-                    : key == "glass_pane" ? new Color(0.78f, 0.84f, 0.86f, 0.16f)      // inside glass: a faint sheen you see through
+                    : key == "glass_pane" ? new Color(0.82f, 0.88f, 0.9f, 0.07f)      // inside glass: a faint sheen you see through
                     : key == "chainlink_old" ? new Color(0.42f, 0.42f, 0.40f, 0.8f) : key == "chainlink_rust" ? new Color(0.42f, 0.33f, 0.26f, 0.8f) : new Color(0.80f, 0.80f, 0.78f, 0.9f));
                 return m;
             }
