@@ -336,10 +336,10 @@ namespace NovemberForever.Town
             int n = 0;
             for (float z = bz0 + 0.5f; z < bz1 - 0.1f; z += 0.84f, n++)
             {
-                float sx = bx + 0.82f + Mathf.Max(-0.06f, nudge[n % nudge.Length]), sz = z + nudge[(n + 3) % nudge.Length] * 0.7f;
-                r.Prop("bar_stool", sx, sz, 270 + nudge[(n + 5) % nudge.Length] * 190f);
+                float stoolX = bx + 0.82f + Mathf.Max(-0.06f, nudge[n % nudge.Length]), stoolZ = z + nudge[(n + 3) % nudge.Length] * 0.7f;
+                r.Prop("bar_stool", stoolX, stoolZ, 270 + nudge[(n + 5) % nudge.Length] * 190f);
                 // A seat somebody can be sat on: on the stool, facing the bar.
-                r.Anchor(r.P.Id + "_stool_" + (n + 1), sx, sz, 270);
+                r.Anchor(r.P.Id + "_stool_" + (n + 1), stoolX, stoolZ, 270);
             }
             // Taps, the register, and what collects on a bar top.
             float tapZ = midZ;
