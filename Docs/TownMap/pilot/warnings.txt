@@ -1,8 +1,8 @@
-Unity log lines starting "Town:" in the twenty-fifth build (3025693) (verify, town shots, pilot shots).
+Unity log lines starting "Town:" in the twenty-sixth build (c48d59e) (verify, town shots, pilot shots).
 
-verify25.log: 1
+verify26.log: 1
   Town: 1 fence pieces in the lots file stand on a street; left out: lot_057 near (242, 261)
-shots25.log: 1
+shots26.log: 1
   Town: 1 fence pieces in the lots file stand on a street; left out: lot_057 near (242, 261)
-pilot25.log: 1
+pilot26.log: 1
   Town: 1 fence pieces in the lots file stand on a street; left out: lot_057 near (242, 261)

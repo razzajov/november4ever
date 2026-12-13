@@ -1,8 +1,8 @@
-Twenty-fifth build (3025693).
-Built in 17.0 s (NavMesh 4.9 s). Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 5.01 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
+Twenty-sixth build (c48d59e).
+Built in 16.5 s (NavMesh 4.7 s). Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 2.63 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
 Counted by TownBlockShots: every triangle by where its centre lies, LOD0 only for the per-block split.
 
-Triangles: whole town 11107447 (all meshes, all LODs); LOD0 only 10609933
+Triangles: whole town 11121339 (all meshes, all LODs); LOD0 only 10623825
   core_nw           178350  (2543 per 100 m2)
   core_ne           185769  (2758 per 100 m2)
   core_n2w          158092  (2407 per 100 m2)
@@ -19,12 +19,12 @@ Triangles: whole town 11107447 (all meshes, all LODs); LOD0 only 10609933
   orchard_low       165017  (2184 per 100 m2)
   orchard_hill      891696  (3011 per 100 m2)
   laurel_top         64340  (696 per 100 m2)
-  depot_north       781202  (1672 per 100 m2)
-  rail_1            223850  (1927 per 100 m2)
-  rail_2            443703  (2902 per 100 m2)
-  rail_3            261299  (1979 per 100 m2)
+  depot_north       783386  (1677 per 100 m2)
+  rail_1            224414  (1932 per 100 m2)
+  rail_2            445093  (2911 per 100 m2)
+  rail_3            262205  (1986 per 100 m2)
   park_block        327891  (1397 per 100 m2)
-  loose_depot       570727  (1003 per 100 m2)
+  loose_depot       576315  (1013 per 100 m2)
   loose_edge        286698  (2609 per 100 m2)
   loose_furnace          0  (0 per 100 m2)
   loose_hill_lane      5651  (238 per 100 m2)

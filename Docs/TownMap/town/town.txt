@@ -1,7 +1,7 @@
-Twenty-fifth build, every shot, verify and count taken at commit 3025693 (branch claude/project-thread-d2vtn7).
+Twenty-sixth build, every shot (door close-ups included), verify and count taken at commit c48d59e (branch claude/project-thread-d2vtn7).
 
-Town shots: built in 17040 ms, NavMesh 4911 ms, blocks 30
-Triangles: whole town 11107447 (all meshes, all LODs); LOD0 only 10609933
+Town shots: built in 16545 ms, NavMesh 4727 ms, blocks 30
+Triangles: whole town 11121339 (all meshes, all LODs); LOD0 only 10623825
   core_nw           178350  (2543 per 100 m2)
   core_ne           185769  (2758 per 100 m2)
   core_n2w          158092  (2407 per 100 m2)
@@ -18,12 +18,12 @@ Triangles: whole town 11107447 (all meshes, all LODs); LOD0 only 10609933
   orchard_low       165017  (2184 per 100 m2)
   orchard_hill      891696  (3011 per 100 m2)
   laurel_top         64340  (696 per 100 m2)
-  depot_north       781202  (1672 per 100 m2)
-  rail_1            223850  (1927 per 100 m2)
-  rail_2            443703  (2902 per 100 m2)
-  rail_3            261299  (1979 per 100 m2)
+  depot_north       783386  (1677 per 100 m2)
+  rail_1            224414  (1932 per 100 m2)
+  rail_2            445093  (2911 per 100 m2)
+  rail_3            262205  (1986 per 100 m2)
   park_block        327891  (1397 per 100 m2)
-  loose_depot       570727  (1003 per 100 m2)
+  loose_depot       576315  (1013 per 100 m2)
   loose_edge        286698  (2609 per 100 m2)
   loose_furnace          0  (0 per 100 m2)
   loose_hill_lane      5651  (238 per 100 m2)
@@ -32,7 +32,7 @@ Triangles: whole town 11107447 (all meshes, all LODs); LOD0 only 10609933
   loose_orchard       3782  (1589 per 100 m2)
   loose_ridge       749459  (2389 per 100 m2)
   loose_tower_lane         0  (0 per 100 m2)
-  outside blocks   2433729  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
+  outside blocks   2436989  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
 Town extent x -396.36..275.81, z -344.68..341; middle (-60.3, -1.8)
 town_air_from_south_west: from (-485.4, 46.0, -427.0) at (-60.3, 13.9, -1.8)
 town_air_from_south_east: from (364.8, 33.8, -427.0) at (-60.3, 13.9, -1.8)
@@ -72,8 +72,8 @@ town_laurel_top: on street ridge
 town_laurel_top: from (137.4, 45.5, 277.5) at (166.9, 43.9, 271.4)
 town_depot_north: on street garrow, stepped back 6 m
 town_depot_north: from (-108.8, 25.4, 131.2) at (-111.3, 30.9, 167.2)
-town_rail_1: on street mill_west by the crossing (fixed camera)
-town_rail_1: from (-251.0, 1.7, -5.0) at (-268.0, 1.2, -90.0)
+town_rail_1: on street mill_west by the crossing (fixed camera), stepped back 3 m
+town_rail_1: from (-254.7, 1.7, -5.0) at (-265.0, 1.2, -95.0)
 town_rail_2: on street depot (fixed camera), stepped back 6 m
 town_rail_2: from (-226.2, 1.7, -134.7) at (-268.0, 2.0, -215.0)
 town_rail_3: on street depot (fixed camera)
@@ -170,4 +170,4 @@ outer_garrow_north_spire: Garrow Street looking north to St. Brigid's spire
 outer_garrow_north_spire: from (-107.0, 6.9, -150.0) at (-105.0, 67.5, 300.0)
 alley_kessler_closed_end: Kessler Alley looking east at its fenced end
 alley_kessler_closed_end: from (72.0, 15.3, 37.5) at (97.0, 14.4, 38.4)
-Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 5.01 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
+Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 2.63 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
