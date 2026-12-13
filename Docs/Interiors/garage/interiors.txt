@@ -1,0 +1,9 @@
+dales_garage: 8 anchors, no back door
+  dales_garage at (-207.0, 0.2, 110.5) facing 175: camera clear
+  dales_garage_bay at (-211.2, 0.2, 103.4) facing 85: camera pulled in to 1.93 m by Place_dales_garage
+  dales_garage_bench at (-199.7, 0.2, 109.2) facing 85: camera clear
+  dales_garage_cot at (-201.0, 0.2, 122.3) facing 265: camera pulled in to 1.96 m by Place_dales_garage
+  dales_garage_counter at (-210.1, 0.2, 118.7) facing 265: camera pulled in to 0.93 m by Place_dales_garage
+  dales_garage_inside at (-212.6, 0.2, 113.4) facing 25: camera pulled in to 0.95 m by Place_dales_garage
+  dales_garage_office at (-212.5, 0.2, 118.5) facing 85: camera clear
+  dales_garage_parts at (-207.5, 0.2, 116.9) facing 85: camera pulled in to 1.42 m by Place_dales_garage
