@@ -658,8 +658,10 @@ namespace NovemberForever.Town
             {
                 RoomFootprint(pos, rot, plan.Width, plan.Depth);
                 var mb = new MeshBuilder();
-                BuildingBuilder.Build(mb, plan, _rng, anchors, signs, props);
+                var doors = new List<LocalDoor>();
+                BuildingBuilder.Build(mb, plan, _rng, anchors, signs, props, doors);
                 go = mb.ToObject(name, _hubs, _pal, true);
+                foreach (var d in doors) TownDoor.Make(go.transform, d, _pal, _kit, d.Entrance ? plan.Id : null);
                 // A solid cap over the room, so the roof never bakes as a walkable island.
                 float groundH = plan.Height / (1.13f + (Mathf.Max(1, Mathf.RoundToInt(plan.Height / 3.1f)) - 1)) * 1.13f;
                 var cap = new GameObject(name + "_Cap");

@@ -21,6 +21,8 @@ namespace NovemberForever.Town
             public void Prop(string kind, float x, float z, float yaw, float y = 0) { Props.Add(new LocalProp(kind, new Vector3(x, y, z), yaw)); }
             public void Anchor(string name, float x, float z, float yaw) { Anchors.Add(new LocalAnchor(name, new Vector3(x, 0, z), yaw)); }
             public void Box(string mat, float x0, float y0, float z0, float x1, float y1, float z1) { Mb.Box(mat, new Vector3(x0, y0, z0), new Vector3(x1, y1, z1)); }
+            /// <summary>A door hung in an opening in an inside wall: yaw 0 for a wall running along x, 90 for one along z.</summary>
+            public void HangDoor(float x, float z, float yaw, float width, float height, string mat = "door_flat") { DoorLeaf(Mb, new Vector3(x, 0, z), yaw, width, height, mat); }
         }
 
         static string FloorOf(string interior)
@@ -174,6 +176,9 @@ namespace NovemberForever.Town
             // Clinic: a room in the east corner with its doorway toward the front.
             r.Box("wall_green", xp - 0.07f, 0, r.Z0, xp + 0.07f, r.Ceil, r.Z1 - 3.4f);
             r.Box("wall_green", xp, 0, r.Z1 - 3.47f, r.X1 - 1.4f, r.Ceil, r.Z1 - 3.33f);
+            // Its door: a wide one, for a wheelchair, under a lintel.
+            r.Box("wall_green", r.X1 - 1.4f, 2.2f, r.Z1 - 3.47f, r.X1, r.Ceil, r.Z1 - 3.33f);
+            r.HangDoor(r.X1 - 0.7f, r.Z1 - 3.4f, 0, 1.18f, 2.17f);
             r.Prop("exam_table", r.X1 - 0.6f, r.Z0 + 2.2f, 270);
             r.Prop("office_desk", xp + 1.0f, r.Z0 + 0.6f, 0);
             r.Prop("filing_cabinet", xp + 2.4f, r.Z0 + 0.4f, 0);
@@ -345,6 +350,7 @@ namespace NovemberForever.Town
             r.Box("wall_inside", xw - 0.07f, 0, r.Z0, xw + 0.07f, r.Ceil, r.Z1 - 3.0f);
             r.Box("wall_inside", xw - 0.07f, 0, r.Z1 - 1.5f, xw + 0.07f, r.Ceil, r.Z1);
             r.Box("wall_inside", xw - 0.07f, 2.2f, r.Z1 - 3.0f, xw + 0.07f, r.Ceil, r.Z1 - 1.5f);
+            r.HangDoor(xw, r.Z1 - 2.25f, 90, 1.46f, 2.17f);                    // a pair of doors into the wing
             int rooms = 3;
             float rw = (r.X1 - xw) / rooms;
             for (int i = 0; i < rooms; i++)
@@ -353,6 +359,7 @@ namespace NovemberForever.Town
                 r.Box("wall_inside", x0, 0, zc - 0.07f, gap - 0.65f, r.Ceil, zc + 0.07f);
                 r.Box("wall_inside", gap + 0.65f, 0, zc - 0.07f, x1, r.Ceil, zc + 0.07f);
                 r.Box("wall_inside", gap - 0.65f, 2.2f, zc - 0.07f, gap + 0.65f, r.Ceil, zc + 0.07f);
+                r.HangDoor(gap, zc, 0, 1.26f, 2.17f);
                 if (i > 0) r.Box("wall_inside", x0 - 0.07f, 0, r.Z0, x0 + 0.07f, r.Ceil, zc);
                 r.Prop("hospital_bed", x0 + 0.7f, r.Z0 + 1.2f, 90);
                 r.Prop("armchair", x1 - 0.7f, r.Z0 + 3.6f, 270);
