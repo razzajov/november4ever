@@ -482,7 +482,7 @@ namespace NovemberForever.Town
             r.Box("trim", shopX0, r.Ceil - 0.12f, zk + 0.07f, r.X1, r.Ceil, zk + 0.16f);
 
             // ---- The counter, and the wall of drawers and shelves behind it ----
-            float cx0 = r.X1 - 2.6f, cx1 = cx0 + 0.65f, cz0 = zk + 1.6f, cz1 = r.Z1 - 2.5f;      // 1.5 m clear at each end, so behind the counter joins the floor
+            float cx0 = r.X1 - 2.9f, cx1 = cx0 + 0.65f, cz0 = zk + 1.6f, cz1 = r.Z1 - 2.5f;      // 1.5 m clear at each end, so behind the counter joins the floor
             r.Box("wood", cx0, 0, cz0, cx1, 1.0f, cz1);
             r.Box("trim_dark", cx0 - 0.03f, 0, cz0, cx0, 0.12f, cz1);
             for (float z = cz0 + 0.45f; z < cz1 - 0.3f; z += 0.9f) r.Box("trim_dark", cx0 - 0.02f, 0.15f, z - 0.02f, cx0, 0.95f, z + 0.02f);
@@ -495,7 +495,7 @@ namespace NovemberForever.Town
             r.Mb.PanelSide("shelf_parts", r.X1 - 0.36f, zk + 0.15f, zk + 2.6f, 0.08f, 1.2f, false);   // the small drawers, low down
             // The rolling ladder's rail along the shelving, the ladder parked at the front end.
             r.Box("metal_dark", r.X1 - 0.47f, 2.92f, zk + 0.2f, r.X1 - 0.42f, 2.97f, r.Z1 - 1.25f);
-            float lz = r.Z1 - 1.55f, lx = r.X1 - 0.85f;
+            float lz = r.Z1 - 1.55f, lx = r.X1 - 0.7f;
             foreach (float z in new[] { lz - 0.22f, lz + 0.22f }) r.Mb.Beam("wood", new Vector3(lx, 0, z), new Vector3(r.X1 - 0.45f, 2.95f, z), 0.06f);
             for (int i = 1; i < 10; i++)
             {
@@ -503,7 +503,7 @@ namespace NovemberForever.Town
                 r.Box("wood", x - 0.02f, y - 0.02f, lz - 0.22f, x + 0.02f, y + 0.02f, lz + 0.22f);
             }
             // The used tools Jonah buys, on a shelf at the end of the counter, customer side.
-            r.Prop("tool_chest", cx0 - 0.6f, cz0 - 0.45f, 90);
+            r.Prop("tool_chest", cx0 - 0.3f, cz0 + 0.5f, 270);
 
             // ---- The sales floor ----
             // Display platforms in both windows, at the outside's sill; a gondola run either side of the walk from the door.
@@ -525,13 +525,13 @@ namespace NovemberForever.Town
             r.Box("trim_dark", shopX0, 0, zk + 0.6f, shopX0 + 0.3f, 2.2f, r.Z1 - 1.3f);
             r.Box("metal", shopX0 + 0.05f, 0, zk + 0.2f, shopX0 + 0.6f, 1.2f, zk + 0.55f);
             // The stove, with its flue up through the old ceiling to the chimney, a tin mat under it, and the chair by it.
-            float sx = (dx + cx0) * 0.5f, sz = (cz0 + cz1) * 0.5f - 0.2f;
+            float sx = dx + 1.2f, sz = (cz0 + cz1) * 0.5f - 0.2f;
             r.Mb.QuadFacing("metal", new Vector3(sx - 0.6f, 0.008f, sz - 0.6f), new Vector3(sx - 0.6f, 0.008f, sz + 0.6f), new Vector3(sx + 0.6f, 0.008f, sz + 0.6f), new Vector3(sx + 0.6f, 0.008f, sz - 0.6f), Vector3.up);
             r.Mb.Prism("metal_dark", new Vector3(sx, 0.18f, sz), 0.28f, 0.75f, 8);
             r.Mb.Prism("metal_dark", new Vector3(sx, 0.93f, sz), 0.32f, 0.08f, 8);
             for (int i = 0; i < 3; i++) r.Box("metal_dark", sx - 0.2f + i * 0.18f, 0, sz - 0.03f, sx - 0.16f + i * 0.18f, 0.2f, sz + 0.03f);
             r.Mb.Prism("metal_dark", new Vector3(sx, 1.01f, sz), 0.07f, r.Ceil - 1.01f, 6);
-            r.Prop("armchair", sx - 1.05f, sz + 0.1f, 80);
+            r.Prop("armchair", sx + 0.1f, sz + 1.1f, 190);
 
             // ---- The ceiling: the original plaster with its cornice, schoolhouse pendants, strips on chains under them ----
             r.Box("trim", r.X0, r.Ceil - 0.14f, r.Z1 - 0.1f, r.X1, r.Ceil, r.Z1);
@@ -578,7 +578,7 @@ namespace NovemberForever.Town
             r.Box("light", r.MidX - 0.55f, 2.89f, (r.Z0 + zk) * 0.5f - 0.04f, r.MidX + 0.55f, 2.92f, (r.Z0 + zk) * 0.5f + 0.04f);
             foreach (float x in new[] { r.MidX - 0.4f, r.MidX + 0.4f }) r.Box("metal_dark", x - 0.005f, 3.0f, (r.Z0 + zk) * 0.5f - 0.005f, x + 0.005f, r.Ceil, (r.Z0 + zk) * 0.5f + 0.005f);
 
-            r.Anchor(p.Id, cx1 + 0.8f, (cz0 + cz1) * 0.5f, 270);
+            r.Anchor(p.Id, cx1 + 0.95f, (cz0 + cz1) * 0.5f, 270);
             r.Anchor(p.Id + "_counter", cx0 - 0.75f, (cz0 + cz1) * 0.5f + 0.9f, 90);
             r.Anchor(p.Id + "_back", wx, r.Z0 + 1.45f, 180);
         }

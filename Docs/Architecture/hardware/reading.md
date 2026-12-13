@@ -25,7 +25,7 @@ The independent hardware store of the 1910s to 1930s, as it survives in towns li
 
 ## How you move through it
 
-From the door, the walk runs straight back between gondola run A and the stove. The customer's side of the counter is reached past the stove; staff go behind the counter from the stockroom door or round its front end. Aisles: west aisle 1.45 m, between the gondolas 1.4 m, the back cross aisle 1.3 m, the staff aisle 1.6 m with 1.5 m clear at both ends of the counter, the stove to the counter 1.3 m. (The walking agent is 1 m across, so a way through needs about 1.3 m, more than the playbook's 0.9 m.) Anchors:
+From the door, the walk runs straight back between gondola run A and the stove. The customer's side of the counter is reached past the stove; staff go behind the counter from the stockroom door or round its front end. Aisles: west aisle 1.45 m, between the gondolas 1.4 m, the back cross aisle 1.3 m, the staff aisle 1.85 m with 1.5 m clear at both ends of the counter, the stove to the counter 1.4 m. (The walking agent is 1 m across, so a way through needs about 1.3 m, more than the playbook's 0.9 m.) Anchors:
 
 - `hardware`: behind the counter (Jonah's place);
 - `hardware_counter`: the customer's side of the counter;
