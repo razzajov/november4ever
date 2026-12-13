@@ -162,7 +162,9 @@ namespace NovemberForever.Game
                     float gap = Vector3.Distance(transform.position, beside);
                     // Keep pace with the player, plus a little to close the gap, so they walk alongside
                     // instead of trailing behind and rushing to catch up.
-                    if (gap > 0.35f) MoveToward(beside, Mathf.Min(5.6f, playerSpeed + 0.4f + gap * 1.5f), dt);
+                    // While the player walks, catching up stays a brisk walk: past the run threshold the run clip would flicker on and off.
+                    float catchUp = playerSpeed > BodyAnimation.RunBelow ? 5.6f : BodyAnimation.RunBelow - 0.2f;
+                    if (gap > 0.35f) MoveToward(beside, Mathf.Min(catchUp, playerSpeed + 0.4f + gap * 1.5f), dt);
                     Face(game.Player.IsWalking ? player.forward : toPlayer, dt);
                 }
                 else if (MoveTag == "turn_away")
@@ -262,8 +264,12 @@ namespace NovemberForever.Game
                 pathTarget = target;
                 corner = 1;
                 NavMeshHit a, b;
-                bool ok = NavMesh.SamplePosition(transform.position, out a, 2f, NavMesh.AllAreas)
-                       && NavMesh.SamplePosition(target, out b, 2f, NavMesh.AllAreas)
+                // From and to the floor on their own level: the nearest navmesh can be a table or counter top (see FloorNear).
+                Vector3 from, to;
+                if (!FloorNear(transform.position, out from)) from = transform.position;
+                if (!FloorNear(target, out to)) to = target;
+                bool ok = NavMesh.SamplePosition(from, out a, 2f, NavMesh.AllAreas)
+                       && NavMesh.SamplePosition(to, out b, 2f, NavMesh.AllAreas)
                        && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path)
                        && path.status != NavMeshPathStatus.PathInvalid && path.corners.Length > 1;
                 if (!ok) path.ClearCorners();

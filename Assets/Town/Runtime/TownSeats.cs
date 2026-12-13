@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.AI.Navigation;
 using UnityEngine;
 
 namespace NovemberForever.Town
@@ -77,6 +78,9 @@ namespace NovemberForever.Town
             { "seat:stool", new[] { Stool(0.68f) } },
             { "seat:booth_right", new[] { new Spot(Sit, 0, 0.45f, 0, 0, 0.8f, 0.1f), new Spot(Sit, -0.55f, 0.45f, 0, 0, 0.8f, 0.1f) } },
             { "seat:booth_left", new[] { new Spot(Sit, 0, 0.45f, 0, 0, -0.8f, 0.1f), new Spot(Sit, 0.55f, 0.45f, 0, 0, -0.8f, 0.1f) } },
+            // The Millrace's booths: the same shape with a deeper cushion, 0.47 up.
+            { "seat:bar_booth_right", new[] { new Spot(Sit, 0, 0.47f, 0, 0, 0.8f, 0.1f), new Spot(Sit, -0.55f, 0.47f, 0, 0, 0.8f, 0.1f) } },
+            { "seat:bar_booth_left", new[] { new Spot(Sit, 0, 0.47f, 0, 0, -0.8f, 0.1f), new Spot(Sit, 0.55f, 0.47f, 0, 0, -0.8f, 0.1f) } },
         };
 
         /// <summary>The places on a prop kind in its own space, for checking them against the model: pose, where the sitter is (y = seat height), their yaw, where they get on.</summary>
@@ -101,6 +105,25 @@ namespace NovemberForever.Town
         /// <summary>For the generator: these are the town's seats from now on, in the editor too, where OnEnable does not run.</summary>
         public void MakeCurrent() { Current = this; }
         void OnDisable() { if (Current == this) Current = null; }
+
+        /// <summary>
+        /// A booth is part of its room's mesh, and its bench (0.45 m) and table (0.76 m) are low enough to climb onto,
+        /// so the navmesh ran over them and people leaving a booth walked onto the table and stuck there. Each booth
+        /// bench, with its half of the table, is marked not walkable before the bake. The get-on point stays outside it.
+        /// </summary>
+        public static void BlockBuiltIn(string kind, Transform parent, Vector3 position, Quaternion rotation)
+        {
+            if (kind == null || !kind.Contains("booth")) return;
+            bool left = kind.EndsWith("_left");
+            var go = new GameObject("booth_block");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.transform.localRotation = rotation;
+            var v = go.AddComponent<NavMeshModifierVolume>();
+            v.center = new Vector3(left ? 0.25f : -0.25f, 0.6f, 0.2f);   // in the bench's own space: +Z to the table, the room on its get-on side
+            v.size = new Vector3(1.25f, 1.2f, 0.95f);
+            v.area = 1;   // built-in "Not Walkable"
+        }
 
         /// <summary>True for a kind that is only a seat, with nothing to build.</summary>
         public static bool OnlyASeat(string kind) { return kind != null && kind.StartsWith("seat:"); }
