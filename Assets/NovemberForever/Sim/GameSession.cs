@@ -281,8 +281,12 @@ namespace NovemberForever.Sim
         public void SleepUntilMorning()
         {
             int wake = Math.Max(0, TimeUtil.ParseHm(Life != null ? Life.WakeTime : World.Clock.WakeTime));
+            // Off a night shift, the day is what gets slept through.
+            int afterNight = Employment.WakeAfterNight();
+            if (afterNight >= 0) wake = afterNight;
             int day = Clock.MinuteOfDay < wake ? Clock.Day : Clock.Day + 1;
             if (Ending != null) return;
+            Employment.State.SleptAbs = Clock.AbsMinute;
             string bed = Housing.Bed();
             int collapses = Body.State.Collapses.Count;
             Clock.SkipTo(day, wake);
@@ -348,15 +352,17 @@ namespace NovemberForever.Sim
         }
 
         /// <summary>
-        /// Work the shift until the given minute of today, or its end. Stops early for a text or
-        /// something on the calendar. The player has to be clocked in.
+        /// Work the shift until the given time of day, or its end. Stops early for a text or
+        /// something on the calendar. The player has to be clocked in. On a night shift a time
+        /// before the shift's start means the next morning.
         /// </summary>
         public WaitResult Work(int untilMinute)
         {
-            int from, to;
-            if (Life == null || Life.Job == null || !Economy.OnShift || !Economy.ShiftOn(Clock.Day, out from, out to))
+            int from, to, day = Economy.WorkingDay;
+            if (Life == null || Life.Job == null || day == 0 || !Economy.ShiftOn(day, out from, out to))
                 return new WaitResult { Reason = "time" };
-            var result = WaitUntil(Clock.Day, Math.Min(untilMinute, to), Life.Job.Place, false);
+            if (to > GameClock.MinutesPerDay && untilMinute <= from) untilMinute += GameClock.MinutesPerDay;
+            var result = WaitUntil(day, Math.Min(untilMinute, to), Life.Job.Place, false);
             return result;
         }
 
@@ -463,7 +469,7 @@ namespace NovemberForever.Sim
                 if (Leaving.State.StoodUp == null) Leaving.State.StoodUp = new List<string>();
                 Housing.Restore(data.Housing);
                 Body.Restore(data.Body);
-                Employment.State = data.Work ?? new WorkState();
+                Employment.Restore(data.Work);
                 Ending = data.Ending;
                 lifeTickedAt = Clock.AbsMinute;
             }

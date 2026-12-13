@@ -12,6 +12,8 @@ namespace NovemberForever.SimCli
     /// dotnet run -- test            offline checks with a scripted model
     /// dotnet run -- out             the way down and the way out with no model: the rent never paid, the locks, Walt's floor, the shelter, the hospital, the bus
     /// dotnet run -- out freight 12  the same, leaving by another way (bus, walk, hitch, freight) with the town's chances set by a seed
+    /// dotnet run -- jobs            other work with no model: who Tyler could ask on Monday, then the sack, Dale's Saturdays, the yard and agency nights
+    /// dotnet run -- test jobs       only the checks for other work
     /// dotnet run -- talk tyler      chat with a local in the terminal (real model)
     /// dotnet run -- twoday          scripted two-day run against the real model, as the placeholder player
     /// dotnet run -- town 7          a week of the locals' own lives with nobody playing: who met whom, and how it went. No model
@@ -37,17 +39,19 @@ namespace NovemberForever.SimCli
         {
             Console.OutputEncoding = System.Text.Encoding.UTF8;
             string mode = args.Length > 0 ? args[0] : "test";
+            if (mode == "test" && args.Length > 1 && args[1] == "jobs") return Tests.RunOtherJobs();
             if (mode == "test") return await Tests.Run();
             if (mode == "talk") return await Talk(args.Length > 1 ? args[1] : "deb");
             if (mode == "week") return Week();
             if (mode == "town") return TownWeek(args.Length > 1 ? int.Parse(args[1]) : 7);
             if (mode == "twoday") return await TwoDay(args.Length > 1 ? args[1] : null);
             if (mode == "fillers") return FillerDay(args.Length > 1 ? args[1] : null);
+            if (mode == "jobs") return Jobs();
             if (mode == "out") return WayOut(args.Length > 1 ? args[1] : "bus", args.Length > 2 ? int.Parse(args[2]) : 7);
             if (mode == "prompt") { var g = NewSession(null, null); Console.WriteLine(g.Conversation.BuildSystemPrompt(args.Length > 1 ? args[1] : "deb")); return 0; }
             if (mode == "write-town-life") { File.WriteAllText(Path.Combine(DataDir(), TownLifeSettings.FileName), Json.Write(TownLifeSettings.Defaults()) + "\n"); Console.WriteLine("Default town life settings written."); return 0; }
             if (mode == "write-prompts") { PromptTemplates.WriteDefaults(DataDir()); Console.WriteLine("Default prompt files written to " + Path.Combine(DataDir(), PromptTemplates.Folder)); return 0; }
-            Console.WriteLine("Modes: test, talk <local>, twoday, week, out [way] [seed], town <days>, fillers [id], prompt <local>, write-prompts");
+            Console.WriteLine("Modes: test, talk <local>, twoday, week, jobs, out [way] [seed], town <days>, fillers [id], prompt <local>, write-prompts");
             return 1;
         }
 
@@ -121,6 +125,125 @@ namespace NovemberForever.SimCli
             }
             foreach (var id in new[] { "cody", "deb", "rick", "elena", "walt", "dale" })
                 Console.WriteLine(id + ": warmth " + g.Residents.States[id].Warmth + ", trust " + g.Residents.States[id].Trust);
+            return 0;
+        }
+
+        /// <summary>
+        /// Other work, printed so a person can read how it goes. First where Tyler stands with each
+        /// boss on the first Monday. Then he loses the Lamplight and asks around. Where a feeling is
+        /// moved by hand, standing in for days of talk the model would have had, it says so.
+        /// </summary>
+        static int Jobs()
+        {
+            var g = GameSession.Load(DataDir(), null, null, new ScriptedLlm());
+            g.Town.Reseed(7);
+            int shown = 0;
+            Action<string> say = heading =>
+            {
+                Console.WriteLine();
+                Console.WriteLine("== " + g.Clock.Label + ". " + heading);
+                foreach (var e in g.Story.Unseen(shown))
+                    if (e.Kind == "work" || e.Kind == "money" || (e.Kind == "text" && (e.Text.StartsWith("Rick") || e.Text.StartsWith("Dale") || e.Text.StartsWith("Ken"))))
+                        Console.WriteLine("   Day " + e.Day + " " + TimeUtil.FormatHm(e.Minute) + "  " + e.Text);
+                shown = g.Story.State.JournalTotal;
+            };
+            Action<string, int, int> feel = (id, warmth, trust) =>
+            {
+                g.Residents.States[id].Warmth = warmth; g.Residents.States[id].Trust = trust;
+                Console.WriteLine("   (by hand: " + g.Residents.Defs[id].Name + " now feels warmth " + warmth + ", trust " + trust + " toward Tyler)");
+            };
+            Action<string> ask = id =>
+            {
+                var a = g.Employment.AskFor(id);
+                Console.WriteLine("   Asks for '" + id + "': " + (a.Yes ? "YES" : "no (" + a.Why + ")") + ". " + a.Line);
+            };
+            Action<string, string> word = (job, who) =>
+            {
+                var a = g.Employment.AskWord(job, who);
+                Console.WriteLine("   Asks " + g.Residents.Defs[who].Name + " for a word about '" + job + "': " + (a.Yes ? "YES" : "no (" + a.Why + ")") + ". " + a.Line);
+            };
+
+            Console.WriteLine("Other work in Harlan Mills, as it stands on the first Monday. The Lamplight is 48 hours a week at $8.00, $384, with a staff meal.");
+            foreach (var o in g.Employment.Offers())
+            {
+                var boss = g.Residents.States[o.Boss];
+                int nightHours = (TimeUtil.ParseHm(o.To) - TimeUtil.ParseHm(o.From) + 1440) % 1440;
+                double week = o.DayPayHigh > 0 ? 0 : o.Days.Count * nightHours / 60.0 * o.NetHourly;
+                Console.WriteLine();
+                Console.WriteLine("-- " + o.Id + ": " + o.Title);
+                Console.WriteLine("   " + string.Join(" ", o.Days) + ", " + o.From + " to " + o.To + (o.Rota ? "" : ", no rota") + ". "
+                    + (o.DayPayHigh > 0
+                        ? (o.DayPayLow == o.DayPayHigh ? "$" + o.DayPayLow + " a day, cash" : "$" + o.DayPayLow + " to $" + o.DayPayHigh + " a day, cash, as " + g.Residents.Defs[o.Boss].Name + " feels") + ". At most $" + o.Days.Count * o.DayPayHigh + " a week."
+                        : "$" + o.NetHourly.ToString("0.00") + " an hour, $" + week.ToString("0") + " a week.")
+                    + (o.ShiftMeal ? "" : " No meal."));
+                Console.WriteLine("   Ask " + g.Residents.Defs[o.Boss].Name + ": needs warmth " + o.MinWarmth + " and trust " + o.MinTrust + ", has " + boss.Warmth + " and " + boss.Trust + "."
+                    + (o.If != null && o.If.Count > 0 ? " Only once: " + string.Join(", ", o.If) + (g.Story.Holds(o.If) ? " (holds)." : " (not yet).") : ""));
+                foreach (var v in o.Vouch)
+                    Console.WriteLine("   A word from " + g.Residents.Defs[v.Local].Name + " eases both by " + v.Eases + ". They need trust " + v.MinTrust + ", have " + g.Residents.States[v.Local].Trust + ".");
+            }
+
+            Tests.RunTo(g, 3, 14 * 60 + 5, false);
+            say("Three mornings with no call.");
+            ask("salvage");
+            ask("freight");
+            ask("garage");
+            word("salvage", "wes");
+            word("freight", "hana");
+
+            Tests.RunTo(g, 5, 15 * 60, false);
+            say("Friday. He has the 180 for Dale, somehow.");
+            g.Economy.Add(Math.Max(0, 18000 - g.Economy.Cents), "(by hand: the 180)");
+            Console.WriteLine("   Pays Dale: " + (g.Economy.Pay("dale_debt", 18000, true) ?? "paid."));
+            ask("garage");
+            word("garage", "marcus");
+            ask("garage");
+            Tests.RunTo(g, 6, 17 * 60, true);
+            say("The first paid Saturday.");
+
+            Tests.RunTo(g, 9, 17 * 60, false);
+            say("Tuesday. Three afternoons at the yard fence, talking to Wes about the Corolla.");
+            feel("wes", 58, 38);
+            word("salvage", "wes");
+            Console.WriteLine("   Tells Dale he is done with Saturdays: " + (g.Employment.Quit() ?? "done."));
+            ask("salvage");
+            for (int day = 10; day <= 13; day++)
+            {
+                if (day == 12) continue;   // Does not go down on the Friday.
+                Tests.RunTo(g, day, day == 11 ? 11 * 60 : 9 * 60, false);
+                g.PlayerPlace = "salvage_gate";
+                g.Economy.ClockIn();
+                g.Work(16 * 60);
+                Tests.RunTo(g, day, 16 * 60 + 5, false);
+            }
+            say("Four days at Pruitt's: a full one, one from eleven, one he did not go, and a Saturday.");
+            Console.WriteLine("   Still has it: " + g.Employment.Employed + ". Gene's trust is " + g.Residents.States["gene"].Trust + ", from 22.");
+
+            Tests.RunTo(g, 15, 12 * 60, false);
+            say("Monday. Hana has been reading the agency small print to him over eggs he did not cook.");
+            feel("hana", 58, 44);
+            word("freight", "hana");
+            Console.WriteLine("   Tells Gene he will not be down again: " + (g.Employment.Quit() ?? "done."));
+            ask("freight");
+            for (int day = 16; day <= 18; day++)
+            {
+                Tests.RunTo(g, day, 22 * 60, false);
+                g.PlayerPlace = "breakroom";
+                string problem = g.Economy.ClockIn();
+                if (problem != null) { Console.WriteLine("   Day " + day + " 22:00  " + problem); continue; }
+                g.Work(6 * 60);
+                Tests.RunTo(g, day + 1, 6 * 60 + 20, false);
+                if (day == 17) { Console.WriteLine("   Day 18: stays up to have the day with Cody instead of going to bed."); continue; }
+                g.SleepUntilMorning();
+                Console.WriteLine("   Day " + (day + 1) + ": bed at 06:20, awake at " + TimeUtil.FormatHm(g.Clock.MinuteOfDay) + ". Cody is at " + g.Residents.PlaceName(g.Residents.WhereIs("cody").Place) + ", Elena at " + g.Residents.PlaceName(g.Residents.WhereIs("elena").Place) + ".");
+            }
+            Tests.RunTo(g, 19, 14 * 60 + 5, false);
+            say("Friday. Two nights worked, one refused at the door.");
+            Tests.RunTo(g, 22, 6 * 60 + 10, false);
+            say("Sunday night he does not go.");
+            foreach (var id in new[] { "rick", "dale", "gene", "wes", "ken", "hana", "marcus", "cody", "elena" })
+                Console.WriteLine("   " + g.Residents.Defs[id].Name + ": warmth " + g.Residents.States[id].Warmth + ", trust " + g.Residents.States[id].Trust);
+            Console.WriteLine();
+            Console.WriteLine("   " + Money.Format(g.Economy.Cents) + " in hand. Works at: " + (g.Employment.Employed ? g.Life.Job.Title : "nowhere") + ".");
             return 0;
         }
 
