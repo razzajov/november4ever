@@ -215,7 +215,7 @@ namespace NovemberForever.Town
 
         public static void Build(MeshBuilder mb, BuildingPlan p, System.Random rng, List<LocalAnchor> anchors, List<SignLabel> signs, List<LocalProp> props = null, List<LocalDoor> doors = null)
         {
-            if (!_plainPass) { LastInterior = null; _windowBays.Clear(); LastStairs.Clear(); LastLoose.Clear(); }
+            if (!_plainPass) { LastInterior = null; _windowBays.Clear(); LastStairs.Clear(); LastLoose.Clear(); DoorLites.Clear(); }
             if (props == null) props = new List<LocalProp>();
             _doorsOut = doors;
             _entranceDone = false;

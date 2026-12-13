@@ -27,6 +27,7 @@ The ceiling is the building's ground storey height, with the original pressed ti
 
 - **Shop door**: the building's own shop door, in the third bay.
 - **Front windows**: two, in the second and fourth bays, the same glass as outside (`FrontGlass`). Sills at 0.7 m.
+- **Side lights by the shop door**: the narrow glass either side of the door in its own bay, the same openings as outside (`DoorLites`, recorded by the shop front). Sills at 0.62 m.
 - **The Gills' street door**: in the first bay, outside only. It opens to the stair hall, which the shop's wall closes off.
 - **The Gills' inside door**: a panelled door marked PRIVATE in the stair hall's wall, near the front. Sunny and Priya come down by it. It stays shut until the flat is built.
 - **Stockroom**: a pair of swing doors in a cased opening, marked EMPLOYEES ONLY. It is 1.9 m wide because the town's walking agent is 1 m across.
