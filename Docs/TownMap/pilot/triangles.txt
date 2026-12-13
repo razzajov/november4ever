@@ -1,3 +1,4 @@
+Tenth pilot build (e4ddfad): whole town 5,348,582 triangles in 2,011 meshes; pilot block 301,434 at LOD0.
 Ninth pilot build (bf46568): whole town 5,356,775 triangles in 2,011 meshes; pilot block 309,608 at LOD0.
 Eighth pilot build (36e5ca6): whole town 5,359,157 triangles in 2,011 meshes; pilot block 311,891 at LOD0
 (same probe and box as below, total only; the category split below is from the seventh build).
