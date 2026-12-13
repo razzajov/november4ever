@@ -87,6 +87,7 @@ namespace NovemberForever.SimCli
             await SaveRoundTrip();
             await PromptContents();
             await Life();
+            ShiftWorkChecks();
             await Intentions();
             await TownLifeChecks();
             TownWatchChecks();

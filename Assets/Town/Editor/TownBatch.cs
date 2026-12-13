@@ -25,7 +25,7 @@ namespace NovemberForever.Town.Editor
             "diner", "diner_door", "library", "library_door", "bench", "bus_stop", "laundromat_door",
             "flats_tyler_door", "flats_elena_door", "player_home_door", "player_spawn", "library_table", "library_table_b",
             "rick_home_door", "hardware_back", "bar", "bar_door", "rail_yard", "rail_yard_gate", "dales_garage", "bus_depot",
-            "bus", "bodega", "mill_gate", "park",
+            "bus", "bodega", "mill_gate", "park", "diner_kitchen", "diner_pass", "diner_griddle",
         };
 
         [MenuItem("November Forever/Town/Rebuild Town In Open Scene")]

@@ -225,6 +225,7 @@ namespace NovemberForever.Game
             }
             if (menuOpen) return;
             if (keys.eKey.wasPressedThisFrame && !Typing) Interact();
+            if (keys.fKey.wasPressedThisFrame && !Typing) DoWork();
             if ((keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame) && !Typing) OpenInput();
             if (Partner != null && !Typing && !Waiting)
             {

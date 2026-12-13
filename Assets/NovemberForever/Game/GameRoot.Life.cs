@@ -165,7 +165,7 @@ namespace NovemberForever.Game
                 economy.ShiftOn(Session.Clock.Day, out from, out to);
                 if (economy.OnShift)
                 {
-                    list.Add(new ListItem { Label = "Back to the fryer, until something happens", Do = () => StartCoroutine(SkipRoutine(() => Session.Work(to))) });
+                    AddShiftRows(list, to);
                     list.Add(new ListItem { Label = Session.Clock.MinuteOfDay < to - job.Grace ? "Walk off shift early" : "Clock out", Do = () => { string p = economy.ClockOut(); Toast(p ?? "You clock out."); SaveNow(); } });
                 }
                 else if (economy.CannotClockIn() == null)
@@ -366,7 +366,7 @@ namespace NovemberForever.Game
 
             int from, to;
             if (economy.OnShift && economy.ShiftOn(Session.Clock.Day, out from, out to))
-            { Outlined(new Rect(W - 720, y, 696, 28), "On the clock until " + TimeUtil.FormatHm(to), small, SubtitleYellow); y += 26; }
+            { Outlined(new Rect(W - 720, y, 696, 28), "On the clock until " + TimeUtil.FormatHm(to), small, SubtitleYellow); y += 26; DrawRail(W, ref y, small); }
             else if (economy.ShiftOn(Session.Clock.Day, out from, out to) && economy.Shift(Session.Clock.Day) == null && Session.Clock.MinuteOfDay < to)
             { Outlined(new Rect(W - 720, y, 696, 28), "Shift " + TimeUtil.FormatHm(from) + " to " + TimeUtil.FormatHm(to), small, Session.Clock.MinuteOfDay > from ? new Color(1f, 0.55f, 0.4f) : new Color(1, 1, 1, 0.75f)); y += 26; }
 

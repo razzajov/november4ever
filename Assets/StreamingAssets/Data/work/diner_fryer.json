@@ -1,0 +1,68 @@
+{
+  "hands_on_days": 1,
+  "cook": 2,
+  "hold": 3,
+  "patience": 10,
+  "cover": 15,
+  "baskets": 2,
+  "noticed": 3,
+  "stations": {
+    "fryer": "diner_kitchen",
+    "pass": "diner_pass",
+    "flat_top": "diner_griddle",
+    "delivery": "diner_door"
+  },
+  "order_note": "Rick slides a ticket down the rail: {item}.",
+  "order_for_note": "Rick slides a ticket down the rail: {item}, for {for}.",
+  "ready_note": "The oil has gone quiet. The basket is done.",
+  "burn_note": "The basket has gone dark. Rick smells it before you do.",
+  "late_note": "It goes out late. The ticket has been on the rail long enough to curl.",
+  "cover_note": "Rick reaches past you and does the {item} himself. He does not say anything.",
+  "on_noticed": [
+    { "local": "rick", "warmth": -1, "trust": -2, "fact": "Tyler was somewhere else all shift. I did half his orders myself." },
+    { "note": "Rick, wiping down, not looking at you: \"Wherever your head was today. Leave it there tomorrow.\"" }
+  ],
+  "rounds": [
+    { "from": "06:30", "to": "09:00", "every": 50, "items": ["hash browns", "home fries"] },
+    { "from": "11:30", "to": "13:30", "every": 40, "items": ["fries", "onion rings", "fries"] }
+  ],
+  "orders": [
+    { "id": "dani_hash", "day": 1, "time": "07:24", "for": "Dani", "item": "hash browns", "note": "Rick slides a ticket down the rail: hash browns, for Dani. Nothing on it for Mum." },
+    { "id": "walt_fries", "day": 1, "time": "11:06", "for": "Walt", "item": "fries", "note": "Rick slides a ticket down the rail: a side of fries for Walt, who is not supposed to have those either." },
+    { "id": "sam_rings", "day": 1, "time": "12:04", "for": "Sam", "item": "onion rings" }
+  ],
+  "chores": [
+    {
+      "id": "oil",
+      "label": "Bring the oil in",
+      "days": ["Tue"],
+      "from": "08:30",
+      "by": "09:30",
+      "note": "The oil is on the sidewalk where the driver left it. It wants bringing in before lunch.",
+      "steps": [
+        { "station": "delivery", "label": "Pick up the oil", "note": "Thirty-five pounds, in a box with a handle that cuts." },
+        { "station": "fryer", "label": "Set the oil down" }
+      ],
+      "done_note": "The oil is in.",
+      "missed_note": "Rick carried the oil in himself. He did not mention it.",
+      "on_missed": [
+        { "local": "rick", "warmth": -1, "trust": -2, "fact": "The oil sat out front until I carried it in myself. Tyler walked past it." }
+      ]
+    },
+    {
+      "id": "scrape",
+      "label": "Scrape down the flat-top",
+      "from": "13:30",
+      "by": "14:00",
+      "note": "Half one. The flat-top wants scraping down before two.",
+      "steps": [
+        { "station": "flat_top", "label": "Scrape down the flat-top" }
+      ],
+      "done_note": "Scraped, oiled, done.",
+      "missed_note": "The flat-top did not get scraped. Rick is doing it, hard.",
+      "on_missed": [
+        { "local": "rick", "trust": -1, "fact": "Tyler left the flat-top for me to scrape." }
+      ]
+    }
+  ]
+}

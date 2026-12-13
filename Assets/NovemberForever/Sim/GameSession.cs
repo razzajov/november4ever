@@ -45,6 +45,8 @@ namespace NovemberForever.Sim
         public Story Story;
         public Economy Economy;
         public Phone Phone;
+        /// <summary>The shift worked by hand: orders and chores. Never null once loaded; does nothing when the job has no work written.</summary>
+        public ShiftWork Shift;
         /// <summary>The locals' lives with each other, by rules. Never null once loaded.</summary>
         public TownLife Town;
         /// <summary>The observer's feed: what the town does and how moods move, for watching. Reads only.</summary>
@@ -115,6 +117,15 @@ namespace NovemberForever.Sim
             g.Story = new Story(g);
             g.Economy = new Economy(g);
             g.Phone = new Phone(g);
+            g.Shift = new ShiftWork(g);
+            if (g.Life != null && g.Life.Job != null && !string.IsNullOrEmpty(g.Life.Job.Work))
+            {
+                string workPath = Path.Combine(dataDir, "work", g.Life.Job.Work + ".json");
+                if (!File.Exists(workPath)) throw new InvalidDataException("work/" + g.Life.Job.Work + ".json is missing. lives/" + lifeId + ".json names it as the job's work");
+                g.Shift.Def = Json.Parse<WorkDef>(File.ReadAllText(workPath));
+                string workProblem = ShiftWork.Validate(g.Shift.Def);
+                if (workProblem != null) throw new InvalidDataException("work/" + g.Life.Job.Work + ".json: " + workProblem);
+            }
             string townProblem;
             g.Town = new TownLife(g, TownLifeSettings.Load(dataDir, out townProblem));
             g.Town.Happened += e => g.Residents.NoteTown(e.Text);
@@ -244,6 +255,7 @@ namespace NovemberForever.Sim
                 var run = pending.ToArray();
                 foreach (var p in run) p.Run();
             }
+            Shift.Advance(now);
             if (Town != null) Town.Advance(now);
             if (Watch != null) Watch.Poll();
         }
@@ -317,15 +329,18 @@ namespace NovemberForever.Sim
 
         /// <summary>
         /// Work the shift until the given minute of today, or its end. Stops early for a text or
-        /// something on the calendar. The player has to be clocked in.
+        /// something on the calendar. The player has to be clocked in. The orders and chores of
+        /// that stretch are done unseen, unless byHand: then it also stops when an order comes in,
+        /// a basket is done or a chore is wanted, and leaves them for the player.
         /// </summary>
-        public WaitResult Work(int untilMinute)
+        public WaitResult Work(int untilMinute, bool byHand = false)
         {
             int from, to;
             if (Life == null || Life.Job == null || !Economy.OnShift || !Economy.ShiftOn(Clock.Day, out from, out to))
                 return new WaitResult { Reason = "time" };
-            var result = WaitUntil(Clock.Day, Math.Min(untilMinute, to), Life.Job.Place, false);
-            return result;
+            if (!byHand) Shift.Lower();
+            try { return WaitUntil(Clock.Day, Math.Min(untilMinute, to), Life.Job.Place, false); }
+            finally { Shift.Raise(); }
         }
 
         /// <summary>

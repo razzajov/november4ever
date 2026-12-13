@@ -514,6 +514,7 @@ namespace NovemberForever.Sim
             bool late = s.InMinute > from + Job.Grace;
             s.Status = early ? "left_early" : late ? "late" : "worked";
             g.Story.Set("shift." + s.Day, s.Status);
+            g.Shift.Close(s, outMinute);
             if (early && !string.IsNullOrEmpty(Job.Boss) && g.Residents.States.ContainsKey(Job.Boss))
             {
                 g.Residents.Adjust(Job.Boss, -2, -4, null);
