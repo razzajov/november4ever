@@ -87,16 +87,38 @@ def goldenrod():
     im.save(OUT / "wear_goldenrod.png")
 
 def twigs_dense():
-    """The far woods' crown card: the hardwood crown (twigs_bare) with its haze thickened and darkened, so planted solid
-    on the hills it reads as a dark mass of woods through the fog, not a scatter of see-through trees."""
-    im = Image.open(OUT / "twigs_bare.png").convert("RGBA")
-    px = im.load()
-    for y in range(im.size[1]):
-        for x in range(im.size[0]):
-            r, g, b, a = px[x, y]
+    """The far woods' crown card (shortfall evaluations U and V: the old card's haze had straight polygon edges that
+    showed against the sky): a crown mass built from soft blobs broken by fine noise, so its edge is ragged all round
+    and fades to nothing well inside the card; dark twigs drawn over it, a trunk fork at the foot."""
+    rng = random.Random(53)
+    big = S * 2
+    mass = Image.new("L", (big, big), 0)
+    d = ImageDraw.Draw(mass)
+    for _ in range(60):
+        cx, cy = rng.gauss(big * 0.5, big * 0.15), rng.gauss(big * 0.42, big * 0.14)
+        r = rng.uniform(0.05, 0.14) * big
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=rng.randint(120, 220))
+    mass = mass.filter(ImageFilter.GaussianBlur(big * 0.03))
+    noise = Image.effect_noise((big, big), 90).filter(ImageFilter.GaussianBlur(2))
+    m, nz = mass.load(), noise.load()
+    out = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    o = out.load()
+    for y in range(big):
+        for x in range(big):
+            edge = min(x, y, big - 1 - x, big - 1 - y) / (big * 0.12)
+            a = m[x, y] * min(1.0, edge) + (nz[x, y] - 128) * 0.9
+            a = 0 if a < 70 else min(235, int((a - 70) * 1.6))
             if a:
-                px[x, y] = (int(r * 0.62), int(g * 0.6), int(b * 0.58), min(255, int(a * 2.6 + 30)))
-    im.save(OUT / "twigs_dense.png")
+                v = rng.randint(52, 70)
+                o[x, y] = (v, v - 4, v - 8, a)
+    dd = ImageDraw.Draw(out)
+    for _ in range(140):                                     # twigs through and beyond the mass, ragging the edge further
+        x0, y0 = rng.gauss(big * 0.5, big * 0.16), rng.gauss(big * 0.45, big * 0.16)
+        ang = rng.uniform(0, math.tau); ln = rng.uniform(0.03, 0.09) * big
+        dd.line([(x0, y0), (x0 + math.cos(ang) * ln, y0 + math.sin(ang) * ln)], fill=(48, 42, 38, 230), width=rng.choice([1, 2]))
+    dd.line([(big * 0.5, big - 1), (big * 0.5, big * 0.7)], fill=(44, 38, 34, 255), width=7)
+    out = out.resize((S, S), Image.LANCZOS)
+    out.save(OUT / "twigs_dense.png")
 
 
 grass(); puddle(); goldenrod(); twigs_dense()

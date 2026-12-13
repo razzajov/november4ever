@@ -1180,7 +1180,8 @@ namespace NovemberForever.Town
             string kind;
             if (!_areaKinds.TryGetValue(g.Area, out kind)) return g.Mat;
             if (kind == "field") return g.Area == "kraus_paddock" ? g.Mat : g.Area == "kraus_farm" ? "stubble" : "furrow";
-            if (kind == "meadow") return "stubble_meadow";
+            if (kind == "meadow") return "rough_grass";       // the bottoms: rough, never mown (evaluation U: mown stripes)
+            if (kind == "flood_plain") return "weeds";
             if (kind == "tip") return "weeds";               // the old tip grassed over between the heaps
             if (kind == "woods") return "woods_floor";       // leaf litter under the trees, dark in the fog (evaluation S: bare brown planes)
             return g.Mat;
@@ -1211,7 +1212,9 @@ namespace NovemberForever.Town
                         A = new Vector3(s, 0.15f, across + wob + off - 0.28f); B = new Vector3(s, 0.15f, across + wob + off + 0.28f);
                         C = new Vector3(e, 0.15f, across + w1 + off + 0.28f); D = new Vector3(e, 0.15f, across + w1 + off - 0.28f);
                     }
-                    _sceneryMb.QuadFacing("worn", A, B, C, D, Vector3.up);
+                    // On the field, not at a fixed height (evaluation V: a ruler-straight strip stood above the ploughing).
+                    System.Func<Vector3, Vector3> G = v => new Vector3(v.x, _curb - 0.03f + TownTerrain.Height(v.x, v.z) + 0.04f, v.z);
+                    _sceneryMb.QuadFacing("worn", G(A), G(B), G(C), G(D), Vector3.up);
                 }
                 wob = Mathf.Clamp(w1, -2f, 2f);
             }

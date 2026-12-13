@@ -2116,11 +2116,39 @@ def alleys_round3(out):
         for pc in a.get("pinches", []):
             pp = L.interpolate(pc["u"])
             taken.append(pp.buffer(6.0))
-        want = [("parked_car", 1.8, 4.6, 1.2), ("bins", 0.7, 1.8, 0.45), ("bins", 0.7, 1.8, 0.45)]
-        if rng.random() < 0.6:
-            want.append(("boat_tarp", 2.0, 5.2, 1.3))
-        if dist in ("court", "ridge") and rng.random() < 0.6:
-            want.append(("parked_car", 1.8, 4.6, 1.2))
+        # Vehicles stand on a yard's pad or apron beside the lane, never in its tracks, and one alley in three has none
+        # (shortfall evaluations U and V: a car in the tracks of 16 of 21 alleys, a tarped boat in 8). The kit is the
+        # household's: what each yard keeps differs.
+        want = [("bins", 0.7, 1.8, 0.45), ("bins", 0.7, 1.8, 0.45)]
+        if rng.random() > 0.34:
+            pads = []
+            Lb = L.buffer(h + 6.0)
+            for l in out["lots"]:
+                if not lots_u[l["id"]].intersects(Lb):
+                    continue
+                for g in l["ground"]:
+                    if g["kind"] in ("apron", "parking_pad", "gravel_patch", "concrete_pad", "drive_strips") and g.get("tris"):
+                        tt = g["tris"]
+                        poly = unary_union([Polygon([(tt[i], tt[i + 1]), (tt[i + 2], tt[i + 3]), (tt[i + 4], tt[i + 5])]).buffer(0.01) for i in range(0, len(tt) - 5, 6)])
+                        if poly.area >= 9.0 and poly.distance(L) < h + 5.0:
+                            pads.append((l, poly))
+            rng.shuffle(pads)
+            for l, poly in pads[:1 + (rng.random() < 0.4)]:
+                rect = poly.minimum_rotated_rectangle
+                cs = list(rect.exterior.coords)
+                e1 = (cs[1][0] - cs[0][0], cs[1][1] - cs[0][1]); e2 = (cs[2][0] - cs[1][0], cs[2][1] - cs[1][1])
+                lng = e1 if math.hypot(*e1) >= math.hypot(*e2) else e2
+                if min(math.hypot(*e1), math.hypot(*e2)) < 1.9:
+                    continue
+                c = poly.representative_point()
+                hh = rng_for("alley_kit", l["id"]).random()
+                kind = "boat_tarp" if hh < 0.22 else "pickup" if hh < 0.5 else "parked_car"
+                g_ = _box(c.x, c.y, 1.9, 4.8, heading(*lng))
+                if any(g_.intersects(_bpoly(bb).buffer(0.3)) for bb in l["buildings"]) or g_.intersects(L.buffer(h + 0.2)):
+                    continue
+                l["items"].append({"kind": kind, "x": r2(c.x), "z": r2(c.y), "w": 1.9 if kind != "boat_tarp" else 2.0, "d": 4.8 if kind != "boat_tarp" else 5.2,
+                                   "yaw": r2(heading(*lng)), "why": "kept on the yard's pad by the lane"})
+                n_add += 1
         for kind, w, dd, inset in want:
             for _ in range(10):
                 u = rng.uniform(12, max(13, L.length - 12))
@@ -2184,9 +2212,13 @@ def cars_off_lawns(out):
                 walks += [Polygon([(t[i], t[i + 1]), (t[i + 2], t[i + 3]), (t[i + 4], t[i + 5])]).buffer(0) for i in range(0, len(t) - 5, 6)]
         walk_u = unary_union(walks) if walks else None
         keep = []
+        terraced = bool(l.get("terrace"))
         for it in l["items"]:
             if it["kind"] not in CARS:
                 keep.append(it); continue
+            if terraced:
+                gone += 1                                    # only steps reach a terrace: no car up on it (evaluation V)
+                continue
             body = _box(it["x"], it["z"], it.get("w", 1.8), it.get("d", 4.6), it.get("yaw", 0))
             on_pad = any(pd.buffer(0.4).contains(Point(it["x"], it["z"])) for pd in pads)
             on_walk = walk_u is not None and body.intersects(walk_u.buffer(1.0))      # not across the walk, nor up against it
@@ -2208,6 +2240,8 @@ LOSS_BLOCKS = ("east_", "flats_", "orchard_", "core_", "pilot", "library_block",
 
 # What each loss event left on the ground (layers.md's loss table). Every lot draws its own sizes from its own dice, so
 # no two lots carry the same kit at the same size (evaluation T: one stamped kit per lot, seen from the air).
+LOSS_COVER = {"fire": "burnt_grass", "cellar": "dead_grass", "flood": "silt_grass", "walk": "dead_grass_pale", "teardown": "dead_grass_thin",
+              "foreclosure": "dead_grass", "never": "hay"}
 LOSS_KIT = {
     "furnace_fire": "fire", "side_fires": "fire", "cottage_fire": "fire", "rexall_fire": "fire",
     "first_shutdown": "cellar", "flood_1972": "flood",
@@ -2263,7 +2297,7 @@ def show_losses(plan, out):
         # The base ground: knee-high dead grass where the lawn was, a mown strip at the kerb where a neighbour cuts it.
         for g in l["ground"]:
             if g.get("layer", 0) == 0 and (g.get("kind") in ("rough_grass", "weeds", "lawn") or g.get("mat") in ("rough_grass", "lawn", "weeds")):
-                g["mat"] = "dead_grass"
+                g["mat"] = LOSS_COVER[kit]                   # one ground per loss event (shortfall evaluation V)
         if kit != "never" and rng.random() < 0.6:
             strip_d = rng.uniform(1.2, 2.4)
             fl = front if not front.is_empty else Point(q_edge.x, q_edge.y).buffer(6)
@@ -2274,7 +2308,8 @@ def show_losses(plan, out):
         items = l["items"]
         items[:] = [it for it in items if it["kind"] not in ("front_steps", "foundation_lip", "rubble", "gatepost") or it.get("why") == "plan"]
         have_plan = {it["kind"] for it in items}
-        sd = rng.uniform(1.8, 3.0)                           # steps this far in from the walk
+        l["loss"] = kit
+        sd = rng.uniform(1.0, 2.2)                           # steps this far in from the walk: within 3 m of it (evaluations U and V)
         sx, sz = q_edge.x + nx * sd + tx * off, q_edge.y + nz * sd + tz * off
         if not P.buffer(-0.5).contains(Point(sx, sz)):
             sx, sz = q_edge.x + nx * sd, q_edge.y + nz * sd
@@ -2285,7 +2320,7 @@ def show_losses(plan, out):
         foot = _box(fcx, fcz, fw, fd, face)
         fits = P.buffer(-0.4).contains(foot)
         sw = rng.uniform(1.2, 1.9)
-        steps = {"kind": "front_steps", "x": r2(sx), "z": r2(sz), "w": r2(sw), "d": r2(rng.uniform(1.1, 1.6)), "h": r2(rng.uniform(0.55, 0.8)),
+        steps = {"kind": "front_steps", "x": r2(sx), "z": r2(sz), "w": r2(sw), "d": r2(rng.uniform(1.1, 1.6)), "h": r2(rng.uniform(0.72, 0.95)),
                  "yaw": r2(face + rng.uniform(-3, 3)), "why": "steps to a house that is gone"}
         if kit == "fire":
             steps["state"] = "burnt"
@@ -2347,7 +2382,7 @@ def show_losses(plan, out):
             if rng.random() < 0.55:
                 items.append({"kind": "goldenrod", "x": r2(px), "z": r2(pz), "w": r2(rng.uniform(1.2, 3.0)), "d": r2(rng.uniform(1.2, 3.0)), "yaw": r2(rng.uniform(0, 180))})
             else:
-                out["trees"].append({"x": r2(px), "z": r2(pz), "kind": rng.choice(["sumac", "sumac", "ailanthus"]), "size": "scrub", "age": max(2, min(20, 2026 - (yr or 2000) - rng.randint(0, 8)))})
+                out["trees"].append({"x": r2(px), "z": r2(pz), "kind": rng.choice(["sumac", "sumac", "ailanthus"]), "size": "scrub", "age": max(2, min(17, 2008 - (yr or 2000) - rng.randint(0, 4)))})
             nn += 1
         if kit != "never" and rng.random() < 0.55:
             lx_, lz_ = sx + tx * rng.choice([-1, 1]) * rng.uniform(2.0, 3.5) + nx * 0.6, sz + tz * rng.choice([-1, 1]) * rng.uniform(2.0, 3.5) + nz * 0.6
@@ -2356,6 +2391,13 @@ def show_losses(plan, out):
         # Keep the view from the walk to the evidence open: no tree between them but the lilac.
         clear = LineString([(q_edge.x - nx * 2, q_edge.y - nz * 2), (sx + nx * 3, sz + nz * 3)]).buffer(3.0)
         out["trees"][:] = [tr for tr in out["trees"] if tr.get("woods") or tr.get("kind") == "lilac" or not clear.contains(Point(tr["x"], tr["z"]))]
+        # Regrowth by years since the loss (evaluations U and V: "big" sumac and locust drawn as forest trunks): the
+        # clonal pioneers come up as thin many-stemmed trees of the age the loss gives them, 3 to 17 years.
+        if kit != "never":
+            for tr in out["trees"]:
+                if not tr.get("woods") and tr.get("kind") in ("sumac", "ailanthus", "black_locust", "locust", "box_elder", "mulberry") and P.contains(Point(tr["x"], tr["z"])):
+                    tr["age"] = max(3, min(17, 2008 - (yr or 2000) - rng.randint(0, 3)))
+                    tr["size"] = "small"
         added[kit] = added.get(kit, 0) + 1
     print("  losses shown on %d emptied lots by what took them: %s" % (sum(added.values()), ", ".join("%s %d" % kv for kv in sorted(added.items()))))
 
@@ -2446,23 +2488,15 @@ SCHOOLYARD_DRESS = [
     ("dumpster", 0.66, 0.95, 90, 1.9, 3.2), ("planter", 0.42, 0.93, 0, 1.0, 2.4), ("planter", 0.58, 0.93, 0, 1.0, 2.4),
     ("fence_run", 0.16, 0.70, 90, 1.2, 16.0), ("fence_run", 0.31, 0.62, 0, 1.2, 9.0), ("bench", 0.10, 0.78, 0, 0.6, 1.8),
 ]
-# The papermill's forecourt: the asphalt between the mill's buildings and Depot Road, where Mill Street ends at the
-# gate. Placed in the world (x, z), round the shift's own corners: the bays by the machine hall where the day shift
-# parked, the time clock under its shelter by the hall door, the stock waiting by the dock, the guard at the gate.
+# The papermill's ground south of the gate, where Mill Street ends. Placed in the world (x, z).
 FORECOURT_DRESS = [
-    ("paint_bays", -316.0, -104.0, 0, 5.2, 30.0), ("wheel_stops", -316.0, -104.0, 0, 5.2, 30.0),
-    ("paint_bays", -316.0, -62.0, 0, 5.2, 22.0), ("wheel_stops", -316.0, -62.0, 0, 5.2, 22.0),
-    ("time_clock", -325.0, -84.0, 90, 2.4, 3.2), ("pallets", -318.5, -121.5, 15, 1.0, 1.2), ("pallets", -317.0, -123.2, 80, 1.0, 1.2),
-    ("pallets", -315.2, -121.0, 40, 1.0, 1.2), ("pallets", -318.8, -119.0, 5, 1.0, 1.2), ("forklift", -311.0, -95.0, 120, 1.2, 2.6),
+    # The mill shut in 1999 (shortfall evaluations U and V: it had been dressed as a working plant). What is left south of the gate: the old bay lines faded, some wheel stops, the
+    # dead time clock under its shelter, the dark gatehouse, puddles. The neglect is added by closed_mill.
+    ("faded_bays", -316.0, -104.0, 0, 5.2, 30.0), ("wheel_stops", -316.0, -104.0, 0, 5.2, 30.0),
+    ("faded_bays", -316.0, -62.0, 0, 5.2, 22.0),
+    ("time_clock", -325.0, -84.0, 90, 2.4, 3.2),
     ("puddle", -309.0, -114.0, 20, 3.0, 5.0), ("puddle", -300.0, -95.0, 70, 2.0, 3.5), ("puddle", -312.0, -80.0, 0, 1.6, 2.4),
-    ("puddle", -296.0, -128.0, 40, 2.2, 4.0), ("guard_hut", -322.0, 4.5, 180, 2.4, 2.8), ("barrier_arm", -321.0, -16.0, 0, 0.4, 5.0),
-    ("drums", -326.0, -110.0, 0, 1.4, 1.4), ("light_mast", -309.0, -98.0, 0, 0.5, 0.5),
-    # The rest of a works' forecourt at the scale of it (shortfall evaluations Q and R): the shift's cars in the bays, a
-    # box truck backed to the hall's dock, stacked stock (pallets, pipe on a rack, drums), a second light mast by the gate.
-    ("car", -316.0, -114.0, 90, 1.8, 4.6), ("car", -316.0, -108.8, 90, 1.8, 4.6), ("car", -316.0, -98.4, 90, 1.8, 4.6),
-    ("car", -316.0, -70.0, 90, 1.8, 4.6), ("car", -316.0, -59.6, 90, 1.8, 4.6), ("box_truck", -322.5, -146.0, 0, 2.4, 6.8),
-    ("pallets", -314.0, -128.0, 10, 1.0, 1.2), ("pallets", -312.6, -128.4, 80, 1.0, 1.2), ("pipe_rack", -309.0, -132.0, 0, 1.2, 5.0),
-    ("drums", -306.0, -128.0, 30, 1.4, 1.4), ("light_mast", -316.0, -24.0, 0, 0.5, 0.5),
+    ("puddle", -296.0, -128.0, 40, 2.2, 4.0), ("guard_hut", -322.0, 4.5, 180, 2.4, 2.8),
 ]
 
 
@@ -2494,17 +2528,32 @@ def dress_river_and_works(plan, out):
         x0, _, x1, _ = c.bounds
         return x0, x1
 
-    # The pond behind the weir: the river from the crest up to the race's head, a metre up.
-    pond = river.intersection(box(-700, -47.3, -300, -12.0))
-    if not pond.is_empty and pond.geom_type == "Polygon":
-        D.append({"area": "river", "kind": "headwater", "x": r2(pond.centroid.x), "z": r2(pond.centroid.y), "yaw": 0.0, "w": 1.0, "d": 1.0, "h": 1.1,
-                  "pts": [[r2(x), r2(z)] for x, z in list(pond.exterior.coords)[:-1]]})
-    for d_ in D:
-        if d_.get("kind") == "weir":
-            d_["h"] = 1.1
+    # Harlan's dam on the plan's line (lines.weir, shortfall evaluations U and V: it stood at the wrong place as a concrete
+    # sill): a low stone weir on the ledge, the water above it wide, flat and black, below it shallow and stony.
+    D[:] = [d_ for d_ in D if d_.get("kind") != "weir"]
+    wl = plan["lines"]["weir"]["points"]
+    WL = LineString(wl)
+    cut_ = river.intersection(WL.buffer(0.01).union(LineString([(wl[0][0] - 40, wl[0][1] + (wl[0][1] - wl[1][1]) * 40 / (wl[1][0] - wl[0][0])), (wl[1][0] + 40, wl[1][1] - (wl[0][1] - wl[1][1]) * 40 / (wl[1][0] - wl[0][0]))])))
+    ext = LineString([(wl[0][0] - 40, wl[0][1] + (wl[0][1] - wl[1][1]) * 40 / (wl[1][0] - wl[0][0])), (wl[1][0] + 40, wl[1][1] - (wl[0][1] - wl[1][1]) * 40 / (wl[1][0] - wl[0][0]))])
+    span = river.intersection(ext)
+    if not span.is_empty:
+        (ax, az), (bx, bz) = span.coords[0], span.coords[-1]
+        D.append({"area": "river", "kind": "weir", "x": r2((ax + bx) / 2), "z": r2((az + bz) / 2), "yaw": r2(heading(bx - ax, bz - az)), "w": 4.0, "d": r2(math.hypot(bx - ax, bz - az) + 3.0), "h": 1.5,
+                  "why": plan["lines"]["weir"]["what"]})
+        above = river.intersection(Polygon([(ax - 2, az + 0.6), (bx + 2, bz + 0.6), (bx + 2, bz + 70), (ax - 2, az + 70)]))
+        if not above.is_empty and above.geom_type == "Polygon":
+            D.append({"area": "river", "kind": "headwater", "x": r2(above.centroid.x), "z": r2(above.centroid.y), "yaw": 0.0, "w": 1.0, "d": 1.0, "h": 1.5,
+                      "pts": [[r2(x), r2(z)] for x, z in list(above.simplify(0.5).exterior.coords)[:-1]], "why": "above the dam the water is wide, flat and black"})
+        # Below it: stones showing through the shallow, loud water for twenty metres down.
+        for k in range(46):
+            t_ = rng.uniform(0.04, 0.96)
+            x = ax + (bx - ax) * t_
+            z = az + (bz - az) * t_ - rng.uniform(4.0, 24.0)
+            if river.buffer(-1.0).contains(Point(x, z)):
+                D.append({"area": "river", "kind": "river_stone", "x": r2(x), "z": r2(z), "yaw": r2(rng.uniform(0, 180)), "w": r2(rng.uniform(0.5, 1.6)), "d": r2(rng.uniform(0.6, 2.0))})
     # The mill bank below the weir: riprap at the water's edge, every few metres, not quite in a line.
     n_rip = 0
-    for z in _frange(-52.0, -118.0, -3.6):
+    for z in _frange(74.0, 30.0, -3.6):
         e = edges_at(z)
         if not e:
             continue
@@ -2513,15 +2562,15 @@ def dress_river_and_works(plan, out):
         n_rip += 1
     # The worn path along the top of that bank, wandering a few metres in from the edge, out to the seat.
     path = []
-    for z in _frange(-20.0, -132.0, -6.0):
+    for z in _frange(96.0, 14.0, -5.0):
         e = edges_at(z)
         if e:
-            path.append([r2(e[1] + 4.5 + rng.uniform(-1.2, 1.4)), r2(z)])
+            path.append([r2(e[1] + 4.0 + rng.uniform(-1.0, 1.2)), r2(z)])
     if len(path) > 2:
         D.append({"area": "riverbank", "kind": "bank_path", "x": path[0][0], "z": path[0][1], "yaw": 0.0, "w": 1.0, "d": 1.0, "pts": path})
-    e = edges_at(-60.0)
+    e = edges_at(66.0)
     if e:
-        D.append({"area": "riverbank", "kind": "bank_seat", "x": r2(e[1] + 2.4), "z": -60.0, "yaw": 90.0, "w": 2.4, "d": 1.4})
+        D.append({"area": "riverbank", "kind": "bank_seat", "x": r2(e[1] + 2.4), "z": 66.0, "yaw": 90.0, "w": 2.4, "d": 1.4, "why": "the slab of the old pump house's footing below the dam, where people sit out of sight of the town"})
     # Alder and willow along both banks, leaning out, in twos and threes with gaps.
     n_tr = 0
     for z in _frange(60.0, -300.0, -7.0):
@@ -2529,7 +2578,7 @@ def dress_river_and_works(plan, out):
         if not e or (-50 < z < -44):
             continue
         for side, xe in ((-1, e[0]), (1, e[1])):
-            if rng.random() < 0.35 or (side > 0 and -80 < z < 20):
+            if rng.random() < 0.35 or (side > 0 and 10 < z < 110):
                 continue                                    # the mill bank above and below the weir is kept open to the water
             for k in range(rng.randint(1, 3)):
                 out["trees"].append({"x": r2(xe - side * rng.uniform(0.8, 4.5)), "z": r2(z + rng.uniform(-3, 3)), "kind": rng.choice(["willow", "alder", "alder", "box_elder", "willow"]),
@@ -2573,19 +2622,10 @@ def dress_river_and_works(plan, out):
             D.append({"area": "works_ground_2", "kind": "settling_pond", "x": r2(pond_.centroid.x), "z": r2(pond_.centroid.y), "yaw": 0.0, "w": 1.0, "d": 1.0, "h": -0.35,
                       "pts": [[r2(x), r2(z)] for x, z in list(pond_.exterior.coords)[:-1]][::2]})
             n_pond += 1
-    # The chip pad: a flat of old chips by the tracks with three heaps gone grey, a loader's ruts through it.
     wg = Polygon(A["works_ground_2"]["outline"]).buffer(0) if "works_ground_2" in A else None
     n_chip = 0
+    pad = Polygon()
     if wg is not None:
-        pad = box(-318, -162, -296, -128).intersection(wg.buffer(-2))
-        if not pad.is_empty and pad.area > 100:
-            D.append({"area": "works_ground_2", "kind": "chip_pad", "x": r2(pad.centroid.x), "z": r2(pad.centroid.y), "yaw": 0.0, "w": 1.0, "d": 1.0,
-                      "pts": [[r2(x), r2(z)] for x, z in list(pad.exterior.coords)[:-1]]})
-            for k in range(3):
-                p = pad.buffer(-4).representative_point() if k == 0 else Point(pad.centroid.x + rng.uniform(-6, 6), pad.centroid.y + rng.uniform(-10, 10))
-                if pad.buffer(-3).contains(p):
-                    D.append({"area": "works_ground_2", "kind": "chip_pile", "x": r2(p.x), "z": r2(p.y), "yaw": r2(rng.uniform(0, 180)), "w": r2(rng.uniform(6, 10)), "d": r2(rng.uniform(7, 12)), "h": r2(rng.uniform(1.8, 3.2))})
-                    n_chip += 1
         # Scrub over the rest of the works ground: birch, sumac and box elder come up on the fill, with goldenrod.
         x0, z0, x1, z1 = wg.bounds
         n_s = 0
@@ -2688,8 +2728,6 @@ def edges_round3(plan, out):
 
 def fill_bare_ground(plan, out):
     """Bare ground named by the evaluators filled (shortfall evaluations S and T):
-    - the mill forecourt's painted bays full of the day shift's cars, nose-in, a few gaps; a rail spur set in the paving
-      with a boxcar on it; stock stacked by the hall; dumpsters at the wall;
     - the schoolyard's chalk, cracks, worn dirt under the hoops and leaves along the fence;
     - the coal and lumber yard by Depot Road and Pruitt's salvage yard: stock, stacks, a truck, wrecks."""
     layout = json.loads(LAYOUT.read_text())
@@ -2699,24 +2737,7 @@ def fill_bare_ground(plan, out):
     A = {a["id"]: a for a in layout["areas"] if a.get("outline")}
     D = out["area_dress"]
     rng = rng_for("bare3", "forecourt")
-    # Forecourt: clear the old few cars and fill the bays.
-    D[:] = [d_ for d_ in D if not (d_["area"] == "papermill" and d_["kind"] == "car")]
     n_car = 0
-    for z0, z1 in ((-117.7, -90.3), (-71.7, -52.3)):
-        z = z0
-        while z <= z1 + 0.01:
-            if rng.random() < 0.82 and not (-97.5 < z < -92.5):           # the forklift's lane left clear
-                D.append({"area": "papermill", "kind": "car", "x": r2(-316.0 + rng.uniform(-0.25, 0.25)), "z": r2(z), "yaw": r2(90.0 + rng.uniform(-4, 4)), "w": 1.8, "d": 4.6})
-                n_car += 1
-            z += 2.6
-    mill = Polygon(A["papermill"]["outline"]).buffer(0) if "papermill" in A else None
-    extra = [("rail_spur", -301.0, -136.0, 0, 2.2, 36.0), ("dumpster", -327.5, -128.0, 90, 1.9, 3.2), ("dumpster", -327.5, -133.0, 90, 1.9, 3.2),
-             ("pallets", -309.5, -140.5, 20, 1.0, 1.2), ("pallets", -310.8, -142.0, 75, 1.0, 1.2), ("pallets", -308.6, -143.0, 5, 1.0, 1.2),
-             ("pipe_rack", -306.0, -146.0, 0, 1.2, 5.0), ("drums", -312.0, -148.0, 0, 1.4, 1.4), ("lumber_rack", -309.0, -153.0, 90, 1.0, 4.0)]
-    for kind, x, z, yaw, w, d in extra:
-        if mill is not None and not mill.contains(Point(x, z)):
-            continue
-        D.append({"area": "papermill", "kind": kind, "x": x, "z": z, "yaw": float(yaw), "w": w, "d": d})
     # Schoolyard: chalk by the door, cracks over the court, dirt worn under each hoop, leaves along the fence.
     sy = Polygon(A["schoolyard"]["outline"]).buffer(0) if "schoolyard" in A else None
     if sy is not None:
@@ -2764,7 +2785,205 @@ def fill_bare_ground(plan, out):
                 placed.append(g)
                 n_s += 1
                 break
-    print("  bare ground: %d of the day shift's cars in the forecourt bays, the spur and stock; schoolyard chalk, cracks and leaves; %d things in the coal yard and the salvage yard" % (n_car, n_s))
+    print("  bare ground: schoolyard chalk, cracks and leaves; %d things in the coal yard and the salvage yard" % n_s)
+
+
+def closed_mill(plan, out):
+    """The mill as the plan has it: shut for good in 1999, nine years before the game (shortfall evaluations U and V:
+    it was dressed as a working plant). Built from the papermill area's features in Docs/Town/harlan_mills.json:
+    - gate_square: setts, a bare flagpole, the gates chained shut across the end of Mill Street; no barrier, no van;
+      the gatehouse dark (TownDress builds it boarded);
+    - mill_lot: the workers' car park, its bay lines nearly gone, saplings and weeds through the asphalt, leaves
+      drifted, one light still on a timer, a light pole down, rubbish dumped; three vehicles, each with its reason;
+    - chip_pad: the concrete apron, stained brown and empty;
+    - mill_siding: the two tracks, rails still down, one boxcar left on them;
+    - mill_fence: chain link and barbed wire along the tracks, with the hole by the footbridge;
+    - the ground south of the gate, where the plant's yard was: the same neglect.
+    Nothing stands on Mill Street's line to the stack."""
+    feats = {f["id"]: f for f in next(a for a in plan["areas"] if a["id"] == "papermill").get("features", [])}
+    D = out["area_dress"]
+    rng = rng_for("mill4", "closed")
+    n = {"saplings": 0, "things": 0}
+
+    def cover(fid, mat):
+        P = Polygon(feats[fid]["outline"]).buffer(0)
+        t = triangles(P)
+        if t:
+            D.append({"area": "papermill", "kind": "cover_tris", "x": r2(P.centroid.x), "z": r2(P.centroid.y), "yaw": 0.0, "w": 1.0, "d": 1.0, "mat": mat,
+                      "pts": [[t[i], t[i + 1]] for i in range(0, len(t), 2)], "why": feats[fid]["what"]})
+        return P
+
+    def add(kind, x, z, yaw=0.0, w=1.0, d=1.0, **kw):
+        it = {"area": "papermill", "kind": kind, "x": r2(x), "z": r2(z), "yaw": r2(yaw), "w": r2(w), "d": r2(d)}
+        it.update(kw)
+        D.append(it)
+        n["things"] += 1
+
+    def saplings(P, k, kinds=("birch", "ailanthus", "box_elder", "cottonwood", "sumac")):
+        x0, z0, x1, z1 = P.bounds
+        for _ in range(k * 4):
+            if k <= 0:
+                break
+            p = Point(rng.uniform(x0, x1), rng.uniform(z0, z1))
+            if P.buffer(-1.0).contains(p) and abs(p.y) > 6.5:            # never on Mill Street's line to the stack
+                out["trees"].append({"x": r2(p.x), "z": r2(p.y), "kind": rng.choice(kinds), "size": "scrub", "age": rng.randint(3, 9),
+                                     "why": "came up through the asphalt since the mill shut in 1999"})
+                n["saplings"] += 1
+                k -= 1
+
+    # The gate square.
+    if "gate_square" in feats:
+        G = cover("gate_square", "setts")
+        add("flagpole_bare", -340.0, -20.0, 0.0, 0.5, 0.5, why="the flagpole by the gate, its halyard slapping, no flag since 1999")
+        add("chained_gates", -327.6, -9.5, 0.0, 0.3, 12.0, why="the mill gates, chained and padlocked across the end of Mill Street")
+        add("leaf_strip", -344.0, -22.0, 20.0, 1.0, 14.0)
+        add("junk", -343.0, -6.0, 30.0, 1.6, 2.2, why="dumped against the gate square's wall")
+    # The workers' car park.
+    if "mill_lot" in feats:
+        P = cover("mill_lot", "asphalt_dead")
+        x0, z0, x1, z1 = P.bounds
+        for k, xr in enumerate((x0 + 7, x0 + 17, x0 + 27)):
+            add("faded_bays", xr, (z0 + z1) / 2, 0.0, 5.2, (z1 - z0) - 10, why="the bay lines of 200 cars, nearly gone")
+        for k in range(12):
+            p = P.buffer(-2).representative_point() if k == 0 else Point(rng.uniform(x0, x1), rng.uniform(z0, z1))
+            if P.buffer(-1.5).contains(p):
+                add("crack_run", p.x, p.y, rng.uniform(0, 180), 0.1, rng.uniform(4, 11))
+        saplings(P, 16)
+        add("light_mast", x1 - 6, z0 + 8, 0.0, 0.5, 0.5, why="the one light still on its timer, coming on at dusk over the empty bays")
+        add("toppled_pole", (x0 + x1) / 2 - 4, z1 - 9, 70.0, 0.5, 9.0, why="a light pole down across three bays since the winter of 2003")
+        for kind, w, d in (("mattress", 1.0, 2.0), ("fridge", 0.75, 0.7), ("junk", 1.6, 2.2), ("tyres", 0.8, 0.8)):
+            add(kind, x0 + 5 + rng.uniform(-1.5, 1.5), z1 - 4 - rng.uniform(0, 6), rng.uniform(0, 180), w, d, why="fly-tipped at the back of the car park")
+        add("pickup", x1 - 9, z0 + 14, 15.0, 1.9, 5.2, why="Keystone Security's pickup: the contractor drives round twice a night and parks here to eat")
+        add("box_truck", x0 + 8, (z0 + z1) / 2 + 6, 160.0, 2.4, 6.8, why="a scrapper's truck, waiting for dark to cut the last copper out of the finishing plant")
+        add("car_flat", x0 + 15, z0 + 10, 95.0, 1.8, 4.6, why="abandoned on four flat tyres in 2004; the tags ran out the year after")
+        for k in range(6):
+            add("leaf_strip", x0 + rng.uniform(1, 4), z0 + k * (z1 - z0) / 6, 0.0, rng.uniform(0.8, 1.6), (z1 - z0) / 6)
+    # The chip pad: stained brown and empty.
+    if "chip_pad" in feats:
+        P = cover("chip_pad", "chips_stain")
+        saplings(P, 4, ("birch", "cottonwood"))
+    # The siding: two tracks, the rails still down; one boxcar left on it.
+    if "mill_siding" in feats:
+        pts = feats["mill_siding"]["points"]
+        L = LineString(pts)
+        for off in (0.0, 4.5):
+            line = L.parallel_offset(off, "left") if off else L
+            cs = [[r2(x), r2(z)] for x, z in line.coords]
+            D.append({"area": "papermill", "kind": "rail_line", "x": cs[0][0], "z": cs[0][1], "yaw": 0.0, "w": 1.0, "d": 1.0, "pts": cs, "why": feats["mill_siding"]["what"]})
+        p = L.interpolate(0.62, normalized=True); q = L.interpolate(0.64, normalized=True)
+        add("boxcar_left", p.x, p.y, heading(q.x - p.x, q.y - p.y), 3.0, 14.0, why="the one boxcar left on the siding")
+    # The fence along the tracks, chain link with barbed wire, and the hole by the footbridge.
+    if "mill_fence" in feats:
+        f = feats["mill_fence"]
+        hole = Point(*f.get("hole", [-290, -112]))
+        cs = f["points"]
+        layout_ = json.loads(LAYOUT.read_text())
+        from build_streets import street_shapes
+        _, _, _, road_, walk_, _ = street_shapes(plan, layout_)
+        gaps = unary_union([road_, walk_]).buffer(1.0).union(hole.buffer(1.1))     # where Mill Street goes through, and the hole
+        for (ax, az), (bx, bz) in zip(cs, cs[1:]):
+            seg = LineString([(ax, az), (bx, bz)])
+            cut__ = seg.difference(gaps)
+            pieces = [g for g in getattr(cut__, "geoms", [cut__]) if not g.is_empty and g.length > 0.5]
+            for g in pieces:
+                (px, pz), (qx, qz) = g.coords[0], g.coords[-1]
+                out["fences"].append({"kind": "chain_link_wire", "a": [r2(px), r2(pz)], "b": [r2(qx), r2(qz)], "height": 2.4, "upkeep": 0.15, "lot": "papermill"})
+        add("fence_flap", hole.x, hole.y, 0.0, 2.2, 0.2, why="the hole everybody knows by the footbridge: the chain link peeled back")
+    # The ground south of the gate, where the plant's yard was: cracked, leafed over, saplings, a pole down, rubbish.
+    yard = box(-330, -125, -300, -45)
+    saplings(yard, 14)
+    for k in range(10):
+        add("crack_run", rng.uniform(-326, -302), rng.uniform(-120, -50), rng.uniform(0, 180), 0.1, rng.uniform(4, 12))
+    for k in range(5):
+        add("leaf_strip", -329.0, -120 + k * 15, 0.0, rng.uniform(0.8, 1.5), 14.0)
+    add("toppled_pole", -309.0, -98.0, 40.0, 0.5, 9.0, why="the yard's light mast, down since a storm in 2003")
+    for kind, x, z in (("junk", -326, -64), ("mattress", -305, -118), ("tyres", -324, -110)):
+        add(kind, x, z, rng.uniform(0, 180), 1.6 if kind == "junk" else 1.0, 2.0, why="fly-tipped inside the fence")
+    print("  closed mill: setts, chained gates, the car park gone to saplings (%d), siding, fence with its hole; %d things" % (n["saplings"], n["things"]))
+
+
+def small_things_round4(plan, out):
+    """Smaller fixes (shortfall evaluations U and V):
+    - payphones only where 2008 still had them: on Mill Street by the bus stop and the laundromat, outside the bar, at
+      the bus depot and its stop (six at most); newspaper boxes only on Mill Street and at the bus stops;
+    - the Furnace Street gardens dressed from the plan: plots, four sheds, bean poles, a scarecrow;
+    - the twelve trailers on lot_033 no longer a rank: six left, staggered and turned, saplings between;
+    - the Voss yard's gravel on Garrow stocked behind a fence."""
+    st = out.get("streets") or {}
+    things = st.get("things", [])
+    stops = [(14, 7), (-211, -20), (-80, -223), (84, -223), (-20, 177)]
+    keep, phones, boxes = [], 0, 0
+    for t_ in things:
+        if t_["kind"] == "car" and t_["x"] < -268 and abs(t_["z"]) < 16:
+            continue                                         # nobody parks at the chained mill gate; the stack's sight line stays clear
+        if t_["kind"] == "payphone":
+            # Mill Street and its west end (the laundromat, the bar, the old mill gate) and the corner by the library.
+            if not (abs(t_["z"]) < 30 and -310 < t_["x"] < 120) or phones >= 6:
+                continue
+            phones += 1
+        elif t_["kind"] == "newspaper_box":
+            on_mill = abs(t_["z"]) < 12 and -260 < t_["x"] < 110
+            at_stop = any(math.hypot(t_["x"] - sx, t_["z"] - sz) < 14 for sx, sz in stops)
+            if not (on_mill or at_stop):
+                continue
+            boxes += 1
+        keep.append(t_)
+    st["things"] = keep
+    # The gardens at the foot of Court and Pell (the plan's allotments).
+    layout = json.loads(LAYOUT.read_text())
+    A = {a["id"]: a for a in layout["areas"] if a.get("outline")}
+    D = out["area_dress"]
+    rng = rng_for("small4", "gardens")
+    n_g = 0
+    if "allotments" in A:
+        P = Polygon(A["allotments"]["outline"]).buffer(0)
+        x0, z0, x1, z1 = P.bounds
+        for i in range(6):
+            for j in range(2):
+                px0, px1 = x0 + 2 + i * (x1 - x0 - 4) / 6 + 0.6, x0 + 2 + (i + 1) * (x1 - x0 - 4) / 6 - 0.6
+                pz0, pz1 = z0 + 2 + j * (z1 - z0 - 4) / 2 + 0.6, z0 + 2 + (j + 1) * (z1 - z0 - 4) / 2 - 0.6
+                plot = box(px0, pz0, px1, pz1).intersection(P.buffer(-1.0))
+                if plot.is_empty or plot.area < 12:
+                    continue
+                tt = triangles(plot)
+                D.append({"area": "allotments", "kind": "cover_tris", "x": r2(plot.centroid.x), "z": r2(plot.centroid.y), "yaw": 0.0, "w": 1.0, "d": 1.0,
+                          "mat": "soil" if rng.random() < 0.7 else "weeds", "pts": [[tt[k], tt[k + 1]] for k in range(0, len(tt), 2)]})
+                n_g += 1
+                if rng.random() < 0.45:
+                    c = plot.centroid
+                    D.append({"area": "allotments", "kind": "bean_poles", "x": r2(c.x + rng.uniform(-1, 1)), "z": r2(c.y + rng.uniform(-1, 1)), "yaw": r2(rng.uniform(-10, 10)), "w": 1.2, "d": 3.0})
+        for k, (fx, fz) in enumerate(((0.08, 0.2), (0.38, 0.85), (0.66, 0.18), (0.93, 0.8))):
+            D.append({"area": "allotments", "kind": "shed", "x": r2(x0 + (x1 - x0) * fx), "z": r2(z0 + (z1 - z0) * fz), "yaw": r2(rng.uniform(-8, 8) + (90 if k % 2 else 0)), "w": 2.2, "d": 2.8})
+        D.append({"area": "allotments", "kind": "scarecrow", "x": r2(x0 + (x1 - x0) * 0.55), "z": r2(z0 + (z1 - z0) * 0.5), "yaw": 160.0, "w": 0.8, "d": 0.5})
+    # lot_033's trailers: six, staggered, turned, with saplings coming up between.
+    lot = next((l for l in out["lots"] if l["id"] == "lot_033"), None)
+    if lot is not None:
+        rng = rng_for("small4", "trailers")
+        trs = [it for it in lot["items"] if it["kind"] == "trailer"]
+        kept = trs[::2]
+        for it in kept:
+            it["x"] = r2(it["x"] + rng.uniform(-2.5, 2.5)); it["z"] = r2(it["z"] + rng.uniform(-1.2, 1.2)); it["yaw"] = r2(it["yaw"] + rng.uniform(-28, 28))
+        lot["items"][:] = [it for it in lot["items"] if it["kind"] != "trailer" or it in kept]
+        for k in range(5):
+            out["trees"].append({"x": r2(rng.uniform(-125, -112)), "z": r2(rng.uniform(10, 40)), "kind": rng.choice(["ailanthus", "box_elder", "sumac"]), "size": "scrub", "age": rng.randint(3, 9)})
+    # The Voss yard (the plan's coal and lumber yard) at its Garrow Street corner: a board fence along the sidewalk and
+    # the yard's stock behind it (evaluation V: a bare gravel bank met the sidewalk).
+    rng = rng_for("small4", "voss")
+    n_v = 0
+    Y = Polygon(A["coal_lumber"]["outline"]).buffer(0) if "coal_lumber" in A else None
+    yard = None
+    if Y is not None:
+        yard = {"id": "coal_lumber"}
+        out["fences"].append({"kind": "board", "a": [-110.6, 128.0], "b": [-110.6, 156.0], "height": 1.9, "upkeep": 0.35, "lot": "coal_lumber"})
+        for kind, w, d in (("lumber_rack", 1.0, 4.0), ("lumber_rack", 1.0, 4.0), ("pallets", 1.0, 1.2), ("pallets", 1.0, 1.2), ("stone_blanks", 2.0, 3.0), ("coal_heap", 6.0, 7.0), ("pipe_rack", 1.2, 5.0)):
+            for _ in range(25):
+                x, z = rng.uniform(-128, -113), rng.uniform(130, 156)
+                g = _box(x, z, w, d, 0)
+                if Y.buffer(-1.0).contains(g) and not any(g.buffer(1.0).intersects(_box(o["x"], o["z"], o["w"], o["d"], o["yaw"])) for o in D if o.get("area") == "coal_lumber" and "pts" not in o):
+                    D.append({"area": "coal_lumber", "kind": kind, "x": r2(x), "z": r2(z), "yaw": r2(rng.uniform(-6, 6)), "w": w, "d": d, "h": 2.0 if kind == "coal_heap" else 0, "why": "the Voss yard's stock"})
+                    n_v += 1
+                    break
+    print("  small things: %d payphones, %d newspaper boxes kept; %d garden plots, four sheds, a scarecrow; lot_033 trailers staggered; %d things in the Voss yard (%s)" % (phones, boxes, n_g, n_v, yard["id"] if yard else "none"))
 
 
 def dress_areas(plan, out):
@@ -2794,10 +3013,7 @@ def dress_areas(plan, out):
     # river, the reason for the town, was in no picture): a straight concrete sill bank to bank.
     river = next((Polygon(a["outline"]).buffer(0) for a in layout["areas"] if a.get("id") == "river" and a.get("outline")), None)
     if river is not None:
-        cut_ = river.intersection(LineString([(-520, -48), (-360, -48)]))
-        if not cut_.is_empty:
-            (ax, az), (bx, bz) = cut_.coords[0], cut_.coords[-1]
-            out["area_dress"].append({"area": "river", "kind": "weir", "x": r2((ax + bx) / 2), "z": r2((az + bz) / 2), "yaw": 90.0, "w": 1.4, "d": r2(abs(bx - ax) + 2.0)})
+        pass                                         # Harlan's dam is placed from the plan's line in dress_river_and_works
     print("  area dressing: %d things (%s left out, on a street or outside the mill)" % (len(out["area_dress"]), ", ".join(skipped) or "none"))
 
 
@@ -2834,6 +3050,8 @@ def main():
     dress_river_and_works(plan, out)
     edges_round3(plan, out)
     fill_bare_ground(plan, out)
+    closed_mill(plan, out)
+    small_things_round4(plan, out)
     out.pop("_lane", None)
     OUT.write_text(json.dumps(out, separators=(",", ":")) + "\n")
     n = lambda k: sum(len(l[k]) for l in out["lots"])

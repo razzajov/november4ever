@@ -21,6 +21,12 @@ namespace NovemberForever.Town
             TownPalette.Define("pond_water", "water", 4f, 0.30f, 0.31f, 0.27f);
             TownPalette.Define("berm", "dirt", 3f, 0.42f, 0.40f, 0.36f);
             TownPalette.Define("chips", "dirt", 2f, 0.40f, 0.34f, 0.27f);
+            TownPalette.Define("setts", "ashlar", 0.6f, 0.45f, 0.44f, 0.42f);
+            TownPalette.Define("asphalt_dead", "asphalt", 4f, 0.40f, 0.40f, 0.39f);
+            TownPalette.Define("chips_stain", "concrete_stained", 3f, 0.48f, 0.41f, 0.34f);
+            TownPalette.Define("glass_dark", "glass", 2f, 0.20f, 0.22f, 0.23f);
+            TownPalette.Define("brass", "metal", 2f, 0.55f, 0.47f, 0.28f);
+            TownPalette.Define("wood_dark", "wood", 1.4f, 0.28f, 0.23f, 0.19f);
             TownPalette.Define("ditch_mud", "dirt", 2f, 0.22f, 0.21f, 0.18f);
             TownPalette.Define("glass_green", "plain", 2f, 0.32f, 0.42f, 0.38f);
             TownPalette.Define("forklift_yellow", "metal", 2f, 0.70f, 0.58f, 0.22f);
@@ -130,47 +136,195 @@ namespace NovemberForever.Town
                 }
                 case "weir":
                 {
-                    // The mill's weir (evaluations S and T: a thin white line): the pond held up a metre behind a concrete
-                    // crest; below it the water falls down three steps of the apron in white, and boils off downstream in a
-                    // foam band with a ragged edge. Stone wing walls into both banks, and on the mill side the race's
-                    // intake: a gate frame with its trash rack. Local +x is downstream, +z toward the mill.
-                    TownPalette.Define("foam", "plain", 2f, 0.82f, 0.84f, 0.84f);
-                    TownPalette.Define("foam_grey", "plain", 2f, 0.62f, 0.65f, 0.66f);
+                    // Harlan's dam (the plan's lines.weir): a low stone weir on the ledge across the river. Above it the
+                    // water stands wide, flat and black (the headwater, t.H over the river below); over the crest it
+                    // falls in a ragged white sheet onto the ledge's broken steps, and boils out below. The race's
+                    // headgate stands in the mill bank above it. Local +z runs along the dam from the far bank to the
+                    // mill bank; local +x is downstream (shortfall evaluations U and V: the old concrete sill stood in the
+                    // wrong place and its white strokes read as parking bays).
+                    TownPalette.Define("foam", "plain", 2f, 0.84f, 0.86f, 0.86f);
+                    TownPalette.Define("foam_grey", "plain", 2f, 0.64f, 0.67f, 0.68f);
+                    TownPalette.Define("stone_wet", "ashlar", 1.2f, 0.36f, 0.35f, 0.33f);
                     mb = Chunk(_facadeChunks, ground);
-                    mb.Matrix = Matrix4x4.TRS(ground, rot, Vector3.one);
-                    float head = t.H > 0.1f ? t.H : 1.1f;                                          // the pond over the river below
-                    mb.Box("retaining_concrete", new Vector3(-hw, -2.2f, -hd), new Vector3(hw, head + 0.08f, hd));       // the crest
-                    for (int s = 0; s < 3; s++)
+                    var origin = new Vector3(t.X, baseY, t.Z);
+                    mb.Matrix = Matrix4x4.TRS(origin, rot, Vector3.one);
+                    float head = t.H > 0.2f ? t.H : 1.5f, thick = t.W > 0.5f ? t.W : 4f, half = t.D * 0.5f;
+                    // The dam: dressed stone, its crest worn uneven, in blocks along its length.
+                    for (float z = -half; z < half - 0.01f; z += 2.4f)
                     {
-                        float x0 = hw + s * 1.1f, top = head * (2 - s) / 3f;
-                        mb.Box("retaining_concrete", new Vector3(x0, -2.2f, -hd), new Vector3(x0 + 1.1f, top, hd));      // the apron's steps
-                        // The water over each step: a sheet down its riser and across its tread, white.
-                        float from = s == 0 ? head + 0.1f : head * (3 - s) / 3f + 0.03f;
-                        mb.QuadFacing(s == 1 ? "foam_grey" : "foam", new Vector3(x0, from, -hd), new Vector3(x0, from, hd), new Vector3(x0 + 0.35f, top + 0.06f, hd), new Vector3(x0 + 0.35f, top + 0.06f, -hd), new Vector3(1, 1.2f, 0));
-                        mb.QuadFacing("foam", new Vector3(x0 + 0.35f, top + 0.06f, -hd), new Vector3(x0 + 0.35f, top + 0.06f, hd), new Vector3(x0 + 1.1f, top + 0.04f, hd), new Vector3(x0 + 1.1f, top + 0.04f, -hd), Vector3.up);
-                    }
-                    // The boil below: a white band with a ragged downstream edge, thinning to grey streaks.
-                    float xb = hw + 3.3f;
-                    for (float z = -hd; z < hd - 0.01f; z += 1.2f)
-                    {
-                        float z1 = Mathf.Min(hd, z + 1.2f), len = LotF(dice, 2.5f, 6.5f), len2 = LotF(dice, 2.5f, 6.5f);
-                        mb.QuadFacing("foam", new Vector3(xb, 0.03f, z), new Vector3(xb, 0.03f, z1), new Vector3(xb + len2, 0.03f, z1), new Vector3(xb + len, 0.03f, z), Vector3.up);
-                        if (LotF(dice, 0f, 1f) < 0.6f)
+                        float z1 = Mathf.Min(half, z + 2.4f), dip = LotF(dice, 0f, 0.12f);
+                        mb.Box("retaining_stone", new Vector3(-thick * 0.5f, -2.0f, z), new Vector3(0.6f, head + 0.08f - dip, z1));
+                        // The fall: a white sheet from the crest down the face, each block's own width and break.
+                        mb.QuadFacing("foam", new Vector3(0.62f, head + 0.1f - dip, z), new Vector3(0.62f, head + 0.1f - dip, z1), new Vector3(1.4f + LotF(dice, 0f, 0.5f), 0.05f, z1), new Vector3(1.3f + LotF(dice, 0f, 0.5f), 0.05f, z), new Vector3(1, 0.8f, 0));
+                        // The ledge below: broken stone steps, some proud of the water.
+                        for (int k = 0; k < 2; k++)
                         {
-                            float zz = LotF(dice, z, z1), l3 = LotF(dice, 5f, 14f);
-                            mb.QuadFacing("foam_grey", new Vector3(xb + len, 0.025f, zz - 0.25f), new Vector3(xb + len, 0.025f, zz + 0.25f), new Vector3(xb + len + l3, 0.025f, zz + 0.05f), new Vector3(xb + len + l3, 0.025f, zz - 0.05f), Vector3.up);
+                            float sx = 0.8f + k * 1.3f + LotF(dice, -0.2f, 0.3f), sz = LotF(dice, z, z1);
+                            mb.Box("stone_wet", new Vector3(sx, -0.6f, sz - LotF(dice, 0.4f, 0.9f)), new Vector3(sx + LotF(dice, 0.8f, 1.5f), head * (0.45f - k * 0.25f) + LotF(dice, -0.1f, 0.15f), sz + LotF(dice, 0.4f, 0.9f)));
+                        }
+                        // The boil: ragged blobs of white below, not strokes in a row.
+                        int blobs = 2 + dice.Next(3);
+                        for (int k = 0; k < blobs; k++)
+                        {
+                            float bx = LotF(dice, 1.4f, 7.5f), bz = LotF(dice, z, z1), r0 = LotF(dice, 0.5f, 1.6f), turn = LotF(dice, 0f, 3.14f);
+                            var cc = new Vector3(bx, 0.03f + k * 0.002f, bz);
+                            var u = new Vector3(Mathf.Cos(turn), 0, Mathf.Sin(turn)) * r0; var v = new Vector3(-u.z, 0, u.x) * LotF(dice, 0.4f, 0.9f);
+                            mb.QuadFacing(bx > 4.5f ? "foam_grey" : "foam", cc - u, cc - v, cc + u, cc + v, Vector3.up);
                         }
                     }
-                    // Wing walls in rough stone, standing over both banks.
+                    // Stone abutments into both banks.
                     foreach (float s in new[] { -1f, 1f })
-                        mb.Box("retaining_stone", new Vector3(-hw - 2f, -2.2f, s * hd - (s > 0 ? 0f : 1.4f)), new Vector3(hw + 4.2f, head + 1.2f, s * hd + (s > 0 ? 1.4f : 0f)));
-                    // The race intake on the mill side, upstream of the crest: a concrete frame, its gate half up, the rack.
-                    float zi = hd - 0.2f;
-                    mb.Box("retaining_concrete", new Vector3(-6.5f, -1f, zi - 0.4f), new Vector3(-6.0f, head + 1.6f, zi + 0.6f));
-                    mb.Box("retaining_concrete", new Vector3(-2.5f, -1f, zi - 0.4f), new Vector3(-2.0f, head + 1.6f, zi + 0.6f));
-                    mb.Box("retaining_concrete", new Vector3(-6.5f, head + 1.6f, zi - 0.4f), new Vector3(-2.0f, head + 2.0f, zi + 0.6f));
-                    mb.Box("rust", new Vector3(-6.0f, head + 0.5f, zi - 0.1f), new Vector3(-2.5f, head + 1.5f, zi + 0.0f));
-                    for (float x = -5.9f; x < -2.6f; x += 0.22f) mb.Beam("metal_dark", new Vector3(x, -0.6f, zi - 0.5f), new Vector3(x, head + 0.45f, zi - 0.25f), 0.03f);
+                        mb.Box("retaining_stone", new Vector3(-thick * 0.5f - 1f, -2.0f, s > 0 ? half - 0.5f : -half - 2.5f), new Vector3(1.6f, head + 1.0f, s > 0 ? half + 2.5f : -half + 0.5f));
+                    // The race's headgate, in the mill bank just above the dam: a stone frame, a timber gate wound half up,
+                    // its rack choked with sticks.
+                    float zi = half + 1.2f;
+                    mb.Box("retaining_stone", new Vector3(-9.0f, -1f, zi - 0.5f), new Vector3(-8.4f, head + 2.0f, zi + 0.8f));
+                    mb.Box("retaining_stone", new Vector3(-4.6f, -1f, zi - 0.5f), new Vector3(-4.0f, head + 2.0f, zi + 0.8f));
+                    mb.Box("retaining_stone", new Vector3(-9.0f, head + 2.0f, zi - 0.5f), new Vector3(-4.0f, head + 2.5f, zi + 0.8f));
+                    mb.Box("wood_dark", new Vector3(-8.4f, head + 0.6f, zi - 0.05f), new Vector3(-4.6f, head + 1.8f, zi + 0.05f));
+                    mb.Box("rust", new Vector3(-6.6f, head + 1.8f, zi - 0.08f), new Vector3(-6.4f, head + 2.5f, zi + 0.08f));
+                    for (float x = -8.3f; x < -4.7f; x += 0.25f) mb.Beam("metal_dark", new Vector3(x, -0.6f, zi - 0.6f), new Vector3(x, head + 0.4f, zi - 0.35f), 0.03f);
+                    for (int k = 0; k < 6; k++) mb.Beam("bark", new Vector3(LotF(dice, -8.3f, -4.7f), head + LotF(dice, 0.0f, 0.3f), zi - 0.7f), new Vector3(LotF(dice, -8.3f, -4.7f), head + LotF(dice, 0.0f, 0.4f), zi - 0.5f), 0.04f);
+                    mb.Matrix = Matrix4x4.identity;
+                    return;
+                }
+                case "flagpole_bare":
+                {
+                    // The mill's flagpole by the gate: no flag since 1999, the halyard hanging, the truck rusted.
+                    mb = Chunk(_propChunks, ground);
+                    mb.Matrix = Matrix4x4.TRS(ground, rot, Vector3.one);
+                    mb.Prism("concrete_old", Vector3.zero, 0.55f, 0.25f, 8, 0.5f);
+                    mb.Prism("steel_dull", new Vector3(0, 0.25f, 0), 0.08f, 10f, 8, 0.045f);
+                    mb.Prism("rust", new Vector3(0, 10.25f, 0), 0.1f, 0.18f, 6, 0.03f);
+                    mb.Beam("wire", new Vector3(0.06f, 0.4f, 0), new Vector3(0.09f, 10.1f, 0.05f), 0.01f);
+                    mb.Beam("wire", new Vector3(0.06f, 0.4f, 0), new Vector3(0.5f, 2.2f, 0.3f), 0.01f);
+                    mb.Matrix = Matrix4x4.identity;
+                    return;
+                }
+                case "chained_gates":
+                {
+                    // The mill gates across the end of Mill Street: two leaves of steel tube and chain link, shut, a
+                    // chain wrapped round the meeting posts and a padlock on it; posts in concrete at each side.
+                    mb = Chunk(_propChunks, ground);
+                    mb.Matrix = Matrix4x4.TRS(ground, rot, Vector3.one);
+                    foreach (float s in new[] { -1f, 1f })
+                    {
+                        mb.Prism("steel_dull", new Vector3(0, 0, s * hd), 0.11f, 2.6f, 8);
+                        float z0 = s * hd, z1 = s * 0.06f;
+                        mb.Beam("steel_dull", new Vector3(0, 0.1f, z0), new Vector3(0, 0.1f, z1), 0.05f);
+                        mb.Beam("steel_dull", new Vector3(0, 2.2f, z0), new Vector3(0, 2.2f, z1), 0.05f);
+                        mb.Beam("steel_dull", new Vector3(0, 0.1f, z1), new Vector3(0, 2.2f, z1), 0.05f);
+                        mb.Beam("steel_dull", new Vector3(0, 0.1f, z0), new Vector3(0, 2.2f, z1), 0.035f);
+                        float zl = Mathf.Min(z0, z1), zh = Mathf.Max(z0, z1);
+                        mb.Panel("chainlink", new Vector3(0, 0.1f, zl), new Vector3(0, 0.1f, zh), new Vector3(0, 2.2f, zh), new Vector3(0, 2.2f, zl), (zh - zl) / 1.2f, 2f);
+                        mb.Panel("chainlink", new Vector3(0, 0.1f, zh), new Vector3(0, 0.1f, zl), new Vector3(0, 2.2f, zl), new Vector3(0, 2.2f, zh), (zh - zl) / 1.2f, 2f);
+                        for (int k = 0; k < 4; k++) mb.Beam("wire", new Vector3(0, 2.25f + k * 0.12f, z0), new Vector3(0, 2.25f + k * 0.12f, z1), 0.012f);   // barbed wire on top
+                    }
+                    for (int k = 0; k < 5; k++) mb.Box("metal_dark", new Vector3(-0.08f, 1.0f + k * 0.08f, -0.14f), new Vector3(0.08f, 1.05f + k * 0.08f, 0.14f));   // the chain
+                    mb.Box("brass", new Vector3(-0.12f, 0.82f, -0.04f), new Vector3(-0.07f, 0.98f, 0.04f));                                                         // the padlock
+                    mb.Matrix = Matrix4x4.identity;
+                    Solid(ground, rot, new Vector3(0, 1.3f, 0), new Vector3(0.3f, 2.6f, t.D));
+                    return;
+                }
+                case "faded_bays":
+                {
+                    // The bay lines of the car park, nearly gone: grey on grey, more of each line missing than left.
+                    TownPalette.Define("paint_faded", "plain", 2f, 0.52f, 0.52f, 0.50f);
+                    float y = baseY + TownTerrain.Height(t.X, t.Z) + 0.012f;
+                    var c = new Vector3(t.X, y, t.Z);
+                    int bays = Mathf.Max(1, Mathf.RoundToInt(t.D / 2.6f));
+                    for (int i = 0; i <= bays; i++)
+                    {
+                        if (dice.NextDouble() < 0.45) continue;
+                        var p = c + fwd * (-hd + i * t.D / bays);
+                        float a0 = LotF(dice, -hw, 0f), a1 = LotF(dice, 0f, hw);
+                        Line(p + right * a0, p + right * a1, 0.09f, "paint_faded");
+                    }
+                    return;
+                }
+                case "toppled_pole":
+                {
+                    // A light pole down: its stump in the base, the column lying across the bays, the lamp head smashed.
+                    mb = Chunk(_propChunks, ground);
+                    mb.Matrix = Matrix4x4.TRS(ground, rot, Vector3.one);
+                    mb.Prism("concrete_old", Vector3.zero, 0.4f, 0.5f, 8, 0.36f);
+                    mb.Prism("steel_dull", new Vector3(0, 0.5f, 0), 0.12f, 0.35f, 8, 0.11f);
+                    mb.Beam("steel_dull", new Vector3(0.1f, 0.18f, 0.3f), new Vector3(0.2f, 0.14f, t.D), 0.11f);
+                    mb.Box("metal_dark", new Vector3(-0.3f, 0, t.D - 0.2f), new Vector3(0.6f, 0.3f, t.D + 0.5f));
+                    for (int k = 0; k < 6; k++) mb.BoxAt("glass", LotF(dice, -0.8f, 1.2f), 0, t.D + LotF(dice, -0.5f, 1.2f), 0.12f, 0.02f, 0.1f);
+                    mb.Matrix = Matrix4x4.identity;
+                    return;
+                }
+                case "pickup":
+                case "car_flat":
+                {
+                    // The few vehicles a dead works still has, each with its reason in the data: the security contractor's
+                    // pickup; a car left on four flat tyres, sunk a hand and down at one corner.
+                    var keep = _rng; _rng = dice;
+                    try
+                    {
+                        if (t.Kind == "pickup") _forcePrefab = _kit != null ? (_kit.Piece("car_13") ?? KitPrefabNamed("car_3")) : null;
+                        var made = Prop("car", pos, t.Yaw - 90f, null, true);
+                        if (made != null && t.Kind == "car_flat") made.name = "car_flat";
+                    }
+                    finally { _forcePrefab = null; _rng = keep; }
+                    return;
+                }
+                case "tyres":
+                    OwnProp("tyre_stack", pos, t.Yaw, null, true, dice);
+                    return;
+                case "rail_line":
+                {
+                    // The siding's rails still down in the weeds, rusted, the ties rotting; following the plan's line.
+                    if (t.Pts == null || t.Pts.Count < 2) return;
+                    for (int i = 0; i + 1 < t.Pts.Count; i++)
+                    {
+                        var a = new Vector3(t.Pts[i][0], 0, t.Pts[i][1]); var b = new Vector3(t.Pts[i + 1][0], 0, t.Pts[i + 1][1]);
+                        var dir = (b - a); float len = dir.magnitude; if (len < 0.5f) continue; dir /= len;
+                        var n = Vector3.Cross(Vector3.up, dir);
+                        for (float u = 0; u < len; u += 3f)
+                        {
+                            float u1 = Mathf.Min(len, u + 3f);
+                            Vector3 p0 = a + dir * u, p1 = a + dir * u1;
+                            p0.y = _curb - 0.03f + TownTerrain.Height(p0.x, p0.z); p1.y = _curb - 0.03f + TownTerrain.Height(p1.x, p1.z);
+                            var mbR = Chunk(_propChunks, p0);
+                            foreach (float s in new[] { -0.72f, 0.72f }) mbR.Beam("rust", p0 + n * s + Vector3.up * 0.18f, p1 + n * s + Vector3.up * 0.18f, 0.07f);
+                            for (float v = u; v < u1; v += 0.65f)
+                            {
+                                var q = a + dir * v; q.y = _curb - 0.03f + TownTerrain.Height(q.x, q.z);
+                                if (dice.NextDouble() < 0.12) continue;                     // a tie rotted out
+                                mbR.Beam("wood_dark", q - n * 1.25f + Vector3.up * 0.07f, q + n * 1.25f + Vector3.up * 0.07f, 0.12f);
+                            }
+                        }
+                    }
+                    return;
+                }
+                case "boxcar_left":
+                {
+                    var keep = _rng; _rng = dice;
+                    try { Prop("boxcar", pos, t.Yaw - 90f, null, true); }
+                    finally { _rng = keep; }
+                    return;
+                }
+                case "fence_flap":
+                {
+                    // The hole in the mill fence by the footbridge: the chain link cut at a post and peeled back.
+                    mb = Chunk(_propChunks, ground);
+                    mb.Matrix = Matrix4x4.TRS(ground, rot, Vector3.one);
+                    mb.Panel("chainlink", new Vector3(-1.1f, 0.05f, 0), new Vector3(-0.2f, 0.05f, 0.9f), new Vector3(-0.3f, 1.6f, 0.7f), new Vector3(-1.1f, 2.3f, 0), 1f, 2f);
+                    mb.Panel("chainlink", new Vector3(-0.2f, 0.05f, 0.9f), new Vector3(-1.1f, 0.05f, 0), new Vector3(-1.1f, 2.3f, 0), new Vector3(-0.3f, 1.6f, 0.7f), 1f, 2f);
+                    mb.QuadFacing("worn", new Vector3(-1.2f, 0.02f, -2.5f), new Vector3(1.2f, 0.02f, -2.5f), new Vector3(1.2f, 0.02f, 2.5f), new Vector3(-1.2f, 0.02f, 2.5f), Vector3.up);
+                    mb.Matrix = Matrix4x4.identity;
+                    return;
+                }
+                case "river_stone":
+                {
+                    // Stones showing through the shallow water below the dam, wet and dark, with a lick of white on the
+                    // upstream side.
+                    mb = Chunk(_facadeChunks, ground);
+                    mb.Matrix = Matrix4x4.TRS(new Vector3(t.X, baseY, t.Z), rot, Vector3.one);
+                    mb.Prism("stone_wet", new Vector3(0, -0.3f, 0), hw, LotF(dice, 0.35f, 0.6f), 6, hw * LotF(dice, 0.3f, 0.6f));
+                    mb.QuadFacing("foam", new Vector3(-hw * 1.2f, 0.03f, hd), new Vector3(hw * 1.2f, 0.03f, hd), new Vector3(hw * 0.4f, 0.03f, hd + LotF(dice, 0.4f, 1.2f)), new Vector3(-hw * 0.4f, 0.03f, hd + LotF(dice, 0.4f, 1.2f)), Vector3.up);
                     mb.Matrix = Matrix4x4.identity;
                     return;
                 }
@@ -253,11 +407,10 @@ namespace NovemberForever.Town
                     // Ground laid over the field's own: the rough verge between Lowell and the hedgerow, triangle by triangle.
                     if (t.Pts == null) return;
                     string m = string.IsNullOrEmpty(t.Mat) ? "rough_grass" : t.Mat;
+                    // Each triangle split until no side is over 3 m, every corner on the ground (evaluation V: long
+                    // triangles bridged the land and cut hedgerow trunks and fence posts in two).
                     for (int i = 0; i + 2 < t.Pts.Count; i += 3)
-                    {
-                        Vector3 P(float[] q) { return new Vector3(q[0], _curb - 0.03f + TownTerrain.Height(q[0], q[1]) + 0.03f, q[1]); }
-                        _cover.TriFacing(m, P(t.Pts[i]), P(t.Pts[i + 1]), P(t.Pts[i + 2]), Vector3.up);
-                    }
+                        GroundTri(m, new Vector2(t.Pts[i][0], t.Pts[i][1]), new Vector2(t.Pts[i + 1][0], t.Pts[i + 1][1]), new Vector2(t.Pts[i + 2][0], t.Pts[i + 2][1]), 0);
                     return;
                 }
                 case "ditch":
@@ -550,15 +703,15 @@ namespace NovemberForever.Town
                 }
                 case "guard_hut":
                 {
-                    // The gate guard's hut: glass on three sides, a flat roof with an overhang, the light over the door.
+                    // The gatehouse and time office, dark since 1999: two sides boarded, the third's glass dark and broken.
                     mb = Chunk(_facadeChunks, ground);
                     mb.Matrix = Matrix4x4.TRS(ground, rot, Vector3.one);
                     mb.Box("block", new Vector3(-hw, 0, -hd), new Vector3(hw, 1.0f, hd));
                     mb.Box("siding_white", new Vector3(-hw, 2.3f, -hd), new Vector3(hw, 2.6f, hd));
                     foreach (float x in new[] { -hw, hw }) foreach (float z in new[] { -hd, hd }) mb.Box("trim", new Vector3(x - 0.06f, 1.0f, z - 0.06f), new Vector3(x + 0.06f, 2.3f, z + 0.06f));
-                    mb.Box("glass", new Vector3(-hw + 0.06f, 1.0f, hd - 0.03f), new Vector3(hw - 0.06f, 2.3f, hd));
-                    mb.Box("glass", new Vector3(-hw, 1.0f, -hd + 0.06f), new Vector3(-hw + 0.03f, 2.3f, hd - 0.06f));
-                    mb.Box("glass", new Vector3(hw - 0.03f, 1.0f, -hd + 0.06f), new Vector3(hw, 2.3f, hd - 0.06f));
+                    mb.Box("plywood_old", new Vector3(-hw + 0.06f, 1.0f, hd - 0.03f), new Vector3(hw - 0.06f, 2.3f, hd));      // boarded since 1999
+                    mb.Box("plywood_old", new Vector3(-hw, 1.0f, -hd + 0.06f), new Vector3(-hw + 0.03f, 2.3f, hd - 0.06f));
+                    mb.Box("glass_dark", new Vector3(hw - 0.03f, 1.0f, -hd + 0.06f), new Vector3(hw, 2.3f, hd - 0.06f));      // one side still glazed, dark, cracked
                     mb.Box("siding_white", new Vector3(-hw, 1.0f, -hd), new Vector3(hw, 2.3f, -hd + 0.05f));
                     mb.PanelBack("door_steel", -0.45f, 0.45f, 0.02f, 2.05f, -hd - 0.012f);
                     mb.Box("roof_flat", new Vector3(-hw - 0.35f, 2.6f, -hd - 0.35f), new Vector3(hw + 0.35f, 2.75f, hd + 0.35f));
@@ -595,6 +748,20 @@ namespace NovemberForever.Town
                 if (knownY) return;
             }
             Debug.LogWarning("Town: no dressing for '" + t.Kind + "' in " + t.Area + ". It is left out.");
+        }
+
+        /// <summary>A ground triangle laid on the land: split in four until its sides are 3 m or less.</summary>
+        void GroundTri(string mat, Vector2 a, Vector2 b, Vector2 c, int depth)
+        {
+            float l = Mathf.Max((a - b).sqrMagnitude, Mathf.Max((b - c).sqrMagnitude, (c - a).sqrMagnitude));
+            if (l > 9f && depth < 9)
+            {
+                Vector2 ab = (a + b) * 0.5f, bc = (b + c) * 0.5f, ca = (c + a) * 0.5f;
+                GroundTri(mat, a, ab, ca, depth + 1); GroundTri(mat, ab, b, bc, depth + 1); GroundTri(mat, ca, bc, c, depth + 1); GroundTri(mat, ab, bc, ca, depth + 1);
+                return;
+            }
+            System.Func<Vector2, Vector3> P = q => new Vector3(q.x, _curb - 0.03f + TownTerrain.Height(q.x, q.y) + 0.03f, q.y);
+            _cover.TriFacing(mat, P(a), P(b), P(c), Vector3.up);
         }
 
         /// <summary>A painted line on the ground, on the ground cover.</summary>

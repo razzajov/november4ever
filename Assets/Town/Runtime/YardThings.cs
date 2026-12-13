@@ -237,7 +237,33 @@ namespace NovemberForever.Town
                             mb.Beam("sign_orange", V(Mathf.Cos(a0) * 0.23f, 2.3f, 0.8f + Mathf.Sin(a0) * 0.23f), V(Mathf.Cos(a1) * 0.23f, 2.3f, 0.8f + Mathf.Sin(a1) * 0.23f), 0.02f);
                         }
                         size.y = 0f; return true;
-                    }                case "chip_pile": case "coal_heap":
+                    }                case "bean_poles":
+                    {
+                        // A row of bean poles in a garden plot, tied in wigwams, last summer's vines dead on them.
+                        for (int k = 0; k < 3; k++)
+                        {
+                            var c = V(0, 0, -hd + (k + 0.5f) * d / 3f);
+                            for (int s = 0; s < 4; s++)
+                            {
+                                float a = s * Mathf.PI * 0.5f + F(r, -0.2f, 0.2f);
+                                mb.Beam("wood_grey", c + V(Mathf.Cos(a) * 0.4f, 0, Mathf.Sin(a) * 0.4f), c + V(0, F(r, 1.8f, 2.2f), 0), 0.025f);
+                            }
+                            mb.Prism("twigs", c + V(0, 0.2f, 0), 0.35f, 1.3f, 5, 0.08f);
+                        }
+                        size.y = 0f; return true;
+                    }
+                case "scarecrow":
+                    {
+                        // The gardens' scarecrow: a cross of poles, an old coat on it gone grey, a hat.
+                        mb.Beam("wood_grey", V(0, -0.3f, 0), V(0, 2.0f, 0), 0.05f);
+                        mb.Beam("wood_grey", V(-0.7f, 1.5f, 0), V(0.7f, 1.5f, 0), 0.04f);
+                        mb.Box("tarp_brown", V(-0.32f, 0.85f, -0.14f), V(0.32f, 1.6f, 0.14f));
+                        mb.Box("tarp_brown", V(-0.65f, 1.42f, -0.1f), V(-0.3f, 1.58f, 0.1f)); mb.Box("tarp_brown", V(0.3f, 1.42f, -0.1f), V(0.65f, 1.58f, 0.1f));
+                        mb.Prism("straw", V(0, 1.6f, 0), 0.13f, 0.28f, 6, 0.11f);
+                        mb.Prism("plain_dark", V(0, 1.85f, 0), 0.24f, 0.04f, 8); mb.Prism("plain_dark", V(0, 1.89f, 0), 0.13f, 0.14f, 8, 0.12f);
+                        size = V(0.3f, 2f, 0.3f); return true;
+                    }
+                case "chip_pile": case "coal_heap":
                     {
                         // A heap of old wood chips gone grey on top, slumped, a loader's bite out of one side.
                         float ch = it.H > 0.3f ? it.H : 2.4f;
@@ -450,7 +476,7 @@ namespace NovemberForever.Town
                     for (int i = 0; i < 18; i++)
                     {
                         float x = F(r, -hw, hw), z = F(r, -hd, hd), rad = F(r, 0.25f, 0.6f);
-                        mb.Prism(Pick(r, "stone", "retaining_stone", "concrete"), V(x, -0.15f, z), rad, rad * F(r, 0.8f, 1.4f), 5, rad * F(r, 0.2f, 0.5f));
+                        mb.Prism(Pick(r, "riprap_dark", "retaining_stone", "riprap_dark"), V(x, -0.15f, z), rad, rad * F(r, 0.6f, 1.1f), 5, rad * F(r, 0.3f, 0.6f));
                     }
                     size.y = 0.8f; return true;
                 case "scale_pit":

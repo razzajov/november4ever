@@ -143,6 +143,8 @@ namespace NovemberForever.Town
     public class LotSpec
     {
         public string Id;
+        /// <summary>For a lost house's lot: what took it (fire, cellar, flood, walk, teardown, foreclosure, never).</summary>
+        public string Loss;
         public string Kind;
         public string Use;
         public string Fence;

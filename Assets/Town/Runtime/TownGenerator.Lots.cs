@@ -79,6 +79,11 @@ namespace NovemberForever.Town
             TownPalette.Define("lawn", "grass", 4f, 0.41f, 0.41f, 0.31f);
             TownPalette.Define("rough_grass", "grass", 5f, 0.47f, 0.45f, 0.33f);
             TownPalette.Define("dead_grass", "grass", 4f, 0.53f, 0.47f, 0.33f);           // a lost lot's grass, unmown since, gone straw
+            TownPalette.Define("dead_grass_pale", "grass", 4f, 0.58f, 0.53f, 0.40f);
+            TownPalette.Define("dead_grass_thin", "grass", 4f, 0.49f, 0.47f, 0.40f);
+            TownPalette.Define("silt_grass", "dirt", 3f, 0.50f, 0.47f, 0.39f);
+            TownPalette.Define("burnt_grass", "dirt", 3f, 0.33f, 0.31f, 0.27f);
+            TownPalette.Define("hay", "stubble", 4f, 0.62f, 0.55f, 0.38f);
             TownPalette.Define("block_grey", "block", 1.6f, 0.44f, 0.44f, 0.42f);
             TownPalette.Define("block_sooty", "block", 1.6f, 0.30f, 0.29f, 0.28f);
             TownPalette.Define("concrete_sooty", "slab", 2f, 0.33f, 0.32f, 0.31f);
@@ -91,6 +96,7 @@ namespace NovemberForever.Town
             TownPalette.Define("tarp_grey", "plain", 2f, 0.42f, 0.46f, 0.52f);
             TownPalette.Define("rope", "plain", 2f, 0.55f, 0.50f, 0.40f);
             TownPalette.Define("chips_grey", "dirt", 2f, 0.50f, 0.48f, 0.44f);
+            TownPalette.Define("riprap_dark", "ashlar", 1.2f, 0.40f, 0.39f, 0.37f);
             TownPalette.Define("weeds", "grass", 3f, 0.38f, 0.38f, 0.30f);
             TownPalette.Define("cinder", "gravel", 1.2f, 0.33f, 0.32f, 0.31f);
             TownPalette.Define("asphalt_old", "asphalt", 4f, 0.40f, 0.40f, 0.40f);
@@ -859,7 +865,7 @@ namespace NovemberForever.Town
         {
             bool wild = lot.Vacant || lot.Upkeep < 0.3f || lot.Use == "rubble_lot";
             if (!wild || lot.Outline == null || lot.Outline.Count < 3) return;
-            foreach (var gnd in lot.Ground) if (gnd.Mat == "dead_grass") { DeadGrassField(lot); return; }
+            foreach (var gnd in lot.Ground) if (LossCover(gnd.Mat) > 0f) { DeadGrassField(lot, gnd.Mat); return; }
             float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
             foreach (var q in lot.Outline) { x0 = Mathf.Min(x0, q[0]); x1 = Mathf.Max(x1, q[0]); z0 = Mathf.Min(z0, q[1]); z1 = Mathf.Max(z1, q[1]); }
             var dice = LotDice(x0, z0, 31);
@@ -946,32 +952,64 @@ namespace NovemberForever.Town
         /// dead grass over all of it but the neighbour's mown strip and the walk, thicker at the lot lines and the old
         /// foundation, thin in a few trodden places.
         /// </summary>
-        void DeadGrassField(LotSpec lot)
+        /// <summary>How thick the grass stands on a lost lot's ground, by its loss's cover; 0 for any other ground.</summary>
+        static float LossCover(string mat)
+        {
+            switch (mat)
+            {
+                case "dead_grass": return 1f;
+                case "dead_grass_pale": return 0.9f;
+                case "silt_grass": return 0.75f;
+                case "hay": return 1.1f;
+                case "dead_grass_thin": return 0.4f;
+                case "burnt_grass": return 0.5f;
+                default: return 0f;
+            }
+        }
+
+        /// <summary>
+        /// A lost house's lot gone back to field (shortfall evaluations S to V): knee-high dead grass in clumps with bare
+        /// patches between (never a grid of tufts), thicker at the lot lines and the old foundation, its own thickness for
+        /// what took the house (thin on the graded teardowns, sparse and short on the burnt ground, even hay on the lots
+        /// never sold), kept short near the steps so the evidence stands over it, and clear of the neighbour's mown strip.
+        /// </summary>
+        void DeadGrassField(LotSpec lot, string cover)
         {
             float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
             foreach (var q in lot.Outline) { x0 = Mathf.Min(x0, q[0]); x1 = Mathf.Max(x1, q[0]); z0 = Mathf.Min(z0, q[1]); z1 = Mathf.Max(z1, q[1]); }
             var dice = LotDice(x0, z0, 37);
             var mb = Chunk(_propChunks, new Vector3((x0 + x1) * 0.5f, _curb, (z0 + z1) * 0.5f));
-            const float step = 0.95f;
-            for (float x = x0 + step * 0.5f; x < x1; x += step)
-                for (float z = z0 + step * 0.5f; z < z1; z += step)
+            float thick = LossCover(cover), seedX = LotF(dice, 0f, 100f), seedZ = LotF(dice, 0f, 100f);
+            bool hay = cover == "hay";
+            var steps = new List<Vector2>();
+            foreach (var it in lot.Items) if (it.Kind == "front_steps" || it.Kind == "mailbox_post" || it.Kind == "sign_stake" || it.Kind == "chimney_stack") steps.Add(new Vector2(it.X, it.Z));
+            int n = Mathf.RoundToInt((x1 - x0) * (z1 - z0) * 1.1f * thick);
+            for (int k = 0; k < n; k++)
+            {
+                float px = LotF(dice, x0, x1), pz = LotF(dice, z0, z1);
+                // Clumps and bare patches from a slow noise over the lot; the hay on the never-sold lots stands even.
+                float clump = Mathf.PerlinNoise(seedX + px * 0.16f, seedZ + pz * 0.16f);
+                if (!hay && LotF(dice, 0f, 1f) > Mathf.Clamp01((clump - 0.28f) * 2.2f)) continue;
+                if (!InOutline(lot.Outline, px, pz)) continue;
+                bool skip = false;
+                foreach (var gnd in lot.Ground)
+                    if ((gnd.Mat == "lawn" || gnd.Mat == "concrete_old" || gnd.Mat == "concrete" || gnd.Mat == "gravel_grey") && gnd.Tris != null && InTris(gnd.Tris, px, pz)) { skip = true; break; }
+                if (skip || OnBackRoute(new Vector2(px, pz), 1.2f)) continue;
+                foreach (var it in lot.Items)
                 {
-                    float px = x + LotF(dice, -0.42f, 0.42f), pz = z + LotF(dice, -0.42f, 0.42f);
-                    if (!InOutline(lot.Outline, px, pz)) continue;
-                    bool skip = false;
-                    foreach (var gnd in lot.Ground)
-                        if ((gnd.Mat == "lawn" || gnd.Mat == "concrete_old" || gnd.Mat == "concrete") && gnd.Tris != null && InTris(gnd.Tris, px, pz)) { skip = true; break; }
-                    if (skip || OnBackRoute(new Vector2(px, pz), 1.2f)) continue;
-                    foreach (var it in lot.Items)
-                    {
-                        if (it.Kind == "goldenrod" || it.Kind == "survey_stake") continue;
-                        float reach = it.Kind == "cellar_hole" || it.Kind == "charred_timbers" ? -0.3f : 0.15f;
-                        if (Mathf.Abs(px - it.X) < Mathf.Max(it.W, it.D) * 0.5f + reach && Mathf.Abs(pz - it.Z) < Mathf.Max(it.W, it.D) * 0.5f + reach) { skip = true; break; }
-                    }
-                    if (skip || LotF(dice, 0f, 1f) < 0.12f) continue;                    // a trodden gap
-                    float y = _curb - 0.03f + TownTerrain.Height(new Vector3(px, 0, pz));
-                    Tuft(mb, new Vector3(px, y - 0.03f, pz), LotF(dice, 0.42f, 0.75f), LotF(dice, 0.26f, 0.4f), dice);
+                    if (it.Kind == "goldenrod" || it.Kind == "survey_stake") continue;
+                    float reach = it.Kind == "cellar_hole" || it.Kind == "charred_timbers" ? -0.3f : 0.15f;
+                    if (Mathf.Abs(px - it.X) < Mathf.Max(it.W, it.D) * 0.5f + reach && Mathf.Abs(pz - it.Z) < Mathf.Max(it.W, it.D) * 0.5f + reach) { skip = true; break; }
                 }
+                if (skip) continue;
+                float near = 99f;
+                foreach (var s in steps) near = Mathf.Min(near, (s - new Vector2(px, pz)).magnitude);
+                float tall = hay ? LotF(dice, 0.35f, 0.5f) : LotF(dice, 0.3f, 0.75f) * (0.6f + clump * 0.6f);
+                if (cover == "burnt_grass") tall *= 0.6f;
+                if (near < 3.5f) tall *= Mathf.Lerp(0.35f, 1f, near / 3.5f);          // short by the evidence, so it stands over the grass
+                float y = _curb - 0.03f + TownTerrain.Height(new Vector3(px, 0, pz));
+                Tuft(mb, new Vector3(px, y - 0.03f, pz), tall, LotF(dice, 0.22f, 0.4f), dice);
+            }
         }
 
         static bool InOutline(List<float[]> poly, float x, float z)
@@ -1047,7 +1085,7 @@ namespace NovemberForever.Town
                 var keepRng = _rng; _rng = rv;
                 try
                 {
-                    _forcePrefab = model == "pickup" ? KitPrefabNamed("car_3") : model == "school_bus" ? (_kit.Piece("school_bus") ?? _kit.Piece("bus")) : null;
+                    _forcePrefab = model == "pickup" ? (_kit.Piece(new[] { "car_3", "car_13", "car_23" }[Mathf.Abs(Mathf.RoundToInt(it.X * 3.1f + it.Z * 1.7f)) % 3]) ?? KitPrefabNamed("car_3")) : model == "school_bus" ? (_kit.Piece("school_bus") ?? _kit.Piece("bus")) : null;
                     Prop(model == "school_bus" ? "school_bus" : model, pos, yawV, null, true);
                 }
                 finally { _forcePrefab = null; _rng = keepRng; }

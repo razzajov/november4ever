@@ -261,6 +261,24 @@ namespace NovemberForever.Town.Editor
                     Shot(cam, cf, ca, outDir, cname, false, report);
                 }
 
+                // One close view of each kind of loss (shortfall evaluations U and V): from the sidewalk a few metres off the
+                // lot's evidence, looking in past it, eye height.
+                foreach (var loss in new[] { "fire", "cellar", "flood", "walk", "teardown", "foreclosure", "never" })
+                {
+                    var ll = lotsData.Lots.FirstOrDefault(l => l.Loss == loss && l.Items.Any(i => i.Kind == "front_steps" || i.Kind == "survey_stake"));
+                    if (ll == null) { report.AppendLine("close_loss_" + loss + ": no lot"); continue; }
+                    var ev = ll.Items.First(i => i.Kind == "front_steps" || i.Kind == "survey_stake");
+                    var fwdL = Quaternion.Euler(0, ev.Yaw, 0) * Vector3.forward;               // the steps face the street
+                    var rightL = Quaternion.Euler(0, ev.Yaw, 0) * Vector3.right;
+                    var at0 = new Vector3(ev.X, 0, ev.Z);
+                    var from0 = at0 + fwdL * 5.5f + rightL * 3.0f;
+                    from0.y = root.Layout.CurbHeight + 1.6f;                                      // over the ground there (Shot adds it)
+                    var look0 = at0 - fwdL * 3.5f;
+                    look0.y = root.Layout.CurbHeight + 0.6f;
+                    report.AppendLine(string.Format("close_loss_{0}: {1}, {2}", loss, ll.Id, string.Join(", ", ll.Items.Where(i => !string.IsNullOrEmpty(i.What)).Select(i => i.What).Take(1))));
+                    Shot(cam, from0, look0, outDir, "close_loss_" + loss, true, report);
+                }
+
                 // A rough frame time: the editor rendering one 1376 x 768 frame looking west down Mill Street, fog on.
                 cam.targetTexture = new RenderTexture(1376, 768, 24);
                 var eye = new Vector3(-10f, Eye, 1f); eye.y += TownTerrain.Height(eye);
@@ -327,12 +345,21 @@ namespace NovemberForever.Town.Editor
             ("alley_kessler_closed_end", "Kessler Alley looking east at its fenced end", new Vector3(72f, Eye, 37.5f), new Vector3(97f, 1.1f, 38.4f)),
             // Shortfall round 2 (evaluations Q and R): the river, the weir and the far bank, the hills that wall the town,
             // the mill's gate and forecourt with their guard hut, time clock and masts, and the schoolyard's court.
-            ("outer_river_weir", "the weir from the mill bank: the crest, the water over its steps, the pond behind and the far bank", new Vector3(-399f, 2.8f, -26f), new Vector3(-417f, -0.5f, -52f)),
+            ("outer_river_weir", "Harlan's dam from the mill bank below it: the drop, the white water, the stones, the riprap, the bank path and the seat", new Vector3(-391f, 4.0f, 52f), new Vector3(-418f, -0.8f, 79f)),
             ("outer_far_bank", "up the river from the mill's bank to the wooded far bank and the bypass", new Vector3(-391f, 6.5f, 4f), new Vector3(-468f, 4f, 40f)),        // over the mill's river wall
             ("outer_tanner_hill", "past the waterworks to Tanner Hill's woods, from the allotments' gate (the old frame stood in a tree)", new Vector3(30f, Eye, -340f), new Vector3(-6f, 22f, -520f)),
             ("outer_ridge_from_core", "Court Street from Mill Street up to the ridge", new Vector3(3.5f, Eye, 12f), new Vector3(2f, 48f, 320f)),
             ("outer_mill_gate", "the mill gate: guard hut, barrier and light mast", new Vector3(-301f, Eye, -3f), new Vector3(-322f, 2f, -4f)),
             ("outer_mill_forecourt", "the mill forecourt: time clock, the shift's cars, the forklift, the mast", new Vector3(-306f, Eye, -50f), new Vector3(-318f, 1.0f, -118f)),
+            // Round 4 (shortfall evaluations U and V had no stills for these): views the plan promises.
+            ("town_water_tower_alder", "Alder Road north from Mill Street: the water tower closing it", new Vector3(104.5f, Eye, 6f), new Vector3(106f, 40f, 338f)),
+            ("town_war_memorial_court", "Court Street north from Tanner Street: the war memorial and the park gate closing it", new Vector3(3f, Eye, -112f), new Vector3(2f, 9f, 184f)),
+            ("outer_overlook_view", "from the overlook bench on the burned Voss lot, down over the town to the stack", new Vector3(206f, 4.5f, 258f), new Vector3(100f, -20f, 120f)),
+            ("outer_church_steps_view", "from the top of the church steps over the park and the memorial, down Court to the waterworks", new Vector3(1f, Eye, 273f), new Vector3(2f, 4f, 120f)),
+            ("outer_under_bypass", "under the bypass by Sexton's Lane: the piers, the waste ground", new Vector3(-204f, Eye, 180f), new Vector3(-170f, 4f, 198f)),
+            ("outer_footbridge", "the footbridge over the tracks at the end of Tanner Street", new Vector3(-210f, Eye, -114f), new Vector3(-242f, 4f, -122f)),
+            ("outer_mill_fence_hole", "the hole in the mill fence everybody knows, by the footbridge", new Vector3(-283f, Eye, -106f), new Vector3(-292f, 1f, -113f)),
+            ("town_tyler_back_lot", "Tyler's back lot off Lamplight Alley", new Vector3(-80f, Eye, 37.5f), new Vector3(-88f, 1f, 26f)),
             ("town_rexall_gap", "the Rexall gap across Mill Street from the library bench: the painted side wall and its ghost stair", new Vector3(60f, Eye, -3.2f), new Vector3(80f, 5f, 21f)),
                 ("town_schoolyard_court", "the schoolyard's ball court, staff cars and portable from the Furnace Street corner", new Vector3(-28f, 3.2f, -326f), new Vector3(-50f, 0.3f, -296f)),
         };
