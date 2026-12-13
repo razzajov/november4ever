@@ -1,0 +1,7 @@
+Warnings and errors from the Unity logs of this run (Licensing token messages left out).
+== Logs/shots.log
+345:Town: 1 fence pieces in the lots file stand on a street; left out: lot_057 near (242, 261)
+351:UnityEngine.Debug:LogWarning (object)
+== Logs/verify.log
+344:Town: 1 fence pieces in the lots file stand on a street; left out: lot_057 near (242, 261)
+350:UnityEngine.Debug:LogWarning (object)
