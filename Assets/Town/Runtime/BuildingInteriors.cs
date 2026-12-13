@@ -990,7 +990,7 @@ namespace NovemberForever.Town
             r.Box("light", r.X0 + 1.35f, r.Ceil - 0.6f, r.Z0 + 1.45f, r.X0 + 1.47f, r.Ceil - 0.5f, r.Z0 + 1.57f);
             r.Light("pendant", r.X0 + 1.41f, r.Ceil - 0.65f, r.Z0 + 1.51f);
             // The deputy's room: a partition glazed above the dado, so the office can see whether she is in.
-            float dd1 = hx0 - 0.45f, dd0 = dd1 - 1.7f;
+            float dd1 = hx0 - 0.3f, dd0 = dd1 - 1.9f;      // 1.9 m: the glazing either side bakes as solid to the agent's height
             r.Box("partition", xDep0 - 0.3f, 0, zB - T, dd0, 1.0f, zB + T);
             r.Box("partition", dd1, 0, zB - T, hx0, 1.0f, zB + T);
             r.Box("partition", xDep0 - 0.3f, 2.1f, zB - T, hx0, r.Ceil, zB + T);
