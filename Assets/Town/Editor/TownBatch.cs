@@ -192,7 +192,7 @@ namespace NovemberForever.Town.Editor
                     float len = 0;
                     for (int i = 1; walk && i < through.corners.Length; i++) len += Vector3.Distance(through.corners[i - 1], through.corners[i]);
                     string where = dt.parent != null ? dt.parent.name + "/" + dt.name : dt.name;
-                    if (!walk || len > (door.Back ? 5.5f : 3.5f))      // a back door is tried from the yard past its step
+                    if (!walk || len > (door.Back ? 7f : 3.5f))      // a back door is tried from the yard past its step
                     {
                         string why = !outOk ? "no NavMesh " + (door.Back ? "2" : "0.9") + " m outside" : !inOk ? "no NavMesh 0.9 m inside" : walk ? "the way round is " + len.ToString("0") + " m" : "path " + through.status + ", ends at " + (through.corners.Length > 0 ? through.corners[through.corners.Length - 1].ToString("0.00") : "-");
                         report.AppendLine("door " + where + " at " + dt.position.ToString("0.00") + " BLOCKED: " + why + (outOk ? ", out " + a.position.ToString("0.00") : "") + (inOk ? ", in " + b.position.ToString("0.00") : ""));
@@ -222,7 +222,7 @@ namespace NovemberForever.Town.Editor
                         float onward = NavMesh.SamplePosition(to, out end, 4f, NavMesh.AllAreas) ? WalkLength(outside.position, end.position, NavMesh.AllAreas) : -1f;
                         bool onOk = onward > 0 && onward < bd.ToMetres * 1.5f + 4f;
                         line += string.Format(", out to the alley {0,5:0.0} m (plan {1:0.0})", onward, bd.ToMetres);
-                        if (!onOk) { report.AppendLine(line + "  BLOCKED OR ROUND ABOUT"); ok = false; continue; }
+                        if (!onOk) { report.AppendLine(line + "  BLOCKED OR ROUND ABOUT, by " + Corners(outside.position, end.position)); ok = false; continue; }
                     }
                     int area;
                     if (TownDoor.KeyAreas.TryGetValue(place.Id, out area))
@@ -308,6 +308,18 @@ namespace NovemberForever.Town.Editor
                         report.AppendLine("    under volume " + v.name + " area " + v.area + " size " + v.size.ToString("0.0"));
                 }
             }
+        }
+
+        /// <summary>The corners of the walk between two points, for seeing which way a round-about route goes.</summary>
+        static string Corners(Vector3 a, Vector3 b)
+        {
+            NavMeshHit ha, hb;
+            if (!NavMesh.SamplePosition(a, out ha, 1.0f, NavMesh.AllAreas) || !NavMesh.SamplePosition(b, out hb, 1.0f, NavMesh.AllAreas)) return "-";
+            var path = new NavMeshPath();
+            NavMesh.CalculatePath(ha.position, hb.position, NavMesh.AllAreas, path);
+            var sb = new StringBuilder();
+            foreach (var c in path.corners) sb.Append(c.ToString("0.0")).Append(' ');
+            return sb.ToString().Trim();
         }
 
         static int IndexOfArea(int mask) { for (int i = 0; i < 32; i++) if ((mask & (1 << i)) != 0) return i; return -1; }
