@@ -41,6 +41,16 @@ namespace NovemberForever.Game
         /// <summary>What their body is doing right now, for the debug view: "stand", "sit", "lie" or "lean".</summary>
         public string BodyNow { get { return Seated && seat != null ? seat.Pose : leaning ? BodyActions.Lean : BodyActions.Stand; } }
 
+        /// <summary>The seat or bed they are on, or null. For checks and the debug view.</summary>
+        public TownSeats.Seat SeatNow { get { return Seated ? seat : null; } }
+        /// <summary>What their arms are doing this frame and what is in the hand, as the Animator is told.</summary>
+        public string HandsNow { get; private set; } = BodyActions.NoHands;
+        public string PropNow { get; private set; } = "";
+        /// <summary>What the simulation says they are doing.</summary>
+        public Doing DoingNow { get { return doing; } }
+        /// <summary>Running right now.</summary>
+        public bool RunningNow { get { return running; } }
+
         void InitActions()
         {
             hold = new BodyHold(animator);
@@ -235,6 +245,8 @@ namespace NovemberForever.Game
             }
             if (body == BodyActions.Lie) { hands = BodyActions.NoHands; prop = ""; }
             BodyAnimation.Drive(animator, speed, InConversation, body, hands);
+            HandsNow = BodyAnimation.CanHands(animator, hands) ? hands : BodyActions.NoHands;
+            PropNow = HandsNow != BodyActions.NoHands ? prop : "";
             if (hold != null) hold.Hold(BodyAnimation.CanHands(animator, hands) ? prop : "", Visible);
         }
 
