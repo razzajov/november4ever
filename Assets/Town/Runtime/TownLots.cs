@@ -113,6 +113,15 @@ namespace NovemberForever.Town
         public List<float[]> Poles;
         /// <summary>What its district leaves along its edges: dumpsters, loading bays, drums, weed clumps.</summary>
         public List<LotItemSpec> Things = new List<LotItemSpec>();
+        /// <summary>Where a garage stands out over the line and the way narrows round it.</summary>
+        public List<AlleyPinch> Pinches;
+    }
+
+    public class AlleyPinch
+    {
+        public float U, By, Len;
+        public int Side;
+        public string Why;
     }
 
     /// <summary>A thing in a dressed open area: its kind, where it stands, which way and how big.</summary>
@@ -122,6 +131,13 @@ namespace NovemberForever.Town
         public string Kind;
         public float X, Z, Yaw;
         public float W = 1, D = 1;
+        /// <summary>A height where the thing needs one (the weir's head of water, a pond's level).</summary>
+        public float H;
+        /// <summary>A polygon or a line, [x, z] each, for things drawn as a shape (a pond, a path).</summary>
+        public List<float[]> Pts;
+        /// <summary>The ground a cover is laid in; a post's lean in degrees.</summary>
+        public string Mat;
+        public float Lean;
     }
 
     public class LotSpec
@@ -229,6 +245,12 @@ namespace NovemberForever.Town
         public string Door;
         public bool DoorSide;
         public string What;
+        /// <summary>Height where the data sets one (a chimney stack, steps, a foundation lip); 0 for the thing's own.</summary>
+        public float H;
+        /// <summary>Steps: 1 with the pipe rail still in them, 0 without, -1 for the thing's own choice.</summary>
+        public int Rail = -1;
+        /// <summary>A post out of true, in degrees.</summary>
+        public float Lean;
     }
 
     public class LotFenceSpec

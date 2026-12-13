@@ -25,6 +25,7 @@ namespace NovemberForever.Town
             TownPalette.Define("porcelain", "plain", 2f, 0.55f, 0.42f, 0.32f);
             TownPalette.Define("louvre", "wood", 1.4f, 0.24f, 0.23f, 0.22f);
             TownPalette.Define("riprap", "gravel", 0.7f, 0.50f, 0.49f, 0.47f);
+            TownPalette.Define("woods_floor", "dirt", 3f, 0.27f, 0.25f, 0.22f);
         }
 
         // ---- Woods ----
@@ -46,6 +47,68 @@ namespace NovemberForever.Town
             capsule.center = new Vector3(0, 1.5f, 0);
         }
 
+        /// <summary>
+        /// The woods that wall the town (shortfall evaluations S and T: the hills were bare brown planes, the town sat on a
+        /// plain): every woods area is planted solid out past the fog with cheap trees, a trunk and two crossed crown
+        /// cards each, an eighth of them hemlock, close enough together that from the street and the air the slopes read
+        /// as a dark mass of woods. The planned trees near the town are left as they are; this fills between them and beyond.
+        /// </summary>
+        void HillWoods(List<LotTreeSpec> planted)
+        {
+            if (_l.Areas == null) return;
+            // Where the planned trees stand, so the fill does not stand in them.
+            var taken = new HashSet<long>();
+            System.Func<float, float, long> cell = (x, z) => ((long)Mathf.FloorToInt(x / 4f) << 32) ^ (uint)Mathf.FloorToInt(z / 4f);
+            if (planted != null) foreach (var p in planted) taken.Add(cell(p.X, p.Z));
+            float bx0 = _l.BoundsX[0] - 320f, bx1 = _l.BoundsX[1] + 320f, bz0 = _l.BoundsZ[0] - 320f, bz1 = _l.BoundsZ[1] + 320f;
+            int made = 0;
+            foreach (var a in _l.Areas)
+            {
+                if (a.Kind != "woods" || a.Outline == null || a.Outline.Count < 3) continue;
+                float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+                foreach (var q in a.Outline) { x0 = Mathf.Min(x0, q[0]); x1 = Mathf.Max(x1, q[0]); z0 = Mathf.Min(z0, q[1]); z1 = Mathf.Max(z1, q[1]); }
+                x0 = Mathf.Max(x0, bx0); x1 = Mathf.Min(x1, bx1); z0 = Mathf.Max(z0, bz0); z1 = Mathf.Min(z1, bz1);
+                var dice = LotDice(x0, z0, 71);
+                const float step = 6.5f;
+                for (float x = x0; x < x1; x += step)
+                    for (float z = z0; z < z1; z += step)
+                    {
+                        float px = x + LotF(dice, -2.6f, 2.6f), pz = z + LotF(dice, -2.6f, 2.6f);
+                        if (!InOutline(a.Outline, px, pz)) continue;
+                        bool near = px > _l.BoundsX[0] - 70f && px < _l.BoundsX[1] + 70f && pz > _l.BoundsZ[0] - 70f && pz < _l.BoundsZ[1] + 70f;
+                        if (near && (taken.Contains(cell(px, pz)) || LotF(dice, 0f, 1f) < 0.45f)) continue;    // thinner among the planned trees
+                        if (OnRoad(new Vector2(px, pz), 3f)) continue;
+                        var pos = new Vector3(px, _curb - 0.03f + TownTerrain.Height(px, pz), pz);
+                        var mb = Chunk(_woodsChunks, pos);
+                        float tall = LotF(dice, 11f, 19f);
+                        float turn = LotF(dice, 0f, Mathf.PI);
+                        if (LotF(dice, 0f, 1f) < 0.13f)
+                        {
+                            float skirt = tall * LotF(dice, 0.2f, 0.26f);
+                            mb.Prism("evergreen", pos + new Vector3(0, tall * 0.1f, 0), skirt, tall * 0.55f, 5, skirt * 0.35f);
+                            mb.Prism("evergreen", pos + new Vector3(0, tall * 0.5f, 0), skirt * 0.7f, tall * 0.5f, 5, 0.05f);
+                        }
+                        else
+                        {
+                            var lean = new Vector3(LotF(dice, -1f, 1f), 0, LotF(dice, -1f, 1f)) * tall * 0.03f;
+                            mb.Prism("bark", pos, tall * 0.013f, tall * 0.5f, 3, tall * 0.008f);
+                            float wide = tall * LotF(dice, 0.5f, 0.75f), y0 = tall * LotF(dice, 0.15f, 0.3f);
+                            for (int k = 0; k < 2; k++)
+                            {
+                                float ang = turn + k * Mathf.PI * 0.5f;
+                                var across = new Vector3(Mathf.Cos(ang), 0, Mathf.Sin(ang)) * (wide * 0.5f);
+                                Vector3 foot = pos + Vector3.up * y0, head = pos + lean + Vector3.up * tall;
+                                mb.Panel("twigs_dense", foot - across, foot + across, head + across, head - across);
+                                mb.Panel("twigs_dense", foot + across, foot - across, head - across, head + across);
+                            }
+                        }
+                        made++;
+                    }
+            }
+            LastHillTrees = made;
+        }
+
+        public static int LastHillTrees;
         // ---- Shared pieces ----
 
         /// <summary>A builder for one structure in its own space, set down level at the ground under (x, z).</summary>
@@ -1119,6 +1182,7 @@ namespace NovemberForever.Town
             if (kind == "field") return g.Area == "kraus_paddock" ? g.Mat : g.Area == "kraus_farm" ? "stubble" : "furrow";
             if (kind == "meadow") return "stubble_meadow";
             if (kind == "tip") return "weeds";               // the old tip grassed over between the heaps
+            if (kind == "woods") return "woods_floor";       // leaf litter under the trees, dark in the fog (evaluation S: bare brown planes)
             return g.Mat;
         }
 

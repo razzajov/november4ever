@@ -108,10 +108,22 @@ namespace NovemberForever.Town.Editor
                             var fwd = Quaternion.Euler(0, b.Yaw, 0) * Vector3.forward;
                             var right = Quaternion.Euler(0, b.Yaw, 0) * Vector3.right;
                             var c = new Vector3(b.X, 0, b.Z);
-                            var from = c + fwd * (b.Depth * 0.5f + 15f) + right * 6f;
+                            // From the street in front, or a little to one side, or further back: the first place with
+                            // nothing between the eye and the front (evaluations S and T: lot_002 was shot into a fence).
                             var look = c + fwd * (b.Depth * 0.25f);
-                            from.y = TownTerrain.Height(from) + 1.8f;
                             look.y = TownTerrain.Height(look) + b.Height * 0.5f;
+                            var from = c + fwd * (b.Depth * 0.5f + 15f) + right * 6f;
+                            foreach (var (back, aside) in new[] { (15f, 6f), (15f, -6f), (22f, 0f), (22f, 10f), (22f, -10f), (30f, 4f), (10f, 0f) })
+                            {
+                                var f0 = c + fwd * (b.Depth * 0.5f + back) + right * aside;
+                                f0.y = TownTerrain.Height(f0) + 1.8f;
+                                float dist = Vector3.Distance(f0, look);
+                                bool blocked = false;
+                                foreach (var hit in Physics.RaycastAll(f0, (look - f0).normalized, dist))
+                                    if (hit.distance < dist - b.Depth * 0.5f - 1.5f) { blocked = true; break; }
+                                if (!blocked) { from = f0; break; }
+                            }
+                            from.y = TownTerrain.Height(from) + 1.8f;
                             Shot(cam, from, look, Path.Combine(outDir, string.Format("town_{0:00}_{1}.png", n++, lot.Id)));
                         }
                 foreach (var id in new[] { "bus_depot", "warehouse_door", "warehouse" })

@@ -223,8 +223,27 @@ namespace NovemberForever.Town.Editor
                 if (blocksCar != null) close.Add(("close_car_on_blocks", null, new Vector3(blocksCar.X, TownTerrain.Height(blocksCar.X, blocksCar.Z) + root.Layout.CurbHeight, blocksCar.Z)));
                 foreach (var kind in new[] { "backhoe", "tow_truck", "box_truck", "school_bus", "cruiser", "camper", "utility_trailer", "boat_trailer" })
                 {
-                    var v = vehicles.FirstOrDefault(x => x.name == kind);
-                    if (v != null) close.Add(("close_" + kind, v, v.position));
+                    // The one of its kind with the clearest view from beside it (evaluations S and T: close_box_truck was a
+                    // brick wall): nothing between the camera and the body.
+                    Transform pick = null;
+                    foreach (var v in vehicles.Where(x => x.name == kind))
+                    {
+                        if (pick == null) pick = v;
+                        var sd = Quaternion.Euler(0, v.eulerAngles.y, 0) * Vector3.forward;
+                        float reach0 = kind == "box_truck" || kind == "school_bus" || kind == "camper" ? 9f : 6.5f;
+                        bool open = false;
+                        foreach (float s in new[] { 1f, -1f })
+                        {
+                            var eye0 = v.position + sd * reach0 * s + Vector3.up * 1.3f;
+                            var aim0 = v.position + Vector3.up * 0.9f;
+                            bool blocked = false;
+                            foreach (var hit in Physics.RaycastAll(eye0, (aim0 - eye0).normalized, (aim0 - eye0).magnitude - 1.2f))
+                                if (!hit.collider.transform.IsChildOf(v)) { blocked = true; break; }
+                            if (!blocked) { open = true; break; }
+                        }
+                        if (open) { pick = v; break; }
+                    }
+                    if (pick != null) close.Add(("close_" + kind, pick, pick.position));
                 }
                 foreach (var (cname, vt, vat) in close)
                 {
@@ -296,7 +315,7 @@ namespace NovemberForever.Town.Editor
             // the waterworks, the salt shed.
             ("outer_garrow_south", "Garrow Street's south end, looking at the tannery ruin", new Vector3(-109f, Eye, -300f), new Vector3(-104f, 9f, -372f)),
             ("outer_court_south", "Court Street's south end, looking at the waterworks", new Vector3(-3.5f, Eye, -305f), new Vector3(2f, 2.5f, -360f)),
-            ("outer_pell_south", "Pell Street's south end, looking at the salt shed", new Vector3(98.5f, Eye, -318f), new Vector3(110f, 3.5f, -392f)),
+            ("outer_pell_south", "Pell Street's south end: the salt shed, and the old branch embankment across the end with its poles and the culvert", new Vector3(100f, Eye, -350f), new Vector3(106f, 5.0f, -437f)),
             // The substation from the mill side, and the fields east of Lowell.
             ("outer_substation", "the substation by the papermill", new Vector3(-308f, Eye, -112f), new Vector3(-332f, 3f, -131f)),
             ("outer_east_fields", "the fields east of Lowell Street", new Vector3(242f, Eye, -150f), new Vector3(330f, 1f, -175f)),
@@ -310,11 +329,12 @@ namespace NovemberForever.Town.Editor
             // the mill's gate and forecourt with their guard hut, time clock and masts, and the schoolyard's court.
             ("outer_river_weir", "the river below the mill: the weir and the far bank", new Vector3(-394f, Eye, -8f), new Vector3(-420f, -1f, -48f)),
             ("outer_far_bank", "up the river from the mill's bank to the wooded far bank and the bypass", new Vector3(-391f, 6.5f, 4f), new Vector3(-468f, 4f, 40f)),        // over the mill's river wall
-            ("outer_tanner_hill", "Court Street's foot looking up at Tanner Hill", new Vector3(2f, Eye, -336f), new Vector3(4f, 30f, -520f)),
+            ("outer_tanner_hill", "past the waterworks to Tanner Hill's woods, from the allotments' gate (the old frame stood in a tree)", new Vector3(30f, Eye, -340f), new Vector3(-6f, 22f, -520f)),
             ("outer_ridge_from_core", "Court Street from Mill Street up to the ridge", new Vector3(3.5f, Eye, 12f), new Vector3(2f, 48f, 320f)),
             ("outer_mill_gate", "the mill gate: guard hut, barrier and light mast", new Vector3(-301f, Eye, -3f), new Vector3(-322f, 2f, -4f)),
             ("outer_mill_forecourt", "the mill forecourt: time clock, the shift's cars, the forklift, the mast", new Vector3(-298f, Eye, -78f), new Vector3(-322f, 1.2f, -96f)),
-            ("town_schoolyard_court", "the schoolyard's ball court, staff cars and portable from the Furnace Street corner", new Vector3(-28f, 3.2f, -326f), new Vector3(-50f, 0.3f, -296f)),
+            ("town_rexall_gap", "the Rexall gap across Mill Street from the library bench: the painted side wall and its ghost stair", new Vector3(57f, Eye, -7.5f), new Vector3(80f, 5f, 21f)),
+                ("town_schoolyard_court", "the schoolyard's ball court, staff cars and portable from the Furnace Street corner", new Vector3(-28f, 3.2f, -326f), new Vector3(-50f, 0.3f, -296f)),
         };
 
         /// <summary>How far into the alley the camera stands, where 4 m puts it behind a fence or gate at the mouth.</summary>
@@ -329,6 +349,9 @@ namespace NovemberForever.Town.Editor
         {
             // On Furnace Street, looking north into the schoolyard.
             { "flats_w2", (new Vector3(-52f, Eye, -328f), new Vector3(-52f, 1.6f, -290f), "street furnace (fixed camera)") },
+            // Lowell Street's east side at the farm lane, looking out over the verge, the ditch and the hedgerow to Kraus's
+            // field (evaluations S and T: the old frame faced a board fence at Furnace Street's end).
+            { "loose_lowell", (new Vector3(247f, Eye, -238f), new Vector3(330f, 3.0f, -214f), "street lowell at the farm lane (fixed camera)") },
             // The rail blocks from Depot Road's west sidewalk, looking south-west down the road, the rail-side yards and the mainline beyond on the right:
             // from Garrow they read as the East.
             // rail_1 from Mill Street west's south sidewalk at the level crossing, looking south down the mainline past the block's

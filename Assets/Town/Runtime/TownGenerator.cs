@@ -125,6 +125,8 @@ namespace NovemberForever.Town
             _lamps = Container("Streetlights", false);   // one empty marker per street light, for the night lighting
             var anchors = _anchors.gameObject.AddComponent<TownAnchors>();
 
+            var buildClock = System.Diagnostics.Stopwatch.StartNew();
+            System.Action<string> lap = what => { if (!_measure) Debug.Log("Town timing: " + what + " " + buildClock.Elapsed.TotalSeconds.ToString("0.0") + " s"); };
             Ways();
             AreaZones();
             LotsBegin();
@@ -144,12 +146,16 @@ namespace NovemberForever.Town
             }
             Pockets();
             DataAnchors();
+            lap("places and areas");
             LotsBuild(lots);
+            lap("lots");
             if (DataStreets) StreetsBuild(ground);
+            lap("streets");
             if (lots != null) BackPaths(ground);
             Ground(ground, lots);
             Bus();
             SettleVehicles(ground);
+            lap("vehicles settled");
 
             _lots.ToObject("Fences", lots, _pal, true);
             Flush(_facadeChunks, "Facades", _facades);
@@ -157,6 +163,7 @@ namespace NovemberForever.Town
             Flush(_woodsChunks, "Woods", _props);
             foreach (var mb in _paintChunks.Values) mb.Ground = true;
             Flush(_paintChunks, "Paint", ground);
+            lap("meshes");
 
             if (navMesh)
             {
@@ -166,9 +173,9 @@ namespace NovemberForever.Town
                 surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
                 surface.layerMask = ~0;
                 Physics.SyncTransforms();
-                var clock = System.Diagnostics.Stopwatch.StartNew();
+                var navClock = System.Diagnostics.Stopwatch.StartNew();
                 surface.BuildNavMesh();
-                LastNavMeshMs = clock.ElapsedMilliseconds;
+                LastNavMeshMs = navClock.ElapsedMilliseconds;
             }
             return anchors;
         }

@@ -60,5 +60,44 @@ def puddle():
     im.save(OUT / "wear_puddle.png")
 
 
-grass(); puddle()
+def goldenrod():
+    """Goldenrod gone to seed: straight brown stalks to the top of the card, each with a grey-buff plume bent to one side."""
+    rng = random.Random(37)
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for i in range(34):
+        x0 = S / 2 + rng.gauss(0, S * 0.2)
+        h = rng.uniform(0.55, 0.98) * S
+        lean = rng.uniform(-0.12, 0.12) * h
+        col = (rng.randint(88, 112), rng.randint(70, 86), rng.randint(52, 64))
+        top = (x0 + lean, S - 1 - h)
+        d.line([(x0, S - 1), top], fill=col + (255,), width=rng.choice([2, 2, 3]))
+        side = rng.choice([-1, 1])
+        for k in range(rng.randint(5, 9)):                          # the plume: short arching sprays off the top third
+            t = rng.uniform(0.0, 0.3)
+            sx, sy = top[0] - lean * t, top[1] + h * t
+            ex, ey = sx + side * rng.uniform(6, 20), sy + rng.uniform(-4, 10)
+            c2 = (rng.randint(150, 178), rng.randint(140, 160), rng.randint(115, 130), 255)
+            d.line([(sx, sy), (ex, ey)], fill=c2, width=rng.choice([3, 4, 5]))
+        for k in range(rng.randint(2, 5)):                          # a few dead leaves down the stalk
+            t = rng.uniform(0.35, 0.9)
+            lx, ly = x0 + lean * (1 - t), S - 1 - h * (1 - t)
+            d.line([(lx, ly), (lx + rng.choice([-1, 1]) * rng.uniform(5, 11), ly + rng.uniform(2, 8))], fill=(80, 64, 48, 255), width=2)
+    im = im.filter(ImageFilter.SMOOTH)
+    im.save(OUT / "wear_goldenrod.png")
+
+def twigs_dense():
+    """The far woods' crown card: the hardwood crown (twigs_bare) with its haze thickened and darkened, so planted solid
+    on the hills it reads as a dark mass of woods through the fog, not a scatter of see-through trees."""
+    im = Image.open(OUT / "twigs_bare.png").convert("RGBA")
+    px = im.load()
+    for y in range(im.size[1]):
+        for x in range(im.size[0]):
+            r, g, b, a = px[x, y]
+            if a:
+                px[x, y] = (int(r * 0.62), int(g * 0.6), int(b * 0.58), min(255, int(a * 2.6 + 30)))
+    im.save(OUT / "twigs_dense.png")
+
+
+grass(); puddle(); goldenrod(); twigs_dense()
 print("wrote", OUT / "wear_grass.png", OUT / "wear_puddle.png")

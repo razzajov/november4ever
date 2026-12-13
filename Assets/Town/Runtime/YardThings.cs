@@ -167,25 +167,200 @@ namespace NovemberForever.Town
                 case "hay_bale": mb.Prism("straw", Vector3.zero, 0.75f, 1.2f, 10); size = V(1.5f, 1.2f, 1.5f); return true;
                 case "survey_stake": mb.Beam("wood", Vector3.zero, V(0.03f, 0.7f, 0), 0.04f); mb.Box("sign_orange", V(-0.01f, 0.5f, -0.06f), V(0.05f, 0.62f, 0.06f)); return true;
                 case "front_steps": case "carriage_step":
-                    // Steps to a house that is gone: three treads in pale concrete up to nothing, the pipe rail still in them.
-                    for (int i = 0; i < 3; i++) mb.Box("concrete_pale", V(-hw, 0, -hd + i * d / 3f), V(hw, 0.66f - i * 0.22f, -hd + (i + 1) * d / 3f));
-                    if (it.Kind == "front_steps") foreach (float x in new[] { -hw + 0.05f, hw - 0.05f }) { mb.Beam("steel_dull", V(x, 0.66f, -hd + 0.05f), V(x, 1.5f, -hd + 0.05f), 0.04f); mb.Beam("steel_dull", V(x, 1.5f, -hd + 0.05f), V(x, 0.95f, hd), 0.04f); mb.Beam("steel_dull", V(x, 0.95f, hd), V(x, 0.2f, hd), 0.04f); }
-                    size.y = 0.66f; return true;
+                    {
+                        // Steps to a house that is gone, at the sidewalk: three or four risers of old grey concrete up to a
+                        // landing and nothing, the pipe rail rusted in them (evaluations S and T: too low and pale to find).
+                        float sh = it.H > 0.1f ? it.H : 0.66f;
+                        int n = sh > 0.7f ? 4 : 3;
+                        string mat = it.State == "burnt" ? "concrete_sooty" : "concrete_old";
+                        float land = Mathf.Min(0.45f, d * 0.35f);
+                        mb.Box(mat, V(-hw, 0, -hd), V(hw, sh, -hd + land));                        // the landing at the top
+                        for (int i = 0; i < n; i++)
+                        {
+                            float z0 = -hd + land + i * (d - land) / n, z1 = -hd + land + (i + 1) * (d - land) / n;
+                            mb.Box(mat, V(-hw, 0, z0), V(hw, sh * (n - i) / (n + 0f) - (i == 0 ? 0f : 0f), z1));
+                        }
+                        // A chipped corner.
+                        mb.Box("dirt", V(hw - 0.18f, sh - 0.12f, -hd), V(hw + 0.002f, sh + 0.002f, -hd + 0.2f));
+                        bool rail = it.Kind == "front_steps" && (it.Rail > 0 || (it.Rail < 0 && Chance(r, 0.7f)));
+                        if (rail)
+                        {
+                            float x = Chance(r, 0.5f) ? -hw + 0.05f : hw - 0.05f;
+                            bool bent = Chance(r, 0.4f);
+                            mb.Beam("rust", V(x, sh, -hd + 0.05f), V(x, sh + 0.9f, -hd + 0.05f), 0.035f);
+                            mb.Beam("rust", V(x, sh + 0.9f, -hd + 0.05f), V(x + (bent ? 0.25f : 0f), sh * 0.4f + 0.9f, hd), 0.035f);
+                            mb.Beam("rust", V(x + (bent ? 0.25f : 0f), sh * 0.4f + 0.9f, hd), V(x, 0f, hd + 0.05f), 0.035f);
+                        }
+                        size.y = sh; return true;
+                    }
                 case "foundation_lip":
                     {
-                        // Where the house stood: its foundation wall broken off a hand above the grass, pale block lighter
-                        // than the ground, gone in one place where the cellar was filled from.
-                        float lip = F(r, 0.3f, 0.45f), th = 0.25f;
-                        mb.Box("block_pale", V(-hw, -0.1f, -hd), V(hw, lip, -hd + th));
-                        mb.Box("block_pale", V(-hw, -0.1f, -hd + th), V(-hw + th, lip * F(r, 0.7f, 1f), hd - th));
-                        mb.Box("block_pale", V(hw - th, -0.1f, -hd + th), V(hw, lip, hd * 0.2f));
-                        mb.Box("block_pale", V(-hw, -0.1f, hd - th), V(hw * 0.3f, lip * F(r, 0.6f, 1f), hd));
-                        mb.QuadFacing("dirt", V(-hw + th, 0.02f, -hd + th), V(hw - th, 0.02f, -hd + th), V(hw - th, 0.02f, hd - th), V(-hw + th, 0.02f, hd - th), Vector3.up);
+                        // Where the house stood: its foundation wall broken off a hand or two above the grass, grey block
+                        // darker than the ground, gone in one place where the cellar was filled from.
+                        float lip = it.H > 0.1f ? it.H : F(r, 0.3f, 0.45f), th = 0.25f;
+                        string blk = it.State == "burnt" ? "block_sooty" : "block_grey";
+                        mb.Box(blk, V(-hw, -0.1f, -hd), V(hw, lip, -hd + th));
+                        mb.Box(blk, V(-hw, -0.1f, -hd + th), V(-hw + th, lip * F(r, 0.7f, 1f), hd - th));
+                        mb.Box(blk, V(hw - th, -0.1f, -hd + th), V(hw, lip, hd * F(r, -0.1f, 0.4f)));
+                        mb.Box(blk, V(-hw, -0.1f, hd - th), V(hw * F(r, 0.1f, 0.5f), lip * F(r, 0.6f, 1f), hd));
+                        for (int i = 0; i < 3; i++)                                                       // fallen block
+                            mb.BoxAt(blk, F(r, -hw, hw) * 0.8f, 0, F(r, -hd, hd) * 0.8f, 0.4f, 0.2f, 0.2f);
+                        mb.QuadFacing(it.State == "burnt" ? "char" : "dirt", V(-hw + th, 0.02f, -hd + th), V(hw - th, 0.02f, -hd + th), V(hw - th, 0.02f, hd - th), V(-hw + th, 0.02f, hd - th), Vector3.up);
+                        size.y = 0f; return true;
+                    }
+                case "boat_tarp":
+                    {
+                        // A boat on its trailer behind a garage, under a blue tarp roped down, gone grey on top, with the
+                        // trailer's tongue on a block and the tyres soft.
+                        mb.Box("rust", V(-0.75f, 0.32f, -hd), V(-0.68f, 0.42f, hd * 0.8f)); mb.Box("rust", V(0.68f, 0.32f, -hd), V(0.75f, 0.42f, hd * 0.8f));
+                        mb.Beam("rust", V(-0.7f, 0.37f, hd * 0.8f), V(0, 0.37f, hd + 0.4f), 0.05f); mb.Beam("rust", V(0.7f, 0.37f, hd * 0.8f), V(0, 0.37f, hd + 0.4f), 0.05f);
+                        mb.Box("block_grey", V(-0.2f, 0, hd + 0.25f), V(0.2f, 0.3f, hd + 0.55f));
+                        foreach (float s in new[] { -0.95f, 0.95f }) mb.Prism("tyre", V(s, 0, -hd * 0.25f), 0.3f, 0.18f, 8);
+                        // The hull under the tarp: a long rounded lump, the bow end higher, the tarp's skirt hanging.
+                        mb.Box("tarp_blue", V(-0.85f, 0.45f, -hd * 0.95f), V(0.85f, 1.25f, hd * 0.55f));
+                        mb.Prism("tarp_blue", V(0, 0.45f, hd * 0.55f), 0.85f, 0.85f, 6, 0.25f);
+                        mb.Box("tarp_grey", V(-0.8f, 1.25f, -hd * 0.9f), V(0.8f, 1.3f, hd * 0.5f));
+                        for (int i = 0; i < 3; i++) { float z = -hd * 0.7f + i * hd * 0.6f; mb.Box("rope", V(-0.87f, 0.4f, z), V(0.87f, 1.32f, z + 0.03f)); }
+                        size = V(1.9f, 1.3f, d); return true;
+                    }
+                case "garage_hoop":
+                    {
+                        // A hoop bolted over a garage door on the alley side: a bracket off the wall, a white board gone
+                        // grey, an orange rim with a scrap of net.
+                        mb.Box("metal_dark", V(-0.05f, 2.6f, -0.05f), V(0.05f, 2.7f, 0.55f));
+                        mb.Box("metal_dark", V(-0.05f, 2.15f, -0.05f), V(0.05f, 2.25f, 0.5f));
+                        mb.Box("plywood_old", V(-0.6f, 2.2f, 0.5f), V(0.6f, 3.0f, 0.55f));
+                        mb.Box("sign_white", V(-0.22f, 2.35f, 0.555f), V(0.22f, 2.65f, 0.56f));
+                        for (int i = 0; i < 8; i++)
+                        {
+                            float a0 = i * Mathf.PI / 4f, a1 = (i + 1) * Mathf.PI / 4f;
+                            mb.Beam("sign_orange", V(Mathf.Cos(a0) * 0.23f, 2.3f, 0.8f + Mathf.Sin(a0) * 0.23f), V(Mathf.Cos(a1) * 0.23f, 2.3f, 0.8f + Mathf.Sin(a1) * 0.23f), 0.02f);
+                        }
+                        size.y = 0f; return true;
+                    }                case "chip_pile": case "coal_heap":
+                    {
+                        // A heap of old wood chips gone grey on top, slumped, a loader's bite out of one side.
+                        float ch = it.H > 0.3f ? it.H : 2.4f;
+                        var keepM = mb.Matrix;
+                        mb.Matrix = keepM * Matrix4x4.Scale(V(1f, 1f, d / Mathf.Max(w, 0.5f)));
+                        mb.Prism(it.Kind == "coal_heap" ? "coal" : "chips", V(0, -0.1f, 0), hw, ch * 0.6f, 9, hw * 0.6f);
+                        mb.Prism(it.Kind == "coal_heap" ? "coal" : "chips_grey", V(F(r, -0.3f, 0.3f), ch * 0.5f, F(r, -0.3f, 0.3f)), hw * 0.62f, ch * 0.5f, 9, hw * 0.12f);
+                        mb.Matrix = keepM;
+                        size = V(w, ch, d); return true;
+                    }
+                case "chimney_stack":
+                    {
+                        // The chimney left standing after the fire: a brick stack the height of the house it served, sooted
+                        // at the top and in the firebox, its flashing gone, a little out of plumb.
+                        float ch = it.H > 1f ? it.H : F(r, 4.5f, 7f);
+                        var keepM = mb.Matrix;
+                        mb.Matrix = keepM * Matrix4x4.Rotate(Quaternion.Euler(F(r, -2.5f, 2.5f), 0, F(r, -2.5f, 2.5f)));
+                        mb.Box("block_grey", V(-hw - 0.1f, -0.1f, -hd - 0.1f), V(hw + 0.1f, 0.35f, hd + 0.1f));       // its footing
+                        mb.Box("brick_red", V(-hw, 0.35f, -hd), V(hw, ch * 0.45f, hd));
+                        float t = F(r, 0.1f, 0.2f);                                                       // it steps in once
+                        mb.Box("brick_red", V(-hw + t, ch * 0.45f, -hd + t * 0.6f), V(hw - t, ch * 0.92f, hd - t * 0.6f));
+                        mb.Box("brick_soot", V(-hw + t - 0.005f, ch * 0.7f, -hd + t * 0.6f - 0.005f), V(hw - t + 0.005f, ch * 0.92f, hd - t * 0.6f + 0.005f));
+                        mb.Box("concrete_sooty", V(-hw + t - 0.05f, ch * 0.92f, -hd + t * 0.6f - 0.05f), V(hw - t + 0.05f, ch, hd - t * 0.6f + 0.05f));
+                        mb.Box("char", V(-hw * 0.55f, 0.35f, -hd - 0.01f), V(hw * 0.55f, 1.1f, -hd + 0.1f));     // the firebox, open where the room was
+                        mb.Box("brick_soot", V(-hw - 0.005f, 0.35f, -hd - 0.005f), V(hw + 0.005f, F(r, 1.6f, 2.6f), -hd + 0.02f));
+                        mb.Matrix = keepM;
+                        size = V(w, ch, d); return true;
+                    }
+                case "charred_timbers":
+                    {
+                        // The house's burnt sills along what was the foundation, joists fallen across the cellar, a post or
+                        // two still standing black: all of it charcoal, none of it tidy.
+                        foreach (float sg in new[] { -1f, 1f })
+                            if (Chance(r, 0.8f)) mb.Beam("char", V(F(r, -hw, -hw * 0.3f), 0.12f, sg * hd * F(r, 0.8f, 1f)), V(F(r, hw * 0.3f, hw), 0.1f, sg * hd * F(r, 0.8f, 1f)), F(r, 0.16f, 0.22f));
+                        if (Chance(r, 0.7f)) mb.Beam("char", V(-hw * F(r, 0.8f, 1f), 0.1f, F(r, -hd, 0)), V(-hw * F(r, 0.8f, 1f), 0.12f, F(r, 0, hd)), 0.18f);
+                        int joists = 4 + r.Next(5);
+                        for (int i = 0; i < joists; i++)
+                        {
+                            float z = F(r, -hd, hd) * 0.9f;
+                            mb.Beam("char", V(F(r, -hw, -hw * 0.2f), F(r, 0.05f, 0.5f), z), V(F(r, hw * 0.2f, hw), F(r, 0.0f, 0.3f), z + F(r, -0.8f, 0.8f)), F(r, 0.09f, 0.15f));
+                        }
+                        int posts = 1 + r.Next(3);
+                        for (int i = 0; i < posts; i++)
+                        {
+                            var b = V(F(r, -hw, hw) * 0.9f, 0, F(r, -hd, hd) * 0.9f);
+                            mb.Beam("char", b, b + V(F(r, -0.3f, 0.3f), F(r, 1.1f, 2.4f), F(r, -0.3f, 0.3f)), F(r, 0.1f, 0.14f), 0.05f);
+                        }
+                        mb.QuadFacing("char", V(-hw * 0.9f, 0.025f, -hd * 0.9f), V(hw * 0.9f, 0.025f, -hd * 0.9f), V(hw * 0.9f, 0.025f, hd * 0.9f), V(-hw * 0.9f, 0.025f, hd * 0.9f), Vector3.up);
+                        size.y = 0f; return true;
+                    }
+                case "cellar_hole":
+                    {
+                        // The open cellar: block walls a hand above the grass and a metre and more down, the floor brick and
+                        // plaster where the house was pushed in (1997), or standing water and silt (the 1972 flood).
+                        float th = 0.25f, top = F(r, 0.15f, 0.35f), deep = it.State == "water" ? 0.9f : 0.6f;
+                        string blk = "block_grey";
+                        mb.Box(blk, V(-hw, -deep, -hd), V(hw, top, -hd + th)); mb.Box(blk, V(-hw, -deep, hd - th), V(hw, top * F(r, 0.5f, 1f), hd));
+                        mb.Box(blk, V(-hw, -deep, -hd), V(-hw + th, top, hd)); mb.Box(blk, V(hw - th, -deep, -hd), V(hw, top * F(r, 0.6f, 1f), hd));
+                        // Inner faces, dark, so the hole reads as a hole from the walk.
+                        mb.QuadFacing("char", V(-hw + th, -deep, -hd + th), V(hw - th, -deep, -hd + th), V(hw - th, -deep, hd - th), V(-hw + th, -deep, hd - th), Vector3.up);
+                        if (it.State == "water") mb.QuadFacing("water_dark", V(-hw + th, -deep + 0.35f, -hd + th), V(hw - th, -deep + 0.35f, -hd + th), V(hw - th, -deep + 0.35f, hd - th), V(-hw + th, -deep + 0.35f, hd - th), Vector3.up);
+                        else
+                        {
+                            int n = 10 + r.Next(10);
+                            for (int i = 0; i < n; i++) mb.BoxAt(Pick(r, "brick_red", "brick_red", "block_grey", "plaster_old"), F(r, -hw + 0.5f, hw - 0.5f), -deep + F(r, 0f, 0.4f), F(r, -hd + 0.5f, hd - 0.5f), F(r, 0.3f, 0.9f), F(r, 0.15f, 0.5f), F(r, 0.3f, 0.9f));
+                        }
+                        size.y = 0f; return true;
+                    }
+                case "cellar_fence":
+                    {
+                        // The borough's rail fence round the hole: posts and two rails, one rail down, one post leaning.
+                        Vector3[] cs = { V(-hw, 0, -hd), V(hw, 0, -hd), V(hw, 0, hd), V(-hw, 0, hd) };
+                        int gone = r.Next(4);
+                        for (int e = 0; e < 4; e++)
+                        {
+                            Vector3 a = cs[e], b = cs[(e + 1) % 4];
+                            float len = (b - a).magnitude;
+                            int bays = Mathf.Max(1, Mathf.RoundToInt(len / 2.4f));
+                            for (int i = 0; i < bays; i++)
+                            {
+                                Vector3 p0 = Vector3.Lerp(a, b, i / (float)bays), p1 = Vector3.Lerp(a, b, (i + 1) / (float)bays);
+                                var lean = Chance(r, 0.15f) ? V(F(r, -0.2f, 0.2f), 0, F(r, -0.2f, 0.2f)) : Vector3.zero;
+                                mb.Beam("wood_grey", p0, p0 + V(0, 1.15f, 0) + lean, 0.07f);
+                                if (e == gone && i == bays / 2) { mb.Beam("wood_grey", p0 + V(0, 0.05f, 0.1f), p1 + V(0, 0.05f, -0.1f), 0.05f); continue; }
+                                mb.Beam("wood_grey", p0 + V(0, 1.05f, 0) + lean, p1 + V(0, 1.05f, 0), 0.05f);
+                                mb.Beam("wood_grey", p0 + V(0, 0.55f, 0) + lean * 0.5f, p1 + V(0, 0.55f, 0), 0.05f);
+                            }
+                        }
+                        size.y = 0f; return true;
+                    }
+                case "mailbox_post":
+                    {
+                        // The mailbox post at the walk, still up after the house went, the box rusted, its door hanging.
+                        var keepM = mb.Matrix;
+                        mb.Matrix = keepM * Matrix4x4.Rotate(Quaternion.Euler(it.Lean, 0, it.Lean * 0.5f));
+                        mb.Beam("wood_grey", V(0, -0.2f, 0), V(0, 1.05f, 0), 0.09f);
+                        mb.Box("wood_grey", V(-0.1f, 0.98f, -0.25f), V(0.1f, 1.04f, 0.25f));
+                        mb.Box("rust", V(-0.11f, 1.04f, -0.24f), V(0.11f, 1.24f, 0.24f));
+                        mb.Prism("rust", V(0, 1.24f, 0), 0.11f, 0.06f, 6);
+                        if (Chance(r, 0.5f)) mb.Box("rust", V(-0.11f, 0.86f, -0.27f), V(0.11f, 1.04f, -0.25f));   // the door hanging open
+                        if (Chance(r, 0.6f)) mb.Box("sign_red", V(0.11f, 1.12f, 0.05f), V(0.12f, 1.3f, 0.09f));     // the flag
+                        mb.Matrix = keepM;
+                        size = V(0.3f, 1.3f, 0.5f); return true;
+                    }
+                case "goldenrod":
+                    {
+                        // Goldenrod gone to seed over the old lot: knee- to waist-high stalks with grey plumes, in a patch.
+                        int n = Mathf.Clamp(Mathf.RoundToInt(w * d * 1.4f), 3, 14);
+                        for (int i = 0; i < n; i++)
+                        {
+                            var c = V(F(r, -hw, hw), -0.02f, F(r, -hd, hd));
+                            float h = F(r, 0.7f, 1.3f), a = F(r, 0f, Mathf.PI);
+                            for (int k = 0; k < 2; k++)
+                            {
+                                float aa = a + k * Mathf.PI * 0.5f;
+                                var u = V(Mathf.Cos(aa), 0, Mathf.Sin(aa)) * F(r, 0.3f, 0.45f);
+                                mb.Panel("wear_goldenrod", c - u, c + u, c + u + V(0, h, 0), c - u + V(0, h, 0));
+                                mb.Panel("wear_goldenrod", c + u, c - u, c - u + V(0, h, 0), c + u + V(0, h, 0));
+                            }
+                        }
                         size.y = 0f; return true;
                     }
                 case "chimney_base": mb.Box("brick_red", V(-hw, 0, -hd), V(hw, F(r, 0.8f, 1.8f), hd)); size.y = 1f; return true;
-                case "charred_timbers": for (int i = 0; i < 6; i++) mb.Beam("plain_dark", V(F(r, -hw, hw), 0.05f, F(r, -hd, hd)), V(F(r, -hw, hw), F(r, 0.05f, 0.9f), F(r, -hd, hd)), 0.14f); return true;
-                case "cellar_hole": mb.Box("block", V(-hw, -0.1f, -hd), V(hw, 0.25f, -hd + 0.25f)); mb.Box("block", V(-hw, -0.1f, hd - 0.25f), V(hw, 0.25f, hd)); mb.Box("block", V(-hw, -0.1f, -hd), V(-hw + 0.25f, 0.25f, hd)); mb.Box("block", V(hw - 0.25f, -0.1f, -hd), V(hw, 0.25f, hd)); mb.QuadFacing("plain_dark", V(-hw + 0.25f, 0.03f, -hd + 0.25f), V(-hw + 0.25f, 0.03f, hd - 0.25f), V(hw - 0.25f, 0.03f, hd - 0.25f), V(hw - 0.25f, 0.03f, -hd + 0.25f), Vector3.up); return true;
                 // ---- Working yards and the odd things households keep ----
                 case "pipe_rack": case "lumber_rack":
                     foreach (float z in new[] { -hd * 0.8f, 0f, hd * 0.8f }) { mb.Beam("rust", V(-hw, 0, z), V(-hw, 1.5f, z), 0.07f); mb.Beam("rust", V(hw, 0, z), V(hw, 1.5f, z), 0.07f); mb.Beam("rust", V(-hw, 0.5f, z), V(hw, 0.5f, z), 0.06f); mb.Beam("rust", V(-hw, 1.1f, z), V(hw, 1.1f, z), 0.06f); }

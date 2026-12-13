@@ -22,6 +22,16 @@ namespace NovemberForever.Town
             unchecked { return new System.Random(Mathf.RoundToInt(x * 37.1f) * 73856093 ^ Mathf.RoundToInt(z * 53.7f) * 19349663 ^ (salt + 1) * 83492791); }
         }
 
+        static System.Random MixedDice(float x, float z, int salt)
+        {
+            unchecked
+            {
+                uint h = (uint)(Mathf.RoundToInt(x * 37.1f) * 73856093 ^ Mathf.RoundToInt(z * 53.7f) * 19349663 ^ (salt + 1) * 83492791);
+                h ^= h >> 16; h *= 0x7feb352d; h ^= h >> 15; h *= 0x846ca68b; h ^= h >> 16;
+                return new System.Random((int)(h & 0x7fffffff));
+            }
+        }
+
         static float LotF(System.Random r, float a, float b) { return a + (float)r.NextDouble() * (b - a); }
 
         /// <summary>Before anything is placed: claims the blocks, and lays the alleys as ground that can be walked.</summary>
@@ -68,6 +78,19 @@ namespace NovemberForever.Town
             _lotPalette = true;
             TownPalette.Define("lawn", "grass", 4f, 0.41f, 0.41f, 0.31f);
             TownPalette.Define("rough_grass", "grass", 5f, 0.47f, 0.45f, 0.33f);
+            TownPalette.Define("dead_grass", "grass", 4f, 0.53f, 0.47f, 0.33f);           // a lost lot's grass, unmown since, gone straw
+            TownPalette.Define("block_grey", "block", 1.6f, 0.44f, 0.44f, 0.42f);
+            TownPalette.Define("block_sooty", "block", 1.6f, 0.30f, 0.29f, 0.28f);
+            TownPalette.Define("concrete_sooty", "slab", 2f, 0.33f, 0.32f, 0.31f);
+            TownPalette.Define("char", "plain", 2f, 0.11f, 0.10f, 0.10f);
+            TownPalette.Define("brick_soot", "plain", 2f, 0.16f, 0.14f, 0.13f);
+            TownPalette.Define("water_dark", "water", 3f, 0.17f, 0.19f, 0.19f);
+            TownPalette.Define("plaster_old", "plain", 2f, 0.66f, 0.63f, 0.57f);
+            TownPalette.Define("gravel_grey", "gravel", 3f, 0.44f, 0.43f, 0.41f);
+            TownPalette.Define("chips", "dirt", 2f, 0.40f, 0.34f, 0.27f);
+            TownPalette.Define("tarp_grey", "plain", 2f, 0.42f, 0.46f, 0.52f);
+            TownPalette.Define("rope", "plain", 2f, 0.55f, 0.50f, 0.40f);
+            TownPalette.Define("chips_grey", "dirt", 2f, 0.50f, 0.48f, 0.44f);
             TownPalette.Define("weeds", "grass", 3f, 0.38f, 0.38f, 0.30f);
             TownPalette.Define("cinder", "gravel", 1.2f, 0.33f, 0.32f, 0.31f);
             TownPalette.Define("asphalt_old", "asphalt", 4f, 0.40f, 0.40f, 0.40f);
@@ -147,7 +170,11 @@ namespace NovemberForever.Town
                 LotFences.Build(_lots, built, _curb - 0.03f); LeafDrift(f); if (f.Kind == "gate") AlleyGateLink(f);
             }
             if (across > 0) Debug.LogWarning("Town: " + across + " fence pieces in the lots file stand on a street; left out: " + string.Join("; ", acrossAt));
+            var clk = System.Diagnostics.Stopwatch.StartNew();
             foreach (var t in d.Trees) LotTree(t);
+            Debug.Log("Town timing: lot trees " + clk.Elapsed.TotalSeconds.ToString("0.0") + " s");
+            HillWoods(d.Trees);
+            Debug.Log("Town timing: hill woods " + LastHillTrees + " trees, " + clk.Elapsed.TotalSeconds.ToString("0.0") + " s");
             AreaDress();
             _cover.ToObject("LotCover", lots, _pal, false);
         }
@@ -282,6 +309,9 @@ namespace NovemberForever.Town
             TownPalette.Define("ash", "gravel", 1.3f, 0.47f, 0.46f, 0.44f);
             TownPalette.Define("rut_ash", "dirt", 2.5f, 0.36f, 0.34f, 0.31f);
             TownPalette.Define("alley_gravel", "gravel", 1.2f, 0.45f, 0.43f, 0.40f);
+            TownPalette.Define("oiled_gravel", "gravel", 1.1f, 0.31f, 0.29f, 0.27f);       // laid with waste oil to keep the dust down
+            TownPalette.Define("rut_oil", "asphalt", 2f, 0.22f, 0.21f, 0.20f);
+            TownPalette.Define("asphalt_broken", "asphalt", 4f, 0.44f, 0.44f, 0.43f);
             TownPalette.Define("paint_bay", "plain", 2f, 0.78f, 0.70f, 0.36f);
             // How wide the worn way is along the alley: it narrows where the yards have crept in and opens where a
             // garage apron or a turning space joins it, each alley on its own swing (evaluations O and P: one width).
@@ -289,7 +319,16 @@ namespace NovemberForever.Town
             foreach (char ch in a.Id ?? "") idHash = (idHash * 31 + ch) % 9973;
             float alleySeed = idHash % 97 * 0.103f;
             float swingL = 0.25f + Mathf.Abs(alleySeed % 0.5f), swingR = 0.25f + Mathf.Abs((alleySeed * 1.7f) % 0.55f);
-            System.Func<float, float> pinchL = u => Mathf.Max(0f, Wob(u, alleySeed + 20f, swingL, 17f)), pinchR = u => Mathf.Max(0f, Wob(u, alleySeed + 23f, swingR, 23f));
+            // A garage built out over the line narrows it hard for a few metres (the data's pinches, each with its cause).
+            System.Func<float, int, float> built = (u, sd) =>
+            {
+                float m = 0f;
+                if (a.Pinches != null)
+                    foreach (var pc in a.Pinches)
+                        if (pc.Side == sd) { float d0 = Mathf.Abs(u - pc.U) - pc.Len * 0.5f; m = Mathf.Max(m, d0 <= 0f ? pc.By : d0 < 1.2f ? pc.By * (1f - d0 / 1.2f) : 0f); }
+                return m;
+            };
+            System.Func<float, float> pinchL = u => Mathf.Max(Mathf.Max(0f, Wob(u, alleySeed + 20f, swingL, 17f)), built(u, -1) + 0.15f), pinchR = u => Mathf.Max(Mathf.Max(0f, Wob(u, alleySeed + 23f, swingR, 23f)), built(u, 1) + 0.15f);
             float run = 0f;                                   // metres along the whole alley, for the swings
             for (int i = 0; i + 1 < a.Points.Count; i++)
             {
@@ -308,18 +347,19 @@ namespace NovemberForever.Town
                 while (u0 < len && InCorridor(p + dir * u0)) u0 += 0.25f;
                 while (u1 > u0 && InCorridor(p + dir * u1)) u1 -= 0.25f;
                 if (u1 - u0 < 2f) continue;
-                bool paved = a.Surface == "patched_asphalt";
+                bool paved = a.Surface == "patched_asphalt" || a.Surface == "broken_asphalt";
+                bool broken = a.Surface == "broken_asphalt";
                 if (paved)
                 {
                     // Gravel under everything, the old asphalt on top with its edges crumbled back, then the patches.
                     LotStrip("gravel", p, dir, side, u0, u1, 1.5f, u => new Vector2(-h - 0.25f + Wob(u, seed, 0.3f, 6f), h + 0.25f + Wob(u, seed + 1, 0.3f, 6f)), y);
-                    LotStrip("asphalt_old", p, dir, side, u0, u1, 1.2f, u => new Vector2(lo(u) + 0.35f + Mathf.Abs(Wob(u, seed + 2, 0.45f, 4f)), hi(u) - 0.35f - Mathf.Abs(Wob(u, seed + 3, 0.45f, 4f))), y + 0.006f);
+                    LotStrip(broken ? "asphalt_broken" : "asphalt_old", p, dir, side, u0, u1, 1.2f, u => new Vector2(lo(u) + (broken ? 0.6f : 0.35f) + Mathf.Abs(Wob(u, seed + 2, broken ? 0.8f : 0.45f, 4f)), hi(u) - (broken ? 0.6f : 0.35f) - Mathf.Abs(Wob(u, seed + 3, broken ? 0.8f : 0.45f, 4f))), y + 0.006f);
                     // Patches laid along the wheel tracks, long and ragged, each a slightly different black; cracks between.
                     int patches = Mathf.RoundToInt((u1 - u0) / 5f);
                     for (int k = 0; k < patches; k++)
                     {
                         float at = LotF(r, u0 + 1.5f, u1 - 1.5f), across = (r.NextDouble() < 0.5 ? -1f : 1f) * LotF(r, 0.45f, 0.9f);
-                        LotBlob(r.NextDouble() < 0.75 ? "asphalt_mend" : "gravel", p + dir * at + side * across, LotF(r, 1.2f, 3.2f), LotF(r, 0.3f, 0.6f), Mathf.Atan2(dir.y, dir.x) + LotF(r, -0.12f, 0.12f), r, y + 0.012f + k * 0.0004f, 0.22f);
+                        LotBlob(r.NextDouble() < (broken ? 0.25 : 0.75) ? "asphalt_mend" : "gravel", p + dir * at + side * across, LotF(r, 1.2f, 3.2f), LotF(r, 0.3f, 0.6f), Mathf.Atan2(dir.y, dir.x) + LotF(r, -0.12f, 0.12f), r, y + 0.012f + k * 0.0004f, 0.22f);
                     }
                     int cracks = Mathf.RoundToInt((u1 - u0) / 3f);
                     for (int k = 0; k < cracks; k++)
@@ -343,8 +383,8 @@ namespace NovemberForever.Town
                 {
                     // Each surface with its own ruts: dirt wears matte brown tracks with mud in them (evaluation O: the dirt
                     // alleys' ruts read as glossy blue-black), gravel darker gravel, ash a brown-grey crust, cinder as it was.
-                    string surface = a.Surface == "dirt" ? "dirt" : a.Surface == "gravel" ? "alley_gravel" : a.Surface == "ash" ? "ash" : "cinder";
-                    string ruts = a.Surface == "dirt" ? "rut_dirt" : a.Surface == "gravel" ? "rut_gravel" : a.Surface == "ash" ? "rut_ash" : "ruts";
+                    string surface = a.Surface == "dirt" ? "dirt" : a.Surface == "gravel" ? "alley_gravel" : a.Surface == "oiled_gravel" ? "oiled_gravel" : a.Surface == "ash" ? "ash" : "cinder";
+                    string ruts = a.Surface == "dirt" ? "rut_dirt" : a.Surface == "gravel" ? "rut_gravel" : a.Surface == "oiled_gravel" ? "rut_oil" : a.Surface == "ash" ? "rut_ash" : "ruts";
                     string wet = a.Surface == "dirt" || a.Surface == "ash" ? "puddle_mud" : "puddle";
                     LotStrip(surface, p, dir, side, u0, u1, 1.5f, u => new Vector2(lo(u) - 0.2f + Wob(u, seed, 0.3f, 5f), hi(u) + 0.2f + Wob(u, seed + 1, 0.3f, 5f)), y);
                     // Two tracks worn darker where the wheels run, coming and going; where the way narrows they draw in.
@@ -354,7 +394,7 @@ namespace NovemberForever.Town
                     LotStrip(ruts, p, dir, side, u0, u1, 1.0f, u => { float mid = (lo(u) + hi(u)) * 0.5f, c = mid + Mathf.Min(track, (hi(u) - lo(u)) * 0.3f) + Wob(u, seed + 6, 0.12f, 6f), w = Mathf.Max(0f, rw + Wob(u, seed + 8, rw, 3f)); return new Vector2(c - w, c + w); }, y + 0.008f);
                     // Grass up the crown between them, thick in one stretch and gone in the next; on the rail side's ash, more of it.
                     float crown = a.Surface == "ash" ? 0.35f : 0.2f;
-                    if (a.Width >= 2.6f)
+                    if (a.Width >= 2.6f && (a.Surface == "dirt" || a.Surface == "gravel"))      // oil, cinder and ash keep a crown down (evaluations S and T)
                         LotStrip("weeds", p, dir, side, u0, u1, 0.8f, u => { float c = (lo(u) + hi(u)) * 0.5f + Wob(u, seed + 9, 0.12f, 7f), w = Mathf.Max(0f, crown + Wob(u, seed + 10, 0.17f, 3f)); return new Vector2(c - w, c + w); }, y + 0.012f);
                     // The yards' grass coming over each edge, as far in as the way has narrowed.
                     LotStrip("weeds", p, dir, side, u0, u1, 0.9f, u => new Vector2(-h - 0.3f, lo(u) - 0.3f + Mathf.Max(0f, 0.25f + Wob(u, seed + 11, 0.55f, 2.8f))), y + 0.012f);
@@ -487,7 +527,7 @@ namespace NovemberForever.Town
                 }
             }
             // The rest are yard things the street or the yards already have a piece for.
-            var spec = new LotItemSpec { Kind = it.Kind, X = it.X, Z = it.Z, W = it.W, D = it.D, Yaw = it.Yaw, State = it.State, What = it.What };
+            var spec = new LotItemSpec { Kind = it.Kind, X = it.X, Z = it.Z, W = it.W, D = it.D, Yaw = it.Yaw, State = it.State, What = it.What, H = it.H, Rail = it.Rail, Lean = it.Lean };
             var keep = _rng;
             _rng = LotDice(it.X, it.Z, 69);                   // its own dice: the rest of the town stays as it was
             try { LotItem(_alleyLot, spec); }
@@ -819,6 +859,7 @@ namespace NovemberForever.Town
         {
             bool wild = lot.Vacant || lot.Upkeep < 0.3f || lot.Use == "rubble_lot";
             if (!wild || lot.Outline == null || lot.Outline.Count < 3) return;
+            foreach (var gnd in lot.Ground) if (gnd.Mat == "dead_grass") { DeadGrassField(lot); return; }
             float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
             foreach (var q in lot.Outline) { x0 = Mathf.Min(x0, q[0]); x1 = Mathf.Max(x1, q[0]); z0 = Mathf.Min(z0, q[1]); z1 = Mathf.Max(z1, q[1]); }
             var dice = LotDice(x0, z0, 31);
@@ -900,6 +941,39 @@ namespace NovemberForever.Town
             }
         }
 
+        /// <summary>
+        /// A lost house's lot gone back to field (shortfall evaluations S and T: the emptied lots read as a mown park): knee-high
+        /// dead grass over all of it but the neighbour's mown strip and the walk, thicker at the lot lines and the old
+        /// foundation, thin in a few trodden places.
+        /// </summary>
+        void DeadGrassField(LotSpec lot)
+        {
+            float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+            foreach (var q in lot.Outline) { x0 = Mathf.Min(x0, q[0]); x1 = Mathf.Max(x1, q[0]); z0 = Mathf.Min(z0, q[1]); z1 = Mathf.Max(z1, q[1]); }
+            var dice = LotDice(x0, z0, 37);
+            var mb = Chunk(_propChunks, new Vector3((x0 + x1) * 0.5f, _curb, (z0 + z1) * 0.5f));
+            const float step = 0.95f;
+            for (float x = x0 + step * 0.5f; x < x1; x += step)
+                for (float z = z0 + step * 0.5f; z < z1; z += step)
+                {
+                    float px = x + LotF(dice, -0.42f, 0.42f), pz = z + LotF(dice, -0.42f, 0.42f);
+                    if (!InOutline(lot.Outline, px, pz)) continue;
+                    bool skip = false;
+                    foreach (var gnd in lot.Ground)
+                        if ((gnd.Mat == "lawn" || gnd.Mat == "concrete_old" || gnd.Mat == "concrete") && gnd.Tris != null && InTris(gnd.Tris, px, pz)) { skip = true; break; }
+                    if (skip || OnBackRoute(new Vector2(px, pz), 1.2f)) continue;
+                    foreach (var it in lot.Items)
+                    {
+                        if (it.Kind == "goldenrod" || it.Kind == "survey_stake") continue;
+                        float reach = it.Kind == "cellar_hole" || it.Kind == "charred_timbers" ? -0.3f : 0.15f;
+                        if (Mathf.Abs(px - it.X) < Mathf.Max(it.W, it.D) * 0.5f + reach && Mathf.Abs(pz - it.Z) < Mathf.Max(it.W, it.D) * 0.5f + reach) { skip = true; break; }
+                    }
+                    if (skip || LotF(dice, 0f, 1f) < 0.12f) continue;                    // a trodden gap
+                    float y = _curb - 0.03f + TownTerrain.Height(new Vector3(px, 0, pz));
+                    Tuft(mb, new Vector3(px, y - 0.03f, pz), LotF(dice, 0.42f, 0.75f), LotF(dice, 0.26f, 0.4f), dice);
+                }
+        }
+
         static bool InOutline(List<float[]> poly, float x, float z)
         {
             bool inside = false;
@@ -949,7 +1023,7 @@ namespace NovemberForever.Town
                 try
                 {
                     var car = Prop("car_blocks", new Vector3(it.X, 0f, it.Z), yawB, null, true);
-                    if (car != null) car.transform.localPosition = new Vector3(it.X, sill - 0.12f, it.Z);
+                    if (car != null) car.transform.localPosition = new Vector3(it.X, sill - 0.03f, it.Z);      // its sills on the blocks
                 }
                 finally { _rng = keepRng; }
                 var mbB = Chunk(_propChunks, pos);
@@ -959,7 +1033,7 @@ namespace NovemberForever.Town
                     for (float y = g[i]; y < sill - 0.02f; y += 0.2f)
                     {
                         float yt = Mathf.Min(y + 0.2f, sill);
-                        mbB.Box("block", new Vector3(w.x - 0.2f, y, w.z - 0.1f), new Vector3(w.x + 0.2f, yt, w.z + 0.1f));
+                        mbB.Box(((int)(y * 5f) + i) % 3 == 0 ? "block_sooty" : "block_grey", new Vector3(w.x - 0.2f, y, w.z - 0.1f), new Vector3(w.x + 0.2f, yt, w.z + 0.1f));      // old grey block, one stained
                     }
                 }
                 mbB.Prism("tyre", new Vector3(pos.x, g[0], pos.z) + rotB * new Vector3(0.4f, 0, 1.4f), 0.33f, 0.2f, 8);
@@ -1067,7 +1141,9 @@ namespace NovemberForever.Town
         {
             var pos = new Vector3(t.X, _curb - 0.03f, t.Z);
             pos.y += TownTerrain.Height(pos);
-            var r = LotDice(t.X, t.Z, 9);
+            // Seeds from nearby places start System.Random off alike, so the yard trees of a block grew one shape (evaluation
+            // S: one tree repeated through the east Flats): the seed is stirred first.
+            var r = t.Woods ? LotDice(t.X, t.Z, 9) : MixedDice(t.X, t.Z, 9);
             if (t.Woods) { WoodsTree(t, pos, r); return; }
             var mb = Chunk(_propChunks, pos);
             // Nothing grows quite plumb: a degree or few off, more where the data says it leans over an alley.

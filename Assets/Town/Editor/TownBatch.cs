@@ -242,6 +242,13 @@ namespace NovemberForever.Town.Editor
                 report.AppendLine("Doors: " + doors.Length + ", " + entrances + " of them entrances, for " + enterable + " enterable places (plus the care home)");
                 if (entrances < enterable) { report.AppendLine("Some enterable place has no front door"); ok = false; }
 
+                // Every vehicle on its wheels (shortfall evaluations S and T: the school bus hung over the ballast): no tyre more
+                // than 5 cm off the ground under it after SettleVehicles.
+                string wheelLine = string.Format("Wheels: {0} vehicles settled ({1} on tyre contacts measured from their models), widest gap under a tyre {2:0.000} m{3}",
+                    TownGenerator.LastSettled, TownGenerator.LastWheelsMeasured, TownGenerator.LastWheelGap,
+                    string.IsNullOrEmpty(TownGenerator.LastWheelGapAt) ? "" : " (" + TownGenerator.LastWheelGapAt + ")");
+                if (TownGenerator.LastSettled == 0 || TownGenerator.LastWheelGap > 0.05f) { report.AppendLine(wheelLine + "  WHEELS OFF THE GROUND (" + TownGenerator.LastWheelsOff + " vehicles over 5 cm): " + TownGenerator.LastWheelsOffList); ok = false; }
+                else report.AppendLine(wheelLine + "  ok");
                 Probe(report, Arg("-probe"));
                 report.AppendLine(ok ? "RESULT: PASS" : "RESULT: FAIL");
                 File.WriteAllText(Path.Combine(outDir, "verify.txt"), report.ToString());

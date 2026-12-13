@@ -17,6 +17,12 @@ namespace NovemberForever.Town
             if (_dressPalette) return;
             _dressPalette = true;
             TownPalette.Define("paint_bay_white", "plain", 2f, 0.80f, 0.80f, 0.76f);
+            TownPalette.Define("gravel_wet", "gravel", 2f, 0.40f, 0.39f, 0.37f);
+            TownPalette.Define("pond_water", "water", 4f, 0.30f, 0.31f, 0.27f);
+            TownPalette.Define("berm", "dirt", 3f, 0.42f, 0.40f, 0.36f);
+            TownPalette.Define("chips", "dirt", 2f, 0.40f, 0.34f, 0.27f);
+            TownPalette.Define("ditch_mud", "dirt", 2f, 0.22f, 0.21f, 0.18f);
+            TownPalette.Define("glass_green", "plain", 2f, 0.32f, 0.42f, 0.38f);
             TownPalette.Define("forklift_yellow", "metal", 2f, 0.70f, 0.58f, 0.22f);
             TownPalette.Define("flag_red", "plain", 2f, 0.55f, 0.18f, 0.17f);
             TownPalette.Define("flag_white", "plain", 2f, 0.82f, 0.81f, 0.78f);
@@ -67,6 +73,7 @@ namespace NovemberForever.Town
                     return;
                 }
                 case "box_truck":
+                case "tow_truck":
                 case "pipe_rack":
                 {
                     // A delivery truck backed to the dock (the kit's model), pipe on its rack: as the yards place them.
@@ -123,18 +130,240 @@ namespace NovemberForever.Town
                 }
                 case "weir":
                 {
-                    // The mill's weir: a concrete sill across the river a hand above the water, its downstream face a
-                    // stepped apron with the white of the water going over it, a wing wall into each bank.
-                    TownPalette.Define("foam", "plain", 2f, 0.80f, 0.82f, 0.82f);
+                    // The mill's weir (evaluations S and T: a thin white line): the pond held up a metre behind a concrete
+                    // crest; below it the water falls down three steps of the apron in white, and boils off downstream in a
+                    // foam band with a ragged edge. Stone wing walls into both banks, and on the mill side the race's
+                    // intake: a gate frame with its trash rack. Local +x is downstream, +z toward the mill.
+                    TownPalette.Define("foam", "plain", 2f, 0.82f, 0.84f, 0.84f);
+                    TownPalette.Define("foam_grey", "plain", 2f, 0.62f, 0.65f, 0.66f);
                     mb = Chunk(_facadeChunks, ground);
                     mb.Matrix = Matrix4x4.TRS(ground, rot, Vector3.one);
-                    mb.Box("retaining_concrete", new Vector3(-hw, -2.2f, -hd), new Vector3(hw, 0.35f, hd));
-                    mb.Box("retaining_concrete", new Vector3(hw, -2.2f, -hd), new Vector3(hw + 1.6f, -0.15f, hd));
-                    mb.Box("retaining_concrete", new Vector3(hw + 1.6f, -2.2f, -hd), new Vector3(hw + 3.0f, -0.6f, hd));
-                    mb.QuadFacing("foam", new Vector3(hw, 0.36f, -hd), new Vector3(hw, 0.36f, hd), new Vector3(hw + 1.6f, -0.13f, hd), new Vector3(hw + 1.6f, -0.13f, -hd), new Vector3(1, 1.5f, 0));
-                    mb.QuadFacing("foam", new Vector3(hw + 1.6f, -0.14f, -hd), new Vector3(hw + 1.6f, -0.14f, hd), new Vector3(hw + 4.5f, 0.02f, hd), new Vector3(hw + 4.5f, 0.02f, -hd), Vector3.up);
-                    foreach (float s in new[] { -1f, 1f }) mb.Box("retaining_stone", new Vector3(-hw - 1f, -2.2f, s * hd - (s > 0 ? 0f : 1.2f)), new Vector3(hw + 3.2f, 1.6f, s * hd + (s > 0 ? 1.2f : 0f)));
+                    float head = t.H > 0.1f ? t.H : 1.1f;                                          // the pond over the river below
+                    mb.Box("retaining_concrete", new Vector3(-hw, -2.2f, -hd), new Vector3(hw, head + 0.08f, hd));       // the crest
+                    for (int s = 0; s < 3; s++)
+                    {
+                        float x0 = hw + s * 1.1f, top = head * (2 - s) / 3f;
+                        mb.Box("retaining_concrete", new Vector3(x0, -2.2f, -hd), new Vector3(x0 + 1.1f, top, hd));      // the apron's steps
+                        // The water over each step: a sheet down its riser and across its tread, white.
+                        float from = s == 0 ? head + 0.1f : head * (3 - s) / 3f + 0.03f;
+                        mb.QuadFacing(s == 1 ? "foam_grey" : "foam", new Vector3(x0, from, -hd), new Vector3(x0, from, hd), new Vector3(x0 + 0.35f, top + 0.06f, hd), new Vector3(x0 + 0.35f, top + 0.06f, -hd), new Vector3(1, 1.2f, 0));
+                        mb.QuadFacing("foam", new Vector3(x0 + 0.35f, top + 0.06f, -hd), new Vector3(x0 + 0.35f, top + 0.06f, hd), new Vector3(x0 + 1.1f, top + 0.04f, hd), new Vector3(x0 + 1.1f, top + 0.04f, -hd), Vector3.up);
+                    }
+                    // The boil below: a white band with a ragged downstream edge, thinning to grey streaks.
+                    float xb = hw + 3.3f;
+                    for (float z = -hd; z < hd - 0.01f; z += 1.2f)
+                    {
+                        float z1 = Mathf.Min(hd, z + 1.2f), len = LotF(dice, 2.5f, 6.5f), len2 = LotF(dice, 2.5f, 6.5f);
+                        mb.QuadFacing("foam", new Vector3(xb, 0.03f, z), new Vector3(xb, 0.03f, z1), new Vector3(xb + len2, 0.03f, z1), new Vector3(xb + len, 0.03f, z), Vector3.up);
+                        if (LotF(dice, 0f, 1f) < 0.6f)
+                        {
+                            float zz = LotF(dice, z, z1), l3 = LotF(dice, 5f, 14f);
+                            mb.QuadFacing("foam_grey", new Vector3(xb + len, 0.025f, zz - 0.25f), new Vector3(xb + len, 0.025f, zz + 0.25f), new Vector3(xb + len + l3, 0.025f, zz + 0.05f), new Vector3(xb + len + l3, 0.025f, zz - 0.05f), Vector3.up);
+                        }
+                    }
+                    // Wing walls in rough stone, standing over both banks.
+                    foreach (float s in new[] { -1f, 1f })
+                        mb.Box("retaining_stone", new Vector3(-hw - 2f, -2.2f, s * hd - (s > 0 ? 0f : 1.4f)), new Vector3(hw + 4.2f, head + 1.2f, s * hd + (s > 0 ? 1.4f : 0f)));
+                    // The race intake on the mill side, upstream of the crest: a concrete frame, its gate half up, the rack.
+                    float zi = hd - 0.2f;
+                    mb.Box("retaining_concrete", new Vector3(-6.5f, -1f, zi - 0.4f), new Vector3(-6.0f, head + 1.6f, zi + 0.6f));
+                    mb.Box("retaining_concrete", new Vector3(-2.5f, -1f, zi - 0.4f), new Vector3(-2.0f, head + 1.6f, zi + 0.6f));
+                    mb.Box("retaining_concrete", new Vector3(-6.5f, head + 1.6f, zi - 0.4f), new Vector3(-2.0f, head + 2.0f, zi + 0.6f));
+                    mb.Box("rust", new Vector3(-6.0f, head + 0.5f, zi - 0.1f), new Vector3(-2.5f, head + 1.5f, zi + 0.0f));
+                    for (float x = -5.9f; x < -2.6f; x += 0.22f) mb.Beam("metal_dark", new Vector3(x, -0.6f, zi - 0.5f), new Vector3(x, head + 0.45f, zi - 0.25f), 0.03f);
                     mb.Matrix = Matrix4x4.identity;
+                    return;
+                }
+                case "headwater":
+                case "gravel_bar":
+                case "chip_pad":
+                case "settling_pond":
+                {
+                    // Flat shapes given as a polygon: the mill pond held up behind the weir (its water stands H over the
+                    // river below), a gravel bar on the inside of the bend, a settling pond's still water in its berm.
+                    if (t.Pts == null || t.Pts.Count < 3) return;
+                    string m = t.Kind == "gravel_bar" ? "gravel_wet" : t.Kind == "chip_pad" ? "chips" : t.Kind == "settling_pond" ? "pond_water" : "water";
+                    float y = t.Kind == "headwater" ? baseY + t.H : t.Kind == "gravel_bar" ? baseY + 0.06f : t.Kind == "chip_pad" ? _curb + 0.02f + TownTerrain.Height(t.X, t.Z) : _curb - 0.03f + TownTerrain.Height(t.X, t.Z) + t.H;
+                    var c0 = Vector3.zero;
+                    foreach (var q in t.Pts) c0 += new Vector3(q[0], y, q[1]);
+                    c0 /= t.Pts.Count;
+                    mb = Chunk(_facadeChunks, c0);
+                    for (int i = 0; i < t.Pts.Count; i++)
+                    {
+                        var a = t.Pts[i]; var b = t.Pts[(i + 1) % t.Pts.Count];
+                        mb.TriFacing(m, c0, new Vector3(a[0], y, a[1]), new Vector3(b[0], y, b[1]), Vector3.up);
+                    }
+                    if (t.Kind == "settling_pond")
+                        for (int i = 0; i < t.Pts.Count; i++)
+                        {
+                            // The berm round it: a low bank of grey fill a metre wide, a little over the water.
+                            var a = t.Pts[i]; var b = t.Pts[(i + 1) % t.Pts.Count];
+                            var A = new Vector3(a[0], 0, a[1]); var B = new Vector3(b[0], 0, b[1]);
+                            var n = Vector3.Cross(Vector3.up, B - A).normalized;
+                            if (Vector3.Dot(n, A - c0) < 0) n = -n;
+                            float ga = _curb - 0.03f + TownTerrain.Height(A.x, A.z), gb = _curb - 0.03f + TownTerrain.Height(B.x, B.z);
+                            mb.QuadFacing("berm", A + Vector3.up * (y - 0.05f), B + Vector3.up * (y - 0.05f), B + n * 1.2f + Vector3.up * (gb + 0.6f), A + n * 1.2f + Vector3.up * (ga + 0.6f), Vector3.up - n);
+                            mb.QuadFacing("berm", A + n * 1.2f + Vector3.up * (ga + 0.6f), B + n * 1.2f + Vector3.up * (gb + 0.6f), B + n * 2.6f + Vector3.up * gb, A + n * 2.6f + Vector3.up * ga, Vector3.up + n);
+                        }
+                    return;
+                }
+                case "bank_path":
+                {
+                    // A path worn along the top of the mill's bank by the men who fish below the weir: bare earth a
+                    // pace wide, wandering, through the grass.
+                    if (t.Pts == null || t.Pts.Count < 2) return;
+                    for (int i = 0; i + 1 < t.Pts.Count; i++)
+                    {
+                        var a = new Vector3(t.Pts[i][0], 0, t.Pts[i][1]); var b = new Vector3(t.Pts[i + 1][0], 0, t.Pts[i + 1][1]);
+                        a.y = _curb - 0.03f + TownTerrain.Height(a.x, a.z) + 0.03f; b.y = _curb - 0.03f + TownTerrain.Height(b.x, b.z) + 0.03f;
+                        var n = Vector3.Cross(Vector3.up, b - a).normalized * LotF(dice, 0.35f, 0.55f);
+                        _cover.QuadFacing("worn", a - n, b - n, b + n, a + n, Vector3.up);
+                    }
+                    return;
+                }
+                case "bank_seat":
+                {
+                    // The hidden place on the mill side: a slab of the old pump house's footing to sit on above the
+                    // tailrace, a crate and a bucket left by it, cigarette-end ground.
+                    mb = Chunk(_propChunks, ground);
+                    mb.Matrix = Matrix4x4.TRS(ground, rot, Vector3.one);
+                    mb.Box("concrete_old", new Vector3(-hw, -0.4f, -hd), new Vector3(hw, 0.45f, hd));
+                    mb.Box("block_grey", new Vector3(-hw, 0.45f, hd - 0.3f), new Vector3(hw * 0.4f, 1.0f, hd));
+                    mb.Box("wood", new Vector3(hw + 0.3f, 0, -0.25f), new Vector3(hw + 0.8f, 0.4f, 0.25f));
+                    mb.Prism("metal_dark", new Vector3(-hw - 0.4f, 0, 0.2f), 0.14f, 0.3f, 7, 0.16f);
+                    mb.QuadFacing("worn", new Vector3(-hw - 1.2f, 0.02f, -hd - 1.2f), new Vector3(hw + 1.2f, 0.02f, -hd - 1.2f), new Vector3(hw + 1.2f, 0.02f, -hd), new Vector3(-hw - 1.2f, 0.02f, -hd), Vector3.up);
+                    mb.Matrix = Matrix4x4.identity;
+                    return;
+                }
+                case "rail_spur":
+                {
+                    // A siding set into the forecourt's paving, rails flush, running to the loading door; a boxcar left on it.
+                    mb = Chunk(_propChunks, ground);
+                    mb.Matrix = Matrix4x4.TRS(ground, rot, Vector3.one);
+                    foreach (float s in new[] { -0.72f, 0.72f }) mb.Box("metal_dark", new Vector3(s - 0.04f, 0f, -hd), new Vector3(s + 0.04f, 0.04f, hd));
+                    for (float z = -hd; z < hd; z += 3f) mb.Box("concrete_old", new Vector3(-1.1f, 0.0f, z), new Vector3(1.1f, 0.015f, z + 0.25f));
+                    mb.Matrix = Matrix4x4.identity;
+                    var keepR = _rng; _rng = dice;
+                    try { Prop("boxcar", pos + rot * new Vector3(0, 0, hd * 0.2f), t.Yaw - 90f, null, true); }
+                    finally { _rng = keepR; }
+                    return;
+                }
+                case "cover_tris":
+                {
+                    // Ground laid over the field's own: the rough verge between Lowell and the hedgerow, triangle by triangle.
+                    if (t.Pts == null) return;
+                    string m = string.IsNullOrEmpty(t.Mat) ? "rough_grass" : t.Mat;
+                    for (int i = 0; i + 2 < t.Pts.Count; i += 3)
+                    {
+                        Vector3 P(float[] q) { return new Vector3(q[0], _curb - 0.03f + TownTerrain.Height(q[0], q[1]) + 0.03f, q[1]); }
+                        _cover.TriFacing(m, P(t.Pts[i]), P(t.Pts[i + 1]), P(t.Pts[i + 2]), Vector3.up);
+                    }
+                    return;
+                }
+                case "ditch":
+                case "farm_lane":
+                {
+                    // A ditch along the field's road side, dark and wet at the bottom with dead grass over its lips; or the
+                    // farm lane out across the field, two ruts with the grass standing between.
+                    if (t.Pts == null || t.Pts.Count < 2) return;
+                    for (int i = 0; i + 1 < t.Pts.Count; i++)
+                    {
+                        var a = new Vector3(t.Pts[i][0], 0, t.Pts[i][1]); var b = new Vector3(t.Pts[i + 1][0], 0, t.Pts[i + 1][1]);
+                        a.y = _curb - 0.03f + TownTerrain.Height(a.x, a.z) + 0.045f; b.y = _curb - 0.03f + TownTerrain.Height(b.x, b.z) + 0.045f;
+                        var n = Vector3.Cross(Vector3.up, b - a).normalized;
+                        if (t.Kind == "ditch")
+                        {
+                            _cover.QuadFacing("ditch_mud", a - n * 0.45f, b - n * 0.45f, b + n * 0.45f, a + n * 0.45f, Vector3.up);
+                            _cover.QuadFacing("weeds", a - n * 1.2f, b - n * 1.2f, b - n * 0.45f, a - n * 0.45f, Vector3.up);
+                            _cover.QuadFacing("weeds", a + n * 0.45f, b + n * 0.45f, b + n * 1.2f, a + n * 1.2f, Vector3.up);
+                        }
+                        else
+                        {
+                            _cover.QuadFacing("worn", a - n * 1.5f, b - n * 1.5f, b + n * 1.5f, a + n * 1.5f, Vector3.up);
+                            foreach (float s in new[] { -0.8f, 0.8f })
+                                _cover.QuadFacing("rut_dirt", a + n * (s - 0.18f) + Vector3.up * 0.004f, b + n * (s - 0.18f) + Vector3.up * 0.004f, b + n * (s + 0.18f) + Vector3.up * 0.004f, a + n * (s + 0.18f) + Vector3.up * 0.004f, Vector3.up);
+                        }
+                    }
+                    return;
+                }
+                case "telegraph_pole":
+                {
+                    // The branch line's telegraph poles along the top of its bank: the line long dead, the crossarms
+                    // still on, a few out of true, against the sky from the foot of Pell.
+                    mb = Chunk(_propChunks, ground);
+                    mb.Matrix = Matrix4x4.TRS(ground, rot * Quaternion.Euler(t.Lean, 0, t.Lean * 0.4f), Vector3.one);
+                    mb.Prism("pole_wood", Vector3.zero, 0.14f, 8.5f, 6, 0.1f);
+                    mb.Box("pole_wood", new Vector3(-0.06f, 7.6f, -1.1f), new Vector3(0.06f, 7.75f, 1.1f));
+                    mb.Box("pole_wood", new Vector3(-0.06f, 6.9f, -0.8f), new Vector3(0.06f, 7.02f, 0.8f));
+                    for (int k = -2; k <= 2; k++) mb.Box("glass_green", new Vector3(-0.04f, 7.75f, k * 0.45f - 0.04f), new Vector3(0.04f, 7.88f, k * 0.45f + 0.04f));
+                    mb.Matrix = Matrix4x4.identity;
+                    return;
+                }
+                case "culvert":
+                {
+                    // Where Tanner Run goes under the old branch bank: a stone arch in a concrete headwall, black inside,
+                    // a trickle of water out of it and a grate half off.
+                    mb = Chunk(_facadeChunks, ground);
+                    mb.Matrix = Matrix4x4.TRS(ground, rot, Vector3.one);
+                    mb.Box("retaining_concrete", new Vector3(-hw, -0.3f, -0.4f), new Vector3(-1.1f, 2.6f, 0.4f));
+                    mb.Box("retaining_concrete", new Vector3(1.1f, -0.3f, -0.4f), new Vector3(hw, 2.6f, 0.4f));
+                    mb.Box("retaining_concrete", new Vector3(-1.1f, 1.7f, -0.4f), new Vector3(1.1f, 2.6f, 0.4f));
+                    mb.Box("retaining_concrete", new Vector3(-hw - 0.1f, 2.6f, -0.45f), new Vector3(hw + 0.1f, 2.8f, 0.45f));
+                    mb.QuadFacing("char", new Vector3(-1.1f, -0.2f, 0.3f), new Vector3(1.1f, -0.2f, 0.3f), new Vector3(1.1f, 1.7f, 0.3f), new Vector3(-1.1f, 1.7f, 0.3f), Vector3.back);
+                    mb.QuadFacing("water_dark", new Vector3(-0.9f, 0.02f, -6f), new Vector3(0.9f, 0.02f, -6f), new Vector3(0.9f, 0.02f, 0.3f), new Vector3(-0.9f, 0.02f, 0.3f), Vector3.up);
+                    for (float x = -1.0f; x < 1.05f; x += 0.2f) mb.Beam("rust", new Vector3(x, -0.1f, -0.45f), new Vector3(x + 0.1f, 1.2f, -0.6f), 0.025f);
+                    mb.Matrix = Matrix4x4.identity;
+                    return;
+                }
+                case "chalk":
+                {
+                    // Chalk on the blacktop by the door: loops, a sun, names, in pink, blue and yellow, half washed out.
+                    TownPalette.Define("chalk_pink", "plain", 2f, 0.78f, 0.62f, 0.66f);
+                    TownPalette.Define("chalk_blue", "plain", 2f, 0.58f, 0.66f, 0.78f);
+                    TownPalette.Define("chalk_yellow", "plain", 2f, 0.80f, 0.76f, 0.56f);
+                    string[] cols = { "chalk_pink", "chalk_blue", "chalk_yellow" };
+                    var c = new Vector3(t.X, baseY + TownTerrain.Height(t.X, t.Z) + 0.014f, t.Z);
+                    for (int k = 0; k < 7; k++)
+                    {
+                        string col = cols[k % 3];
+                        Vector3 a = c + new Vector3(LotF(dice, -hw, hw), 0, LotF(dice, -hd, hd)), prev = a;
+                        float ang = LotF(dice, 0f, 6.28f), r0 = LotF(dice, 0.2f, 0.6f);
+                        for (int j = 1; j <= 8; j++)
+                        {
+                            var next = a + new Vector3(Mathf.Cos(ang + j * 0.8f) * r0, 0, Mathf.Sin(ang + j * 0.8f) * r0) * (k % 2 == 0 ? 1f : j / 8f);
+                            Line(prev, next, 0.05f, col);
+                            prev = next;
+                        }
+                    }
+                    return;
+                }
+                case "crack_run":
+                {
+                    var c = new Vector3(t.X, baseY + TownTerrain.Height(t.X, t.Z) + 0.016f, t.Z);
+                    Vector3 prev = c - fwd * hd;
+                    for (int j = 1; j <= 10; j++)
+                    {
+                        var next = c - fwd * hd + fwd * (t.D * j / 10f) + right * LotF(dice, -0.25f, 0.25f);
+                        Line(prev, next, 0.025f, "crack");
+                        if (j % 3 == 0) Line(next, next + right * LotF(dice, 0.2f, 0.45f), 0.04f, "weeds");
+                        prev = next;
+                    }
+                    return;
+                }
+                case "worn_patch":
+                {
+                    // The blacktop worn through to dirt under a hoop, where everyone stands.
+                    var c = new Vector2(t.X, t.Z) + new Vector2(fwd.x, fwd.z) * 2.2f;
+                    LotBlob("worn", c, hw, hd * 0.6f, t.Yaw * Mathf.Deg2Rad, dice, baseY + TownTerrain.Height(t.X, t.Z) + 0.013f, 0.3f);
+                    return;
+                }
+                case "leaf_strip":
+                {
+                    // Leaves banked along the fence foot.
+                    var a = new Vector3(t.X, baseY + TownTerrain.Height(t.X, t.Z) + 0.015f, t.Z);
+                    var b = a + fwd * t.D;
+                    _cover.QuadFacing("leaves", a, b, b + right * t.W, a + right * t.W * LotF(dice, 0.5f, 1.2f), Vector3.up);
+                    _cover.QuadFacing("leaves", a - right * t.W * 0.4f, b - right * t.W * LotF(dice, 0.2f, 0.6f), b, a, Vector3.up);
                     return;
                 }
                 case "light_mast":
@@ -354,6 +583,16 @@ namespace NovemberForever.Town
                     mb.Matrix = Matrix4x4.identity;
                     return;
                 }
+            }
+            {
+                // Anything a yard can have (riprap, rubble, scrub, a sign) is built as the yards build it.
+                var spec = new LotItemSpec { Kind = t.Kind, X = t.X, Z = t.Z, W = t.W, D = t.D, Yaw = t.Yaw, H = t.H };
+                var mbY = Chunk(_propChunks, ground);
+                mbY.Matrix = Matrix4x4.TRS(ground, rot, Vector3.one);
+                Vector3 sizeY;
+                bool knownY = YardThings.Build(mbY, spec, _alleyLot, dice, out sizeY);
+                mbY.Matrix = Matrix4x4.identity;
+                if (knownY) return;
             }
             Debug.LogWarning("Town: no dressing for '" + t.Kind + "' in " + t.Area + ". It is left out.");
         }
