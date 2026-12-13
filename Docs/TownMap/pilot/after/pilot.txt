@@ -1,6 +1,6 @@
-Pilot shots: built in 4116 ms, NavMesh 1183 ms
-Meshes: 2048, triangles: 6431470
-Lots: 160, fences: 794, trees: 949, alleys: 10
+Pilot shots: built in 4212 ms, NavMesh 1198 ms
+Meshes: 2048, triangles: 6429190
+Lots: 160, fences: 787, trees: 951, alleys: 10
 alley lamplight_alley: PathComplete, 114 m from the diner door
 alley kessler_alley: PathComplete, 115 m from the diner door
 alley cherry_alley: PathComplete, 206 m from the diner door
