@@ -59,9 +59,15 @@ namespace NovemberForever.Town
                 case "rabbit_hutch": for (int i = 0; i < Mathf.Max(1, Mathf.RoundToInt(d / 1.3f)); i++) Hutch(mb, r, -hd + 0.65f + i * 1.3f); return true;
                 case "chicken_coop": size.y = Coop(mb, r, hw, hd); return true;
                 case "kennel": case "dog_run": mb.Box("wood_grey", V(-0.45f, 0, -0.6f), V(0.45f, 0.7f, 0.6f)); mb.QuadFacing("tarpaper", V(-0.55f, 0.68f, -0.7f), V(-0.55f, 0.68f, 0.7f), V(0, 1.0f, 0.7f), V(0, 1.0f, -0.7f), V(-1, 1, 0)); mb.QuadFacing("tarpaper", V(0.55f, 0.68f, -0.7f), V(0.55f, 0.68f, 0.7f), V(0, 1.0f, 0.7f), V(0, 1.0f, -0.7f), V(1, 1, 0)); mb.PanelFront("plain_dark", -0.2f, 0.2f, 0.05f, 0.5f, 0.61f); mb.Beam("steel", V(0.8f, 0, 0.8f), V(0.8f, 0.4f, 0.8f), 0.03f); size.y = 0.9f; return true;
-                case "back_wall": BackWall(mb, r, hd); size.y = 2.2f; size.x = 0.4f; return true;
-                case "ghost_stair_wall": BackWall(mb, r, hd); size.y = 2.2f; size.x = 0.4f; return true;
+                case "back_wall": size.y = BackWall(mb, r, hd); size.x = 0.4f; return true;
+                case "ghost_stair_wall": size.y = BackWall(mb, r, Mathf.Min(hd, 3.9f)); size.x = 0.4f; return true;
                 case "hoarding": Hoarding(mb, r, hd); size.y = 2.4f; size.x = 0.3f; return true;
+                case "sign_pole" when it.State == "stump":
+                    // Cut off with a torch at head height; the bolts of the sign bracket still in it.
+                    mb.Prism("rust", Vector3.zero, 0.1f, 1.45f, 6, 0.09f);
+                    mb.Box("plain_dark", V(-0.1f, 1.44f, -0.1f), V(0.1f, 1.47f, 0.1f));
+                    mb.Box("rust", V(-0.16f, 0.95f, -0.03f), V(0.16f, 1.05f, 0.03f));
+                    size = V(0.25f, 1.5f, 0.25f); return true;
                 case "sign_pole": case "light_pole": mb.Prism(Chance(r, 0.5f) ? "rust" : "steel", Vector3.zero, 0.08f, 5.5f, 6, 0.06f); if (it.Kind == "sign_pole") { mb.Beam("rust", V(-0.9f, 5.4f, 0), V(0.9f, 5.4f, 0), 0.05f); mb.Beam("rust", V(-0.9f, 4.3f, 0), V(0.9f, 4.3f, 0), 0.05f); mb.Beam("rust", V(-0.9f, 4.3f, 0), V(-0.9f, 5.4f, 0), 0.05f); mb.Beam("rust", V(0.9f, 4.3f, 0), V(0.9f, 5.4f, 0), 0.05f); } else mb.Box("metal_dark", V(-0.3f, 5.5f, -0.15f), V(0.3f, 5.62f, 0.5f)); size = V(0.3f, 3f, 0.3f); return true;
                 case "fridge": Fridge(mb, r); size = V(0.75f, Chance(r, 0f) ? 0 : 0.7f, 1.7f); return true;
                 case "oil_tank": OilTank(mb, r); size = V(0.75f, 1.2f, 1.6f); return true;
@@ -596,16 +602,44 @@ namespace NovemberForever.Town
         }
 
         /// <summary>What is left of a building's back wall: brick to head height, a doorway bricked up.</summary>
-        static void BackWall(MeshBuilder mb, System.Random r, float hd)
+        /// <summary>
+        /// A wall left standing when the building came down. A long one is the back wall of a store, full height,
+        /// broken off ragged at the ends, with the lines of the floors and a stair still on it. A short one is a yard wall.
+        /// </summary>
+        static float BackWall(MeshBuilder mb, System.Random r, float hd)
         {
-            float u = -hd;
-            while (u < hd - 0.05f)
+            if (hd < 3.9f)
             {
-                float run = Mathf.Min(hd - u, F(r, 1.2f, 2.6f)), top = F(r, 1.2f, 2.6f);
-                mb.Box("brick_red", V(-0.17f, -0.3f, u), V(0.17f, top, u + run));
-                u += run;
+                float u = -hd;
+                while (u < hd - 0.05f)
+                {
+                    float run = Mathf.Min(hd - u, F(r, 1.2f, 2.6f)), top = F(r, 1.2f, 2.6f);
+                    mb.Box("brick_red", V(-0.17f, -0.3f, u), V(0.17f, top, u + run));
+                    u += run;
+                }
+                mb.Box("block", V(-0.19f, 0, -0.5f), V(0.19f, 1.9f, 0.5f));
+                return 2.2f;
             }
-            mb.Box("block", V(-0.19f, 0, -0.5f), V(0.19f, 1.9f, 0.5f));
+            float full = F(r, 9.0f, 10.2f), z = -hd;
+            while (z < hd - 0.05f)
+            {
+                float run = Mathf.Min(hd - z, F(r, 0.6f, 1.3f));
+                float m = (z + run * 0.5f) / hd;                                         // -1 at one end, 1 at the other
+                float top = full * Mathf.Clamp01(1.25f - Mathf.Abs(m) * Mathf.Abs(m) * F(r, 0.6f, 1.0f)) - F(r, 0f, 0.6f);
+                mb.Box("brick_brown", V(-0.17f, -0.3f, z), V(0.17f, Mathf.Max(1.2f, top), z + run));
+                z += run;
+            }
+            foreach (float side in new[] { -1f, 1f })
+            {
+                float x = side * 0.18f;
+                // The floor lines, where the joists sat, and a stair climbing between them.
+                for (int k = 1; k <= 2; k++) mb.Beam("plain_dark", V(x, k * 3.2f, -hd * 0.72f), V(x, k * 3.2f, hd * 0.72f), 0.12f, 0.12f);
+                mb.Beam("plain_dark", V(x, 0.2f, -hd * 0.55f), V(x, 3.2f, -hd * 0.05f), 0.1f);
+                mb.Beam("plain_dark", V(x, 3.4f, -hd * 0.05f), V(x, 6.4f, hd * 0.45f), 0.1f);
+            }
+            mb.PanelSide("plain_dark", 0.185f, hd * 0.2f, hd * 0.2f + 1.1f, 0f, 2.2f, true);        // the bricked-up back door
+            mb.PanelSide("plain_dark", -0.185f, hd * 0.2f, hd * 0.2f + 1.1f, 0f, 2.2f, false);
+            return full;
         }
 
         static void Hoarding(MeshBuilder mb, System.Random r, float hd)

@@ -81,7 +81,7 @@ namespace NovemberForever.Town
             else mb.Beam(bark, from, to, thick, end);
             if (depth >= h.Depth)
             {
-                if (h.Heads && Chance(r, 0.8f)) mb.Prism("sumac_red", to + Vector3.down * 0.02f, 0.07f, F(r, 0.18f, 0.28f), 5, 0.015f);
+                if (h.Heads && Chance(r, 0.3f)) mb.Prism("sumac_red", to + Vector3.down * 0.06f, 0.04f, F(r, 0.09f, 0.14f), 4, 0.02f);     // a few dried heads left, small and dark
                 else if (depth > 0)
                 {
                     // Twigs: two or three fine ends, so the crown reads as a haze and not as sticks.

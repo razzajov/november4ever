@@ -161,7 +161,7 @@ namespace NovemberForever.Town
         }
 
         /// <summary>Pictures with see-through parts: painted advertisements worn off a wall, lit signs in a window.</summary>
-        static bool IsDecal(string key) { return key == "chainlink" || key.StartsWith("wear_") || key.StartsWith("moss_") || key.StartsWith("ghost_") || key.StartsWith("neon_") || key.StartsWith("signcut_") || key.StartsWith("signblade_"); }
+        static bool IsDecal(string key) { return key.StartsWith("chainlink") || key.StartsWith("wear_") || key.StartsWith("moss_") || key.StartsWith("ghost_") || key.StartsWith("neon_") || key.StartsWith("signcut_") || key.StartsWith("signblade_"); }
 
         public static readonly string[] BrickWalls = { "brick_red", "brick_brown", "brick_tan", "brick_grey", "stucco" };
         public static readonly string[] SidingWalls = { "siding_cream", "siding_grey", "siding_green", "siding_blue", "siding_white" };
@@ -200,8 +200,10 @@ namespace NovemberForever.Town
                 m = decal != null ? new Material(decal) : new Material(Shader.Find("Town/Decal"));
                 m.name = "Town_" + key;
                 m.hideFlags = HideFlags.DontSave;
-                m.SetTexture("_MainTex", Texture(key));
-                m.SetColor("_Color", key.StartsWith("neon_") ? Color.white : key.StartsWith("sign") ? new Color(0.84f, 0.84f, 0.82f, 1f) : new Color(0.80f, 0.80f, 0.78f, 0.9f));
+                m.SetTexture("_MainTex", Texture(key.StartsWith("chainlink") ? "chainlink" : key));
+                // Chain-link by its age: new and bright, weathered dull, rusted brown.
+                m.SetColor("_Color", key.StartsWith("neon_") ? Color.white : key.StartsWith("sign") ? new Color(0.84f, 0.84f, 0.82f, 1f)
+                    : key == "chainlink_old" ? new Color(0.55f, 0.55f, 0.52f, 0.85f) : key == "chainlink_rust" ? new Color(0.52f, 0.40f, 0.31f, 0.85f) : new Color(0.80f, 0.80f, 0.78f, 0.9f));
                 return m;
             }
             float relief;

@@ -10543,7 +10543,7 @@
    ],
    "width": 5,
    "surface": "patched_asphalt",
-   "what": "Behind Mill Street's south side: the Annex's back lot, the Annex dumpster, the shops' delivery doors and the bodega's bins.",
+   "what": "Behind Mill Street's south side: the Annex's back lot, the Annex dumpster, the shops' delivery doors and their bins.",
    "block": "pilot",
    "layer": "L3"
   },
@@ -191197,19 +191197,19 @@
      "kind": "back_wall",
      "geom": [
       [
-       -11.21,
+       -14.8,
        -25.43
       ],
       [
-       -5.21,
+       -4.8,
        -25.43
       ],
       [
-       -5.21,
+       -4.8,
        -25.93
       ],
       [
-       -11.21,
+       -14.8,
        -25.93
       ]
      ],
@@ -191219,19 +191219,19 @@
      "kind": "hoarding",
      "geom": [
       [
-       -12.81,
+       -15.81,
        -7.8
       ],
       [
-       -8.81,
+       -5.81,
        -7.8
       ],
       [
-       -8.81,
+       -5.81,
        -8.1
       ],
       [
-       -12.81,
+       -15.81,
        -8.1
       ]
      ],

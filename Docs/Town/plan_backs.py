@@ -72,7 +72,7 @@ BLOCKS = [
      "alleys": [{"who_sees_you": "two kitchen windows, and whoever has a garage door open", "id": "the_cut", "name": "The Cut", "points": [[-51.5, -37], [-51.5, -82]], "width": 3, "surface": "cinder",
                  "what": "A garage lane one car wide between the backs of the Garrow Street and Court Street houses, from Annex Alley down to Water Alley. The Tanner Street children use it to reach Mill Street's back without walking Garrow or Court."},
                 {"who_sees_you": "county staff smoking at the Annex's back door, 10:15 and 15:00; nobody after 17:00", "id": "annex_alley", "name": "Annex Alley", "points": [[-104, -37], [2, -37]], "width": 5, "surface": "patched_asphalt",
-                 "what": "Behind Mill Street's south side: the Annex's back lot, the Annex dumpster, the shops' delivery doors and the bodega's bins."},
+                 "what": "Behind Mill Street's south side: the Annex's back lot, the Annex dumpster, the shops' delivery doors and their bins."},
                 {"who_sees_you": "whoever is hanging washing; the garages hide most of it", "id": "water_alley", "name": "Water Alley", "points": [[-104, -82], [2, -82]], "width": 4, "surface": "cinder",
                  "what": "A cinder alley behind the Tanner Street doubles: their garages and wash lines down the south side, a few garages with the doors gone, two long side yards on the north."}],
      "story": "The block where the shops' backs meet the first company houses: parking and bins along Annex Alley, then a strip of houses facing Garrow and Court, then the Tanner Street doubles with their wash lines on Water Alley."},

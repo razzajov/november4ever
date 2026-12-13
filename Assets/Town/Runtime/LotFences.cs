@@ -12,11 +12,23 @@ namespace NovemberForever.Town
         static float F(System.Random r, float a, float b) { return a + (float)r.NextDouble() * (b - a); }
         static bool Chance(System.Random r, float p) { return r.NextDouble() < p; }
 
+        /// <summary>
+        /// How far a fence post stands off the surveyed line: sixty years of owners each resetting a post by eye.
+        /// A smooth field over the town, so the two fences that meet at a corner still meet. Low street fences move less.
+        /// </summary>
+        public static Vector2 Nudge(float x, float z, float height)
+        {
+            float amp = height < 1.25f ? 0.12f : 0.38f;
+            return new Vector2(Mathf.PerlinNoise(x * 0.06f + 11.3f, z * 0.06f + 4.1f) - 0.5f, Mathf.PerlinNoise(x * 0.06f + 2.9f, z * 0.06f + 17.6f) - 0.5f) * (2f * amp);
+        }
+
         public static void Build(MeshBuilder mb, LotFenceSpec f, float y0)
         {
             if (f.A == null || f.B == null || f.A.Length < 2 || f.B.Length < 2) return;
-            var a = new Vector3(f.A[0], y0, f.A[1]);
-            var b = new Vector3(f.B[0], y0, f.B[1]);
+            var na = Nudge(f.A[0], f.A[1], f.Height);
+            var nb = Nudge(f.B[0], f.B[1], f.Height);
+            var a = new Vector3(f.A[0] + na.x, y0, f.A[1] + na.y);
+            var b = new Vector3(f.B[0] + nb.x, y0, f.B[1] + nb.y);
             float len = Vector3.Distance(a, b);
             if (len < 0.3f) return;
             var dir = (b - a) / len;
@@ -62,18 +74,33 @@ namespace NovemberForever.Town
             mb.Beam(mat, at + Vector3.down * 0.3f, at + Vector3.up * height + lean, thick);
         }
 
-        /// <summary>Six-foot board fence in eight-foot bays. Let go, it loses boards, then bays, and what is left leans.</summary>
+        /// <summary>
+        /// Six-foot board fence in eight-foot bays. No two bays stand quite in line or quite level. Let go, it loses
+        /// boards (real gaps you see the yard through), gets a new board that does not match, then loses whole bays,
+        /// and what is left leans.
+        /// </summary>
         static void Board(MeshBuilder mb, System.Random r, Vector3 a, Vector3 dir, Vector3 side, float len, float h, float keep, bool broken)
         {
             int bays = Mathf.Max(1, Mathf.RoundToInt(len / 2.4f));
             float bay = len / bays;
             string wood = keep > 0.75f && !broken ? "fence" : Chance(r, 0.5f) ? "wood_grey" : "fence";
+            string other = wood == "fence" ? "wood_grey" : "fence";
             float lean = (broken ? F(r, -0.22f, 0.22f) : F(r, -0.05f, 0.05f)) * (1.2f - keep);
-            for (int i = 0; i <= bays; i++) Post(mb, wood, a + dir * (i * bay), h + 0.05f, 0.1f, side * lean * (i % 2 == 0 ? 1f : 0.6f));
+            // Each post a little off the line and a little off plumb; the bays hang between them.
+            var posts = new Vector3[bays + 1];
+            var tops = new float[bays + 1];
+            for (int i = 0; i <= bays; i++)
+            {
+                posts[i] = a + dir * (i * bay) + side * (i == 0 || i == bays ? 0f : F(r, -0.05f, 0.05f) * (1.4f - keep));
+                tops[i] = h + F(r, -0.07f, 0.05f) - (keep < 0.5f ? F(r, 0f, 0.1f) : 0f);
+                Post(mb, wood, posts[i], tops[i] + 0.06f, 0.1f, side * lean * (i % 2 == 0 ? 1f : 0.6f));
+            }
             for (int i = 0; i < bays; i++)
             {
-                var p = a + dir * (i * bay + 0.02f);
-                var q = a + dir * ((i + 1) * bay - 0.02f);
+                var p = posts[i] + dir * 0.02f;
+                var q = posts[i + 1] - dir * 0.02f;
+                var bdir = (q - p).normalized;
+                float blen = Vector3.Distance(p, q);
                 double roll = r.NextDouble();
                 float gone = broken ? 0.28f : (1f - keep) * 0.12f;
                 if (roll < gone)
@@ -83,40 +110,92 @@ namespace NovemberForever.Town
                     if (Chance(r, 0.5f)) mb.QuadFacing(wood, p + side * 0.3f + Vector3.up * 0.05f, q + side * 0.4f + Vector3.up * 0.05f, q + side * 1.6f + Vector3.up * 0.08f, p + side * 1.4f + Vector3.up * 0.08f, Vector3.up);
                     continue;
                 }
-                float top = h - F(r, 0f, 0.06f), bl = lean * F(r, 0.6f, 1.1f);
+                float bl = lean * F(r, 0.6f, 1.1f);
                 bool patch = roll > 0.9f && keep < 0.7f;
-                Slab(mb, patch ? (Chance(r, 0.5f) ? "plywood" : "corrugated_rust") : wood, p, q, side, 0.03f, 0.06f, top, bl);
-                mb.Beam(wood, p + Vector3.up * 0.45f - side * 0.04f, q + Vector3.up * 0.45f - side * 0.04f, 0.07f);
-                mb.Beam(wood, p + Vector3.up * (top - 0.35f) - side * 0.04f + side * bl * 0.8f, q + Vector3.up * (top - 0.35f) - side * 0.04f + side * bl * 0.8f, 0.07f);
-                // A board or two missing: a dark gap is drawn as a thin strip standing just proud.
-                if (keep < 0.6f && Chance(r, 0.5f))
+                string face = patch ? (Chance(r, 0.5f) ? "plywood" : "corrugated_rust") : wood;
+                // Where boards are missing, and where one was replaced with whatever was in the garage.
+                var cuts = new System.Collections.Generic.List<Vector2>();
+                if (!patch && keep < 0.65f)
                 {
-                    float at = F(r, 0.2f, bay - 0.4f), wide = F(r, 0.12f, 0.3f);
-                    var g0 = p + dir * at; var g1 = p + dir * (at + wide);
-                    mb.QuadFacing("trim_dark", g0 + side * 0.02f + Vector3.up * 0.1f, g1 + side * 0.02f + Vector3.up * 0.1f, g1 + side * (0.02f + bl) + Vector3.up * (top - 0.05f), g0 + side * (0.02f + bl) + Vector3.up * (top - 0.05f), side);
-                    mb.QuadFacing("trim_dark", g0 - side * 0.02f + Vector3.up * 0.1f, g1 - side * 0.02f + Vector3.up * 0.1f, g1 - side * (0.02f - bl) + Vector3.up * (top - 0.05f), g0 - side * (0.02f - bl) + Vector3.up * (top - 0.05f), -side);
+                    int missing = Chance(r, 0.55f) ? 1 + (Chance(r, 0.3f) ? 1 : 0) : 0;
+                    for (int k = 0; k < missing; k++) { float at = F(r, 0.25f, blen - 0.45f); cuts.Add(new Vector2(at, at + F(r, 0.11f, 0.26f))); }
+                    cuts.Sort((x, y) => x.x.CompareTo(y.x));
+                }
+                float u = 0f;
+                int part = 0;
+                foreach (var c in cuts)
+                {
+                    if (c.x > u + 0.05f) { Run(mb, r, face, other, p + bdir * u, p + bdir * c.x, side, bl, tops[i], tops[i + 1], u / blen, c.x / blen, keep, part++); }
+                    u = Mathf.Max(u, c.y);
+                }
+                if (blen > u + 0.05f) Run(mb, r, face, other, p + bdir * u, q, side, bl, tops[i], tops[i + 1], u / blen, 1f, keep, part);
+                mb.Beam(wood, p + Vector3.up * 0.45f - side * 0.04f, q + Vector3.up * 0.45f - side * 0.04f, 0.07f);
+                float rail = Mathf.Min(tops[i], tops[i + 1]) - 0.35f;
+                mb.Beam(wood, p + Vector3.up * rail - side * 0.04f + side * bl * 0.8f, q + Vector3.up * rail - side * 0.04f + side * bl * 0.8f, 0.07f);
+                // One of the missing boards is still there, hanging off a nail or lying at the foot.
+                if (cuts.Count > 0 && Chance(r, 0.4f))
+                {
+                    var g = p + bdir * cuts[0].x;
+                    mb.Beam(wood, g + side * 0.25f + Vector3.up * 0.02f, g + bdir * 0.4f + side * 0.6f + Vector3.up * 0.06f, 0.11f, 0.11f);
                 }
             }
         }
 
+        /// <summary>Boards from t0 to t1 of a bay, their tops following the two posts and stepping where boards were cut to different lengths.</summary>
+        static void Run(MeshBuilder mb, System.Random r, string face, string other, Vector3 p, Vector3 q, Vector3 side, float lean, float topA, float topB, float t0, float t1, float keep, int part)
+        {
+            float len = Vector3.Distance(p, q);
+            int pieces = len > 1.2f && keep < 0.85f ? 2 : 1;
+            for (int k = 0; k < pieces; k++)
+            {
+                float s0 = k / (float)pieces, s1 = (k + 1) / (float)pieces;
+                var a = Vector3.Lerp(p, q, s0); var b = Vector3.Lerp(p, q, s1);
+                float ta = Mathf.Lerp(topA, topB, Mathf.Lerp(t0, t1, s0)), tb = Mathf.Lerp(topA, topB, Mathf.Lerp(t0, t1, s1));
+                float step = keep < 0.85f ? F(r, -0.05f, 0.04f) : 0f;
+                string mat = face == other ? face : (Chance(r, 0.08f * (1.2f - keep)) ? other : face);
+                var up0 = Vector3.up * 0.06f;
+                var s = side * 0.015f;
+                var la = side * lean;
+                mb.QuadFacing(mat, a + s + up0, b + s + up0, b + s + la + Vector3.up * (tb + step), a + s + la + Vector3.up * (ta + step), side);
+                mb.QuadFacing(mat, a - s + up0, b - s + up0, b - s + la + Vector3.up * (tb + step), a - s + la + Vector3.up * (ta + step), -side);
+            }
+        }
+
+        /// <summary>Chain-link on galvanised posts: dull grey once it has weathered, rust-brown once nobody cares; the top rail sags between posts and the mesh bellies where it has been leant on.</summary>
         static void ChainLink(MeshBuilder mb, System.Random r, Vector3 a, Vector3 dir, float len, float h, float keep, bool wire)
         {
-            var b = a + dir * len;
-            var up = Vector3.up * h;
-            float sagTop = keep < 0.4f ? F(r, 0.05f, 0.2f) : 0f;
-            mb.Panel("chainlink", a, b, b + up, a + up, len / 1.1f, h / 1.1f);
-            mb.Panel("chainlink", b, a, a + up, b + up, len / 1.1f, h / 1.1f);
-            int posts = Mathf.Max(2, Mathf.RoundToInt(len / 2.8f) + 1);
-            string steel = keep < 0.35f ? "rust" : "steel";
-            for (int i = 0; i < posts; i++)
+            const float mesh = 0.6f;                                                    // the picture's repeat, in metres
+            string net = keep > 0.8f ? "chainlink" : keep > 0.35f ? "chainlink_old" : "chainlink_rust";
+            string steel = keep < 0.35f ? "rust" : keep < 0.8f ? "steel_dull" : "steel";
+            int bays = Mathf.Max(1, Mathf.RoundToInt(len / 3.0f));
+            float bay = len / bays;
+            var side = new Vector3(-dir.z, 0, dir.x);
+            var post = new Vector3[bays + 1];
+            for (int i = 0; i <= bays; i++)
             {
-                var p = Vector3.Lerp(a, b, i / (float)(posts - 1));
-                Post(mb, steel, p, h + 0.06f, 0.06f, new Vector3(F(r, -1f, 1f), 0, F(r, -1f, 1f)) * (0.06f * (1f - keep)));
+                var lean = (i == 0 || i == bays) ? Vector3.zero : new Vector3(F(r, -1f, 1f), 0, F(r, -1f, 1f)) * (0.09f * (1.1f - keep));
+                post[i] = a + dir * (i * bay);
+                Post(mb, steel, post[i], h + 0.06f, 0.06f, lean);
             }
-            mb.Beam(steel, a + up, Vector3.Lerp(a, b, 0.5f) + up + Vector3.down * sagTop, 0.04f);
-            mb.Beam(steel, Vector3.Lerp(a, b, 0.5f) + up + Vector3.down * sagTop, b + up, 0.04f);
-            if (wire)
-                for (int k = 1; k <= 3; k++) mb.Beam("wire", a + up + Vector3.up * (k * 0.12f), b + up + Vector3.up * (k * 0.12f), 0.015f);
+            for (int i = 0; i < bays; i++)
+            {
+                var p = post[i]; var q = post[i + 1];
+                float sag = F(r, 0.01f, 0.05f) + (keep < 0.6f ? F(r, 0.02f, 0.14f) : 0f);
+                float belly = keep < 0.5f ? F(r, -0.12f, 0.12f) : 0f;
+                var m = Vector3.Lerp(p, q, 0.5f) + side * belly;
+                var top = Vector3.up * h;
+                var mtop = Vector3.up * (h - sag);
+                float half = bay * 0.5f / mesh, vh = h / mesh;
+                // Two panels a bay, each side, so the mesh can sag and belly in the middle.
+                mb.Panel(net, p + Vector3.up * 0.04f, m + Vector3.up * 0.02f, m + mtop, p + top, half, vh);
+                mb.Panel(net, m + Vector3.up * 0.02f, q + Vector3.up * 0.04f, q + top, m + mtop, half, vh);
+                mb.Panel(net, m + Vector3.up * 0.02f, p + Vector3.up * 0.04f, p + top, m + mtop, half, vh);
+                mb.Panel(net, q + Vector3.up * 0.04f, m + Vector3.up * 0.02f, m + mtop, q + top, half, vh);
+                mb.Beam(steel, p + top, m + mtop, 0.035f);
+                mb.Beam(steel, m + mtop, q + top, 0.035f);
+                if (wire)
+                    for (int k = 1; k <= 3; k++) mb.Beam("wire", p + top + Vector3.up * (k * 0.12f), q + top + Vector3.up * (k * 0.12f), 0.015f);
+            }
         }
 
         static void Picket(MeshBuilder mb, System.Random r, Vector3 a, Vector3 dir, float len, float h, float keep)
@@ -136,29 +215,36 @@ namespace NovemberForever.Town
             }
         }
 
-        /// <summary>Privet, clipped square by the widow and grown out leggy by everyone else. It keeps some leaf in November.</summary>
+        /// <summary>
+        /// Privet. Clipped by the widow, grown out leggy and gappy by everyone else. In November it is thin, part green
+        /// and part brown, with the stems showing at the foot: a row of rounded clumps, never a green wall.
+        /// </summary>
         static void Hedge(MeshBuilder mb, System.Random r, Vector3 a, Vector3 dir, Vector3 side, float len, float h, float keep)
         {
-            float u = 0;
+            bool clipped = keep > 0.7f;
+            float u = F(r, 0.2f, 0.5f);
             while (u < len - 0.2f)
             {
-                float run = Mathf.Min(len - u, F(r, 1.1f, 2.2f));
-                if (keep < 0.5f && Chance(r, 0.18f)) { u += run; continue; }          // a gap where one died
-                float top = h * (keep > 0.7f ? F(r, 0.96f, 1.04f) : F(r, 0.8f, 1.35f));
-                float thick = keep > 0.7f ? F(r, 0.62f, 0.7f) : F(r, 0.5f, 0.95f);
-                var p = a + dir * u + side * F(r, -0.04f, 0.04f);
-                var q = a + dir * (u + run) + side * F(r, -0.04f, 0.04f);
-                // Wide at the hip and narrower at the top, so it is not a green wall. Some lengths have gone brown.
-                string leaf = keep < 0.6f && Chance(r, 0.2f) ? "hedge_brown" : "hedge";
-                Slab(mb, leaf, p, q, side, thick, 0.12f, top * 0.72f);
-                Slab(mb, leaf, p + dir * 0.06f, q - dir * 0.06f, side, thick * F(r, 0.55f, 0.75f), top * 0.72f, top);
-                // Bare stems show at the foot.
-                for (int k = 0; k < 3; k++)
+                float rad = clipped ? F(r, 0.42f, 0.5f) : F(r, 0.35f, 0.62f);
+                if (!clipped && Chance(r, (1f - keep) * 0.25f)) { u += rad * 1.6f; continue; }      // a gap where one died
+                float top = h * (clipped ? F(r, 0.93f, 1.03f) : F(r, 0.7f, 1.3f));
+                string leaf = Chance(r, clipped ? 0.15f : 0.4f) ? "hedge_brown" : "hedge";
+                var c = a + dir * u + side * F(r, -0.08f, 0.08f);
+                // A clump: narrow at the foot where the stems are, full at the hip, tapering to a ragged top.
+                mb.Prism(leaf, c + Vector3.up * 0.25f, rad * 0.8f, top * 0.45f, 6, rad);
+                mb.Prism(leaf, c + Vector3.up * (0.25f + top * 0.45f), rad, top * 0.55f - 0.25f, 6, rad * (clipped ? 0.8f : F(r, 0.35f, 0.6f)));
+                for (int k = 0; k < 2; k++)
                 {
-                    var s = Vector3.Lerp(p, q, F(r, 0.1f, 0.9f)) + side * F(r, -0.15f, 0.15f);
-                    mb.Beam("bark", s, s + Vector3.up * 0.2f, 0.04f);
+                    var s = c + new Vector3(F(r, -0.2f, 0.2f), 0, F(r, -0.2f, 0.2f));
+                    mb.Beam("bark", s, s + Vector3.up * 0.32f + side * F(r, -0.05f, 0.05f), 0.035f);
                 }
-                u += run;
+                if (!clipped && Chance(r, 0.5f))
+                {
+                    // Whips grown out of the top that nobody cut.
+                    var w = c + Vector3.up * top;
+                    mb.Beam("bark", w, w + Vector3.up * F(r, 0.3f, 0.7f) + dir * F(r, -0.2f, 0.2f), 0.015f, 0.005f);
+                }
+                u += rad * F(r, 1.15f, 1.45f);
             }
         }
 
@@ -199,7 +285,7 @@ namespace NovemberForever.Town
         static void Gate(MeshBuilder mb, System.Random r, Vector3 a, Vector3 dir, Vector3 side, float len, float h, string of, float keep)
         {
             bool mesh = of.StartsWith("chain");
-            string frame = mesh ? (keep < 0.35f ? "rust" : "steel") : of == "picket" ? "trim" : "wood_grey";
+            string frame = mesh ? (keep < 0.35f ? "rust" : keep < 0.8f ? "steel_dull" : "steel") : of == "picket" ? "trim" : "wood_grey";
             Post(mb, frame, a, h + 0.1f, mesh ? 0.07f : 0.11f);
             Post(mb, frame, a + dir * len, h + 0.1f, mesh ? 0.07f : 0.11f);
             float open = keep < 0.5f ? F(r, 0.3f, 1.1f) : Chance(r, 0.25f) ? F(r, 0.15f, 0.5f) : 0f;
@@ -212,8 +298,9 @@ namespace NovemberForever.Town
             if (mesh)
             {
                 var up = Vector3.up * (h - 0.1f);
-                mb.Panel("chainlink", p + Vector3.up * 0.1f, qd + Vector3.up * 0.1f, qd + up, p + up, len / 1.1f, h / 1.1f);
-                mb.Panel("chainlink", qd + Vector3.up * 0.1f, p + Vector3.up * 0.1f, p + up, qd + up, len / 1.1f, h / 1.1f);
+                string net = keep > 0.8f ? "chainlink" : keep > 0.35f ? "chainlink_old" : "chainlink_rust";
+                mb.Panel(net, p + Vector3.up * 0.1f, qd + Vector3.up * 0.1f, qd + up, p + up, len / 0.6f, h / 0.6f);
+                mb.Panel(net, qd + Vector3.up * 0.1f, p + Vector3.up * 0.1f, p + up, qd + up, len / 0.6f, h / 0.6f);
                 mb.Beam(frame, p + Vector3.up * 0.1f, qd + Vector3.up * 0.1f, 0.04f);
                 mb.Beam(frame, p + up, qd + up, 0.04f);
                 mb.Beam(frame, qd + Vector3.up * 0.1f, qd + up, 0.04f);

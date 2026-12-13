@@ -420,7 +420,7 @@ EVIDENCE = {
     "the neighbour's painted side wall, with the ghost of a staircase on it": [("ghost_stair_wall", 0.4, 8.0, "side")],
     "a plywood hoarding, and behind it the drugstore's safe, too heavy to steal": [("hoarding", 4.0, 0.3, "kerb"), ("safe", 1.2, 1.2, "house")],
     "a kerb cut, a concrete pad and the stump of a sign pole": [("concrete_pad", 5.0, 6.0, "house"), ("sign_pole", 0.5, 0.5, "kerb")],
-    "the back wall still standing, a hoarding on the street": [("back_wall", 6.0, 0.5, "back"), ("hoarding", 4.0, 0.3, "kerb")],
+    "the back wall still standing, a hoarding on the street": [("back_wall", 10.0, 0.5, "back"), ("hoarding", 10.0, 0.3, "kerb")],
     "black and white shop-floor tile showing through the gravel": [("tile_floor", 4.0, 5.0, "house")],
     "a cellar hatch in the pavement, welded shut": [("cellar_hatch", 1.4, 1.0, "kerb")],
     "the next shop's side wall, tarred where the party wall was": [("tarred_wall", 0.4, 9.0, "side")],
