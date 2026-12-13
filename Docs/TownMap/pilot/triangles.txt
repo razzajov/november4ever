@@ -1,3 +1,6 @@
+Eighth pilot build (36e5ca6): whole town 5,359,157 triangles in 2,011 meshes; pilot block 311,891 at LOD0
+(same probe and box as below, total only; the category split below is from the seventh build).
+
 Triangle budget, seventh pilot build (ba0fd3c)
 
 Whole town: 5,359,302 triangles in 2,011 meshes (all meshes, every LOD level, as TownPilotShots counts them).

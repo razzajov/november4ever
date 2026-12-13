@@ -1,4 +1,4 @@
-SimCli offline tests, run on the seventh pilot checkout (ba0fd3c)
+SimCli offline tests, run on the eighth pilot checkout (36e5ca6)
 Command: cd Tools/SimCli; dotnet run -- test   (scripted model, no network)
 (SimCli.csproj is gitignored; copied from the main game folder to build)
 
