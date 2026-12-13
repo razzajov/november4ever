@@ -29,6 +29,28 @@ namespace NovemberForever.Sim
         public double GiveUp;
     }
 
+    /// <summary>One thing a step says, once the player has stalled on it this many real seconds. Later lines are plainer.</summary>
+    public class StepLine
+    {
+        public double After;
+        public string Text = "";
+    }
+
+    /// <summary>
+    /// One thing to do in a life's first moments, written in the life file under guide. The first
+    /// step that is not done and fits is the one the player is told about, more plainly the longer
+    /// they leave it. Conditions are story flags, or now.word for what is true of the moment.
+    /// </summary>
+    public class StepDef
+    {
+        public string Id;
+        /// <summary>All of these have to hold for the step to be the current one.</summary>
+        public List<string> If;
+        /// <summary>Any one of these holding finishes the step for good.</summary>
+        public List<string> Done = new List<string>();
+        public List<StepLine> Lines = new List<StepLine>();
+    }
+
     /// <summary>One line of the list of keys on the pause menu.</summary>
     public class KeyLine
     {
@@ -175,6 +197,55 @@ namespace NovemberForever.Sim
             }
             return Current;
         }
+
+        // ---- What to do now: the life's own first steps, said more plainly the longer they are left ----
+
+        string stepId;
+        double stalled;
+        /// <summary>How plain the line on screen is: 0 for a step's first line, 1 for its second, and so on.</summary>
+        public int StepLevel { get; private set; }
+
+        bool Now(string condition, ICollection<string> moment)
+        {
+            if (string.IsNullOrWhiteSpace(condition)) return true;
+            string c = condition.Trim();
+            bool not = c[0] == '!';
+            string word = not ? c.Substring(1).Trim() : c;
+            if (word.StartsWith("now.", StringComparison.Ordinal)) return moment.Contains(word.Substring(4)) != not;
+            return Conditions.Holds(c, Flags);
+        }
+
+        /// <summary>
+        /// The line that says what to do now, or null. Time only counts against the player while
+        /// the moment is "free": nobody is hurried through a conversation or a menu.
+        /// </summary>
+        public string Step(ICollection<string> moment, double seconds)
+        {
+            StepLevel = 0;
+            if (!Def.Enabled || g.Life == null || g.Life.Guide == null || moment == null) return null;
+            StepDef current = null;
+            foreach (var step in g.Life.Guide)
+            {
+                if (string.IsNullOrEmpty(step.Id) || Flags.ContainsKey("step." + step.Id)) continue;
+                bool done = false;
+                foreach (var d in step.Done) if (Now(d, moment)) done = true;
+                if (done) { Flags["step." + step.Id] = "done"; continue; }
+                bool fits = true;
+                if (step.If != null) foreach (var c in step.If) if (!Now(c, moment)) fits = false;
+                if (fits) { current = step; break; }
+            }
+            if (current == null) { stepId = null; stalled = 0; return null; }
+            if (current.Id != stepId) { stepId = current.Id; stalled = 0; }
+            if (moment.Contains("free")) stalled += Math.Max(0, seconds);
+
+            string text = null;
+            for (int i = 0; i < current.Lines.Count; i++)
+                if (stalled >= current.Lines[i].After) { text = current.Lines[i].Text; StepLevel = i; }
+            return string.IsNullOrWhiteSpace(text) ? null : text;
+        }
+
+        /// <summary>The step the player is on, or null.</summary>
+        public string StepId { get { return stepId; } }
 
         /// <summary>Hints not yet retired, for the debug view and the tests.</summary>
         public List<string> Open()

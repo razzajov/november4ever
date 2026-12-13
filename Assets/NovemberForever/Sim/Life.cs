@@ -46,6 +46,8 @@ namespace NovemberForever.Sim
         public List<string> Replaces = new List<string>();
         /// <summary>One dry line in the character's head the first time they see a local, by local id.</summary>
         public Dictionary<string, string> InnerVoice = new Dictionary<string, string>();
+        /// <summary>The first things to do in this life, in order, each said more plainly the longer it is left. See Onboarding.</summary>
+        public List<StepDef> Guide = new List<StepDef>();
     }
 
     public class JobDef

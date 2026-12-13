@@ -17,6 +17,9 @@ namespace NovemberForever.Game
         /// <summary>Words other parts of the game add to this frame's moment, for hints of their own.</summary>
         readonly HashSet<string> momentNoted = new HashSet<string>();
 
+        string stepShown;
+        int stepLevel;
+        float stepAlpha;
         HintDef hintShown;
         float hintAlpha;
         float lookedDegrees, walkedMetres, hurriedSeconds;
@@ -27,6 +30,9 @@ namespace NovemberForever.Game
 
         /// <summary>The hint on screen, for the tests that play the game by themselves.</summary>
         public string OnboardingHint { get { return hintShown == null || hintAlpha < 0.5f ? null : hintShown.Id; } }
+
+        /// <summary>The "what to do now" line on screen, for the tests that play the game by themselves.</summary>
+        public string OnboardingStep { get { return stepAlpha < 0.5f ? null : stepShown; } }
 
         /// <summary>Another part of the game says something is true of this frame: "station", "seat".</summary>
         public void NoteMoment(string word) { if (!string.IsNullOrEmpty(word)) momentNoted.Add(word); }
@@ -69,16 +75,38 @@ namespace NovemberForever.Game
             if (MapOpen) moment.Add("map");
             if (ListOpen) moment.Add("list");
             if (HasLife && Session.Economy.OnShift) moment.Add("on_shift");
+            if (HasLife && Session.Life.Job != null && place != null && place == Session.Life.Job.Place) moment.Add("work_place");
+            if (ShiftToday()) moment.Add("shift_today");
             if (DueSoon()) moment.Add("due_soon");
 
             // Nothing is taught over a menu, a fade, the town watcher or somebody asleep.
             bool quiet = menuOpen || sleeping || Observing || DebugOpen || ThoughtsOpen || WaitPlace != null;
-            var pick = quiet ? null : onboard.Pick(moment, Time.unscaledDeltaTime);
+
+            // What to do now. It stays up while a list or the phone is open, so the player can follow it,
+            // and steps aside for a conversation.
+            string step = quiet ? null : onboard.Step(moment, Time.unscaledDeltaTime);
+            if (Partner != null || Typing || MapOpen) step = null;
+            if (step != null) { stepShown = step; stepLevel = onboard.StepLevel; }
+            stepAlpha = Mathf.MoveTowards(stepAlpha, step != null && step == stepShown ? 1f : 0f, Time.unscaledDeltaTime / 0.5f);
+
+            // A key hint would only repeat the step, so it waits until the steps are done with.
+            var pick = quiet || step != null ? null : onboard.Pick(moment, Time.unscaledDeltaTime);
 
             if (pick != null && pick != hintShown && hintAlpha <= 0.01f) hintShown = pick;
             float target = pick != null && pick == hintShown ? 1f : 0f;
             hintAlpha = Mathf.MoveTowards(hintAlpha, target, Time.unscaledDeltaTime / (target > hintAlpha ? 0.6f : 0.9f));
             if (hintAlpha <= 0.01f && pick == null) hintShown = null;
+        }
+
+        /// <summary>A shift today that has not ended and that the player has not yet clocked in for.</summary>
+        bool ShiftToday()
+        {
+            if (!HasLife || Session.Life.Job == null) return false;
+            int from, to, day = Session.Clock.Day;
+            if (!Session.Economy.ShiftOn(day, out from, out to)) return false;
+            var shift = Session.Economy.Shift(day);
+            if (shift != null && shift.InMinute >= 0) return false;
+            return Session.Clock.MinuteOfDay < to;
         }
 
         /// <summary>A shift today that the player is not yet clocked in for, starting within the half hour or already started.</summary>
@@ -130,6 +158,20 @@ namespace NovemberForever.Game
 
         void DrawOnboarding(float W, float H)
         {
+            if (stepShown != null && stepAlpha > 0.01f)
+            {
+                // Plain words on a dark strip at the top, between the notes on the left and the clock on the
+                // right, clear of the list and the phone. The plainer line, for someone stuck, is yellow.
+                var line = new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 24, fontStyle = FontStyle.Bold, wordWrap = true };
+                float width = Mathf.Max(420f, W - 1340f);
+                float height = line.CalcHeight(new GUIContent(stepShown), width - 40f) + 18f;
+                var strip = new Rect(W - 540f - width, 24f, width, height);
+                Fill(strip, new Color(0, 0, 0, 0.55f * stepAlpha));
+                Fill(new Rect(strip.x, strip.y, 4, strip.height), new Color(SubtitleYellow.r, SubtitleYellow.g, SubtitleYellow.b, stepAlpha));
+                Color ink = stepLevel > 0 ? SubtitleYellow : Color.white;
+                ink.a = stepAlpha;
+                Outlined(new Rect(strip.x + 20f, strip.y, strip.width - 40f, strip.height), stepShown, line, ink);
+            }
             if (hintShown == null || hintAlpha <= 0.01f) return;
             // Under the usual hint out in the world; under the text box while typing.
             float y = Typing ? H - 36f : H - 128f;

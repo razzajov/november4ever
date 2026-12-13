@@ -83,6 +83,39 @@ namespace NovemberForever.SimCli
             var off = new Onboarding(g, null);
             Check(off.Pick(Moment("free"), 10) == null, "with no file there are no hints and nothing breaks");
 
+            // What to do now: Tyler's own first steps, plainer the longer they are left.
+            var w = Tyler(new ScriptedLlm());
+            Check(w.Life.Guide.Count >= 4, "Tyler's file has his first steps");
+            foreach (var step in w.Life.Guide)
+                Check(step.Lines.Count >= 2 && step.Done.Count > 0 && step.Lines[1].After > step.Lines[0].After, "step '" + step.Id + "' can be finished and has a plainer second line");
+            string[] room = { "free", "home", "unread", "shift_today" };
+            Check(w.Onboard.Step(Moment(room), 1) == null, "nothing is said in the first second");
+            string first = w.Onboard.Step(Moment(room), 3);
+            Check(first != null && first.Contains("alarm") && w.Onboard.StepLevel == 0, "then he is told about the alarm: " + first);
+            string plain = w.Onboard.Step(Moment(room), 20);
+            Check(plain != first && plain.Contains("Silence it") && w.Onboard.StepLevel == 1, "left alone, it says exactly what to press: " + plain);
+            Check(w.Onboard.Step(Moment("home", "list", "unread", "shift_today"), 60) == plain, "time in a list does not count against him, and the line stays to be followed");
+            w.Story.Act("phone_alarm", "silence");
+            string next = w.Onboard.Step(Moment(room), 4);
+            Check(w.Onboard.StepId == "phone" && next.Contains("Tab"), "the alarm silenced, the phone is next: " + next);
+            w.Onboard.Used("phone"); w.Onboard.Used("thread");
+            w.Onboard.Step(Moment(room), 1);
+            Check(w.Onboard.StepId == "work", "the texts read and Cody not yet up, it is work");
+            w.Story.Set("alarm_done", "yes");
+            Check(w.Onboard.Step(Moment(room), 4).Contains("Cody") && w.Onboard.StepId == "cody", "once Cody is up, him first");
+            w.Onboard.Used("talk");
+            string go = w.Onboard.Step(Moment(room), 4);
+            Check(w.Onboard.StepId == "work" && go.Contains("Lamplight") && go.Contains("map"), "after Cody, where work is and how to find it: " + go);
+            Check(w.Onboard.Step(Moment("free", "street", "moving", "shift_today"), 30).Contains("W A S D"), "still not there, how to walk to it");
+            string clock = w.Onboard.Step(Moment("free", "work_place", "shift_today"), 2);
+            Check(w.Onboard.StepId == "clock_in" && clock.Contains("Clock in"), "at the Lamplight, how to clock in: " + clock);
+            Check(w.Onboard.Step(Moment("free", "work_place", "on_shift"), 30) == null && w.Onboard.StepId == null, "clocked in, there is nothing left to say");
+            Check(w.Onboard.Step(Moment(room), 30) == null, "and the steps do not come back");
+
+            var late = Tyler(new ScriptedLlm());
+            string hurry = late.Onboard.Step(Moment("free", "home", "unread", "shift_today", "due_soon"), 4);
+            Check(late.Onboard.StepId == "work", "with the shift half an hour off, work comes before the alarm and the phone: " + hurry);
+
             // Monday morning: people do the nudging.
             var a = Tyler(new ScriptedLlm());
             Go(a, 1, 5 * 60 + 10, a.Life.Home);

@@ -280,6 +280,34 @@
     }
   ],
 
+  "guide": [
+    { "id": "alarm", "if": ["now.home", "!alarm_done", "!now.due_soon"], "done": ["did.phone_alarm.silence"],
+      "lines": [
+        { "after": 3,  "text": "Your alarm is going off. Press E." },
+        { "after": 20, "text": "Press E to open the list. Pick Look at the alarm, then Silence it. Up and Down move, Enter picks." }
+      ] },
+    { "id": "phone", "if": ["now.home", "!now.due_soon"], "done": ["used.thread"],
+      "lines": [
+        { "after": 3,  "text": "There are texts you have not read. Press Tab for your phone." },
+        { "after": 20, "text": "Press Tab. Up and Down pick a person, Enter opens their texts, and 1 2 3 or Enter answers." }
+      ] },
+    { "id": "cody", "if": ["now.home", "alarm_done", "!now.due_soon"], "done": ["used.talk", "now.work_place"],
+      "lines": [
+        { "after": 3,  "text": "Cody is up and wants to ask you something. Press E to talk to him." },
+        { "after": 20, "text": "Press E, and pick Talk to Cody if a list opens. Then press Enter and type what you would say to him." }
+      ] },
+    { "id": "work", "if": ["now.shift_today"], "done": ["now.work_place", "now.on_shift"],
+      "lines": [
+        { "after": 3,  "text": "You fry at the Lamplight Diner from six. It is the W on the little map, bottom left." },
+        { "after": 25, "text": "Walk to the W with W A S D and the mouse. The number beside it is how far. Shift walks faster, M opens the whole map." }
+      ] },
+    { "id": "clock_in", "if": ["now.shift_today", "now.work_place"], "done": ["now.on_shift"],
+      "lines": [
+        { "after": 1,  "text": "This is the Lamplight. Press E and pick Clock in." },
+        { "after": 20, "text": "Press E, then Enter on Clock in. If it is not on the list you are too early: it is there from five." }
+      ] }
+  ],
+
   "calendar": [
     { "id": "alarm", "day": 1, "time": "05:02", "title": "The alarm",
       "note": "05:02. The phone alarm, in the dark. Two beds in the room. A kid asleep in the other one." },
