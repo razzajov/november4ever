@@ -1,0 +1,214 @@
+{
+  "enabled": true,
+  "warn_after": 2,
+  "fire_after": 3,
+  "window_days": 14,
+  "fired_warmth": -4,
+  "fired_trust": -8,
+  "back_above_trust": 40,
+  "fired": "You do not work at {place} any more.",
+  "quit": "You tell {boss} you are done. {boss} does not argue.",
+  "not_here": "You do not work here any more.",
+  "back_yes": "{boss} says you can come back. One more no-show and that is it.",
+  "back_no": "{boss} is not having you back.",
+  "fired_fact": "I let {me} go on day {day}. {count} shifts with no call inside two weeks.",
+  "quit_fact": "{me} quit on day {day}.",
+  "back_fact": "I gave {me} the job back on day {day}. Once. I said so.",
+
+  "last_cheque": "The last of what {place} owed you: {amount}.",
+
+  "jobs": [
+    {
+      "id": "garage",
+      "lives": ["tyler"],
+      "title": "Saturdays at Dale's Auto and Parts",
+      "place": "dales_garage",
+      "boss": "dale",
+      "days": ["Sat"],
+      "from": "08:00",
+      "to": "16:00",
+      "day_pay_low": 50,
+      "day_pay_high": 50,
+      "worked_trust": 2,
+      "grace": 15,
+      "shift_meal": false,
+      "if": ["paid.dale_debt"],
+      "min_warmth": 50,
+      "min_trust": 30,
+      "not_yet": "Dale laughs before you have finished asking. Square up the 180 first, bud, he says, and then come and talk to him about wages.",
+      "no": "Dale says he would love to, chief, he really would, and then he talks about November for a while. It adds up to no.",
+      "yes": "Dale says Saturdays, eight o'clock, fifty dollars cash and bring your own lunch. He shakes your hand on it twice.",
+      "paid": "Dale counts {amount} out of the till in fives and ones and says he will see you Saturday.",
+      "taken_fact": "I took Tyler on for Saturdays, paid, from day {day}. Fifty dollars a day that I do not really have. He is worth more than that and we both know it.",
+      "refused_fact": "Tyler asked me for paid work on day {day} and I talked my way round to no. I could not look at him while I did it.",
+      "vouch": [
+        {
+          "local": "marcus", "min_trust": 50, "eases": 10,
+          "yes": "Marcus says he will shout it across Depot Road at two o'clock, kid. Dale has never once won an argument across that road.",
+          "no": "Marcus says he would, kid. Then he asks how things went at the last place, and lets that sit.",
+          "fact": "I told Dale to give Tyler his Saturdays for money. I said it across the road so he could not pretend he had not heard.",
+          "let_down_fact": "I put my word in with Dale for Tyler, and Tyler stopped turning up. Dale has not brought it up, which is how I know he minds."
+        },
+        {
+          "local": "rick", "min_trust": 55, "eases": 8,
+          "yes": "Rick says Dale is family, and family listens eventually. He writes DALE on the legal pad and underlines it.",
+          "no": "Rick says he does not recommend what he cannot vouch for. He says it to the grill.",
+          "fact": "I told Dale that Tyler is the best worker I have had in twenty years and he should pay him for Saturdays. Dale is my cousin. He heard me.",
+          "let_down_fact": "I told my own cousin to take Tyler on and Tyler did not show. That is twice I have been wrong about him."
+        }
+      ],
+      "on_taken": [
+        { "local": "cody", "fact": "Tyler works at Dale's on Saturdays now, for money this time. Saturday was the day that had him in it. He says he will bring me a spark plug." },
+        { "local": "marcus", "fact": "Tyler is on at Dale's on Saturdays for pay. I can see the bay from the yard gate. He reads the manual first, like his father never did." }
+      ],
+      "work": {
+        "warn_after": 1,
+        "fire_after": 2,
+        "back_above_trust": 35,
+        "warn_text": "missed you saturday bud. no big thing. next one tho ok",
+        "fired_text": "gonna leave it there chief. no hard feelings. really",
+        "fired": "The bay door at Dale's is all the way down on a Saturday morning. He has stopped expecting you.",
+        "quit": "You tell Dale you are done with Saturdays. He says sure, bud, sure, and starts in on a carburettor so that neither of you has to stand there.",
+        "back_yes": "Dale says eight o'clock Saturday, like nothing happened. He is working hard at it being like nothing happened.",
+        "back_no": "Dale says he has got a kid from Corbin Falls coming in Saturdays now. There is no kid from Corbin Falls.",
+        "fired_fact": "Tyler stopped coming on Saturdays. {count} of them with no call by day {day}. I let it go the way I let everything go, and I am sorrier about this one.",
+        "quit_fact": "Tyler told me on day {day} he was done with Saturdays. I talked about a carburettor until he left.",
+        "back_fact": "I gave Tyler his Saturdays back on day {day}. I did not make him ask twice."
+      }
+    },
+    {
+      "id": "salvage",
+      "lives": ["tyler"],
+      "title": "yard hand at Pruitt Salvage, cash by the day",
+      "place": "salvage_gate",
+      "boss": "gene",
+      "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+      "from": "09:00",
+      "to": "16:00",
+      "rota": false,
+      "day_pay_low": 28,
+      "day_pay_high": 60,
+      "worked_trust": 1,
+      "shift_meal": false,
+      "min_warmth": 40,
+      "min_trust": 28,
+      "no": "Gene looks at the scale, not at you. Steel is ninety a ton, he says, and he has one man already.",
+      "yes": "Gene says nine o'clock, if you want it. Bring gloves. He does not say what it pays, and you understand that this is the arrangement.",
+      "paid": "Gene takes a roll out of his shirt pocket and counts off {amount}. He does not say how he got there.",
+      "taken_fact": "Ray Brandt's boy is on the rows from day {day}, the days he turns up. Cash. I pay him what the day was worth to me.",
+      "refused_fact": "Ray Brandt's boy asked me for work on day {day}. I told him the price of steel. He understood.",
+      "vouch": [
+        {
+          "local": "wes", "min_trust": 35, "eases": 8,
+          "yes": "Wes thinks about it for longer than is comfortable. Then he says, 'I'll tell him you work.' From Wes that is a reference.",
+          "no": "Wes says he does not have many words with Gene, and he needs the ones he has.",
+          "fact": "I told Gene that Tyler works. It is the only thing I have ever asked him for, and there is not enough at the yard for two.",
+          "let_down_fact": "I spoke to Gene for Tyler and it went wrong. Gene has not said anything. He would not."
+        },
+        {
+          "local": "dale", "min_trust": 35, "eases": 6,
+          "yes": "Dale says Gene has owed him a favour for nine years of asking after the wrecker. Consider it done, bud.",
+          "no": "Dale says he would, chief, but he is not sure what his name is worth at the bottom of Depot Road this month.",
+          "fact": "I told Gene to put Tyler on the rows. I said he has better hands than either of us. Gene said 'Okay', which from Gene is a contract.",
+          "let_down_fact": "I sent Tyler down to Gene and it did not work out. Gene looked at Big Stan a long time and said nothing about it."
+        }
+      ],
+      "on_taken": [
+        { "local": "wes", "fact": "Tyler is on the rows with me now. There was not really enough work for one. I showed him where the gloves are and told him the dog is all noise." },
+        { "local": "deb", "trust": -1, "fact": "Tyler is pulling engines at Pruitt's for cash. He comes home smelling of brake fluid and does not say what Gene gave him for the day." }
+      ],
+      "work": {
+        "back_above_trust": 25,
+        "quit": "You tell Gene you will not be down again. He says 'Okay' and writes a weight on a ticket.",
+        "back_yes": "Gene says the gate is open at nine. It was never shut.",
+        "back_no": "Gene says he has not got the work. He says it to the crusher.",
+        "quit_fact": "Ray Brandt's boy said on day {day} he was done at the yard. He left the gloves on the hook, which is more than most.",
+        "back_fact": "Ray Brandt's boy came back to the rows on day {day}. I did not make anything of it."
+      }
+    },
+    {
+      "id": "freight",
+      "lives": ["tyler"],
+      "title": "agency picker on the night shift at Tri-County Freight",
+      "place": "breakroom",
+      "boss": "ken",
+      "days": ["Sun", "Mon", "Tue", "Wed", "Thu"],
+      "from": "22:00",
+      "to": "06:00",
+      "net_hourly": 9.25,
+      "worked_trust": 1,
+      "payday": "Fri",
+      "pay_time": "14:00",
+      "grace": 5,
+      "shift_meal": false,
+      "sleep_until": "15:00",
+      "no_sleep": "You have been awake since the last shift. {boss} looks at your hands and says not on his floor. Go home.",
+      "min_warmth": 48,
+      "min_trust": 42,
+      "no": "Ken says, 'Okay,' and then nothing for a moment. The agency sends him who it sends him, he says.",
+      "yes": "Ken says, 'Okay.' He cannot hire you. The agency in Corbin Falls can, and it sends him whoever he asks for by name. Ten to ten at the dispatch desk, his next night on. Steel toes if you have them.",
+      "taken_fact": "I asked the agency for Tyler Brandt by name on day {day}. He is on my floor at night now, on agency money, and somebody else is doing my eggs.",
+      "refused_fact": "Tyler asked me on day {day} whether there was anything on nights. I told him the agency decides. That is true, and it is not why I said it.",
+      "vouch": [
+        {
+          "local": "hana", "min_trust": 40, "eases": 12,
+          "yes": "Hana says, 'You want me to recommend my own competition.' She looks at you for a while. 'Fine. You catch mistakes.'",
+          "no": "Hana says, 'No. Thirty people want that floor. I am not adding one.'",
+          "fact": "I told Ken that Tyler would be good on the floor. It was true and it was against my interest, and I said it anyway.",
+          "let_down_fact": "I recommended Tyler to Ken and the agency took him off the sheet for not showing. Ken did not mention it at breakfast. I counted that."
+        },
+        {
+          "local": "marcus", "min_trust": 50, "eases": 10,
+          "yes": "Marcus says he sees Ken at the counter at dawn, him coming on as Ken goes off. He will say it over the eggs, kid.",
+          "no": "Marcus says Ken is a careful man, kid, and he would want to be sure of what he was telling him.",
+          "fact": "I told Ken at the counter that Tyler would not let him down on nights. Ken said 'Okay' the short way.",
+          "let_down_fact": "I told Ken that Tyler would not let him down, and then he did. Ken still nods at me at the counter. It is a shorter nod."
+        }
+      ],
+      "on_taken": [
+        { "local": "hana", "trust": -3, "fact": "Tyler is on the night floor now through the agency, same as me. Thirty-one people want the permanent job. He said hello as if nothing had changed." },
+        { "local": "cody", "warmth": -2, "fact": "Tyler works nights at the freight place now. He is asleep when I go to school and gone before I go to bed. I leave the notebook open on the table so he can see which trains." },
+        { "local": "elena", "warmth": -1, "fact": "Tyler is on nights at Tri-County. He is asleep while the library is open. I noticed the first afternoon he did not come in, which I had not expected to." },
+        { "local": "deb", "fact": "Tyler took agency nights at Tri-County. We are both on nights now, and Cody is asleep in a flat with nobody else in it. The money is real, at least." }
+      ],
+      "work": {
+        "warn_after": 1,
+        "fire_after": 2,
+        "back_above_trust": 45,
+        "warn_text": "You were not on the floor last night. The agency counts these. I would rather it did not have to.",
+        "fired_text": "The agency has taken you off my sheet. I am sorry. It was not my decision and I did not argue it as hard as I should have.",
+        "fired": "There is a voicemail from the agency in Corbin Falls. Your assignment at Tri-County Freight has ended. It thanks you for your flexibility.",
+        "quit": "You tell Ken you are not coming back. He says, 'Okay.' Then he says the eggs have not been right since you left the Lamplight, and he signs the sheet.",
+        "back_yes": "Ken says, 'Okay.' He will ask the agency for you again, once. He says the word once clearly, the way he reads out a bay number.",
+        "back_no": "Ken says the agency does not send the same name twice. He looks as if he has checked.",
+        "fired_fact": "The agency took Tyler off my sheet on day {day}. {count} nights with no call. I asked for him by name and that is on a form somewhere.",
+        "quit_fact": "Tyler told me on day {day} he was done with nights. I did not ask why. Nobody should have to explain not wanting nights.",
+        "back_fact": "I asked the agency for Tyler a second time on day {day}. There will not be a third form."
+      }
+    }
+  ],
+
+  "lives": {
+    "tyler": {
+      "warn_text": "thats two with no call. a third and i put the card in the window. dont make me",
+      "fired_text": "your last cheque is in the drawer friday. im sorry kid",
+      "fired": "There is a card in the Lamplight's window in Rick's capitals: HELP WANTED, FRYER, MORNINGS. Your name is crossed off the rota in the same pen.",
+      "quit": "You hang the apron on its hook and tell Rick you are done. He nods at the grill for a while. He says the door is not locked.",
+      "back_yes": "Rick takes the card out of the window without looking at you. Six tomorrow. He says there is no third time, and you believe him.",
+      "back_no": "Rick wipes down a counter that is already clean. He says he cannot run a kitchen on maybe.",
+      "fired_fact": "I took Tyler off the rota on day {day}. {count} mornings with no call. I have known him since he was in a high chair at my counter and I still had to.",
+      "quit_fact": "Tyler hung up his apron on day {day} and said he was done. He did not say what he is going to do instead.",
+      "back_fact": "I gave Tyler the fryer back on day {day}. I told him there is no third time. I hope I do not have to mean it.",
+      "on_fired": [
+        { "local": "deb", "trust": -5, "mood": "distracted", "fact": "Tyler lost the job at the Lamplight. Rick told me himself, at the counter, and would not let me pay for the coffee." },
+        { "local": "jo", "fact": "Rick let Tyler go. He did the fryer himself all morning and did not say one word to anybody." }
+      ],
+      "on_quit": [
+        { "local": "deb", "trust": -3, "mood": "distracted", "fact": "Tyler walked out of the Lamplight job. He says he has a plan. I did not ask what it is, because I do not think there is one." }
+      ],
+      "on_back": [
+        { "local": "deb", "trust": 3, "fact": "Rick took Tyler back at the Lamplight. I do not know what was said and I am not going to ask." }
+      ]
+    }
+  }
+}

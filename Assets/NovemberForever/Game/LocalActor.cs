@@ -117,6 +117,7 @@ namespace NovemberForever.Game
                 if (NavMesh.SamplePosition(spot, out home, 0.6f, NavMesh.AllAreas)) return home.position;
                 return spot;
             }
+            if (game.OwnSpot(where.Place, Id, out spot)) return spot;
             if (!game.StandSpot(where.Place, out spot))
             {
                 // The town has nowhere for this. They go home and out of sight, or stay put: never off to the middle of the map.
@@ -188,6 +189,11 @@ namespace NovemberForever.Game
                 Vector3 stopAt = player.position + (apart > 0.01f ? fromPlayer / apart : player.forward) * StopShort;
                 if (apart > StopShort + 0.25f) MoveToward(stopAt, WalkSpeed * 1.2f * MoodPace, dt);
                 else Face(player.position - transform.position, dt);
+            }
+            else if (game.Session.Residents.IsAway(Id))
+            {
+                // In a hospital bed, in the lockup, or dead: not in town. Gone from sight at once, wherever they were standing.
+                SetVisible(false);
             }
             else
             {

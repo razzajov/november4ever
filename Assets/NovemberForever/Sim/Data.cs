@@ -270,6 +270,14 @@ namespace NovemberForever.Sim
         public List<LocalState> Locals = new List<LocalState>();
         /// <summary>The locals' lives with each other. Missing in a save from before that existed.</summary>
         public TownLifeState Town;
+        /// <summary>Stark events and what has followed from them. Missing in a save from before they existed.</summary>
+        public StarkState Stark;
+        /// <summary>Leaving, housing, the body and the ending. Missing in a save from before they existed.</summary>
+        public LeavingState Leaving;
+        public HousingState Housing;
+        public BodyState Body;
+        public WorkState Work;
+        public EndingState Ending;
     }
 
     public static class Tags

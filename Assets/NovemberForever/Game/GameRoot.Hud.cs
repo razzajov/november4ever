@@ -182,6 +182,8 @@ namespace NovemberForever.Game
                 else if (NearHome()) hint = "E   Go up to your room and sleep";
                 else if (NearWaitSpot() != null) hint = "E   Wait here a while";
                 if (hint != null) Outlined(new Rect(0, H - 170f, W, 40f), hint, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 24 }, Color.white);
+                string work = ListOpen || PhoneOpen ? null : WorkHint();
+                if (work != null) Outlined(new Rect(0, H - 212f, W, 40f), work, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 24 }, SubtitleYellow);
             }
             else if (Partner != null && !Typing && !Waiting)
             {
