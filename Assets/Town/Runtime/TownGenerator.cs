@@ -560,7 +560,7 @@ namespace NovemberForever.Town
                     float sw = Mathf.Min(p.Frontage - 2f, p.Sign.Length * 0.6f + 2f);
                     Sign(shellGo.transform, new SignLabel { Text = p.Sign, Position = new Vector3(0, height - 1.6f, 0.02f), Height = 0.7f, MaxWidth = sw, Color = new Color(0.88f, 0.86f, 0.78f) });
                 }
-                plan.Width = rw; plan.Depth = rd; plan.Height = rh; plan.Style = "shop"; plan.Sign = null; plan.Feature = null;
+                plan.Width = rw; plan.Depth = rd; plan.Height = rh; plan.Style = "shop"; plan.Sign = null; plan.Feature = null; plan.Plain = true;
                 plan.Doors[0] = doorLocal - rc;
                 for (int k = plan.Doors.Count - 1; k >= 1; k--) { plan.Doors.RemoveAt(k); plan.DoorAnchors.RemoveAt(k); }
                 u += rc * flip * axis;
