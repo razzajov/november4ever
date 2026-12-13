@@ -88,6 +88,7 @@ namespace NovemberForever.Town
             TownPalette.Define("retaining_stone", "ashlar", 1.6f, 0.55f, 0.53f, 0.50f);
             TownPalette.Define("retaining_block", "block", 1.6f, 0.52f, 0.52f, 0.50f);
             TownPalette.Define("retaining_concrete", "slab", 2f, 0.56f, 0.55f, 0.52f);
+            WildPalette();
             TownPalette.Define("tarp_blue", "plain", 2f, 0.27f, 0.37f, 0.52f);
             TownPalette.Define("tarp_brown", "plain", 2f, 0.38f, 0.33f, 0.26f);
             TownPalette.Define("evergreen", "grass", 2f, 0.19f, 0.25f, 0.21f);
@@ -576,9 +577,37 @@ namespace NovemberForever.Town
             var dice = LotDice(x0, z0, 31);
             int n = Mathf.Clamp(Mathf.RoundToInt((x1 - x0) * (z1 - z0) / (lot.Vacant ? 1.2f : 3.5f)), 10, 320);
             var mb = Chunk(_propChunks, new Vector3((x0 + x1) * 0.5f, _curb, (z0 + z1) * 0.5f));
+            // Wild growth comes in clumps: thick along the lot lines and round what stands in the yard, a few patches
+            // out in the open, and the middle left as rough grass. Each clump has its own height.
+            n = Mathf.RoundToInt(n * 0.75f);
+            var clumps = new List<Vector3>();                // x, z, radius
+            int nc = Mathf.Max(2, n / 9);
+            for (int k = 0; k < nc; k++)
+            {
+                float roll = LotF(dice, 0f, 1f);
+                Vector2 c;
+                if (roll < 0.6f)
+                {
+                    int e = (int)LotF(dice, 0f, lot.Outline.Count - 0.001f);
+                    var pa = lot.Outline[e]; var pb = lot.Outline[(e + 1) % lot.Outline.Count];
+                    c = Vector2.Lerp(new Vector2(pa[0], pa[1]), new Vector2(pb[0], pb[1]), LotF(dice, 0.05f, 0.95f));
+                    var mid = new Vector2((x0 + x1) * 0.5f, (z0 + z1) * 0.5f);
+                    c += (mid - c).normalized * LotF(dice, 0.8f, 1.8f);
+                }
+                else if (roll < 0.8f && lot.Items.Count > 0)
+                {
+                    var it = lot.Items[(int)LotF(dice, 0f, lot.Items.Count - 0.001f)];
+                    c = new Vector2(it.X, it.Z) + new Vector2(LotF(dice, -1.5f, 1.5f), LotF(dice, -1.5f, 1.5f));
+                }
+                else c = new Vector2(LotF(dice, x0, x1), LotF(dice, z0, z1));
+                clumps.Add(new Vector3(c.x, c.y, LotF(dice, 0.8f, 2.6f)));
+            }
             for (int i = 0; i < n; i++)
             {
-                float x = LotF(dice, x0, x1), z = LotF(dice, z0, z1);
+                var cl = clumps[i % clumps.Count];
+                float ang = LotF(dice, 0f, 6.283f), dist = cl.z * Mathf.Sqrt(LotF(dice, 0f, 1f));
+                float x = cl.x + Mathf.Cos(ang) * dist, z = cl.y + Mathf.Sin(ang) * dist;
+                float clumpScale = 0.7f + ((i % clumps.Count) * 0.37f % 0.6f);
                 if (!InOutline(lot.Outline, x, z) || !InOutline(lot.Outline, x + 0.6f, z) || !InOutline(lot.Outline, x - 0.6f, z) || !InOutline(lot.Outline, x, z + 0.6f) || !InOutline(lot.Outline, x, z - 0.6f)) continue;
                 bool clear = true;
                 foreach (var b in lot.Buildings)
@@ -593,7 +622,7 @@ namespace NovemberForever.Town
                 float top;
                 float y = _terraceTop.TryGetValue(lot, out top) && InTris(lot.Terrace.Tris, x, z) ? top : _curb - 0.03f + TownTerrain.Height(new Vector3(x, 0, z));
                 var c = new Vector3(x, y - 0.03f, z);
-                float tall = LotF(dice, 0.35f, 0.85f), rad = LotF(dice, 0.18f, 0.4f);
+                float tall = LotF(dice, 0.35f, 0.85f) * clumpScale, rad = LotF(dice, 0.18f, 0.4f) * Mathf.Sqrt(clumpScale);
                 // Three blades of card crossed, each a fan of grass narrowing to its tips and bent over by the wind.
                 string gm = LotF(dice, 0f, 1f) < 0.6f ? "tall_grass" : "straw";
                 float turn = LotF(dice, 0f, Mathf.PI), bend = LotF(dice, -0.12f, 0.12f);
@@ -689,6 +718,7 @@ namespace NovemberForever.Town
             var pos = new Vector3(t.X, _curb - 0.03f, t.Z);
             pos.y += TownTerrain.Height(pos);
             var r = LotDice(t.X, t.Z, 9);
+            if (t.Woods) { WoodsTree(t, pos, r); return; }
             var mb = Chunk(_propChunks, pos);
             // Nothing grows quite plumb: a degree or few off, more where the data says it leans over an alley.
             float lean = t.Lean > 0f ? t.Lean : LotF(LotDice(t.X, t.Z, 21), 0f, 5f), toward = t.Lean > 0f ? t.LeanTo : LotF(LotDice(t.X, t.Z, 22), 0f, 360f);

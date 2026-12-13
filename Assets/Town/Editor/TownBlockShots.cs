@@ -75,7 +75,8 @@ namespace NovemberForever.Town.Editor
                 // The heights are above the ground under the camera: north of the town the hills stand higher than 34 m.
                 Shot(cam, new Vector3(mid.x - reach, 46f, mid.y - reach), centre, outDir, "town_air_from_south_west", true, report);
                 Shot(cam, new Vector3(mid.x + reach, 40f, mid.y - reach), centre, outDir, "town_air_from_south_east", true, report);
-                Shot(cam, new Vector3(mid.x, 34f, maxZ + reach * 0.4f), centre, outDir, "town_air_from_north", true, report);
+                // From the north the camera stands over the woods that now climb behind Ridge: high enough to see over them.
+                Shot(cam, new Vector3(mid.x, 70f, maxZ + reach * 0.4f), centre, outDir, "town_air_from_north", true, report);
                 RenderSettings.fog = fog;
                 cam.farClipPlane = 1500f;
 
@@ -202,6 +203,14 @@ namespace NovemberForever.Town.Editor
             ("outer_ridge_church", "Ridge Avenue at the church", new Vector3(-96f, Eye, 269.5f), new Vector3(-105f, 4f, 281f)),
             // Under the Route 9 overpass where it crosses Depot Road (the overpass anchor), looking north-west along the road.
             ("outer_under_overpass", "under the Route 9 overpass on Depot Road", new Vector3(-221.8f, Eye, 176.5f), new Vector3(-232f, 6f, 230f)),
+            // The south ends of Garrow, Court and Pell, each looking down the street at what closes it: the tannery stack,
+            // the waterworks, the salt shed.
+            ("outer_garrow_south", "Garrow Street's south end, looking at the tannery ruin", new Vector3(-109f, Eye, -300f), new Vector3(-104f, 9f, -372f)),
+            ("outer_court_south", "Court Street's south end, looking at the waterworks", new Vector3(-3.5f, Eye, -305f), new Vector3(2f, 2.5f, -360f)),
+            ("outer_pell_south", "Pell Street's south end, looking at the salt shed", new Vector3(98.5f, Eye, -318f), new Vector3(110f, 3.5f, -392f)),
+            // The substation from the mill side, and the fields east of Lowell.
+            ("outer_substation", "the substation by the papermill", new Vector3(-308f, Eye, -112f), new Vector3(-332f, 3f, -131f)),
+            ("outer_east_fields", "the fields east of Lowell Street", new Vector3(242f, Eye, -150f), new Vector3(330f, 1f, -175f)),
         };
 
         /// <summary>Blocks whose camera is set by hand, not by the rule.</summary>
@@ -209,6 +218,12 @@ namespace NovemberForever.Town.Editor
         {
             // On Furnace Street, looking north into the schoolyard.
             { "flats_w2", (new Vector3(-52f, Eye, -328f), new Vector3(-52f, 1.6f, -290f), "street furnace (fixed camera)") },
+            // The rail blocks from Depot Road's west sidewalk, looking south-west down the road, the rail-side yards and the mainline beyond on the right:
+            // from Garrow they read as the East.
+            // rail_1 from Mill Street west, just short of the level crossing, looking south down the mainline past the block's back.
+            { "rail_1", (new Vector3(-251f, Eye, -5f), new Vector3(-268f, 1.2f, -90f), "street mill_west by the crossing (fixed camera)") },
+            { "rail_2", (new Vector3(-229f, Eye, -140f), new Vector3(-268f, 2f, -215f), "street depot (fixed camera)") },
+            { "rail_3", (new Vector3(-257f, Eye, -248f), new Vector3(-300f, 2f, -300f), "street depot (fixed camera)") },
         };
 
         /// <summary>

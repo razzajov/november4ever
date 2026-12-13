@@ -93,6 +93,7 @@ namespace NovemberForever.Town
             {
                 if (g.Tris == null) continue;
                 var chunks = g.Walk ? walk : rest;
+                string gmat = FieldMat(g);
                 for (int i = 0; i + 5 < g.Tris.Length; i += 6)
                 {
                     var a = new Vector3(g.Tris[i], g.Y, g.Tris[i + 1]);
@@ -100,7 +101,7 @@ namespace NovemberForever.Town
                     var c = new Vector3(g.Tris[i + 4], g.Y, g.Tris[i + 5]);
                     var mb = Chunk(chunks, (a + b + c) / 3f);
                     mb.Ground = true;
-                    mb.TriFacing(g.Mat, a, b, c, Vector3.up);
+                    mb.TriFacing(gmat, a, b, c, Vector3.up);
                 }
             }
             foreach (var w in st.Walls)
@@ -232,6 +233,8 @@ namespace NovemberForever.Town
                 OBox(_sceneryMb, "concrete", a, d, n, -0.5f, L + 0.5f, -h, h, 7f, 8f);
                 OBox(_sceneryMb, "concrete", a, d, n, -0.5f, L + 0.5f, -h, -h + 0.3f, 8f, 8.9f);
                 OBox(_sceneryMb, "concrete", a, d, n, -0.5f, L + 0.5f, h - 0.3f, h, 8f, 8.9f);
+                GuardRail(a, d, n, L, h);
+                OverpassCrossings(a, d, n, L, h, tracks);
                 for (float u = 10f; u < L - 2f; u += 28f)
                 {
                     var c = a + d * u;

@@ -74,6 +74,7 @@ namespace NovemberForever.Town
         readonly Dictionary<long, MeshBuilder> _facadeChunks = new Dictionary<long, MeshBuilder>();
         readonly Dictionary<long, MeshBuilder> _propChunks = new Dictionary<long, MeshBuilder>();
         readonly Dictionary<long, MeshBuilder> _paintChunks = new Dictionary<long, MeshBuilder>();
+        readonly Dictionary<long, MeshBuilder> _woodsChunks = new Dictionary<long, MeshBuilder>();
         readonly Dictionary<string, Bounds> _propBounds = new Dictionary<string, Bounds>();
         readonly Dictionary<Color, Material> _signMats = new Dictionary<Color, Material>();
         /// <summary>How long the last NavMesh bake took, for the verify report.</summary>
@@ -150,6 +151,7 @@ namespace NovemberForever.Town
             _lots.ToObject("Fences", lots, _pal, true);
             Flush(_facadeChunks, "Facades", _facades);
             Flush(_propChunks, "Props", _props);
+            Flush(_woodsChunks, "Woods", _props);
             foreach (var mb in _paintChunks.Values) mb.Ground = true;
             Flush(_paintChunks, "Paint", ground);
 
@@ -683,6 +685,7 @@ namespace NovemberForever.Town
             }
             go.transform.localPosition = pos;
             go.transform.localRotation = rot;
+            if (named && !plan.Enterable && plan.Feature == "steeple" && plan.Style == "civic") ChurchDress(go.transform, plan);
             if (plan.Enterable)
             {
                 // A link through each door, from the sidewalk to the floor inside. A 1.4 m door less the agent's 0.5 m

@@ -14,7 +14,7 @@ namespace NovemberForever.Town
         void Pockets()
         {
             if (_l.Pockets.Count == 0) return;
-            if (_measure) { foreach (var q in _l.Pockets) if (q.Kind == "care_home") TownTerrain.AddPad(new Rect(q.X - 80f, q.Z - 20f, 160f, 80f), 0f); return; }
+            if (_measure) { foreach (var q in _l.Pockets) { if (q.Kind == "care_home") TownTerrain.AddPad(new Rect(q.X - 80f, q.Z - 20f, 160f, 80f), 0f); else if (q.Kind == "bus_room") TownTerrain.AddPad(new Rect(q.X - 10f, q.Z - 6f, 20f, 12f), 0f); } return; }
             var walk = Container("Pockets", false);
             var solid = Container("PocketScenery", true);
             foreach (var p in _l.Pockets)

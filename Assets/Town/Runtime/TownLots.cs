@@ -230,5 +230,7 @@ namespace NovemberForever.Town
         public string Size;
         /// <summary>Degrees off plumb, and the heading it leans toward (0 is north). Zero lets the game pick a little.</summary>
         public float Lean, LeanTo;
+        /// <summary>A tree of the woods round the town, not of a yard: drawn cheap, and solid only in the first row.</summary>
+        public bool Woods;
     }
 }

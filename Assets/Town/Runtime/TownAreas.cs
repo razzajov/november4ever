@@ -85,7 +85,9 @@ namespace NovemberForever.Town
                     case "tracks": Track(r.center.x - 3.5f, r.yMin, r.yMax); Track(r.center.x + 3.5f, r.yMin, r.yMax); break;
                     case "industrial": Mill(r); break;
                     case "overpass": Overpass(r); break;
-                    case "landmark": WaterTower(r); break;
+                    case "landmark": Landmark(a, r); break;
+                    case "ruin": Ruin(a, r); break;
+                    case "field": case "meadow": FieldTrack(a, r); break;
                     case "lot": BackLot(a, r); break;
                     case "car_park": CarPark(a, r); break;
                     case "apron": Anchor(a.Anchor, new Vector3(r.center.x, _curb, r.center.y), Quaternion.Euler(0, 90f, 0)); break;

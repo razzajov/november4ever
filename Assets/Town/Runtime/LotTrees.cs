@@ -67,6 +67,79 @@ namespace NovemberForever.Town
             return size == "scrub" || size == "hedge" ? 0f : h.Trunk;
         }
 
+        /// <summary>
+        /// A tree of the woods, cheap: seen across a field or from the air, never up close. A tapered trunk, two or three
+        /// limbs, and a crown of fine twigs drawn as one low-sided haze; oaks and beeches keep their brown leaves into
+        /// November, the rest are grey. Conifers are a trunk and two tiers. About 50 to 80 triangles. Returns the trunk's
+        /// thickness at the ground.
+        /// </summary>
+        public static float BuildWoods(MeshBuilder mb, string kind, string size, System.Random r)
+        {
+            kind = kind ?? "maple"; size = size ?? "medium";
+            float tall = size == "big" || size == "wood" ? F(r, 14f, 21f) : size == "medium" ? F(r, 8f, 13f) : F(r, 2.5f, 5f);
+            if (kind == "bramble" || kind == "fireweed_clump" || size == "scrub")
+            {
+                // A low thicket: one squat haze.
+                float w = F(r, 0.8f, 1.6f);
+                mb.Prism(kind == "sumac" ? "twigs_red" : "twigs", new Vector3(0, 0.05f, 0), w, F(r, 0.8f, 1.6f), 5, w * 0.45f);
+                return 0f;
+            }
+            if (kind == "spruce" || kind == "hemlock" || kind == "pine" || kind == "cedar")
+            {
+                float trunk = tall * 0.03f;
+                mb.Prism("bark", Vector3.zero, trunk, tall * 0.9f, 4, trunk * 0.3f);
+                float skirt = tall * F(r, 0.2f, 0.26f);
+                mb.Prism("evergreen", new Vector3(0, tall * 0.15f, 0), skirt, tall * 0.5f, 6, skirt * 0.35f);
+                mb.Prism("evergreen", new Vector3(0, tall * 0.5f, 0), skirt * 0.7f, tall * 0.5f, 6, 0.05f);
+                return trunk * 2f;
+            }
+            float thick = tall * F(r, 0.022f, 0.032f);
+            float fork = tall * F(r, 0.3f, 0.42f);
+            var lean = new Vector3(F(r, -1f, 1f), 0, F(r, -1f, 1f)) * tall * 0.03f;
+            var top = Vector3.up * fork + lean;
+            mb.Prism("bark", Vector3.zero, thick * 0.5f, fork, 4, thick * 0.32f);
+            int limbs = size == "small" ? 2 : 3;
+            float turn = F(r, 0f, 6.28f), spread = kind == "birch" || kind == "poplar" ? 0.16f : 0.26f;
+            for (int i = 0; i < limbs; i++)
+            {
+                float a = turn + i * 6.28f / limbs + F(r, -0.5f, 0.5f);
+                var tip = top + new Vector3(Mathf.Cos(a) * tall * spread, tall * F(r, 0.3f, 0.45f), Mathf.Sin(a) * tall * spread);
+                Stick(mb, "bark", top, tip, thick * 0.45f);
+            }
+            if (size == "small") return thick;
+            // The crown: twigs too fine to draw, seen as a haze in two or three loose lumps, so it reads as a crown and
+            // not as one solid shape. Oaks and beeches hold their brown leaves into November.
+            bool brown = (kind == "oak" || kind == "beech") && r.NextDouble() < 0.6;
+            string mat = brown ? "leaves_held" : "twigs";
+            float rad = tall * (kind == "birch" || kind == "poplar" ? F(r, 0.12f, 0.16f) : F(r, 0.16f, 0.22f));
+            int lumps = 2 + (r.NextDouble() < 0.5 ? 1 : 0);
+            for (int i = 0; i < lumps; i++)
+            {
+                float a = turn + i * 6.28f / lumps + F(r, -0.6f, 0.6f);
+                var c = top + lean + new Vector3(Mathf.Cos(a) * rad * 0.8f, (tall - fork) * F(r, 0.35f, 0.6f), Mathf.Sin(a) * rad * 0.8f);
+                float lr = rad * F(r, 0.75f, 1.05f), lh = lr * F(r, 0.7f, 1.0f);
+                mb.Prism(mat, c - Vector3.up * lh, lr * 0.35f, lh, 5, lr);
+                mb.Prism(mat, c, lr, lh * 1.1f, 5, lr * 0.3f);
+            }
+            return thick;
+        }
+
+        /// <summary>A three-sided limb with no ends: six triangles.</summary>
+        static void Stick(MeshBuilder mb, string mat, Vector3 a, Vector3 b, float thick)
+        {
+            var dir = (b - a).normalized;
+            var side = Vector3.Cross(Mathf.Abs(dir.y) > 0.9f ? Vector3.right : Vector3.up, dir).normalized;
+            var up = Vector3.Cross(dir, side);
+            float r0 = thick * 0.5f, r1 = thick * 0.15f;
+            var o = new Vector3[3];
+            for (int i = 0; i < 3; i++) { float t = i * 2.094f; o[i] = side * Mathf.Cos(t) + up * Mathf.Sin(t); }
+            for (int i = 0; i < 3; i++)
+            {
+                var p = o[i]; var q = o[(i + 1) % 3];
+                mb.QuadFacing(mat, a + p * r0, a + q * r0, b + q * r1, b + p * r1, (p + q).normalized);
+            }
+        }
+
         static void Branch(MeshBuilder mb, System.Random r, Habit h, string bark, Vector3 from, Vector3 dir, float length, float thick, int depth)
         {
             // A long limb is never straight: one kink on the way.
