@@ -210,7 +210,7 @@ namespace NovemberForever.EditorTools
                                     bFrom = bt.TransformPoint(new Vector3(side * 0.4f, 1.6f, depth));
                                     var inside = Physics.OverlapSphere(bFrom, 0.12f);
                                     if (inside.Length > 0) { why = "inside " + inside[0].name + " at " + depth.ToString("0.00"); continue; }
-                                    if (Physics.Raycast(bFrom, (bAt - bFrom).normalized, out var bHit, 1.0f)) { why = bHit.collider.name + " " + bHit.distance.ToString("0.00") + " m from the lens at " + depth.ToString("0.00"); continue; }
+                                    if (Physics.Raycast(bFrom, (bAt - bFrom).normalized, out var bHit, 1.8f)) { why = bHit.collider.name + " " + bHit.distance.ToString("0.00") + " m from the lens at " + depth.ToString("0.00"); continue; }
                                     why = null;
                                     break;
                                 }
@@ -234,8 +234,16 @@ namespace NovemberForever.EditorTools
                         if (door != null)
                         {
                             var into = IntoBuilding(door);
-                            cam.transform.position = door.position - into * 7f + Vector3.up * 1.7f + Vector3.Cross(Vector3.up, into) * 2.5f;
-                            cam.transform.LookAt(door.position + into * 1.5f + Vector3.up * 1.2f);
+                            // Back across the street, then nearer if that spot is inside something (a bus, a shelter).
+                            var fAt = door.position + into * 1.5f + Vector3.up * 1.2f;
+                            var fFrom = door.position - into * 7f + Vector3.up * 1.7f + Vector3.Cross(Vector3.up, into) * 2.5f;
+                            foreach (float back in new[] { 7f, 5.5f, 4f, 3f })
+                            {
+                                fFrom = door.position - into * back + Vector3.up * 1.7f + Vector3.Cross(Vector3.up, into) * (back * 0.36f);
+                                if (Physics.OverlapSphere(fFrom, 0.3f).Length == 0 && !Physics.Linecast(fFrom, fAt - into * 1.4f)) break;
+                            }
+                            cam.transform.position = fFrom;
+                            cam.transform.LookAt(fAt);
                             dayNight.ApplyAt(minute);
                             Capture(cam, 1280, 720, Path.Combine(outDir, stamp + "_" + id + "_front.png"));
                         }

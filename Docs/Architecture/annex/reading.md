@@ -20,7 +20,7 @@ All rooms are on the ground floor. The ceiling is 3.1 m, of acoustic tile throug
 
 | Room | Size (inside) | Notes |
 | --- | --- | --- |
-| Vestibule | 4.2 m x 1.9 m | Inner screen of aluminium and glass, with a pair of doors |
+| Vestibule | 4.2 m x 1.2 m | Inner screen of aluminium and glass, with a pair of doors hooked back in office hours |
 | Hall | 4.2 m wide, front to back (11.5 m) | Asphalt tile |
 | Clerk's office | 6.6 m x 8.3 m, behind the counter | Carpet tiles over asphalt tile |
 | Records vault | 2.8 m x 2.9 m | Concrete walls 0.3 m thick |
@@ -58,13 +58,14 @@ Anchors:
 - `annex_deputy`: Alicia at her desk under the back window;
 - `annex_clinic`: May at her desk;
 - `annex_clinic_patient`: by the couch;
-- `annex_board`: the back of the board room, where the public sits.
+- `annex_board`: the back of the board room, where the public sits;
+- `annex_vault`: at the vault door, where a deed is pulled.
 
 The game still sends everyone at the Annex to `annex`. The others are there for when it can tell them apart.
 
 ## Built in
 
-1. The walnut counter: kick plinth, brass edge, and the security glass on it, with a paper slot along the bottom and a speaking grille at each window.
+1. The walnut counter: kick plinth, brass edge, and the security glass on it (a see-through pane, `glass_pane`), with a paper slot along the bottom and a speaking grille at each window.
 2. The vestibule's aluminium and glass screen, with a transom.
 3. The records vault: concrete walls, a steel door with its wheel and handle, and steel shelving with the deed books.
 4. The deputy's partition, glazed above the dado, and her gun locker.

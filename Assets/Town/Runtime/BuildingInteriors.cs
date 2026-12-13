@@ -39,7 +39,7 @@ namespace NovemberForever.Town
                 Mb.Box(mat, new Vector3(Mathf.Min(a, b), y0, z0), new Vector3(Mathf.Max(a, b), y1, z1));
             }
             /// <summary>A door hung in an opening in an inside wall: yaw 0 for a wall running along x, 90 for one along z.</summary>
-            public void HangDoor(float x, float z, float yaw, float width, float height, string mat = "door_flat") { DoorLeaf(Mb, new Vector3(X(x), 0, z), Yaw(yaw), width, height, mat); }
+            public void HangDoor(float x, float z, float yaw, float width, float height, string mat = "door_flat", bool propped = false) { DoorLeaf(Mb, new Vector3(X(x), 0, z), Yaw(yaw), width, height, mat, null, propped); }
             /// <summary>A light fitting for the lighting to light from: see LocalLight for the kinds. y is the bulb's height.</summary>
             public void Light(string kind, float x, float y, float z, float yaw = 0) { Fixture(Mb, kind, new Vector3(X(x), y, z), Yaw(yaw)); }
             public void PanelFront(string mat, float x0, float x1, float y0, float y1, float z, float u = 1f, float v = 1f)
@@ -882,7 +882,7 @@ namespace NovemberForever.Town
             r.OwnLights = true;
             var plan = AnnexPlan(p);
             float hc = r.X(r.Door), hx0 = hc - 2.1f, hx1 = hc + 2.1f;     // the hall, on the street door's line
-            float zV = r.Z1 - 1.9f;                                        // the vestibule's inner screen
+            float zV = r.Z1 - 1.2f;                                        // the vestibule's inner screen
             float zB = r.Z0 + 3.2f, zG1 = zB + 1.5f, zC1 = zV - 0.4f;      // west: back rooms, the counter's gate, the counter
             float zCl = r.Z0 + 3.8f, zBr = zCl + 2.1f, xCl1 = plan.w;      // east: clinic and stair, the corridor, the board room
             float xVault = r.X0 + 2.8f, xDep0 = plan.x;
@@ -892,19 +892,18 @@ namespace NovemberForever.Town
             r.QuadFacing("lino", new Vector3(hx0, 0.006f, r.Z0), new Vector3(hx0, 0.006f, r.Z1), new Vector3(hx1, 0.006f, r.Z1), new Vector3(hx1, 0.006f, r.Z0), Vector3.up);
             r.QuadFacing("lino", new Vector3(hx1, 0.006f, zCl), new Vector3(hx1, 0.006f, zBr), new Vector3(r.X1, 0.006f, zBr), new Vector3(r.X1, 0.006f, zCl), Vector3.up);
             r.QuadFacing("carpet_brown", new Vector3(hc - 1.3f, 0.009f, zV + 0.2f), new Vector3(hc - 1.3f, 0.009f, r.Z1 - 0.1f), new Vector3(hc + 1.3f, 0.009f, r.Z1 - 0.1f), new Vector3(hc + 1.3f, 0.009f, zV + 0.2f), Vector3.up);
-            r.QuadFacing("wear_base", new Vector3(hc - 0.8f, 0.008f, r.Z0 + 0.1f), new Vector3(hc - 0.8f, 0.008f, zV), new Vector3(hc + 0.8f, 0.008f, zV), new Vector3(hc + 0.8f, 0.008f, r.Z0 + 0.1f), Vector3.up);
             // The vestibule's inner screen: aluminium and glass across the hall, a pair of doors in the middle.
             float vd0 = hc - 0.85f, vd1 = hc + 0.85f;
             foreach (var seg in new[] { new Vector2(hx0, vd0), new Vector2(vd1, hx1) })
             {
                 r.Box("metal", seg.x, 0, zV - 0.04f, seg.y, 0.3f, zV + 0.04f);
-                r.Box("glass_screen", seg.x, 0.3f, zV - 0.01f, seg.y, 2.2f, zV + 0.01f);
+                r.Box("glass_pane", seg.x, 0.3f, zV - 0.01f, seg.y, 2.2f, zV + 0.01f);
                 for (float x = seg.x; x <= seg.y + 0.01f; x += (seg.y - seg.x) * 0.5f) r.Box("metal", x - 0.03f, 0.3f, zV - 0.04f, x + 0.03f, 2.2f, zV + 0.04f);
             }
             r.Box("metal", hx0, 2.2f, zV - 0.04f, hx1, 2.28f, zV + 0.04f);
-            r.Box("glass_screen", hx0, 2.28f, zV - 0.01f, hx1, 2.6f, zV + 0.01f);
+            r.Box("glass_pane", hx0, 2.28f, zV - 0.01f, hx1, 2.6f, zV + 0.01f);
             r.Box("partition", hx0, 2.6f, zV - T, hx1, r.Ceil, zV + T);
-            r.HangDoor(hc, zV, 0, vd1 - vd0, 2.2f, "door_shop");
+            r.HangDoor(hc, zV, 0, vd1 - vd0, 2.2f, "door_shop", true);      // hooked back in office hours
             // The drinking fountain let into the office wall near the back, stainless, at the height of 1962.
             float fz = r.Z0 + 1.6f;
             r.Box("partition", hx0 + T, 0, fz - 0.45f, hx0 + 0.16f, r.Ceil, fz - 0.4f);
@@ -943,7 +942,7 @@ namespace NovemberForever.Town
                 float z = zG1 + i * pw;
                 r.Box("metal", gx - 0.03f, 1.05f, z - 0.03f, gx + 0.03f, 2.16f, z + 0.03f);
             }
-            r.Box("glass_screen", gx - 0.01f, 1.15f, zG1, gx + 0.01f, 2.16f, zC1);
+            r.Box("glass_pane", gx - 0.01f, 1.15f, zG1, gx + 0.01f, 2.16f, zC1);
             for (int i = 0; i < places; i++)
             {
                 float z = zG1 + (i + 0.5f) * pw;
@@ -996,7 +995,7 @@ namespace NovemberForever.Town
             r.Box("partition", xDep0 - 0.3f, 2.2f, zB - T, hx0, r.Ceil, zB + T);
             foreach (var seg in new[] { new Vector2(xDep0, dd0), new Vector2(dd1, hx0 - T) })
             {
-                r.Box("glass_screen", seg.x, 1.0f, zB - 0.01f, seg.y, 2.2f, zB + 0.01f);
+                r.Box("glass_pane", seg.x, 1.0f, zB - 0.01f, seg.y, 2.2f, zB + 0.01f);
                 r.Box("trim_dark", seg.x, 0.98f, zB - T - 0.02f, seg.y, 1.03f, zB + T + 0.02f);
             }
             r.Box("trim_dark", dd0 - 0.06f, 0, zB - T - 0.02f, dd0, 2.26f, zB + T + 0.02f);
@@ -1050,7 +1049,7 @@ namespace NovemberForever.Town
             r.Box("metal_dark", hx1 + 0.3f, 1.4f, r.Z0 + 3.06f, hx1 + 0.75f, 1.44f, r.Z0 + 3.12f);
             r.Prop("exam_table", xCl1 - 0.55f, r.Z0 + 1.7f, 270);
             r.Box("metal", xCl1 - 1.2f, 2.2f, r.Z0 + 0.4f, xCl1 - 1.17f, 2.23f, r.Z0 + 3.0f);
-            r.QuadFacing("upholstery", new Vector3(xCl1 - 1.185f, 0.4f, r.Z0 + 2.4f), new Vector3(xCl1 - 1.185f, 2.2f, r.Z0 + 2.4f), new Vector3(xCl1 - 1.185f, 2.2f, r.Z0 + 3.0f), new Vector3(xCl1 - 1.185f, 0.4f, r.Z0 + 3.0f), Vector3.left);
+            r.QuadFacing("upholstery", new Vector3(xCl1 - 1.185f, 0.4f, r.Z0 + 0.4f), new Vector3(xCl1 - 1.185f, 2.2f, r.Z0 + 0.4f), new Vector3(xCl1 - 1.185f, 2.2f, r.Z0 + 0.95f), new Vector3(xCl1 - 1.185f, 0.4f, r.Z0 + 0.95f), Vector3.left);     // drawn back to the head end
             r.Prop("office_desk", cwx - 0.4f, r.Z0 + 0.6f, 0);
             r.PanelSide("poster_health", xCl1 - T - 0.01f, r.Z0 + 2.5f, zCl - 0.3f, 1.2f, 2.1f, false);
             r.Anchor(p.Id + "_clinic", cwx - 0.4f, r.Z0 + 1.45f, 180);
@@ -1087,7 +1086,8 @@ namespace NovemberForever.Town
             foreach (float x in new[] { hx1 + 2.0f, hx1 + 3.2f })
                 foreach (float o in new[] { -1.05f, 1.05f })
                     r.Prop("waiting_chairs", x, bm + o, 90);
-            r.Anchor(p.Id + "_board", hx1 + 1.0f, bm, 90);
+            r.Anchor(p.Id + "_board", hx1 + 1.0f, bm + 1.0f, 90);
+            r.Anchor(p.Id + "_vault", vd + 0.6f, zB + 1.4f, 180);       // at the vault door, where a deed is pulled
             WindowSills(r);
             foreach (var w in FrontGlass(r)) Radiator(r, w.x + 0.1f, w.y - 0.1f, r.Z1, -1f);
 
