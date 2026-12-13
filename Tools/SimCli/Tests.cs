@@ -68,6 +68,9 @@ namespace NovemberForever.SimCli
 
         public static async Task<int> Run()
         {
+            // The checks below were each written for one fixed run of the town. A stark event landing in the
+            // middle of one would change it, so they are off unless a check turns them on for its own session.
+            StarkEvents.OffByDefault = true;
             Clock();
             DaylightCycle();
             LocalFiles();
@@ -90,6 +93,9 @@ namespace NovemberForever.SimCli
             await Intentions();
             await TownLifeChecks();
             TownWatchChecks();
+            Survival();
+            OtherJobs();
+            await StarkChecks();
             BodyActionChecks();
             Console.WriteLine(passed + " checks passed, " + failed + " failed.");
             return failed == 0 ? 0 : 1;
@@ -132,6 +138,12 @@ namespace NovemberForever.SimCli
             Check(d.RoomOpen("bodega", 23 * 60 + 50) && d.RoomOpen("bodega", 10) && !d.RoomOpen("bodega", 3 * 60), "Sunny's stays lit past midnight and is dark at three");
             Check(!d.RoomOpen("library", 22 * 60) && d.RoomOpen("library", 12 * 60), "the library is dark at ten at night");
             Check(d.RoomOpen("somewhere_unlisted", 3 * 60), "a room with no hours keeps its lights on");
+            Check(d.Mood("home").DuskOnly && !d.Mood("diner").DuskOnly, "homes light up at dusk, shops follow their hours");
+            Check(d.Mood("bar").Fixture < d.Mood("laundromat").Fixture, "the bar is lit lower than the laundromat");
+            Check(d.Mood("no_such_room") == d.Mood("default"), "a room with no mood of its own takes the default");
+            Check(d.Mood("diner").Color[2] < d.Mood("laundromat").Color[2], "the diner's light is warmer than the laundromat's");
+            var badMood = Json.Parse<Daylight>("{\"keys\":[{\"at\":\"00:00\",\"fog\":[0,0,0],\"sky\":[0,0,0],\"ambient\":[0,0,0],\"sun\":[0,0,0]},{\"at\":\"01:00\",\"fog\":[0,0,0],\"sky\":[0,0,0],\"ambient\":[0,0,0],\"sun\":[0,0,0]}],\"rooms\":{\"moods\":{\"x\":{\"daylight_share\":2}}}}");
+            Check(badMood.Prepare() != null, "a room mood with a share above 1 is refused");
 
             var bad = Json.Parse<Daylight>("{\"keys\":[{\"at\":\"25:00\",\"fog\":[0,0,0],\"sky\":[0,0,0],\"ambient\":[0,0,0],\"sun\":[0,0,0]},{\"at\":\"01:00\",\"fog\":[0,0,0],\"sky\":[0,0,0],\"ambient\":[0,0,0],\"sun\":[0,0,0]}]}");
             Check(bad.Prepare() != null, "a key at a time that does not exist is refused");

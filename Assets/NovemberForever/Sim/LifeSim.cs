@@ -276,6 +276,10 @@ namespace NovemberForever.Sim
         {
             State.Fired.Add(key);
             if (Life != null && Life.Replaces.Contains(def.Id + "." + beat.Id)) return;
+            // Nothing more is written for someone who has died.
+            if (g.Residents.IsDead(def.Id)) return;
+            // A death the story holds is a death the town reacts to.
+            if (g.Stark != null) g.Stark.WrittenBeat(def.Id, beat.Id, beat.Day, Math.Max(0, TimeUtil.ParseHm(beat.Time)));
             string text = (beat.Default ?? "").Trim();
             // A beat that depends on an earlier outcome cannot be judged yet, so it is left out.
             if (text.Length == 0 || text.StartsWith("Only if", StringComparison.OrdinalIgnoreCase)) return;
@@ -417,11 +421,15 @@ namespace NovemberForever.Sim
 
         // ---- Shifts ----
 
-        /// <summary>The start and end of the shift on a day, in minutes, or false when it is a day off.</summary>
+        /// <summary>
+        /// The start and end of the shift on a day, in minutes, or false when it is a day off. A
+        /// night shift belongs to the day it starts on, and its end is past 24:00 (06:00 the next
+        /// morning is 30 hours).
+        /// </summary>
         public bool ShiftOn(int day, out int from, out int to)
         {
             from = to = -1;
-            if (Job == null) return false;
+            if (Job == null || day < 1 || g.Employment.Lost(day)) return false;
             string weekday = g.Clock.Weekdays[(day - 1) % g.Clock.Weekdays.Length];
             bool works = Job.Days.Contains(weekday);
             from = TimeUtil.ParseHm(Job.From); to = TimeUtil.ParseHm(Job.To);
@@ -436,8 +444,29 @@ namespace NovemberForever.Sim
                     if (TimeUtil.ParseHm(change.To) >= 0) to = TimeUtil.ParseHm(change.To);
                 }
             }
+            if (from >= 0 && to >= 0 && to <= from && g.Employment.Held != null) to += GameClock.MinutesPerDay;
             return works && from >= 0 && to > from;
         }
+
+        /// <summary>The day of the shift the player is on the clock for, or 0. After midnight on a night shift it is yesterday.</summary>
+        public int WorkingDay
+        {
+            get { foreach (var s in State.Shifts) if (s.Status == "working") return s.Day; return 0; }
+        }
+
+        /// <summary>Minutes since midnight on the morning of a day: past 1440 once that day's night shift has run into the next.</summary>
+        int MinuteSince(int day) { return (int)Math.Floor(g.Clock.AbsMinute - GameClock.Abs(day, 0)); }
+
+        /// <summary>The shift that matters right now: last night's while it is still running, otherwise today's.</summary>
+        bool ShiftNow(out int day, out int from, out int to)
+        {
+            day = g.Clock.Day - 1;
+            if (ShiftOn(day, out from, out to) && MinuteSince(day) < to) return true;
+            day = g.Clock.Day;
+            return ShiftOn(day, out from, out to);
+        }
+
+        static string Clock(int minute) { return TimeUtil.FormatHm(minute % GameClock.MinutesPerDay); }
 
         public ShiftState Shift(int day, bool create = false)
         {
@@ -451,22 +480,23 @@ namespace NovemberForever.Sim
 
         public bool OnShift
         {
-            get { var s = Shift(g.Clock.Day); return s != null && s.Status == "working"; }
+            get { return WorkingDay > 0; }
         }
 
         /// <summary>Null when the player could clock in right now; otherwise why not.</summary>
         public string CannotClockIn()
         {
-            int from, to;
+            int day, from, to;
             if (Job == null) return "You do not have a job.";
-            if (!ShiftOn(g.Clock.Day, out from, out to)) return "You are not on today.";
-            int now = GameClock.MinuteOf(g.Clock.AbsMinute);
-            var s = Shift(g.Clock.Day);
+            if (g.Employment.Lost(g.Clock.Day)) return g.Employment.Def.NotHere;
+            if (!ShiftNow(out day, out from, out to)) return "You are not on today.";
+            int now = MinuteSince(day);
+            var s = Shift(day);
             if (s != null && s.InMinute >= 0) return s.Status == "working" ? "You are already clocked in." : "You have already worked today.";
-            if (now < from - EarlyMinutes) return "Your shift is not until " + TimeUtil.FormatHm(from) + ".";
+            if (now < from - EarlyMinutes) return "Your shift is not until " + Clock(from) + ".";
             if (now >= to) return "Your shift is over.";
             if (g.PlayerPlace != Job.Place) return "You have to be at " + g.Residents.PlaceName(Job.Place) + ".";
-            return null;
+            return g.Employment.CannotStart();
         }
 
         /// <summary>Returns what is wrong, or null when the player is now on the clock.</summary>
@@ -474,20 +504,20 @@ namespace NovemberForever.Sim
         {
             string problem = CannotClockIn();
             if (problem != null) return problem;
-            int from, to;
-            ShiftOn(g.Clock.Day, out from, out to);
-            int now = GameClock.MinuteOf(g.Clock.AbsMinute);
-            var s = Shift(g.Clock.Day, true);
+            int day, from, to;
+            ShiftNow(out day, out from, out to);
+            int now = MinuteSince(day);
+            var s = Shift(day, true);
             s.InMinute = now;
             s.Status = "working";
             int late = now - from;
-            if (late > Job.Grace)
+            if (late > Job.Grace && g.Employment.OnRota)
             {
-                g.Story.Set("late." + g.Clock.Day, late.ToString());
+                g.Story.Set("late." + day, late.ToString());
                 if (!string.IsNullOrEmpty(Job.Boss) && g.Residents.States.ContainsKey(Job.Boss))
                 {
                     g.Residents.Adjust(Job.Boss, late > 30 ? -2 : -1, late > 30 ? -4 : -2, null);
-                    g.Residents.AddFact(Job.Boss, g.Player.Name + " clocked in " + late + " minutes late on day " + g.Clock.Day + ".", "life", false);
+                    g.Residents.AddFact(Job.Boss, g.Player.Name + " clocked in " + late + " minutes late on day " + day + ".", "life", false);
                 }
                 g.Story.Tell("work", "You clock in " + late + " minutes late.");
             }
@@ -497,11 +527,11 @@ namespace NovemberForever.Sim
         /// <summary>Stop working now. Leaving well before the end is noticed.</summary>
         public string ClockOut()
         {
-            var s = Shift(g.Clock.Day);
+            var s = Shift(WorkingDay);
             if (s == null || s.Status != "working") return "You are not on the clock.";
             int from, to;
-            ShiftOn(g.Clock.Day, out from, out to);
-            Finish(s, from, to, Math.Min(to, GameClock.MinuteOf(g.Clock.AbsMinute)));
+            ShiftOn(s.Day, out from, out to);
+            Finish(s, from, to, Math.Min(to, MinuteSince(s.Day)));
             return null;
         }
 
@@ -509,31 +539,38 @@ namespace NovemberForever.Sim
         {
             s.OutMinute = outMinute;
             int worked = Math.Max(0, outMinute - Math.Max(from, s.InMinute));
-            State.UnpaidMinutes += worked;
-            bool early = outMinute < to - Job.Grace;
-            bool late = s.InMinute > from + Job.Grace;
+            int outDay = s.Day + outMinute / GameClock.MinutesPerDay, outAt = outMinute % GameClock.MinutesPerDay;
+            // Cash in the hand at the end of the day, or hours toward payday.
+            if (!g.Employment.PayForDay(worked, to - from, outDay, outAt)) State.UnpaidMinutes += worked;
+            bool rota = g.Employment.OnRota;
+            bool early = rota && outMinute < to - Job.Grace;
+            bool late = rota && s.InMinute > from + Job.Grace;
             s.Status = early ? "left_early" : late ? "late" : "worked";
             g.Story.Set("shift." + s.Day, s.Status);
+            g.Employment.Worked(s.Status, worked, to - from);
             if (early && !string.IsNullOrEmpty(Job.Boss) && g.Residents.States.ContainsKey(Job.Boss))
             {
                 g.Residents.Adjust(Job.Boss, -2, -4, null);
-                g.Residents.AddFact(Job.Boss, g.Player.Name + " walked off shift at " + TimeUtil.FormatHm(outMinute) + " on day " + s.Day + ", " + (to - outMinute) + " minutes early.", "life", true, s.Day, outMinute);
+                g.Residents.AddFact(Job.Boss, g.Player.Name + " walked off shift at " + Clock(outMinute) + " on day " + outDay + ", " + (to - outMinute) + " minutes early.", "life", true, outDay, outAt);
             }
         }
 
         void ResolveShift(int day, int from, int to)
         {
+            // With no rota nobody was expecting anyone: a day not worked is only a day not paid.
+            if (!g.Employment.OnRota && Shift(day) == null) return;
             var s = Shift(day, true);
+            int endDay = day + to / GameClock.MinutesPerDay, endAt = to % GameClock.MinutesPerDay;
             if (s.Status == "working") Finish(s, from, to, to);
             else if (s.InMinute < 0)
             {
                 s.Status = "missed";
                 g.Story.Set("shift." + day, "missed");
-                g.Story.Tell("work", "You missed your shift at " + g.Residents.PlaceName(Job.Place) + ".", false, day, to);
+                g.Story.Tell("work", "You missed your shift at " + g.Residents.PlaceName(Job.Place) + ".", false, endDay, endAt);
                 if (!string.IsNullOrEmpty(Job.Boss) && g.Residents.States.ContainsKey(Job.Boss))
                 {
                     g.Residents.Adjust(Job.Boss, -5, -10, "irritated");
-                    g.Residents.AddFact(Job.Boss, g.Player.Name + " did not show for the " + TimeUtil.FormatHm(from) + " shift on day " + day + ". No call.", "life", true, day, to);
+                    g.Residents.AddFact(Job.Boss, g.Player.Name + " did not show for the " + Clock(from) + " shift on day " + day + ". No call.", "life", true, endDay, endAt);
                 }
             }
         }
@@ -579,6 +616,9 @@ namespace NovemberForever.Sim
                 if (g.Clock.Weekdays[(day - 1) % g.Clock.Weekdays.Length] != Job.Payday) continue;
                 double at = GameClock.Abs(day, payMinute) + 0.001;   // After a shift that ends on the same minute.
                 if (at > now) break;
+                // With the job gone there is one last payday for the hours already worked, and then none.
+                // A job that pays cash by the day has no payday of its own either.
+                if ((g.Employment.Lost(day) || g.Employment.PaidByTheDay) && State.UnpaidMinutes == 0) { State.PaidThroughDay = day; continue; }
                 int d = day;
                 into.Add(new Pending(at, () => { if (State.PaidThroughDay < d) PayWages(d, payMinute); }));
             }

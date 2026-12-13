@@ -1,0 +1,84 @@
+{
+  "enabled": true,
+  "hunger_per_hour": 1.4,
+  "eat_above": 30,
+  "meal_feeds": 45,
+  "hungry_at": 55,
+  "weak_at": 80,
+
+  "lives": {
+    "tyler": { "home_meals": true, "shift_meal": true, "stock": 0 }
+  },
+
+  "foods": [
+    { "id": "diner_plate", "name": "A plate at the Lamplight", "places": ["diner"], "price": 7.50, "feeds": 60, "from": "05:30", "to": "21:00", "closed": ["Mon"] },
+    { "id": "diner_toast", "name": "Coffee and toast at the Lamplight", "places": ["diner"], "price": 2.75, "feeds": 22, "from": "05:30", "to": "21:00", "closed": ["Mon"] },
+    { "id": "bodega_sandwich", "name": "A sandwich from Sunny's", "places": ["bodega"], "price": 4.25, "feeds": 38, "from": "06:00", "to": "22:00" },
+    { "id": "bodega_noodles", "name": "The cheapest thing in Sunny's: a cup of noodles, and the hot tap", "places": ["bodega"], "price": 0.99, "feeds": 15, "from": "06:00", "to": "22:00" },
+    { "id": "groceries", "name": "A bag of groceries from Sunny's", "places": ["bodega"], "price": 24.00, "feeds": 0, "stock": 7, "from": "06:00", "to": "22:00" }
+  ],
+
+  "cold": {
+    "rough_night": 28,
+    "bed_recovers": 20,
+    "sick_at": 60,
+    "default_place": "bus_stop",
+    "places": {
+      "bus_stop": 24,
+      "laundromat_door": 14,
+      "overpass": 30,
+      "bench": 32,
+      "park": 32,
+      "rail_yard": 34,
+      "rail_yard_gate": 34
+    }
+  },
+
+  "clinic": {
+    "place": "annex",
+    "days": ["Tue", "Thu"],
+    "from": "13:00",
+    "to": "16:30",
+    "price": 10,
+    "heals": 45,
+    "seen": "May Vang listens to your chest for a long time and gives you a paper bag of tablets. She asks where you are sleeping and writes down what you say."
+  },
+
+  "hospital": {
+    "name": "County General in Corbin Falls",
+    "discharge": "bus_stop",
+    "stay_hours": { "hunger": 30, "cold": 48, "injury": 72 },
+    "bill": { "hunger": 640, "cold": 980, "injury": 2350 },
+    "bill_due_days": 14,
+    "bill_label": "the bill from County General",
+    "visit_above": 72,
+    "told_above": 50,
+    "max_visitors": 2,
+    "fatal_count": 3,
+    "window_days": 21,
+    "hunger_after": 20,
+    "cold_after": 30
+  },
+
+  "wording": {
+    "hungry": "You have not eaten properly since yesterday. It is getting hard to think about anything else.",
+    "weak": "Your hands are not steady and the pavement keeps tilting. You have to eat something.",
+    "sick": "The cough has moved down into your chest. It is not going by itself.",
+    "cupboard_empty": "That was the last of what was in the cupboard.",
+    "collapse": {
+      "hunger": "The pavement comes up. Somebody is saying your name from a long way off.",
+      "cold": "You cannot stop shaking, and then you can, which is worse. Somebody is saying your name.",
+      "injury": "Somebody is holding your head still and telling you not to look."
+    },
+    "woke": "You wake up in {hospital}, {days} later, with a drip in your hand. {visitors} The bill is {amount}, due on day {due}. The county bus drops you back at the shelter.",
+    "visitor": "{name} is in the chair.",
+    "no_visitor": "Nobody is in the chair.",
+    "visitor_fact": "{me} collapsed on day {day} and was taken to {hospital}. I sat with them until they woke up.",
+    "told_fact": "{me} collapsed on day {day} and was taken to {hospital}.",
+    "died": {
+      "hunger": "The third time, nobody is close enough to say your name.",
+      "cold": "The third time, it is a morning with frost on the shelter glass, and nobody comes by until the first bus.",
+      "freight": "They stop the train at Corbin Falls. It takes until morning to know who."
+    }
+  }
+}

@@ -563,7 +563,7 @@ namespace NovemberForever.Town
                     float sw = Mathf.Min(p.Frontage - 2f, p.Sign.Length * 0.6f + 2f);
                     Sign(shellGo.transform, new SignLabel { Text = p.Sign, Position = new Vector3(0, height - 1.6f, 0.02f), Height = 0.7f, MaxWidth = sw, Color = new Color(0.88f, 0.86f, 0.78f) });
                 }
-                plan.Width = rw; plan.Depth = rd; plan.Height = rh; plan.Style = "shop"; plan.Sign = null; plan.Feature = null;
+                plan.Width = rw; plan.Depth = rd; plan.Height = rh; plan.Style = "shop"; plan.Sign = null; plan.Feature = null; plan.Plain = true;
                 plan.Doors[0] = doorLocal - rc;
                 for (int k = plan.Doors.Count - 1; k >= 1; k--) { plan.Doors.RemoveAt(k); plan.DoorAnchors.RemoveAt(k); }
                 u += rc * flip * axis;
@@ -661,8 +661,10 @@ namespace NovemberForever.Town
             {
                 RoomFootprint(pos, rot, plan.Width, plan.Depth);
                 var mb = new MeshBuilder();
-                BuildingBuilder.Build(mb, plan, _rng, anchors, signs, props);
+                var doors = new List<LocalDoor>();
+                BuildingBuilder.Build(mb, plan, _rng, anchors, signs, props, doors);
                 go = mb.ToObject(name, _hubs, _pal, true);
+                foreach (var d in doors) TownDoor.Make(go.transform, d, _pal, _kit, d.Entrance ? plan.Id : null);
                 // A solid cap over the room, so the roof never bakes as a walkable island.
                 float groundH = plan.Height / (1.13f + (Mathf.Max(1, Mathf.RoundToInt(plan.Height / 3.1f)) - 1)) * 1.13f;
                 var cap = new GameObject(name + "_Cap");
@@ -689,6 +691,8 @@ namespace NovemberForever.Town
             }
             go.transform.localPosition = pos;
             go.transform.localRotation = rot;
+            var inside = plan.Enterable ? BuildingBuilder.LastInterior : null;
+            if (inside != null) Interior(go.transform, inside);
             if (named && !plan.Enterable && plan.Feature == "steeple" && plan.Style == "civic") ChurchDress(go.transform, plan);
             else if (plan.Style != "house") RearDress(plan, pos, rot);
             if (plan.Style == "warehouse") WorksFront(plan, pos, rot, named ? plan.Id + " " + plan.Sign : _works);
@@ -711,6 +715,19 @@ namespace NovemberForever.Town
             // Anchors and props find the ground themselves. Indoors that is the levelled pad, which is the floor.
             foreach (var a in anchors) Anchor(a.Name, ground + rot * a.Position, rot * Quaternion.Euler(0, a.Yaw, 0));
             foreach (var f in props) Prop(f.Kind, ground + rot * f.Position, rot.eulerAngles.y + f.Yaw, null, true);
+        }
+
+        /// <summary>The room's box and light fittings, for the game's interior lighting to light.</summary>
+        static void Interior(Transform building, BuildingBuilder.InteriorPlan plan)
+        {
+            var go = new GameObject("Interior_" + plan.Id);
+            go.transform.SetParent(building, false);
+            var room = go.AddComponent<InteriorRoom>();
+            room.Id = plan.Id;
+            room.Mood = plan.Mood;
+            room.Min = plan.Min;
+            room.Max = plan.Max;
+            room.Fixtures = new List<LocalLight>(plan.Fixtures);
         }
 
         void Sign(Transform parent, SignLabel label)

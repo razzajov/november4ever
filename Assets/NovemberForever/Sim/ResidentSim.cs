@@ -80,6 +80,10 @@ namespace NovemberForever.Sim
         public Whereabouts WhereIs(string localId, double abs)
         {
             var def = Defs[localId];
+            // In a hospital bed, in the lockup, or dead: not anywhere in town, whatever their routine or their plans say.
+            Absence gone;
+            if (Away.TryGetValue(localId, out gone) && (gone.Dead || abs < gone.Until))
+                return new Whereabouts { Place = gone.Place, Activity = gone.Activity ?? "", Fixed = true };
             var plan = ActivePlan(localId, abs);
             if (plan != null)
                 return new Whereabouts { Place = plan.Place, Activity = "waiting for " + Player.Name + (string.IsNullOrEmpty(plan.Note) ? "" : " (" + plan.Note + ")"), ForPlan = true };
@@ -94,8 +98,35 @@ namespace NovemberForever.Sim
             }
 
             var block = BlockAt(def, GameClock.MinuteOf(abs));
-            if (block != null) return new Whereabouts { Place = block.Place, Activity = block.Activity, Fixed = block.Fixed, Happening = block.Happening, Body = block.Body, Hands = block.Hands };
-            return new Whereabouts { Place = def.Home, Activity = "at home" };
+            string staying, since = null;
+            bool moved = Rehomed.TryGetValue(localId, out staying) && World.Place(staying) != null;
+            Staying burnt;
+            if (!moved && Displaced.TryGetValue(localId, out burnt) && abs < burnt.Until && World.Place(burnt.Place ?? "") != null)
+            {
+                moved = true; staying = burnt.Place; since = burnt.Activity;
+            }
+            // Laid off: the hours a shift used to fill are spent at home.
+            Staying idle;
+            if (block != null && block.Fixed && block.Place != def.Home && Idle(localId, abs, out idle))
+                return new Whereabouts { Place = moved ? staying : def.Home, Activity = string.IsNullOrEmpty(idle.Activity) ? "at home, out of work" : idle.Activity };
+            if (block != null)
+            {
+                if (moved && block.Place == def.Home) return new Whereabouts { Place = staying, Activity = StayingAt(staying, block.Activity, since) };
+                return new Whereabouts { Place = block.Place, Activity = block.Activity, Fixed = block.Fixed, Happening = block.Happening, Body = block.Body, Hands = block.Hands };
+            }
+            return moved ? new Whereabouts { Place = staying, Activity = StayingAt(staying, "", since) } : new Whereabouts { Place = def.Home, Activity = "at home" };
+        }
+
+        /// <summary>
+        /// Locals who have lost their home, and the place they are staying instead. Whenever their
+        /// routine would have them at home, they are there. Housing keeps this and saves it.
+        /// </summary>
+        public readonly Dictionary<string, string> Rehomed = new Dictionary<string, string>();
+
+        string StayingAt(string place, string usual, string since = null)
+        {
+            bool asleep = (usual ?? "").IndexOf("asleep", StringComparison.OrdinalIgnoreCase) >= 0;
+            return (asleep ? "asleep at " : "staying at ") + PlaceName(place) + ", " + (string.IsNullOrEmpty(since) ? "since losing the flat" : since);
         }
 
         /// <summary>Asleep people do not answer texts or come to the door.</summary>
@@ -143,6 +174,8 @@ namespace NovemberForever.Sim
             int now = GameClock.MinuteOf(Clock.AbsMinute);
             what = null;
             int best = -1;
+            Staying idle;
+            if (IsAway(localId) || Idle(localId, Clock.AbsMinute, out idle)) return -1;
             foreach (var b in def.Schedule)
             {
                 if (!b.Fixed) continue;
@@ -183,6 +216,7 @@ namespace NovemberForever.Sim
 
             double at = GameClock.Abs(day, minute);
             if (at < Clock.AbsMinute + 5) { result.RejectedBecause = "that time has passed"; return result; }
+            if (IsAway(localId, at)) { result.RejectedBecause = "they will not be in town"; return result; }
 
             var block = BlockAt(Defs[localId], minute);
             if (block != null && block.Fixed && block.Place != place.Id) { result.RejectedBecause = "they are busy then: " + block.Activity; return result; }
@@ -387,6 +421,7 @@ namespace NovemberForever.Sim
             var pending = new List<KeyValuePair<string, string>>();
             foreach (var def in Defs.Values)
             {
+                if (IsAway(def.Id)) continue;
                 Fact newest = null;
                 foreach (var f in States[def.Id].Facts)
                 {
@@ -396,7 +431,7 @@ namespace NovemberForever.Sim
                 }
                 if (newest == null) continue;
                 foreach (var rel in def.People)
-                    if (!string.IsNullOrEmpty(rel.Id) && Defs.ContainsKey(rel.Id))
+                    if (!string.IsNullOrEmpty(rel.Id) && Defs.ContainsKey(rel.Id) && !IsAway(rel.Id))
                         pending.Add(new KeyValuePair<string, string>(rel.Id, def.Name + " told me this about " + Player.Name + ": " + newest.Text));
             }
             foreach (var kv in pending)
