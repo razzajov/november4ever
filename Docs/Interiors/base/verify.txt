@@ -1,6 +1,6 @@
-Town verify: built in 17361 ms
-Meshes: 2676, triangles: 11154371
-NavMesh built in 4262 ms. Anchors: 217
+Town verify: built in 16040 ms
+Meshes: 2672, triangles: 11154075
+NavMesh built in 4108 ms. Anchors: 217
 anchor diner                  at (  -35.6,12.62,   15.5)  ok
 anchor diner_door             at (  -42.0,12.62,    6.5)  reachable         25 m from the fryer, 0.3 min on foot
 anchor library                at (   47.0,12.42,  -12.6)  reachable        121 m from the fryer, 1.4 min on foot
@@ -29,9 +29,9 @@ anchor park                   at (    2.0,39.58,  225.0)  reachable        265 m
 anchor flats_tyler            at (  -86.0,12.27,    9.1)  reachable         71 m from the fryer, 0.8 min on foot
 anchor back_door_flats_tyler  at (  -84.3,12.43,   21.2)  reachable         81 m from the fryer, 1.0 min on foot
 anchor back_door_diner        at (  -48.9,12.77,   19.2)  reachable         16 m from the fryer, 0.2 min on foot
-anchor laundromat             at (  -13.0,12.79,   12.3)  reachable         67 m from the fryer, 0.8 min on foot
-anchor back_door_laundromat   at (  -14.0,13.00,   19.2)  reachable         82 m from the fryer, 1.0 min on foot
-anchor hardware               at (   36.2,12.78,   11.9)  NOT ON NAVMESH, nearest at (38.00, 12.83, 11.90)
+anchor laundromat             at (  -13.0,12.79,   12.0)  reachable         66 m from the fryer, 0.8 min on foot
+anchor back_door_laundromat   at (  -14.0,13.00,   19.2)  reachable         69 m from the fryer, 0.8 min on foot
+anchor hardware               at (   36.4,12.78,   11.9)  NOT ON NAVMESH, nearest at (38.50, 12.83, 11.83)
 anchor hardware_door          at (   41.1,12.78,    6.5)  reachable        109 m from the fryer, 1.3 min on foot
 anchor flats_chloe_door       at (   36.0,12.78,    6.5)  reachable        103 m from the fryer, 1.2 min on foot
 anchor back_door_hardware     at (   37.5,13.03,   21.2)  reachable        133 m from the fryer, 1.6 min on foot
@@ -138,11 +138,11 @@ anchor diner_kitchen          at (  -35.6,12.62,   15.5)  reachable          0 m
 anchor diner_counter          at (  -41.2,12.62,   11.2)  reachable         23 m from the fryer, 0.3 min on foot
 anchor diner_behind_counter   at (  -41.2,12.62,   13.5)  reachable         22 m from the fryer, 0.3 min on foot
 anchor laundromat_inside      at (  -15.5,12.79,    9.1)  reachable         54 m from the fryer, 0.6 min on foot
-anchor laundromat_machines    at (   -9.8,12.79,   12.5)  reachable         63 m from the fryer, 0.8 min on foot
-anchor laundromat_table       at (  -13.9,12.79,   11.9)  reachable         67 m from the fryer, 0.8 min on foot
-anchor laundromat_chairs      at (  -18.5,12.79,   12.4)  reachable         61 m from the fryer, 0.7 min on foot
+anchor laundromat_machines    at (   -9.8,12.79,   12.3)  reachable         63 m from the fryer, 0.8 min on foot
+anchor laundromat_table       at (  -13.9,12.79,   11.6)  reachable         66 m from the fryer, 0.8 min on foot
+anchor laundromat_chairs      at (  -18.5,12.79,   12.1)  reachable         61 m from the fryer, 0.7 min on foot
 anchor hardware_inside        at (   41.1,12.78,    9.1)  reachable        110 m from the fryer, 1.3 min on foot
-anchor hardware_counter       at (   38.2,12.78,   11.0)  reachable        113 m from the fryer, 1.3 min on foot
+anchor hardware_counter       at (   38.6,12.78,   11.0)  reachable        113 m from the fryer, 1.3 min on foot
 anchor annex_inside           at (  -30.0,11.94,   -9.1)  reachable         48 m from the fryer, 0.6 min on foot
 anchor clinic                 at (  -25.2,11.94,  -17.3)  reachable         64 m from the fryer, 0.8 min on foot
 anchor clinic_patient         at (  -22.9,11.94,  -17.1)  reachable         61 m from the fryer, 0.7 min on foot
@@ -218,14 +218,78 @@ anchor busroom_seat_15        at (  902.2, 0.15, -399.3)  reachable          2 m
 anchor busroom_door           at (  903.8, 0.15, -400.6)  reachable          3 m from the fryer, 0.0 min on foot
 anchor busroom_driver         at (  903.9, 0.15, -399.3)  reachable          4 m from the fryer, 0.0 min on foot
 anchor busroom_fare_box       at (  902.9, 0.15, -400.0)  reachable          2 m from the fryer, 0.0 min on foot
-door Place_laundromat/Door_laundromat at (-14.00, 12.79, 17.38) BLOCKED: no NavMesh 0.9 m inside, out (-14.00, 12.97, 19.38)
-door Place_hardware/Door at (36.40, 12.78, 15.25) BLOCKED: no NavMesh 0.9 m outside, in (36.83, 12.83, 16.15)
+door Place_hardware/Door at (36.55, 12.78, 15.25) BLOCKED: no NavMesh 0.9 m outside, in (36.83, 12.83, 16.15)
 back door back_door_flats_tyler    residents in to out  13.3 m (straight 12.3), out to the alley  16.3 m (plan 18.0), without keys the way round is 41 m  ok
-back door back_door_diner          staff     in to out  13.8 m (straight 12.3), out to the alley  18.3 m (plan 20.0), without keys the way round is 125 m  ok
-back door back_door_laundromat     anyone    in to out  67.9 m (straight 10.3)  NOT THROUGH THE DOOR
+back door back_door_diner          staff     in to out  13.8 m (straight 12.3), out to the alley  18.3 m (plan 20.0), without keys the way round is 108 m  ok
+back door back_door_laundromat     anyone    in to out  11.7 m (straight 10.3), out to the alley  18.3 m (plan 20.0)  ok
 back door back_door_hardware       staff     in to out 106.7 m (straight 12.7)  NOT THROUGH THE DOOR
 back door back_door_annex          anyone    in to out  23.0 m (straight 12.2), out to the alley  15.9 m (plan 17.5)  ok
 back door back_door_library        staff     in to out  14.7 m (straight 12.2), out to the alley  10.2 m (plan 13.5), without keys the way round is 288 m  ok
 Back doors: 6, keyed areas: 4
 Doors: 26, 11 of them entrances, for 10 enterable places (plus the care home)
+probe (-14.00, 17.00):
+    surface y   20.99  Place_laundromat_Cap  (collider spans y 16.34 to 20.99)  no NavMesh
+    surface y   19.11  Place_laundromat  (collider spans y 4.64 to 19.55)  no NavMesh
+    surface y   16.34  Place_laundromat  (collider spans y 4.64 to 19.55)  no NavMesh
+    surface y   15.47  Place_laundromat  (collider spans y 4.64 to 19.55)  no NavMesh
+    surface y   12.80  Place_laundromat  (collider spans y 4.64 to 19.55)  no NavMesh
+    hit y   20.99  BoxCollider    Town/Blockers/Place_laundromat_Cap  [area 1 from Blockers]
+    hit y   19.11  MeshCollider   Town/Hubs/Place_laundromat  [walkable (no modifier)]
+probe (-14.00, 16.40):
+    surface y   20.99  Place_laundromat_Cap  (collider spans y 16.34 to 20.99)  no NavMesh
+    surface y   19.11  Place_laundromat  (collider spans y 4.64 to 19.55)  no NavMesh
+    surface y   16.34  Place_laundromat  (collider spans y 4.64 to 19.55)  no NavMesh
+    surface y   12.80  Place_laundromat  (collider spans y 4.64 to 19.55)  NavMesh at y 12.83 area 0
+    hit y   20.99  BoxCollider    Town/Blockers/Place_laundromat_Cap  [area 1 from Blockers]
+    hit y   19.11  MeshCollider   Town/Hubs/Place_laundromat  [walkable (no modifier)]
+probe (-14.00, 15.60):
+    surface y   20.99  Place_laundromat_Cap  (collider spans y 16.34 to 20.99)  no NavMesh
+    surface y   19.11  Place_laundromat  (collider spans y 4.64 to 19.55)  no NavMesh
+    surface y   16.34  Place_laundromat  (collider spans y 4.64 to 19.55)  no NavMesh
+    surface y   12.80  Place_laundromat  (collider spans y 4.64 to 19.55)  NavMesh at y 12.83 area 0
+    hit y   20.99  BoxCollider    Town/Blockers/Place_laundromat_Cap  [area 1 from Blockers]
+    hit y   19.11  MeshCollider   Town/Hubs/Place_laundromat  [walkable (no modifier)]
+probe (-14.00, 14.60):
+    surface y   20.99  Place_laundromat_Cap  (collider spans y 16.34 to 20.99)  no NavMesh
+    surface y   19.11  Place_laundromat  (collider spans y 4.64 to 19.55)  no NavMesh
+    surface y   16.34  Place_laundromat  (collider spans y 4.64 to 19.55)  no NavMesh
+    surface y   15.68  Place_laundromat  (collider spans y 4.64 to 19.55)  no NavMesh
+    surface y   12.79  Place_laundromat  (collider spans y 4.64 to 19.55)  NavMesh at y 12.83 area 0
+    hit y   20.99  BoxCollider    Town/Blockers/Place_laundromat_Cap  [area 1 from Blockers]
+    hit y   19.11  MeshCollider   Town/Hubs/Place_laundromat  [walkable (no modifier)]
+probe (37.50, 18.90):
+    surface y   20.98  Place_hardware_Cap  (collider spans y 16.34 to 20.98)  no NavMesh
+    surface y   19.10  Place_hardware  (collider spans y 4.63 to 19.54)  no NavMesh
+    surface y   16.34  Place_hardware  (collider spans y 4.63 to 19.54)  no NavMesh
+    surface y   12.79  Place_hardware  (collider spans y 4.63 to 19.54)  NavMesh at y 12.83 area 5
+    hit y   20.98  BoxCollider    Town/Blockers/Place_hardware_Cap  [area 1 from Blockers]
+    hit y   19.10  MeshCollider   Town/Hubs/Place_hardware  [walkable (no modifier)]
+probe (37.50, 18.00):
+    surface y   20.98  Place_hardware_Cap  (collider spans y 16.34 to 20.98)  no NavMesh
+    surface y   19.10  Place_hardware  (collider spans y 4.63 to 19.54)  no NavMesh
+    surface y   16.34  Place_hardware  (collider spans y 4.63 to 19.54)  no NavMesh
+    surface y   12.79  Place_hardware  (collider spans y 4.63 to 19.54)  NavMesh at y 12.83 area 0
+    hit y   20.98  BoxCollider    Town/Blockers/Place_hardware_Cap  [area 1 from Blockers]
+    hit y   19.10  MeshCollider   Town/Hubs/Place_hardware  [walkable (no modifier)]
+probe (36.60, 15.80):
+    surface y   20.98  Place_hardware_Cap  (collider spans y 16.34 to 20.98)  no NavMesh
+    surface y   19.10  Place_hardware  (collider spans y 4.63 to 19.54)  no NavMesh
+    surface y   16.34  Place_hardware  (collider spans y 4.63 to 19.54)  no NavMesh
+    surface y   12.79  Place_hardware  (collider spans y 4.63 to 19.54)  NavMesh at y 12.83 area 0
+    hit y   20.98  BoxCollider    Town/Blockers/Place_hardware_Cap  [area 1 from Blockers]
+    hit y   19.10  MeshCollider   Town/Hubs/Place_hardware  [walkable (no modifier)]
+probe (36.60, 14.90):
+    surface y   20.98  Place_hardware_Cap  (collider spans y 16.34 to 20.98)  no NavMesh
+    surface y   19.10  Place_hardware  (collider spans y 4.63 to 19.54)  no NavMesh
+    surface y   16.34  Place_hardware  (collider spans y 4.63 to 19.54)  no NavMesh
+    surface y   12.79  Place_hardware  (collider spans y 4.63 to 19.54)  no NavMesh
+    hit y   20.98  BoxCollider    Town/Blockers/Place_hardware_Cap  [area 1 from Blockers]
+    hit y   19.10  MeshCollider   Town/Hubs/Place_hardware  [walkable (no modifier)]
+probe (36.40, 11.90):
+    surface y   20.98  Place_hardware_Cap  (collider spans y 16.34 to 20.98)  no NavMesh
+    surface y   19.10  Place_hardware  (collider spans y 4.63 to 19.54)  no NavMesh
+    surface y   16.34  Place_hardware  (collider spans y 4.63 to 19.54)  no NavMesh
+    surface y   12.79  Place_hardware  (collider spans y 4.63 to 19.54)  no NavMesh
+    hit y   20.98  BoxCollider    Town/Blockers/Place_hardware_Cap  [area 1 from Blockers]
+    hit y   19.10  MeshCollider   Town/Hubs/Place_hardware  [walkable (no modifier)]
 RESULT: FAIL
