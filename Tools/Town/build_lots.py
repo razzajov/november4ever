@@ -14,6 +14,7 @@ import hashlib, json, math, random, re, sys
 from pathlib import Path
 
 import shapely
+import shapely.affinity
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import nearest_points, unary_union
 from shapely.strtree import STRtree
@@ -572,7 +573,91 @@ def terrace(o, l, lp, main, street, hand, rng):
             "lift": r2(hand.get("lift", 0.3 + rng.uniform(0, 0.5))), "_region": list(region.exterior.coords)}
 
 
+LAYOUT = ROOT / "Assets" / "StreamingAssets" / "Data" / "town" / "harlan_mills.json"
+NAMED_KINDS = ("named",)
+
+
+def fit_to_layout(plan):
+    """The plan redraws some outer streets (Depot Road along the river, Lowell, Alder, Ridge). The game still lays
+    its streets from the layout file, and a street is a fixed point until the street pass moves it with its anchors.
+    So every lot gives up the road and sidewalk it would cover there: the outline loses that ground, a house standing
+    in it is not built (the lot goes to grass), and the yard things and plan trees on it are dropped."""
+    layout = json.loads(LAYOUT.read_text())
+    roads = unary_union([LineString([s["start"], s["end"]]).buffer(s["road_width"] / 2 + s.get("sidewalk_width", 0), cap_style=2)
+                         for s in layout["streets"]])
+    lots, shaved, cleared, dropped = [], 0, 0, []
+    set_back = [0]
+    for l in plan["lots"]:
+        if not l.get("block") or l.get("kind") in NAMED_KINDS:
+            lots.append(l); continue                  # named places are where the layout put them already
+        P = Polygon(l["outline"]).buffer(0)
+        if P.intersection(roads).area < 2.0:
+            lots.append(l); continue
+        rest = P.difference(roads)
+        pieces = [g for g in getattr(rest, "geoms", [rest]) if g.geom_type == "Polygon" and not g.is_empty]
+        big = max(pieces, key=lambda g: g.area) if pieces else None
+        if big is None or big.area < 40 or big.area < 0.3 * P.area:
+            dropped.append(l["id"]); continue
+        l = json.loads(json.dumps(l))
+        l["outline"] = [[r2(x), r2(z)] for x, z in big.simplify(0.05).exterior.coords[:-1]]
+        shaved += 1
+        b = l.get("building")
+        if b and Polygon(b["footprint"]).buffer(0).intersection(roads).area > 1.0:
+            fp = Polygon(b["footprint"]).buffer(0)
+            moved = None
+            # Set the house back off the street, the way it would have been built behind this sidewalk.
+            near = nearest_points(fp.centroid, roads)[1]
+            ax, az = fp.centroid.x - near.x, fp.centroid.y - near.y
+            n = math.hypot(ax, az) or 1.0
+            for step in [i * 0.5 for i in range(1, 25)]:
+                cand = shapely.affinity.translate(fp, ax / n * step, az / n * step)
+                if cand.intersection(roads).area < 0.05 and big.buffer(0.05).contains(cand):
+                    moved = (ax / n * step, az / n * step); break
+            if moved:
+                dx_, dz_ = moved
+                attached = lambda g: Polygon(g).buffer(0).distance(fp) < 0.4
+                b["footprint"] = [[r2(x + dx_), r2(z + dz_)] for x, z in b["footprint"]]
+                b["setback"] = r2(b.get("setback", 0) + math.hypot(dx_, dz_))
+                for it in l.get("items", []):
+                    if it["kind"] in ("rear_addition", "front_steps", "porch") and attached(it["geom"]):
+                        it["geom"] = [[r2(x + dx_), r2(z + dz_)] for x, z in it["geom"]]
+                set_back[0] += 1
+            else:
+                l["building"] = None
+                l["vacant"] = True
+                cleared += 1
+        l["items"] = [it for it in l.get("items", []) if big.contains(Polygon(it["geom"]).buffer(0).centroid)
+                      and Polygon(it["geom"]).buffer(0).intersection(roads).area < 0.2]
+        lots.append(l)
+    plan = dict(plan, lots=lots, trees=[t for t in plan["trees"] if not roads.contains(Point(t["x"], t["z"]))])
+    print("  fitted to the layout's streets: %d lots shaved, %d houses set back off it, %d houses standing in a street not built, %d lots gone (%s)"
+          % (shaved, set_back[0], cleared, len(dropped), ", ".join(dropped)))
+    return plan
+
+
+def ready_blocks(plan):
+    """The blocks whose streets the game already lays: every lot's street is in the layout file, and no lot loses more
+    than 2 percent of its ground to a layout street. The rest wait for the street pass, which moves the outer streets
+    (Depot Road on the river, Lowell and the east cross streets off the grid, Alder's slant, Ridge, Laurel, Orchard)."""
+    layout = json.loads(LAYOUT.read_text())
+    have = {s["id"] for s in layout["streets"]}
+    roads = unary_union([LineString([s["start"], s["end"]]).buffer(s["road_width"] / 2 + s.get("sidewalk_width", 0), cap_style=2)
+                         for s in layout["streets"]])
+    ready, wait = [], []
+    for b in plan["blocks"]:
+        ls = [l for l in plan["lots"] if l.get("block") == b["id"]]
+        missing = sorted({l["street"] for l in ls if l.get("street") and l["street"] not in have})
+        worst = max((Polygon(l["outline"]).intersection(roads).area / Polygon(l["outline"]).area for l in ls), default=0)
+        if missing or worst > 0.02:
+            wait.append("%s (%s)" % (b["id"], "no " + ", ".join(missing) if missing else "lots on a street"))
+        else:
+            ready.append(b["id"])
+    print("  blocks ready: %s\n  waiting for the street pass: %s" % (", ".join(ready), ", ".join(wait)))
+    return ready
+
+
 def build(plan, block_ids):
+    plan = fit_to_layout(plan)
     lots = [l for l in plan["lots"] if l.get("block") in block_ids]
     alleys = [a for a in plan["alleys"] if a.get("block") in block_ids]
     alley_polys = {a["id"]: LineString(a["points"]).buffer(a["width"] / 2, cap_style=2) for a in alleys}
@@ -1032,8 +1117,8 @@ def build(plan, block_ids):
 
 
 def main():
-    blocks = sys.argv[1:] or [b["id"] for b in json.loads(PLAN.read_text())["blocks"]]   # the whole town; name blocks to export only those
     plan = json.loads(PLAN.read_text())
+    blocks = sys.argv[1:] or ready_blocks(plan)       # every block the game's streets can carry; name blocks to export only those
     out = build(plan, blocks)
     OUT.write_text(json.dumps(out, separators=(",", ":")) + "\n")
     n = lambda k: sum(len(l[k]) for l in out["lots"])

@@ -194,6 +194,21 @@
    "sidewalk_width": 3
   },
   {
+   "id": "spring",
+   "name": "Spring Street",
+   "district": "core",
+   "start": [
+    -104,
+    88
+   ],
+   "end": [
+    104,
+    88
+   ],
+   "road_width": 6.5,
+   "sidewalk_width": 2
+  },
+  {
    "id": "tanner",
    "name": "Tanner Street",
    "district": "flats",
