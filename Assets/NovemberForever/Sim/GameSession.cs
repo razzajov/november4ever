@@ -45,6 +45,8 @@ namespace NovemberForever.Sim
         public Story Story;
         public Economy Economy;
         public Phone Phone;
+        /// <summary>The shift worked by hand: orders and chores. Never null once loaded; does nothing when the job has no work written.</summary>
+        public ShiftWork Shift;
         /// <summary>The ways out of town, and who has been asked to come.</summary>
         public WaysOut Leaving;
         /// <summary>Whether the player has a home, and whose floor they are on if not.</summary>
@@ -127,6 +129,16 @@ namespace NovemberForever.Sim
             g.Story = new Story(g);
             g.Economy = new Economy(g);
             g.Phone = new Phone(g);
+            g.Shift = new ShiftWork(g);
+            if (g.Life != null && g.Life.Job != null && !string.IsNullOrEmpty(g.Life.Job.ShiftWork))
+            {
+                string workPath = Path.Combine(dataDir, "shiftwork", g.Life.Job.ShiftWork + ".json");
+                if (!File.Exists(workPath)) throw new InvalidDataException("shiftwork/" + g.Life.Job.ShiftWork + ".json is missing. lives/" + lifeId + ".json names it as the job's work");
+                g.Shift.Def = Json.Parse<ShiftWorkDef>(File.ReadAllText(workPath));
+                g.Shift.DefId = g.Life.Job.ShiftWork;
+                string workProblem = ShiftWork.Validate(g.Shift.Def);
+                if (workProblem != null) throw new InvalidDataException("shiftwork/" + g.Life.Job.ShiftWork + ".json: " + workProblem);
+            }
             g.Leaving = new WaysOut(g, WaysOutDef.Load(dataDir));
             g.Housing = new Housing(g, HousingDef.Load(dataDir));
             g.Body = new Body(g, BodyDef.Load(dataDir));
@@ -263,6 +275,7 @@ namespace NovemberForever.Sim
                 var run = pending.ToArray();
                 foreach (var p in run) p.Run();
             }
+            Shift.Advance(now);
             Employment.Advance(now);
             Housing.Advance(now);
             Leaving.Advance(now);
@@ -353,16 +366,19 @@ namespace NovemberForever.Sim
         /// <summary>
         /// Work the shift until the given time of day, or its end. Stops early for a text or
         /// something on the calendar. The player has to be clocked in. On a night shift a time
-        /// before the shift's start means the next morning.
+        /// before the shift's start means the next morning. The orders and chores of that stretch
+        /// are done unseen, unless byHand: then it also stops when an order comes in, a basket is
+        /// done or a chore is wanted, and leaves them for the player.
         /// </summary>
-        public WaitResult Work(int untilMinute)
+        public WaitResult Work(int untilMinute, bool byHand = false)
         {
             int from, to, day = Economy.WorkingDay;
             if (Life == null || Life.Job == null || day == 0 || !Economy.ShiftOn(day, out from, out to))
                 return new WaitResult { Reason = "time" };
             if (to > GameClock.MinutesPerDay && untilMinute <= from) untilMinute += GameClock.MinutesPerDay;
-            var result = WaitUntil(day, Math.Min(untilMinute, to), Life.Job.Place, false);
-            return result;
+            if (!byHand) Shift.Lower();
+            try { return WaitUntil(day, Math.Min(untilMinute, to), Life.Job.Place, false); }
+            finally { Shift.Raise(); }
         }
 
         /// <summary>
