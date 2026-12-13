@@ -238,13 +238,10 @@ namespace NovemberForever.Town
                 for (float u = 10f; u < L - 2f; u += 28f)
                 {
                     var c = a + d * u;
-                    if (OnStreet(c, 2f) || NearLine(c, tracks, 5f)) continue;
-                    OBox(_sceneryMb, "concrete", a, d, n, u - 0.8f, u + 0.8f, -h + 1.5f, h - 1.5f, 0, 7f);
-                    var go = new GameObject("Pier");
-                    go.transform.SetParent(_blockers, false);
-                    go.transform.localPosition = new Vector3(c.x, 3.5f + TownTerrain.Height(c.x, c.y), c.y);
-                    go.transform.localRotation = Quaternion.LookRotation(new Vector3(d.x, 0, d.y));
-                    go.AddComponent<BoxCollider>().size = new Vector3((h - 1.5f) * 2f, 7f, 1.6f);
+                    // Keep clear of the banks and bents that stand either side of a street or the tracks.
+                    if (OnStreet(c, 13f) || NearLine(c, tracks, 9f)) continue;
+                    // A bent of two columns and a cap beam, not a solid wall: seen end on, a wall reads as a building.
+                    Bent(a, d, n, u, h);
                 }
             }
         }

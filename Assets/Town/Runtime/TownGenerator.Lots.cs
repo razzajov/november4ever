@@ -126,7 +126,7 @@ namespace NovemberForever.Town
             _cover = new MeshBuilder { Ground = true };
             foreach (var a in d.Alleys) AlleyDress(a);
             foreach (var lot in d.Lots) LotBuild(lot);
-            foreach (var f in d.Fences) { LotFences.Build(_lots, f, _curb - 0.03f); LeafDrift(f); }
+            foreach (var f in d.Fences) { LotFences.Build(_lots, f, _curb - 0.03f); LeafDrift(f); if (f.Kind == "gate") AlleyGateLink(f); }
             foreach (var t in d.Trees) LotTree(t);
             _cover.ToObject("LotCover", lots, _pal, false);
         }

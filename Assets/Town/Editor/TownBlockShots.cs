@@ -200,7 +200,9 @@ namespace NovemberForever.Town.Editor
             ("outer_lowell_north", "Lowell Street looking north", new Vector3(235.7f, Eye, -140f), new Vector3(231f, 1.7f, -10f)),
             // Across Ridge Avenue from the church door (-105.0, 280.6; it faces Ridge, heading 168 degrees), on the far
             // sidewalk a little east, looking at the door and the tower.
-            ("outer_ridge_church", "Ridge Avenue at the church", new Vector3(-96f, Eye, 269.5f), new Vector3(-105f, 4f, 281f)),
+            // Moved back across Ridge onto Garrow Street's east sidewalk, 35 m out along the church's own axis, so its front,
+            // the nave roof, the tower and the spire are all in frame.
+            ("outer_ridge_church", "Garrow Street looking up at the church across Ridge Avenue", new Vector3(-98.5f, Eye, 246f), new Vector3(-104.5f, 11f, 283f)),
             // Under the Route 9 overpass where it crosses Depot Road (the overpass anchor), looking north-west along the road.
             ("outer_under_overpass", "under the Route 9 overpass on Depot Road", new Vector3(-221.8f, Eye, 176.5f), new Vector3(-232f, 6f, 230f)),
             // The south ends of Garrow, Court and Pell, each looking down the street at what closes it: the tannery stack,
@@ -211,6 +213,8 @@ namespace NovemberForever.Town.Editor
             // The substation from the mill side, and the fields east of Lowell.
             ("outer_substation", "the substation by the papermill", new Vector3(-308f, Eye, -112f), new Vector3(-332f, 3f, -131f)),
             ("outer_east_fields", "the fields east of Lowell Street", new Vector3(242f, Eye, -150f), new Vector3(330f, 1f, -175f)),
+            // Down Kessler Alley to its closed end on Pell: the Kesslers' board fence and the gate in it (96.75, 38.4).
+            ("alley_kessler_closed_end", "Kessler Alley looking east at its fenced end", new Vector3(72f, Eye, 37.5f), new Vector3(97f, 1.1f, 38.4f)),
         };
 
         /// <summary>Blocks whose camera is set by hand, not by the rule.</summary>

@@ -24,6 +24,7 @@ namespace NovemberForever.Town
             TownPalette.Define("soot", "brick", 2.4f, 0.30f, 0.26f, 0.24f);
             TownPalette.Define("porcelain", "plain", 2f, 0.55f, 0.42f, 0.32f);
             TownPalette.Define("louvre", "wood", 1.4f, 0.24f, 0.23f, 0.22f);
+            TownPalette.Define("riprap", "gravel", 0.7f, 0.50f, 0.49f, 0.47f);
         }
 
         // ---- Woods ----
@@ -126,6 +127,29 @@ namespace NovemberForever.Town
                 ? Rect.MinMaxRect(gapAt - gapWidth * 0.5f, r.yMax - 0.5f, gapAt + gapWidth * 0.5f, r.yMax + 0.5f)
                 : Rect.MinMaxRect(gapAt - gapWidth * 0.5f, r.yMin - 0.5f, gapAt + gapWidth * 0.5f, r.yMin + 0.5f);
             ChainLinkRect(r, height, gap);
+        }
+
+        // ---- Alley ends ----
+
+        /// <summary>
+        /// A gate across the end of an alley is never locked, but a 1.2 m gate standing ajar leaves less than the agent's
+        /// metre, so the navmesh closes it. A link through it, 2 m either side, keeps the back way open.
+        /// </summary>
+        void AlleyGateLink(LotFenceSpec f)
+        {
+            if (f.Lot == null || !f.Lot.EndsWith("_alley") || f.A == null || f.B == null) return;
+            var a = new Vector2(f.A[0], f.A[1]); var b = new Vector2(f.B[0], f.B[1]);
+            var mid = (a + b) * 0.5f;
+            var along = (b - a).normalized;
+            var across = new Vector3(-along.y, 0, along.x);
+            var go = new GameObject("AlleyGate_" + f.Lot);
+            go.transform.SetParent(_props, false);
+            go.transform.localPosition = new Vector3(mid.x, _curb + TownTerrain.Height(mid.x, mid.y), mid.y);
+            var link = go.AddComponent<Unity.AI.Navigation.NavMeshLink>();
+            link.startPoint = -across * 2f;
+            link.endPoint = across * 2f;
+            link.width = 0.6f;
+            link.bidirectional = true;
         }
 
         // ---- Landmarks ----
@@ -557,7 +581,7 @@ namespace NovemberForever.Town
                         if (at < 0.5f || at > L - 0.5f) continue;
                         var p = a + d * at;
                         if (OnStreet(p, 0.3f) || NearLine(p, tracks, 3.2f)) continue;
-                        if (isRoad) Abutment(a, d, n, at, h);
+                        if (isRoad) Abutment(a, d, n, at, h, at < start ? -1f : 1f);
                         else Bent(a, d, n, at, h);
                     }
                 }
@@ -565,13 +589,36 @@ namespace NovemberForever.Town
             }
         }
 
-        void Abutment(Vector2 a, Vector2 d, Vector2 n, float u, float h)
+        /// <summary>
+        /// A spill-through abutment: a bank of riprap sloping from under the deck down to the ground, away from the
+        /// street, with a short concrete seat wall at its top carrying the deck. away is +1 when the bank runs out toward
+        /// higher u.
+        /// </summary>
+        void Abutment(Vector2 a, Vector2 d, Vector2 n, float u, float h, float away)
         {
-            OBox(_sceneryMb, "retaining_concrete", a, d, n, u - 0.6f, u + 0.6f, -h + 0.4f, h - 0.4f, -0.5f, 7f);
-            OBox(_sceneryMb, "concrete", a, d, n, u - 0.8f, u + 0.8f, -h + 0.3f, h - 0.3f, 6.7f, 7f);
-            // The drip stain down both faces under the deck's edge, and the wing walls.
-            OBox(_sceneryMb, "asphalt_patch", a, d, n, u - 0.62f, u + 0.62f, -h + 0.5f, h - 0.5f, 5.6f, 6.7f);
-            Pierside(a, d, n, u, (h - 0.4f) * 2f, 1.2f);
+            const float soffit = 7f, seat = 1.4f, run = 9f;
+            float top = soffit - seat, v0 = -h + 0.3f, v1 = h - 0.3f;
+            float uf = u, ub = u + away * run;                  // the foot of the slope, where it meets the ground, and its far end
+            System.Func<float, float, float, Vector3> P = (uu, v, y) => new Vector3(a.x + d.x * uu + n.x * v, y, a.y + d.y * uu + n.y * v);
+            var D = new Vector3(d.x, 0, d.y) * away;
+            // The slope face, and the flat top under the deck back to the seat wall.
+            float crest = u + away * (run * 0.75f);
+            _sceneryMb.QuadFacing("riprap", P(uf, v0, -0.2f), P(uf, v1, -0.2f), P(crest, v1, top), P(crest, v0, top), (Vector3.up - D).normalized);
+            _sceneryMb.QuadFacing("riprap", P(crest, v0, top), P(crest, v1, top), P(ub, v1, top), P(ub, v0, top), Vector3.up);
+            foreach (float v in new[] { v0, v1 })
+            {
+                var side = new Vector3(n.x, 0, n.y) * (v > 0 ? 1f : -1f);
+                _sceneryMb.QuadFacing("riprap", P(uf, v, -0.2f), P(ub, v, -0.2f), P(ub, v, top), P(crest, v, top), side);
+            }
+            // The seat wall on the crest, form joints down its face, a drip stain under the deck's edge.
+            float s0 = Mathf.Min(crest, crest + away * 0.6f), s1 = Mathf.Max(crest, crest + away * 0.6f);
+            OBox(_sceneryMb, "retaining_concrete", a, d, n, s0, s1, v0, v1, top - 0.3f, soffit);
+            for (float v = v0 + 1.2f; v < v1 - 0.5f; v += 1.2f)
+                OBox(_sceneryMb, "trim_dark", a, d, n, s0 - 0.01f, s1 + 0.01f, v - 0.015f, v + 0.015f, top - 0.2f, soffit - 0.05f);
+            OBox(_sceneryMb, "asphalt_patch", a, d, n, s0 - 0.015f, s1 + 0.015f, v0 + 0.2f, v1 - 0.2f, soffit - 0.45f, soffit - 0.05f);
+            // Solid where the bank stands more than knee high.
+            float mid = u + away * run * 0.6f;
+            Pierside(a, d, n, mid, (h - 0.3f) * 2f, run * 0.8f);
         }
 
         void Bent(Vector2 a, Vector2 d, Vector2 n, float u, float h)

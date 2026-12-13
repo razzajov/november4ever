@@ -202,6 +202,94 @@ namespace NovemberForever.Town
                 case "dog_chain": mb.Beam("rust", Vector3.zero, V(0, 0.4f, 0), 0.04f); mb.Beam("wire", V(0, 0.05f, 0), V(1.6f, 0.02f, 0.9f), 0.02f); mb.Prism("dirt", V(0, 0.005f, 0), 2.0f, 0.01f, 10); mb.Prism("metal", V(0.9f, 0, -0.6f), 0.14f, 0.08f, 7); return true;
                 case "gas_meter": case "gas_pipe": mb.Beam("metal", V(0, 0, 0), V(0, 0.9f, 0), 0.05f); mb.Box("metal", V(-0.15f, 0.6f, -0.1f), V(0.15f, 0.95f, 0.1f)); return true;
                 case "kerb_cut": case "painted_kerb": case "moved_fence": return true;
+                // The works and the rail side.
+                case "column_stubs":
+                    // What is left of a shed's steel frame: column stubs in a row, cut off above their concrete footings.
+                    for (float z = -hd + 0.6f; z < hd; z += F(r, 2.6f, 3.4f))
+                    {
+                        mb.BoxAt("concrete", F(r, -0.1f, 0.1f), 0, z, 0.6f, 0.25f, 0.6f);
+                        if (Chance(r, 0.8f)) mb.BoxAt("rust", 0, 0.25f, z, 0.22f, F(r, 0.4f, 1.6f), 0.22f);
+                    }
+                    size.y = 0.6f; return true;
+                case "drain_outfall":
+                    // A concrete headwall in the bank with a pipe through it, a stain down the face and stones below.
+                    mb.Box("retaining_concrete", V(-hw, 0, hd - 0.4f), V(hw, 1.4f, hd));
+                    mb.Prism("metal_dark", V(0, 0.15f, hd - 0.42f), 0.42f, 0.02f, 10);
+                    mb.Box("plain_dark", V(-0.4f, 0.15f, hd - 0.41f), V(0.4f, 0.95f, hd - 0.4f));
+                    mb.Box("worn", V(-0.35f, 0, hd - 0.42f), V(0.35f, 0.15f, hd - 0.41f));
+                    for (int i = 0; i < 7; i++) mb.Prism("stone", V(F(r, -hw, hw) * 0.8f, -0.1f, F(r, -hd, hd - 0.6f)), F(r, 0.2f, 0.4f), F(r, 0.2f, 0.4f), 5, 0.1f);
+                    size.y = 1.4f; return true;
+                case "guardrail_stack":
+                    // Spare W-beam rail on timber bearers, a few lengths askew, and a stack of posts beside it.
+                    for (int i = 0; i < 2; i++) mb.Box("wood_grey", V(-hw, 0, -hd + 0.5f + i * (d - 1f) - 0.08f), V(hw, 0.1f, -hd + 0.5f + i * (d - 1f) + 0.08f));
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float x = F(r, -0.1f, 0.1f), y = 0.1f + i * 0.09f;
+                        mb.Box("steel_dull", V(x - 0.3f, y, -hd), V(x + 0.3f, y + 0.08f, hd));
+                    }
+                    for (int i = 0; i < 4; i++) mb.Box("rust", V(hw * 0.5f + i * 0.12f, 0, -0.9f), V(hw * 0.5f + i * 0.12f + 0.1f, 0.1f, 0.9f));
+                    size.y = 0.55f; return true;
+                case "lift_piston":
+                    // An in-ground car lift: the steel plunger in its pit, the saddle on top, the pit's steel edge.
+                    mb.Box("metal_dark", V(-0.5f, -0.02f, -0.5f), V(0.5f, 0.03f, 0.5f));
+                    mb.Prism("steel", V(0, 0.03f, 0), 0.14f, F(r, 0.3f, 1.4f), 8);
+                    mb.Box("rust", V(-0.7f, 1.0f, -0.12f), V(0.7f, 1.1f, 0.12f));
+                    size.y = 1.1f; return true;
+                case "loading_dock":
+                    // A concrete dock at truck-bed height: black rubber bumpers on its face, steel edge, steps at one end.
+                    mb.Box("concrete", V(-hw, 0, -hd), V(hw, 1.2f, hd));
+                    mb.Box("metal_dark", V(hw - 0.05f, 1.1f, -hd), V(hw + 0.02f, 1.2f, hd));
+                    for (float z = -hd + 1f; z < hd - 0.5f; z += 2f) mb.Box("tyre", V(hw, 0.45f, z - 0.15f), V(hw + 0.12f, 1.0f, z + 0.15f));
+                    for (int i = 0; i < 3; i++) mb.Box("concrete", V(-hw + 0.3f, 0, hd + i * 0.3f), V(-hw + 1.3f, 1.2f - (i + 1) * 0.3f, hd + (i + 1) * 0.3f));
+                    size.y = 1.2f; return true;
+                case "riprap":
+                    // Broken stone tipped as a bank against the water: angular grey lumps of every size.
+                    for (int i = 0; i < 18; i++)
+                    {
+                        float x = F(r, -hw, hw), z = F(r, -hd, hd), rad = F(r, 0.25f, 0.6f);
+                        mb.Prism(Pick(r, "stone", "retaining_stone", "concrete"), V(x, -0.15f, z), rad, rad * F(r, 0.8f, 1.4f), 5, rad * F(r, 0.2f, 0.5f));
+                    }
+                    size.y = 0.8f; return true;
+                case "scale_pit":
+                    // A truck scale: a steel deck flush in a concrete frame, a ramp lip at each end, and the readout post.
+                    mb.Box("concrete", V(-hw, -0.02f, -hd), V(hw, 0.06f, hd));
+                    mb.Box("metal_dark", V(-hw + 0.25f, 0.06f, -hd + 0.25f), V(hw - 0.25f, 0.09f, hd - 0.25f));
+                    for (float z = -hd + 1.2f; z < hd - 1f; z += 1.2f) mb.Box("rust", V(-hw + 0.25f, 0.09f, z), V(hw - 0.25f, 0.1f, z + 0.06f));
+                    mb.Beam("metal", V(hw + 0.6f, 0, 0), V(hw + 0.6f, 1.5f, 0), 0.1f);
+                    mb.Box("sign_white", V(hw + 0.45f, 1.3f, -0.3f), V(hw + 0.75f, 1.75f, 0.3f));
+                    return true;
+                case "stone_blanks":
+                    // Granite blanks for the monument works on timbers: grey blocks of every height, a few polished.
+                    mb.Box("wood_grey", V(-hw, 0, -hd + 0.2f), V(hw, 0.12f, -hd + 0.4f));
+                    mb.Box("wood_grey", V(-hw, 0, hd - 0.4f), V(hw, 0.12f, hd - 0.2f));
+                    {
+                        int n = 1 + r.Next(3); float z = -hd + 0.15f, tallest = 0f;
+                        for (int i = 0; i < n && z < hd - 0.3f; i++)
+                        {
+                            float len = F(r, 0.5f, 1.0f), ht = F(r, 0.5f, 1.2f);
+                            mb.Box(Chance(r, 0.25f) ? "trim_dark" : "stone", V(-hw * F(r, 0.6f, 0.9f), 0.12f, z), V(hw * F(r, 0.6f, 0.9f), 0.12f + ht, Mathf.Min(hd - 0.15f, z + len)));
+                            z += len + 0.15f; tallest = Mathf.Max(tallest, ht);
+                        }
+                        size.y = tallest + 0.12f;
+                    }
+                    return true;
+                case "storage_unit":
+                    // A shipping box used for storage: corrugated sides, the doors on one end, a padlock, rust at the foot.
+                    mb.Box(Pick(r, "corrugated_rust", "corrugated_grey", "metal_green"), V(-hw * 0.82f, 0.1f, -hd), V(hw * 0.82f, 2.6f, hd));
+                    mb.Box("rust", V(-hw * 0.82f - 0.02f, 0.1f, -hd - 0.02f), V(hw * 0.82f + 0.02f, 0.3f, hd + 0.02f));
+                    mb.Box("metal_dark", V(-hw * 0.82f, 0.1f, hd), V(hw * 0.82f, 2.6f, hd + 0.04f));
+                    foreach (float x in new[] { -0.25f, 0.25f }) mb.Beam("steel", V(x, 0.2f, hd + 0.06f), V(x, 2.5f, hd + 0.06f), 0.05f);
+                    mb.Box("wood_grey", V(-hw * 0.82f, 0, -hd + 0.3f), V(hw * 0.82f, 0.1f, -hd + 0.5f));
+                    mb.Box("wood_grey", V(-hw * 0.82f, 0, hd - 0.5f), V(hw * 0.82f, 0.1f, hd - 0.3f));
+                    size.y = 2.6f; return true;
+                case "switch_stand":
+                    // A hand-thrown switch stand by the track: a squat iron stand, the throw lever, a red and white target.
+                    mb.Box("metal_dark", V(-0.2f, 0, -0.2f), V(0.2f, 0.45f, 0.2f));
+                    mb.Prism("metal_dark", V(0, 0.45f, 0), 0.05f, 0.8f, 6);
+                    mb.Box("sign_red", V(-0.22f, 1.0f, -0.01f), V(0.22f, 1.25f, 0.01f));
+                    mb.Box("sign_white", V(-0.01f, 1.0f, -0.22f), V(0.01f, 1.25f, 0.22f));
+                    mb.Beam("rust", V(0.2f, 0.4f, 0), V(0.75f, 0.12f, 0), 0.05f);
+                    return true;
             }
             return false;
         }
