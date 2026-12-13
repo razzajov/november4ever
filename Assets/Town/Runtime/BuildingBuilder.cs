@@ -288,20 +288,15 @@ namespace NovemberForever.Town
             }
             // A garage's front follows its inside (GarageRoom): the office's plate glass by the door, a roll door in
             // front of each of its two working bays, and plain block between with a strip of high glass.
-            float lift1 = float.NaN, lift2 = float.NaN, gside = 1f;
+            float lift1 = float.NaN, lift2 = float.NaN, gside = 1f, gpart = 0f;
             bool garage = p.Interior == "garage" && p.Doors.Count > 0;
-            if (garage)
-            {
-                float gx0 = -hw + Wall, gx1 = hw - Wall, gd = p.Doors[0];
-                float side = gd > (gx0 + gx1) * 0.5f ? 1f : -1f, ox = gd - side * 1.6f, far = side > 0 ? gx0 : gx1, span = Mathf.Abs(ox - far);
-                lift1 = far + side * span * 0.28f; lift2 = far + side * span * 0.72f; gside = side;
-            }
+            if (garage) GaragePlan(p, out gside, out gpart, out lift1, out lift2);
             for (int i = 0; i < bays && !carnegie && !millrace; i++)
             {
                 float x0 = -hw + i * bw, x1 = x0 + bw;
                 int door = doorOfBay[i];
                 bool rollBay = !garage || (lift1 >= x0 && lift1 < x1) || (lift2 >= x0 && lift2 < x1);
-                bool officeBay = garage && !rollBay && ((x0 + x1) * 0.5f - lift2) * gside > 0f;     // the door's side of the work bays
+                bool officeBay = garage && !rollBay && ((x0 + x1) * 0.5f - gpart) * gside > 0f;     // the door's side of the work bays
                 if (door >= 0)
                 {
                     float cx = Mathf.Clamp(p.Doors[door], x0 + DoorWidth * 0.5f + 0.2f, x1 - DoorWidth * 0.5f - 0.2f);

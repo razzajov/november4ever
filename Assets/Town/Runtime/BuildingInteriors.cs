@@ -244,6 +244,15 @@ namespace NovemberForever.Town
                     float x = Mathf.Clamp(p.BackDoor + side * 9.3f, -hw + 1.2f, hw - 1.2f);
                     return new List<Vector4> { new Vector4(x - 0.55f, x + 0.55f, 1.4f, 2.4f) };
                 }
+                case "garage":
+                {
+                    // A high strip of wired glass over the benches in the shop, and a small one over the cot (GarageRoom).
+                    if (p.Doors.Count == 0) return null;
+                    float side, part, l1, l2, hw = p.Width * 0.5f;
+                    GaragePlan(p, out side, out part, out l1, out l2);
+                    float xs = l2 + side * 1.2f, xc = side * (hw - 1.55f);
+                    return new List<Vector4> { new Vector4(xs - 1.3f, xs + 1.3f, 2.0f, 2.8f), new Vector4(xc - 0.45f, xc + 0.45f, 1.5f, 2.3f) };
+                }
                 case "annex":
                 {
                     // One over the deputy's desk and one in the clinic, either side of the hall (AnnexPlan).
@@ -1458,30 +1467,265 @@ namespace NovemberForever.Town
 
         // ---- Dale's Auto and Parts ----
 
+        /// <summary>
+        /// The garage's plan, in building x, shared by its front and its inside: which side of the street door the
+        /// office is on (+1 toward +x), the block wall between shop and office (on the bay line at the door bay's
+        /// shop edge), and the centres of the two roll-door bays, the outer one first.
+        /// </summary>
+        public static void GaragePlan(BuildingPlan p, out float side, out float part, out float lift1, out float lift2)
+        {
+            float hw = p.Width * 0.5f;
+            int bays = Mathf.Max(2, Mathf.RoundToInt(p.Width / 3.4f));
+            float bw = p.Width / bays, door = p.Doors.Count > 0 ? p.Doors[0] : 0f;
+            int db = Mathf.Clamp(Mathf.FloorToInt((door + hw) / bw), 0, bays - 1);
+            side = bays - 1 - db <= db ? 1f : -1f;                      // the office takes the shorter end, the shop the longer
+            part = side > 0 ? -hw + db * bw : -hw + (db + 1) * bw;
+            lift1 = side > 0 ? -hw + bw * 0.5f : hw - bw * 0.5f;
+            lift2 = lift1 + side * bw;
+        }
+
         static void GarageRoom(Room r)
         {
-            // Office in the corner by the door: a low partition, a desk, somewhere to wait.
-            float side = r.Door > r.MidX ? 1f : -1f;
-            float wallX = side > 0 ? r.X1 : r.X0, ox = r.Door - side * 1.6f;
-            r.Box("block_inside", Mathf.Min(ox, ox - side * 0.14f), 0, r.Z1 - 4.6f, Mathf.Max(ox, ox - side * 0.14f), 1.2f, r.Z1 - 1.4f);
-            r.Prop("office_desk", wallX - side * 1.3f, r.Z1 - 4.2f, 0);
-            r.Prop("filing_cabinet", wallX - side * 0.35f, r.Z1 - 2.6f, side > 0 ? 270 : 90);
-            r.PanelSide("poster_calendar", wallX - side * 0.02f, r.Z1 - 3.6f, r.Z1 - 2.9f, 1.4f, 2.3f, side < 0);
-            r.Anchor(r.P.Id + "_office", wallX - side * 1.4f, r.Z1 - 3.0f, 180);
-            // Two bays: one car up on the lift, one on the floor with its bonnet to the back wall.
-            float span = Mathf.Abs(ox - (side > 0 ? r.X0 : r.X1));
-            float b1 = (side > 0 ? r.X0 : r.X1) + side * span * 0.28f, b2 = (side > 0 ? r.X0 : r.X1) + side * span * 0.72f;
-            r.Prop("car_lift", b1, r.MidZ - 0.5f, 90);
-            r.Prop("car", b2, r.MidZ - 0.3f, 90);
-            r.Prop("tool_chest", (b1 + b2) * 0.5f, r.Z0 + 0.5f, 0);
-            r.Prop("workbench", b1 - side * 1.2f, r.Z0 + 0.5f, 0);
-            r.Prop("tyre_stack", b2 + side * 1.6f, r.Z0 + 0.6f, 0);
-            r.Prop("tyre_stack", b2 + side * 2.5f, r.Z0 + 0.6f, 40);
-            r.Prop("oil_drum", (side > 0 ? r.X0 : r.X1) + side * 0.5f, r.Z0 + 0.5f, 0);
-            r.Prop("oil_drum", (side > 0 ? r.X0 : r.X1) + side * 0.5f, r.Z0 + 1.3f, 0);
-            WallShelfBack(r, "shelf_parts", b2 - 1.2f, b2 + 1.2f);
-            r.Anchor(r.P.Id, (b1 + b2) * 0.5f, r.MidZ, side > 0 ? 270 : 90);
-            r.Anchor(r.P.Id + "_bay", b2, r.Z1 - 2.2f, 180);
+            // A block service garage of about 1955, on the usual plan: an office with plate glass at one end of the
+            // front, the shop with its overhead doors the rest of it, the parts room behind the office. The shop was
+            // 9 m deep as built; the back 6.4 m was added in the seventies, and a steel beam on piers stands where
+            // the old back wall came out. Designed with the office on the high-x side.
+            var p = r.P;
+            r.OwnLights = true;
+            float gside, gpart, g1, g2;
+            GaragePlan(p, out gside, out gpart, out g1, out g2);
+            if (gside < 0) r.Flip = true;
+            float px = r.X(gpart), L1 = r.X(g1), L2 = r.X(g2), dx = r.X(r.Door);
+            int bays = Mathf.Max(2, Mathf.RoundToInt(p.Width / 3.4f));
+            float bw = p.Width / bays;
+            const float T = 0.14f, low = 2.9f, head = 2.3f;
+            float sx1 = px - T;                                       // the shop's side of the wall between
+            float zO = r.Z1 - 5.2f;                                   // the back wall of the office
+            float zP = r.Z0 + 3.7f;                                   // the front wall of Dale's room and the toilet
+            float zA = r.Z0 + 6.4f;                                   // where the 1955 back wall stood
+
+            // ---- The wall between shop and office: block to the roof, a cased opening to the office (the door is
+            // long gone, its hinges are not), a second into the parts room, and the toilet's door at the back ----
+            float a0 = r.Z0 + 7.7f, a1 = r.Z0 + 9.5f, b0 = r.Z1 - 5.0f, b1 = r.Z1 - 3.2f;
+            r.Box("block_inside", sx1, 0, r.Z0, px, r.Ceil, a0);
+            r.Box("block_inside", sx1, 0, a1, px, r.Ceil, b0);
+            r.Box("block_inside", sx1, 0, b1, px, r.Ceil, r.Z1);
+            foreach (var o in new[] { new Vector2(a0, a1), new Vector2(b0, b1) })
+            {
+                r.Box("block_inside", sx1, head, o.x, px, r.Ceil, o.y);
+                r.Box("metal_dark", sx1 - 0.03f, 0, o.x - 0.06f, px + 0.03f, head + 0.06f, o.x);          // a steel frame
+                r.Box("metal_dark", sx1 - 0.03f, 0, o.y, px + 0.03f, head + 0.06f, o.y + 0.06f);
+                r.Box("metal_dark", sx1 - 0.03f, head, o.x - 0.06f, px + 0.03f, head + 0.06f, o.y + 0.06f);
+            }
+            foreach (float hg in new[] { 0.35f, 1.15f, 1.95f }) r.Box("metal", sx1 - 0.05f, hg, b0 - 0.02f, sx1 - 0.03f, hg + 0.12f, b0 + 0.03f);    // the hinges
+            float tz = r.Z0 + 1.9f;
+            r.PanelSide("door_flat", sx1 - 0.006f, tz - 0.43f, tz + 0.43f, 0.01f, 2.05f, false);
+            r.Box("metal_dark", sx1 - 0.03f, 0, tz - 0.49f, sx1, 2.11f, tz - 0.43f);
+            r.Box("metal_dark", sx1 - 0.03f, 0, tz + 0.43f, sx1, 2.11f, tz + 0.49f);
+            r.Box("metal_dark", sx1 - 0.03f, 2.05f, tz - 0.49f, sx1, 2.11f, tz + 0.49f);
+            r.Box("paint_white", sx1 - 0.012f, 1.55f, tz - 0.14f, sx1 - 0.006f, 1.66f, tz + 0.14f);     // MEN
+            r.Box("metal", sx1 - 0.07f, 0.98f, tz + 0.3f, sx1 - 0.006f, 1.02f, tz + 0.36f);
+
+            // ---- The office side: the back wall of the office, the wall of Dale's room, the toilet's wall, and a
+            // low tile ceiling over all of it ----
+            float o0 = r.X1 - 4.2f, o1 = r.X1 - 2.3f;                 // office to parts room, behind the counter
+            r.Box("block_inside", px, 0, zO - 0.12f, o0, low, zO);
+            r.Box("block_inside", o1, 0, zO - 0.12f, r.X1, low, zO);
+            r.Box("block_inside", o0, head, zO - 0.12f, o1, low, zO);
+            r.Box("trim_dark", o0 - 0.06f, 0, zO - 0.14f, o0, head + 0.06f, zO + 0.02f);
+            r.Box("trim_dark", o1, 0, zO - 0.14f, o1 + 0.06f, head + 0.06f, zO + 0.02f);
+            r.Box("trim_dark", o0 - 0.06f, head, zO - 0.14f, o1 + 0.06f, head + 0.06f, zO + 0.02f);
+            float d0 = r.X1 - 2.5f, d1 = r.X1 - 0.7f;                 // parts room to Dale's room
+            float tx = px + 3.4f;                                     // the toilet's wall
+            r.Box("block_inside", px, 0, zP - 0.1f, d0, low, zP);
+            r.Box("block_inside", d1, 0, zP - 0.1f, r.X1, low, zP);
+            r.Box("block_inside", d0, head, zP - 0.1f, d1, low, zP);
+            r.Box("trim_dark", d0 - 0.06f, 0, zP - 0.12f, d0, head + 0.06f, zP + 0.02f);
+            r.Box("trim_dark", d1, 0, zP - 0.12f, d1 + 0.06f, head + 0.06f, zP + 0.02f);
+            r.Box("trim_dark", d0 - 0.06f, head, zP - 0.12f, d1 + 0.06f, head + 0.06f, zP + 0.02f);
+            r.HangDoor(d0 + 0.02f + 0.45f, zP - 0.05f, 0, 0.9f, head - 0.02f, "door_flat", true);       // his door, one leaf of an old pair, left open
+            r.Box("block_inside", tx - 0.1f, 0, r.Z0, tx, low, zP - 0.1f);
+            r.Box("ceiling", px, low, r.Z0, r.X1, low + 0.08f, r.Z1);
+            r.Box("block_inside", px, low + 0.08f, r.Z0, px + 0.02f, r.Ceil, r.Z1);
+
+            // ---- The shop: its roof, the beam where the old back wall was, the newer slab behind it ----
+            r.QuadFacing("corrugated_grey", new Vector3(r.X0, r.Ceil - 0.01f, r.Z0), new Vector3(sx1, r.Ceil - 0.01f, r.Z0),
+                new Vector3(sx1, r.Ceil - 0.01f, r.Z1), new Vector3(r.X0, r.Ceil - 0.01f, r.Z1), Vector3.down);
+            for (float z = r.Z0 + 1.2f; z < r.Z1 - 0.4f; z += 2.4f)
+                if (Mathf.Abs(z - zA) > 0.6f) r.Box("metal_dark", r.X0, r.Ceil - 0.28f, z - 0.04f, sx1, r.Ceil - 0.02f, z + 0.04f);       // bar joists
+            r.Box("metal_dark", r.X0, r.Ceil - 0.5f, zA - 0.1f, sx1, r.Ceil - 0.02f, zA + 0.1f);
+            r.Box("metal_dark", r.X0, r.Ceil - 0.52f, zA - 0.16f, sx1, r.Ceil - 0.48f, zA + 0.16f);
+            r.Box("block_inside", r.X0, 0, zA - 0.3f, r.X0 + 0.4f, r.Ceil - 0.5f, zA + 0.3f);                 // what was left of the wall, as piers
+            r.Box("block_inside", sx1 - 0.4f, 0, zA - 0.3f, sx1, r.Ceil - 0.5f, zA + 0.3f);
+            float post = (L1 + L2) * 0.5f;
+            r.Box("paint_yellow", post - 0.07f, 0, zA - 0.07f, post + 0.07f, 1.2f, zA + 0.07f);                // a pipe column between the bays
+            r.Box("metal_dark", post - 0.07f, 1.2f, zA - 0.07f, post + 0.07f, r.Ceil - 0.5f, zA + 0.07f);
+            r.QuadFacing("concrete_floor", new Vector3(r.X0, 0.006f, r.Z0), new Vector3(sx1, 0.006f, r.Z0), new Vector3(sx1, 0.006f, zA), new Vector3(r.X0, 0.006f, zA), Vector3.up);
+            r.QuadFacing("concrete", new Vector3(r.X0, 0.008f, zA - 0.14f), new Vector3(sx1, 0.008f, zA - 0.14f), new Vector3(sx1, 0.008f, zA + 0.14f), new Vector3(r.X0, 0.008f, zA + 0.14f), Vector3.up);
+
+            // The overhead doors' tracks: up the jambs, then back under the roof, hung on straps. A drain in each bay.
+            foreach (float L in new[] { L1, L2 })
+            {
+                foreach (float s in new[] { -1f, 1f })
+                {
+                    float x = Mathf.Max(r.X0 + 0.05f, L + s * (bw * 0.5f - 0.2f));
+                    r.Box("steel", x - 0.03f, 0, r.Z1 - 0.1f, x + 0.03f, 3.4f, r.Z1 - 0.03f);
+                    r.Box("steel", x - 0.03f, 3.4f, r.Z1 - 3.5f, x + 0.03f, 3.46f, r.Z1 - 0.03f);
+                    r.Box("metal_dark", x - 0.015f, 3.46f, r.Z1 - 3.42f, x + 0.015f, r.Ceil, r.Z1 - 3.38f);
+                }
+                r.Box("metal_dark", L - 0.25f, 3.5f, r.Z1 - 0.3f, L + 0.25f, 3.62f, r.Z1 - 0.12f);              // the spring shaft's box
+                r.Box("metal_dark", L - 0.2f, 0.004f, r.Z1 - 6.0f, L + 0.2f, 0.012f, r.Z1 - 5.6f);
+            }
+            // Bay one, the outer: the two-post lift, a car on it with the arms down. Bay two: a car on the floor.
+            float cz = r.Z1 - 5.8f;
+            r.Prop("car_lift", L1, cz, 0);
+            r.Prop("car", L1, cz, 90, 0.34f);
+            r.Prop("car", L2, cz + 0.4f, 90);
+            // The one that has been waiting on a part since spring, across the back under the beam.
+            r.Prop("car", (L1 + L2) * 0.5f + 0.4f, r.Z0 + 4.3f, 4);
+
+            // The back wall: benches under the high window, the roll cab, the parts washer, a sink by the toilet.
+            r.Prop("workbench", L2 + 0.2f, r.Z0 + 0.42f, 0);
+            r.Prop("workbench", L2 + 2.2f, r.Z0 + 0.42f, 0);
+            r.Prop("tool_chest", L2 - 1.5f, r.Z0 + 0.4f, 0);
+            r.Box("paint_red_faded", L1 - 0.3f, 0.35f, r.Z0 + 0.05f, L1 + 0.7f, 0.9f, r.Z0 + 0.6f);          // the parts washer
+            r.Box("metal_dark", L1 - 0.25f, 0, r.Z0 + 0.1f, L1 + 0.65f, 0.35f, r.Z0 + 0.55f);
+            r.Box("concrete", sx1 - 0.75f, 0.45f, r.Z0 + 0.03f, sx1 - 0.05f, 0.8f, r.Z0 + 0.6f);                // the slop sink
+            r.Box("metal_dark", sx1 - 0.7f, 0, r.Z0 + 0.08f, sx1 - 0.1f, 0.45f, r.Z0 + 0.12f);
+            r.Box("metal", sx1 - 0.42f, 0.8f, r.Z0 + 0.04f, sx1 - 0.38f, 1.15f, r.Z0 + 0.08f);
+            r.Box("metal", sx1 - 0.42f, 1.11f, r.Z0 + 0.04f, sx1 - 0.38f, 1.15f, r.Z0 + 0.3f);
+            // The compressor in the far back corner, and its air line round the walls with a drop at each bay.
+            float kx = r.X0 + 0.95f, kz = r.Z0 + 0.75f;
+            r.Pipe("paint_red_faded", new Vector3(kx - 0.7f, 0.55f, kz), new Vector3(kx + 0.7f, 0.55f, kz), 0.28f, 8);
+            foreach (float s in new[] { -0.5f, 0.5f }) r.Box("metal_dark", kx + s - 0.04f, 0, kz - 0.25f, kx + s + 0.04f, 0.3f, kz + 0.25f);
+            r.Box("metal_dark", kx - 0.45f, 0.83f, kz - 0.18f, kx - 0.05f, 1.15f, kz + 0.18f);                   // motor
+            r.Box("paint_red_faded", kx + 0.1f, 0.83f, kz - 0.14f, kx + 0.5f, 1.2f, kz + 0.14f);                 // pump
+            r.Box("metal_dark", kx - 0.3f, 0.9f, kz + 0.18f, kx + 0.4f, 1.25f, kz + 0.22f);                      // belt guard
+            float ay = 3.0f, ax = r.X0 + 0.06f;
+            r.Pipe("metal", new Vector3(kx + 0.3f, 1.2f, kz), new Vector3(kx + 0.3f, ay, kz), 0.02f, 6);
+            r.Pipe("metal", new Vector3(kx + 0.3f, ay, kz), new Vector3(ax, ay, kz), 0.02f, 6);
+            r.Pipe("metal", new Vector3(ax, ay, kz), new Vector3(ax, ay, r.Z1 - 4.2f), 0.02f, 6);
+            r.Pipe("metal", new Vector3(ax, ay, r.Z1 - 4.2f), new Vector3(ax, 1.3f, r.Z1 - 4.2f), 0.02f, 6);
+            r.Box("sign_red", ax - 0.03f, 1.0f, r.Z1 - 4.32f, ax + 0.08f, 1.3f, r.Z1 - 4.08f);                    // the hose reel
+            r.Pipe("metal", new Vector3(kx + 0.3f, ay, r.Z0 + 0.06f), new Vector3(post, ay, r.Z0 + 0.06f), 0.02f, 6);
+            r.Pipe("metal", new Vector3(kx + 0.3f, ay, kz), new Vector3(kx + 0.3f, ay, r.Z0 + 0.06f), 0.02f, 6);
+            r.Pipe("metal", new Vector3(post, ay, r.Z0 + 0.06f), new Vector3(post, 1.5f, r.Z0 + 0.06f), 0.02f, 6);
+            // The panel on the side wall, its conduit up to the roof.
+            r.Box("metal_dark", r.X0 + 0.02f, 1.2f, zA + 1.2f, r.X0 + 0.14f, 2.0f, zA + 1.7f);
+            r.Pipe("metal", new Vector3(r.X0 + 0.08f, 2.0f, zA + 1.45f), new Vector3(r.X0 + 0.08f, r.Ceil, zA + 1.45f), 0.025f, 6);
+            // The gas unit heater hung in the back corner by the office wall, its flue through the roof.
+            float hx = sx1 - 1.3f, hz = r.Z0 + 2.2f, hy = r.Ceil - 1.05f;
+            r.Box("paint_brown", hx - 0.4f, hy, hz - 0.35f, hx + 0.4f, hy + 0.6f, hz + 0.35f);
+            r.Box("metal_dark", hx - 0.34f, hy + 0.06f, hz + 0.35f, hx + 0.34f, hy + 0.54f, hz + 0.37f);
+            r.Pipe("metal", new Vector3(hx, hy + 0.6f, hz - 0.2f), new Vector3(hx, r.Ceil, hz - 0.2f), 0.07f, 8);
+            foreach (float s in new[] { -0.36f, 0.36f }) r.Box("metal_dark", hx + s - 0.01f, hy + 0.6f, hz - 0.01f, hx + s + 0.01f, r.Ceil, hz + 0.01f);
+            // Along the office wall in the shop: used parts on steel shelving, drums of waste oil, tyres by the front.
+            r.Box("metal_dark", sx1 - 0.4f, 0, r.Z0 + 3.2f, sx1, 2.1f, zA - 0.4f);
+            r.PanelSide("shelf_parts", sx1 - 0.405f, r.Z0 + 3.2f, zA - 0.4f, 0.08f, 2.1f, false, 1f);
+            r.Prop("oil_drum", sx1 - 0.45f, zA + 0.75f, 0);
+            r.Prop("oil_drum", sx1 - 0.45f, zA + 1.42f, 30);
+            r.Box("sign_red", sx1 - 0.2f, 0.9f, b0 - 0.55f, sx1 - 0.02f, 1.4f, b0 - 0.37f);                       // extinguisher by the office door
+            r.PanelSide("poster_notice", sx1 - 0.006f, b1 + 0.5f, b1 + 1.5f, 1.2f, 2.0f, false);
+            r.Prop("tyre_stack", sx1 - 0.55f, r.Z1 - 0.5f, 0);
+            r.Prop("tyre_stack", sx1 - 1.35f, r.Z1 - 0.5f, 40);
+            r.Prop("tyre_stack", sx1 - 2.15f, r.Z1 - 0.55f, 15);
+            r.Prop("oil_drum", r.X0 + 0.5f, zA - 0.9f, 0);
+            r.Prop("tyre_stack", r.X0 + 0.5f, zA - 1.7f, 0);
+
+            // ---- The office: the parts counter across it, Dale's side toward the parts room ----
+            float cx0 = px + 3.2f, kz0 = r.Z1 - 3.4f, kz1 = r.Z1 - 2.8f, km = px + 6.0f;
+            Counter(r, cx0, kz0, r.X1, kz1, "panelling");
+            r.Box("trim_dark", cx0, 0, kz1, r.X1, 0.1f, kz1 + 0.02f);
+            r.Prop("register", km + 1.3f, (kz0 + kz1) * 0.5f, 0, 1.05f);
+            r.Box("paint_maroon", km - 0.55f, 1.05f, kz0 + 0.1f, km - 0.15f, 1.09f, kz0 + 0.42f);                 // the tab book
+            r.Box("plain_dark", r.X1 - 1.3f, 1.05f, kz0 + 0.1f, r.X1 - 0.5f, 1.5f, kz0 + 0.5f);                   // the parts catalogues on their rack
+            r.Box("sign_orange", r.X1 - 1.28f, 1.07f, kz0 + 0.5f, r.X1 - 0.52f, 1.48f, kz0 + 0.505f);
+            r.Box("metal", cx0 + 0.3f, 1.05f, kz0 + 0.2f, cx0 + 0.4f, 1.11f, kz0 + 0.3f);                         // the bell
+            Stool(r, km + 1.3f, kz0 - 0.8f, 0.72f);
+            // Behind him: belts and hoses on pegboard, the key board, the phone.
+            r.Box("plywood", cx0 - 0.4f, 0.95f, zO, o0 - 0.3f, 2.4f, zO + 0.04f);
+            r.PanelFront("shelf_parts", cx0 - 0.4f, o0 - 0.3f, 0.95f, 2.4f, zO + 0.045f, 2f);
+            r.Box("plywood_old", o1 + 0.3f, 1.3f, zO, o1 + 1.2f, 1.9f, zO + 0.03f);                               // keys on hooks
+            for (int i = 0; i < 8; i++) r.Box(i % 3 == 0 ? "sign_orange" : "metal", o1 + 0.38f + i * 0.1f, 1.5f + (i % 2) * 0.18f, zO + 0.03f, o1 + 0.42f + i * 0.1f, 1.6f + (i % 2) * 0.18f, zO + 0.04f);
+            r.Box("plain_dark", o1 + 1.5f, 1.25f, zO, o1 + 1.72f, 1.6f, zO + 0.1f);                               // the wall phone
+            r.PanelFront("poster_calendar", o1 + 1.45f, o1 + 1.95f, 1.75f, 2.4f, zO + 0.012f);
+            // The customers' side: chairs under the glass, a machine, the rates on the wall you face coming in.
+            r.Prop("waiting_chairs", px + 8.1f, r.Z1 - 0.5f, 180);
+            r.Prop("vending", r.X1 - 0.5f, r.Z1 - 1.15f, 270);
+            r.PanelFront("poster_prices", px + 0.5f, px + 1.3f, 1.3f, 2.2f, zO + 0.012f);
+            r.PanelFront("poster_notice", px + 1.6f, px + 2.6f, 1.25f, 2.05f, zO + 0.012f);
+            r.PanelSide("poster_calendar", px + 0.026f, r.Z1 - 2.6f, r.Z1 - 2.0f, 1.4f, 2.2f, true);
+            // The gas wall heater at the end of the room, vented out through the block.
+            r.Box("paint_brown", r.X1 - 0.24f, 0.1f, r.Z1 - 2.5f, r.X1 - 0.01f, 0.85f, r.Z1 - 1.9f);
+            r.Box("metal_dark", r.X1 - 0.25f, 0.2f, r.Z1 - 2.44f, r.X1 - 0.24f, 0.7f, r.Z1 - 1.96f);
+            r.Pipe("metal", new Vector3(r.X1 - 0.1f, 0.85f, r.Z1 - 2.2f), new Vector3(r.X1 - 0.1f, 1.5f, r.Z1 - 2.2f), 0.05f, 6);
+            WindowSills(r);
+            // Block on the inside of the front wall, round the glass, the door and the overhead doors.
+            var fholes = new List<Vector4>();
+            foreach (var w in FrontGlass(r)) fholes.Add(new Vector4(w.x, w.y, FrontSill(r), w.z));
+            fholes.Add(new Vector4(dx - DoorWidth * 0.5f - 0.05f, dx + DoorWidth * 0.5f + 0.05f, 0f, DoorHeight + 0.05f));
+            foreach (float L in new[] { L1, L2 }) fholes.Add(new Vector4(L - bw * 0.5f + 0.3f, L + bw * 0.5f - 0.3f, 0f, Mathf.Min(3.3f, p.Height - 0.6f)));
+            float s0 = Mathf.Min(L2 + bw * 0.5f, sx1), gy0 = Mathf.Min(2.3f, p.Height - 1.2f);
+            if (sx1 - s0 > 1.2f) fholes.Add(new Vector4(L2 + bw * 0.5f + 0.45f, L2 + bw * 1.5f - 0.45f, gy0, gy0 + 0.6f));      // the high strip of wired glass
+            AroundHoles(r.X0, r.X1, 0, r.Ceil, fholes, (x0, x1, y0, y1) => r.PanelBack("block_inside", x0, x1, y0, y1, r.Z1 - 0.012f, (x1 - x0) / 1.6f, (y1 - y0) / 1.6f));
+
+            // ---- The parts room: steel shelving round the walls and one run down the middle ----
+            float zm = (zP + zO - 0.12f) * 0.5f;
+            r.QuadFacing("concrete_floor", new Vector3(px, 0.006f, r.Z0), new Vector3(r.X1, 0.006f, r.Z0), new Vector3(r.X1, 0.006f, zO - 0.12f), new Vector3(px, 0.006f, zO - 0.12f), Vector3.up);
+            r.Box("metal_dark", px + 2.0f, 0, zm - 0.3f, px + 6.0f, 2.2f, zm + 0.3f);
+            r.PanelFront("shelf_parts", px + 2.0f, px + 6.0f, 0.08f, 2.2f, zm + 0.305f, 2f);
+            r.PanelBack("shelf_parts", px + 2.0f, px + 6.0f, 0.08f, 2.2f, zm - 0.305f, 2f);
+            r.Box("metal_dark", px + 0.4f, 0, zP, d0 - 0.5f, 2.2f, zP + 0.4f);
+            r.PanelFront("shelf_parts", px + 0.4f, d0 - 0.5f, 0.08f, 2.2f, zP + 0.405f, 3f);
+            r.Box("metal_dark", r.X1 - 0.4f, 0, zP + 0.4f, r.X1, 2.2f, zO - 2.4f);
+            r.PanelSide("shelf_parts", r.X1 - 0.405f, zP + 0.4f, zO - 2.4f, 0.08f, 2.2f, false, 2f);
+            r.Prop("pallets", px + 0.95f, zP + 1.3f, 0);
+            r.Box("metal_dark", px + 0.55f, 1.0f, zP + 0.95f, px + 1.35f, 1.55f, zP + 1.65f);                      // an engine block on the pallets
+            r.Prop("crates", o0 - 1.1f, zO - 0.75f, 6);
+            r.Anchor(p.Id + "_parts", px + 4.0f, zO - 1.5f, 180);
+
+            // ---- Dale's room, the old tyre store: a cot under the window, what he owns, a heater ----
+            float bx0 = r.X1 - 2.25f, bx1 = r.X1 - 0.3f;
+            r.Box("metal_dark", bx0, 0.28f, r.Z0 + 0.06f, bx1, 0.34f, r.Z0 + 0.86f);
+            foreach (float x in new[] { bx0 + 0.05f, bx1 - 0.05f }) foreach (float z in new[] { r.Z0 + 0.1f, r.Z0 + 0.82f }) r.Box("metal_dark", x - 0.02f, 0, z - 0.02f, x + 0.02f, 0.3f, z + 0.02f);
+            r.Box("paint_cream", bx0 + 0.02f, 0.34f, r.Z0 + 0.08f, bx1 - 0.02f, 0.44f, r.Z0 + 0.84f);              // mattress
+            r.Box("paint_green", bx0 + 0.5f, 0.44f, r.Z0 + 0.07f, bx1 - 0.02f, 0.47f, r.Z0 + 0.85f);               // an army blanket, pulled up
+            r.Box("paint_white", bx0 + 0.06f, 0.44f, r.Z0 + 0.2f, bx0 + 0.44f, 0.52f, r.Z0 + 0.72f);               // pillow
+            r.Box("plywood_old", bx0 - 0.55f, 0, r.Z0 + 0.1f, bx0 - 0.1f, 0.42f, r.Z0 + 0.5f);                     // a crate for a night table
+            r.Box("lamp_warm", bx0 - 0.4f, 0.55f, r.Z0 + 0.22f, bx0 - 0.25f, 0.72f, r.Z0 + 0.37f);
+            r.Box("metal_dark", bx0 - 0.34f, 0.42f, r.Z0 + 0.28f, bx0 - 0.31f, 0.55f, r.Z0 + 0.31f);
+            r.Light("lamp", bx0 - 0.33f, 0.7f, r.Z0 + 0.3f);
+            r.Prop("lockers", tx + 0.28f, r.Z0 + 1.0f, 90);
+            r.Box("wood", tx, 1.6f, r.Z0 + 1.9f, tx + 0.04f, 1.68f, zP - 0.5f);                                    // hooks: his good jacket, a work shirt
+            r.Box("plain_dark", tx + 0.04f, 0.9f, r.Z0 + 2.1f, tx + 0.16f, 1.62f, r.Z0 + 2.5f);
+            r.Box("paint_blue_faded", tx + 0.04f, 1.0f, r.Z0 + 2.65f, tx + 0.14f, 1.62f, r.Z0 + 3.0f);
+            r.Box("wood", tx + 1.6f, 0.85f, zP - 0.42f, d0 - 0.4f, 0.89f, zP - 0.1f);                              // a shelf: the hot plate, a pan, a radio
+            foreach (float x in new[] { tx + 1.7f, d0 - 0.5f }) r.Box("metal_dark", x - 0.02f, 0.6f, zP - 0.4f, x + 0.02f, 0.85f, zP - 0.1f);
+            r.Box("metal_dark", tx + 1.8f, 0.89f, zP - 0.4f, tx + 2.15f, 0.95f, zP - 0.14f);
+            r.Box("plain_dark", d0 - 0.95f, 0.89f, zP - 0.36f, d0 - 0.55f, 1.1f, zP - 0.16f);
+            r.Box("paint_brown", r.X1 - 0.5f, 0, r.Z0 + 1.6f, r.X1 - 0.1f, 0.5f, r.Z0 + 2.0f);                     // electric heater
+            r.Box("sign_orange", r.X1 - 0.505f, 0.1f, r.Z0 + 1.65f, r.X1 - 0.5f, 0.4f, r.Z0 + 1.95f);
+            r.Anchor(p.Id + "_cot", (bx0 + bx1) * 0.5f - 0.6f, r.Z0 + 1.9f, 0);
+
+            // ---- Lights: twin-tube battens. In the shop one is out over the back; the office's hum ----
+            float ly = 3.25f;
+            ShopStrip(r, L1, cz, ly, 2);
+            ShopStrip(r, L2, cz, ly, 2);
+            ShopStrip(r, sx1 - 2.2f, cz + 0.6f, ly, 1);
+            ShopStrip(r, L1, r.Z0 + 2.6f, ly, 0);
+            ShopStrip(r, L2 + 1.2f, r.Z0 + 1.6f, ly, 2);
+            ShopStrip(r, km, r.Z1 - 2.2f, low - 0.1f, 2);
+            ShopStrip(r, px + 1.6f, r.Z1 - 3.4f, low - 0.1f, 1);
+            ShopStrip(r, px + 5.0f, zm + 1.6f, low - 0.1f, 1);
+
+            // ---- Where people are ----
+            r.Anchors.RemoveAll(a => a.Name == p.Id + "_inside");
+            r.Anchor(p.Id + "_inside", dx, r.Z1 - 1.3f, 120);                            // in at the door, turned to the counter
+            r.Anchor(p.Id, sx1 - 2.3f, cz - 0.9f, 270);                                 // Dale, by the car on the floor
+            r.Anchor(p.Id + "_bay", L1, r.Z1 - 1.9f, 180);                              // in front of the car on the lift
+            r.Anchor(p.Id + "_bench", L2 + 1.2f, r.Z0 + 1.7f, 180);
+            r.Anchor(p.Id + "_counter", km, kz0 - 0.85f, 0);                            // behind the counter, at the tab book
+            r.Anchor(p.Id + "_office", km, kz1 + 0.95f, 180);                           // the customer's side
         }
 
         // ---- Tri-County Freight breakroom ----
