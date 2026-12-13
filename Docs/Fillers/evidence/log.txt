@@ -2,10 +2,10 @@
 90 anchors named. Missing: none
 Looks with no character prefab: none
 --- diner_breakfast  Day 2, Tue 05:08
-    out 9, bodies 8, walking 1, locals in view 6, frame 95.3 ms (worst 4074.0)
+    out 9, bodies 8, walking 1, locals in view 6, frame 22.2 ms (worst 83.3), of which the filler pass 2.66 ms four times a second (worst 59.7)
     Stosh    eating coffee and toast at the Lamplight Diner         there  2 m
     Lonnie   waiting at the Lamplight Diner                         there  3 m
-    Virgil   walking to the Lamplight Diner                         on way 46 m
+    Virgil   walking to the Lamplight Diner                         on way 47 m
     Donnie   eating coffee and toast at the Lamplight Diner         there  3 m
     Raymond  ordering the short stack at the Lamplight Diner        there  2 m
     Gus      eating just coffee at the Lamplight Diner              there  4 m
@@ -14,10 +14,10 @@ Looks with no character prefab: none
     said  Stosh: Ask me after coffee.
     spoke to Stosh. Conversation opened: no
 --- yard_gate_going_in  Day 2, Tue 05:44
-    out 11, bodies 1, walking 1, locals in view 9, frame 23.2 ms (worst 162.0)
+    out 11, bodies 1, walking 1, locals in view 9, frame 21.9 ms (worst 31.4), of which the filler pass 0.12 ms four times a second (worst 0.6)
     Lonnie   walking to the rail yard gate                          on way 56 m
 --- library_bench  Day 2, Tue 10:00
-    out 22, bodies 11, walking 4, locals in view 19, frame 26.9 ms (worst 58.0)
+    out 22, bodies 11, walking 4, locals in view 19, frame 21.6 ms (worst 37.3), of which the filler pass 0.22 ms four times a second (worst 2.8)
     Mick     walking to the Lamplight Diner                         on way 57 m
     Harold   sitting at the bus shelter                             there  30 m
     Mavis    sitting at the bus shelter                             there  29 m  carrying
@@ -31,8 +31,8 @@ Looks with no character prefab: none
     Myrna    waiting at the laundromat                              there  65 m
     close on Vern
 --- mill_street_morning  Day 2, Tue 10:40
-    said  Ike: Still November, I see.
-    out 25, bodies 12, walking 1, locals in view 20, frame 31.5 ms (worst 515.4)
+    said  Mavis: Good morning to you.
+    out 25, bodies 12, walking 1, locals in view 20, frame 21.9 ms (worst 34.9), of which the filler pass 0.24 ms four times a second (worst 3.0)
     Mick     walking home                                           on way 70 m
     Mavis    sitting at the bus shelter                             there  1 m  carrying
     Ike      sitting at the bus shelter                             there  1 m  carrying
@@ -46,18 +46,18 @@ Looks with no character prefab: none
     Hattie   sitting at the bench by the library                    there  44 m
     Myrna    standing about at the laundromat                       there  32 m  carrying
     close on Sal
---- bodega  Day 2, Tue 10:55
-    out 19, bodies 5, walking 0, locals in view 20, frame 26.2 ms (worst 110.8)
+--- bodega  Day 2, Tue 10:54
+    out 19, bodies 5, walking 0, locals in view 20, frame 24.9 ms (worst 52.6), of which the filler pass 0.22 ms four times a second (worst 1.4)
     Dee      standing about at the bodega                           there  3 m  carrying
     Connie   looking along the shelves at Sunny's Corner Market     there  7 m  carrying
-    Noreen   looking along the shelves at Sunny's Corner Market     there  0 m
+    Noreen   looking along the shelves at Sunny's Corner Market     there  1 m
     Thelma   looking along the shelves at Sunny's Corner Market     there  7 m
     Trudy    looking along the shelves at Sunny's Corner Market     there  1 m
-    said  Noreen: You'll have to excuse me.
-    spoke to Noreen. Conversation opened: no
---- mill_street_noon  Day 2, Tue 11:44
-    out 26, bodies 11, walking 4, locals in view 20, frame 25.6 ms (worst 48.3)
-    Curtis   standing about at the step outside Kessler's Hardware  there  0 m  carrying
+    said  Trudy: I'm in the middle of something. I'm always in the middle of something.
+    spoke to Trudy. Conversation opened: no
+--- mill_street_noon  Day 2, Tue 11:45
+    out 26, bodies 11, walking 4, locals in view 20, frame 23.7 ms (worst 46.5), of which the filler pass 0.55 ms four times a second (worst 8.1)
+    Curtis   standing about at the step outside Kessler's Hardware  there  1 m  carrying
     Dutch    waiting at the laundromat                              there  60 m
     Nell     loading a machine at the laundromat                    there  51 m
     Dee      waiting at the laundromat                              there  60 m  carrying
@@ -70,16 +70,14 @@ Looks with no character prefab: none
     Myrna    walking to Kessler's Hardware                          on way 50 m  carrying
     said  Curtis: I should get going.
     spoke to Curtis. Conversation opened: no
---- bar_lunchtime  Day 2, Tue 12:20
-    out 16, bodies 4, walking 0, locals in view 22, frame 29.5 ms (worst 121.7)
+--- bar_lunchtime  Day 2, Tue 12:19
+    out 16, bodies 4, walking 0, locals in view 22, frame 21.9 ms (worst 30.2), of which the filler pass 0.17 ms four times a second (worst 1.3)
     Chet     drinking a bottle at the Millrace                      there  6 m
     Norm     drinking a draught and a shot at the Millrace          there  4 m
     Wanda    having a smoke outside                                 there  3 m
     Roy      drinking a draught and a shot at the Millrace          there  5 m
-    said  Wanda: I've heard it.
-    spoke to Wanda. Conversation opened: no
 --- yard_gate_coming_out  Day 2, Tue 14:03
-    out 27, bodies 7, walking 1, locals in view 24, frame 25.9 ms (worst 243.0)
+    out 27, bodies 7, walking 1, locals in view 24, frame 21.6 ms (worst 26.4), of which the filler pass 0.20 ms four times a second (worst 1.8)
     Stosh    standing about at the rail yard gate                   there  9 m
     Lonnie   standing about at the rail yard gate                   there  9 m
     Virgil   standing about at the rail yard gate                   there  9 m
@@ -89,8 +87,8 @@ Looks with no character prefab: none
     Mick     standing about at the rail yard gate                   there  9 m
     said  Donnie: You see the 5:10? Monster. Anyway.
     spoke to Donnie. Conversation opened: no
---- bar_after_shift  Day 2, Tue 14:34
-    out 20, bodies 8, walking 0, locals in view 25, frame 26.1 ms (worst 184.8)
+--- bar_after_shift  Day 2, Tue 14:35
+    out 20, bodies 8, walking 0, locals in view 25, frame 22.8 ms (worst 67.3), of which the filler pass 0.21 ms four times a second (worst 2.2)
     Stosh    drinking a draught and a shot at the Millrace          there  6 m
     Lonnie   drinking a draught at the Millrace                     there  4 m
     Virgil   drinking a bottle at the Millrace                      there  3 m
@@ -102,15 +100,15 @@ Looks with no character prefab: none
     said  Roy: You weren't there. Leave it.
     spoke to Roy. Conversation opened: no
 --- park  Day 2, Tue 15:55
-    out 28, bodies 5, walking 1, locals in view 29, frame 22.7 ms (worst 117.3)
+    out 28, bodies 5, walking 1, locals in view 29, frame 21.1 ms (worst 25.7), of which the filler pass 0.27 ms four times a second (worst 1.4)
     Vern     standing about at the park bandstand                   there  58 m
     Pearl    standing about at the park bandstand                   there  57 m  carrying
     Cecil    standing about at the park gate                        there  1 m
     Stella   sitting at the park bench                              there  22 m
     Mavis    walking home                                           on way 60 m  carrying
     close on Stella
---- mill_street_dusk  Day 2, Tue 16:34
-    out 28, bodies 10, walking 7, locals in view 31, frame 42.1 ms (worst 161.5)
+--- mill_street_dusk  Day 2, Tue 16:35
+    out 28, bodies 10, walking 7, locals in view 31, frame 22.3 ms (worst 34.0), of which the filler pass 0.28 ms four times a second (worst 2.4)
     Gus      walking home                                           on way 28 m  carrying
     Terry    folding at the laundromat                              there  60 m
     Carla    walking to the step outside Kessler's Hardware         there  13 m
@@ -123,7 +121,7 @@ Looks with no character prefab: none
     Della    walking home                                           on way 44 m
     close on Gus
 --- diner_supper  Day 2, Tue 18:50
-    out 12, bodies 5, walking 1, locals in view 16, frame 73.5 ms (worst 162.1)
+    out 12, bodies 5, walking 1, locals in view 16, frame 21.8 ms (worst 38.4), of which the filler pass 0.15 ms four times a second (worst 1.4)
     Gail     waiting at the Lamplight Diner                         there  3 m
     Sheila   eating fries and a coffee at the Lamplight Diner       there  3 m
     Russ     eating the meatloaf at the Lamplight Diner             there  2 m
@@ -131,8 +129,8 @@ Looks with no character prefab: none
     Hector   waiting at the Lamplight Diner                         there  2 m  carrying
     said  Russ: I talk all day in the Falls. I'm done by the shelter.
     spoke to Russ. Conversation opened: no
---- bar_night  Day 2, Tue 22:34
-    out 9, bodies 9, walking 0, locals in view 8, frame 59.4 ms (worst 113.2)
+--- bar_night  Day 2, Tue 22:35
+    out 9, bodies 9, walking 0, locals in view 8, frame 22.3 ms (worst 42.3), of which the filler pass 0.32 ms four times a second (worst 6.0)
     Lou      drinking a short one at the Millrace                   there  6 m
     Curtis   drinking a draught and a shot at the Millrace          there  4 m  carrying
     Al       drinking a draught and a shot at the Millrace          there  3 m
@@ -142,16 +140,16 @@ Looks with no character prefab: none
     Dee      drinking a draught and a shot at the Millrace          there  4 m
     Norm     drinking a draught at the Millrace                     there  6 m
     Wanda    drinking a draught at the Millrace                     there  6 m
---- mill_street_small_hours  Day 3, Wed 03:10
-    out 0, bodies 0, walking 0, locals in view 2, frame 61.5 ms (worst 368.8)
+--- mill_street_small_hours  Day 3, Wed 03:09
+    out 0, bodies 0, walking 0, locals in view 2, frame 22.2 ms (worst 69.1), of which the filler pass 0.06 ms four times a second (worst 0.5)
 --- homes: 49 of 65 have a house, 49 of those doorsteps found in the town
 --- leaving_home  Curtis (lot_186, young family, renting; fills the oil tank fifty dollars at a time)  Day 4, Thu 12:37, standing 8.7 m from the step
     came out, first seen 0.0 m from the step
---- coming_home  Curtis (lot_186, young family, renting; fills the oil tank fifty dollars at a time)  Day 4, Thu 23:07
-    seen; nearest they got to the step 1.3 m; STILL STANDING THERE after 75 s
---- leaving_home  Mick (lot_379, man with trucks; ploughs driveways in winter with the old truck)  Day 4, Thu 23:13, standing 9.2 m from the step
-    NOT SEEN coming out within 30 s
---- coming_home  Mick (lot_379, man with trucks; ploughs driveways in winter with the old truck)  Day 4, Thu 23:15
-    NOT SEEN coming home
+--- coming_home  Curtis (lot_186, young family, renting; fills the oil tank fifty dollars at a time)  Day 4, Thu 23:06
+    seen; nearest they got to the step 0.3 m; gone in after 36 s
+--- leaving_home  Mick (lot_379, man with trucks; ploughs driveways in winter with the old truck)  Day 5, Fri 12:36, standing 9.2 m from the step
+    came out, first seen 0.0 m from the step
+--- coming_home  Mick (lot_379, man with trucks; ploughs driveways in winter with the old truck)  Day 5, Fri 22:32
+    seen; nearest they got to the step 0.3 m; gone in after 36 s
 Model calls: 0
 done
