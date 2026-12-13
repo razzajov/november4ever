@@ -109,6 +109,7 @@ namespace NovemberForever.Game
             var place = game.Session.World.Place(where.Place);
             placeVisible = place == null || place.Visible;
             Vector3 spot;
+            if (game.OwnSpot(where.Place, Id, out spot)) return spot;
             if (!game.StandSpot(where.Place, out spot))
             {
                 // The town has nowhere for this. They go home and out of sight, or stay put: never off to the middle of the map.

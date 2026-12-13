@@ -659,8 +659,14 @@ namespace NovemberForever.Town
                 mb.Box("metal", new Vector3(xi0 + 4.6f, 1.5f, zi0), new Vector3(px1 - 2.0f, 1.55f, zi0 + 0.4f));
                 props.Add(new LocalProp("fridge", new Vector3(px1 - 1.1f, 0, zi0 + 0.42f), 0));
                 CeilingLights(mb, xi0, px1, zi0, zk, ceil);      // the kitchen has its own tubes, behind the partition
-                anchors.Add(new LocalAnchor(p.Id, new Vector3(xi0 + 1.3f, 0, zi0 + 1.78f), 180));
+                // The place itself is the customers' side of the counter: that is where people who come in stand.
+                // The kitchen is the cook's. Whoever is named after the underscore stands at their own spot.
+                anchors.Add(new LocalAnchor(p.Id, new Vector3((cx0 + cx1) * 0.5f, 0, zc + 1.5f), 180));
                 anchors.Add(new LocalAnchor(p.Id + "_kitchen", new Vector3(xi0 + 1.3f, 0, zi0 + 1.78f), 180));
+                anchors.Add(new LocalAnchor(p.Id + "_rick", new Vector3(xi0 + 3.7f, 0, zi0 + 1.05f), 180));
+                // Where the shift is worked by hand: in front of the flat-top, and the kitchen side of the pass.
+                anchors.Add(new LocalAnchor(p.Id + "_griddle", new Vector3(xi0 + 3.2f, 0, zi0 + 1.5f), 180));
+                anchors.Add(new LocalAnchor(p.Id + "_pass", new Vector3(xi0 + 4.6f, 0, zk - 0.75f), 0));
             }
             else
             {
