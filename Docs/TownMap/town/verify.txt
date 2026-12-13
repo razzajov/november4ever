@@ -1,6 +1,6 @@
-Town verify: built in 16208 ms
-Meshes: 2588, triangles: 11096893
-NavMesh built in 4278 ms. Anchors: 199
+Town verify: built in 16728 ms
+Meshes: 2591, triangles: 11107447
+NavMesh built in 4885 ms. Anchors: 199
 anchor diner                  at (  -35.6,12.62,   15.5)  ok
 anchor diner_door             at (  -42.0,12.62,    6.5)  reachable         25 m from the fryer, 0.3 min on foot
 anchor library                at (   47.0,12.42,  -12.6)  reachable        122 m from the fryer, 1.5 min on foot
@@ -68,7 +68,7 @@ anchor gill_home_door         at (  -94.5, 6.35, -125.0)  reachable        203 m
 anchor school                 at (  -51.1, 2.08, -235.0)  reachable        337 m from the fryer, 4.0 min on foot
 anchor school_door            at (  -51.1, 2.08, -235.0)  reachable        337 m from the fryer, 4.0 min on foot
 anchor stop_school            at (  -77.4, 2.19, -225.8)  reachable        324 m from the fryer, 3.9 min on foot
-anchor stop_pell              at (   86.6, 2.27, -225.8)  reachable        368 m from the fryer, 4.4 min on foot
+anchor stop_pell              at (   86.6, 2.27, -225.8)  reachable        369 m from the fryer, 4.4 min on foot
 anchor stop_park              at (  -17.4,30.57,  174.2)  reachable        240 m from the fryer, 2.9 min on foot
 anchor church                 at ( -105.0,44.44,  280.6)  reachable        358 m from the fryer, 4.3 min on foot
 anchor church_door            at ( -105.0,44.44,  280.6)  reachable        358 m from the fryer, 4.3 min on foot
@@ -154,7 +154,7 @@ anchor park_bandstand         at (   28.0,40.26,  235.5)  reachable        301 m
 anchor park_bench             at (    3.1,35.57,  206.0)  reachable        265 m from the fryer, 3.2 min on foot
 anchor cemetery               at (  -35.0,44.61,  290.0)  reachable        407 m from the fryer, 4.8 min on foot
 anchor cemetery_inside        at (  -35.0,46.80,  341.6)  reachable        459 m from the fryer, 5.5 min on foot
-anchor cemetery_memorial      at (    5.0,47.05,  347.1)  reachable        492 m from the fryer, 5.9 min on foot
+anchor cemetery_memorial      at (  -15.0,47.04,  347.1)  reachable        477 m from the fryer, 5.7 min on foot
 anchor back_lot               at (  -93.5,12.73,   26.3)  reachable        103 m from the fryer, 1.2 min on foot
 anchor end_mill_west          at ( -324.0, 0.00,   -9.2)  reachable        310 m from the fryer, 3.7 min on foot
 anchor exit_corbin_road       at (  378.0, 7.34,   33.7)  reachable        450 m from the fryer, 5.4 min on foot

@@ -1,8 +1,8 @@
-Unity log lines starting "Town:" in the twenty-fourth build (f13f2a7) (verify, town shots, pilot shots).
+Unity log lines starting "Town:" in the twenty-fifth build (3025693) (verify, town shots, pilot shots).
 
-verify24.log: 1
-  Town: 21 fence pieces in the lots file stand on a street; left out: east_fields near (260, 9); east_fields near (275, 12); east_fields near (275, 13); east_fields near (276, 13); east_fields near (276, 14); east_fields near (277, 14); east_fields near (277, 15); east_fields near (277, 16); east_fields near (277, 17); east_fields near (277, 18); lot_057 near (242, 261); lot_057 near (243, 261); lot_057 near (244, 259)
-shots24.log: 1
-  Town: 21 fence pieces in the lots file stand on a street; left out: east_fields near (260, 9); east_fields near (275, 12); east_fields near (275, 13); east_fields near (276, 13); east_fields near (276, 14); east_fields near (277, 14); east_fields near (277, 15); east_fields near (277, 16); east_fields near (277, 17); east_fields near (277, 18); lot_057 near (242, 261); lot_057 near (243, 261); lot_057 near (244, 259)
-pilot24.log: 1
-  Town: 21 fence pieces in the lots file stand on a street; left out: east_fields near (260, 9); east_fields near (275, 12); east_fields near (275, 13); east_fields near (276, 13); east_fields near (276, 14); east_fields near (277, 14); east_fields near (277, 15); east_fields near (277, 16); east_fields near (277, 17); east_fields near (277, 18); lot_057 near (242, 261); lot_057 near (243, 261); lot_057 near (244, 259)
+verify25.log: 1
+  Town: 1 fence pieces in the lots file stand on a street; left out: lot_057 near (242, 261)
+shots25.log: 1
+  Town: 1 fence pieces in the lots file stand on a street; left out: lot_057 near (242, 261)
+pilot25.log: 1
+  Town: 1 fence pieces in the lots file stand on a street; left out: lot_057 near (242, 261)

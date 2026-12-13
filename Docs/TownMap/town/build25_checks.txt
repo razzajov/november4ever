@@ -1,0 +1,28 @@
+Twenty-fifth build (3025693): checks against dab175d and the twenty-fourth build.
+
+Verify: RESULT: PASS, 199 anchors.
+fail: []
+in legs: [('end_lowell', 621.0)]
+keep anchors moved >0.1 m from dab175d: []
+stop_depot: 0.92 m from dab175d
+stop_park: 0.00 m from dab175d
+stop_pell: 0.00 m from dab175d
+stop_school: 0.00 m from dab175d
+bus_stop: 0.00 m from dab175d
+walks >15% vs dab175d:
+  dales_garage: 321 -> 268 m (-17%)
+  dales_garage_bay: 318 -> 266 m (-16%)
+  dales_garage_door: 308 -> 255 m (-17%)
+  dales_garage_inside: 310 -> 257 m (-17%)
+  dales_garage_office: 318 -> 266 m (-16%)
+  end_tower_lane: 567 -> 474 m (-16%)
+  exit_corbin_road: 365 -> 450 m (+23%)
+walks changed >3% vs the twenty-fourth build (f13f2a7):
+  cemetery_memorial: 492 -> 477 m
+
+Street guard (lot fence pieces whose middle stands on a street, left out): 1 piece, lot_057's picket from (242.39, 261.12) to
+(243.24, 265.49), at Ridge Avenue's east end (Ridge ends at 242, 260; the guard counts the street's end run-out as street).
+
+Far landmarks: far_landmarks_crops.jpg is cut from outer_mill_street_west (left) and outer_garrow_north_spire (right) round
+where each landmark's top projects. The spire reads as a grey silhouette at 440 m. From the Lamplight the mill stack stands
+58 m south of Mill Street's line, behind the south row's buildings: only its top clears them, and it barely shows.
