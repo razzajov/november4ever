@@ -577,7 +577,7 @@ namespace NovemberForever.Town
             for (int i = 0; i < n; i++)
             {
                 float x = LotF(dice, x0, x1), z = LotF(dice, z0, z1);
-                if (!InOutline(lot.Outline, x, z)) continue;
+                if (!InOutline(lot.Outline, x, z) || !InOutline(lot.Outline, x + 0.6f, z) || !InOutline(lot.Outline, x - 0.6f, z) || !InOutline(lot.Outline, x, z + 0.6f) || !InOutline(lot.Outline, x, z - 0.6f)) continue;
                 bool clear = true;
                 foreach (var b in lot.Buildings)
                 {
@@ -592,8 +592,19 @@ namespace NovemberForever.Town
                 float y = _terraceTop.TryGetValue(lot, out top) && InTris(lot.Terrace.Tris, x, z) ? top : _curb - 0.03f + TownTerrain.Height(new Vector3(x, 0, z));
                 var c = new Vector3(x, y - 0.03f, z);
                 float tall = LotF(dice, 0.35f, 0.85f), rad = LotF(dice, 0.18f, 0.4f);
-                mb.Prism(LotF(dice, 0f, 1f) < 0.6f ? "tall_grass" : "straw", c, rad, tall, 5, rad * LotF(dice, 0.2f, 0.6f));
-                if (LotF(dice, 0f, 1f) < 0.4f) mb.Beam("straw", c, c + new Vector3(LotF(dice, -0.2f, 0.2f), tall + LotF(dice, 0.2f, 0.45f), LotF(dice, -0.2f, 0.2f)), 0.012f, 0.004f);
+                // Three blades of card crossed, each a fan of grass narrowing to its tips and bent over by the wind.
+                string gm = LotF(dice, 0f, 1f) < 0.6f ? "tall_grass" : "straw";
+                float turn = LotF(dice, 0f, Mathf.PI), bend = LotF(dice, -0.12f, 0.12f);
+                for (int k = 0; k < 3; k++)
+                {
+                    float a = turn + k * Mathf.PI / 3f;
+                    var u = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * rad;
+                    var lean = new Vector3(bend, 0, LotF(dice, -0.1f, 0.1f));
+                    Vector3 p0 = c - u * 0.35f, p1 = c + u * 0.35f, p2 = c + u + Vector3.up * tall + lean, p3 = c - u + Vector3.up * tall * LotF(dice, 0.7f, 1f) + lean;
+                    var nrm = Vector3.Cross(Vector3.up, u);
+                    mb.QuadFacing(gm, p0, p1, p2, p3, nrm);
+                    mb.QuadFacing(gm, p0, p1, p2, p3, -nrm);
+                }
             }
         }
 

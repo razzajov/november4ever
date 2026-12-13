@@ -112,8 +112,8 @@ namespace NovemberForever.Town
                     case "flag":
                     case "flag_steelers":
                     {
-                        var foot = new Vector3(x, fl + 1.9f, zFront + 0.2f);
-                        var tip = foot + new Vector3(0, 0.85f, 0.8f);
+                        var foot = new Vector3(x, fl + 1.55f, zFront + 0.2f);
+                        var tip = foot + new Vector3(0, 0.45f, 0.75f);
                         mb.Beam("trim", foot, tip, 0.03f);
                         bool gold = t == "flag_steelers";
                         mb.QuadFacing(gold ? "plain_dark" : "sign_red", tip, tip + new Vector3(0.85f, -0.05f, 0), tip + new Vector3(0.85f, -0.6f, -0.05f), tip + new Vector3(0, -0.55f, 0), Vector3.forward);
@@ -195,7 +195,8 @@ namespace NovemberForever.Town
                     case "antlers":
                     {
                         // A ten-point rack on a dark plaque over the door, bleached by the weather: big enough to read from the street.
-                        var pl = new Vector3(door, fl + 2.5f, zf + 0.04f);
+                        // On the porch beam where the street sees it, or over the door where there is no porch.
+                        var pl = porch ? new Vector3(door, fl + 1.95f, -0.72f) : new Vector3(door, fl + 2.5f, zf + 0.04f);
                         mb.Box("plain_dark", pl + new Vector3(-0.22f, -0.26f, -0.02f), pl + new Vector3(0.22f, 0.26f, 0.04f));
                         foreach (float sx in new[] { -1f, 1f })
                         {

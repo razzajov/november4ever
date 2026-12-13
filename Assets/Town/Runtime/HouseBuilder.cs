@@ -148,7 +148,7 @@ namespace NovemberForever.Town
             mb.Box(trim, new Vector3(door + dw * 0.5f, fl, zf), new Vector3(door + dw * 0.5f + 0.1f, fl + 2.18f, zf + 0.04f));
             mb.Box(trim, new Vector3(door - dw * 0.5f - 0.12f, fl + 2.08f, zf), new Vector3(door + dw * 0.5f + 0.12f, fl + 2.2f, zf + 0.05f));
             mb.Box("metal_dark", new Vector3(door + dw * 0.5f + 0.22f, fl + 1.75f, zf), new Vector3(door + dw * 0.5f + 0.34f, fl + 1.95f, zf + 0.1f));
-            if (spec.Light) mb.Box("lamp_lit", new Vector3(door + dw * 0.5f + 0.2f, fl + 1.6f, zf + 0.02f), new Vector3(door + dw * 0.5f + 0.36f, fl + 1.78f, zf + 0.16f));   // left on all night, and all day
+            if (spec.Light) mb.Box("lamp_lit", new Vector3(door + dw * 0.5f + 0.16f, fl + 1.5f, zf + 0.02f), new Vector3(door + dw * 0.5f + 0.42f, fl + 1.8f, zf + 0.2f));   // left on all night, and all day
             int boxKind = Pick(door, p.Depth, p.Width, 5);                    // every house its own box, or none and a slot in the door
             if (boxKind < 4)
                 mb.Box(new[] { "mailbox", "metal_dark", "rust", trim }[boxKind], new Vector3(door - dw * 0.5f - 0.45f, fl + 1.1f + boxKind * 0.06f, zf), new Vector3(door - dw * 0.5f - 0.2f + (boxKind == 3 ? 0.1f : 0f), fl + 1.4f + boxKind * 0.06f, zf + 0.08f + boxKind * 0.02f));

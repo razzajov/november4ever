@@ -850,7 +850,7 @@ def build(plan, block_ids):
             ux, uz = ux / n, uz / n
             arng = rng_for("alley_end", a["id"] + str(e0))
             side = arng.choice([-1, 1])
-            for along in (11.0, 14.0, 17.0):
+            for along in (20.0, 24.0, 28.0):
                 x = e0[0] + ux * along + (-uz) * side * (a["width"] / 2 + 1.3)
                 z = e0[1] + uz * along + ux * side * (a["width"] / 2 + 1.3)
                 if any(p.contains(Point(x, z)) for p in lot_poly.values()) and not any(
