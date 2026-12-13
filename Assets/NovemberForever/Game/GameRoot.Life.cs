@@ -416,6 +416,9 @@ namespace NovemberForever.Game
                 if (place == HomeNow()) return "E   Home";
                 var job = Session.Life.Job;
                 if (job != null && place == job.Place) return Session.Economy.OnShift ? "E   The kitchen" : "E   Clock in";
+                // Somewhere a way out of town starts, or a lost home: name it, so it does not read as one more shop.
+                var def = Session.World.Place(place ?? "");
+                if (def != null && Session.Story.ThingsAt(place).Count == 0 && HasLeavingRows(place)) return "E   " + Capital(def.Name);
                 return "E   Look around";
             }
             return null;

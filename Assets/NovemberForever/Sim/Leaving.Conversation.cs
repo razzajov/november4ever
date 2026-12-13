@@ -33,7 +33,7 @@ namespace NovemberForever.Sim
             asksFor = null;
             asksOffered.Clear();
             var talk = Talk;
-            if ( || talk == null || Game.Life == null || Game.Ending != null || !Game.Leaving.Active) return "";
+            if (talk == null || Game.Life == null || Game.Ending != null || !Game.Leaving.Active) return "";
             string town = sim.World.TownName;
             var lines = new List<string>();
 
