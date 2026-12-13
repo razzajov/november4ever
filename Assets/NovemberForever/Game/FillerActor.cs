@@ -182,7 +182,7 @@ namespace NovemberForever.Game
                 pathAge = 0;
                 pathTarget = target;
                 corner = 1;
-                NavMeshHit a, b;
+                NavMeshHit a = default(NavMeshHit), b = default(NavMeshHit);
                 // From a doorstep or to one, the nearest walkable ground can be a yard away.
                 bool ok = (NavMesh.SamplePosition(transform.position, out a, 2f, NavMesh.AllAreas) || NavMesh.SamplePosition(transform.position, out a, 12f, NavMesh.AllAreas))
                        && (NavMesh.SamplePosition(target, out b, 2f, NavMesh.AllAreas) || NavMesh.SamplePosition(target, out b, 12f, NavMesh.AllAreas))
