@@ -7,7 +7,7 @@ breakroom: 9 anchors, no back door
   breakroom_counter at (-208.6, 0.2, -74.3) facing 97: camera clear
   breakroom_desk_front at (-208.8, 0.2, -69.2) facing 97: camera clear
   breakroom_dispatch at (-207.3, 0.2, -69.4) facing 277: camera pulled in to 0.83 m by Place_warehouse
-  breakroom_hatch at (-208.1, 0.2, -71.2) facing 7: camera clear
+  breakroom_hatch at (-208.3, 0.2, -71.2) facing 17: camera clear
   breakroom_lockers at (-210.2, 0.2, -68.1) facing 7: camera clear
   breakroom_table at (-209.5, 0.2, -72.3) facing 277: camera pulled in to 1.91 m by fridge
   breakroom_table_across at (-210.4, 0.2, -72.2) facing 97: camera clear
