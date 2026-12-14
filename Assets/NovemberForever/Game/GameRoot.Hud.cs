@@ -92,6 +92,7 @@ namespace NovemberForever.Game
                 return;
             }
             if (!Ready) { Outlined(new Rect(0, 0, W, H), "November", bigStyle, Color.white); return; }
+            if (Session.Ending != null && !sleeping && endingSince >= 0f) { DrawEnding(W, H); return; }
 
             // Typing: handle keys before the text field swallows them.
             if (Typing)
@@ -155,6 +156,9 @@ namespace NovemberForever.Game
                 subtitle = subtitleSpeaker + ": " + subtitleLine;
                 if (subtitleFromPlayer) subtitleColor = new Color(0.93f, 0.93f, 0.9f);
             }
+            // The E line sits above a subtitle rather than across it (a thought at a door runs to two lines).
+            float hintY = H - 170f;
+            if (subtitle != null) hintY = Mathf.Min(hintY, bottom - subtitleStyle.CalcHeight(new GUIContent(subtitle), textWidth) - 44f);
             if (subtitle != null && !Typing)
                 Outlined(new Rect(textX, bottom - 300f, textWidth, 300f), subtitle, subtitleStyle, subtitleColor);
             else if (subtitle != null)
@@ -183,17 +187,19 @@ namespace NovemberForever.Game
                 else if (Player.Seated) hint = (NearWaitSpot() != null ? "E   Wait here a while" : "E   Get up") + "        W A S D   Get up";
                 else if (NearSeat() != null) hint = "E   Sit down";
                 else if (NearWaitSpot() != null) hint = "E   Wait here a while";
-                if (hint != null) Outlined(new Rect(0, H - 170f, W, 40f), hint, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 24 }, Color.white);
+                if (hint != null) Outlined(new Rect(0, hintY, W, 40f), hint, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 24 }, Color.white);
                 string work = ListOpen || PhoneOpen ? null : WorkHint();
-                if (work != null) Outlined(new Rect(0, H - 212f, W, 40f), work, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 24 }, SubtitleYellow);
+                if (work != null) Outlined(new Rect(0, hintY - 42f, W, 40f), work, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 24 }, SubtitleYellow);
             }
             else if (Partner != null && !Typing && !Waiting)
             {
                 string give = OwedToPartner() != null && payDue == null ? "        G   Give money" : "";
+                if (CanAsk() && !ListOpen) give += "        Q   Ask";
                 Outlined(new Rect(0, H - 46f, W, 34f), (offering ? "1 2 3   Say one of these        Enter   Say something else        Esc   Leave it there" : "Enter   Say something        Esc   Leave it there") + give, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter }, new Color(1, 1, 1, 0.6f));
             }
 
             DrawOnboarding(W, H);
+            DrawGoalLine(W);
             DrawMinimap(W, H);
             DrawLife(W, H);
             DrawMap(W, H);

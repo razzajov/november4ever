@@ -100,6 +100,7 @@ namespace NovemberForever.SimCli
             BodyActionChecks();
             await ThingChecks();
             OnboardingChecks();
+            await GoalChecks();
             Console.WriteLine(passed + " checks passed, " + failed + " failed.");
             return failed == 0 ? 0 : 1;
         }

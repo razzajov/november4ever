@@ -172,8 +172,10 @@ namespace NovemberForever.Game
         List<MapMarker> MapMarkers()
         {
             var list = new List<MapMarker>();
-            if (Session.Player != null && !string.IsNullOrEmpty(Session.Player.Home) && HasAnchor(Session.Player.Home))
-                list.Add(new MapMarker { At = AnchorPosition(Session.Player.Home), Color = HomeColor, Letter = "H", Label = "Home" });
+            string home = Session.Player != null ? HomeNow() : null;
+            if (!string.IsNullOrEmpty(home) && HasAnchor(home))
+                list.Add(new MapMarker { At = AnchorPosition(home), Color = HomeColor, Letter = "H", Label = "Home" });
+            AddGoalMarkers(list);
             var job = HasLife ? Session.Life.Job : null;
             if (job != null && !string.IsNullOrEmpty(job.Place) && HasAnchor(job.Place))
                 list.Add(new MapMarker { At = AnchorPosition(job.Place), Color = WorkColor, Letter = "W", Label = string.IsNullOrEmpty(job.Title) ? "Work" : "Work, " + job.Title });

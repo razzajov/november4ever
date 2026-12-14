@@ -100,6 +100,16 @@ namespace NovemberForever.Sim
         public string Rough = "You sleep at {place}. It is not sleep.";
         public string SeenRoughFact = "{me} was asleep at {place} at {time} on day {day}, in yesterday's clothes. They have nowhere to go.";
         public string RoomTaken = "You take {room}. {amount} down, and {rent} every {days} days.";
+        /// <summary>What the player reads on their own door while the notice is up.</summary>
+        public string DoorNotice = "Taped to the door at eye height: {amount} owed. The locks change on {weekday}, day {day}, at {time}.";
+        /// <summary>What happens at the door of a home that has been lost.</summary>
+        public string DoorLocked = "The key goes in and does not turn. The lock is new, brass, too bright for the door.";
+        /// <summary>The goal line while the notice is up.</summary>
+        public string GoalNotice = "Find {amount} for the rent, or the locks change";
+        /// <summary>The goal line with no home and nobody's floor.</summary>
+        public string GoalOut = "Find somewhere to sleep tonight";
+        public string StatusHost = "Sleeping on {name}'s floor. Night {nights}; the welcome is good for about {max}.";
+        public string StatusOut = "No key to anywhere.";
     }
 
     public class HousingDef
@@ -415,6 +425,20 @@ namespace NovemberForever.Sim
         /// </summary>
         public StayAnswer AskToStay(string localId)
         {
+            var answer = WouldHost(localId);
+            if (!answer.Yes) return answer;
+            if (State.Host != localId) { State.Host = localId; State.HostNights = 0; State.PaidNights = 0; }
+            g.Story.Set("staying_with", localId);
+            g.Residents.AddFact(localId, Fill.In(Def.Wording.HostFact, "me", g.Player.Name), "life", true);
+            return answer;
+        }
+
+        /// <summary>
+        /// What a local would say if asked for a floor right now, with nothing changed. The same
+        /// rules as AskToStay, so a conversation can be told the answer before it is asked.
+        /// </summary>
+        public StayAnswer WouldHost(string localId)
+        {
             var w = Def.Wording;
             LocalDef local;
             if (!Active || g.Ending != null || !g.Residents.Defs.TryGetValue(localId ?? "", out local))
@@ -434,11 +458,37 @@ namespace NovemberForever.Sim
             int minWarmth = own != null && own.MinWarmth.HasValue ? own.MinWarmth.Value : Def.Hosts.MinWarmth;
             int minTrust = own != null && own.MinTrust.HasValue ? own.MinTrust.Value : Def.Hosts.MinTrust;
             if (s.Warmth < minWarmth || s.Trust < minTrust) return no("feelings", own == null ? null : own.Says);
-
-            if (State.Host != localId) { State.Host = localId; State.HostNights = 0; State.PaidNights = 0; }
-            g.Story.Set("staying_with", localId);
-            g.Residents.AddFact(localId, Fill.In(w.HostFact, "me", g.Player.Name), "life", true);
             return new StayAnswer { Yes = true, Why = "yes", Line = Fill.In(w.HostYes, "name", local.Name, "place", Capital(g.Residents.PlaceName(local.Home))) };
+        }
+
+        /// <summary>Whether this local could be asked for a floor at all: the player needs one, and it is not already theirs.</summary>
+        public bool NeedsFloor { get { return Active && (State.Status != "home" || Host != null) && g.Ending == null; } }
+
+        /// <summary>The home that was lost, while the player has none. Null otherwise.</summary>
+        public string LostHome { get { return Active && !Housed ? State.HomePlace : null; } }
+
+        /// <summary>The most nights the current host will have the player.</summary>
+        public int HostMaxNights
+        {
+            get
+            {
+                if (Host == null) return 0;
+                var own = RuleFor(State.Host);
+                return own != null && own.MaxNights.HasValue ? own.MaxNights.Value : Def.Hosts.MaxNights;
+            }
+        }
+
+        /// <summary>What the player finds on their own door: the notice while it is up, the new lock once it has been changed. Null when there is nothing.</summary>
+        public string DoorLine(string placeId)
+        {
+            if (!Active || string.IsNullOrEmpty(placeId)) return null;
+            if (!Housed && placeId == State.HomePlace) return Def.Wording.DoorLocked;
+            if (State.Status == "notice" && State.NoticeTold && placeId == State.HomePlace && State.LockoutAbs >= 0)
+            {
+                int day = GameClock.DayOf(State.LockoutAbs);
+                return Fill.In(Def.Wording.DoorNotice, "amount", Money.Format(ArrearsCents()), "weekday", Weekday(day), "day", day.ToString(), "time", TimeUtil.FormatHm(GameClock.MinuteOf(State.LockoutAbs)));
+            }
+            return null;
         }
 
         static string Capital(string s) { return string.IsNullOrEmpty(s) ? "" : char.ToUpper(s[0]) + s.Substring(1); }
