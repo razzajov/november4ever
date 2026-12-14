@@ -1919,12 +1919,12 @@ namespace NovemberForever.Town
             r.Box("light", gx + 2.72f, 1.84f, r.Z0 + 0.053f, gx + 2.82f, 1.88f, r.Z0 + 0.055f);
             r.Box("trim", gx + 0.45f, 0.9f, r.Z0 + 0.012f, r.X1 - 0.45f, 0.95f, r.Z0 + 0.16f);                     // its sill, a mug on it
             r.Prism("paint_white", new Vector3(gx + 0.8f, 0.95f, r.Z0 + 0.1f), 0.04f, 0.09f, 6);
-            r.Prop("filing_cabinet", r.X1 - 0.35f, r.Z0 + 0.3f, 270);                   // in the back corner, out of the way to the chair
+            r.Prop("filing_cabinet", r.X1 - 0.35f, r.Z0 + 0.45f, 270);                   // in the back corner, out of the way to the chair
             r.Box("plywood_old", r.X1 - 0.03f, 1.3f, r.Z0 + 0.8f, r.X1 - 0.012f, 1.8f, r.Z0 + 1.6f);                // truck keys on hooks
             for (int i = 0; i < 7; i++) r.Box(i % 3 == 1 ? "sign_red" : "metal", r.X1 - 0.045f, 1.45f + (i % 2) * 0.16f, r.Z0 + 0.87f + i * 0.1f, r.X1 - 0.03f, 1.55f + (i % 2) * 0.16f, r.Z0 + 0.91f + i * 0.1f);
             r.Anchor("breakroom_dispatch", kx, r.Z0 + 0.86f, 0);                         // Ken at the desk
             r.Anchor("breakroom_desk_front", kx, r.Z0 + 2.35f, 180);             // across the desk from him
-            r.Anchor("breakroom_hatch", gx - 0.75f, (hz0 + hz1) * 0.5f, 90);            // at the hatch, where a form is handed in
+            r.Anchor("breakroom_hatch", gx - 0.75f, r.Z0 + 1.65f, 100);            // at the hatch, where a form is handed in
 
             // ---- The kitchenette across the back: counter, sink, cupboards over, the fridge, the machine that eats dollars ----
             float k0 = r.X0 + 0.02f, k1 = r.X0 + 2.4f;
@@ -1967,7 +1967,7 @@ namespace NovemberForever.Town
             r.Anchor("breakroom_table_across", t1x + 0.33f, t1z + 0.45f, 180);          // on the chair facing it
 
             // ---- Overhead: the sprinkler main and its heads, strip lights hung under the tiles, the clock, the horn ----
-            float sy = r.Ceil - 0.14f, sz = r.Z0 + 4.3f;
+            float sy = r.Ceil - 0.14f, sz = r.Z0 + 4.1f;
             r.Pipe("paint_red_faded", new Vector3(r.X0, sy, sz), new Vector3(r.X1, sy, sz), 0.04f, 8);
             for (float x = r.X0 + 1.2f; x < r.X1 - 0.5f; x += 2.2f)
             {
