@@ -94,6 +94,7 @@ namespace NovemberForever.SimCli
             await Intentions();
             await TownLifeChecks();
             TownWatchChecks();
+            FillerChecks();
             Survival();
             OtherJobs();
             await StarkChecks();

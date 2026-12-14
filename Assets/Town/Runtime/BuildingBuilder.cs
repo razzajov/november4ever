@@ -800,11 +800,14 @@ namespace NovemberForever.Town
             // Counter with stools on the customer side.
             mb.Box("counter", new Vector3(cx0, 0, zc - 0.32f), new Vector3(cx1, 1.0f, zc + 0.32f));
             mb.Box("steel", new Vector3(cx0 - 0.04f, 1.0f, zc - 0.38f), new Vector3(cx1 + 0.04f, 1.05f, zc + 0.38f));
+            int stool = 0;
             for (float x = cx0 + 0.6f; x < cx1 - 0.3f; x += 0.95f)
             {
                 mb.Prism("steel", new Vector3(x, 0, zc + 0.8f), 0.05f, 0.6f, 5);
                 mb.Prism("seat", new Vector3(x, 0.6f, zc + 0.8f), 0.19f, 0.08f, 8);
                 props.Add(new LocalProp("seat:stool", new Vector3(x, 0, zc + 0.8f), 180));
+                // A seat somebody can be sat on: on the stool, facing the counter.
+                if (!string.IsNullOrEmpty(p.Id)) anchors.Add(new LocalAnchor(p.Id + "_stool_" + (++stool), new Vector3(x, 0, zc + 0.8f), 180));
             }
 
             if (kitchen)

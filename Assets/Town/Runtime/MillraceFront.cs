@@ -339,9 +339,15 @@ namespace NovemberForever.Town
 
             // Stools, none of them where the last person left it; one is right out in the aisle.
             float[] nudge = { 0.05f, -0.16f, 0.24f, 0f, 0.62f, -0.1f, 0.14f, -0.2f, 0.08f };
-            int n = 0;
+            int n = 0, seat = 0;
             for (float z = bz0 + 0.5f; z < bz1 - 0.1f; z += 0.84f, n++)
-                if (n != 4) r.LooseProp("bar_stool", bx + 0.82f + Mathf.Max(-0.06f, nudge[n % nudge.Length]), z + nudge[(n + 3) % nudge.Length] * 0.15f, 270 + nudge[(n + 5) % nudge.Length] * 190f);
+            {
+                float stoolX = bx + 0.82f + Mathf.Max(-0.06f, nudge[n % nudge.Length]), stoolZ = z + nudge[(n + 3) % nudge.Length] * 0.15f;
+                if (n == 4) continue;                                // that one is out in the aisle, not at the bar
+                r.LooseProp("bar_stool", stoolX, stoolZ, 270 + nudge[(n + 5) % nudge.Length] * 190f);
+                // A seat somebody can be sat on: on the stool, facing the bar. Numbered over the stools at the bar, so the numbers run on with no gap.
+                r.Anchor(r.P.Id + "_stool_" + (++seat), stoolX, stoolZ, 270);
+            }
             // Taps, the register, and what collects on a bar top.
             float tapZ = midZ - 0.85f, az = bz0 + 3.86f;      // the taps to one side of where the bartender and a customer face each other
             foreach (float tz0 in new[] { tapZ, tapZ - 2.1f })
