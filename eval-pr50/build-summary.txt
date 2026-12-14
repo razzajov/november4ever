@@ -1,0 +1,4 @@
+Build of 0647860 (Unity 6000.5.9f1, BuildTools.BuildWindows, fresh Library import)
+Build result: Succeeded, errors 0
+error CS lines: 0
+warning CS lines: 36

@@ -1,0 +1,225 @@
+[Day 1, Mon 05:02] Seats: 374 in all. armchair 8, bar_stool 6, bench 108, bus_seat 32, bus_shelter 12, hospital_bed 3, lunch_table 8, picnic_table 136, seat:bar_booth_left 8, seat:bar_booth_right 8, seat:booth_left 10, seat:booth_right 10, seat:stool 11, sofa 2, waiting_chairs 12
+[Day 1, Mon 05:02] Prop kinds: ac_unit 1, arcade 2, armchair 8, atm 1, bandstand 1, bar_stool 6, bench 54, bin 92, boxcar 5, bus 1, bus_seat 16, bus_shelter 6, car 460, car_lift 1, card_catalog 2, coffee_machine 2, cooler 8, crates 9, crossing_gate 2, dryer 8, dumpster 17, exam_table 1, filing_cabinet 12, floodlight 4, fountain 1, fridge 2, fryer 2, gas_pump 1, gravestone 140, grocery_shelf 4, hardware_shelf 6, hoop 3, hospital_bed 3, hydrant 39, ice_machine 1, jukebox 2, laundry_cart 2, lockers 2, lunch_table 2, magazine_rack 1, mailbox 9, memorial 2, newspaper_box 40, office_desk 4, oil_drum 58, pallets 3, payphone 33, piano 1, picnic_table 34, plant 3, pole 215, pool_table 1, register 5, seat:bar_booth_left 4, seat:bar_booth_right 4, seat:booth_left 5, seat:booth_right 5, seat:stool 11, shed 1, shrub 15, sign_post 274, sofa 1, stove 1, streetlight 98, tool_chest 1, trash_bags 4, tree 59, tv 1, tyre_stack 102, vending 4, waiting_chairs 3, washer 7, water_cooler 1, wheelchair 2, workbench 1
+[Day 2, Tue 05:30] === 05:30
+[Day 2, Tue 05:30]   rick at diner (unlocked early for the rail yard men, then on the grill and the register through the breakfast rush): wants stand; is stand
+[Day 2, Tue 05:30]   marcus at diner (eating eggs at the Lamplight counter before the yard, the first customer of the day): wants sit + eat; is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.32 over floor, 0.00 m from seat point
+[Day 2, Tue 05:30]   dale at dales_garage (asleep on the cot in the back room of the garage): wants lie; is stand
+[Day 2, Tue 05:30]   sunny at bodega (bread and papers off the step, lights on, the coffee machine coughing awake): wants stand; is stand
+[Day 2, Tue 05:30]   hank at bar (asleep in the two rooms upstairs over the bar): wants lie; is stand
+[Day 2, Tue 05:30]   brandon at diner (eggs and coffee at the Lamplight counter with the yard men before his shift): wants sit + drink (mug); is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.28 over floor, 0.00 m from seat point
+[Day 2, Tue 05:30]   devon at diner (eggs at the Lamplight counter with Marcus and the yard men before Rick's official opening): wants sit + eat; is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.29 over floor, 0.00 m from seat point
+[Day 2, Tue 05:30]   ed at diner (coffee to go and a word with Rick at the Lamplight counter): wants sit + drink (mug); is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.34 over floor, 0.00 m from seat point
+[Day 2, Tue 07:30] === 07:30
+[Day 2, Tue 07:30]   rick at diner (unlocked early for the rail yard men, then on the grill and the register through the breakfast rush): wants stand; is stand
+[Day 2, Tue 07:30]   deb at diner (coffee and toast at the Lamplight counter after her shift, where she can see Tyler through the kitchen pass): wants sit + drink (mug); is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.39 over floor, 0.00 m from seat point
+[Day 2, Tue 07:30]   dani at diner (eating breakfast at the counter after a night shift): wants sit + eat; is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.38 over floor, 0.00 m from seat point
+[Day 2, Tue 07:30]   jonah at hardware_door (sweeping the step on Mill Street and putting out the salt bags and the propane cage): wants stand + carry (bag); is stand
+[Day 2, Tue 07:30]   marcus at rail_yard (working the track and car crew at the rail yard): wants stand; is stand
+[Day 2, Tue 07:30]   dale at diner (at the Lamplight counter on a free coffee, telling the room about a carburettor, where Tyler can see him through the hatch): wants sit + drink (mug); is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.35 over floor, 0.00 m from seat point
+[Day 2, Tue 07:30]   sunny at bodega (behind the counter for the morning rush: Tri-County shift change, coffee, scratch tickets, loosies from under the counter): wants stand; is stand
+[Day 2, Tue 07:30]   hank at bar (asleep in the two rooms upstairs over the bar): wants lie; is stand
+[Day 2, Tue 07:30]   jo at diner (working the counter and the booths at the Lamplight, coffee pot in hand): wants stand; is stand
+[Day 2, Tue 07:30]   wes at park (shooting baskets alone on the park court in his work coat): wants stand; is stand
+[Day 2, Tue 07:30]   brandon at bus_depot (on the county road crew out of the county garage: potholes, signs, salt runs, the plough on cold nights): wants stand; is stand
+[Day 2, Tue 07:30]   devon at rail_yard (on the yard with Marcus's crew: couplers, knuckles, switches, inspecting cars): wants stand; is stand
+[Day 2, Tue 07:30]   ed at rail_yard_gate (running the yard from the foreman's hut by the gate with a clipboard and a radio): wants stand + carry (bag); is stand
+[Day 2, Tue 07:30]   kyle at rail_yard (on the yard with Marcus's crew, a step behind everyone): wants stand; is stand
+[Day 2, Tue 07:30]   andre at park (on the park court in the cold, shooting and playing whoever turns up): wants stand; is stand
+[Day 2, Tue 07:30]   vic at diner (one black coffee at the Lamplight counter, exact change, the paper folded to the property notices): wants sit + drink (mug); is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.30 over floor, 0.00 m from seat point
+[Day 2, Tue 07:30]   may at diner (coffee and toast at the Lamplight counter with the county visit list): wants sit + drink (mug); is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.38 over floor, 0.00 m from seat point
+[Day 2, Tue 09:30] === 09:30
+[Day 2, Tue 09:30]   elena at library (working the front desk at the library): wants sit; is stand
+[Day 2, Tue 09:30]   rick at diner (unlocked early for the rail yard men, then on the grill and the register through the breakfast rush): wants stand; is stand
+[Day 2, Tue 09:30]   jonah at hardware (working the counter at Kessler's Hardware): wants stand; is stand
+[Day 2, Tue 09:30]   marcus at rail_yard (working the track and car crew at the rail yard): wants stand; is stand
+[Day 2, Tue 09:30]   chloe at annex (working the counter at the Corbin County Annex): wants stand; is stand
+[Day 2, Tue 09:30]   dale at dales_garage (working at the garage on Depot Road, bay door half up, radio on): wants stand; is stand
+[Day 2, Tue 09:30]   sunny at bodega (the quiet hours: deliveries, restocking, lunch from a steel tiffin at the counter, the radio on low): wants sit + eat; is stand
+[Day 2, Tue 09:30]   hank at bar (asleep in the two rooms upstairs over the bar): wants lie; is stand
+[Day 2, Tue 09:30]   arnie at hardware (at Kessler's Hardware counting the drawer and putting the screws back where he had them in 1998): wants stand; is stand
+[Day 2, Tue 09:30]   jo at diner (working the counter and the booths at the Lamplight, coffee pot in hand): wants stand; is stand
+[Day 2, Tue 09:30]   brooke at library (at the microfilm reader with old photographs of Mill Street shopfronts): wants sit; is stand
+[Day 2, Tue 09:30]   gene at salvage_gate (running Pruitt Salvage: the scale, the crusher, the rows, and the phone): wants stand; is stand
+[Day 2, Tue 09:30]   evelyn at library (reading the papers and the county notices in the reading room, in the chair by the radiator): wants sit + read (paper); is stand
+[Day 2, Tue 09:30]   wes at salvage_gate (working the rows at Pruitt Salvage: pulling engines, sorting metal, running the crane): wants stand; is stand
+[Day 2, Tue 09:30]   brandon at bus_depot (on the county road crew out of the county garage: potholes, signs, salt runs, the plough on cold nights): wants stand; is stand
+[Day 2, Tue 09:30]   devon at rail_yard (on the yard with Marcus's crew: couplers, knuckles, switches, inspecting cars): wants stand; is stand
+[Day 2, Tue 09:30]   ed at rail_yard_gate (running the yard from the foreman's hut by the gate with a clipboard and a radio): wants stand + carry (bag); is stand
+[Day 2, Tue 09:30]   kyle at rail_yard (on the yard with Marcus's crew, a step behind everyone): wants stand; is stand
+[Day 2, Tue 09:30]   howard at savings_and_loan (at the Savings and Loan on Mill Street: the branch, the ledger, the people at his desk): wants sit; is stand
+[Day 2, Tue 12:30] === 12:30
+[Day 2, Tue 12:30]   elena at bench (eating lunch on the bench with a paperback): wants sit + eat; is sit; on bench h0.44, hips +0.11 over seat, feet +0.06 over floor, 0.00 m from seat point
+[Day 2, Tue 12:30]     elena's seat in its bench at (57.00, 11.92, -7.18) yaw 0: local x -0.42 y 0.00 z 0.04, facing 0
+[Day 2, Tue 12:30]   rick at diner (running lunch and counting the drawer at two): wants stand; is stand
+[Day 2, Tue 12:30]   walt at diner (at the end of the Lamplight counter with the paper and a coffee he is not supposed to have): wants sit + drink (mug); is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.28 over floor, 0.00 m from seat point
+[Day 2, Tue 12:30]   sam at diner (eating lunch at the Lamplight counter, same stool as always): wants sit + eat; is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.28 over floor, 0.00 m from seat point
+[Day 2, Tue 12:30]   nadia at diner (eating a late breakfast at the Lamplight counter): wants sit + eat; is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.32 over floor, 0.00 m from seat point
+[Day 2, Tue 12:30]   jonah at diner (lunch at the Lamplight counter, the sign on the shop door saying BACK IN 20 MIN): wants sit + eat; is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.31 over floor, 0.00 m from seat point
+[Day 2, Tue 12:30]   marcus at rail_yard (working the track and car crew at the rail yard): wants stand; is stand
+[Day 2, Tue 12:30]   chloe at bench (eating lunch on the bench by the library with Elena): wants sit + eat; is sit; on bench h0.44, hips +0.11 over seat, feet +0.08 over floor, 0.00 m from seat point
+[Day 2, Tue 12:30]     chloe's seat in its bench at (57.00, 11.92, -7.18) yaw 0: local x 0.42 y 0.00 z 0.04, facing 0
+[Day 2, Tue 12:30]   dale at diner (having lunch at the Lamplight counter, two stools from whoever will listen): wants sit + eat; is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.35 over floor, 0.00 m from seat point
+[Day 2, Tue 12:30]   sunny at bodega (the quiet hours: deliveries, restocking, lunch from a steel tiffin at the counter, the radio on low): wants sit + eat; is stand
+[Day 2, Tue 12:30]   hank at diner (eating lunch at the Lamplight counter, the same soup every day, not talking business with Rick): wants sit + eat; is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.27 over floor, 0.00 m from seat point
+[Day 2, Tue 12:30]   ruth at library (at the library on one of her two paid days, at the desk she has had for thirty years (on other days, at the Annex or at home)): wants sit; is stand
+[Day 2, Tue 12:30]   jo at diner (working the counter and the booths at the Lamplight, coffee pot in hand): wants stand; is stand
+[Day 2, Tue 12:30]   tess at library (at a library table with old photographs of Mill Street and a sketchbook): wants sit; is stand
+[Day 2, Tue 12:30]   brooke at park (walking round the park with Vic): wants stand; is stand
+[Day 2, Tue 12:30]   gene at salvage_gate (running Pruitt Salvage: the scale, the crusher, the rows, and the phone): wants stand; is stand
+[Day 2, Tue 12:30]   wes at salvage_gate (working the rows at Pruitt Salvage: pulling engines, sorting metal, running the crane): wants stand; is stand
+[Day 2, Tue 12:30]   brandon at bus_depot (on the county road crew out of the county garage: potholes, signs, salt runs, the plough on cold nights): wants stand; is stand
+[Day 2, Tue 12:30]   devon at rail_yard (on the yard with Marcus's crew: couplers, knuckles, switches, inspecting cars): wants stand; is stand
+[Day 2, Tue 12:30]   ed at rail_yard_gate (running the yard from the foreman's hut by the gate with a clipboard and a radio): wants stand + carry (bag); is stand
+[Day 2, Tue 12:30]   kyle at rail_yard (on the yard with Marcus's crew, a step behind everyone): wants stand; is stand
+[Day 2, Tue 12:30]   andre at library (reading cookbooks Elena orders for him through the county loan): wants sit + read (paper); is stand
+[Day 2, Tue 12:30]   vic at park (walking round the park with Brooke): wants stand; is stand
+[Day 2, Tue 12:30]   linda at laundromat_door (lunch on the folding table at the Wash-O-Mat with her brother Minh): wants sit + eat; is sit; on waiting_chairs h0.44, hips +0.11 over seat, feet +0.14 over floor, 0.00 m from seat point
+[Day 2, Tue 12:30]     linda's seat in its waiting_chairs at (-19.30, 12.79, 11.90) yaw 90: local x 0.80 y 0.00 z 0.06, facing 0
+[Day 2, Tue 12:30]   may at bodega (buying noodles and a coffee at Sunny's and eating in the car): wants stand + drink (mug); is stand
+[Day 2, Tue 12:30]   alicia at diner (lunch at the Lamplight counter in uniform, paying into the jar): wants sit + eat; is sit; on seat:booth_left h0.45, hips +0.11 over seat, feet +0.10 over floor, 0.00 m from seat point
+[Day 2, Tue 12:30]   howard at diner (the soup and half a sandwich at the same stool at the Lamplight counter): wants sit + eat; is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.31 over floor, 0.00 m from seat point
+[Day 2, Tue 12:30]   dot at diner (lunch at the Lamplight counter, a grilled cheese and the gossip): wants sit + eat; is sit; on seat:booth_left h0.45, hips +0.11 over seat, feet +0.18 over floor, 0.00 m from seat point
+[Day 2, Tue 16:00] === 16:00
+[Day 2, Tue 16:00]   cody at library (reading train books at the back of the library, homework done in ten minutes): wants sit + read (paper); is stand
+[Day 2, Tue 16:00]   elena at library (shelving returns and closing up the library): wants stand; is stand
+[Day 2, Tue 16:00]   rick at diner (in the office and on the grill through the afternoon and supper): wants stand; is stand
+[Day 2, Tue 16:00]   deb at bench (a cigarette on the bench by the library, the one hour of the day that is hers): wants sit + smoke (cigarette); is sit; on bench h0.44, hips +0.11 over seat, feet +0.15 over floor, 0.00 m from seat point
+[Day 2, Tue 16:00]     deb's seat in its bench at (57.00, 11.92, -7.18) yaw 0: local x -0.42 y 0.00 z 0.04, facing 0
+[Day 2, Tue 16:00]   sam at bus_stop (waiting at the library shelter for the 4:15 out to Corbin Falls, door open): wants lean; is stand
+[Day 2, Tue 16:00]   nadia at bar (tending bar at the Millrace): wants stand; is stand
+[Day 2, Tue 16:00]   dani at library (at the library computers with a nursing exam prep book): wants sit + read (paper); is stand
+[Day 2, Tue 16:00]   jonah at hardware (working the counter, and cutting keys in the quiet hour): wants stand; is stand
+[Day 2, Tue 16:00]   marcus at hardware_door (at Kessler's Hardware buying parts for somebody else's problem): wants stand; is stand
+[Day 2, Tue 16:00]   chloe at annex (working the counter at the Corbin County Annex): wants stand; is stand
+[Day 2, Tue 16:00]   dale at dales_garage (back at the garage; at two he shouts across Depot Road to Marcus at the yard gate): wants lean; is stand
+[Day 2, Tue 16:00]   sunny at bodega (behind the counter for the afternoon: the yard men going home, school out, cans to count): wants stand; is stand
+[Day 2, Tue 16:00]   hank at bar (at the end of the bar of the Millrace on his stool by the till, with Dot and the regulars, letting Nadia run it): wants sit; is sit; on bar_stool h0.74, hips +0.11 over seat, feet +0.34 over floor, 0.00 m from seat point
+[Day 2, Tue 16:00]     hank's seat in its bar_stool at (-192.86, 0.18, 12.18) yaw 117: local x 1.23 y 0.00 z 0.55, facing 349
+[Day 2, Tue 16:00]     hank's seat in its bar_stool at (-193.16, 0.18, 11.84) yaw 52: local x 0.94 y 0.00 z -0.43, facing 53
+[Day 2, Tue 16:00]     hank's seat in its bar_stool at (-192.92, 0.18, 10.83) yaw 105: local x 0.00 y 0.00 z 0.00, facing 0
+[Day 2, Tue 16:00]   ruth at bodega (at Sunny's Corner Market for bread and the evening's groceries, being flirted with): wants stand + carry (bag); is stand
+[Day 2, Tue 16:00]   arnie at hardware (back at the shop 'just passing', reorganising the key blanks and watching the boy work): wants stand; is stand
+[Day 2, Tue 16:00]   tess at diner (waiting tables on the evening shift at the Lamplight): wants stand; is stand
+[Day 2, Tue 16:00]   brooke at bus_stop (on her father's rounds of Garrow and Pell Street, with a clipboard, a receipt book and a roll of tape): wants stand + carry (bag); is stand
+[Day 2, Tue 16:00]   hana at park (walking the park paths in the fog to wake up properly): wants stand; is stand
+[Day 2, Tue 16:00]   gene at dales_garage (dropping parts at Dale's and standing in the bay looking at Big Stan): wants stand; is stand
+[Day 2, Tue 16:00]   evelyn at ridge_lookout (on the bench at the ridge lookout, looking down at the town with the lights coming on): wants sit; is sit; on bench h0.44, hips +0.11 over seat, feet +0.19 over floor, 0.00 m from seat point
+[Day 2, Tue 16:00]     evelyn's seat in its bench at (198.61, 38.87, 263.67) yaw 14: local x -0.42 y -0.04 z 0.04, facing 0
+[Day 2, Tue 16:00]   wes at laundromat_door (at the Wash-O-Mat with his one other set of clothes, sitting on the bench by the dryers for the heat): wants sit; is sit; on waiting_chairs h0.44, hips +0.11 over seat, feet +0.06 over floor, 0.00 m from seat point
+[Day 2, Tue 16:00]     wes's seat in its waiting_chairs at (-19.30, 12.79, 11.90) yaw 90: local x 0.30 y 0.00 z 0.06, facing 0
+[Day 2, Tue 16:00]   brandon at park (shooting around on the park court with whoever is there after school): wants stand; is stand
+[Day 2, Tue 16:00]   devon at park (shooting around on the park court, losing to whoever is there): wants stand; is stand
+[Day 2, Tue 16:00]   ed at bar (one beer at the Millrace after the shift, telling Hank about the old dance floor): wants sit + drink (bottle); is sit; on bar_stool h0.74, hips +0.11 over seat, feet +0.40 over floor, 0.00 m from seat point
+[Day 2, Tue 16:00]     ed's seat in its bar_stool at (-192.97, 0.18, 13.45) yaw 71: local x 1.24 y 0.00 z -0.31, facing 46
+[Day 2, Tue 16:00]     ed's seat in its bar_stool at (-192.86, 0.18, 12.18) yaw 117: local x 0.00 y 0.00 z 0.00, facing 0
+[Day 2, Tue 16:00]     ed's seat in its bar_stool at (-193.16, 0.18, 11.84) yaw 52: local x -0.08 y 0.00 z 0.44, facing 65
+[Day 2, Tue 16:00]     ed's seat in its bar_stool at (-192.92, 0.18, 10.83) yaw 105: local x -1.31 y 0.00 z -0.29, facing 11
+[Day 2, Tue 16:00]   kyle at library (at the back table reading the lineman school's pre-course book, with a newspaper ready to put on top): wants sit + read (paper); is stand
+[Day 2, Tue 16:00]   tasha at library (picking Jaylen up from the back of the library): wants stand; is stand
+[Day 2, Tue 16:00]   andre at diner (on the evening grill at the Lamplight, running the specials): wants stand; is stand
+[Day 2, Tue 16:00]   linda at library (at the library for the Vietnamese newspaper from the city and the magazines with the hair in them): wants stand + read (paper); is stand
+[Day 2, Tue 16:00]   ingrid at bodega (shopping at Sunny's with her mother, who chooses the oranges one at a time): wants stand; is stand
+[Day 2, Tue 16:00]   may at annex (at the clinic in the back of the Annex on Tuesdays and Thursdays, on the county phone and paperwork the other days): wants stand; is stand
+[Day 2, Tue 16:00]   alicia at park (parked by the park in the county car while the kids come out of school): wants sit; is sit; on bench h0.44, hips +0.11 over seat, feet +0.09 over floor, 0.00 m from seat point
+[Day 2, Tue 16:00]     alicia's seat in its bench at (-0.20, 38.11, 218.00) yaw 90: local x -0.41 y -0.09 z 0.04, facing 0
+[Day 2, Tue 16:00]   howard at savings_and_loan (afternoons at the branch: appointments, the vault, the phone to head office): wants stand; is stand
+[Day 2, Tue 16:00]   dot at bar (on her stool at the Millrace at four sharp: a quarter in the jukebox, the same Patsy Cline song, one drink): wants sit + drink (glass); is sit; on bar_stool h0.74, hips +0.11 over seat, feet +0.47 over floor, 0.00 m from seat point
+[Day 2, Tue 16:00]     dot's seat in its bar_stool at (-192.97, 0.18, 13.45) yaw 71: local x 1.46 y 0.00 z -0.70, facing 341
+[Day 2, Tue 16:00]     dot's seat in its bar_stool at (-192.86, 0.18, 12.18) yaw 117: local x 0.43 y 0.00 z -0.12, facing 295
+[Day 2, Tue 16:00]     dot's seat in its bar_stool at (-193.16, 0.18, 11.84) yaw 52: local x 0.00 y 0.00 z 0.00, facing 0
+[Day 2, Tue 16:00]     dot's seat in its bar_stool at (-192.92, 0.18, 10.83) yaw 105: local x -0.91 y 0.00 z -0.50, facing 307
+[Day 2, Tue 19:30] === 19:30
+[Day 2, Tue 19:30]   elena at library (at a table in the library with Evelyn, talking low): wants stand; is stand
+[Day 2, Tue 19:30]   rick at diner (in the office and on the grill through the afternoon and supper): wants stand; is stand
+[Day 2, Tue 19:30]   sam at laundromat_door (at the Wash-O-Mat with a load of uniform shirts and the rest of the crossword): wants sit + read (paper); is sit; on waiting_chairs h0.44, hips +0.11 over seat, feet +0.04 over floor, 0.00 m from seat point
+[Day 2, Tue 19:30]     sam's seat in its waiting_chairs at (-19.30, 12.79, 11.90) yaw 90: local x 0.80 y 0.00 z 0.06, facing 0
+[Day 2, Tue 19:30]   nadia at bar (tending bar at the Millrace): wants stand; is stand
+[Day 2, Tue 19:30]   jonah at hardware_back (in the back room of the shop after close, lights off, playing the old guitar): wants stand; is stand
+[Day 2, Tue 19:30]   chloe at diner (eating dinner at the Lamplight counter and stretching a coffee): wants sit + drink (mug); is sit; on seat:stool h0.68, hips +0.11 over seat, feet +0.32 over floor, 0.00 m from seat point
+[Day 2, Tue 19:30]   dale at bar (at the end of the bar at the Millrace on his tab (Monday, Wednesday and Friday; other nights he stays in the back room)): wants sit; is sit; on bar_stool h0.74, hips +0.11 over seat, feet +0.41 over floor, 0.00 m from seat point
+[Day 2, Tue 19:30]     dale's seat in its bar_stool at (-192.97, 0.18, 13.45) yaw 71: local x 0.00 y 0.00 z 0.00, facing 0
+[Day 2, Tue 19:30]     dale's seat in its bar_stool at (-192.86, 0.18, 12.18) yaw 117: local x -1.09 y 0.00 z -0.67, facing 314
+[Day 2, Tue 19:30]     dale's seat in its bar_stool at (-193.16, 0.18, 11.84) yaw 52: local x -1.15 y 0.00 z 1.14, facing 19
+[Day 2, Tue 19:30]   priya at bodega (behind the counter with her dad and her homework, correcting his change; alone on the till 19:00 to 20:00 while he eats upstairs): wants stand; is stand
+[Day 2, Tue 19:30]   hank at bar (at the end of the bar of the Millrace on his stool by the till, with Dot and the regulars, letting Nadia run it): wants sit; is sit; on bar_stool h0.74, hips +0.11 over seat, feet +0.34 over floor, 0.00 m from seat point
+[Day 2, Tue 19:30]   tess at diner (waiting tables on the evening shift at the Lamplight): wants stand; is stand
+[Day 2, Tue 19:30]   brooke at bar (at the end of the Millrace bar with a cheap whiskey, sometimes at the pool table): wants stand + drink (glass); is stand
+[Day 2, Tue 19:30]   hana at bar (playing pool at the Millrace with a ginger ale before her shift): wants stand + drink (bottle); is stand
+[Day 2, Tue 19:30]   gene at bar (one beer at the Millrace, back to the room, watching the game): wants sit + drink (bottle); is sit; on seat:bar_booth_right h0.47, hips +0.11 over seat, feet +0.13 over floor, 0.00 m from seat point
+[Day 2, Tue 19:30]   evelyn at library (at a table in the library with Elena, talking low): wants stand; is stand
+[Day 2, Tue 19:30]   devon at bar (watching the game on the Millrace television with a ginger ale, his phone face down on the bar): wants sit + drink (bottle); is sit; on seat:bar_booth_right h0.47, hips +0.11 over seat, feet +0.07 over floor, 0.00 m from seat point
+[Day 2, Tue 19:30]   kyle at bar (at the Millrace, one beer, then losing at pool): wants stand + drink (bottle); is stand
+[Day 2, Tue 19:30]   andre at diner (on the evening grill at the Lamplight, running the specials): wants stand; is stand
+[Day 2, Tue 19:30]   alicia at mill_gate (on patrol: Mill Street, the Flats, Depot Road, the road to Corbin Falls): wants stand; is stand
+[Day 2, Tue 21:30] === 21:30
+[Day 2, Tue 21:30]   deb at bus_stop (at the bus shelter in her parka, waiting for the 21:40 out to Birchwood with Dani): wants stand; is stand
+[Day 2, Tue 21:30]   sam at bus_depot (back at the county yard taking the bus out for the late run): wants stand; is stand
+[Day 2, Tue 21:30]   nadia at bar (tending bar at the Millrace): wants stand; is stand
+[Day 2, Tue 21:30]   dani at bus_stop (waiting at the bus shelter for the last bus of the night, usually with Deb): wants lean; is stand
+[Day 2, Tue 21:30]   jonah at hardware_back (in the back room of the shop after close, lights off, playing the old guitar): wants stand; is stand
+[Day 2, Tue 21:30]   dale at bar (at the end of the bar at the Millrace on his tab (Monday, Wednesday and Friday; other nights he stays in the back room)): wants sit; is sit; on bar_stool h0.74, hips +0.11 over seat, feet +0.41 over floor, 0.00 m from seat point
+[Day 2, Tue 21:30]   sunny at bodega (alone on the late counter: night shift, people walking back from the Millrace, the last lit window in the Flats): wants stand; is stand
+[Day 2, Tue 21:30]   hank at bar (at the end of the bar of the Millrace on his stool by the till, with Dot and the regulars, letting Nadia run it): wants sit; is sit; on bar_stool h0.74, hips +0.11 over seat, feet +0.34 over floor, 0.00 m from seat point
+[Day 2, Tue 21:30]   tess at laundromat_door (minding the Wash-O-Mat until it closes, cleaning the traps and sketching on the counter): wants stand; is stand
+[Day 2, Tue 21:30]   brooke at bar (at the end of the Millrace bar with a cheap whiskey, sometimes at the pool table): wants stand + drink (glass); is stand
+[Day 2, Tue 21:30]   kyle at bar (at the Millrace, one beer, then losing at pool): wants stand + drink (bottle); is stand
+[Day 2, Tue 21:30]   andre at bar (a game of pool and a soda at the Millrace after the shift): wants stand + drink (bottle); is stand
+[Day 2, Tue 21:30]   luis at bus_stop (walking down Depot Road to the night shift with his lunch box and his thermos): wants stand + carry (bag); is stand
+[Day 2, Tue 21:30]   alicia at mill_gate (on patrol: Mill Street, the Flats, Depot Road, the road to Corbin Falls): wants stand; is stand
+[Day 3, Wed 02:00] === 02:00
+[Day 3, Wed 02:00]   dale at dales_garage (asleep on the cot in the back room of the garage): wants lie; is stand
+[Day 3, Wed 02:00]   hank at bar (at the Millrace through last call and close, on his stool by the till with a Coke and lime): wants sit + drink (bottle); is sit; on bar_stool h0.74, hips +0.11 over seat, feet +0.34 over floor, 0.00 m from seat point
+[Day 4, Thu 13:44] === leaving: 13 of 13 seated get up: elena, walt, sam, nadia, jonah, chloe, dale, hank, brooke, linda, alicia, howard, dot
+[Day 4, Thu 13:45]   after 3 s: elena 6.0 m, walt 5.3 m, sam 5.4 m, nadia 5.2 m, jonah 5.6 m, chloe 4.2 m, dale 6.3 m, hank 5.0 m, brooke 2.2 m, linda 5.5 m, alicia 4.5 m, howard 1.9 m, dot 3.0 m
+[Day 4, Thu 13:45]   after 6 s: elena 12.2 m, walt 9.2 m, sam 9.8 m, nadia 8.4 m, jonah 10.3 m, chloe 9.0 m, dale 11.8 m, hank 7.1 m, brooke 5.0 m, linda 11.0 m, alicia 6.2 m, howard 6.8 m, dot 5.1 m
+[Day 4, Thu 13:45]   after 9 s: elena 11.8 m, walt 13.6 m, sam 14.4 m, nadia 12.7 m, jonah 15.1 m, chloe 13.3 m, dale 17.7 m, hank 11.7 m, brooke 9.1 m, linda 16.1 m, alicia 9.3 m, howard 12.0 m, dot 10.1 m
+[Day 4, Thu 13:46]   after 12 s: elena 11.5 m, walt 18.6 m, sam 19.5 m, nadia 17.8 m, jonah 20.3 m, chloe 18.0 m, dale 24.3 m, hank 17.3 m, brooke 13.3 m, linda 21.8 m, alicia 14.0 m, howard 17.8 m, dot 15.9 m
+[Day 4, Thu 13:46]   elena: stand, 11.5 m from the seat after 12 s, visible True, now heading for library
+[Day 4, Thu 13:46]   walt: stand, 18.6 m from the seat after 12 s, visible True, now heading for bus_stop
+[Day 4, Thu 13:46]   sam: stand, 19.5 m from the seat after 12 s, visible True, now heading for bus_stop
+[Day 4, Thu 13:46]   nadia: stand, 17.8 m from the seat after 12 s, visible True, now heading for library
+[Day 4, Thu 13:46]   jonah: stand, 20.3 m from the seat after 12 s, visible True, now heading for hardware
+[Day 4, Thu 13:46]   chloe: stand, 18.0 m from the seat after 12 s, visible True, now heading for annex
+[Day 4, Thu 13:46]   dale: stand, 24.3 m from the seat after 12 s, visible True, now heading for dales_garage
+[Day 4, Thu 13:46]   hank: stand, 17.3 m from the seat after 12 s, visible True, now heading for bar
+[Day 4, Thu 13:46]   brooke: stand, 13.3 m from the seat after 12 s, visible True, now heading for darrow_house_door
+[Day 4, Thu 13:46]   linda: stand, 21.8 m from the seat after 12 s, visible True, now heading for ames_house_door
+[Day 4, Thu 13:46]   alicia: stand, 14.0 m from the seat after 12 s, visible True, now heading for annex
+[Day 4, Thu 13:46]   howard: stand, 17.8 m from the seat after 12 s, visible True, now heading for savings_and_loan
+[Day 4, Thu 13:46]   dot: stand, 15.9 m from the seat after 12 s, visible True, now heading for hanrahan_house_door
+[Day 5, Fri 11:00] player sat on bench: True (bench)
+[Day 5, Fri 11:00] player stood up: True at (-79.85, 9.92, -45.26), seat free again True
+[Day 5, Fri 11:00] player sat on bar_stool: True (bar_stool)
+[Day 5, Fri 11:00] player stood up: True at (-193.50, 0.22, 12.49), seat free again True
+[Day 5, Fri 11:00] player sat on seat:stool: True (seat:stool)
+[Day 5, Fri 11:01] player stood up: True at (-45.65, 12.65, 11.18), seat free again True
+[Day 5, Fri 11:01] player sat on seat:booth_right: True (seat:booth_right)
+[Day 5, Fri 11:01] player stood up: True at (-45.04, 12.65, 9.62), seat free again True
+[Day 5, Fri 11:01] run start (-42.00, 12.14, -0.50) yaw -90
+[Day 5, Fri 11:01] walking with rick
+[Day 5, Fri 11:01]   walk t+0.27: player Running False speed 1.9 x1.21; rick 0.32 m off beside, Running False speed 1.4
+[Day 5, Fri 11:01]   walk t+0.53: player Running False speed 2.2 x1.36; rick 0.45 m off beside, Running False speed 2.3
+[Day 5, Fri 11:01]   walk t+0.96: player Running False speed 2.2 x1.37; rick 0.32 m off beside, Running False speed 2.3
+[Day 5, Fri 11:01]   walk t+1.24: player Running False speed 2.2 x1.37; rick 0.61 m off beside, Running False speed 3.0
+[Day 5, Fri 11:01]   walk t+1.70: player Running False speed 2.2 x1.37; rick 0.57 m off beside, Running False speed 3.0
+[Day 5, Fri 11:01]   walk t+1.96: player Running False speed 2.2 x1.38; rick 0.51 m off beside, Running False speed 3.1
+[Day 5, Fri 11:01] player walk: covered 2.2 m/s
+[Day 5, Fri 11:01]   run t+0.26: player Running True speed 4.6 x1.29; rick 0.60 m off beside, Running True speed 5.0
+[Day 5, Fri 11:01]   run t+0.51: player Running True speed 5.0 x1.38; rick 0.45 m off beside, Running True speed 5.5
+[Day 5, Fri 11:01]   run t+0.96: player Running True speed 5.0 x1.39; rick 0.48 m off beside, Running True speed 5.6
+[Day 5, Fri 11:01]   run t+1.24: player Running True speed 5.0 x1.39; rick 0.32 m off beside, Running True speed 5.6
+[Day 5, Fri 11:01]   run t+1.67: player Running True speed 5.0 x1.39; rick 0.66 m off beside, Running True speed 5.3
+[Day 5, Fri 11:01]   run t+1.94: player Running True speed 5.0 x1.39; rick 0.78 m off beside, Running True speed 5.6
+[Day 5, Fri 11:01] player run: covered 5.0 m/s
+[Day 5, Fri 11:01]   walk t+0.25: player Running False speed 2.6 x1.61; rick 0.44 m off beside, Running True speed 3.3
+[Day 5, Fri 11:01]   walk t+0.51: player Running False speed 2.2 x1.40; rick 0.61 m off beside, Running False speed 3.1
+[Day 5, Fri 11:01]   walk t+0.90: player Running False speed 2.2 x1.38; rick 0.66 m off beside, Running False speed 3.1
+[Day 5, Fri 11:01]   walk t+1.16: player Running False speed 2.2 x1.38; rick 0.42 m off beside, Running False speed 3.1
+[Day 5, Fri 11:01]   walk t+1.55: player Running False speed 2.2 x1.38; rick 0.36 m off beside, Running False speed 3.1
+[Day 5, Fri 11:01]   walk t+1.81: player Running False speed 2.2 x1.38; rick 0.65 m off beside, Running False speed 3.1
+[Day 5, Fri 11:01] player walk: covered 2.2 m/s
+[Day 5, Fri 15:30] cody: running True, Running True, speed 4.0, 23.7 m to go
+[Day 5, Fri 15:30] cody: running True, Running True, speed 4.0, 20.9 m to go
+[Day 5, Fri 15:30] cody: running True, Running True, speed 4.0, 18.2 m to go
+[Day 5, Fri 15:30] cody: running True, Running True, speed 4.0, 15.5 m to go
+[Day 5, Fri 15:30] DONE
