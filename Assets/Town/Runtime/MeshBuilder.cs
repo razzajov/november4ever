@@ -127,6 +127,17 @@ namespace NovemberForever.Town
             Panel(mat, new Vector3(x0, y0, z), new Vector3(x1, y0, z), new Vector3(x1, y1, z), new Vector3(x0, y1, z), uMax, vMax);
         }
 
+        /// <summary>
+        /// PanelBack with the picture mirrored left to right: the back of something you see through, like a neon sign
+        /// in a window, which reads backwards from inside.
+        /// </summary>
+        public void PanelBackMirrored(string mat, float x0, float x1, float y0, float y1, float z)
+        {
+            int i = _uvs.Count;
+            PanelBack(mat, x0, x1, y0, y1, z);
+            for (int k = 0; k < 4; k++) _uvs[i + k] = new Vector2(1f - _uvs[i + k].x, _uvs[i + k].y);
+        }
+
         /// <summary>A panel on a plane of constant x. facingPlusX picks which way it looks.</summary>
         public void PanelSide(string mat, float x, float z0, float z1, float y0, float y1, bool facingPlusX, float uMax = 1f, float vMax = 1f)
         {
@@ -152,6 +163,24 @@ namespace NovemberForever.Town
                 var d1 = new Vector3(Mathf.Cos(a1), 0, Mathf.Sin(a1));
                 QuadFacing(mat, baseCentre + d0 * radius, top + d0 * topRadius, top + d1 * topRadius, baseCentre + d1 * radius, d0 + d1);
                 TriFacing(mat, top, top + d0 * topRadius, top + d1 * topRadius, Vector3.up);
+            }
+        }
+
+        /// <summary>A round pipe between two points, open-ended, for ducts and flues that do not run straight up.</summary>
+        public void Pipe(string mat, Vector3 from, Vector3 to, float radius, int sides = 8)
+        {
+            var dir = to - from;
+            if (dir.sqrMagnitude < 1e-8f) return;
+            dir.Normalize();
+            var up = Mathf.Abs(dir.y) > 0.9f ? Vector3.right : Vector3.up;
+            var side = Vector3.Cross(up, dir).normalized;
+            up = Vector3.Cross(dir, side).normalized;
+            for (int i = 0; i < sides; i++)
+            {
+                float a0 = i * Mathf.PI * 2f / sides, a1 = (i + 1) * Mathf.PI * 2f / sides;
+                var d0 = side * Mathf.Cos(a0) + up * Mathf.Sin(a0);
+                var d1 = side * Mathf.Cos(a1) + up * Mathf.Sin(a1);
+                QuadFacing(mat, from + d0 * radius, to + d0 * radius, to + d1 * radius, from + d1 * radius, d0 + d1);
             }
         }
 

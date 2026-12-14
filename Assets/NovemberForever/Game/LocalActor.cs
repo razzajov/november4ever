@@ -111,6 +111,15 @@ namespace NovemberForever.Game
             var place = game.Session.World.Place(where.Place);
             placeVisible = place == null || place.Visible;
             Vector3 spot;
+            // At home, in a home that has been built inside: their own spot in it, in plain view, walked to through
+            // the street door and up the stairs like anyone else. Homes not built yet still swallow them at the door.
+            if (where.Place == Def.Home && game.HomeSpot(Id, out spot))
+            {
+                placeVisible = true;
+                NavMeshHit home;
+                if (NavMesh.SamplePosition(spot, out home, 0.6f, NavMesh.AllAreas)) return home.position;
+                return spot;
+            }
             if (game.OwnSpot(where.Place, Id, out spot)) return spot;
             if (!game.StandSpot(where.Place, out spot))
             {
@@ -279,7 +288,7 @@ namespace NovemberForever.Game
                 if (!FloorNear(target, out to)) to = target;
                 bool ok = NavMesh.SamplePosition(from, out a, 2f, NavMesh.AllAreas)
                        && NavMesh.SamplePosition(to, out b, 2f, NavMesh.AllAreas)
-                       && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path)
+                       && NavMesh.CalculatePath(a.position, b.position, AreaMask, path)
                        && path.status != NavMeshPathStatus.PathInvalid && path.corners.Length > 1;
                 if (!ok) path.ClearCorners();
             }
@@ -306,6 +315,34 @@ namespace NovemberForever.Game
 
             transform.position = pos;
             if (!InConversation) Face(step, dt);
+        }
+
+        int areaMask = NavMesh.AllAreas, areaMaskVersion = -1;
+
+        /// <summary>
+        /// Where this local's routes may go: everywhere but the staff and residents' back doors of places they have no
+        /// keys to (TownDoor.KeyAreas). So Tyler goes out through the Lamplight's kitchen door, and nobody else cuts through.
+        /// </summary>
+        int AreaMask
+        {
+            get
+            {
+                if (areaMaskVersion != NovemberForever.Town.TownDoor.KeyAreasVersion)
+                {
+                    areaMaskVersion = NovemberForever.Town.TownDoor.KeyAreasVersion;
+                    areaMask = NovemberForever.Town.TownDoor.AreaMaskFor(HasKeysTo);
+                }
+                return areaMask;
+            }
+        }
+
+        /// <summary>Keys to a place: it is their home, or it is in their keys (where they work).</summary>
+        public bool HasKeysTo(string place)
+        {
+            if (Def == null || string.IsNullOrEmpty(place)) return false;
+            string home = Def.Home ?? "";
+            if (home == place || home == place + "_door") return true;
+            return Def.Keys != null && Def.Keys.Contains(place);
         }
 
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }

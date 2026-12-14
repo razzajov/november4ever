@@ -40,6 +40,7 @@ namespace NovemberForever.Town
         public void Build(TownLayout layout)
         {
             Layout = layout;
+            HomePlan.Forget();          // homes are read fresh each build, so an edited home shows on the next
             if (Kit == null) Kit = Resources.Load<TownKit>("TownKit");
             var atmosphere = GetComponent<TownAtmosphere>();
             if (atmosphere != null) atmosphere.Set(layout.Atmosphere);

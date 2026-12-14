@@ -1,0 +1,38 @@
+{
+  "enabled": true,
+  "give_up": 40,
+  "gap": 2.5,
+
+  "hints": [
+    { "id": "look",  "keys": "Mouse",   "text": "Look around",  "when": ["free"], "after": 2, "give_up": 20 },
+    { "id": "move",  "keys": "W A S D", "text": "Walk",         "when": ["free"], "after": 3 },
+    { "id": "phone", "keys": "Tab",     "text": "Your phone",   "when": ["free", "unread"], "after": 2 },
+    { "id": "say",   "keys": "",        "text": "Type what you would say. There are no set lines.", "when": ["typing"], "give_up": 60 },
+    { "id": "late",  "keys": "Shift",   "text": "Walk faster",  "when": ["free", "street", "moving", "due_soon"], "learn": "hurry", "after": 2 },
+    { "id": "map",   "keys": "M",       "text": "Map",          "when": ["free", "street"], "after": 6 },
+    { "id": "hurry", "keys": "Shift",   "text": "Walk faster",  "when": ["free", "street", "moving"], "after": 20, "give_up": 15 },
+    { "id": "menu",  "keys": "Esc",     "text": "Keys, and saving", "when": ["free", "!moving"], "after": 30, "give_up": 12 }
+  ],
+
+  "keys": [
+    { "keys": "W A S D", "text": "Walk" },
+    { "keys": "Shift",   "text": "Walk faster" },
+    { "keys": "Mouse",   "text": "Look around" },
+    { "keys": "E",       "text": "Talk to someone, or use what is in front of you" },
+    { "keys": "Enter",   "text": "Say something, in your own words" },
+    { "keys": "1 2 3",   "text": "Say one of the lines offered" },
+    { "keys": "G",       "text": "Give money to the person you are talking to" },
+    { "keys": "Tab",     "text": "Phone" },
+    { "keys": "M",       "text": "Map" },
+    { "keys": "Esc",     "text": "Leave a conversation, or close what is open" },
+    { "keys": "F5",      "text": "Save" }
+  ],
+
+  "tools": [
+    { "keys": "T",  "text": "What people are thinking" },
+    { "keys": "F8", "text": "Watch the town" },
+    { "keys": "F3", "text": "What the model was sent and sent back" },
+    { "keys": "F6", "text": "Preview the light at other hours" },
+    { "keys": "F7", "text": "Cycle surface depth" }
+  ]
+}

@@ -79,7 +79,7 @@ namespace NovemberForever.Town
         readonly Dictionary<Color, Material> _signMats = new Dictionary<Color, Material>();
         /// <summary>How long the last NavMesh bake took, for the verify report.</summary>
         public static long LastNavMeshMs;
-        Transform _hubs, _facades, _props, _anchors, _blockers, _scenery, _lamps;
+        Transform _hubs, _facades, _props, _anchors, _blockers, _scenery, _lamps, _land;
         Font _font;
         TownSeats _seats;
 
@@ -114,6 +114,7 @@ namespace NovemberForever.Town
         TownAnchors Run(bool navMesh)
         {
             Clear(_root);
+            if (!_measure) { TownDoor.KeyAreas.Clear(); TownDoor.KeyAreasVersion++; }
             var ground = Container("Ground", false);
             var lots = Container("Lots", true);
             _hubs = Container("Hubs", false);
@@ -148,6 +149,7 @@ namespace NovemberForever.Town
             DataAnchors();
             LotsBuild(lots);
             if (DataStreets) StreetsBuild(ground);
+            if (lots != null) BackPaths(ground);
             Ground(ground, lots);
             Bus();
 
@@ -543,15 +545,24 @@ namespace NovemberForever.Town
                 float rc = Mathf.Clamp(doorLocal, -hw + rw * 0.5f, hw - rw * 0.5f);
                 var shell = new MeshBuilder();
                 string wall = plan.Wall;
-                shell.Box(wall, new Vector3(-hw, -_curb - 8f, -p.Depth), new Vector3(rc - rw * 0.5f, height, 0));
-                shell.Box(wall, new Vector3(rc + rw * 0.5f, -_curb - 8f, -p.Depth), new Vector3(hw, height, 0));
-                shell.Box(wall, new Vector3(rc - rw * 0.5f, -_curb - 8f, -p.Depth), new Vector3(rc + rw * 0.5f, height, -rd));
-                shell.Box(wall, new Vector3(rc - rw * 0.5f, rh, -rd), new Vector3(rc + rw * 0.5f, height, 0));
-                shell.Box("metal_dark", new Vector3(-hw - 0.05f, height, -p.Depth - 0.05f), new Vector3(hw + 0.05f, height + 0.12f, 0.05f));
-                for (float x = -hw + 5f; x + 3.6f < hw; x += 9f)
+                if (BuildingBuilder.PlainWorks)
                 {
-                    if (x < rc + rw * 0.5f + 0.5f && x + 3.6f > rc - rw * 0.5f - 0.5f) continue;
-                    shell.Box("metal_dark", new Vector3(x, 0, 0), new Vector3(x + 3.6f, 3.6f, 0.06f));
+                    shell.Box(wall, new Vector3(-hw, -_curb - 8f, -p.Depth), new Vector3(rc - rw * 0.5f, height, 0));
+                    shell.Box(wall, new Vector3(rc + rw * 0.5f, -_curb - 8f, -p.Depth), new Vector3(hw, height, 0));
+                    shell.Box(wall, new Vector3(rc - rw * 0.5f, -_curb - 8f, -p.Depth), new Vector3(rc + rw * 0.5f, height, -rd));
+                    shell.Box(wall, new Vector3(rc - rw * 0.5f, rh, -rd), new Vector3(rc + rw * 0.5f, height, 0));
+                    shell.Box("metal_dark", new Vector3(-hw - 0.05f, height, -p.Depth - 0.05f), new Vector3(hw + 0.05f, height + 0.12f, 0.05f));
+                    for (float x = -hw + 5f; x + 3.6f < hw; x += 9f)
+                    {
+                        if (x < rc + rw * 0.5f + 0.5f && x + 3.6f > rc - rw * 0.5f - 0.5f) continue;
+                        shell.Box("metal_dark", new Vector3(x, 0, 0), new Vector3(x + 3.6f, 3.6f, 0.06f));
+                    }
+                }
+                else
+                {
+                    // The works round the room, as any other works is built (WorksBuilder), less the room's notch.
+                    var shellPlan = new BuildingPlan { Id = p.Id, Width = p.Frontage, Depth = p.Depth, Height = height, Wall = wall, Curb = _curb, Style = "warehouse", Sign = p.Sign, Vacant = p.Vacant };
+                    BuildingBuilder.WorksShell(shell, shellPlan, rc - rw * 0.5f, rc + rw * 0.5f, rd, rh);
                 }
                 var pos = w.P3(u, n, w.Front, _curb);
                 pos.y += TownTerrain.Height(pos + rot * new Vector3(doorLocal, 0, 0.5f));
@@ -569,11 +580,28 @@ namespace NovemberForever.Town
                 u += rc * flip * axis;
             }
 
+            if (p.BackDoor != null && p.BackDoor.At != null && p.BackDoor.At.Length >= 2 && !partRoom && plan.Style != "warehouse")
+            {
+                // The plan puts the back door at a point on the back wall: where that is along the building's own x.
+                var origin = w.P3(u, n, w.Front, _curb);
+                var local = Quaternion.Inverse(rot) * new Vector3(p.BackDoor.At[0] - origin.x, 0, p.BackDoor.At[1] - origin.z);
+                plan.HasBackDoor = true;
+                plan.BackDoor = local.x;
+                plan.BackDoorAnchor = string.IsNullOrEmpty(p.BackDoor.Id) ? p.Id + "_back_door" : p.BackDoor.Id;
+                plan.BackDoorWho = string.IsNullOrEmpty(p.BackDoor.Who) ? "anyone" : p.BackDoor.Who;
+                plan.BackDoorPropped = p.BackDoor.Propped;
+                // How far down the yard is from the floor: the building is set at the height of the ground at its front door.
+                var frontAt = origin + rot * new Vector3(plan.Doors[0], 0, 0.5f);
+                var yardAt = origin + rot * new Vector3(local.x, 0, -plan.Depth - 1.8f);
+                plan.BackDrop = TownTerrain.Height(frontAt) - TownTerrain.Height(yardAt) + 0.03f;
+                if (Mathf.Abs(local.z + plan.Depth) > 1.5f)
+                    Debug.LogWarning("Town: " + p.Id + "'s back door in the plan is " + Mathf.Abs(local.z + plan.Depth).ToString("0.0") + " m off its back wall.");
+            }
             if (p.Enterable) AddZone(Span(w.P(u - plan.Width * 0.5f, n, w.Front), w.P(u + plan.Width * 0.5f, n, w.Front + plan.Depth)), Hole);
             Building(plan, w.P3(u, n, w.Front, _curb), rot, true);
 
             var door = _anchors.Find(p.Id + "_door");
-            if (door != null && !string.IsNullOrEmpty(p.Anchor)) Anchor(p.Anchor, door.localPosition, door.localRotation, false, true);
+            if (door != null && !string.IsNullOrEmpty(p.Anchor) && _anchors.Find(p.Anchor) == null) Anchor(p.Anchor, door.localPosition, door.localRotation, false, true);      // unless the room placed it itself
             if (p.Feature == "bus") Prop("bus", w.P3(u + 9f * axis, n, w.Rh - 1.45f, 0), Yaw(n), null, true);
             string[] outside;
             if (_l.Fill.Clutter && w.Walk && Outside.TryGetValue(p.Id, out outside))
@@ -585,6 +613,8 @@ namespace NovemberForever.Town
                     Prop(kind, w.P3(du0 + dir * at, n, w.Front - 0.5f, _curb), Yaw(n), null, true);
                     at += kind == "ice_machine" || kind == "pallets" || kind == "crates" ? 1.9f : 1.15f;
                 }
+                // The garage's one dead pump stands at the office end of the front, clear of the glass and the bay doors.
+                if (p.Id == "dales_garage") Prop("gas_pump", w.P3(du0 - dir * 9.95f, n, w.Front - 0.7f, _curb), Yaw(n), null, true);
             }
             if (_l.Fill.Clutter && w.Walk)
             {
@@ -597,7 +627,7 @@ namespace NovemberForever.Town
         static readonly Dictionary<string, string[]> Outside = new Dictionary<string, string[]>
         {
             { "bodega", new[] { "ice_machine", "vending" } },
-            { "dales_garage", new[] { "tyre_stack", "oil_drum", "tyre_stack", "gas_pump" } },
+            { "dales_garage", new[] { "tyre_stack", "oil_drum" } },
             { "diner", new[] { "newspaper_box" } },
             { "laundromat", new[] { "newspaper_box", "trash_bags" } },
             { "bar", new[] { "trash_bags" } },
@@ -657,6 +687,7 @@ namespace NovemberForever.Town
             }
 
             GameObject go;
+            var backDoors = new List<LocalDoor>();
             if (plan.Enterable)
             {
                 RoomFootprint(pos, rot, plan.Width, plan.Depth);
@@ -664,7 +695,11 @@ namespace NovemberForever.Town
                 var doors = new List<LocalDoor>();
                 BuildingBuilder.Build(mb, plan, _rng, anchors, signs, props, doors);
                 go = mb.ToObject(name, _hubs, _pal, true);
-                foreach (var d in doors) TownDoor.Make(go.transform, d, _pal, _kit, d.Entrance ? plan.Id : null);
+                foreach (var d in doors)
+                {
+                    TownDoor.Make(go.transform, d, _pal, _kit, d.Entrance || d.Back ? plan.Id : null);
+                    if (d.Back) backDoors.Add(d);
+                }
                 // A solid cap over the room, so the roof never bakes as a walkable island.
                 float groundH = plan.Height / (1.13f + (Mathf.Max(1, Mathf.RoundToInt(plan.Height / 3.1f)) - 1)) * 1.13f;
                 var cap = new GameObject(name + "_Cap");
@@ -673,8 +708,9 @@ namespace NovemberForever.Town
                 cap.transform.localRotation = rot;
                 var box = cap.AddComponent<BoxCollider>();
                 float top = plan.Height + 1.5f;
-                box.center = new Vector3(0, (groundH + top) * 0.5f, -plan.Depth * 0.5f);
-                box.size = new Vector3(plan.Width + 0.8f, top - groundH, plan.Depth + 0.8f);
+                float capBase = Mathf.Max(groundH, plan.RoomTop);     // a home's upper floors are inside it
+                box.center = new Vector3(0, (capBase + top) * 0.5f, -plan.Depth * 0.5f);
+                box.size = new Vector3(plan.Width + 0.8f, top - capBase, plan.Depth + 0.8f);
             }
             else
             {
@@ -691,10 +727,23 @@ namespace NovemberForever.Town
             }
             go.transform.localPosition = pos;
             go.transform.localRotation = rot;
+            // A NavMeshLink takes its ends in the world when it is added, so the back doors' go in once the building stands.
+            foreach (var d in backDoors) BackDoorWay(go.transform, plan, d);
+            if (plan.Enterable)
+                foreach (var st in BuildingBuilder.LastStairs)
+                {
+                    // Up each flight of stairs in a home (HomeInteriors.Stair).
+                    var up = go.AddComponent<NavMeshLink>();
+                    up.startPoint = st[0];
+                    up.endPoint = st[1];
+                    up.width = 0.6f;
+                    up.bidirectional = true;
+                }
             var inside = plan.Enterable ? BuildingBuilder.LastInterior : null;
             if (inside != null) Interior(go.transform, inside);
             if (named && !plan.Enterable && plan.Feature == "steeple" && plan.Style == "civic") ChurchDress(go.transform, plan);
             else if (plan.Style != "house") RearDress(plan, pos, rot);
+            if (plan.Interior == "garage" && plan.Style != "house" && plan.Style != "warehouse") GarageDress(go.transform, plan);
             if (plan.Style == "warehouse") WorksFront(plan, pos, rot, named ? plan.Id + " " + plan.Sign : _works);
             if (plan.Enterable)
             {
@@ -714,7 +763,59 @@ namespace NovemberForever.Town
             foreach (var s in signs) Sign(go.transform, s);
             // Anchors and props find the ground themselves. Indoors that is the levelled pad, which is the floor.
             foreach (var a in anchors) Anchor(a.Name, ground + rot * a.Position, rot * Quaternion.Euler(0, a.Yaw, 0));
-            foreach (var f in props) Prop(f.Kind, ground + rot * f.Position, rot.eulerAngles.y + f.Yaw, null, true);
+            _indoorProps = true;
+            foreach (var f in props)
+            {
+                var made = Prop(f.Kind, ground + rot * f.Position, rot.eulerAngles.y + f.Yaw, null, true);
+                if (f.Home && made != null) HomeFurniture(made);
+            }
+            _indoorProps = false;
+            if (plan.Enterable)
+                for (int i = 0; i < BuildingBuilder.LastLoose.Count; i++)
+                {
+                    var piece = BuildingBuilder.LastLoose[i].ToObject(name + "_Loose" + i, go.transform, _pal, true);
+                    piece.transform.localPosition = Vector3.zero;
+                    piece.transform.localRotation = Quaternion.identity;
+                    HomeFurniture(piece);
+                }
+        }
+
+        /// <summary>
+        /// The way through a back door for the NavMesh. A link from the yard to the floor inside, as the front doors have.
+        /// A back door only staff or residents use also marks its doorway with a NavMesh area of its own (TownDoor.KeyAreas),
+        /// so that only locals with keys to the place plan routes through it: nobody cuts through the Lamplight's kitchen
+        /// on the way to the alley. The player is kept out by the door's lock (GameRoot.UpdateDoors).
+        /// </summary>
+        static void BackDoorWay(Transform building, BuildingPlan plan, LocalDoor d)
+        {
+            int area = 0;                                          // Walkable
+            if (d.Who == "staff" || d.Who == "residents")
+            {
+                if (!TownDoor.KeyAreas.TryGetValue(plan.Id, out area))
+                {
+                    area = 3 + TownDoor.KeyAreas.Count;            // 0 to 2 are Unity's own: Walkable, Not Walkable, Jump
+                    if (area > 31) { Debug.LogWarning("Town: no NavMesh area left for " + plan.Id + "'s back door; anyone may use it."); area = 0; }
+                    else { TownDoor.KeyAreas[plan.Id] = area; TownDoor.KeyAreasVersion++; }
+                }
+            }
+            var turn = Quaternion.Euler(0, d.Yaw, 0);            // +z out of the room
+            if (area != 0)
+            {
+                var mark = new GameObject("BackDoorArea_" + plan.Id);
+                mark.transform.SetParent(building, false);
+                mark.transform.localPosition = d.Centre;
+                mark.transform.localRotation = turn;
+                var vol = mark.AddComponent<NavMeshModifierVolume>();
+                vol.center = new Vector3(0, 1.2f, 0);
+                vol.size = new Vector3(d.Width + 0.8f, 3.0f, 1.7f);
+                vol.area = area;
+            }
+            var link = building.gameObject.AddComponent<NavMeshLink>();
+            link.startPoint = d.Centre + turn * new Vector3(0, -d.ReachDown, d.Reach > 0f ? d.Reach : 1.2f);     // out in the yard, past the step
+            link.endPoint = d.Centre + turn * new Vector3(0, 0, -1.4f);
+            link.width = 0.6f;
+            link.bidirectional = true;
+            link.area = area;
         }
 
         /// <summary>The room's box and light fittings, for the game's interior lighting to light.</summary>
@@ -864,9 +965,65 @@ namespace NovemberForever.Town
         void Fence(Way w, Vector2 n, float u0, float u1)
         {
             if (u1 - u0 < 0.05f) return;
+            // Left open where a back door's way to the alley comes through (the plan's back_route).
+            foreach (var seg in BackSegments())
+            {
+                var p = w.P(u0, n, w.Front + 0.6f);
+                var q = w.P(u1, n, w.Front + 0.6f);
+                float t, s;
+                if (!Cross(p, q, seg[0], seg[1], out t, out s)) continue;
+                float uc = Mathf.Lerp(u0, u1, t), gap = BackPathWidth * 0.5f + 0.6f;
+                Fence(w, n, u0, uc - gap);
+                Fence(w, n, uc + gap, u1);
+                return;
+            }
             var a = w.P(u0, n, w.Front + 0.56f);
             var b = w.P(u1, n, w.Front + 0.64f);
             _lots.Box("fence", new Vector3(a.x, _curb - 0.03f, a.y), new Vector3(b.x, _curb + 1.8f, b.y));
+        }
+
+        List<Vector2[]> _backSegs;
+        bool _indoorProps;      // a building's own furniture and fittings are being placed: no back-route check
+
+        /// <summary>The ways from the back doors to the alleys (the lots file's back_route), as straight pieces.</summary>
+        List<Vector2[]> BackSegments()
+        {
+            if (_backSegs != null) return _backSegs;
+            _backSegs = new List<Vector2[]>();
+            if (_l.Lots == null) return _backSegs;
+            foreach (var lot in _l.Lots.Lots)
+            {
+                var r = lot.BackRoute;
+                if (r == null) continue;
+                for (int i = 0; i + 1 < r.Count; i++)
+                    if (r[i] != null && r[i + 1] != null && r[i].Length >= 2 && r[i + 1].Length >= 2)
+                        _backSegs.Add(new[] { new Vector2(r[i][0], r[i][1]), new Vector2(r[i + 1][0], r[i + 1][1]) });
+            }
+            return _backSegs;
+        }
+
+        /// <summary>True when a point is within reach of a back door's way to the alley.</summary>
+        bool OnBackRoute(Vector2 p, float reach)
+        {
+            foreach (var seg in BackSegments())
+            {
+                Vector2 d = seg[1] - seg[0];
+                float t = d.sqrMagnitude < 1e-4f ? 0f : Mathf.Clamp01(Vector2.Dot(p - seg[0], d) / d.sqrMagnitude);
+                if (Vector2.Distance(p, seg[0] + d * t) < reach) return true;
+            }
+            return false;
+        }
+
+        static bool Cross(Vector2 p, Vector2 q, Vector2 a, Vector2 b, out float t, out float s)
+        {
+            Vector2 r = q - p, e = b - a;
+            float den = r.x * e.y - r.y * e.x;
+            t = s = 0;
+            if (Mathf.Abs(den) < 1e-5f) return false;
+            Vector2 ap = a - p;
+            t = (ap.x * e.y - ap.y * e.x) / den;
+            s = (ap.x * r.y - ap.y * r.x) / den;
+            return t >= 0f && t <= 1f && s >= -0.5f / Mathf.Max(0.5f, e.magnitude) && s <= 1f + 1f / Mathf.Max(0.5f, e.magnitude);
         }
 
         bool Free(Way w, Vector2 n, float u, float width, float depth)
@@ -1083,9 +1240,37 @@ namespace NovemberForever.Town
             Prop(kind, at, Yaw(n), null, true);
         }
 
+        /// <summary>
+        /// A home's furniture still stops the player, but stays out of the NavMesh bake: a Garrow flats bedroom is three
+        /// metres across, and with the agent's half metre kept clear of every bed and dresser nothing was left to walk
+        /// on, so the boys' room, the living room and Deb's room had no NavMesh at all. A local steers round the
+        /// furniture instead, by its NavMeshObstacle.
+        /// </summary>
+        static void HomeFurniture(GameObject made)
+        {
+            made.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+            var col = made.GetComponentInChildren<Collider>();
+            if (col == null) return;
+            var obstacle = made.AddComponent<NavMeshObstacle>();
+            obstacle.carving = false;
+            var box = col as BoxCollider;
+            if (box != null && box.transform == made.transform) { obstacle.center = box.center; obstacle.size = box.size; return; }
+            var b = col.bounds;
+            var local = made.transform.InverseTransformVector(b.size);
+            obstacle.center = made.transform.InverseTransformPoint(b.center);
+            obstacle.size = new Vector3(Mathf.Abs(local.x), Mathf.Abs(local.y), Mathf.Abs(local.z));
+        }
+
         GameObject Prop(string kind, Vector3 pos, float yaw, string color, bool collide)
         {
             if (_measure) return null;
+            // Nothing solid stands on a back door's way to the alley: a parked car or a dumpster there is left out
+            // (it still takes its turn at the dice, so the rest of the town stays put).
+            if (collide && !_indoorProps && kind != "pole" && kind != "streetlight" && kind != "hydrant" && OnBackRoute(new Vector2(pos.x, pos.z), kind == "car" ? 3.2f : 2.0f))
+            {
+                PropBuilder.Build(new MeshBuilder(), kind, _rng, color);
+                return null;
+            }
             pos.y += TownTerrain.Height(pos);
             var rot = Quaternion.Euler(0, yaw, 0);
             // Anything to sit or lie on is noted for the people of the town. A "seat:" kind is only that.

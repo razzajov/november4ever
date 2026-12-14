@@ -61,6 +61,7 @@
   },
 
   "wording": {
+    "goal_eat": "Eat something",
     "hungry": "You have not eaten properly since yesterday. It is getting hard to think about anything else.",
     "weak": "Your hands are not steady and the pavement keeps tilting. You have to eat something.",
     "sick": "The cough has moved down into your chest. It is not going by itself.",

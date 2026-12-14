@@ -28,19 +28,19 @@ Bus loop: 2130 m (before 2048 m)
 The ten most travelled trips, traced (plus Nadia's run and the Ridge's hidden walk)
  1. Lamplight to Kessler's
     public   84 m (1.0 min): Mill Street 84 m
-    back    159 m (1.9 min): back_door_diner 38 m, Lamplight Alley 44 m, Kessler Alley 40 m, back_door_hardware 38 m
+    back    163 m (1.9 min): back_door_diner 39 m, Lamplight Alley 51 m, Kessler Alley 36 m, back_door_hardware 38 m
  2. Lamplight to the Wash-O-Mat
     public   28 m (0.3 min): Mill Street 28 m
-    back    103 m (1.2 min): back_door_diner 38 m, Lamplight Alley 28 m, back_door_laundromat 38 m
+    back    111 m (1.3 min): back_door_diner 39 m, Lamplight Alley 35 m, back_door_laundromat 38 m
  3. Lamplight to the yard gate
     public  284 m (3.4 min): Mill Street 62 m, Mill Street 110 m, Depot Road 112 m
-    back    292 m (3.5 min): back_door_diner 38 m, Lamplight Alley 62 m, Garrow Street 50 m, voss_cut 116 m, Depot Road 26 m
+    back    286 m (3.4 min): back_door_diner 39 m, Lamplight Alley 55 m, Garrow Street 50 m, voss_cut 116 m, Depot Road 26 m
  4. Lamplight to the library
     public   86 m (1.0 min): Mill Street 86 m
-    back    209 m (2.5 min): back_door_diner 38 m, Lamplight Alley 44 m, Court Street 62 m, sl_passage 42 m, back_door_library 24 m
+    back    217 m (2.6 min): back_door_diner 39 m, Lamplight Alley 51 m, Court Street 62 m, sl_passage 42 m, back_door_library 24 m
  5. Kessler's to the Kessler house on Pell
     public  114 m (1.4 min): Mill Street 62 m, Pell Street 52 m
-    back    189 m (2.2 min): back_door_hardware 38 m, Kessler Alley 62 m, Alder Road 38 m, Pell Street 52 m
+    back    194 m (2.3 min): back_door_hardware 38 m, Kessler Alley 66 m, Alder Road 38 m, Pell Street 52 m
  6. Wash-O-Mat to the library
     public   58 m (0.7 min): Mill Street 58 m
     back    106 m (1.3 min): Mill Street 16 m, Court Street 24 m, sl_passage 42 m, back_door_library 24 m
@@ -50,10 +50,10 @@ The ten most travelled trips, traced (plus Nadia's run and the Ridge's hidden wa
     back    410 m (4.9 min): Tanner Street 14 m, Garrow Street 38 m, Water Alley 52 m, The Cut 45 m, Annex Alley 54 m, Court Street 207 m
  9. Dale's to the Lamplight
     public  284 m (3.4 min): Depot Road 112 m, Mill Street 110 m, Mill Street 62 m
-    back    292 m (3.5 min): Depot Road 26 m, voss_cut 116 m, Garrow Street 50 m, Lamplight Alley 62 m, back_door_diner 38 m
+    back    286 m (3.4 min): Depot Road 26 m, voss_cut 116 m, Garrow Street 50 m, Lamplight Alley 55 m, back_door_diner 39 m
 10. Garrow Street flats to the Wash-O-Mat
     public   72 m (0.9 min): Mill Street 72 m
-    back    147 m (1.8 min): back_door_flats_tyler 38 m, Lamplight Alley 72 m, back_door_laundromat 38 m
+    back    145 m (1.7 min): back_door_flats_tyler 38 m, Lamplight Alley 70 m, back_door_laundromat 38 m
 11. Nadia's run: top of Pell to the mill gates
     public  451 m (5.4 min): Pell Street 22 m, Mill Street 208 m, Mill Street 221 m
     back    526 m (6.3 min): Pell Street 22 m, Alder Road 38 m, Kessler Alley 102 m, Lamplight Alley 106 m, Garrow Street 38 m, Mill Street 221 m

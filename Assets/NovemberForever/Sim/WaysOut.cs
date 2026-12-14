@@ -11,6 +11,8 @@ namespace NovemberForever.Sim
         public string Id;
         /// <summary>What the player is offered, such as "Take the bus to Corbin Falls and stay on".</summary>
         public string Label = "";
+        /// <summary>A few words for it in a sentence, such as "the bus". Left out, the label is used.</summary>
+        public string Short = "";
         /// <summary>Places it can be started from. Empty for anywhere.</summary>
         public List<string> From = new List<string>();
         /// <summary>Where someone coming along waits. Left out, it is the first place under From.</summary>
@@ -81,6 +83,56 @@ namespace NovemberForever.Sim
         public string StoodUpFact = "I stood at {place} with a bag on day {day}, ready to leave town with {me}. They never came.";
         public string ToldFact = "{me} told me to my face that they are leaving town.";
         public Dictionary<string, AlongRule> Locals = new Dictionary<string, AlongRule>();
+        /// <summary>The goal line while someone is waiting to leave with the player.</summary>
+        public string Goal = "Meet {name} at {place} with a bag, to leave by {way}";
+        /// <summary>Said once a local would come but nothing is settled yet.</summary>
+        public string Would = "{name} would come. How, and when?";
+        public string CalledOff = "You tell {name} it is off. {name} nods as if it was always going to be.";
+        public string CalledOffFact = "{me} asked me to leave town with them, and then called it off before the day came.";
+    }
+
+    /// <summary>
+    /// What is said in a conversation about the big asks: a floor for the night, leaving together,
+    /// and being told to your face. The game decides the answer; these lines only tell the local
+    /// what it is, so the voice matches, and give the player's side of it a plain line.
+    /// </summary>
+    public class AskTalk
+    {
+        public string Intro = "BIG ASKS\nIf {player_name} clearly does one of these in what they just said, answer the way it says here, in your own words, and add \"asked\": \"the word in brackets\" to your reply. Only when it is clear from their own words. Leave asked out otherwise.";
+        public string StayYes = "- Asks to sleep at your place, because they have nowhere (\"stay\"): you say yes, for a few nights.";
+        public string StayNo = "- Asks to sleep at your place, because they have nowhere (\"stay\"): you say no. {why}";
+        public string ComeYes = "- Asks you to leave {town} with them, for good (\"come\"): you would go. Say so, and ask how and when.";
+        public string ComeNo = "- Asks you to leave {town} with them, for good (\"come\"): you will not go. {why}";
+        public string Leaving = "- Tells you they are leaving {town} for good (\"leaving\"): react as yourself.";
+        /// <summary>The reason for a no, as the local would know it, by the game's reason code.</summary>
+        public Dictionary<string, string> Why = new Dictionary<string, string>
+        {
+            { "feelings", "You do not know them or trust them well enough for that." },
+            { "minor", "You are a child. It is not yours to decide." },
+            { "household", "You have lost the same roof they have." },
+            { "worn_out", "They stayed with you not long ago and you had to ask them to go." },
+            { "stood_up", "You stood waiting with a bag once already and they never came." },
+            { "away", "You are not in a position to have anyone." },
+        };
+        /// <summary>What the player says when they ask from the list, and the bracketed note the local gets with it.</summary>
+        public string SayStay = "Could I sleep at yours for a few nights? I have nowhere.";
+        public string SayCome = "Come with me. {way}, {weekday} at {time}. For good.";
+        public string SayComeOpen = "Would you leave with me? Out of here, for good.";
+        public string SayLeaving = "I'm leaving {town}. For good. I wanted you to hear it from me.";
+        public string SayCallOff = "About leaving together. I'm calling it off.";
+        public string DecidedYes = "{player_name} has just asked you that, and you have already decided: yes. {what}";
+        public string DecidedNo = "{player_name} has just asked you that, and you have already decided: no. {why}";
+        public string DecidedTold = "{player_name} has just told you, to your face, that they are leaving {town} for good.";
+        public string DecidedCallOff = "{player_name} is calling off leaving town together.";
+    }
+
+    /// <summary>One time and way the player could offer someone, to leave town together.</summary>
+    public class AlongSlot
+    {
+        public WayOutDef Way;
+        public int Day;
+        public int Minute;
+        public string Place;
     }
 
     public class WaysOutDef
@@ -88,6 +140,7 @@ namespace NovemberForever.Sim
         public List<WayOutDef> Ways = new List<WayOutDef>();
         public AlongDef Along = new AlongDef();
         public EndingDef Ending = new EndingDef();
+        public AskTalk Talk = new AskTalk();
 
         public const string FileName = "ways_out.json";
 
@@ -96,6 +149,7 @@ namespace NovemberForever.Sim
             var def = DataFile.Read<WaysOutDef>(dataDir, FileName) ?? new WaysOutDef();
             if (def.Along == null) def.Along = new AlongDef();
             if (def.Ending == null) def.Ending = new EndingDef();
+            if (def.Talk == null) def.Talk = new AskTalk();
             var ids = new HashSet<string>();
             foreach (var w in def.Ways)
             {
@@ -243,23 +297,11 @@ namespace NovemberForever.Sim
         {
             var rules = Def.Along;
             var way = Way(wayId);
-            LocalDef local;
-            if (!Active || g.Ending != null || !g.Residents.Defs.TryGetValue(localId ?? "", out local))
-                return new AlongAnswer { Why = "unknown", Line = "There is nobody to ask." };
+            var would = WouldCome(localId);
+            if (!would.Yes) return would;
+            var local = g.Residents.Defs[localId];
             Func<string, string, AlongAnswer> no = (why, line) => new AlongAnswer { Why = why, Line = Fill.In(string.IsNullOrWhiteSpace(line) ? rules.No : line, "name", local.Name, "me", g.Player.Name) };
-
-            if (!local.IsAdult) return no("minor", rules.Minor);
             if (way == null || !way.Companions || !g.Story.Holds(way.If)) return no("way", null);
-            AlongRule own;
-            rules.Locals.TryGetValue(localId, out own);
-            if (own != null && own.Never) return no("never", own.Says);
-            if (State.StoodUp.Contains(localId)) return no("stood_up", null);
-            if (own != null && !g.Story.Holds(own.If)) return no("not_yet", own.Says);
-
-            var s = g.Residents.States[localId];
-            int minWarmth = own != null && own.MinWarmth.HasValue ? own.MinWarmth.Value : rules.MinWarmth;
-            int minTrust = own != null && own.MinTrust.HasValue ? own.MinTrust.Value : rules.MinTrust;
-            if (s.Warmth < minWarmth || s.Trust < minTrust) return no("feelings", own == null ? null : own.Says);
 
             double now = g.Clock.AbsMinute, at = GameClock.Abs(day, minute);
             if (at < now + rules.NoticeMinutes || at > now + rules.WithinDays * (double)GameClock.MinutesPerDay) return no("time", "{name} cannot be ready by then.");
@@ -274,6 +316,96 @@ namespace NovemberForever.Sim
             g.Residents.AddFact(localId, Fill.In(rules.AgreedFact, "me", g.Player.Name, "place", g.Residents.PlaceName(place), "weekday", weekday, "time", TimeUtil.FormatHm(minute)), "life", true);
             if (!State.Told.Contains(localId)) State.Told.Add(localId);
             return new AlongAnswer { Yes = true, Why = "yes", Line = Fill.In(rules.Yes, "name", local.Name, "place", g.Residents.PlaceName(place), "weekday", weekday, "time", TimeUtil.FormatHm(minute)) };
+        }
+
+        /// <summary>
+        /// Whether this local would leave with the player at all, with nothing changed and no way or
+        /// time yet: the rules of AskAlong that are about the person. Yes means the line asks how and when.
+        /// </summary>
+        public AlongAnswer WouldCome(string localId)
+        {
+            var rules = Def.Along;
+            LocalDef local;
+            if (!Active || g.Ending != null || !g.Residents.Defs.TryGetValue(localId ?? "", out local))
+                return new AlongAnswer { Why = "unknown", Line = "There is nobody to ask." };
+            Func<string, string, AlongAnswer> no = (why, line) => new AlongAnswer { Why = why, Line = Fill.In(string.IsNullOrWhiteSpace(line) ? rules.No : line, "name", local.Name, "me", g.Player.Name) };
+
+            if (!local.IsAdult) return no("minor", rules.Minor);
+            AlongRule own;
+            rules.Locals.TryGetValue(localId, out own);
+            if (own != null && own.Never) return no("never", own.Says);
+            if (State.StoodUp.Contains(localId)) return no("stood_up", null);
+            if (own != null && !g.Story.Holds(own.If)) return no("not_yet", own.Says);
+
+            var s = g.Residents.States[localId];
+            int minWarmth = own != null && own.MinWarmth.HasValue ? own.MinWarmth.Value : rules.MinWarmth;
+            int minTrust = own != null && own.MinTrust.HasValue ? own.MinTrust.Value : rules.MinTrust;
+            if (s.Warmth < minWarmth || s.Trust < minTrust) return no("feelings", own == null ? null : own.Says);
+            return new AlongAnswer { Yes = true, Why = "would", Line = Fill.In(rules.Would, "name", local.Name, "me", g.Player.Name) };
+        }
+
+        /// <summary>
+        /// Times and ways the player could offer someone, soonest first, within the rules of AskAlong:
+        /// far enough off for them to be ready, and inside the week. A way with a timetable offers its
+        /// departures; one without offers the next hour and two set times tomorrow.
+        /// </summary>
+        public List<AlongSlot> Slots(int perWay = 3)
+        {
+            var list = new List<AlongSlot>();
+            if (!Active || g.Ending != null) return list;
+            var rules = Def.Along;
+            double now = g.Clock.AbsMinute, soonest = now + rules.NoticeMinutes, latest = now + rules.WithinDays * (double)GameClock.MinutesPerDay;
+            int today = g.Clock.Day;
+            foreach (var way in Open())
+            {
+                if (!way.Companions) continue;
+                string place = !string.IsNullOrEmpty(way.Meet) ? way.Meet : way.From.Count > 0 ? way.From[0] : g.Player.Home;
+                var times = new List<double>();
+                if (way.Departs.Count > 0)
+                {
+                    for (int day = today; day <= today + 2; day++)
+                        foreach (var t in way.Departs) times.Add(GameClock.Abs(day, TimeUtil.ParseHm(t)));
+                    times.Sort();
+                }
+                else
+                {
+                    times.Add(Math.Ceiling(soonest / 60.0) * 60.0);
+                    times.Add(GameClock.Abs(today + 1, 7 * 60));
+                    times.Add(GameClock.Abs(today + 1, 21 * 60));
+                    times.Sort();
+                }
+                int n = 0;
+                foreach (var at in times)
+                {
+                    if (n >= perWay) break;
+                    if (at < soonest || at > latest || list.Exists(x => x.Way == way && Math.Abs(GameClock.Abs(x.Day, x.Minute) - at) < 1)) continue;
+                    if (GameClock.MinuteOf(at) >= GameClock.MinutesPerDay) continue;
+                    list.Add(new AlongSlot { Way = way, Day = GameClock.DayOf(at), Minute = GameClock.MinuteOf(at), Place = place });
+                    n++;
+                }
+            }
+            return list;
+        }
+
+        /// <summary>How a way is said in a sentence.</summary>
+        public static string ShortName(WayOutDef way)
+        {
+            if (way == null) return "";
+            return string.IsNullOrWhiteSpace(way.Short) ? way.Label : way.Short;
+        }
+
+        /// <summary>The player calls off leaving together, before the day. It is remembered, but it is not standing them up.</summary>
+        public string CallOff()
+        {
+            var a = State.Along;
+            if (a == null) return null;
+            Release(a);
+            State.Along = null;
+            if (!g.Residents.Defs.ContainsKey(a.Local)) return null;
+            string name = g.Residents.Defs[a.Local].Name;
+            g.Residents.Adjust(a.Local, -2, -4, null);
+            g.Residents.AddFact(a.Local, Fill.In(Def.Along.CalledOffFact, "me", g.Player.Name), "life", true);
+            return Fill.In(Def.Along.CalledOff, "name", name);
         }
 
         /// <summary>Takes back an arrangement before its time, without the cost of standing someone up.</summary>
