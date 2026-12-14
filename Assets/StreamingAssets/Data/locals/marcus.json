@@ -85,6 +85,7 @@
   "start_trust": 30,
   "start_mood": "neutral",
   "home": "flats_marcus_door",
+  "gifts": { "cigarette": 2 },
   "schedule": [
     {
       "from": "00:00",

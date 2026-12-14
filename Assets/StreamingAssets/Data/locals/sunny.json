@@ -110,6 +110,7 @@
   "start_trust": 28,
   "start_mood": "neutral",
   "home": "gill_home_door",
+  "wont_take": ["beer", "cigarette"],
   "schedule": [
     {
       "from": "00:00",

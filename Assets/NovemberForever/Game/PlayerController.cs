@@ -27,6 +27,8 @@ namespace NovemberForever.Game
         public bool LookEnabled = true;
         /// <summary>The animator of the player's model, when there is one. Same parameters as the locals.</summary>
         public Animator Body;
+        /// <summary>What is in the player's hand, by hand prop name, and what the arm does with it standing still. Set by the game.</summary>
+        public string HeldProp = "", HeldHands = BodyActions.NoHands;
         float speedShown;
 
         public bool IsWalking { get; private set; }
@@ -88,7 +90,10 @@ namespace NovemberForever.Game
 
         void LateUpdate()
         {
-            if (Seat != null && Hold() != null) hold.Seat(Seat);
+            if (Hold() == null) return;
+            if (Seat != null) hold.Seat(Seat);
+            hold.Hold(HeldProp, true);
+            hold.Late();
         }
 
         public void Teleport(Vector3 position, float yaw)
@@ -127,7 +132,7 @@ namespace NovemberForever.Game
                     transform.position = Vector3.MoveTowards(transform.position, Seat.Position, 2.5f * Time.deltaTime);
                     transform.rotation = Quaternion.Slerp(transform.rotation, Seat.Rotation, 1f - Mathf.Exp(-10f * Time.deltaTime));
                     speedShown = 0f;
-                    BodyAnimation.Drive(Body, 0f, false, Seat.Pose, BodyActions.NoHands);
+                    BodyAnimation.Drive(Body, 0f, false, Seat.Pose, HeldProp.Length > 0 && Seat.Pose != BodyActions.Lie ? HeldHands : BodyActions.NoHands);
                     return;
                 }
             }
@@ -172,7 +177,9 @@ namespace NovemberForever.Game
             {
                 Vector3 flat = body.velocity; flat.y = 0;
                 speedShown = Mathf.Lerp(speedShown, flat.magnitude, 1f - Mathf.Exp(-8f * Time.deltaTime));
-                BodyAnimation.Drive(Body, speedShown, false);
+                // Something in the hand: at it standing still, carried at the side on the move.
+                string hands = HeldProp.Length == 0 ? BodyActions.NoHands : speedShown < BodyAnimation.StandingSpeed ? HeldHands : "carry";
+                BodyAnimation.Drive(Body, speedShown, false, BodyActions.Stand, hands);
             }
         }
     }

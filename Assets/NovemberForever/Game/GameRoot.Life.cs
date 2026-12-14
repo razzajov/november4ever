@@ -125,7 +125,7 @@ namespace NovemberForever.Game
             string place = Here();
             if (place == null) return false;
             if (place == Session.Player.Home) return true;
-            if (Session.Story.ThingsAt(place).Count > 0) return true;
+            if (Session.Story.ThingsAt(place).Count > 0 || HasCounter(place)) return true;
             var job = Session.Life.Job;
             return job != null && place == job.Place && (Session.Economy.OnShift || Session.Economy.CannotClockIn() == null);
         }
@@ -181,6 +181,8 @@ namespace NovemberForever.Game
                 else if (economy.CannotClockIn() == null)
                     list.Add(new ListItem { Label = "Clock in", Do = () => { string p = economy.ClockIn(); Toast(p ?? "You clock in. " + TimeUtil.FormatHm(from) + " to " + TimeUtil.FormatHm(to) + "."); SaveNow(); } });
             }
+
+            AddCounterRows(place);
 
             foreach (var thing in story.ThingsAt(place))
             {
@@ -404,6 +406,7 @@ namespace NovemberForever.Game
                 Outlined(new Rect(W - 820, y, 796, 28), label + ", " + Money.Format(economy.Remaining(next.Id)) + ", " + when + " " + TimeUtil.FormatHm(GameClock.MinuteOf(nextAt)), small, new Color(1, 1, 1, 0.75f));
                 y += 26;
             }
+            DrawHands(W, ref y);
         }
 
         /// <summary>What E, Tab or G would do right now, beyond talking and waiting.</summary>
@@ -416,6 +419,7 @@ namespace NovemberForever.Game
                 if (place == Session.Player.Home) return "E   Home";
                 var job = Session.Life.Job;
                 if (job != null && place == job.Place) return Session.Economy.OnShift ? "E   The kitchen" : "E   Clock in";
+                if (HasCounter(place)) return "E   The counter";
                 return "E   Look around";
             }
             return null;

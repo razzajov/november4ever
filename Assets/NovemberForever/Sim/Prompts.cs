@@ -49,6 +49,16 @@ namespace NovemberForever.Sim
         public string OpenerSought;
         public string ReachOut;
         public string AfterRule;
+        public string OfferRule;
+        public string HandOver;
+        public string HandOverCold;
+        public string HandOverKept;
+        public string HandOverLiked;
+        public string HandOverNotLiked;
+        public string HandOverDeclined;
+        public string PlayerHolding;
+        public string YouHold;
+        public string OfferOpen;
         public List<WordBand> Warmth;
         public List<WordBand> Trust;
 
@@ -196,6 +206,16 @@ Reply with one JSON object and nothing else:
                 OpenerSought = "[You saw {player_name} and walked over to them yourself, on purpose. What was on your mind: {reason} Start with that, your own way.]",
                 ReachOut = "[Nobody has texted you. A while after you last saw {player_name}, you decide to text them first. What is on your mind: {reason} Write that text: one message, the way you really text. No plan unless it is really what you want.]",
                 AfterRule = "- after: usually null. Only when your thought means you will act on it once this talk is over: \"avoid\" (keep out of their way for a while), \"seek\" (something is unfinished, you will find them later) or \"text\" (text them later: sorry, checking in, or what you could not say here).",
+                OfferRule = "- offer: leave it out, unless {player_name} has just said they will bring you something and you said yes. Then \"offer\": {\"item\": id, \"when\": \"soon\", \"today\" or \"tomorrow\"}. With a plan to meet, put \"bring\": id in the plan instead. Items: {items}.",
+                HandOver = "[{player_name} hands you {thing}{from}. You take it.{notes} Answer that your own way, in a line.]",
+                HandOverCold = " It has gone cold on the way.",
+                HandOverKept = " They said they would bring you one, and they have.",
+                HandOverLiked = " It is your kind of thing.",
+                HandOverNotLiked = " It is not really your kind of thing, but it was meant kindly.",
+                HandOverDeclined = "[{player_name} holds out {thing} to you. You do not take it. In your own head: {why}. Say no your own way, in a line.]",
+                PlayerHolding = "{player_name} is holding {things}.",
+                YouHold = "You have {thing} in your hand. {player_name} gave it to you a few minutes ago.",
+                OfferOpen = "{player_name} said they would bring you {thing}, {by}. You have not had it yet.",
                 Warmth = new List<WordBand>
                 {
                     new WordBand { Below = 20, Text = "you do not like them" },
