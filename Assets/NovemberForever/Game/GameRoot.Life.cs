@@ -446,6 +446,10 @@ namespace NovemberForever.Game
             if (ListOpen)
             {
                 float rowH = 38f, width = 760f;
+                // A long row (a way out with its fare and the next departure) widens the box rather than wrapping out of its row.
+                var rowStyle = new GUIStyle(smallStyle) { fontSize = 23, wordWrap = false };
+                foreach (var item in list) width = Mathf.Max(width, rowStyle.CalcSize(new GUIContent(item.Label)).x + 60f);
+                width = Mathf.Min(width, W - 120f);
                 float height = 70f + list.Count * rowH + 46f;
                 var box = new Rect(60, Mathf.Max(120f, H - 200f - height), width, height);
                 Fill(box, new Color(0, 0, 0, 0.78f));
@@ -457,7 +461,7 @@ namespace NovemberForever.Game
                     if (i == listIndex) Fill(row, new Color(1, 1, 1, 0.12f));
                     var old = GUI.color;
                     GUI.color = list[i].Dim ? new Color(1, 1, 1, 0.4f) : (i == listIndex ? SubtitleYellow : Color.white);
-                    GUI.Label(new Rect(row.x + 14, row.y + 4, row.width - 20, rowH), list[i].Label, new GUIStyle(smallStyle) { fontSize = 23 });
+                    GUI.Label(new Rect(row.x + 14, row.y + 4, row.width - 20, rowH), list[i].Label, rowStyle);
                     GUI.color = old;
                 }
                 GUI.Label(new Rect(box.x + 24, box.yMax - 40, width - 48, 30), "Up Down   Choose        Enter   Do it        Esc   Close", new GUIStyle(smallStyle) { fontSize = 17 });

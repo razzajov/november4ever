@@ -156,6 +156,9 @@ namespace NovemberForever.Game
                 subtitle = subtitleSpeaker + ": " + subtitleLine;
                 if (subtitleFromPlayer) subtitleColor = new Color(0.93f, 0.93f, 0.9f);
             }
+            // The E line sits above a subtitle rather than across it (a thought at a door runs to two lines).
+            float hintY = H - 170f;
+            if (subtitle != null) hintY = Mathf.Min(hintY, bottom - subtitleStyle.CalcHeight(new GUIContent(subtitle), textWidth) - 44f);
             if (subtitle != null && !Typing)
                 Outlined(new Rect(textX, bottom - 300f, textWidth, 300f), subtitle, subtitleStyle, subtitleColor);
             else if (subtitle != null)
@@ -182,9 +185,9 @@ namespace NovemberForever.Game
                 else if (near != null) hint = "E   Talk to " + near.Def.Name;
                 else if (NearHome()) hint = "E   Go up to your room and sleep";
                 else if (NearWaitSpot() != null) hint = "E   Wait here a while";
-                if (hint != null) Outlined(new Rect(0, H - 170f, W, 40f), hint, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 24 }, Color.white);
+                if (hint != null) Outlined(new Rect(0, hintY, W, 40f), hint, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 24 }, Color.white);
                 string work = ListOpen || PhoneOpen ? null : WorkHint();
-                if (work != null) Outlined(new Rect(0, H - 212f, W, 40f), work, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 24 }, SubtitleYellow);
+                if (work != null) Outlined(new Rect(0, hintY - 42f, W, 40f), work, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 24 }, SubtitleYellow);
             }
             else if (Partner != null && !Typing && !Waiting)
             {

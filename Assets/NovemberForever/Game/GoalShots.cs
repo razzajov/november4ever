@@ -117,7 +117,7 @@ namespace NovemberForever.Game
             yield return Shot("locked-out");
 
             yield return At("bus_stop");
-            yield return Menu("bus-stop-at-night-ways-out");
+            yield return Menu("bus-stop-ways-out");
 
             // A floor.
             var walt = g.Housing.AskToStay("walt");
