@@ -9,7 +9,7 @@ namespace NovemberForever.Game
     /// walks it there, and during a conversation follows the movement tag.
     /// Uses the character prefab at Resources/Characters/&lt;id&gt; when there is one, else a capsule.
     /// </summary>
-    public sealed class LocalActor : MonoBehaviour
+    public sealed partial class LocalActor : MonoBehaviour
     {
         public string Id;
         public LocalDef Def;
@@ -30,6 +30,8 @@ namespace NovemberForever.Game
         /// <summary>Walking pace from their mood: slower when low, brisker when irritated.</summary>
         public float MoodPace = 1f;
         const float GlanceRange = 7f, KeepAwayRange = 9f, KeepAwayStep = 4.5f, StopShort = 1.6f;
+        /// <summary>Walking with the player: how far short of the spot beside them a companion settles, in step with them.</summary>
+        const float KeepGap = 0.2f;
         Vector3 awaySpot, awayFrom;
         bool hasAwaySpot;
         public bool Visible { get; private set; } = true;
@@ -80,6 +82,7 @@ namespace NovemberForever.Game
             doorUser = gameObject.AddComponent<NovemberForever.Town.DoorUser>();
             doorUser.HasKeys = true;
             doorUser.enabled = Visible;
+            InitActions();
         }
 
         /// <summary>
@@ -129,6 +132,7 @@ namespace NovemberForever.Game
             transform.position = ScheduleTarget(out placeVisible);
             SetVisible(placeVisible);
             pathAge = 99f;
+            SettleAction(placeVisible);
         }
 
         void Update()
@@ -145,7 +149,12 @@ namespace NovemberForever.Game
                 playerSpeed = Mathf.Lerp(playerSpeed, v, 1f - Mathf.Exp(-8f * dt));
             }
 
-            if (InConversation)
+            if (InConversation || Approaching) leaning = false;
+            if (UpdateSeated(dt))
+            {
+                // In a seat or a bed: they stay in it, and talk from it.
+            }
+            else if (InConversation)
             {
                 SetVisible(true);
                 Vector3 toPlayer = player.position - transform.position;
@@ -156,7 +165,15 @@ namespace NovemberForever.Game
                     float gap = Vector3.Distance(transform.position, beside);
                     // Keep pace with the player, plus a little to close the gap, so they walk alongside
                     // instead of trailing behind and rushing to catch up.
-                    if (gap > 0.35f) MoveToward(beside, Mathf.Min(5.6f, playerSpeed + 0.4f + gap * 1.5f), dt);
+                    // While the player walks, catching up stays a brisk walk: past the run threshold the run clip would flicker on and off.
+                    float catchUp = playerSpeed > BodyAnimation.RunBelow ? 5.6f : BodyAnimation.RunBelow - 0.2f;
+                    // One steady pace, not a dash and a stop: at KeepGap behind the spot they go exactly as fast as the
+                    // player, a little faster further back and slower closer in, so their legs match the ground they cover.
+                    float pace = playerSpeed + (gap - KeepGap) * 1.5f;
+                    if (playerSpeed < 0.3f && gap < 0.35f) pace = 0f;   // the player has stopped and they are beside them
+                    // Near the spot they steer straight at it: a navmesh path to a point that moves with the player goes stale between
+                    // repaths, and the body surged and checked twice a second (animator speed 30% over the ground it covered).
+                    if (pace > 0.05f) { if (gap < 2f) StepToward(beside, Mathf.Min(catchUp, pace), dt); else MoveToward(beside, Mathf.Min(catchUp, pace), dt); }
                     Face(game.Player.IsWalking ? player.forward : toPlayer, dt);
                 }
                 else if (MoveTag == "turn_away")
@@ -192,20 +209,21 @@ namespace NovemberForever.Game
                 Vector3 target = ScheduleTarget(out placeVisible);
                 if (Stance == "avoid" && placeVisible) target = KeepAway(target, player.position);
                 else hasAwaySpot = false;
+                target = ActionTarget(target, placeVisible);   // a seat or a wall, when that is what they are here for
                 // Measured flat: a spot whose height is off the ground by a little must still count as reached.
                 float gap = Flat(target - transform.position).magnitude;
                 if (gap > 0.3f)
                 {
                     SetVisible(true);
-                    MoveToward(target, WalkSpeed * MoodPace, dt);
+                    MoveToward(target, PaceTo(gap), dt);
                 }
                 else if (!placeVisible) SetVisible(false);
-                else Glance(player.position, dt);
+                else if (!ArriveAction(dt)) Glance(player.position, dt);
             }
 
-            float moved = dt > 0 ? Vector3.Distance(before, transform.position) / dt : 0;
+            float moved = dt > 0 ? Flat(transform.position - before).magnitude / dt : 0;   // over the ground: a step up or down is not pace
             speedNow = Mathf.Lerp(speedNow, moved, 1f - Mathf.Exp(-8f * dt));
-            BodyAnimation.Drive(animator, speedNow, InConversation);
+            DriveBody(speedNow);
         }
 
         /// <summary>
@@ -255,8 +273,12 @@ namespace NovemberForever.Game
                 pathTarget = target;
                 corner = 1;
                 NavMeshHit a, b;
-                bool ok = NavMesh.SamplePosition(transform.position, out a, 2f, NavMesh.AllAreas)
-                       && NavMesh.SamplePosition(target, out b, 2f, NavMesh.AllAreas)
+                // From and to the floor on their own level: the nearest navmesh can be a table or counter top (see FloorNear).
+                Vector3 from, to;
+                if (!FloorNear(transform.position, out from)) from = transform.position;
+                if (!FloorNear(target, out to)) to = target;
+                bool ok = NavMesh.SamplePosition(from, out a, 2f, NavMesh.AllAreas)
+                       && NavMesh.SamplePosition(to, out b, 2f, NavMesh.AllAreas)
                        && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path)
                        && path.status != NavMeshPathStatus.PathInvalid && path.corners.Length > 1;
                 if (!ok) path.ClearCorners();

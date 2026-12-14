@@ -90,10 +90,19 @@ rig = "skintokens"
 #   walk = { prompt = "A person walks forward at a slow, relaxed pace with arms swinging gently at the sides.", seconds = 2.4, loop = true, seed = 42 }
 #   talk = { prompt = "A person stands in place having a calm conversation, making small gestures with one hand in front of the body and nodding slightly.", seconds = 5.0, loop = true, seed = 43 }
 #   sit = { prompt = "A person sits still on a chair with hands resting on the thighs.", seconds = 4.0, loop = true, root = "static", seed = 44 }
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, arms_in = 12, upper_pitch = -6 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2 }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", upper_pitch = 15 }
+# idle (2026-12-14): the shared idle hung its arms out from the sides and stooped ("hunched, hands apart from the
+# chest"). Every idle now has arms_in = 12 (each arm swung 12 degrees in toward the body, a retarget option added to
+# motion_retarget.py). Tyler's, the one without torso = "rest", also gets upper_pitch = -6 (six degrees more upright);
+# with torso = "rest" the rig's own posture is already upright and the pitch tipped them back. Same idle.bvh.
+# run (2026-12-14): not Kimodo. CMU motion capture take 09_03 (mocap.cs.cmu.edu, free to use; from the library in
+# AnimationLibrary/CMU_Mocap_FBX, which stays out of git), an easy run at 3.3 m/s. Converted FBX -> BVH in Blender
+# (axes baked, turned Y-up) and saved as out/Tyler_st/motion_src/run.bvh, then retargeted like every other clip.
+# One clean cycle is frames 6-29 (CharacterBuilder trims to it); loop_blend = 2 keeps the loop blend out of that window.
 
 # Body build (2026-12-08, from builds.toml): 19, "lanky", "a bit underfed"
 [assets.Tyler_st.build]
@@ -103,8 +112,9 @@ arms = 0.92
 legs = 0.94
 
 [assets.Elena_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", upper_pitch = 15, torso = "rest" }
 
@@ -118,8 +128,9 @@ image = "concepts/Riley.png"
 rig = "skintokens"
 
 [assets.Riley_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -132,8 +143,9 @@ image = "concepts/Rick.png"
 rig = "skintokens"
 
 [assets.Rick_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -154,8 +166,9 @@ image = "concepts/Deb.png"
 rig = "skintokens"
 
 [assets.Deb_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -175,8 +188,9 @@ image = "concepts/Walt.png"
 rig = "skintokens"
 
 [assets.Walt_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -196,8 +210,9 @@ image = "concepts/Sam.png"
 rig = "skintokens"
 
 [assets.Sam_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -216,8 +231,9 @@ image = "concepts/Jonah.png"
 rig = "skintokens"
 
 [assets.Jonah_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -236,8 +252,9 @@ image = "concepts/Nadia.png"
 rig = "skintokens"
 
 [assets.Nadia_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -256,8 +273,9 @@ image = "concepts/Marcus.png"
 rig = "skintokens"
 
 [assets.Marcus_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -278,8 +296,9 @@ image = "concepts/Chloe.png"
 rig = "skintokens"
 
 [assets.Chloe_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, arms_in = 12, upper_pitch = -6 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2 }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", upper_pitch = 15 }
 
@@ -293,8 +312,9 @@ image = "concepts/Dani.png"
 rig = "skintokens"
 
 [assets.Dani_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, arms_in = 12, upper_pitch = -6 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2 }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", upper_pitch = 15 }
 
@@ -315,8 +335,9 @@ image = "concepts/Cody.png"
 rig = "skintokens"
 
 [assets.Cody_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -329,8 +350,9 @@ image = "concepts/Sunny.png"
 rig = "skintokens"
 
 [assets.Sunny_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -348,8 +370,9 @@ image = "concepts/Priya.png"
 rig = "skintokens"
 
 [assets.Priya_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -367,8 +390,9 @@ image = "concepts/Ken.png"
 rig = "skintokens"
 
 [assets.Ken_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -386,8 +410,9 @@ image = "concepts/Manny.png"
 rig = "skintokens"
 
 [assets.Manny_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -405,8 +430,9 @@ image = "concepts/Hank.png"
 rig = "skintokens"
 
 [assets.Hank_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -426,8 +452,9 @@ image = "concepts/Ruth.png"
 rig = "skintokens"
 
 [assets.Ruth_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -445,8 +472,9 @@ image = "concepts/Arnie.png"
 rig = "skintokens"
 
 [assets.Arnie_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -464,8 +492,9 @@ image = "concepts/Jo.png"
 rig = "skintokens"
 
 [assets.Jo_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -485,8 +514,9 @@ image = "concepts/Tess.png"
 rig = "skintokens"
 
 [assets.Tess_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -503,8 +533,9 @@ image = "concepts/Brooke.png"
 rig = "skintokens"
 
 [assets.Brooke_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -526,8 +557,9 @@ width = 0.88
 arms = 0.95
 
 [assets.Hana_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -540,8 +572,9 @@ image = "concepts/Dale.png"
 rig = "skintokens"
 
 [assets.Dale_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -560,8 +593,9 @@ image = "concepts/Gene.png"
 rig = "skintokens"
 
 [assets.Gene_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -581,8 +615,9 @@ image = "concepts/Hal.png"
 rig = "skintokens"
 
 [assets.Hal_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -602,8 +637,9 @@ image = "concepts/Evelyn.png"
 rig = "skintokens"
 
 [assets.Evelyn_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -622,8 +658,9 @@ image = "concepts/Wes.png"
 rig = "skintokens"
 
 [assets.Wes_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -642,8 +679,9 @@ image = "concepts/Brandon.png"
 rig = "skintokens"
 
 [assets.Brandon_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -663,8 +701,9 @@ image = "concepts/Devon.png"
 rig = "skintokens"
 
 [assets.Devon_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -684,8 +723,9 @@ image = "concepts/Ed.png"
 rig = "skintokens"
 
 [assets.Ed_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -704,8 +744,9 @@ image = "concepts/Kyle.png"
 rig = "skintokens"
 
 [assets.Kyle_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -723,8 +764,9 @@ image = "concepts/Tasha.png"
 rig = "skintokens"
 
 [assets.Tasha_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -742,8 +784,9 @@ image = "concepts/Andre.png"
 rig = "skintokens"
 
 [assets.Andre_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -762,8 +805,9 @@ image = "concepts/Vic.png"
 rig = "skintokens"
 
 [assets.Vic_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -781,8 +825,9 @@ image = "concepts/Linda.png"
 rig = "skintokens"
 
 [assets.Linda_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -800,8 +845,9 @@ image = "concepts/Ingrid.png"
 rig = "skintokens"
 
 [assets.Ingrid_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -820,8 +866,9 @@ image = "concepts/May.png"
 rig = "skintokens"
 
 [assets.May_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -838,8 +885,9 @@ image = "concepts/Luis.png"
 rig = "skintokens"
 
 [assets.Luis_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -858,8 +906,9 @@ image = "concepts/Alicia.png"
 rig = "skintokens"
 
 [assets.Alicia_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -877,8 +926,9 @@ image = "concepts/Howard.png"
 rig = "skintokens"
 
 [assets.Howard_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 
@@ -896,8 +946,9 @@ image = "concepts/Dot.png"
 rig = "skintokens"
 
 [assets.Dot_st.motions]
-idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest" }
+idle = { bvh = "out/Tyler_st/motion_src/idle.bvh", loop = true, torso = "rest", arms_in = 12 }
 walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
+run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
 

@@ -164,6 +164,16 @@ namespace NovemberForever.Game
                 Application.Quit();
                 yield break;
             }
+            // -nf-actions: only look at what bodies do (seats, leaning, things in the hand, running), then stop. -nf-bodies: the same
+            // with the seats as the data has them (-nf-actions opens them), to check the game with the sitting switched off.
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-nf-actions") >= 0 || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-nf-bodies") >= 0)
+            {
+                yield return gameObject.AddComponent<ActionShots>().Run(game, outDir);
+                Log("DONE");
+                log.Close();
+                Application.Quit();
+                yield break;
+            }
             if (g.Life == null) { Log("FAILED no life is loaded"); log.Close(); Application.Quit(); yield break; }
             Log("Playing " + g.Player.Name + ", " + g.Player.Age + ". " + g.Clock.Label);
             LogLife("Waking up");

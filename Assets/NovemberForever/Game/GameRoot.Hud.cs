@@ -180,6 +180,8 @@ namespace NovemberForever.Game
                 else if (Greeter != null && !Typing) hint = "Enter   Answer " + Greeter.Def.Name + (near == Greeter ? "        E   Go over and talk" : "");
                 else if (near != null) hint = "E   Talk to " + near.Def.Name;
                 else if (NearHome()) hint = "E   Go up to your room and sleep";
+                else if (Player.Seated) hint = (NearWaitSpot() != null ? "E   Wait here a while" : "E   Get up") + "        W A S D   Get up";
+                else if (NearSeat() != null) hint = "E   Sit down";
                 else if (NearWaitSpot() != null) hint = "E   Wait here a while";
                 if (hint != null) Outlined(new Rect(0, H - 170f, W, 40f), hint, new GUIStyle(smallStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 24 }, Color.white);
                 string work = ListOpen || PhoneOpen ? null : WorkHint();

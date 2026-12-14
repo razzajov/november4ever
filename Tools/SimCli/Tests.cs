@@ -97,6 +97,7 @@ namespace NovemberForever.SimCli
             Survival();
             OtherJobs();
             await StarkChecks();
+            BodyActionChecks();
             Console.WriteLine(passed + " checks passed, " + failed + " failed.");
             return failed == 0 ? 0 : 1;
         }

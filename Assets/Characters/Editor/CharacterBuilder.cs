@@ -3,6 +3,9 @@
 //
 // For each <Name>_rigged.fbx: Humanoid import (one shared 24-bone skeleton, no fingers), a flat matte URP material with
 // the 256px texture, and a prefab at Assets/Characters/Resources/Characters/<name>.prefab (lowercase = the local's data id).
+// Each prefab also gets a BodyRig (hips, head, hands, feet by their real bone names) for seats and things held in the hand.
+// Controller: see BuildController. Clips beyond idle, walk and talk are optional: a state is made for each one the model has
+// (run; sit, lie, lean for the whole body; smoke, drink, eat, phone, carry on the right arm; read on both arms).
 // Clips: any .fbx dropped into Assets/Characters/Animation/_Source (gitignored, raw library files) is imported as Humanoid
 // and its clip is saved to Assets/Characters/Animation/Clips/<name>.anim. Humanoid clips play on every local.
 using System.Collections.Generic;
@@ -13,6 +16,8 @@ using UnityEditor.Animations;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
+using NovemberForever.Game;
+using NovemberForever.Sim;
 
 namespace NovemberForever.Characters
 {
@@ -29,8 +34,13 @@ namespace NovemberForever.Characters
         // clip file name (lowercase, no extension) -> loops?
         static readonly Dictionary<string, bool> Loops = new Dictionary<string, bool>
         {
-            { "idle", true }, { "walk", true }, { "talk", true }, { "sit", true },
+            { "idle", true }, { "walk", true }, { "talk", true }, { "sit", true }, { "run", true }, { "lie", true }, { "lean", true },
+            { "smoke", true }, { "drink", true }, { "eat", true }, { "phone", true }, { "read", true }, { "carry", true },
         };
+
+        // Arm actions by the layer that plays them: one arm, so the other keeps doing what the body does, or both.
+        static readonly string[] OneArm = { "smoke", "drink", "eat", "phone", "carry" };
+        static readonly string[] BothArms = { "read" };
 
         // Generic (Kimodo) clips trimmed to one seamless cycle: clip name -> first and last frame at 30 fps.
         // Every local shares Tyler_st's walk.bvh, so one window fits all. Measured with the pose difference
@@ -38,6 +48,8 @@ namespace NovemberForever.Characters
         static readonly Dictionary<string, Vector2Int> WalkCycle = new Dictionary<string, Vector2Int>
         {
             { "walk", new Vector2Int(26, 57) },
+            // The run (CMU take 09_03, Tools/Characters/project.toml): one stride pair, frames 6-29 meet within 1.8 degrees per joint.
+            { "run", new Vector2Int(6, 29) },
         };
 
         [MenuItem("November Forever/Characters/Rebuild All")]
@@ -84,11 +96,14 @@ namespace NovemberForever.Characters
             const int W = 384, H = 576;
             var rt = new RenderTexture(W, H, 24);
             cam.targetTexture = rt;
-            var clipNames = new[] { "rest", "idle", "walk", "talk", "sit" };
+            var allClipNames = new[] { "rest", "idle", "walk", "run", "talk", "sit", "lie", "lean", "smoke", "drink", "eat", "phone", "read", "carry" };
             foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { Prefabs }))
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                // Only the clips this local has, so the sheet has no repeated rest poses.
+                var has = new HashSet<string>(go.GetComponent<Animator>().runtimeAnimatorController.animationClips.Select(c => c.name));
+                var clipNames = allClipNames.Where(n => n == "rest" || has.Contains(n)).ToArray();
                 var sheet = new Texture2D(W * clipNames.Length, H * 2, TextureFormat.RGB24, false);
                 for (int i = 0; i < clipNames.Length; i++)
                 {
@@ -174,8 +189,10 @@ namespace NovemberForever.Characters
             imp.clipAnimations = defs;
             FinishImport(imp);
             var clips = AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview__")).ToDictionary(c => c.name, c => c);
-            var controller = BuildController($"{Root}/Animation/{name}.controller", n => clips.TryGetValue(n, out var c) ? c : null);
-            FinishCharacter(fbx, name, controller);
+            var bones = ReadBones(name);
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
+            var controller = BuildController($"{Root}/Animation/{name}.controller", n => clips.TryGetValue(n, out var c) ? c : null, both => ArmMask(model, bones, both));
+            FinishCharacter(fbx, name, controller, bones);
             Debug.Log($"[Characters] {name}: generic rig, clips [{string.Join(", ", clips.Keys)}]");
         }
 
@@ -200,7 +217,39 @@ namespace NovemberForever.Characters
             imp.SaveAndReimport();
         }
 
-        static void FinishCharacter(string fbx, string name, RuntimeAnimatorController controller)
+        // <Name>_bones.json: shared humanoid name -> this rig's bone name. Empty when the file is missing.
+        static Dictionary<string, string> ReadBones(string name)
+        {
+            var file = $"{Models}/{name}_bones.json";
+            if (!File.Exists(file)) return new Dictionary<string, string>();
+            try { return Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(file)) ?? new Dictionary<string, string>(); }
+            catch (System.Exception e) { Debug.LogWarning($"[Characters] {file}: {e.Message}"); return new Dictionary<string, string>(); }
+        }
+
+        static Transform Bone(GameObject go, Dictionary<string, string> bones, string humanName)
+        {
+            if (bones == null || !bones.TryGetValue(humanName, out var boneName)) return null;
+            return go.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == boneName);
+        }
+
+        // A mask that lets a layer move the right arm only, or both arms, from the shoulder down. Null when the rig's shoulders are not known.
+        static AvatarMask ArmMask(GameObject model, Dictionary<string, string> bones, bool both)
+        {
+            var right = Bone(model, bones, "RightShoulder") ?? Bone(model, bones, "RightArm");
+            var left = Bone(model, bones, "LeftShoulder") ?? Bone(model, bones, "LeftArm");
+            if (right == null || (both && left == null)) return null;
+            var mask = new AvatarMask { name = both ? "Arms" : "RightArm" };
+            var all = model.GetComponentsInChildren<Transform>(true);
+            mask.transformCount = all.Length;
+            for (int i = 0; i < all.Length; i++)
+            {
+                mask.SetTransformPath(i, AnimationUtility.CalculateTransformPath(all[i], model.transform));
+                mask.SetTransformActive(i, all[i].IsChildOf(right) || (both && all[i].IsChildOf(left)));
+            }
+            return mask;
+        }
+
+        static void FinishCharacter(string fbx, string name, RuntimeAnimatorController controller, Dictionary<string, string> bones = null)
         {
             var tex = FindTexture(name);
             if (tex != null)
@@ -245,6 +294,19 @@ namespace NovemberForever.Characters
             anim.runtimeAnimatorController = controller;
             anim.applyRootMotion = false;
             anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            // The bones game code needs, under their real names on this rig (or from the Humanoid avatar).
+            var rig = go.GetComponent<BodyRig>();
+            if (rig == null) rig = go.AddComponent<BodyRig>();
+            System.Func<string, HumanBodyBones, Transform> find = (n, h) => Bone(go, bones, n) ?? (anim.isHuman ? anim.GetBoneTransform(h) : null);
+            rig.Hips = find("Hips", HumanBodyBones.Hips);
+            rig.Head = find("Head", HumanBodyBones.Head);
+            rig.LeftHand = find("LeftHand", HumanBodyBones.LeftHand);
+            rig.RightHand = find("RightHand", HumanBodyBones.RightHand);
+            rig.LeftForeArm = find("LeftForeArm", HumanBodyBones.LeftLowerArm);
+            rig.RightForeArm = find("RightForeArm", HumanBodyBones.RightLowerArm);
+            rig.LeftFoot = find("LeftFoot", HumanBodyBones.LeftFoot);
+            rig.RightFoot = find("RightFoot", HumanBodyBones.RightFoot);
+            if (rig.Hips == null || rig.RightHand == null) Debug.LogWarning($"[Characters] {name}: no hips or right hand bone found, so seats and held things fall back to guesses");
             AddBlobShadow(go.transform);
             var prefabPath = $"{Prefabs}/{name.ToLowerInvariant()}.prefab";
             PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
@@ -349,16 +411,21 @@ namespace NovemberForever.Characters
 
         static AnimationClip Clip(string name) => AssetDatabase.LoadAssetAtPath<AnimationClip>($"{Clips}/{name}.anim");
 
-        // Shared controller. Parameters: float Speed (m/s), bool Talking, bool Sitting.
-        static RuntimeAnimatorController BuildController() => BuildController(ControllerPath, Clip);
+        // Parameters: float Speed (m/s), bool Talking, bool Running, int Action (the whole body: the index in BodyActions.Bodies,
+        // 0 for none), int Hands (the arms: the index in BodyActions.HandsList, 0 for none). BodyAnimation in the game sets them.
+        // The base layer is Move (idle to walk by Speed), Run, Talk and one state per body clip the model has (Sit, Lie, Lean).
+        // Two more layers play arm clips over all of that: "Hand" moves the right arm only, "Arms" both. Their weight is set by the game.
+        static RuntimeAnimatorController BuildController() => BuildController(ControllerPath, Clip, null);
 
-        static RuntimeAnimatorController BuildController(string path, System.Func<string, AnimationClip> Clip)
+        static RuntimeAnimatorController BuildController(string path, System.Func<string, AnimationClip> Clip, System.Func<bool, AvatarMask> armMask)
         {
             AssetDatabase.DeleteAsset(path);
             var c = AnimatorController.CreateAnimatorControllerAtPath(path);
             c.AddParameter("Speed", AnimatorControllerParameterType.Float);
             c.AddParameter("Talking", AnimatorControllerParameterType.Bool);
-            c.AddParameter("Sitting", AnimatorControllerParameterType.Bool);
+            c.AddParameter("Running", AnimatorControllerParameterType.Bool);
+            c.AddParameter("Action", AnimatorControllerParameterType.Int);
+            c.AddParameter("Hands", AnimatorControllerParameterType.Int);
             var sm = c.layers[0].stateMachine;
 
             var move = c.CreateBlendTreeInController("Move", out var tree, 0);
@@ -369,9 +436,43 @@ namespace NovemberForever.Characters
             sm.defaultState = move;
 
             AddToggleState(sm, move, "Talk", Clip("talk"), "Talking");
-            AddToggleState(sm, move, "Sit", Clip("sit"), "Sitting");
+            AddToggleState(sm, move, "Run", Clip("run"), "Running");
+            for (int i = 1; i < BodyActions.Bodies.Length; i++)
+                AddNumberedState(sm, move, BodyAnimation.StateName(BodyActions.Bodies[i]), Clip(BodyActions.Bodies[i]), "Action", i, 0.35f);
+
+            AddArmLayer(c, BodyAnimation.HandLayer, OneArm, Clip, armMask != null ? armMask(false) : null);
+            AddArmLayer(c, BodyAnimation.ArmsLayer, BothArms, Clip, armMask != null ? armMask(true) : null);
             EditorUtility.SetDirty(c);
             return c;
+        }
+
+        // A layer over the body for arm clips: an empty state, and one state per clip the model has, picked by the Hands number.
+        // Left out when there is no mask (the whole body would follow the clip) or none of the clips.
+        static void AddArmLayer(AnimatorController c, string name, string[] actions, System.Func<string, AnimationClip> Clip, AvatarMask mask)
+        {
+            if (mask == null || !actions.Any(a => Clip(a) != null)) return;
+            AssetDatabase.AddObjectToAsset(mask, c);
+            var sm = new AnimatorStateMachine { name = name, hideFlags = HideFlags.HideInHierarchy };
+            AssetDatabase.AddObjectToAsset(sm, c);
+            c.AddLayer(new AnimatorControllerLayer { name = name, stateMachine = sm, avatarMask = mask, defaultWeight = 0f, blendingMode = AnimatorLayerBlendingMode.Override });
+            var none = sm.AddState("None");
+            sm.defaultState = none;
+            foreach (var action in actions)
+                AddNumberedState(sm, none, BodyAnimation.StateName(action), Clip(action), "Hands", System.Array.IndexOf(BodyActions.HandsList, action), 0.3f);
+        }
+
+        // A state entered while an int parameter holds its number, and left when it holds anything else.
+        static void AddNumberedState(AnimatorStateMachine sm, AnimatorState from, string name, AnimationClip clip, string param, int number, float blend)
+        {
+            if (clip == null || number <= 0) return;
+            var s = sm.AddState(name);
+            s.motion = clip;
+            var t = from.AddTransition(s);
+            t.hasExitTime = false; t.duration = blend;
+            t.AddCondition(AnimatorConditionMode.Equals, number, param);
+            var b = s.AddTransition(from);
+            b.hasExitTime = false; b.duration = blend;
+            b.AddCondition(AnimatorConditionMode.NotEqual, number, param);
         }
 
         static void AddToggleState(AnimatorStateMachine sm, AnimatorState from, string name, AnimationClip clip, string param)
