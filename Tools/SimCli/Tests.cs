@@ -98,10 +98,10 @@ namespace NovemberForever.SimCli
             Survival();
             OtherJobs();
             await StarkChecks();
-            BodyActionChecks();
-            await ThingChecks();
             OnboardingChecks();
             await GoalChecks();
+            BodyActionChecks();
+            await ThingChecks();
             Console.WriteLine(passed + " checks passed, " + failed + " failed.");
             return failed == 0 ? 0 : 1;
         }

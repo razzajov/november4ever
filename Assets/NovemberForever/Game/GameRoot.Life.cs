@@ -126,8 +126,7 @@ namespace NovemberForever.Game
             if (place == null) return false;
             if (place == HomeNow()) return true;
             if (Session.Story.ThingsAt(place).Count > 0 && place != Session.Housing.LostHome) return true;
-            if (HasCounter(place)) return true;
-            if (HasLeavingRows(place)) return true;
+            if (HasCounter(place) || HasLeavingRows(place)) return true;
             var job = Session.Life.Job;
             return job != null && place == job.Place && (Session.Economy.OnShift || Session.Economy.CannotClockIn() == null);
         }
@@ -201,6 +200,8 @@ namespace NovemberForever.Game
                 }
             }
 
+            AddLeavingRows(list, place, def);
+
             // Where E opens this menu it cannot also sit the player down, so a seat in reach is a row here. Not on the clock.
             if (def.Visible && !AtWork())
             {
@@ -208,7 +209,6 @@ namespace NovemberForever.Game
                 else if (NearSeat() != null) list.Add(new ListItem { Label = "Sit down", Do = () => { SitDown(); } });
             }
 
-            AddLeavingRows(list, place, def);
             if (home) list.Add(new ListItem { Label = "Sleep until " + Session.Life.WakeTime, Do = () => StartCoroutine(SleepRoutine()) });
             if (home || def.Wait) list.Add(new ListItem { Label = "Wait here a while", Do = () => OpenWait(def) });
             list.Add(new ListItem { Label = "Never mind", Do = () => { } });
