@@ -120,6 +120,74 @@ namespace NovemberForever.Town
             }
         }
 
+        /// <summary>
+        /// A wall from x0 to x1 and y0 to y1, its face at z = 0 and thick deep behind it, with pointed openings cut
+        /// right through it: each opening is (centre x, sill, width, height to the point), several may stand one over
+        /// another. What fills each (glass, a door, louvres) sits at the back of its reveal; a stone sill below and a
+        /// hood mould with label stops over each stand forward of the face.
+        /// </summary>
+        static void LancetWall(MeshBuilder mb, string wall, string trim, float x0, float x1, float y0, float y1, float thick, Vector4[] openings, string[] fills)
+        {
+            var order = new List<int>();
+            for (int n = 0; n < openings.Length; n++) order.Add(n);
+            order.Sort((p, q) => openings[p].x != openings[q].x ? openings[p].x.CompareTo(openings[q].x) : openings[p].y.CompareTo(openings[q].y));
+            float cur = x0;
+            int i = 0;
+            while (i < order.Count)
+            {
+                float cx = openings[order[i]].x, wmax = 0f;
+                int j = i;
+                while (j < order.Count && Mathf.Abs(openings[order[j]].x - cx) < 0.01f) { wmax = Mathf.Max(wmax, openings[order[j]].z); j++; }
+                float c0 = cx - wmax * 0.5f, c1 = cx + wmax * 0.5f, yc = y0;
+                if (c0 > cur) mb.Box(wall, new Vector3(cur, y0, -thick), new Vector3(c0, y1, 0f));
+                for (int q = i; q < j; q++)
+                {
+                    var o = openings[order[q]];
+                    string fill = fills != null && order[q] < fills.Length ? fills[order[q]] : null;
+                    float ox0 = cx - o.z * 0.5f, ox1 = cx + o.z * 0.5f, sill = o.y, apex = o.y + o.w, sh = apex - o.z * 0.75f;
+                    mb.Box(wall, new Vector3(c0, yc, -thick), new Vector3(c1, sill, 0f));
+                    if (ox0 > c0) mb.Box(wall, new Vector3(c0, sill, -thick), new Vector3(ox0, apex, 0f));
+                    if (c1 > ox1) mb.Box(wall, new Vector3(ox1, sill, -thick), new Vector3(c1, apex, 0f));
+                    // The pointed head: the corners above the arch filled, their undersides as the head's reveal.
+                    mb.TriFacing(wall, new Vector3(ox0, sh, 0f), new Vector3(ox0, apex, 0f), new Vector3(cx, apex, 0f), Vector3.forward);
+                    mb.TriFacing(wall, new Vector3(ox1, sh, 0f), new Vector3(ox1, apex, 0f), new Vector3(cx, apex, 0f), Vector3.forward);
+                    mb.QuadFacing(wall, new Vector3(ox0, sh, 0f), new Vector3(cx, apex, 0f), new Vector3(cx, apex, -thick), new Vector3(ox0, sh, -thick), new Vector3(apex - sh, -(cx - ox0), 0f));
+                    mb.QuadFacing(wall, new Vector3(ox1, sh, 0f), new Vector3(cx, apex, 0f), new Vector3(cx, apex, -thick), new Vector3(ox1, sh, -thick), new Vector3(-(apex - sh), -(ox1 - cx), 0f));
+                    if (fill != null) Lancet(mb, fill, new Vector3(cx, sill, -thick + 0.01f), Vector3.right, Vector3.forward, o.z, o.w);
+                    mb.Box(trim, new Vector3(ox0 - 0.08f, sill - 0.12f, -0.03f), new Vector3(ox1 + 0.08f, sill, 0.07f));
+                    mb.Beam(trim, new Vector3(ox0 - 0.13f, sh - 0.05f, 0.05f), new Vector3(cx, apex + 0.17f, 0.05f), 0.14f);
+                    mb.Beam(trim, new Vector3(ox1 + 0.13f, sh - 0.05f, 0.05f), new Vector3(cx, apex + 0.17f, 0.05f), 0.14f);
+                    mb.Box(trim, new Vector3(ox0 - 0.24f, sh - 0.3f, -0.01f), new Vector3(ox0 - 0.04f, sh - 0.05f, 0.11f));
+                    mb.Box(trim, new Vector3(ox1 + 0.04f, sh - 0.3f, -0.01f), new Vector3(ox1 + 0.24f, sh - 0.05f, 0.11f));
+                    yc = apex;
+                }
+                mb.Box(wall, new Vector3(c0, yc, -thick), new Vector3(c1, y1, 0f));
+                cur = c1; i = j;
+            }
+            if (x1 > cur) mb.Box(wall, new Vector3(cur, y0, -thick), new Vector3(x1, y1, 0f));
+        }
+
+        /// <summary>
+        /// A buttress against a wall whose face is at z = zw: a deep lower stage and a shallower upper one, each ending in
+        /// a sloped weathering that sheds the rain back to the wall; the slopes are capped in dressed stone.
+        /// </summary>
+        static void Buttress(MeshBuilder mb, string mat, string trim, float x0, float x1, float zw, float out1, float out2, float y0, float y1, float y2)
+        {
+            mb.Box(mat, new Vector3(x0, y0, zw), new Vector3(x1, y1 - 0.45f, zw + out1));
+            Weathering(mb, trim, x0, x1, y1 - 0.45f, zw, zw + out1, 0.45f);
+            mb.Box(mat, new Vector3(x0, y1 - 0.45f, zw), new Vector3(x1, y2 - 0.35f, zw + out2));
+            Weathering(mb, trim, x0, x1, y2 - 0.35f, zw, zw + out2, 0.35f);
+        }
+
+        /// <summary>A sloped top falling from the wall (z = zw, at yb + rise) to the front (z = zo, at yb).</summary>
+        static void Weathering(MeshBuilder mb, string mat, float x0, float x1, float yb, float zw, float zo, float rise)
+        {
+            mb.QuadFacing(mat, new Vector3(x0, yb, zo), new Vector3(x1, yb, zo), new Vector3(x1, yb + rise, zw), new Vector3(x0, yb + rise, zw), new Vector3(0f, zo - zw, rise));
+            mb.TriFacing(mat, new Vector3(x0, yb, zo), new Vector3(x0, yb, zw), new Vector3(x0, yb + rise, zw), Vector3.left);
+            mb.TriFacing(mat, new Vector3(x1, yb, zo), new Vector3(x1, yb, zw), new Vector3(x1, yb + rise, zw), Vector3.right);
+            mb.Box(mat, new Vector3(x0, yb - 0.08f, zo - 0.02f), new Vector3(x1, yb, zo + 0.05f));
+        }
+
         /// <summary>A chain-link fence round a rectangle with a gate gap: centred on an edge, given as (x or z, width).</summary>
         void YardFence(Rect r, float height, bool gapOnNorth, float gapAt, float gapWidth)
         {
@@ -245,22 +313,36 @@ namespace NovemberForever.Town
             var mb = Chunk(_facadeChunks, pos);
             mb.Matrix = Matrix4x4.TRS(pos, rot, Vector3.one);
             float dx = p.Doors.Count > 0 ? p.Doors[0] : 0f;
+            // The works family (WorksBuilder) may set the shed back behind an apron with an office on the corner: the dock
+            // goes against the shed's own front and keeps clear of the office.
+            bool plain = BuildingBuilder.PlainWorks;
+            float zs = plain ? 0f : -BuildingBuilder.LastWorksSetback;
+            var office = BuildingBuilder.LastWorksOffice;
             // The dock: a concrete apron at truck-bed height along part of the front, bumpers, a steel edge, steps.
             float x0 = -hw + 0.6f, x1 = Mathf.Min(hw - 0.6f, x0 + Mathf.Max(6f, p.Width * 0.45f));
             if (Mathf.Abs(dx - (x0 + x1) * 0.5f) < (x1 - x0) * 0.5f + 1f) { x0 = Mathf.Max(-hw + 0.6f, dx + 1.6f); x1 = hw - 0.6f; }
+            if (!plain && office.y > office.x)
+            {
+                if (office.x <= -hw + 0.01f) x0 = Mathf.Max(x0, office.y + 1.4f);
+                else x1 = Mathf.Min(x1, office.x - 0.4f);
+            }
             if (x1 - x0 > 4f)
             {
-                mb.Box("concrete", new Vector3(x0, -0.4f, 0), new Vector3(x1, 1.2f, 2.2f));
-                mb.Box("metal_dark", new Vector3(x0, 1.12f, 2.18f), new Vector3(x1, 1.2f, 2.24f));
-                for (float x = x0 + 1f; x < x1 - 0.5f; x += 2.6f) mb.Box("tyre", new Vector3(x - 0.18f, 0.45f, 2.2f), new Vector3(x + 0.18f, 1.05f, 2.36f));
-                for (int i = 0; i < 4; i++) mb.Box("concrete", new Vector3(x0 - 1.1f, -0.4f, 2.2f - (i + 1) * 0.3f), new Vector3(x0, 1.2f - (i + 1) * 0.3f, 2.2f - i * 0.3f));
-                Solid(EmptyAt(pos, rot), new Vector3((x0 + x1) * 0.5f, 0.6f, 1.1f), new Vector3(x1 - x0, 1.6f, 2.2f));
+                mb.Box("concrete", new Vector3(x0, -0.4f, zs), new Vector3(x1, 1.2f, zs + 2.2f));
+                mb.Box("metal_dark", new Vector3(x0, 1.12f, zs + 2.18f), new Vector3(x1, 1.2f, zs + 2.24f));
+                for (float x = x0 + 1f; x < x1 - 0.5f; x += 2.6f) mb.Box("tyre", new Vector3(x - 0.18f, 0.45f, zs + 2.2f), new Vector3(x + 0.18f, 1.05f, zs + 2.36f));
+                for (int i = 0; i < 4; i++) mb.Box("concrete", new Vector3(x0 - 1.1f, -0.4f, zs + 2.2f - (i + 1) * 0.3f), new Vector3(x0, 1.2f - (i + 1) * 0.3f, zs + 2.2f - i * 0.3f));
+                Solid(EmptyAt(pos, rot), new Vector3((x0 + x1) * 0.5f, 0.6f, zs + 1.1f), new Vector3(x1 - x0, 1.6f, 2.2f));
             }
-            // Dents and rust on the roll doors' lower panels.
+            // Dents and rust on the plain sheds' roll doors (the works family marks its own doors).
             for (float x = -hw + 2f; x < hw - 2f; x += LotF(dice, 3f, 7f))
-                mb.QuadFacing(LotF(dice, 0f, 1f) < 0.5f ? "rust" : "metal_dark", new Vector3(x, 0.2f, 0.09f), new Vector3(x + LotF(dice, 0.4f, 1.1f), 0.25f, 0.09f), new Vector3(x + LotF(dice, 0.4f, 1.0f), LotF(dice, 0.6f, 1.4f), 0.09f), new Vector3(x, LotF(dice, 0.5f, 1.2f), 0.09f), Vector3.forward);
+            {
+                float a = LotF(dice, 0f, 1f), b1 = LotF(dice, 0.4f, 1.1f), b2 = LotF(dice, 0.4f, 1.0f), c = LotF(dice, 0.6f, 1.4f), e = LotF(dice, 0.5f, 1.2f);
+                if (plain) mb.QuadFacing(a < 0.5f ? "rust" : "metal_dark", new Vector3(x, 0.2f, 0.09f), new Vector3(x + b1, 0.25f, 0.09f), new Vector3(x + b2, c, 0.09f), new Vector3(x, e, 0.09f), Vector3.forward);
+            }
             // A lean-to down one side wall: posts, a corrugated roof falling away from the wall.
-            float side = LotF(dice, 0f, 1f) < 0.5f ? -1f : 1f, lx = side * hw, lw = 3.6f, lz0 = -Mathf.Min(d - 1f, LotF(dice, 8f, 14f)), lz1 = -1f;
+            float side = LotF(dice, 0f, 1f) < 0.5f ? -1f : 1f, lx = side * hw, lw = 3.6f, lz0 = -Mathf.Min(d - 1f, LotF(dice, 8f, 14f)), lz1 = Mathf.Min(-1f, zs - 0.5f);
+            lz0 = Mathf.Max(-d + 0.5f, Mathf.Min(lz0, lz1 - 3f));
             float ly0 = Mathf.Min(h - 0.5f, 3.6f), ly1 = ly0 - 1.0f;
             mb.QuadFacing("corrugated_rust", new Vector3(lx, ly0, lz0), new Vector3(lx, ly0, lz1), new Vector3(lx + side * lw, ly1, lz1), new Vector3(lx + side * lw, ly1, lz0), new Vector3(side * 0.3f, 1f, 0));
             mb.QuadFacing("corrugated_rust", new Vector3(lx, ly0 - 0.02f, lz0), new Vector3(lx, ly0 - 0.02f, lz1), new Vector3(lx + side * lw, ly1 - 0.02f, lz1), new Vector3(lx + side * lw, ly1 - 0.02f, lz0), new Vector3(-side * 0.3f, -1f, 0));
@@ -490,28 +572,58 @@ namespace NovemberForever.Town
             for (int i = 0; i < 2 + (int)(p.Width / 12f); i++)
             {
                 float x = LotF(dice, -hw + 0.5f, hw - 1.5f), len = LotF(dice, 1.2f, Mathf.Min(4f, h - 0.5f)), wd = LotF(dice, 0.4f, 1.4f);
-                mb.QuadFacing("roof_patch", new Vector3(x, h - len, z), new Vector3(x + wd, h - len * 0.7f, z), new Vector3(x + wd, h - 0.3f, z), new Vector3(x, h - 0.3f, z), back);
+                // Soft run-off under the coping (a see-through decal, not a hard dark patch); rust where a steel lintel or
+                // tin flashing drips.
+                mb.PanelBack(Hash01(x, h) < 0.35f ? "wear_rust" : "wear_streak", x, x + wd + 0.4f, h - len, h - 0.3f, z - 0.005f);
             }
-            // The back door and its step, a little off centre, and a light over it.
+            // The back door and its step, a little off centre, and a light over it. A building the plan gives a real
+            // back door has it built in its wall (BuildingBuilder.BackWall): the rest of the back is dressed round that.
             float dx = LotF(dice, -hw + 1.5f, hw - 2.5f);
             float sill = 0.3f;
-            mb.QuadFacing(LotF(dice, 0f, 1f) < 0.5f ? "door_green" : "metal_dark", new Vector3(dx, sill, z - 0.01f), new Vector3(dx + 1.0f, sill, z - 0.01f), new Vector3(dx + 1.0f, sill + 2.1f, z - 0.01f), new Vector3(dx, sill + 2.1f, z - 0.01f), back);
-            mb.Box("trim_dark", new Vector3(dx - 0.08f, sill, -d - 0.05f), new Vector3(dx + 1.08f, sill + 2.2f, -d - 0.02f));
-            mb.Box("concrete", new Vector3(dx - 0.3f, -0.4f, -d - 0.9f), new Vector3(dx + 1.3f, sill - 0.15f, -d));
-            mb.Box("concrete", new Vector3(dx - 0.3f, -0.4f, -d - 0.45f), new Vector3(dx + 1.3f, sill, -d));
-            mb.Box("metal_dark", new Vector3(dx + 0.35f, sill + 2.35f, -d - 0.25f), new Vector3(dx + 0.65f, sill + 2.5f, -d));
+            bool real = p.HasBackDoor;
+            if (real) dx = p.BackDoor - 0.7f;
+            float doorPick = LotF(dice, 0f, 1f);
+            if (!real)
+            {
+                mb.QuadFacing(doorPick < 0.5f ? "door_green" : "metal_dark", new Vector3(dx, sill, z - 0.01f), new Vector3(dx + 1.0f, sill, z - 0.01f), new Vector3(dx + 1.0f, sill + 2.1f, z - 0.01f), new Vector3(dx, sill + 2.1f, z - 0.01f), back);
+                mb.Box("trim_dark", new Vector3(dx - 0.08f, sill, -d - 0.05f), new Vector3(dx + 1.08f, sill + 2.2f, -d - 0.02f));
+                mb.Box("concrete", new Vector3(dx - 0.3f, -0.4f, -d - 0.9f), new Vector3(dx + 1.3f, sill - 0.15f, -d));
+                mb.Box("concrete", new Vector3(dx - 0.3f, -0.4f, -d - 0.45f), new Vector3(dx + 1.3f, sill, -d));
+                mb.Box("metal_dark", new Vector3(dx + 0.35f, sill + 2.35f, -d - 0.25f), new Vector3(dx + 0.65f, sill + 2.5f, -d));
+            }
+            float doorW = real ? 1.4f : 1.0f;
             // Windows in rows, dark behind old glass; a few boarded. Ground floor windows only now and then.
+            // A place whose inside is planned says where its ground floor windows are (BuildingBuilder.BackGlass), real
+            // openings in its wall (BackWall) that only need framing here; the dice
+            // are still rolled for the ones it does not use, so nothing else on the lot moves.
+            var planned = BuildingBuilder.BackGlass(p);
+            if (planned != null)
+                foreach (var w in planned)
+                {
+                    mb.Box("trim", new Vector3(w.x - 0.06f, w.z - 0.08f, -d - 0.07f), new Vector3(w.y + 0.06f, w.z, -d));
+                    mb.Box("trim_dark", new Vector3(w.x - 0.05f, w.z, -d - 0.06f), new Vector3(w.x, w.w, -d));
+                    mb.Box("trim_dark", new Vector3(w.y, w.z, -d - 0.06f), new Vector3(w.y + 0.05f, w.w, -d));
+                    mb.Box("concrete", new Vector3(w.x - 0.12f, w.w, -d - 0.08f), new Vector3(w.y + 0.12f, w.w + 0.16f, -d));
+                    mb.Box("metal_dark", new Vector3(w.x, (w.z + w.w) * 0.5f - 0.02f, -d - 0.04f), new Vector3(w.y, (w.z + w.w) * 0.5f + 0.02f, -d - 0.01f));
+                    mb.PanelBack("wear_streak", w.x - 0.05f, w.y + 0.05f, Mathf.Max(0.1f, w.z - 1.3f), w.z - 0.08f, -d - 0.012f);
+                }
             for (int k = 0; k < storeys; k++)
             {
                 float y0 = k == 0 ? 1.0f : groundH + (k - 1) * unit + 0.8f, wh = k == 0 ? 1.2f : Mathf.Min(1.4f, unit - 1.1f);
                 if (wh < 0.6f) continue;
                 for (float x = -hw + 1.4f; x + 1f < hw - 0.8f; x += LotF(dice, 2.8f, 3.6f))
                 {
-                    if (x + 1.0f > dx - 0.4f && x < dx + 1.4f && k == 0) continue;
+                    if (x + 1.0f > dx - 0.4f && x < dx + doorW + 0.4f && k == 0) continue;
                     if (k == 0 && LotF(dice, 0f, 1f) < 0.5f) continue;
                     string glass = LotF(dice, 0f, 1f) < 0.18f ? "plywood_old" : "glass_screen";
+                    if (k == 0 && planned != null) continue;
                     mb.QuadFacing(glass, new Vector3(x, y0, z), new Vector3(x + 1.0f, y0, z), new Vector3(x + 1.0f, y0 + wh, z), new Vector3(x, y0 + wh, z), back);
                     mb.Box("trim", new Vector3(x - 0.06f, y0 - 0.08f, -d - 0.07f), new Vector3(x + 1.06f, y0, -d));
+                    // A frame and a lintel standing proud, so the window reads as set into the wall and not painted on it.
+                    mb.Box("trim_dark", new Vector3(x - 0.05f, y0, -d - 0.06f), new Vector3(x, y0 + wh, -d));
+                    mb.Box("trim_dark", new Vector3(x + 1.0f, y0, -d - 0.06f), new Vector3(x + 1.05f, y0 + wh, -d));
+                    mb.Box(Hash01(x, y0) < 0.5f ? "concrete" : "metal_dark", new Vector3(x - 0.12f, y0 + wh, -d - 0.08f), new Vector3(x + 1.12f, y0 + wh + 0.16f, -d));
+                    if (Hash01(y0, x) < 0.45f) mb.PanelBack("wear_streak", x - 0.05f, x + 1.05f, y0 - 1.3f, y0 - 0.08f, -d - 0.012f);
                     if (k > 0 && LotF(dice, 0f, 1f) < 0.12f)
                         mb.Box("metal", new Vector3(x + 0.15f, y0 - 0.02f, -d - 0.55f), new Vector3(x + 0.85f, y0 + 0.42f, -d));
                 }
@@ -550,10 +662,12 @@ namespace NovemberForever.Town
                     }
                 }
             }
+            // Each real back door has the one thing its place leaves out back (the plan's back_doors sentences).
+            if (real) BackOfPlace(mb, p, pos, rot, p.BackDoor, d, h);
             // A dumpster by the door.
             if (p.Style != "warehouse" && LotF(dice, 0f, 1f) < 0.55f)
             {
-                float bx = dx + (dx > 0 ? -2.6f : 1.8f);
+                float bx = dx + (dx > 0 ? -2.6f : doorW + 0.8f);
                 if (bx > -hw && bx + 1.9f < hw)
                 {
                     mb.Box("metal_green", new Vector3(bx, 0, -d - 1.5f), new Vector3(bx + 1.9f, 1.1f, -d - 0.35f));
@@ -561,6 +675,82 @@ namespace NovemberForever.Town
                 }
             }
             mb.Matrix = Matrix4x4.identity;
+        }
+
+        /// <summary>
+        /// What each place keeps behind its back door, so the six backs are told apart: the Lamplight's grease drum and
+        /// the milk crate the cook sits on to smoke; the Wash-O-Mat's dryer vents, furred with lint; Kessler's lumber rack;
+        /// the library's book drop and a bike rack; the Annex's car park bollards. In building space, back wall at -d.
+        /// Loose things stand 2.6 m or more to the side of the door, off the way out.
+        /// </summary>
+        void BackOfPlace(MeshBuilder mb, BuildingPlan p, Vector3 pos, Quaternion rot, float bx, float d, float h)
+        {
+            System.Func<float, float, Vector3> at = (x, z) => { var w = pos + rot * new Vector3(x, 0, z); w.y = _curb - 0.03f; return w; };
+            float yaw = rot.eulerAngles.y;
+            float side = bx > 0f ? -1f : 1f;           // toward the middle of the wall
+            switch (p.Id)
+            {
+                case "diner":
+                    Prop("oil_drum", at(bx + side * 2.7f, -d - 0.6f), yaw, null, true);
+                    Prop("oil_drum", at(bx + side * 3.4f, -d - 0.7f), yaw + 30f, null, true);
+                    Prop("crates", at(bx + side * 2.8f, -d - 1.6f), yaw + 12f, null, true);
+                    mb.PanelBack("wear_rust", bx + side * 2.7f - 0.6f, bx + side * 2.7f + 0.6f, 0.2f, 1.6f, -d - 0.012f);
+                    // The kitchen's extract fan high on the wall, and the grease it has run down the brick.
+                    mb.Box("metal", new Vector3(bx + side * 1.6f - 0.35f, 2.6f, -d - 0.3f), new Vector3(bx + side * 1.6f + 0.35f, 3.3f, -d));
+                    mb.Box("metal_dark", new Vector3(bx + side * 1.6f - 0.28f, 2.67f, -d - 0.31f), new Vector3(bx + side * 1.6f + 0.28f, 3.23f, -d - 0.3f));
+                    mb.PanelBack("wear_streak", bx + side * 1.6f - 0.5f, bx + side * 1.6f + 0.5f, 0.9f, 2.6f, -d - 0.012f);
+                    break;
+                case "laundromat":
+                    // A row of dryer vents, each with its hood and a grey fur of lint under it.
+                    foreach (float x in BuildingBuilder.DryerVents(p))
+                    {
+                        mb.Box("metal", new Vector3(x - 0.2f, 2.3f, -d - 0.22f), new Vector3(x + 0.2f, 2.62f, -d));
+                        mb.Box("metal_dark", new Vector3(x - 0.16f, 2.3f, -d - 0.23f), new Vector3(x + 0.16f, 2.34f, -d - 0.02f));
+                        mb.PanelBack("wear_base", x - 0.35f, x + 0.35f, 1.4f, 2.3f, -d - 0.012f);
+                    }
+                    break;
+                case "hardware":
+                {
+                    // The lumber rack: three uprights with arms, boards stacked on them under a tin lean-to.
+                    float x0 = bx + side * 2.6f, x1 = bx + side * 7.6f, a = Mathf.Min(x0, x1), b = Mathf.Max(x0, x1);
+                    if (b > p.Width * 0.5f) { b = p.Width * 0.5f - 0.2f; a = Mathf.Min(a, b - 3f); }
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float x = Mathf.Lerp(a + 0.2f, b - 0.2f, i / 2f);
+                        mb.Box("metal_dark", new Vector3(x - 0.06f, 0f, -d - 1.3f), new Vector3(x + 0.06f, 2.4f, -d - 1.18f));
+                        for (int k = 0; k < 3; k++)
+                            mb.Box("metal_dark", new Vector3(x - 0.04f, 0.5f + k * 0.65f, -d - 1.2f), new Vector3(x + 0.04f, 0.56f + k * 0.65f, -d - 0.1f));
+                    }
+                    for (int k = 0; k < 3; k++)
+                        mb.Box(k == 1 ? "wood_grey" : "wood", new Vector3(a, 0.56f + k * 0.65f, -d - 1.15f), new Vector3(b, 0.56f + k * 0.65f + 0.22f - k * 0.05f, -d - 0.15f));
+                    mb.QuadFacing("corrugated_rust", new Vector3(a - 0.2f, 2.9f, -d), new Vector3(b + 0.2f, 2.9f, -d), new Vector3(b + 0.2f, 2.5f, -d - 1.6f), new Vector3(a - 0.2f, 2.5f, -d - 1.6f), new Vector3(0, 1, -0.25f));
+                    Prop("pallets", at(bx - side * 2.8f, -d - 1.0f), yaw + 5f, null, true);
+                    break;
+                }
+                case "library":
+                    // The staff side: a book drop by the door, and a bike rack with one bike that is always there.
+                    mb.Box("metal_green", new Vector3(bx + side * 2.7f - 0.35f, 0f, -d - 0.75f), new Vector3(bx + side * 2.7f + 0.35f, 1.05f, -d - 0.15f));
+                    mb.Box("metal_dark", new Vector3(bx + side * 2.7f - 0.25f, 0.85f, -d - 0.76f), new Vector3(bx + side * 2.7f + 0.25f, 0.95f, -d - 0.74f));
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float x = bx - side * (2.8f + i * 0.5f);
+                        mb.Beam("metal", new Vector3(x, 0f, -d - 0.6f), new Vector3(x, 0.75f, -d - 0.6f), 0.03f);
+                        mb.Beam("metal", new Vector3(x, 0.75f, -d - 0.6f), new Vector3(x, 0.75f, -d - 1.3f), 0.03f);
+                        mb.Beam("metal", new Vector3(x, 0.75f, -d - 1.3f), new Vector3(x, 0f, -d - 1.3f), 0.03f);
+                    }
+                    break;
+                case "annex":
+                    // Where the car park meets the back: concrete bollards, one knocked crooked, and a pallet of salt bags.
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float x = bx + side * (2.6f + i * 1.4f);
+                        var lean = i == 1 ? 0.12f : 0f;
+                        mb.Beam("concrete", new Vector3(x, 0f, -d - 1.8f), new Vector3(x + lean, 0.9f, -d - 1.8f), 0.24f);
+                        mb.Beam("paint_yellow", new Vector3(x + lean * 0.8f, 0.7f, -d - 1.8f), new Vector3(x + lean, 0.8f, -d - 1.8f), 0.25f);
+                    }
+                    Prop("pallets", at(bx - side * 2.9f, -d - 0.9f), yaw, null, true);
+                    break;
+            }
         }
 
         // ---- Alley ends ----
@@ -979,54 +1169,164 @@ namespace NovemberForever.Town
         /// nave under a pitched slate roof the tower rises through, lancets and buttresses down the sides, a landing
         /// and steps up from Ridge Avenue, louvres in the belfry and a cross on the spire, and a notice board.
         /// </summary>
-        void ChurchDress(Transform church, BuildingPlan plan)
+        /// <summary>
+        /// Dale's: a 1950s service garage of painted block, the kind on every Route 88 and Route 40 town edge. Its front is
+        /// a false front: the parapet steps up over the middle to carry the name, block piers between the bays, a flat
+        /// tin canopy on rods over the office door, and the roll doors' frames painted out in a darker colour.
+        /// Reading: Docs/Architecture/garage/reading.md.
+        /// </summary>
+        void GarageDress(Transform garage, BuildingPlan plan)
         {
-            float hw = plan.Width * 0.5f, d = plan.Depth, h = plan.Height, rise = 7.5f, f = 0.3f;
+            float hw = plan.Width * 0.5f, h = plan.Height;
+            int bays = Mathf.Max(2, Mathf.RoundToInt(plan.Width / 3.4f));
+            float bw = plan.Width / bays;
             var mb = new MeshBuilder();
-            // The nave's roof, the front gable standing in front of the old flat front.
-            Gable(mb, null, "roof", -hw - 0.15f, hw + 0.15f, -d, f, h, h + rise, true, 0.45f);
-            mb.Box("stone", new Vector3(-hw - 0.15f, 0, 0), new Vector3(hw + 0.15f, h, f));
-            mb.TriFacing("stone", new Vector3(-hw - 0.15f, h, f), new Vector3(hw + 0.15f, h, f), new Vector3(0, h + rise, f), Vector3.forward);
-            mb.TriFacing("stone", new Vector3(-hw - 0.15f, h, -d), new Vector3(hw + 0.15f, h, -d), new Vector3(0, h + rise, -d), Vector3.back);
-            var front = new Vector3(0, 0, f);
-            Lancet(mb, "trim_dark", front + new Vector3(0, 0.45f, 0), Vector3.right, Vector3.forward, 3.0f, 5.0f);
-            Lancet(mb, "door", front + new Vector3(0, 0.45f, 0.02f), Vector3.right, Vector3.forward, 2.4f, 4.5f);
-            foreach (float x in new[] { -hw * 0.55f, hw * 0.55f }) Lancet(mb, "glass", front + new Vector3(x, 2.2f, 0), Vector3.right, Vector3.forward, 1.3f, 5.2f);
-            Rose(mb, "glass", front + new Vector3(0, h + 1.2f, 0), Vector3.right, Vector3.forward, 1.3f);
-            mb.Box("stone", new Vector3(-hw - 0.35f, 0, f - 0.05f), new Vector3(-hw + 0.4f, h + 0.5f, f + 0.45f));
-            mb.Box("stone", new Vector3(hw - 0.4f, 0, f - 0.05f), new Vector3(hw + 0.35f, h + 0.5f, f + 0.45f));
-            // The sides: a stone skin over the old windows, lancets between buttresses.
-            foreach (float s in new[] { -1f, 1f })
+            string wall = plan.Wall ?? "stucco";
+            // The false front: shoulders a half metre up across three quarters of it, the middle a metre up, coped.
+            float sh = hw * 0.75f, mid = Mathf.Min(hw * 0.42f, 4.2f);
+            mb.Box(wall, new Vector3(-sh, h, -0.25f), new Vector3(sh, h + 0.5f, 0.02f));
+            mb.Box(wall, new Vector3(-mid, h + 0.5f, -0.25f), new Vector3(mid, h + 1.05f, 0.02f));
+            mb.Box("trim_dark", new Vector3(-sh - 0.05f, h + 0.5f, -0.3f), new Vector3(-mid, h + 0.58f, 0.07f));
+            mb.Box("trim_dark", new Vector3(mid, h + 0.5f, -0.3f), new Vector3(sh + 0.05f, h + 0.58f, 0.07f));
+            mb.Box("trim_dark", new Vector3(-mid - 0.05f, h + 1.05f, -0.3f), new Vector3(mid + 0.05f, h + 1.13f, 0.07f));
+            // Its back is bare block seen from the roof, with the braces that hold it up.
+            mb.QuadFacing("block", new Vector3(-sh, h, -0.26f), new Vector3(sh, h, -0.26f), new Vector3(sh, h + 0.5f, -0.26f), new Vector3(-sh, h + 0.5f, -0.26f), Vector3.back);
+            foreach (float bx in new[] { -sh * 0.6f, sh * 0.6f, -mid * 0.5f, mid * 0.5f })
+                mb.Beam("metal_dark", new Vector3(bx, h + (Mathf.Abs(bx) < mid ? 0.9f : 0.4f), -0.26f), new Vector3(bx, h - 0.35f, -1.3f), 0.05f);
+            // Block piers between the bays, standing proud, up to the cornice.
+            for (int i = 1; i < bays; i++)
             {
-                float x = s * (hw + 0.15f);
-                mb.Box("stone", new Vector3(Mathf.Min(x, s * hw), 0, -d), new Vector3(Mathf.Max(x, s * hw), h, f));
-                for (float z = -3.5f; z > -d + 2f; z -= 4.4f)
+                float x = -hw + i * bw;
+                mb.Box("concrete", new Vector3(x - 0.18f, 0, 0), new Vector3(x + 0.18f, h - 0.42f, 0.13f));
+                mb.Box("trim_dark", new Vector3(x - 0.2f, h - 0.5f, 0), new Vector3(x + 0.2f, h - 0.42f, 0.16f));
+            }
+            // A painted band at the foot, where the slush and the oil splash.
+            // Both stop at the openings (BuildingBuilder.GaragePlan): the overhead doors, the street door, the office glass.
+            var gaps = new List<Vector4>();
+            if (plan.Doors.Count > 0)
+            {
+                float gs, gp, l1, l2, gd = plan.Doors[0];
+                BuildingBuilder.GaragePlan(plan, out gs, out gp, out l1, out l2);
+                foreach (float l in new[] { l1, l2 }) gaps.Add(new Vector4(l - bw * 0.5f + 0.3f, l + bw * 0.5f - 0.3f, 0f, 3.3f));
+                gaps.Add(new Vector4(gd - BuildingBuilder.DoorWidth * 0.5f - 0.02f, gd + BuildingBuilder.DoorWidth * 0.5f + 0.02f, 0f, BuildingBuilder.DoorHeight));
+                for (int i = 0; i < bays; i++)
                 {
-                    Lancet(mb, "glass", new Vector3(x, 1.6f, z), Vector3.forward * s, Vector3.right * s, 1.1f, 5.0f);
-                    float bz = z - 2.2f;
-                    if (bz > -d + 0.5f) mb.Box("stone", new Vector3(Mathf.Min(x, x + s * 0.6f), 0, bz - 0.3f), new Vector3(Mathf.Max(x, x + s * 0.6f), h * 0.6f, bz + 0.3f));
+                    float c = -hw + (i + 0.5f) * bw;
+                    if ((c - gp) * gs > 0f && Mathf.Abs(c - gd) > bw * 0.5f) gaps.Add(new Vector4(c - bw * 0.5f + 0.35f, c + bw * 0.5f - 0.35f, 0.62f, 2.7f));
                 }
             }
-            // The tower above the roof, its spire and cross, as a far landmark: a skin just over the tower and spire the
-            // building already has, in materials whose fog is capped, so the spire shows as a dim shape from far off.
+            BuildingBuilder.AroundHoles(-hw - 0.02f, hw + 0.02f, 0, 0.45f, gaps, (a0, a1, b0, b1) => mb.Box("trim_dark", new Vector3(a0, b0, 0), new Vector3(a1, b1, 0.04f)));
+            // Seventy Novembers on it: grime up the foot, run-off under the coping, rust from the canopy's rods.
+            BuildingBuilder.AroundHoles(-hw, hw, 0.45f, 1.4f, gaps, (a0, a1, b0, b1) => mb.PanelFront("wear_base", a0, a1, b0, b1, 0.05f, Mathf.Max(1f, (a1 - a0) / 3f)));
+            for (int i = 0; i < bays; i++)
+            {
+                float x = -hw + i * bw + bw * (0.2f + 0.5f * Hash01(i, h));
+                mb.PanelFront(i % 3 == 1 ? "wear_rust" : "wear_streak", x, x + 0.9f, h - 1.1f - Hash01(h, i) * 0.9f, h - 0.15f, 0.015f);
+            }
+            // The canopy over the office door: a flat of tin on two rods back to the wall.
+            if (plan.Doors.Count > 0)
+            {
+                float dx = plan.Doors[0], y = BuildingBuilder.DoorHeight + 0.55f;
+                mb.Box("metal", new Vector3(dx - 1.6f, y, 0), new Vector3(dx + 1.6f, y + 0.1f, 1.8f));
+                mb.Box("trim_dark", new Vector3(dx - 1.63f, y - 0.2f, 1.72f), new Vector3(dx + 1.63f, y + 0.14f, 1.82f));
+                mb.Box("trim_dark", new Vector3(dx - 1.63f, y - 0.2f, 0), new Vector3(dx - 1.55f, y + 0.14f, 1.8f));
+                mb.Box("trim_dark", new Vector3(dx + 1.55f, y - 0.2f, 0), new Vector3(dx + 1.63f, y + 0.14f, 1.8f));
+                foreach (float s in new[] { -1f, 1f })
+                    mb.Beam("metal_dark", new Vector3(dx + s * 1.4f, y + 0.1f, 1.7f), new Vector3(dx + s * 1.4f, y + 1.1f, 0.02f), 0.035f);
+                // A lamp under it.
+                mb.Box("metal_dark", new Vector3(dx - 0.12f, y - 0.14f, 0.8f), new Vector3(dx + 0.12f, y, 1.0f));
+            }
+            mb.ToObject("GarageFront", garage, _pal, false);
+        }
+
+        void ChurchDress(Transform church, BuildingPlan plan)
+        {
+            // St. Brigid's, after the river-stone Gothic Revival parishes of the Monongahela towns (St. Peter's, Church
+            // Street, Brownsville, 1843): a stone nave with a tower stood forward of its front, the door deep in the
+            // tower's foot under a pointed arch, lancets set back in the walls under stone hoods, stepped buttresses down
+            // the sides, a five-sided apse at the back. Reading: Docs/Architecture/st_brigids/reading.md.
+            float hw = plan.Width * 0.5f, d = plan.Depth, h = plan.Height, rise = 7.5f, f = 0.3f;
+            const string stone = "stone", dressed = "concrete";
+            const float tw = 2.4f;
+            float tf = f + 0.6f, tTop = h + 9.04f, wing = hw + 0.15f;
+            var mb = new MeshBuilder();
             var far = new MeshBuilder();
-            far.Box(plan.Wall ?? "stone", new Vector3(-2.25f, h + rise - 2f, -4.65f), new Vector3(2.25f, h + 9.04f, -0.15f));
-            far.Prism("roof", new Vector3(0, h + 9.02f, -2.4f), 3.16f, 9.08f, 4, 0.1f);
-            foreach (var face in new[] { (new Vector3(0, 0, -0.13f), Vector3.right, Vector3.forward), (new Vector3(-2.27f, 0, -2.4f), Vector3.forward, Vector3.left), (new Vector3(2.27f, 0, -2.4f), Vector3.back, Vector3.right) })
-                for (int k = 0; k < 3; k++)
-                {
-                    var c = face.Item1 + Vector3.up * (h + rise + 0.2f + k * 0.4f);
-                    far.QuadFacing("louvre", c - face.Item2 * 1.1f, c + face.Item2 * 1.1f, c + face.Item2 * 1.1f + Vector3.up * 0.28f + face.Item3 * 0.08f, c - face.Item2 * 1.1f + Vector3.up * 0.28f + face.Item3 * 0.08f, face.Item3);
-                }
+            // The nave's roof, and its gables front and back.
+            Gable(mb, null, "roof", -wing, wing, -d, f, h, h + rise, true, 0.45f);
+            mb.TriFacing(stone, new Vector3(-wing, h, f), new Vector3(wing, h, f), new Vector3(0, h + rise, f), Vector3.forward);
+            mb.TriFacing(stone, new Vector3(-wing, h, -d), new Vector3(wing, h, -d), new Vector3(0, h + rise, -d), Vector3.back);
+            // The front either side of the tower: a skin over the old flat front, a lancet set back in each half.
+            float wx = (tw + wing) * 0.5f;
+            mb.Matrix = Matrix4x4.Translate(new Vector3(0, 0, f));
+            LancetWall(mb, stone, dressed, -wing, -tw, -1f, h, f, new[] { new Vector4(-wx, 2.2f, 1.3f, 5.2f) }, new[] { "glass" });
+            LancetWall(mb, stone, dressed, tw, wing, -1f, h, f, new[] { new Vector4(wx, 2.2f, 1.3f, 5.2f) }, new[] { "glass" });
+            mb.Box(dressed, new Vector3(-wing, -1f, 0f), new Vector3(-tw, 0.6f, 0.1f));
+            mb.Box(dressed, new Vector3(tw, -1f, 0f), new Vector3(wing, 0.6f, 0.1f));
+            // Stepped buttresses at the front corners.
+            Buttress(mb, stone, dressed, -wing - 0.2f, -wing + 0.55f, 0f, 0.75f, 0.45f, -1f, 4.6f, h + 0.3f);
+            Buttress(mb, stone, dressed, wing - 0.55f, wing + 0.2f, 0f, 0.75f, 0.45f, -1f, 4.6f, h + 0.3f);
+            mb.Matrix = Matrix4x4.identity;
+
+            // The tower, in the far materials so it still shows through the fog from across town. Its front stands
+            // forward of the nave with the door, a lancet and the belfry stacked in it; above the roof its sides and back
+            // close round the old tower inside, with a belfry opening each side; a cornice and pinnacles at the top.
+            far.Matrix = Matrix4x4.Translate(new Vector3(0, 0, tf));
+            LancetWall(far, stone, dressed, -tw, tw, -1f, tTop, 0.6f,
+                new[] { new Vector4(0, 0.45f, 2.4f, 4.9f), new Vector4(0, 6.9f, 1.1f, 3.3f), new Vector4(0, tTop - 3.3f, 1.2f, 2.8f) },
+                new[] { "door", "glass", "louvre" });
+            Buttress(far, stone, dressed, -tw - 0.15f, -tw + 0.45f, 0f, 0.55f, 0.35f, -1f, 5.2f, h + 1.2f);
+            Buttress(far, stone, dressed, tw - 0.45f, tw + 0.15f, 0f, 0.55f, 0.35f, -1f, 5.2f, h + 1.2f);
+            far.Matrix = Matrix4x4.identity;
+            const float tb = -4.65f;
+            float tc = (tb + f) * 0.5f;
+            foreach (float sg in new[] { -1f, 1f })
+            {
+                far.Matrix = Matrix4x4.TRS(new Vector3(sg * tw, 0, 0), Quaternion.Euler(0, sg * 90f, 0), Vector3.one);
+                float lx0 = sg > 0f ? -f : tb, lx1 = sg > 0f ? -tb : f, oc = sg > 0f ? -tc : tc;
+                LancetWall(far, stone, dressed, lx0, lx1, h, tTop, 0.2f, new[] { new Vector4(oc, tTop - 3.3f, 1.2f, 2.8f) }, new[] { "louvre" });
+            }
+            far.Matrix = Matrix4x4.identity;
+            far.Box(stone, new Vector3(-tw, h, tb), new Vector3(tw, tTop, tb + 0.4f));
+            far.Box(stone, new Vector3(-tw, tTop - 0.3f, tb), new Vector3(tw, tTop, tf));
+            far.Box(dressed, new Vector3(-tw - 0.1f, tTop - 0.45f, tb - 0.1f), new Vector3(tw + 0.1f, tTop - 0.2f, tf + 0.1f));
+            foreach (var c in new[] { new Vector3(-tw + 0.25f, tTop, tb + 0.25f), new Vector3(tw - 0.25f, tTop, tb + 0.25f), new Vector3(-tw + 0.25f, tTop, tf - 0.25f), new Vector3(tw - 0.25f, tTop, tf - 0.25f) })
+                far.Prism(stone, c, 0.26f, 1.9f, 4, 0.02f);
+            // The spire and its cross, on the old tower's top.
+            far.Prism("roof", new Vector3(0, tTop - 0.02f, -2.4f), 3.16f, 9.08f, 4, 0.1f);
             far.Beam("metal_dark", new Vector3(0, h + 17.6f, -2.4f), new Vector3(0, h + 19.8f, -2.4f), 0.12f);
             far.Beam("metal_dark", new Vector3(-0.6f, h + 19.0f, -2.4f), new Vector3(0.6f, h + 19.0f, -2.4f), 0.1f);
             far.Suffix(TownPalette.Far);
             far.ToObject("ChurchSpire", church, _pal, false);
+
+            // The sides: lancets set back between stepped buttresses, on a water table.
+            foreach (float sg in new[] { -1f, 1f })
+            {
+                mb.Matrix = Matrix4x4.TRS(new Vector3(sg * wing, 0, 0), Quaternion.Euler(0, sg * 90f, 0), Vector3.one);
+                float lx0 = sg > 0f ? -f : -d, lx1 = sg > 0f ? d : f;
+                var wins = new List<Vector4>();
+                var fills = new List<string>();
+                var butts = new List<float>();
+                for (float z = -3.5f; z > -d + 2f; z -= 4.4f)
+                {
+                    wins.Add(new Vector4(sg > 0f ? -z : z, 1.6f, 1.1f, 5.0f));
+                    fills.Add("glass");
+                    float bz = z - 2.2f;
+                    if (bz > -d + 0.5f) butts.Add(sg > 0f ? -bz : bz);
+                }
+                LancetWall(mb, stone, dressed, lx0, lx1, -1f, h, 0.15f, wins.ToArray(), fills.ToArray());
+                mb.Box(dressed, new Vector3(lx0, -1f, 0f), new Vector3(lx1, 0.6f, 0.1f));
+                foreach (float bx in butts) Buttress(mb, stone, dressed, bx - 0.3f, bx + 0.3f, 0f, 0.8f, 0.45f, -1f, h * 0.5f, h * 0.85f);
+            }
+            mb.Matrix = Matrix4x4.identity;
+            // The apse, five-sided out of the back wall, and its roof.
+            mb.Prism(stone, new Vector3(0, -1f, -d), hw * 0.55f, h * 0.8f + 1f, 8);
+            mb.Prism("roof", new Vector3(0, h * 0.8f - 0.05f, -d), hw * 0.55f + 0.35f, 3.2f, 8, 0.12f);
+
             // A landing at the door and steps down to the street, stood on footings in case the ground falls away.
-            mb.Box("stone", new Vector3(-4f, -1f, f), new Vector3(4f, 0.45f, f + 1.4f));
-            mb.Box("stone", new Vector3(-4.4f, -1f, f + 1.4f), new Vector3(4.4f, 0.3f, f + 1.8f));
-            mb.Box("stone", new Vector3(-4.8f, -1f, f + 1.8f), new Vector3(4.8f, 0.15f, f + 2.2f));
-            foreach (float x in new[] { -4.1f, 4.1f }) mb.Beam("metal_dark", new Vector3(x, 0.15f, f + 2.1f), new Vector3(x, 1.25f, f + 2.1f), 0.05f);
+            mb.Box("stone", new Vector3(-4f, -1f, tf), new Vector3(4f, 0.45f, tf + 1.4f));
+            mb.Box("stone", new Vector3(-4.4f, -1f, tf + 1.4f), new Vector3(4.4f, 0.3f, tf + 1.8f));
+            mb.Box("stone", new Vector3(-4.8f, -1f, tf + 1.8f), new Vector3(4.8f, 0.15f, tf + 2.2f));
+            foreach (float x in new[] { -4.1f, 4.1f }) mb.Beam("metal_dark", new Vector3(x, 0.15f, tf + 2.1f), new Vector3(x, 1.25f, tf + 2.1f), 0.05f);
             // The notice board by the front corner.
             float nx = hw + 1.2f, nz = f + 1.2f;
             mb.Box("wood", new Vector3(nx - 0.75f, 0, nz - 0.05f), new Vector3(nx - 0.65f, 1.9f, nz + 0.05f));
