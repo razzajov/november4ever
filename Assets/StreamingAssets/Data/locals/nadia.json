@@ -76,6 +76,7 @@
   "start_trust": 30,
   "start_mood": "neutral",
   "home": "okafor_house_door",
+  "wont_take": ["beer"],
   "schedule": [
     {
       "from": "00:00",

@@ -102,6 +102,7 @@ namespace NovemberForever.Game
                 case "glass": prop = Shape(PrimitiveType.Cylinder, new Vector3(0.065f, 0.045f, 0.065f), new Color(0.72f, 0.55f, 0.3f)); break;
                 case "phone": prop = Shape(PrimitiveType.Cube, new Vector3(0.05f, 0.1f, 0.016f), new Color(0.12f, 0.12f, 0.13f)); break;
                 case "paper": prop = Shape(PrimitiveType.Cube, new Vector3(0.36f, 0.28f, 0.006f), new Color(0.78f, 0.77f, 0.72f)); break;
+                case "sandwich": prop = Shape(PrimitiveType.Cube, new Vector3(0.12f, 0.05f, 0.1f), new Color(0.8f, 0.72f, 0.55f)); break;
                 case "bag": prop = Shape(PrimitiveType.Cube, new Vector3(0.3f, 0.26f, 0.12f), new Color(0.42f, 0.38f, 0.3f)); break;
                 default: propName = ""; break;
             }
