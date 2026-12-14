@@ -171,7 +171,9 @@ namespace NovemberForever.Game
                     // player, a little faster further back and slower closer in, so their legs match the ground they cover.
                     float pace = playerSpeed + (gap - KeepGap) * 1.5f;
                     if (playerSpeed < 0.3f && gap < 0.35f) pace = 0f;   // the player has stopped and they are beside them
-                    if (pace > 0.05f) MoveToward(beside, Mathf.Min(catchUp, pace), dt);
+                    // Near the spot they steer straight at it: a navmesh path to a point that moves with the player goes stale between
+                    // repaths, and the body surged and checked twice a second (animator speed 30% over the ground it covered).
+                    if (pace > 0.05f) { if (gap < 2f) StepToward(beside, Mathf.Min(catchUp, pace), dt); else MoveToward(beside, Mathf.Min(catchUp, pace), dt); }
                     Face(game.Player.IsWalking ? player.forward : toPlayer, dt);
                 }
                 else if (MoveTag == "turn_away")
@@ -219,7 +221,7 @@ namespace NovemberForever.Game
                 else if (!ArriveAction(dt)) Glance(player.position, dt);
             }
 
-            float moved = dt > 0 ? Vector3.Distance(before, transform.position) / dt : 0;
+            float moved = dt > 0 ? Flat(transform.position - before).magnitude / dt : 0;   // over the ground: a step up or down is not pace
             speedNow = Mathf.Lerp(speedNow, moved, 1f - Mathf.Exp(-8f * dt));
             DriveBody(speedNow);
         }

@@ -167,6 +167,17 @@ namespace NovemberForever.Game
             return false;
         }
 
+        /// <summary>Straight at a point a short way off, on the ground, at this speed: for keeping beside the player.</summary>
+        void StepToward(Vector3 target, float speed, float dt)
+        {
+            Vector3 d = Flat(target - transform.position);
+            float dist = d.magnitude;
+            if (dist < 1e-4f) return;
+            Vector3 pos = transform.position + d / dist * Mathf.Min(dist, speed * dt);
+            pos.y = Mathf.MoveTowards(pos.y, target.y, Mathf.Max(1f, speed) * dt);
+            transform.position = pos;
+        }
+
         void DropSeat()
         {
             if (seat == null) return;
