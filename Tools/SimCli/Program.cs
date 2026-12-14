@@ -17,7 +17,7 @@ namespace NovemberForever.SimCli
     /// dotnet run -- talk tyler      chat with a local in the terminal (real model)
     /// dotnet run -- twoday          scripted two-day run against the real model, as the placeholder player
     /// dotnet run -- town 7          a week of the locals' own lives with nobody playing: who met whom, and how it went. No model
-    /// dotnet run -- week            Tyler's week with no model: he works every shift and answers nobody
+    /// dotnet run -- week 14         Tyler's days with no model: he works every shift and answers nobody (7 days if no number is given)
     /// dotnet run -- shop            what each counter sells, for how much, and when it is open. No model
     /// dotnet run -- give elena tea  Tyler buys one, walks it over and hands it to a local: what it meant to them. No model
     /// dotnet run -- stark 60 7      sixty days of the town with stark events on and the seed set: what happened, to whom, and what followed. No model
@@ -46,7 +46,7 @@ namespace NovemberForever.SimCli
             if (mode == "test") return await Tests.Run();
             if (mode == "starktest") return await Tests.RunStark();
             if (mode == "talk") return await Talk(args.Length > 1 ? args[1] : "deb");
-            if (mode == "week") return Week();
+            if (mode == "week") return Week(args.Length > 1 ? int.Parse(args[1]) : 7);
             if (mode == "town") return TownWeek(args.Length > 1 ? int.Parse(args[1]) : 7);
             if (mode == "shop") return Shop();
             if (mode == "give") return Give(args.Length > 1 ? args[1] : "elena", args.Length > 2 ? args[2] : "tea", args.Length > 3 ? int.Parse(args[3]) : 5);
@@ -185,11 +185,11 @@ namespace NovemberForever.SimCli
         }
 
         /// <summary>The week as it goes if Tyler turns up to every shift and says nothing to anyone.</summary>
-        static int Week()
+        static int Week(int days)
         {
             var g = GameSession.Load(DataDir(), null, null, new ScriptedLlm());
             int shown = 0;
-            for (int day = 1; day <= 7; day++)
+            for (int day = 1; day <= days; day++)
             {
                 Tests.RunTo(g, day, 23 * 60 + 30, true);
                 Console.WriteLine("== Day " + day + ", " + g.Clock.Weekday + ". " + Money.Format(g.Economy.Cents) + " in hand, " + Money.Format(g.Economy.TotalOwed()) + " owed.");
