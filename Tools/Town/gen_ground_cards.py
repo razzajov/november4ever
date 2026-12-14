@@ -120,6 +120,32 @@ def twigs_dense():
     out = out.resize((S, S), Image.LANCZOS)
     out.save(OUT / "twigs_dense.png")
 
+def foam():
+    """Broken water below the dam: a grey-white band with a ragged, soft edge and streaks trailing off it, for a long
+    card laid on the water (shortfall evaluations W and X: the white water was hard white triangles)."""
+    rng = random.Random(71)
+    im = Image.new("L", (S, S), 0)
+    d = ImageDraw.Draw(im)
+    for _ in range(220):
+        x, y = rng.uniform(0, S), rng.gauss(S * 0.3, S * 0.09)
+        rr = rng.uniform(4, 14)
+        d.ellipse([x - rr, y - rr * 0.6, x + rr, y + rr * 0.6], fill=rng.randint(120, 230))
+    for _ in range(40):
+        x = rng.uniform(0, S); y0 = rng.uniform(S * 0.3, S * 0.45); y1 = y0 + rng.uniform(S * 0.2, S * 0.5)
+        d.line([(x, y0), (x + rng.uniform(-6, 6), y1)], fill=rng.randint(50, 110), width=rng.choice([2, 3, 4]))
+    im = im.filter(ImageFilter.GaussianBlur(2.5))
+    px = im.load()
+    out = Image.new("RGBA", (S, S))
+    o = out.load()
+    for y in range(S):
+        fade = max(0.0, 1.0 - max(0, y - S * 0.35) / (S * 0.6))
+        for x in range(S):
+            a = int(px[x, y] * fade)
+            v = 200 + (px[x, y] >> 4)
+            o[x, y] = (v - 12, v - 6, v, a)
+    out.save(OUT / "wear_foam.png")
 
-grass(); puddle(); goldenrod(); twigs_dense()
+
+
+grass(); puddle(); goldenrod(); twigs_dense(); foam()
 print("wrote", OUT / "wear_grass.png", OUT / "wear_puddle.png")

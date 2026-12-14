@@ -21,6 +21,8 @@ namespace NovemberForever.Town
         public List<LotTreeSpec> Trees = new List<LotTreeSpec>();
         /// <summary>What stands in the schoolyard and on the mill's forecourt, each placed in the world (TownGenerator.AreaDress).</summary>
         public List<AreaThingSpec> AreaDress = new List<AreaThingSpec>();
+        /// <summary>The plan's area features, every area's, as the plan writes them (TownFeatures).</summary>
+        public List<AreaFeatureSpec> AreaFeatures = new List<AreaFeatureSpec>();
         /// <summary>The town's ground and streets, drawn from the plan, when the layout says streets_from_lots.</summary>
         public StreetsData Streets;
 
@@ -125,6 +127,16 @@ namespace NovemberForever.Town
     }
 
     /// <summary>A thing in a dressed open area: its kind, where it stands, which way and how big.</summary>
+    /// <summary>One feature of a plan area: its kind, where it is (an outline, a line of points or a spot), what it is.</summary>
+    public class AreaFeatureSpec
+    {
+        public string Area, Id, Kind, What;
+        public List<float[]> Outline;
+        public List<float[]> Points;
+        public float[] At;
+        public int Storeys;
+    }
+
     public class AreaThingSpec
     {
         public string Area;

@@ -249,6 +249,16 @@ namespace NovemberForever.Town.Editor
                     string.IsNullOrEmpty(TownGenerator.LastWheelGapAt) ? "" : " (" + TownGenerator.LastWheelGapAt + ")");
                 if (TownGenerator.LastSettled == 0 || TownGenerator.LastWheelGap > 0.05f) { report.AppendLine(wheelLine + "  WHEELS OFF THE GROUND (" + TownGenerator.LastWheelsOff + " vehicles over 5 cm): " + TownGenerator.LastWheelsOffList); ok = false; }
                 else report.AppendLine(wheelLine + "  ok");
+                // Every feature of every plan area built (shortfall evaluations W and X: 39 of 103 were not).
+                var feats = root.Layout.Lots != null ? root.Layout.Lots.AreaFeatures : null;
+                if (feats != null && feats.Count > 0)
+                {
+                    var missing = new List<string>();
+                    foreach (var f in feats) if (!TownGenerator.LastFeaturesBuilt.Contains(f.Id)) missing.Add(f.Area + "/" + f.Id);
+                    string fl = string.Format("Plan features: {0} of {1} built", feats.Count - missing.Count, feats.Count);
+                    if (missing.Count > 0) { report.AppendLine(fl + "  NOT BUILT: " + string.Join(", ", missing)); ok = false; }
+                    else report.AppendLine(fl + "  ok");
+                }
                 Probe(report, Arg("-probe"));
                 report.AppendLine(ok ? "RESULT: PASS" : "RESULT: FAIL");
                 File.WriteAllText(Path.Combine(outDir, "verify.txt"), report.ToString());

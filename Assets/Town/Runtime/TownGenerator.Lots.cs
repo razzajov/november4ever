@@ -1135,6 +1135,13 @@ namespace NovemberForever.Town
             var box = go.AddComponent<BoxCollider>();
             box.center = new Vector3(0, size.y * 0.5f, 0);
             box.size = size;
+            if (it.Kind == "ghost_stair_wall" && size.y > 5f)
+            {
+                // A faded painted sign high on the party wall, both faces: the drugstore's name the fire uncovered.
+                var ink = new Color(0.78f, 0.74f, 0.62f);
+                Sign(go.transform, new SignLabel { Text = "REXALL DRUGS", Position = new Vector3(0.2f, size.y - 1.6f, 0), Height = 0.9f, MaxWidth = it.D * 0.8f, Color = ink, Yaw = 90f });
+                Sign(go.transform, new SignLabel { Text = "REXALL DRUGS", Position = new Vector3(-0.2f, size.y - 1.6f, 0), Height = 0.9f, MaxWidth = it.D * 0.8f, Color = ink, Yaw = -90f });
+            }
             if (it.Kind == "sign_stake" && !string.IsNullOrEmpty(it.What))
             {
                 // Lettered by hand on both faces, in house paint.

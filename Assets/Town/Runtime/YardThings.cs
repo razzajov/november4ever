@@ -160,37 +160,63 @@ namespace NovemberForever.Town
                 case "flagpole": mb.Prism("steel", Vector3.zero, 0.05f, 6f, 6, 0.03f); mb.QuadFacing("sign_red", V(0.03f, 5.0f, 0), V(1.0f, 4.7f, 0.1f), V(1.0f, 5.3f, 0.1f), V(0.03f, 5.9f, 0), Vector3.forward); mb.QuadFacing("sign_red", V(0.03f, 5.0f, 0), V(1.0f, 4.7f, 0.1f), V(1.0f, 5.3f, 0.1f), V(0.03f, 5.9f, 0), Vector3.back); return true;
                 case "beehives": for (int i = 0; i < 3; i++) { mb.BoxAt("trim", (i - 1) * 0.75f, 0.2f, 0, 0.5f, 0.6f + (i % 2) * 0.25f, 0.42f); mb.BoxAt("metal", (i - 1) * 0.75f, 0.8f + (i % 2) * 0.25f, 0, 0.56f, 0.04f, 0.48f); } return true;
                 case "gatepost":
-                    // The one post left of a front gate, in pale concrete with its cap and a rusted hinge pin: it reads from the street.
-                    mb.Box("concrete_pale", V(-0.17f, 0, -0.17f), V(0.17f, 1.35f, 0.17f)); mb.Box("concrete_pale", V(-0.22f, 1.35f, -0.22f), V(0.22f, 1.45f, 0.22f)); mb.Beam("rust", V(0.17f, 0.4f, 0), V(0.3f, 0.4f, 0), 0.03f); mb.Beam("rust", V(0.17f, 1.0f, 0), V(0.3f, 1.0f, 0), 0.03f); size = V(0.35f, 1.45f, 0.35f); return true;
+                    {
+                        // The post left of a front gate: pale concrete with its cap and a rusted hinge pin, or (the Hollis lot)
+                        // dressed stone with a ball on top; on the 1972 flood lot, the high-water mark cut into it.
+                        bool stone = it.State == "stone";
+                        string pm = stone ? "retaining_stone" : "concrete_pale";
+                        float ph = stone ? 1.7f : 1.35f;
+                        mb.Box(pm, V(-0.2f, 0, -0.2f), V(0.2f, ph, 0.2f)); mb.Box(pm, V(-0.25f, ph, -0.25f), V(0.25f, ph + 0.1f, 0.25f));
+                        if (stone) mb.Prism(pm, V(0, ph + 0.1f, 0), 0.17f, 0.3f, 8, 0.06f);
+                        mb.Beam("rust", V(0.2f, 0.4f, 0), V(0.32f, 0.4f, 0), 0.03f); mb.Beam("rust", V(0.2f, 1.0f, 0), V(0.32f, 1.0f, 0), 0.03f);
+                        if (it.State == "flood_mark")
+                        {
+                            mb.Box("char", V(-0.205f, 1.08f, -0.205f), V(0.205f, 1.11f, 0.205f));        // the line, a metre up
+                            mb.Box("silt_grass", V(-0.203f, 0f, -0.203f), V(0.203f, 1.08f, 0.203f));      // stained below it
+                        }
+                        size = V(0.4f, ph + 0.1f, 0.4f); return true;
+                    }
                 case "gate": case "lone_gate": mb.Beam("steel", V(-hw, 0, 0), V(-hw, 1.6f, 0), 0.08f); mb.Beam("steel", V(hw, 0, 0), V(hw, 1.6f, 0), 0.08f); return true;
                 case "fire_ring": for (int i = 0; i < 8; i++) { float a = i * 0.785f; mb.BoxAt("stone", Mathf.Cos(a) * 0.55f, 0, Mathf.Sin(a) * 0.55f, 0.3f, 0.2f, 0.25f); } mb.Prism("plain_dark", Vector3.zero, 0.42f, 0.04f, 8); return true;
                 case "hay_bale": mb.Prism("straw", Vector3.zero, 0.75f, 1.2f, 10); size = V(1.5f, 1.2f, 1.5f); return true;
                 case "survey_stake": mb.Beam("wood", Vector3.zero, V(0.03f, 0.7f, 0), 0.04f); mb.Box("sign_orange", V(-0.01f, 0.5f, -0.06f), V(0.05f, 0.62f, 0.06f)); return true;
                 case "front_steps": case "carriage_step":
                     {
-                        // Steps to a house that is gone, at the sidewalk: three or four risers of old grey concrete up to a
-                        // landing and nothing, the pipe rail rusted in them (evaluations S and T: too low and pale to find).
-                        float sh = it.H > 0.1f ? it.H : 0.66f;
-                        int n = sh > 0.7f ? 4 : 3;
-                        string mat = it.State == "burnt" ? "concrete_sooty" : "concrete_old";
+                        // Steps to a house that is gone, one of several ways (evaluations W and X: one kit on 44 lots): two to
+                        // four risers by its height; concrete, brick or stone; the rail on the left, the right, bent flat, or
+                        // gone; one cracked and tipped where the ground went; blackened after a fire.
+                        float sh = it.H > 0.1f ? it.H : it.Kind == "carriage_step" ? 0.35f : 0.66f;
+                        int n = Mathf.Clamp(Mathf.RoundToInt(sh / 0.22f), 1, 4);
+                        string mat = it.State == "burnt" ? "concrete_sooty" : it.State == "brick" ? "brick_red" : it.State == "stone" ? "retaining_stone" : "concrete_old";
+                        var keepM = mb.Matrix;
+                        if (it.State == "cracked") mb.Matrix = keepM * Matrix4x4.Rotate(Quaternion.Euler(F(r, 4f, 7f), 0, F(r, -5f, 5f)));
                         float land = Mathf.Min(0.45f, d * 0.35f);
-                        mb.Box(mat, V(-hw, 0, -hd), V(hw, sh, -hd + land));                        // the landing at the top
+                        mb.Box(mat, V(-hw, -0.1f, -hd), V(hw, sh, -hd + land));
                         for (int i = 0; i < n; i++)
                         {
                             float z0 = -hd + land + i * (d - land) / n, z1 = -hd + land + (i + 1) * (d - land) / n;
-                            mb.Box(mat, V(-hw, 0, z0), V(hw, sh * (n - i) / (n + 0f) - (i == 0 ? 0f : 0f), z1));
+                            mb.Box(mat, V(-hw, -0.1f, z0), V(hw, sh * (n - i) / (float)n, z1));
                         }
-                        // A chipped corner.
-                        mb.Box("dirt", V(hw - 0.18f, sh - 0.12f, -hd), V(hw + 0.002f, sh + 0.002f, -hd + 0.2f));
-                        bool rail = it.Kind == "front_steps" && (it.Rail > 0 || (it.Rail < 0 && Chance(r, 0.7f)));
-                        if (rail)
+                        if (it.State == "cracked") mb.Box("dirt", V(-hw - 0.01f, 0.05f, -0.05f), V(hw + 0.01f, sh * 0.9f, 0.03f));      // the crack through it
+                        else mb.Box("dirt", V(hw - 0.18f, sh - 0.12f, -hd), V(hw + 0.002f, sh + 0.002f, -hd + 0.2f));
+                        int rail = it.Kind == "carriage_step" ? 0 : it.Rail >= 0 ? it.Rail : (Chance(r, 0.6f) ? 1 : 0);
+                        if (rail > 0)
                         {
-                            float x = Chance(r, 0.5f) ? -hw + 0.05f : hw - 0.05f;
-                            bool bent = Chance(r, 0.4f);
-                            mb.Beam("rust", V(x, sh, -hd + 0.05f), V(x, sh + 0.9f, -hd + 0.05f), 0.035f);
-                            mb.Beam("rust", V(x, sh + 0.9f, -hd + 0.05f), V(x + (bent ? 0.25f : 0f), sh * 0.4f + 0.9f, hd), 0.035f);
-                            mb.Beam("rust", V(x + (bent ? 0.25f : 0f), sh * 0.4f + 0.9f, hd), V(x, 0f, hd + 0.05f), 0.035f);
+                            float x = rail == 2 ? hw - 0.05f : -hw + 0.05f;
+                            if (rail == 3)
+                            {
+                                // Bent flat: hit by a plough or a car, lying along the steps.
+                                mb.Beam("rust", V(x, sh, -hd + 0.05f), V(x + 0.1f, sh + 0.25f, -hd + 0.05f), 0.035f);
+                                mb.Beam("rust", V(x + 0.1f, sh + 0.25f, -hd + 0.05f), V(x + 0.9f, 0.15f, hd + 0.3f), 0.035f);
+                            }
+                            else
+                            {
+                                mb.Beam("rust", V(x, sh, -hd + 0.05f), V(x, sh + 0.9f, -hd + 0.05f), 0.035f);
+                                mb.Beam("rust", V(x, sh + 0.9f, -hd + 0.05f), V(x, sh * 0.4f + 0.9f, hd), 0.035f);
+                                mb.Beam("rust", V(x, sh * 0.4f + 0.9f, hd), V(x, 0f, hd + 0.05f), 0.035f);
+                            }
                         }
+                        mb.Matrix = keepM;
                         size.y = sh; return true;
                     }
                 case "foundation_lip":
@@ -1232,6 +1258,22 @@ namespace NovemberForever.Town
                 float x = side * 0.18f;
                 // The floor lines, where the joists sat, and a stair climbing between them.
                 for (int k = 1; k <= 2; k++) mb.Beam("plain_dark", V(x, k * 3.2f, -hd * 0.72f), V(x, k * 3.2f, hd * 0.72f), 0.12f, 0.12f);
+                // The rooms that were: plaster and paper left on the brick a storey at a time, lighter than the wall, so the
+                // floors and the stair read from across the street (evaluations W and X).
+                var nrm = V(side, 0, 0);
+                for (int k = 0; k < 3; k++)
+                {
+                    float y0 = 0.3f + k * 3.2f, y1 = y0 + 2.7f;
+                    if (y1 > full - 0.8f) break;
+                    float z0 = -hd * F(r, 0.6f, 0.7f), z1 = hd * F(r, 0.55f, 0.7f);
+                    mb.QuadFacing(k == 1 ? "paper_rose" : "plaster_old", V(x + side * 0.01f, y0, z0), V(x + side * 0.01f, y0, z1), V(x + side * 0.01f, y1, z1), V(x + side * 0.01f, y1, z0), nrm);
+                }
+                // The stair's scar: a dark stepped band climbing the wall.
+                for (int s = 0; s < 14; s++)
+                {
+                    float zz = -hd * 0.55f + s * hd * 0.5f / 14f * 2f * 0.5f, yy = 0.2f + s * 0.43f;
+                    mb.QuadFacing("char", V(x + side * 0.02f, yy, zz), V(x + side * 0.02f, yy, zz + 0.45f), V(x + side * 0.02f, yy + 0.43f, zz + 0.45f), V(x + side * 0.02f, yy + 0.43f, zz), nrm);
+                }
                 mb.Beam("plain_dark", V(x, 0.2f, -hd * 0.55f), V(x, 3.2f, -hd * 0.05f), 0.1f);
                 mb.Beam("plain_dark", V(x, 3.4f, -hd * 0.05f), V(x, 6.4f, hd * 0.45f), 0.1f);
             }

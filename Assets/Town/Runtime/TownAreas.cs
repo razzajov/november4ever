@@ -145,24 +145,27 @@ namespace NovemberForever.Town
             float gx = a.Gates.Count > 0 ? a.Gates[0][0] : r.center.x, gz = r.center.y;
             AddZone(Rect.MinMaxRect(gx - 1.5f, r.yMin, gx + 1.5f, r.yMax), Path);
             AddZone(Rect.MinMaxRect(r.xMin, gz - 1.5f, r.xMax, gz + 1.5f), Path);
-            FenceRect(r, 1.1f, "metal_green", new List<Rect> { Around(gx, r.yMin, 2.2f), Around(gx, r.yMax, 2.2f), Around(r.xMin, gz, 2.2f), Around(r.xMax, gz, 2.2f) });
+            var gates = new List<Rect> { Around(gx, r.yMin, 2.2f), Around(gx, r.yMax, 2.2f), Around(r.xMin, gz, 2.2f), Around(r.xMax, gz, 2.2f) };
+            bool planned = PlanHasFeatures(a.Id);
+            if (planned) ParkRailings(r, gates);       // iron railings on a stone kerb, a lumped, gapped hedge behind (evaluations W and X)
+            else FenceRect(r, 1.1f, "metal_green", gates);
 
             var court = Rect.MinMaxRect(o.xMin + 4f, o.yMin + 5f, o.xMin + 19f, Mathf.Min(o.yMin + 33f, gz - 4f));
             AddZone(court, Yard);
-            Prop("hoop", new Vector3(court.center.x, _curb, court.yMin + 0.6f), 0f, null, true);
-            Prop("hoop", new Vector3(court.center.x, _curb, court.yMax - 0.6f), 180f, null, true);
+            if (!planned) Prop("hoop", new Vector3(court.center.x, _curb, court.yMin + 0.6f), 0f, null, true);
+            if (!planned) Prop("hoop", new Vector3(court.center.x, _curb, court.yMax - 0.6f), 180f, null, true);
             var band = new Vector3(gx + 26f, _curb, gz + 16f);
             var memorial = new Vector3(gx + 5.5f, _curb, r.yMin + 6f);
             var fountain = new Vector3(gx - 7f, _curb, gz + 7f);
-            Prop("bandstand", band, 0f, null, true);
-            Prop("memorial", memorial, 180f, null, true);
-            Prop("fountain", fountain, 0f, null, true);
-            Prop("bench", new Vector3(gx + 2.2f, _curb, r.yMin + 22f), 270f, null, true);
-            Prop("bench", new Vector3(gx - 2.2f, _curb, r.yMin + 34f), 90f, null, true);
-            Prop("bench", new Vector3(gx + 2.2f, _curb, gz + 22f), 270f, null, true);
-            Prop("bench", new Vector3(gx - 2.2f, _curb, gz + 30f), 90f, null, true);
-            Prop("bench", new Vector3(gx - 40f, _curb, gz + 2.2f), 180f, null, true);
-            Prop("bench", new Vector3(gx + 45f, _curb, gz + 2.2f), 180f, null, true);
+            if (!planned) Prop("bandstand", band, 0f, null, true);
+            if (!planned) Prop("memorial", memorial, 180f, null, true);
+            if (!planned) Prop("fountain", fountain, 0f, null, true);
+            if (!planned) Prop("bench", new Vector3(gx + 2.2f, _curb, r.yMin + 22f), 270f, null, true);
+            if (!planned) Prop("bench", new Vector3(gx - 2.2f, _curb, r.yMin + 34f), 90f, null, true);
+            if (!planned) Prop("bench", new Vector3(gx + 2.2f, _curb, gz + 22f), 270f, null, true);
+            if (!planned) Prop("bench", new Vector3(gx - 2.2f, _curb, gz + 30f), 90f, null, true);
+            if (!planned) Prop("bench", new Vector3(gx - 40f, _curb, gz + 2.2f), 180f, null, true);
+            if (!planned) Prop("bench", new Vector3(gx + 45f, _curb, gz + 2.2f), 180f, null, true);
             Prop("picnic_table", new Vector3(gx + 12f, _curb, gz + 9f), 15f, null, true);
             Prop("picnic_table", new Vector3(gx + 17f, _curb, gz + 13f), 80f, null, true);
             Prop("picnic_table", new Vector3(gx - 16f, _curb, gz - 9f), 40f, null, true);
@@ -183,6 +186,74 @@ namespace NovemberForever.Town
             Anchor(a.Id + "_court", new Vector3(court.center.x, _curb, court.center.y), Quaternion.identity);
             Anchor(a.Id + "_bandstand", new Vector3(band.x, _curb, band.z - 5.5f), Quaternion.identity);
             Anchor(a.Id + "_bench", new Vector3(gx + 1.1f, _curb, r.yMin + 22f), Quaternion.Euler(0, 270f, 0));
+        }
+
+        /// <summary>The park's edge: iron railings on a low stone kerb, a hedge behind them in lumps with gaps where people
+        /// cut through; open at the gates.</summary>
+        void ParkRailings(Rect r, List<Rect> gates)
+        {
+            var corners = new[] { new Vector2(r.xMin, r.yMin), new Vector2(r.xMax, r.yMin), new Vector2(r.xMax, r.yMax), new Vector2(r.xMin, r.yMax) };
+            var c = r.center;
+            for (int e = 0; e < 4; e++)
+            {
+                Vector2 a = corners[e], b = corners[(e + 1) % 4];
+                float len = (b - a).magnitude;
+                var d = (b - a) / len;
+                float start = -1;
+                for (float u = 0; u <= len + 0.01f; u += 1f)
+                {
+                    var p = a + d * Mathf.Min(u, len);
+                    bool open = u >= len;
+                    foreach (var g in gates) if (g.Contains(p)) { open = true; break; }
+                    if (!open && start < 0) start = u;
+                    if ((open || u + 1f > len) && start >= 0)
+                    {
+                        float end = Mathf.Min(u, len);
+                        if (end - start > 0.8f)
+                        {
+                            var A = a + d * start; var B = a + d * end;
+                            LotFences.Build(_lots, new LotFenceSpec { Kind = "iron", A = new[] { A.x, A.y }, B = new[] { B.x, B.y }, Height = 1.2f, Upkeep = 0.5f, Lot = "park" }, _curb - 0.03f);
+                            _lots.Box("stone", new Vector3(Mathf.Min(A.x, B.x) - 0.15f, _curb - 0.03f, Mathf.Min(A.y, B.y) - 0.15f), new Vector3(Mathf.Max(A.x, B.x) + 0.15f, _curb + 0.3f, Mathf.Max(A.y, B.y) + 0.15f));
+                            var inward = (c - (A + B) * 0.5f).normalized;
+                            var hA = A + inward * 1.1f; var hB = B + inward * 1.1f;
+                            LotFences.Build(_lots, new LotFenceSpec { Kind = "hedge", A = new[] { hA.x, hA.y }, B = new[] { hB.x, hB.y }, Height = 1.5f, Upkeep = 0.35f, Lot = "park" }, _curb - 0.03f);
+                        }
+                        start = -1;
+                    }
+                }
+            }
+        }
+
+        /// <summary>The mill's perimeter: corrugated sheets on posts every 3 m, rust-streaked, some leaning in, one or two
+        /// gone, weeds at the foot; never across a street.</summary>
+        void CorrugatedRect(Rect r)
+        {
+            TownPalette.Define("corrugated_rust", "corrugated", 1.5f, 0.46f, 0.38f, 0.32f);
+            var corners = new[] { new Vector2(r.xMin, r.yMin), new Vector2(r.xMax, r.yMin), new Vector2(r.xMax, r.yMax), new Vector2(r.xMin, r.yMax) };
+            var c = r.center;
+            for (int e = 0; e < 4; e++)
+            {
+                Vector2 a = corners[e], b = corners[(e + 1) % 4];
+                float len = (b - a).magnitude;
+                var d = (b - a) / len;
+                var inward = (c - (a + b) * 0.5f).normalized;
+                for (float u = 0; u < len - 0.5f; u += 3f)
+                {
+                    Vector2 p = a + d * u, q = a + d * Mathf.Min(len, u + 3f);
+                    if ((Hits(Around((p.x + q.x) * 0.5f, (p.y + q.y) * 0.5f, 1.6f)) & BCorridor) != 0) continue;
+                    float h = Hash01(p.x * 1.3f, p.y * 0.7f);
+                    float gp = _curb - 0.03f + TownTerrain.Height(p.x, p.y), gq = _curb - 0.03f + TownTerrain.Height(q.x, q.y);
+                    _lots.Box("metal_dark", new Vector3(p.x - 0.06f, gp - 0.3f, p.y - 0.06f), new Vector3(p.x + 0.06f, gp + 2.5f, p.y + 0.06f));
+                    if (h < 0.07f) continue;                                         // a sheet gone
+                    float lean = h < 0.2f ? 0.6f : 0f;                               // one leaning in off its rail
+                    var n = new Vector3(inward.x, 0, inward.y);
+                    Vector3 P0 = new Vector3(p.x, gp + 0.05f, p.y), Q0 = new Vector3(q.x, gq + 0.05f, q.y);
+                    Vector3 P1 = P0 + Vector3.up * 2.3f + n * lean, Q1 = Q0 + Vector3.up * 2.3f + n * lean;
+                    string m = h > 0.75f ? "corrugated_rust" : "corrugated_grey";
+                    _lots.QuadFacing(m, P0, Q0, Q1, P1, -n);
+                    _lots.QuadFacing(m, Q0, P0, P1, Q1, n);
+                }
+            }
         }
 
         void Cemetery(AreaSpec a, Rect r)
@@ -279,8 +350,10 @@ namespace NovemberForever.Town
 
         void Mill(Rect r, AreaSpec a)
         {
-            FenceRect(r, 2.4f, "metal", null);
-            if (DataStreets) MillWorks(r);
+            bool planned = PlanHasFeatures("papermill");
+            if (planned) CorrugatedRect(r);              // sheets on posts, some leaning, one gone (evaluation X: a flat grey wall)
+            else FenceRect(r, 2.4f, "metal", null);
+            if (DataStreets) { if (!planned) MillWorks(r); }     // with the plan's features the mill is built from them (TownFeatures)
             else
             {
                 var hall = Rect.MinMaxRect(r.xMin + 4f, r.yMin + 10f, r.xMax - 14f, r.yMin + 100f);
@@ -305,6 +378,7 @@ namespace NovemberForever.Town
         /// </summary>
         void SchoolYard(Rect r)
         {
+            _builtBy.Add("schoolyard");
             // The gap cut at the Furnace Street corner.
             ChainLinkRect(r, 2.4f, Rect.MinMaxRect(r.xMin + 1.2f, r.yMin - 0.5f, r.xMin + 2.6f, r.yMin + 0.5f));
             float y = _curb - 0.03f + 0.008f;
@@ -569,6 +643,7 @@ namespace NovemberForever.Town
             Prop("dumpster", new Vector3(r.xMax - 1.3f, _curb, r.yMax - 1.8f), 270f, null, true);
             Prop("trash_bags", new Vector3(r.xMax - 2.8f, _curb, r.yMax - 1.0f), 30f, null, true);
             Anchor(a.Id, new Vector3(r.xMin + 4f, _curb, r.center.y - 1f), Quaternion.Euler(0, 90f, 0));
+            _builtBy.Add("back_lot");
         }
 
         void CarPark(AreaSpec a, Rect r)
@@ -581,23 +656,52 @@ namespace NovemberForever.Town
             Anchor(a.Anchor ?? a.Id, new Vector3(r.center.x, _curb, r.yMax - 2f), Quaternion.identity);
         }
 
-        /// <summary>A steel footbridge out over the tracks. It goes nowhere, and it stays behind the fence.</summary>
+        /// <summary>
+        /// A steel footbridge out over the tracks, going nowhere, behind the fence (evaluations W and X: it read as a black
+        /// slab): a thin plate deck on two bottom chords, lattice sides of flat bar with a handrail, steel columns, and an
+        /// open stair of two stringers and treads with the sky between them.
+        /// </summary>
         void Footbridge(Way w, Vector2 n, float u)
         {
             float f = w.Front, y = 6f;
-            OBox(_sceneryMb, "metal", w.A, w.D, n, u - 1.2f, u + 1.2f, f + 3f, f + 66f, y, y + 0.25f);
+            System.Func<float, float, float, Vector3> P = (du, v, yy) => { var q = w.P(u + du, n, v); return new Vector3(q.x, yy, q.y); };
+            var mb = _sceneryMb;
+            float v0 = f + 3f, v1 = f + 66f;
+            OBox(mb, "metal", w.A, w.D, n, u - 1.2f, u + 1.2f, v0, v1, y, y + 0.08f);                  // the deck plate
             foreach (float du in new[] { -1.2f, 1.2f })
-                OBox(_sceneryMb, "metal_dark", w.A, w.D, n, u + du - 0.04f, u + du + 0.04f, f + 3f, f + 66f, y + 0.25f, y + 1.35f);
+            {
+                mb.Beam("metal_dark", P(du, v0, y), P(du, v1, y), 0.12f);                                      // bottom chord
+                mb.Beam("metal_dark", P(du, v0, y + 1.2f), P(du, v1, y + 1.2f), 0.05f);                        // handrail
+                bool up = true;
+                for (float v = v0; v < v1 - 0.01f; v += 1.4f)
+                {
+                    float vn = Mathf.Min(v1, v + 1.4f);
+                    mb.Beam("metal_dark", P(du, v, y), P(du, v, y + 1.2f), 0.025f);                            // posts
+                    mb.Beam("metal_dark", P(du, v, up ? y : y + 1.2f), P(du, vn, up ? y + 1.2f : y), 0.02f);   // the lattice
+                    up = !up;
+                }
+            }
             List<float[]> rails = null;
             foreach (var t in _l.Areas) if (t.Kind == "tracks" && t.Line != null) rails = t.Line;
             foreach (float v in new[] { f + 3.4f, f + 22f, f + 48f, f + 65.6f })
             {
                 var c = w.P(u, n, v);
                 if (DataStreets ? NearLine(c, rails, 3.6f) : (Hits(Grow(Span(w.P(u - 1.1f, n, v - 0.2f), w.P(u + 1.1f, n, v + 0.2f)), 2.5f)) & BTracks) != 0) continue;
-                OBox(_sceneryMb, "metal_dark", w.A, w.D, n, u - 1.1f, u + 1.1f, v - 0.2f, v + 0.2f, 0, y);
+                foreach (float du in new[] { -1.1f, 1.1f }) mb.Beam("metal_dark", P(du, v, 0), P(du, v, y), 0.14f);
+                mb.Beam("metal_dark", P(-1.1f, v, y - 0.4f), P(1.1f, v, y - 0.4f), 0.1f);
+            }
+            // The stair: two stringers from the ground to the deck, treads between, a handrail on each side.
+            float sx0 = 1.5f, sx1 = 1.5f + 12 * 0.6f;
+            foreach (float dv in new[] { 0.2f, 2.0f })
+            {
+                mb.Beam("metal_dark", P(sx1, v0 + dv, 0.05f), P(sx0, v0 + dv, y), 0.07f);
+                mb.Beam("metal_dark", P(sx1, v0 + dv, 1.05f), P(sx0, v0 + dv, y + 1.0f), 0.025f);
             }
             for (int i = 0; i < 12; i++)
-                OBox(_sceneryMb, "metal", w.A, w.D, n, u + 1.2f + i * 0.6f, u + 1.8f + i * 0.6f, f + 3f, f + 5.2f, 0, y - i * 0.5f);
+            {
+                float du = sx1 - i * 0.6f, yy = (i + 1) * y / 13f;
+                mb.Beam("metal", P(du, v0 + 0.2f, yy), P(du, v0 + 2.0f, yy), 0.06f);
+            }
         }
     }
 }

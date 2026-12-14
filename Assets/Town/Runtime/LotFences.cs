@@ -274,7 +274,7 @@ namespace NovemberForever.Town
         static void Hedge(MeshBuilder mb, System.Random r, Vector3 a, Vector3 dir, Vector3 side, float len, float h, float keep)
         {
             bool clipped = keep > 0.7f;
-            if (clipped) { ClippedHedge(mb, r, a, dir, side, len, h); return; }
+            // Even a clipped hedge is a run of lumps, never one folded sheet (evaluation X).
             float u = F(r, 0.15f, 0.35f);
             while (u < len - 0.15f)
             {
