@@ -636,6 +636,7 @@ namespace NovemberForever.Town
             {
                 mb.Prism("steel", new Vector3(x, 0, zc + 0.8f), 0.05f, 0.6f, 5);
                 mb.Prism("seat", new Vector3(x, 0.6f, zc + 0.8f), 0.19f, 0.08f, 8);
+                props.Add(new LocalProp("seat:stool", new Vector3(x, 0, zc + 0.8f), 180));
             }
 
             if (kitchen)
@@ -684,7 +685,19 @@ namespace NovemberForever.Town
             {
                 if (x < dx + 1.5f && x + 1.9f > dx - 1.5f) continue;
                 Booth(mb, x, zi1);
+                BoothSeats(props, x, zi1);
             }
+        }
+
+        /// <summary>The two benches of a booth as places to sit, facing each other across the table. People get in from the room side.</summary>
+        public static void BoothSeats(List<LocalProp> props, float x, float zFront, string kind = "booth") { BoothSeats(props, x, zFront, Matrix4x4.identity, kind); }
+
+        /// <summary>The same for a booth built under a turn, such as one set against a wall: place is the turn the booth was built with.</summary>
+        public static void BoothSeats(List<LocalProp> props, float x, float zFront, Matrix4x4 place, string kind = "booth")
+        {
+            float z = zFront - 0.9f, turn = place.rotation.eulerAngles.y;
+            props.Add(new LocalProp("seat:" + kind + "_right", place.MultiplyPoint3x4(new Vector3(x + 0.27f, 0, z)), 90 + turn));
+            props.Add(new LocalProp("seat:" + kind + "_left", place.MultiplyPoint3x4(new Vector3(x + 1.63f, 0, z)), 270 + turn));
         }
 
         static void Booth(MeshBuilder mb, float x, float zFront)

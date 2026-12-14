@@ -126,7 +126,7 @@ namespace NovemberForever.Game
             if (place == null) return false;
             if (place == HomeNow()) return true;
             if (Session.Story.ThingsAt(place).Count > 0 && place != Session.Housing.LostHome) return true;
-            if (HasLeavingRows(place)) return true;
+            if (HasCounter(place) || HasLeavingRows(place)) return true;
             var job = Session.Life.Job;
             return job != null && place == job.Place && (Session.Economy.OnShift || Session.Economy.CannotClockIn() == null);
         }
@@ -183,6 +183,8 @@ namespace NovemberForever.Game
                     list.Add(new ListItem { Label = "Clock in", Do = () => { string p = economy.ClockIn(); Toast(p ?? "You clock in. " + TimeUtil.FormatHm(from) + " to " + TimeUtil.FormatHm(to) + "."); SaveNow(); } });
             }
 
+            AddCounterRows(place);
+
             // Behind a changed lock, what is inside is out of reach.
             foreach (var thing in place == Session.Housing.LostHome ? new List<ThingDef>() : story.ThingsAt(place))
             {
@@ -199,6 +201,14 @@ namespace NovemberForever.Game
             }
 
             AddLeavingRows(list, place, def);
+
+            // Where E opens this menu it cannot also sit the player down, so a seat in reach is a row here. Not on the clock.
+            if (def.Visible && !AtWork())
+            {
+                if (Player.Seated) list.Add(new ListItem { Label = "Get up", Do = () => Player.StandUp() });
+                else if (NearSeat() != null) list.Add(new ListItem { Label = "Sit down", Do = () => { SitDown(); } });
+            }
+
             if (home) list.Add(new ListItem { Label = "Sleep until " + Session.Life.WakeTime, Do = () => StartCoroutine(SleepRoutine()) });
             if (home || def.Wait) list.Add(new ListItem { Label = "Wait here a while", Do = () => OpenWait(def) });
             list.Add(new ListItem { Label = "Never mind", Do = () => { } });
@@ -404,6 +414,7 @@ namespace NovemberForever.Game
                 Outlined(new Rect(W - 820, y, 796, 28), label + ", " + Money.Format(economy.Remaining(next.Id)) + ", " + when + " " + TimeUtil.FormatHm(GameClock.MinuteOf(nextAt)), small, new Color(1, 1, 1, 0.75f));
                 y += 26;
             }
+            DrawHands(W, ref y);
         }
 
         /// <summary>What E, Tab or G would do right now, beyond talking and waiting.</summary>
@@ -416,6 +427,7 @@ namespace NovemberForever.Game
                 if (place == HomeNow()) return "E   Home";
                 var job = Session.Life.Job;
                 if (job != null && place == job.Place) return Session.Economy.OnShift ? "E   The kitchen" : "E   Clock in";
+                if (HasCounter(place)) return "E   The counter";
                 // Somewhere a way out of town starts, or a lost home: name it, so it does not read as one more shop.
                 var def = Session.World.Place(place ?? "");
                 if (def != null && Session.Story.ThingsAt(place).Count == 0 && HasLeavingRows(place)) return "E   " + Capital(def.Name);

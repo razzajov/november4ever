@@ -45,6 +45,10 @@ namespace NovemberForever.Sim
         public Story Story;
         public Economy Economy;
         public Phone Phone;
+        /// <summary>Buying, carrying and handing things over. Never null once loaded.</summary>
+        public Things Things;
+        /// <summary>Why shop.json could not be used, or null.</summary>
+        public string ShopProblem;
         /// <summary>The shift worked by hand: orders and chores. Never null once loaded; does nothing when the job has no work written.</summary>
         public ShiftWork Shift;
         /// <summary>The ways out of town, and who has been asked to come.</summary>
@@ -65,6 +69,8 @@ namespace NovemberForever.Sim
         public StarkEvents Stark;
         /// <summary>The observer's feed: what the town does and how moods move, for watching. Reads only.</summary>
         public TownWatch Watch;
+        /// <summary>How written activities become sitting, lying, leaning and things in the hand. Never null once loaded.</summary>
+        public BodyActionSettings Doings = new BodyActionSettings();
         /// <summary>Counts every model call, for the debug view. Wraps whichever client is in use.</summary>
         public LlmMeter Meter;
         /// <summary>
@@ -72,6 +78,15 @@ namespace NovemberForever.Sim
         /// keeps it up to date; waiting and working set it themselves.
         /// </summary>
         public string PlayerPlace;
+        /// <summary>Why body_actions.json could not be read, or null.</summary>
+        public string BodyProblem;
+
+        /// <summary>What a local's body is doing right now, from where their day has them and what they are doing there.</summary>
+        public Doing DoingOf(string localId)
+        {
+            var where = Residents.WhereIs(localId);
+            return Things.Held(localId, Doings.For(where.Activity, where.Place, where.Body, where.Hands));
+        }
 
         /// <summary>The life name that means "no life: play the placeholder in player.json".</summary>
         public const string NoLife = "none";
@@ -131,6 +146,9 @@ namespace NovemberForever.Sim
             g.Story = new Story(g);
             g.Economy = new Economy(g);
             g.Phone = new Phone(g);
+            string shopProblem;
+            g.Things = new Things(g, ShopSettings.Load(dataDir, g.World, out shopProblem));
+            g.ShopProblem = shopProblem;
             g.Shift = new ShiftWork(g);
             if (g.Life != null && g.Life.Job != null && !string.IsNullOrEmpty(g.Life.Job.ShiftWork))
             {
@@ -151,6 +169,9 @@ namespace NovemberForever.Sim
             g.Town.Happened += e => g.Residents.NoteTown(e.Text);
             g.Watch = new TownWatch(g);
             g.Stark = new StarkEvents(g, StarkDef.Load(dataDir));
+            string bodyProblem;
+            g.Doings = BodyActionSettings.Load(dataDir, out bodyProblem);
+            g.BodyProblem = bodyProblem;
             if (g.Life != null) g.StartLife();
 
             if (llm == null)
@@ -163,6 +184,7 @@ namespace NovemberForever.Sim
             g.Conversation.Game = g;
             g.Conversation.OverhearCallsPerDay = g.Town.Settings.OverhearCallsPerDay;
             if (townProblem != null) g.Conversation.Templates.Problems.Add(townProblem);
+            if (shopProblem != null) g.Conversation.Templates.Problems.Add(shopProblem);
             g.Conversation.SetIntent = (id, kind, reason) => g.Residents.SetIntent(id, kind, reason, "overheard");
             g.SavePath = savePath;
             g.Tick();
@@ -273,6 +295,7 @@ namespace NovemberForever.Sim
                 Story.Collect(now, pending);
                 Economy.Collect(now, pending);
                 Phone.Collect(now, pending);
+                Things.Collect(now, pending);
                 if (pending.Count == 0) break;
                 pending.Sort((a, b) => a.Abs.CompareTo(b.Abs));
                 var run = pending.ToArray();
@@ -301,6 +324,7 @@ namespace NovemberForever.Sim
             if (afterNight >= 0) wake = afterNight;
             int day = Clock.MinuteOfDay < wake ? Clock.Day : Clock.Day + 1;
             if (Ending != null) return;
+            Things.PutDown();
             Employment.State.SleptAbs = Clock.AbsMinute;
             string bed = Housing.Bed();
             int collapses = Body.State.Collapses.Count;
@@ -432,6 +456,8 @@ namespace NovemberForever.Sim
             if (Self != null)
                 foreach (var p in Self.People)
                     if (p.Id == localId) sb.Append("- Their own note on you, written to them, so \"you\" in it means ").Append(Player.Name).Append(": ").Append(p.Note).Append("\n");
+            string carrying = Things.InHandsWords();
+            if (carrying.Length > 0) sb.Append("- Is holding ").Append(carrying).Append(".\n");
             sb.Append("- Has ").Append(Money.Format(Economy.Cents)).Append(".");
             foreach (var due in Life.Owed)
             {
@@ -491,6 +517,7 @@ namespace NovemberForever.Sim
             data.Economy = Economy.State;
             data.Phone = Phone.State;
             data.Town = Town.State;
+            data.Carry = Things.Carry;
             data.Stark = Stark.State;
             data.Leaving = Leaving.State;
             data.Housing = Housing.State;
@@ -509,6 +536,8 @@ namespace NovemberForever.Sim
             if ((data.Life ?? "") != (Life == null ? "" : Life.Id)) return false;   // A save from another life.
             Residents.ReadFrom(data);
             Town.Restore(data.Town);
+            Things.Carry = data.Carry ?? new CarryState();
+            if (Things.Carry.Pocket == null) Things.Carry.Pocket = new List<HeldItem>();
             Stark.Restore(data.Stark);
             Watch.Resync();
             if (Life != null)

@@ -11,6 +11,8 @@ namespace NovemberForever.Sim
         /// <summary>True when the local is here because of a plan with the player.</summary>
         public bool ForPlan;
         public List<string> Happening;
+        /// <summary>What the schedule block says outright about the body and the hands, when it does. See BodyActions.</summary>
+        public string Body, Hands;
     }
 
     public class PlanProposal
@@ -110,7 +112,7 @@ namespace NovemberForever.Sim
             if (block != null)
             {
                 if (moved && block.Place == def.Home) return new Whereabouts { Place = staying, Activity = StayingAt(staying, block.Activity, since) };
-                return new Whereabouts { Place = block.Place, Activity = block.Activity, Fixed = block.Fixed, Happening = block.Happening };
+                return new Whereabouts { Place = block.Place, Activity = block.Activity, Fixed = block.Fixed, Happening = block.Happening, Body = block.Body, Hands = block.Hands };
             }
             return moved ? new Whereabouts { Place = staying, Activity = StayingAt(staying, "", since) } : new Whereabouts { Place = def.Home, Activity = "at home" };
         }
@@ -474,6 +476,7 @@ namespace NovemberForever.Sim
                 if (s.Overheard == null) s.Overheard = new List<string>();
                 if (s.Around == null) s.Around = new List<string>();
                 if (s.Appointments == null) s.Appointments = new List<AppointmentDef>();
+                if (s.Offers == null) s.Offers = new List<Offer>();
                 if (s.Intent == null || !Tags.Has(Intents.Kinds, s.Intent.Kind)) s.Intent = new Intent();
                 States[s.Id] = s;
             }

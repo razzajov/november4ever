@@ -80,6 +80,7 @@
   "start_trust": 25,
   "start_mood": "neutral",
   "home": "bar",
+  "wont_take": ["beer"],
   "schedule": [
     {
       "from": "00:00",

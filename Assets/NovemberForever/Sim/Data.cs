@@ -148,6 +148,13 @@ namespace NovemberForever.Sim
         public List<string> CoolsTo = new List<string>();
         /// <summary>Lines in this local's voice, as examples of tone only.</summary>
         public List<string> SampleLines = new List<string>();
+        /// <summary>
+        /// What being handed a thing is worth to them in warmth, by item id from shop.json, where it
+        /// differs from what their written day already shows: tea 2 and coffee 0 for someone who only drinks tea.
+        /// </summary>
+        public Dictionary<string, int> Gifts;
+        /// <summary>Items they never take from anyone, by id: beer for someone who does not drink.</summary>
+        public List<string> WontTake;
         /// <summary>RGB 0..1, the grey-box capsule and portrait tint.</summary>
         public float[] Color = { 0.6f, 0.6f, 0.6f };
     }
@@ -179,6 +186,10 @@ namespace NovemberForever.Sim
         public bool Fixed;
         /// <summary>Small things going on around the local during this block. One is picked per conversation to give them something to talk about.</summary>
         public List<string> Happening = new List<string>();
+        /// <summary>What their body does here, said outright: "stand", "sit", "lie" or "lean". Left out, body_actions.json works it out from the activity.</summary>
+        public string Body;
+        /// <summary>What their hands do here, said outright: "smoke", "drink", "eat", "phone", "read", "carry" or "none". Left out, worked out the same way.</summary>
+        public string Hands;
     }
 
     // ---- State: changes during play and is saved. ----
@@ -225,6 +236,13 @@ namespace NovemberForever.Sim
         public List<string> Around = new List<string>();
         /// <summary>The day a friend's word last moved what they think of the player. 0 for never.</summary>
         public int TownWordDay;
+        /// <summary>Something the player handed them that they still have in their hand. Null for nothing.</summary>
+        public Holding Holding;
+        /// <summary>Things the player said they would bring them.</summary>
+        public List<Offer> Offers = new List<Offer>();
+        /// <summary>How many things the player has handed them today, so a run of coffees cannot buy them.</summary>
+        public int GiftDay;
+        public int GiftCount;
     }
 
     public class Fact
@@ -232,7 +250,7 @@ namespace NovemberForever.Sim
         public int Day;
         public int Minute;
         public string Text;
-        /// <summary>"direct", "gossip", "plan", "life" or "overheard".</summary>
+        /// <summary>"direct", "gossip", "plan", "life", "overheard" or "gift".</summary>
         public string Kind = "direct";
         public bool Pinned;
     }
@@ -265,6 +283,8 @@ namespace NovemberForever.Sim
         public List<LocalState> Locals = new List<LocalState>();
         /// <summary>The locals' lives with each other. Missing in a save from before that existed.</summary>
         public TownLifeState Town;
+        /// <summary>What the player is carrying. Missing in a save from before that existed.</summary>
+        public CarryState Carry;
         /// <summary>Stark events and what has followed from them. Missing in a save from before they existed.</summary>
         public StarkState Stark;
         /// <summary>Leaving, housing, the body and the ending. Missing in a save from before they existed.</summary>

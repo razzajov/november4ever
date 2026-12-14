@@ -242,7 +242,11 @@ namespace NovemberForever.Game
             }
             if (keys.tabKey.wasPressedThisFrame && !Typing) OpenPhone();
             if (keys.mKey.wasPressedThisFrame && !Typing) OpenMap();
-            if (keys.gKey.wasPressedThisFrame && !Typing && !Waiting && OwedToPartner() != null) OpenPay(OwedToPartner());
+            if (keys.gKey.wasPressedThisFrame && !Typing && !Waiting)
+            {
+                if (Carrying) OpenHands();
+                else if (OwedToPartner() != null) OpenPay(OwedToPartner());
+            }
             if (keys.qKey.wasPressedThisFrame && Partner != null && !Typing && !Waiting && CanAsk()) OpenAskList();
             if (keys.f5Key.wasPressedThisFrame) { SaveNow(); Toast("Saved."); }
         }
@@ -303,6 +307,9 @@ namespace NovemberForever.Game
             if (HasPlaceMenu()) { OpenPlaceMenu(); return; }
             if (NearHome()) { StartCoroutine(SleepRoutine()); return; }
             var spot = NearWaitSpot();
+            // On a seat already: E waits where that means something, and otherwise gets up. On foot: sit first.
+            if (Player.Seated) { if (spot != null) OpenWait(spot); else Player.StandUp(); return; }
+            if (SitDown()) return;
             if (spot != null) OpenWait(spot);
         }
 

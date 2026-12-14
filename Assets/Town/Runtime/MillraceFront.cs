@@ -367,14 +367,17 @@ namespace NovemberForever.Town
 
             // ---- Booths: one under the street window, three down the middle wall, facing the bar across the aisle ----
             BarBooth(mb, dx - 3.6f, r.Z1 - 0.04f);
+            BuildingBuilder.BoothSeats(r.Props, dx - 3.6f, r.Z1 - 0.04f, "bar_booth");
             var keep = mb.Matrix;
             float[] lean = { 0f, 1.2f, -0.8f };
             for (int i = 0; i < 3; i++)
             {
                 float zb = wz - 0.45f - i * 2.02f;
                 if (zb - 1.9f < z0 + 0.1f) break;
-                mb.Matrix = keep * Matrix4x4.TRS(new Vector3(wx - 0.03f, 0, zb), Quaternion.Euler(0, 90f + lean[i], 0), Vector3.one);
+                var turn = Matrix4x4.TRS(new Vector3(wx - 0.03f, 0, zb), Quaternion.Euler(0, 90f + lean[i], 0), Vector3.one);
+                mb.Matrix = keep * turn;
                 BarBooth(mb, 0, 0);
+                BuildingBuilder.BoothSeats(r.Props, 0, 0, turn, "bar_booth");
             }
             mb.Matrix = keep;
             r.Anchor(r.P.Id + "_booth", wx - 1.9f, wz - 1.2f, 90);
@@ -400,6 +403,7 @@ namespace NovemberForever.Town
             mb.Beam("metal_dark", new Vector3(tx, ceil - 0.75f, tz + 0.45f), new Vector3(tx, ceil, tz + 0.4f), 0.02f);
             r.Anchor(r.P.Id + "_pool", tx - 1.5f, tz, 90);
             BarBooth(mb, dx + 2.95f, r.Z1 - 0.04f);
+            BuildingBuilder.BoothSeats(r.Props, dx + 2.95f, r.Z1 - 0.04f, "bar_booth");
             BarTable(mb, sx - 0.85f, r.Z1 - 3.3f, -14f, 0.14f);
             // A drinks ledge down the middle wall with a couple of stools, a second game, and the empties by the back wall.
             r.Box("bar_top", px0 + 0.035f, 1.04f, z0 + 2.4f, px0 + 0.3f, 1.09f, wz - 0.5f);

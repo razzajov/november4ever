@@ -1,0 +1,25 @@
+{
+  "seats": false,
+  "rules": [
+    { "words": ["running down", "out for a run", "jogging"], "pace": "run" },
+
+    { "words": ["in the chair", "in mickey's chair", "chair by", "sleep in the chair"], "body": "sit" },
+    { "words": ["asleep", "in bed", "sleeping bags", "a nap", "dozing"], "not": ["half-asleep", "not asleep"], "body": "lie" },
+
+    { "words": ["working the counter", "behind the counter", "on the counter", "late counter", "tending bar", "working the fryer", "on the grill", "evening grill", "running lunch", "waiting tables", "on the till"], "body": "stand", "hands": "none" },
+    { "words": ["shelving", "sweeping", "unlocking", "unlocked", "locking up", "closing up", "getting ready to open", "cutting keys", "pool", "shooting", "walking", "a walk", "on patrol", "rounds", "running down", "photographing", "standing", "buying", "shopping", "dropping", "picking", "returning", "putting", "moving her washing", "cleaning", "raking", "fixing", "bringing in", "taking the bread"], "body": "stand" },
+
+    { "words": ["smoke break", "having a smoke", "leaning", "hanging around", "at the yard gate", "watching the street", "on the shop step", "waiting at the bus shelter", "waiting at the library shelter"], "body": "lean" },
+
+    { "words": ["sitting", "bench", "stool", "booth", "pew", "lamplight counter", "diner counter", "at the counter", "end of the bar", "end of the millrace bar", "library table", "back table", "library computer", "library computers", "microfilm reader", "reading room", "desk", "kitchen table", "dining table", "long table", "folding table", "day room", "by the window", "watching the game", "watching the basketball", "crossword", "word search", "in the cab", "in his truck", "in the truck", "in the car", "in her car", "parked", "front seat", "homework", "eating", "breakfast", "lunch", "dinner", "supper", "feet up", "cards", "cribbage", "reading", "waiting on a load", "one beer", "one drink", "ledger", "back step"], "body": "sit" },
+
+    { "words": ["smoke", "cigarette"], "hands": "smoke", "prop": "cigarette" },
+    { "words": ["on the phone", "phone call", "video call", "ringing anna"], "hands": "phone", "prop": "phone" },
+    { "words": ["lunch box", "canvas bag", "bin bags", "backpack", "clipboard", "salt bags", "groceries", "carrying"], "hands": "carry", "prop": "bag" },
+    { "words": ["beer", "soda", "ginger ale", "coke"], "hands": "drink", "prop": "bottle" },
+    { "words": ["whiskey", "one drink"], "hands": "drink", "prop": "glass" },
+    { "words": ["coffee", "tea", "thermos", "flask"], "not": ["coffee machine", "coffee pot", "making coffee", "with coffee", "kettle"], "hands": "drink", "prop": "mug" },
+    { "words": ["eating", "breakfast", "lunch", "dinner", "supper", "soup", "eggs", "sandwich", "toast", "fries"], "not": ["making dinner", "making his breakfast", "cooking"], "hands": "eat" },
+    { "words": ["reading", "the paper", "newspaper", "crossword", "word search", "paperback", "novel", "workbook", "book", "books", "notebook"], "hands": "read", "prop": "paper" }
+  ]
+}

@@ -81,6 +81,7 @@ namespace NovemberForever.Town
         public static long LastNavMeshMs;
         Transform _hubs, _facades, _props, _anchors, _blockers, _scenery, _lamps;
         Font _font;
+        TownSeats _seats;
 
         TownGenerator(TownLayout layout, Transform root, TownKit kit)
         {
@@ -123,6 +124,8 @@ namespace NovemberForever.Town
             _anchors = Container("TownAnchors", false);
             _lamps = Container("Streetlights", false);   // one empty marker per street light, for the night lighting
             var anchors = _anchors.gameObject.AddComponent<TownAnchors>();
+            _seats = _anchors.gameObject.AddComponent<TownSeats>();   // filled as props go down
+            if (!_measure) _seats.MakeCurrent();
 
             Ways();
             AreaZones();
@@ -1085,6 +1088,9 @@ namespace NovemberForever.Town
             if (_measure) return null;
             pos.y += TownTerrain.Height(pos);
             var rot = Quaternion.Euler(0, yaw, 0);
+            // Anything to sit or lie on is noted for the people of the town. A "seat:" kind is only that.
+            if (_seats != null) _seats.Note(kind, pos, rot);
+            if (TownSeats.OnlyASeat(kind)) { TownSeats.BlockBuiltIn(kind, _props, pos, rot); return null; }
             // Things on wheels and things that sit flat lie on the slope. Everything else stands plumb.
             if (kind == "car" || kind == "dumpster" || kind == "bench" || kind == "picnic_table")
             {
