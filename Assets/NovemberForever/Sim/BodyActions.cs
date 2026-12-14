@@ -58,6 +58,13 @@ namespace NovemberForever.Sim
         /// <summary>Read top to bottom. The first rule that says anything about the body decides the body; the same for the hands.</summary>
         public List<BodyRule> Rules = new List<BodyRule>();
 
+        /// <summary>
+        /// Whether people use the town's seats. While false everyone stands where they would have sat, and the
+        /// player is not offered a seat; what each body is doing is still worked out the same. Off in the data
+        /// until the seated poses have passed evaluation. The game can be started with -nf-seats to look at them.
+        /// </summary>
+        public bool Seats = true;
+
         public static BodyActionSettings Load(string dataDir, out string problem)
         {
             problem = null;

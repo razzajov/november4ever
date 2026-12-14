@@ -30,6 +30,8 @@ namespace NovemberForever.Game
         /// <summary>Walking pace from their mood: slower when low, brisker when irritated.</summary>
         public float MoodPace = 1f;
         const float GlanceRange = 7f, KeepAwayRange = 9f, KeepAwayStep = 4.5f, StopShort = 1.6f;
+        /// <summary>Walking with the player: how far short of the spot beside them a companion settles, in step with them.</summary>
+        const float KeepGap = 0.2f;
         Vector3 awaySpot, awayFrom;
         bool hasAwaySpot;
         public bool Visible { get; private set; } = true;
@@ -165,7 +167,11 @@ namespace NovemberForever.Game
                     // instead of trailing behind and rushing to catch up.
                     // While the player walks, catching up stays a brisk walk: past the run threshold the run clip would flicker on and off.
                     float catchUp = playerSpeed > BodyAnimation.RunBelow ? 5.6f : BodyAnimation.RunBelow - 0.2f;
-                    if (gap > 0.35f) MoveToward(beside, Mathf.Min(catchUp, playerSpeed + 0.4f + gap * 1.5f), dt);
+                    // One steady pace, not a dash and a stop: at KeepGap behind the spot they go exactly as fast as the
+                    // player, a little faster further back and slower closer in, so their legs match the ground they cover.
+                    float pace = playerSpeed + (gap - KeepGap) * 1.5f;
+                    if (playerSpeed < 0.3f && gap < 0.35f) pace = 0f;   // the player has stopped and they are beside them
+                    if (pace > 0.05f) MoveToward(beside, Mathf.Min(catchUp, pace), dt);
                     Face(game.Player.IsWalking ? player.forward : toPlayer, dt);
                 }
                 else if (MoveTag == "turn_away")

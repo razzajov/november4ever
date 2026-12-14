@@ -100,7 +100,7 @@ namespace NovemberForever.Game
             bool keepingAway = Stance == "avoid" && hasAwaySpot;
             if (!placeVisible || keepingAway) { DropSeat(); return target; }
 
-            bool wantsSeat = (doing.Body == BodyActions.Sit || doing.Body == BodyActions.Lie) && BodyAnimation.Can(animator, doing.Body);
+            bool wantsSeat = game.SeatsOpen && (doing.Body == BodyActions.Sit || doing.Body == BodyActions.Lie) && BodyAnimation.Can(animator, doing.Body);
             if (!wantsSeat) DropSeat();
             else
             {
