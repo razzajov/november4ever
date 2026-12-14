@@ -103,12 +103,20 @@ namespace NovemberForever.Game
             yield return new WaitForSecondsRealtime(2.5f);
         }
 
+        static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
+
         string Describe(LocalActor a)
         {
             var where = game.Session.Residents.WhereIs(a.Id);
             string text = a.Id + " at " + where.Place + " (" + where.Activity + "): wants " + a.DoingNow + "; is " + a.BodyNow
                 + (a.HandsNow != BodyActions.NoHands ? " + " + a.HandsNow + (a.PropNow.Length > 0 ? " (" + a.PropNow + ")" : "") : "");
             var seat = a.SeatNow;
+            if (seat == null && TownSeats.Current != null)
+            {
+                // Standing where a seat is (inside a booth bench, on a stool) would be wrong with the sitting switched off.
+                var near = TownSeats.Current.Seats.OrderBy(x => Flat(x.Position - a.transform.position)).FirstOrDefault();
+                if (near != null && Flat(near.Position - a.transform.position) < 0.35f) text += "; STANDING ON A SEAT SPOT (" + near.Kind + ")";
+            }
             if (seat != null)
             {
                 float top = seat.Position.y + seat.Height;
@@ -127,6 +135,7 @@ namespace NovemberForever.Game
             var g = game.Session;
             var seats = TownSeats.Current;
             if (seats == null) { Log("FAILED no seats in town"); yield break; }
+            Log("Seats open: " + game.SeatsOpen);
             Log("Seats: " + seats.Seats.Count + " in all. " + string.Join(", ", seats.Seats.GroupBy(s => s.Kind).OrderBy(k => k.Key).Select(k => k.Key + " " + k.Count()).ToArray()));
             if (g.BodyProblem != null) Log("Body problem: " + g.BodyProblem);
             // Every prop kind in the town, so kinds that should be seats and are not show up.
@@ -242,7 +251,7 @@ namespace NovemberForever.Game
             // The player sits on a bench and a bar stool, and gets up again, by day.
             yield return At(day + 2, 11 * 60);
             var player = game.Player;
-            foreach (var kind in new[] { "bench", "bar_stool", "seat:stool", "seat:booth_right" })
+            foreach (var kind in game.SeatsOpen ? new[] { "bench", "bar_stool", "seat:stool", "seat:booth_right" } : new string[0])
             {
                 var seat = seats.Seats.Where(s => s.Kind == kind && s.Free).OrderBy(s => (s.Position - player.transform.position).sqrMagnitude).FirstOrDefault();
                 if (seat == null) { Log("player: no free " + kind); continue; }
@@ -277,6 +286,7 @@ namespace NovemberForever.Game
                 yield return new WaitForSecondsRealtime(0.6f);
                 bool atWork = game.AtWork();
                 var step = game.NearStep();
+                Log("by a stool off shift: the E Sit down hint would show " + (game.NearSeat() != null));
                 game.Interact();
                 yield return new WaitForSecondsRealtime(0.8f);
                 Log("interact by a stool at " + TimeUtil.FormatHm(minute) + ": at work " + atWork + ", on shift " + g.Economy.OnShift + ", F step here " + (step != null ? step.Label : "none")
@@ -376,24 +386,40 @@ namespace NovemberForever.Game
             player.ScriptedMove = new Vector2(0, 1);
             // Walk, run (Shift), walk again: the run should start and stop cleanly, and the companion keep beside.
             string[] legs = { "walk", "run", "walk" };
+            // Sampled every frame: the companion's real ground speed is its flat displacement over the last half second.
+            var trail = new List<KeyValuePair<float, Vector3>>();
             foreach (var leg in legs)
             {
                 player.ScriptedBrisk = leg == "run";
                 Vector3 from = player.transform.position;
-                float t0 = Time.time;
-                for (int i = 0; i < 6; i++)
+                float t0 = Time.time, nextLog = t0 + 0.25f;
+                bool shot = false;
+                float minGround = 99f, maxOff = 0f, sumRatio = 0f; int nRatio = 0, flips = 0; bool lastRunning = withBody != null && withBody.GetBool("Running");
+                while (Time.time - t0 < 2.0f)
                 {
-                    yield return new WaitForSecondsRealtime(0.25f);
-                    string line = "  " + leg + " t+" + (Time.time - t0).ToString("0.00") + ": player Running " + body.GetBool("Running") + " speed " + body.GetFloat("Speed").ToString("0.0") + " x" + body.speed.ToString("0.00");
-                    if (with != null)
+                    yield return null;
+                    if (with == null) continue;
+                    trail.Add(new KeyValuePair<float, Vector3>(Time.time, with.transform.position));
+                    while (trail.Count > 0 && trail[0].Key < Time.time - 0.5f) trail.RemoveAt(0);
+                    if (withBody.GetBool("Running") != lastRunning) { flips++; lastRunning = !lastRunning; }
+                    if (Time.time < nextLog) continue;
+                    nextLog += 0.25f;
+                    Vector3 d = trail[trail.Count - 1].Value - trail[0].Value; d.y = 0;
+                    float span = trail[trail.Count - 1].Key - trail[0].Key;
+                    float ground = span > 0.3f ? d.magnitude / span : -1f;
+                    Vector3 beside = player.transform.position + player.transform.right * 0.95f;
+                    float off = Vector3.Distance(with.transform.position, beside), animSpeed = withBody.GetFloat("Speed");
+                    Log("  " + leg + " t+" + (Time.time - t0).ToString("0.00") + ": player Running " + body.GetBool("Running") + " speed " + body.GetFloat("Speed").ToString("0.0") + " x" + body.speed.ToString("0.00")
+                        + "; " + with.Id + " ground " + ground.ToString("0.00") + " m/s, animator Speed " + animSpeed.ToString("0.00") + " x" + withBody.speed.ToString("0.00") + ", Running " + withBody.GetBool("Running") + ", " + off.ToString("0.00") + " m off beside");
+                    if (Time.time - t0 > 0.75f && ground > 0f)   // after the change of pace has settled
                     {
-                        Vector3 beside = player.transform.position + player.transform.right * 0.95f;
-                        line += "; " + with.Id + " " + Vector3.Distance(with.transform.position, beside).ToString("0.00") + " m off beside, Running " + withBody.GetBool("Running") + " speed " + withBody.GetFloat("Speed").ToString("0.0");
+                        minGround = Mathf.Min(minGround, ground); maxOff = Mathf.Max(maxOff, off);
+                        sumRatio += animSpeed / ground; nRatio++;
                     }
-                    Log(line);
-                    if (i % 2 == 1) yield return Shot("player-" + leg + "-" + (i / 2 + 1));
+                    if (!shot && Time.time - t0 > 1f) { shot = true; yield return Shot("player-" + leg); }
                 }
-                Log("player " + leg + ": covered " + ((player.transform.position - from).magnitude / Mathf.Max(0.01f, Time.time - t0)).ToString("0.0") + " m/s");
+                Log("player " + leg + ": covered " + ((player.transform.position - from).magnitude / Mathf.Max(0.01f, Time.time - t0)).ToString("0.0") + " m/s"
+                    + (with != null ? "; " + with.Id + " after the first 0.75 s: slowest ground " + minGround.ToString("0.00") + " m/s, animator Speed / ground " + (nRatio > 0 ? (sumRatio / nRatio).ToString("0.00") : "-") + ", furthest off beside " + maxOff.ToString("0.00") + " m, Running flips " + flips : ""));
             }
             player.ScriptedBrisk = false;
             if (with != null) { with.InConversation = false; with.MoveTag = "stop"; }
