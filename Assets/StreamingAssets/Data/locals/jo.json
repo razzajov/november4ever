@@ -92,6 +92,7 @@
   "start_trust": 25,
   "start_mood": "warm",
   "home": "jo_home_door",
+  "keys": ["diner"],
   "schedule": [
     {
       "from": "00:00",

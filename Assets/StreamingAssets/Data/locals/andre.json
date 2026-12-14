@@ -100,6 +100,7 @@
   "start_trust": 26,
   "start_mood": "warm",
   "home": "greene_house_door",
+  "keys": ["diner"],
   "schedule": [
     {
       "from": "00:00",

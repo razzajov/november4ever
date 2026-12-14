@@ -50,7 +50,7 @@ namespace NovemberForever.Town
             _front = new FrontLook();
             if (_plainPass || carnegie || p.Plain) return;
             if (p.Style != "shop" && p.Style != "civic") return;
-            if (p.Id == "bar" || p.Id == "library" || !string.IsNullOrEmpty(p.Feature)) return;
+            if (p.Id == "bar" || p.Id == "library" || p.Interior == "garage" || !string.IsNullOrEmpty(p.Feature)) return;      // the garage is a plain block front (TownWild.GarageDress)
             // A named building's look follows its name alone, so moving or resizing it keeps its character. Filler goes by its size.
             int seed = !string.IsNullOrEmpty(p.Id) ? StableId(p.Id) * 7919 + 17
                 : Mathf.RoundToInt(p.Width * 173f) * 7907 + Mathf.RoundToInt(p.Depth * 89f) * 100003 + Mathf.RoundToInt(p.Height * 61f) * 37 + Mathf.RoundToInt(p.Doors[0] * 23f);
@@ -150,6 +150,9 @@ namespace NovemberForever.Town
         /// between piers rather than a wall with a door in it. The door stays exactly where the plan puts it.
         /// Returns false when the front is not dressed, and the plain door bay is built instead.
         /// </summary>
+        /// <summary>The side lights ShopDoorBay glazed beside the last Build's shop door (x0, x1, sill, head), building x: a room that lines its front wall leaves them clear.</summary>
+        internal static readonly List<Vector4> DoorLites = new List<Vector4>();
+
         static bool ShopDoorBay(MeshBuilder mb, BuildingPlan p, float x0, float x1, float groundH, float windowTop, float cx, Fill doorFill, string doorMat, bool mainDoor)
         {
             if (!_front.On || p.Style != "shop" || p.Interior == "garage" || !mainDoor) return false;
@@ -159,6 +162,11 @@ namespace NovemberForever.Town
             Fill lite = p.Enterable ? Fill.OpenWindow : Fill.Shop;
             string glass = p.Vacant ? "vacant" : "glass";
             float a = Mathf.Max(x0, d0 - 0.0f), b = Mathf.Min(x1, d1);
+            if (p.Enterable && !_plainPass)
+            {
+                if (d0 - x0 >= 0.9f) DoorLites.Add(new Vector4(x0 + 0.22f, a - 0.05f, 0.62f, windowTop));
+                if (x1 - d1 >= 0.9f) DoorLites.Add(new Vector4(b + 0.05f, x1 - 0.22f, 0.62f, windowTop));
+            }
             if (d0 - x0 >= 0.9f) { Bay(mb, wall, x0, a, 0, groundH, x0 + 0.22f, a - 0.05f, 0.62f, windowTop, lite, null, glass); mb.Box("bulkhead", new Vector3(x0 + 0.17f, 0, 0), new Vector3(a, 0.54f, 0.05f)); }
             else mb.Box(wall, new Vector3(x0, 0, -Wall), new Vector3(a, groundH, 0));
             if (x1 - d1 >= 0.9f) { Bay(mb, wall, b, x1, 0, groundH, b + 0.05f, x1 - 0.22f, 0.62f, windowTop, lite, null, glass); mb.Box("bulkhead", new Vector3(b, 0, 0), new Vector3(x1 - 0.17f, 0.54f, 0.05f)); }

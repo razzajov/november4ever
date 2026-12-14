@@ -139,6 +139,11 @@ namespace NovemberForever.Sim
         public int StartTrust = 35;
         public string StartMood = "neutral";
         public string Home;
+        /// <summary>
+        /// Places this local has keys to besides their home, by place id: where they work. Staff-only back doors
+        /// (the town plan's back_doors) let them through, and the locals' routes may use them.
+        /// </summary>
+        public List<string> Keys = new List<string>();
         public List<BlockDef> Schedule = new List<BlockDef>();
         public List<string> FallbackLines = new List<string>();
         public List<string> Wants = new List<string>();

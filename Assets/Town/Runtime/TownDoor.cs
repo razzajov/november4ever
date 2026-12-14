@@ -16,6 +16,16 @@ namespace NovemberForever.Town
         public string Mat;
         /// <summary>The way into a named place, the one that is locked when the place is shut. False for doors inside.</summary>
         public bool Entrance;
+        /// <summary>A back door, out to the yard: the town plan's back_doors.</summary>
+        public bool Back;
+        /// <summary>For a back door: "staff", "residents" or "anyone".</summary>
+        public string Who;
+        /// <summary>For a back door: held open while the place is open.</summary>
+        public bool Propped;
+        /// <summary>For a back door: how far out from the doorway the ground of the yard starts, past the step and its stairs.</summary>
+        public float Reach;
+        /// <summary>For a back door: how far below the doorway's floor that ground lies.</summary>
+        public float ReachDown;
     }
 
     /// <summary>
@@ -35,6 +45,29 @@ namespace NovemberForever.Town
         /// <summary>The place this door lets into, for locking it when the place is shut. Null for doors inside.</summary>
         public string Place;
         public bool Entrance;
+        /// <summary>A back door (the plan's back_doors), out to the yard and the alley. Place is set for it too.</summary>
+        public bool Back;
+        /// <summary>For a back door: "staff" or "residents" (only those with keys come in by it), or "anyone".</summary>
+        public string Who;
+        /// <summary>Held open (the Wash-O-Mat's back door on its brick) unless it is locked.</summary>
+        public bool Propped;
+
+        /// <summary>
+        /// The NavMesh area each keyed back door's doorway is marked with, by place: only locals with keys to that place
+        /// (they work or live there) plan routes through it. Filled as the town is built. See AreaMaskFor.
+        /// </summary>
+        public static readonly Dictionary<string, int> KeyAreas = new Dictionary<string, int>();
+        /// <summary>Goes up whenever KeyAreas changes, so a walker knows to work its mask out again.</summary>
+        public static int KeyAreasVersion;
+
+        /// <summary>A NavMesh area mask that leaves out every keyed back door except those of the places hasKeys says yes to.</summary>
+        public static int AreaMaskFor(System.Func<string, bool> hasKeys)
+        {
+            int mask = UnityEngine.AI.NavMesh.AllAreas;
+            foreach (var kv in KeyAreas)
+                if (hasKeys == null || !hasKeys(kv.Key)) mask &= ~(1 << kv.Value);
+            return mask;
+        }
         public float Width = 0.95f, Height = 2.1f;
         /// <summary>How far a leaf swings, in degrees.</summary>
         public float OpenAngle = 100f;
@@ -78,6 +111,9 @@ namespace NovemberForever.Town
             var door = go.AddComponent<TownDoor>();
             door.Place = place;
             door.Entrance = spec.Entrance;
+            door.Back = spec.Back;
+            door.Who = spec.Who;
+            door.Propped = spec.Propped;
             door.Width = spec.Width;
             door.Height = spec.Height;
             bool pair = spec.Width > 1.42f || spec.Mat == "door_civic";   // the civic picture is a pair of doors
@@ -104,7 +140,21 @@ namespace NovemberForever.Town
             float s = mirrored ? -1f : 1f, gap = 0.012f, t = 0.05f, h = spec.Height - 0.015f;
             float x0 = mirrored ? -width + gap : gap, x1 = mirrored ? -gap : width - gap;
 
-            if (prefab != null)
+            if (spec.Mat == "gate")
+            {
+                // A waist-high counter gate: a top rail, a bottom rail and turned spindles between, open to see through.
+                var mb = new MeshBuilder();
+                float lo = Mathf.Min(x0, x1), hi = Mathf.Max(x0, x1);
+                mb.Box("wood", new Vector3(lo, h - 0.07f, -0.035f), new Vector3(hi, h, 0.035f));
+                mb.Box("wood", new Vector3(lo, 0.1f, -0.025f), new Vector3(hi, 0.18f, 0.025f));
+                mb.Box("wood", new Vector3(lo, 0.1f, -0.03f), new Vector3(lo + 0.06f, h, 0.03f));
+                mb.Box("wood", new Vector3(hi - 0.06f, 0.1f, -0.03f), new Vector3(hi, h, 0.03f));
+                for (float x = lo + 0.16f; x < hi - 0.1f; x += 0.11f)
+                    mb.Box("wood", new Vector3(x - 0.014f, 0.18f, -0.014f), new Vector3(x + 0.014f, h - 0.07f, 0.014f));
+                var leaf = mb.ToObject("Gate", hinge, palette, false);
+                leaf.transform.localPosition = Vector3.zero;
+            }
+            else if (prefab != null)
             {
                 var made = Instantiate(prefab, hinge);
                 made.transform.localPosition = new Vector3(mirrored ? x1 : x0, 0, 0);
@@ -163,6 +213,12 @@ namespace NovemberForever.Town
                 best = d2; who = u;
             }
 
+            if (who == null && Propped && !Locked)
+            {
+                // On its brick: stands open out into the yard, and nobody needs to come through to keep it so.
+                lastNear = Time.time;
+                if (target == 0f) target = BothWays ? -OpenAngle * 0.9f : OpenAngle * 0.9f;
+            }
             if (who != null)
             {
                 lastNear = Time.time;

@@ -86,6 +86,12 @@
     "chip_in_fact": "{me} put {amount} toward their keep while staying with me. They did not have to be asked.",
     "rough": "You sleep at {place}. It is not sleep.",
     "seen_rough_fact": "{me} was asleep at {place} at {time} on day {day}, in yesterday's clothes. They have nowhere to go.",
-    "room_taken": "You take {room}. {amount} down, and {rent} every {days} days."
+    "room_taken": "You take {room}. {amount} down, and {rent} every {days} days.",
+    "door_notice": "Taped to the door at eye height: {amount} owed. The locks change on {weekday}, day {day}, at {time}.",
+    "door_locked": "The key goes in and does not turn. The lock is new, brass, too bright for the door.",
+    "goal_notice": "Find {amount} for the rent, or the locks change",
+    "goal_out": "Find somewhere to sleep tonight",
+    "status_host": "Sleeping on {name}'s floor. Night {nights}; the welcome is good for about {max}.",
+    "status_out": "No key to anywhere."
   }
 }

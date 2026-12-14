@@ -123,6 +123,11 @@ namespace NovemberForever.Town
         public List<LotItemSpec> Items = new List<LotItemSpec>();
         /// <summary>The front yard levelled behind a wall at the sidewalk, or null where the yard just follows the ground.</summary>
         public LotTerraceSpec Terrace;
+        /// <summary>
+        /// The way from a named place's back door across its yard to the alley, as points from the door outwards
+        /// (Tools/Town/build_lots.py, from the plan's back_doors), or null. The generator lays a walkable path along it.
+        /// </summary>
+        public List<float[]> BackRoute;
     }
 
     /// <summary>
@@ -220,6 +225,8 @@ namespace NovemberForever.Town
         public float Height = 1.5f;
         public float Upkeep = 0.5f;
         public string Lot;
+        /// <summary>For a gate: held open, because a back door's way to the alley runs through it.</summary>
+        public bool Open;
     }
 
     public class LotTreeSpec

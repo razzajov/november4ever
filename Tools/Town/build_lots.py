@@ -313,6 +313,8 @@ def open_door_ways(out):
     """Cut every fence that crosses a way out of a door. A low front fence or hedge just stops either side of the
     walk; anything taller gets a gate in the gap, the way somebody would have put one in."""
     ways = door_ways(out)
+    backs = [LineString(o["back_route"]).buffer(0.9) for o in out["lots"] if len(o.get("back_route") or []) > 1]
+    ways += backs
     if not ways:
         return
     tree = STRtree(ways)
@@ -336,8 +338,11 @@ def open_door_ways(out):
             for g in ([gap] if gap.geom_type == "LineString" else list(getattr(gap, "geoms", []))):
                 if g.geom_type == "LineString" and 0.7 <= g.length <= 2.2:
                     (ga, gb) = g.coords[0], g.coords[-1]
-                    kept.append({"kind": "gate", "of": f["kind"], "a": [r2(ga[0]), r2(ga[1])], "b": [r2(gb[0]), r2(gb[1])],
-                                 "height": r2(min(f["height"], 1.5)), "upkeep": f.get("upkeep", 0.5), "lot": f["lot"]})
+                    e = {"kind": "gate", "of": f["kind"], "a": [r2(ga[0]), r2(ga[1])], "b": [r2(gb[0]), r2(gb[1])],
+                         "height": r2(min(f["height"], 1.5)), "upkeep": f.get("upkeep", 0.5), "lot": f["lot"]}
+                    if any(w.intersects(g) for w in backs):
+                        e["open"] = True                 # on a back door's way to the alley: kept open
+                    kept.append(e)
     out["fences"] = kept
 
 
@@ -706,6 +711,53 @@ def ready_blocks(plan):
     return ready
 
 
+def back_route(bd):
+    """The way out of a back door to the alley, from the door on: the plan's points with the part inside the building cut off."""
+    from shapely.ops import substring
+    line = LineString(bd["points"])
+    d0 = line.project(Point(bd["door"]))
+    return substring(line, d0, line.length) if line.length - d0 > 0.5 else None
+
+
+def keep_route_clear(o, lp, route, rng):
+    """Nothing stands on the way from a back door to the alley: what the plan put there is pushed aside, or left out."""
+    lane = route.buffer(0.95)
+    inner = lp.buffer(-0.3)
+    kept = []
+    for e in o["items"]:
+        w, d = max(e["w"], 0.3), max(e["d"], 0.3)
+        def shape(x, z):
+            r = box(-w / 2, -d / 2, w / 2, d / 2)
+            return unary_union([shapely.affinity.translate(shapely.affinity.rotate(r, s * e["yaw"]), x, z) for s in (1, -1)])
+        here = shape(e["x"], e["z"])
+        if not here.intersects(lane):
+            kept.append(e)
+            continue
+        c = Point(e["x"], e["z"])
+        q = route.interpolate(route.project(c))
+        tx, tz = c.x - q.x, c.y - q.y
+        n = math.hypot(tx, tz)
+        if n < 1e-3:
+            seg = route.interpolate(min(route.project(c) + 0.5, route.length))
+            tx, tz = -(seg.y - q.y), seg.x - q.x
+            n = math.hypot(tx, tz) or 1.0
+        tx, tz = tx / n, tz / n
+        moved = None
+        for step in range(1, 25):
+            for sgn in (1, -1):
+                x, z = e["x"] + sgn * tx * step * 0.25, e["z"] + sgn * tz * step * 0.25
+                g = shape(x, z)
+                if not g.intersects(lane) and inner.contains(g):
+                    moved = (x, z)
+                    break
+            if moved:
+                break
+        if moved:
+            e["x"], e["z"] = r2(moved[0]), r2(moved[1])
+            kept.append(e)
+    o["items"] = kept
+
+
 def build(plan, block_ids):
     plan = fit_to_layout(plan)
     lots = [l for l in plan["lots"] if l.get("block") in block_ids]
@@ -732,6 +784,7 @@ def build(plan, block_ids):
     fenced = []                                      # lines already given a fence, so a shared lot line gets one fence and one owner
     fence_jobs = []
     last_wall = [None]
+    backs = {b["place"]: b for b in plan.get("back_doors", []) if b.get("door")}
     for l in lots:
         lp = Polygon(l["outline"])
         rng = rng_for("lot", l["id"])
@@ -1037,8 +1090,19 @@ def build(plan, block_ids):
                         o["ground"].append({"kind": "front_walk", "mat": "concrete", "layer": 4, "tris": t})
 
         gate_at = wear(o, l, lp, main, items, alleys_u, plan_trees, rng)
+        # A back door in the plan: its way to the alley kept clear, and a wide gate where it meets the back fence.
+        bd = backs.get(main.get("place")) if main else None
+        route = back_route(bd) if bd else None
+        if route is not None:
+            keep_route_clear(o, lp, route, rng)
+            o["back_route"] = [[r2(x), r2(z)] for x, z in route.coords]
+            crossing = route.intersection(lp.exterior)
+            parts = [crossing] if not hasattr(crossing, "geoms") else list(crossing.geoms)
+            pts = [Point(c) for g in parts if not g.is_empty for c in g.coords]
+            if pts:
+                gate_at = max(pts, key=lambda g: route.project(g))      # where the way leaves the lot
         out["lots"].append(o)
-        fence_jobs.append((l, lp, main, front_line, gate_at))
+        fence_jobs.append((l, lp, main, front_line, gate_at if route is None else ("wide", gate_at)))
 
     # ---- Fences: one per lot line, owned by the neighbour with the stronger fence ----
     fence_jobs.sort(key=lambda j: FENCE_RANK.index(j[0].get("fence")) if j[0].get("fence") in FENCE_RANK else 99)
@@ -1077,13 +1141,20 @@ def build(plan, block_ids):
             elif on_alley:
                 cut = [g.buffer(0.4) for g in garages if g.distance(seg) < 1.6]
                 gate = seg.interpolate(rng.uniform(0.25, 0.75), normalized=True)
-                if gate_at is not None and seg.distance(gate_at) < 0.6:
-                    gate = seg.interpolate(min(max(seg.project(gate_at), 0.8), seg.length - 0.8))     # where the path from the back door comes out
-                if not cut:
-                    out["fences"].append({"kind": "gate", "of": kind, "a": [r2(gate.x - (b[0] - a[0]) / seg.length * 0.5), r2(gate.y - (b[1] - a[1]) / seg.length * 0.5)],
-                                          "b": [r2(gate.x + (b[0] - a[0]) / seg.length * 0.5), r2(gate.y + (b[1] - a[1]) / seg.length * 0.5)],
-                                          "height": r2(min(height, 1.5)), "upkeep": l.get("upkeep", 0.5), "lot": l["id"]})
-                    cut = [gate.buffer(0.55)]
+                # A back door's way out comes through a service gate wide enough to walk a cart through, kept open.
+                wide = isinstance(gate_at, tuple)
+                at = gate_at[1] if wide else gate_at
+                half = 0.95 if wide else 0.5
+                if at is not None and seg.distance(at) < 0.6:
+                    gate = seg.interpolate(min(max(seg.project(at), half + 0.3), seg.length - half - 0.3))     # where the path from the back door comes out
+                if not cut or wide:
+                    e = {"kind": "gate", "of": kind, "a": [r2(gate.x - (b[0] - a[0]) / seg.length * half), r2(gate.y - (b[1] - a[1]) / seg.length * half)],
+                         "b": [r2(gate.x + (b[0] - a[0]) / seg.length * half), r2(gate.y + (b[1] - a[1]) / seg.length * half)],
+                         "height": r2(min(height, 1.5)), "upkeep": l.get("upkeep", 0.5), "lot": l["id"]}
+                    if wide and seg.distance(at) < 0.6:
+                        e["open"] = True
+                    out["fences"].append(e)
+                    cut = cut + [gate.buffer(half + 0.05)]
                 d = seg.difference(unary_union(cut))
                 pieces = [d] if d.geom_type == "LineString" else list(getattr(d, "geoms", []))
             else:

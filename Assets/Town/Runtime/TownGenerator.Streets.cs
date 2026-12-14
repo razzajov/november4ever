@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.AI.Navigation;
 
 namespace NovemberForever.Town
 {
@@ -89,6 +90,7 @@ namespace NovemberForever.Town
             if (_measure || st == null) return;
             var walk = new Dictionary<long, MeshBuilder>();
             var rest = new Dictionary<long, MeshBuilder>();
+            var banks = new Dictionary<long, MeshBuilder>();
             foreach (var g in st.Ground)
             {
                 if (g.Tris == null) continue;
@@ -113,7 +115,7 @@ namespace NovemberForever.Town
                 // A kerb is stepped over, so it goes in with the walkable street ground; built with the lots' ground it would be
                 // marked not walkable and the navmesh would split along every kerb, road from sidewalk. Walls too high to step
                 // stay with the lots.
-                var mb = Chunk(w.Y1 - w.Y0 < 0.3f ? walk : rest, a);
+                var mb = Chunk(w.Y1 - w.Y0 < 0.3f ? walk : banks, a);
                 mb.Ground = true;
                 // Seen from both sides: a kerb from the road, a bank from below.
                 mb.QuadFacing(w.Mat, a + Vector3.up * w.Y0, b + Vector3.up * w.Y0, b + Vector3.up * w.Y1, a + Vector3.up * w.Y1, side);
@@ -133,8 +135,16 @@ namespace NovemberForever.Town
             int k = 0;
             foreach (var mb in walk.Values) mb.ToObject("Street_" + (k++), ground, _pal, true);
             var lotsParent = ground.parent != null ? ground.parent.Find("Lots") : null;
+            // The land nobody walks on (yards, verges, banks) is left out of the NavMesh rather than baked as not walkable.
+            // Baked, it won wherever it lay within a few centimetres of something walkable: the ground floor of a house
+            // stood on the land, a back step, a path across a yard. Left out, nothing is walkable there unless something
+            // walkable is built on it, which is what it meant; the steeper banks still go in with the lots, not walkable.
+            _land = Container("Land", false);
+            _land.gameObject.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
             k = 0;
-            foreach (var mb in rest.Values) mb.ToObject("Land_" + (k++), lotsParent != null ? lotsParent : ground, _pal, true);
+            foreach (var mb in rest.Values) mb.ToObject("Land_" + (k++), _land, _pal, true);
+            k = 0;
+            foreach (var mb in banks.Values) mb.ToObject("Bank_" + (k++), lotsParent != null ? lotsParent : ground, _pal, true);
 
             // Street things; poles of one chain are strung together in order.
             var lastPole = new Dictionary<string, Vector3>();

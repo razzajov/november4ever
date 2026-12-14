@@ -97,6 +97,9 @@ namespace NovemberForever.Game
                 foreach (var problem in Session.Conversation.Templates.Problems) text.Append("---- prompt files ----\n").Append(problem).Append("\n");
                 text.Append("---- model use ----\n").Append(Session.Meter.Summary()).Append("\n")
                     .Append("Bystander reactions today: ").Append(Session.Conversation.OverhearCallsToday).Append(" of ").Append(Session.Conversation.OverhearCallsPerDay).Append(". Locals among themselves never call the model.\n");
+                if (Session.Fillers != null && Session.Fillers.Count > 0)
+                    text.Append("---- the rest of the town ----\n").Append(Session.Fillers.Count).Append(" people, ").Append(Session.Fillers.Out(Session.Clock.AbsMinute))
+                        .Append(" out and about, ").Append(FillerBodies.Count).Append(" of at most ").Append(Session.Fillers.Settings.MaxBodies).Append(" near enough to have a body. No model calls.\n");
                 var townLog = Session.Town.State.Log;
                 text.Append("---- the town lately (").Append(Session.Town.State.Encounters).Append(" meetings so far, no model) ----\n");
                 for (int i = Mathf.Max(0, townLog.Count - 10); i < townLog.Count; i++)

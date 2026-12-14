@@ -72,6 +72,7 @@
   "start_mood": "neutral",
   "home": "flats_elena_door",
   "gifts": { "tea": 2, "coffee": 0 },
+  "keys": ["library"],
   "schedule": [
     {
       "from": "00:00",

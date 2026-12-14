@@ -148,6 +148,72 @@ namespace NovemberForever.Town
             _cover.ToObject("LotCover", lots, _pal, false);
         }
 
+        /// <summary>How wide a back path is laid. The NavMesh keeps an agent's radius (0.5 m) off each edge, so 2.4 m
+        /// leaves a way 1.4 m wide.</summary>
+        const float BackPathWidth = 2.4f;
+
+        /// <summary>
+        /// The yards are kept off the NavMesh: nobody cuts across them. A back door is the exception, so from each one a
+        /// path of old concrete runs across the yard along the lot's back route, through its open gate, to the alley.
+        /// It starts a metre out from the wall, where the back step is, and is laid a few centimetres over the land itself
+        /// (found by casting down onto it), in pieces no longer than a metre, so it neither floats nor sinks.
+        /// </summary>
+        void BackPaths(Transform ground)
+        {
+            var d = _l.Lots;
+            if (d == null || _measure) return;
+            Physics.SyncTransforms();
+            var mb = new MeshBuilder();
+            float half = BackPathWidth * 0.5f;
+            System.Func<Vector2, Vector3> at = q =>
+            {
+                var world = _root.TransformPoint(new Vector3(q.x, 0f, q.y));
+                float best = float.NegativeInfinity;
+                foreach (var h in Physics.RaycastAll(world + Vector3.up * 60f, Vector3.down, 140f, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    var parent = h.collider.transform.parent;
+                    if (parent != _land && parent != ground) continue;
+                    if (h.collider.name == "BackPaths") continue;
+                    best = Mathf.Max(best, h.point.y);
+                }
+                float y = float.IsNegativeInfinity(best) ? _curb + 0.06f + TownTerrain.Height(q.x, q.y) : _root.InverseTransformPoint(new Vector3(world.x, best, world.z)).y + 0.04f;
+                return new Vector3(q.x, y, q.y);
+            };
+            foreach (var lot in d.Lots)
+            {
+                var r = lot.BackRoute;
+                if (r == null || r.Count < 2) continue;
+                var pts = new List<Vector2>();
+                foreach (var q in r) if (q != null && q.Length >= 2) pts.Add(new Vector2(q[0], q[1]));
+                // Leave the first metre to the step.
+                float skip = 1.0f;
+                while (pts.Count >= 2 && skip > 0f)
+                {
+                    float len = Vector2.Distance(pts[0], pts[1]);
+                    if (len > skip) { pts[0] = Vector2.MoveTowards(pts[0], pts[1], skip); skip = 0f; }
+                    else { skip -= len; pts.RemoveAt(0); }
+                }
+                for (int i = 0; i + 1 < pts.Count; i++)
+                {
+                    Vector2 a = pts[i], b = pts[i + 1];
+                    float len = Vector2.Distance(a, b);
+                    if (len < 0.05f) continue;
+                    var dir = (b - a) / len;
+                    var side = new Vector2(-dir.y, dir.x) * half;
+                    int n = Mathf.Max(1, Mathf.CeilToInt(len / 1.0f));
+                    for (int k = 0; k < n; k++)
+                    {
+                        Vector2 p0 = Vector2.Lerp(a, b, (float)k / n), p1 = Vector2.Lerp(a, b, (float)(k + 1) / n);
+                        mb.QuadFacing("concrete_old", at(p0 - side), at(p1 - side), at(p1 + side), at(p0 + side), Vector3.up);
+                    }
+                    // A square where the path turns, so the corner is not cut.
+                    if (i + 2 < pts.Count)
+                        mb.QuadFacing("concrete_old", at(b + new Vector2(-half, -half)), at(b + new Vector2(half, -half)), at(b + new Vector2(half, half)), at(b + new Vector2(-half, half)), Vector3.up);
+                }
+            }
+            if (!mb.IsEmpty) mb.ToObject("BackPaths", ground, _pal, true);
+        }
+
         void LotCover(string mat, float[] t, int layer)
         {
             if (t == null) return;
@@ -677,8 +743,12 @@ namespace NovemberForever.Town
             { "crates", "crates" }, { "hydrant", "hydrant" }, { "mailbox", "mailbox" },
         };
 
+        static readonly HashSet<string> Movable = new HashSet<string> { "bins", "dumpster", "trash_bags", "oil_drums", "tyres", "tyre_stack", "pallets", "crates", "burn_barrel", "plastic_chairs" };
+
         void LotItem(LotSpec lot, LotItemSpec it)
         {
+            // Bins and the like are never left standing in front of a back door or on its path to the alley.
+            if (Movable.Contains(it.Kind) && OnBackRoute(new Vector2(it.X, it.Z), 1.7f)) return;
             var pos = new Vector3(it.X, _curb - 0.03f, it.Z);
             string prop;
             if (LotProps.TryGetValue(it.Kind, out prop))

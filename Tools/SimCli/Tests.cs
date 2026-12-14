@@ -94,9 +94,12 @@ namespace NovemberForever.SimCli
             await Intentions();
             await TownLifeChecks();
             TownWatchChecks();
+            FillerChecks();
             Survival();
             OtherJobs();
             await StarkChecks();
+            OnboardingChecks();
+            await GoalChecks();
             BodyActionChecks();
             await ThingChecks();
             Console.WriteLine(passed + " checks passed, " + failed + " failed.");

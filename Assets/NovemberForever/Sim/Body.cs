@@ -92,6 +92,8 @@ namespace NovemberForever.Sim
         public string ToldFact = "{me} collapsed on day {day} and was taken to {hospital}.";
         public Dictionary<string, string> Died = new Dictionary<string, string>();
         public string Ate = "{food}.";
+        /// <summary>The goal line once hunger is felt.</summary>
+        public string GoalEat = "Eat something";
     }
 
     public class BodyDef
