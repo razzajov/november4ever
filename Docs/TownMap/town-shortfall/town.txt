@@ -1,36 +1,36 @@
-Town shots: built in 22277 ms, NavMesh 6438 ms, blocks 30
-Triangles: whole town 12522281 (all meshes, all LODs); LOD0 only 12014633
-  core_nw           212039  (3024 per 100 m2)
-  core_ne           205011  (3044 per 100 m2)
-  core_n2w          163578  (2490 per 100 m2)
-  core_n2e          208233  (2994 per 100 m2)
-  pilot             289405  (2906 per 100 m2)
-  library_block     268091  (2813 per 100 m2)
-  flats_w1          276470  (3017 per 100 m2)
-  flats_e1          252489  (2879 per 100 m2)
+Town shots: built in 26353 ms, NavMesh 7551 ms, blocks 30
+Triangles: whole town 12886283 (all meshes, all LODs); LOD0 only 12382548
+  core_nw           212948  (3037 per 100 m2)
+  core_ne           207477  (3081 per 100 m2)
+  core_n2w          159930  (2435 per 100 m2)
+  core_n2e          202078  (2906 per 100 m2)
+  pilot             290959  (2922 per 100 m2)
+  library_block     271355  (2847 per 100 m2)
+  flats_w1          249263  (2720 per 100 m2)
+  flats_e1          233480  (2662 per 100 m2)
   flats_w2          149886  (1801 per 100 m2)
-  flats_e2          227498  (2856 per 100 m2)
-  east_1            426818  (2887 per 100 m2)
-  east_2            673192  (4856 per 100 m2)
-  east_3            856749  (6416 per 100 m2)
-  orchard_low       180719  (2392 per 100 m2)
-  orchard_hill      888089  (2999 per 100 m2)
-  laurel_top         64805  (701 per 100 m2)
-  depot_north       795442  (1703 per 100 m2)
-  rail_1            250327  (2155 per 100 m2)
-  rail_2            459432  (3005 per 100 m2)
-  rail_3            282629  (2141 per 100 m2)
-  park_block        296850  (1264 per 100 m2)
-  loose_depot       633297  (1113 per 100 m2)
-  loose_edge        279444  (2543 per 100 m2)
+  flats_e2          220113  (2763 per 100 m2)
+  east_1            440830  (2982 per 100 m2)
+  east_2            695984  (5020 per 100 m2)
+  east_3            730034  (5467 per 100 m2)
+  orchard_low       210237  (2782 per 100 m2)
+  orchard_hill     1011157  (3414 per 100 m2)
+  laurel_top         65096  (704 per 100 m2)
+  depot_north       818103  (1751 per 100 m2)
+  rail_1            250675  (2158 per 100 m2)
+  rail_2            471312  (3083 per 100 m2)
+  rail_3            308031  (2333 per 100 m2)
+  park_block        509231  (2169 per 100 m2)
+  loose_depot       644297  (1132 per 100 m2)
+  loose_edge        283476  (2580 per 100 m2)
   loose_furnace          0  (0 per 100 m2)
-  loose_hill_lane      5555  (234 per 100 m2)
+  loose_hill_lane      5821  (245 per 100 m2)
   loose_lowell          81  (110 per 100 m2)
-  loose_mill_west     41514  (340 per 100 m2)
+  loose_mill_west     41489  (339 per 100 m2)
   loose_orchard       3715  (1561 per 100 m2)
-  loose_ridge       719664  (2294 per 100 m2)
+  loose_ridge       746884  (2381 per 100 m2)
   loose_tower_lane         0  (0 per 100 m2)
-  outside blocks   2903611  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
+  outside blocks   2948606  (streets, sidewalks, rail, river, hills; and the first block wins where rects overlap)
 Game hour: 16:30 on a weekday in November (the locals' schedules in Data/locals)
 People at 16:30: 16 locals out of doors, 26 indoors or out of town; extras from the households are listed at the end
   alicia   walk  at park (parked by the park in the county car while the kids come out of school)
@@ -49,7 +49,7 @@ People at 16:30: 16 locals out of doors, 26 indoors or out of town; extras from 
   vic      stand at darrow_house_door (at home on the Ridge while Brooke is on the rent round, not going out)
   walt     stand at flats_elena_door (at home with the scanner, the cards and the window over Pell Street)
   wes      stand at laundromat_door (at the Wash-O-Mat with his one other set of clothes, sitting on the bench by the dryers for the heat)
-Vehicles set down on their four wheels (SettleVehicles): 457, of them 440 raised out of the ground they had sunk into, 8 left out where the data had them parked across a bank steeper than 20 degrees
+Vehicles set down on their four wheels (SettleVehicles): 456, of them 439 raised out of the ground they had sunk into, 8 left out where the data had them parked across a bank steeper than 20 degrees
 Town extent x -396.36..275.81, z -344.68..341; middle (-60.3, -1.8)
 town_air_from_south_west: from (-485.4, 46.0, -427.0) at (-60.3, 13.9, -1.8)
 town_air_from_south_east: from (364.8, 33.8, -427.0) at (-60.3, 13.9, -1.8)
@@ -83,8 +83,8 @@ town_east_3: on street pell, slid +3 m along the street clear of a parked car, l
 town_east_3: from (105.5, 3.6, -284.3) at (108.0, 2.4, -314.3)  clearance, streetlight stands 4.1 m off in the middle of the frame: moved 3.0 m to the side and 3.0 m back
 town_orchard_low: on street mill_east
 town_orchard_low: from (146.0, 12.6, 5.3) at (176.0, 11.4, 7.8)
-town_orchard_hill: on street alder
-town_orchard_hill: from (108.8, 18.7, 80.0) at (111.3, 23.3, 110.0)
+town_orchard_hill: on street alder, stepped back 6 m
+town_orchard_hill: from (108.8, 18.0, 74.0) at (111.3, 23.3, 110.0)
 town_laurel_top: on street ridge
 town_laurel_top: from (137.4, 45.5, 277.5) at (166.9, 43.9, 271.4)
 town_depot_north: on street garrow, stepped back 6 m
@@ -188,33 +188,51 @@ outer_garrow_north_spire: from (-105.6, 7.0, -148.5) at (-103.6, 67.6, 301.5)  c
 alley_kessler_closed_end: Kessler Alley looking east at its fenced end
 alley_kessler_closed_end: from (72.0, 15.3, 37.5) at (97.0, 14.4, 38.4)
 outer_river_weir: Harlan's dam from the mill bank below it: the drop, the white water, the stones, the riprap, the bank path and the seat
-outer_river_weir: from (-391.0, 4.0, 52.0) at (-418.0, -0.8, 79.0)
+outer_river_weir: from (-400.0, 4.0, 50.0) at (-420.0, -0.6, 80.0)
 outer_far_bank: up the river from the mill's bank to the wooded far bank and the bypass
 outer_far_bank: from (-391.0, 6.5, 4.0) at (-468.0, 15.6, 40.0)
 outer_tanner_hill: past the waterworks to Tanner Hill's woods, from the allotments' gate (the old frame stood in a tree)
 outer_tanner_hill: from (30.0, 2.4, -340.0) at (-6.0, 45.5, -520.0)
 outer_ridge_from_core: Court Street from Mill Street up to the ridge, stepped back 3 m
 outer_ridge_from_core: from (3.5, 14.5, 9.0) at (2.0, 93.8, 320.0)
-outer_mill_gate: the mill gate: guard hut, barrier and light mast
+outer_mill_gate: the mill gate, chained since 1999: brick piers, the company board, the dark gatehouse, the stack behind
 outer_mill_gate: from (-301.0, 1.7, -3.0) at (-322.0, 2.0, -4.0)
-outer_mill_forecourt: the mill forecourt: time clock, the shift's cars, the forklift, the mast
+outer_mill_forecourt: the mill yard south of the gate, shut since 1999: faded bay lines, saplings, the siding's boxcar
 outer_mill_forecourt: from (-306.0, 1.7, -50.0) at (-318.0, 1.0, -118.0)
 town_water_tower_alder: Alder Road north from Mill Street: the water tower closing it
 town_water_tower_alder: from (104.5, 13.8, 6.0) at (106.0, 86.6, 338.0)
-town_war_memorial_court: Court Street north from Tanner Street: the war memorial and the park gate closing it
-town_war_memorial_court: from (3.0, 7.3, -112.0) at (2.0, 40.6, 184.0)
+town_war_memorial_court: Court Street from Linden, 90 m out: the war memorial at the park gate closing it
+town_war_memorial_court: from (3.0, 29.1, 150.0) at (2.0, 33.6, 188.0)
 outer_overlook_view: from the overlook bench on the burned Voss lot, down over the town to the stack
 outer_overlook_view: from (206.0, 42.1, 258.0) at (100.0, 2.7, 120.0)
-outer_church_steps_view: from the top of the church steps over the park and the memorial, down Court to the waterworks
-outer_church_steps_view: from (1.0, 44.3, 273.0) at (2.0, 27.4, 120.0)
+outer_church_steps_view: from the top of the church steps, down over the park to the war memorial and Court Street
+outer_church_steps_view: from (1.0, 46.4, 277.0) at (2.0, 25.8, 186.0)
 outer_under_bypass: under the bypass by Sexton's Lane: the piers, the waste ground
 outer_under_bypass: from (-204.0, 1.7, 180.0) at (-170.0, 11.4, 198.0)
 outer_footbridge: the footbridge over the tracks at the end of Tanner Street
 outer_footbridge: from (-210.0, 1.7, -114.0) at (-242.0, 4.0, -122.0)
-outer_mill_fence_hole: the hole in the mill fence everybody knows, by the footbridge, stepped back 3 m
-outer_mill_fence_hole: from (-280.6, 1.7, -104.2) at (-292.0, 1.0, -113.0)
+outer_mill_fence_hole: the hole in the mill fence everybody knows, by the footbridge
+outer_mill_fence_hole: from (-283.0, 1.7, -106.0) at (-292.0, 1.0, -113.0)
 town_tyler_back_lot: Tyler's back lot off Lamplight Alley
 town_tyler_back_lot: from (-82.5, 14.9, 39.2) at (-90.5, 13.7, 27.7)  clearance, something within 4.5 m covers 30% of the middle of the frame: moved 3.0 m to the side
+outer_kraus_hay_barn: Mill Street east to Kraus's hay barn, its Mail Pouch sign facing town
+outer_kraus_hay_barn: from (214.2, 8.7, 5.0) at (266.2, 9.2, 1.0)  clearance, the lens is inside car: moved -3.0 m to the side
+outer_kraus_farm: the Kraus farm: the brick farmhouse, the bank barn, the farmyard
+outer_kraus_farm: from (298.0, 9.9, 40.0) at (338.0, 14.8, 70.0)
+outer_under_bypass_couch: under the bypass: the couch facing the tracks, the fire ring, the sprayed pier
+outer_under_bypass_couch: from (-186.0, 3.4, 186.0) at (-197.0, 0.7, 189.0)
+outer_overlook_cellar: the overlook: the Voss cellar hole and its steps, the terraces, the Rotary bench at the lip
+outer_overlook_cellar: from (196.0, 38.3, 244.0) at (194.0, 38.9, 258.0)
+town_voss_shed_garrow: Garrow Street at the Voss yard: the lumber shed's back wall with VOSS on it, the hole at Spring Street
+town_voss_shed_garrow: from (-102.5, 17.9, 76.0) at (-111.0, 22.0, 102.0)
+outer_wood_yard: the wood yard: the gantry crane on its rails, the pulpwood rows, the bark heap
+outer_wood_yard: from (-300.0, 1.7, 96.0) at (-360.0, 4.0, 128.0)
+outer_ball_field: the old ball field on the flood plain: the bent backstop, the infield gone to plantain
+outer_ball_field: from (-352.0, 1.7, -244.0) at (-382.0, 1.0, -276.0)
+outer_park_bank: the park bank from the bandstand: rock, sumac and the church steps up to Ridge
+outer_park_bank: from (2.0, 42.6, 236.0) at (1.0, 48.9, 276.0)
+town_tyler_back_lot_inside: inside Tyler's back lot: the dead Corolla, the bins, the wash line
+town_tyler_back_lot_inside: from (-80.5, 14.6, 33.0) at (-91.0, 13.4, 26.0)
 town_rexall_gap: the Rexall gap across Mill Street from the library bench: the painted side wall and its ghost stair
 town_rexall_gap: from (60.0, 13.7, -3.2) at (80.0, 17.9, 21.0)
 town_schoolyard_court: the schoolyard's ball court, staff cars and portable from the Furnace Street corner
@@ -237,29 +255,28 @@ close_backhoe: backhoe at (-179.9, 3.46, 177.0)
 close_backhoe: from (-173.4, 6.7, 174.4) at (-179.9, 4.2, 177.0)
 close_tow_truck: tow_truck at (-287.2, 0.12, -256.5)
 close_tow_truck: from (-285.3, 1.3, -249.8) at (-287.2, 0.8, -256.5)
-close_box_truck: box_truck at (-134.0, 16.43, 119.3)
-close_box_truck: from (-143.2, 14.8, 120.6) at (-134.0, 17.1, 119.3)
+close_box_truck: box_truck at (-312.0, 0.12, 36.0)
+close_box_truck: from (-302.7, 1.3, 36.7) at (-312.0, 0.8, 36.0)
 close_school_bus: school_bus at (-252.1, 0.17, 181.1)
 close_school_bus: from (-244.2, 1.3, 174.7) at (-253.2, 0.9, 177.2)
 close_camper: camper at (233.3, 6.94, 14.9)
 close_camper: from (236.0, 7.7, 5.9) at (233.3, 7.6, 14.9)
 close_utility_trailer: utility_trailer at (-233.1, 0.16, 22.3)
 close_utility_trailer: from (-226.6, 1.3, 20.0) at (-233.1, 0.9, 22.3)
-close_loss_fire: lot_117, 
-close_loss_fire: from (38.3, 31.3, 167.2) at (35.3, 29.2, 158.2)  clearance, the lens is inside car: NO CLEAR PLACE within 4 m
+close_loss_fire: lot_224, 
+close_loss_fire: from (-106.6, 2.6, -260.4) at (-109.6, 1.3, -269.4)  clearance, tree stands 6.9 m off in the middle of the frame: moved -4.0 m to the side
 close_loss_cellar: lot_384, 
-close_loss_cellar: from (113.3, 3.1, -248.0) at (111.2, 1.8, -257.2)
-close_loss_flood: lot_395, 
-close_loss_flood: from (240.9, -3.7, -318.9) at (243.6, -4.6, -309.8)  clearance, tree stands 2.7 m off in the middle of the frame: NO CLEAR PLACE within 4 m
-close_loss_walk: lot_321, 
-close_loss_walk: from (-2.1, 12.8, -19.6) at (-11.2, 12.0, -16.9)
-close_loss_teardown: lot_165, BOROUGH OF|HARLAN MILLS|DEMOLISHED 2003
-close_loss_teardown: from (4.8, 11.0, -47.4) at (13.9, 9.8, -50.1)
-close_loss_foreclosure: lot_188, FOR SALE|DARROW REALTY|2005
-close_loss_foreclosure: from (98.8, 7.1, -138.7) at (89.7, 6.1, -135.8)
+close_loss_cellar: from (123.4, 2.8, -248.2) at (114.2, 2.1, -245.8)  clearance, the lens is inside tree: NO CLEAR PLACE within 4 m
+close_loss_flood: no lot
+close_loss_walk: lot_374, 
+close_loss_walk: from (132.7, 12.6, -12.8) at (123.7, 12.0, -9.8)
+close_loss_teardown: lot_165, 
+close_loss_teardown: from (14.7, 11.2, -43.8) at (11.7, 9.6, -52.8)  clearance, the lens is inside Place_tran_house: NO CLEAR PLACE within 4 m
+close_loss_foreclosure: lot_210, 
+close_loss_foreclosure: from (68.2, 2.4, -325.0) at (59.2, 1.5, -322.0)
 close_loss_never: lot_389, 
 close_loss_never: from (174.5, 0.6, -235.7) at (172.2, -0.6, -244.9)
-Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 3.46 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
+Editor render, Mill Street looking west from (-10, 1.7, 1), 1376x768: 4.26 ms a frame over 60 frames (Camera.Render in batch mode, not play mode; CPU-side submit plus whatever the GPU finished)
   extra    walk  at lot_283 (yard foreman, fishes; in the house since 1963), in andre's body
   extra    walk  at lot_315 (Tara and Josh Plesko, renting; both drive forty mi), in arnie's body
   extra    walk  at lot_440 (shopkeeper's house, kept up; ran the Rexall's lunc), in brandon's body
