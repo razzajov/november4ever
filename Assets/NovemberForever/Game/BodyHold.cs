@@ -28,8 +28,8 @@ namespace NovemberForever.Game
         readonly Vector3 shadowRest;
         bool held;
 
-        GameObject prop;
-        string propName = "";
+        GameObject prop, leftProp;
+        string propName = "", leftName = "";
 
         public BodyHold(Animator animator)
         {
@@ -83,28 +83,60 @@ namespace NovemberForever.Game
         }
 
         /// <summary>
-        /// Show this in the hand, or nothing for null or empty. Things are small plain shapes in the
-        /// 2008 way: a cigarette, a mug, a bottle, a glass, a phone, a folded paper, a bag.
+        /// Show this in the right hand, or nothing for null or empty. Things are small plain shapes in the
+        /// 2008 way: a cigarette, a mug, a to-go cup, a bottle, a glass, a phone, a folded paper, a bag, a sandwich.
         /// </summary>
         public void Hold(string name, bool visible)
         {
             name = HasHands && visible ? name ?? "" : "";
             if (name == propName) return;
             if (prop != null) Object.Destroy(prop);
-            prop = null;
             propName = name;
-            if (name.Length == 0) return;
+            prop = Make(name);
+            if (prop == null) propName = "";
+        }
+
+        public bool HasLeftHand { get { return rig != null && rig.LeftHand != null && rig.LeftForeArm != null; } }
+
+        /// <summary>
+        /// The same for the left hand, so a carried cup and a cigarette or a phone can be held at once. The left hand
+        /// has no clips of its own: whatever is in it rides on the arm as the idle and the walk swing it.
+        /// </summary>
+        public void HoldLeft(string name, bool visible)
+        {
+            name = HasLeftHand && visible ? name ?? "" : "";
+            if (name == leftName) return;
+            if (leftProp != null) Object.Destroy(leftProp);
+            leftName = name;
+            leftProp = Make(name);
+            if (leftProp == null) leftName = "";
+        }
+
+        GameObject Make(string name)
+        {
             switch (name)
             {
-                case "cigarette": prop = Shape(PrimitiveType.Cylinder, new Vector3(0.012f, 0.04f, 0.012f), new Color(0.92f, 0.9f, 0.85f)); break;
-                case "mug": prop = Shape(PrimitiveType.Cylinder, new Vector3(0.08f, 0.045f, 0.08f), new Color(0.85f, 0.83f, 0.78f)); break;
-                case "bottle": prop = Shape(PrimitiveType.Cylinder, new Vector3(0.06f, 0.1f, 0.06f), new Color(0.3f, 0.18f, 0.08f)); break;
-                case "glass": prop = Shape(PrimitiveType.Cylinder, new Vector3(0.065f, 0.045f, 0.065f), new Color(0.72f, 0.55f, 0.3f)); break;
-                case "phone": prop = Shape(PrimitiveType.Cube, new Vector3(0.05f, 0.1f, 0.016f), new Color(0.12f, 0.12f, 0.13f)); break;
-                case "paper": prop = Shape(PrimitiveType.Cube, new Vector3(0.36f, 0.28f, 0.006f), new Color(0.78f, 0.77f, 0.72f)); break;
-                case "bag": prop = Shape(PrimitiveType.Cube, new Vector3(0.3f, 0.26f, 0.12f), new Color(0.42f, 0.38f, 0.3f)); break;
-                default: propName = ""; break;
+                case "cigarette": return Shape(PrimitiveType.Cylinder, new Vector3(0.012f, 0.04f, 0.012f), new Color(0.92f, 0.9f, 0.85f));
+                case "mug": return Shape(PrimitiveType.Cylinder, new Vector3(0.08f, 0.045f, 0.08f), new Color(0.85f, 0.83f, 0.78f));
+                case "cup": return ToGoCup();
+                case "bottle": return Shape(PrimitiveType.Cylinder, new Vector3(0.06f, 0.1f, 0.06f), new Color(0.3f, 0.18f, 0.08f));
+                case "glass": return Shape(PrimitiveType.Cylinder, new Vector3(0.065f, 0.045f, 0.065f), new Color(0.72f, 0.55f, 0.3f));
+                case "phone": return Shape(PrimitiveType.Cube, new Vector3(0.05f, 0.1f, 0.016f), new Color(0.12f, 0.12f, 0.13f));
+                case "paper": return Shape(PrimitiveType.Cube, new Vector3(0.36f, 0.28f, 0.006f), new Color(0.78f, 0.77f, 0.72f));
+                case "bag": return Shape(PrimitiveType.Cube, new Vector3(0.3f, 0.26f, 0.12f), new Color(0.42f, 0.38f, 0.3f));
+                case "sandwich": return Shape(PrimitiveType.Cube, new Vector3(0.12f, 0.04f, 0.1f), new Color(0.86f, 0.8f, 0.66f));
+                default: return null;
             }
+        }
+
+        /// <summary>A paper coffee cup to take away: off-white, taller than a mug, a brown plastic lid.</summary>
+        GameObject ToGoCup()
+        {
+            var cup = Shape(PrimitiveType.Cylinder, new Vector3(0.075f, 0.06f, 0.075f), new Color(0.9f, 0.88f, 0.82f));
+            var lid = Shape(PrimitiveType.Cylinder, new Vector3(1.08f, 0.08f, 1.08f), new Color(0.32f, 0.24f, 0.18f));
+            lid.transform.SetParent(cup.transform, false);
+            lid.transform.localPosition = new Vector3(0f, 1.02f, 0f);
+            return cup;
         }
 
         GameObject Shape(PrimitiveType type, Vector3 scale, Color color)
@@ -117,43 +149,54 @@ namespace NovemberForever.Game
             return o;
         }
 
-        /// <summary>After the pose is applied: the thing in the hand follows the hand. Rigs do not agree on bone axes, so it is placed from where the bones are, not how they are turned.</summary>
+        /// <summary>After the pose is applied: the things in the hands follow the hands. Rigs do not agree on bone axes, so things are placed from where the bones are, not how they are turned.</summary>
         public void Late()
         {
-            if (prop == null || !HasHands) return;
-            Vector3 hand = rig.RightHand.position;
-            Vector3 along = (hand - rig.RightForeArm.position).normalized;
-            Vector3 palm = hand + along * 0.08f;
+            if (prop != null && HasHands) Place(prop, propName, rig.RightHand, rig.RightForeArm, true);
+            if (leftProp != null && HasLeftHand) Place(leftProp, leftName, rig.LeftHand, rig.LeftForeArm, false);
+        }
+
+        void Place(GameObject thing, string name, Transform hand, Transform forearm, bool right)
+        {
+            Vector3 along = (hand.position - forearm.position).normalized;
+            Vector3 palm = hand.position + along * 0.08f;
             Vector3 facing = model.forward;
-            switch (propName)
+            switch (name)
             {
                 case "cigarette":
-                    prop.transform.position = palm + along * 0.05f;
-                    prop.transform.rotation = Quaternion.FromToRotation(Vector3.up, along);
+                    thing.transform.position = palm + along * 0.05f;
+                    thing.transform.rotation = Quaternion.FromToRotation(Vector3.up, along);
                     break;
                 case "phone":
-                    prop.transform.position = palm + Vector3.up * 0.03f;
-                    prop.transform.rotation = Quaternion.LookRotation(facing, Vector3.up);
+                    thing.transform.position = palm + Vector3.up * 0.03f;
+                    thing.transform.rotation = Quaternion.LookRotation(facing, Vector3.up);
                     break;
                 case "paper":
-                    Vector3 left = rig.LeftHand != null && rig.LeftForeArm != null ? rig.LeftHand.position + (rig.LeftHand.position - rig.LeftForeArm.position).normalized * 0.08f : palm;
-                    prop.transform.position = (palm + left) * 0.5f + Vector3.up * 0.06f;
-                    prop.transform.rotation = Quaternion.LookRotation(facing, Vector3.up) * Quaternion.Euler(35f, 0f, 0f);
+                    Vector3 other = palm;
+                    Transform otherHand = right ? rig.LeftHand : rig.RightHand, otherArm = right ? rig.LeftForeArm : rig.RightForeArm;
+                    if (otherHand != null && otherArm != null) other = otherHand.position + (otherHand.position - otherArm.position).normalized * 0.08f;
+                    thing.transform.position = (palm + other) * 0.5f + Vector3.up * 0.06f;
+                    thing.transform.rotation = Quaternion.LookRotation(facing, Vector3.up) * Quaternion.Euler(35f, 0f, 0f);
                     break;
                 case "bag":
-                    prop.transform.position = hand + Vector3.down * 0.2f;
-                    prop.transform.rotation = Quaternion.LookRotation(facing, Vector3.up) * Quaternion.Euler(0f, 90f, 0f);
+                    thing.transform.position = hand.position + Vector3.down * 0.2f;
+                    thing.transform.rotation = Quaternion.LookRotation(facing, Vector3.up) * Quaternion.Euler(0f, 90f, 0f);
+                    break;
+                case "sandwich":
+                    thing.transform.position = palm + Vector3.up * 0.01f;
+                    thing.transform.rotation = Quaternion.LookRotation(facing, Vector3.up);
                     break;
                 default:   // a cup, a bottle, a glass: upright in the fist
-                    prop.transform.position = palm + Vector3.up * 0.02f;
-                    prop.transform.rotation = Quaternion.identity;
+                    thing.transform.position = palm + Vector3.up * 0.02f;
+                    thing.transform.rotation = Quaternion.identity;
                     break;
             }
         }
 
         public void SetVisible(bool visible)
         {
-            if (prop != null) prop.GetComponent<Renderer>().enabled = visible;
+            if (prop != null) foreach (var r in prop.GetComponentsInChildren<Renderer>()) r.enabled = visible;
+            if (leftProp != null) foreach (var r in leftProp.GetComponentsInChildren<Renderer>()) r.enabled = visible;
         }
     }
 }
