@@ -100,7 +100,7 @@ namespace NovemberForever.Game
             bool keepingAway = Stance == "avoid" && hasAwaySpot;
             if (!placeVisible || keepingAway) { DropSeat(); return target; }
 
-            bool wantsSeat = (doing.Body == BodyActions.Sit || doing.Body == BodyActions.Lie) && BodyAnimation.Can(animator, doing.Body);
+            bool wantsSeat = game.SeatsOpen && (doing.Body == BodyActions.Sit || doing.Body == BodyActions.Lie) && BodyAnimation.Can(animator, doing.Body);
             if (!wantsSeat) DropSeat();
             else
             {
@@ -165,6 +165,17 @@ namespace NovemberForever.Game
                     if (NavMesh.SamplePosition(p, out hit, 0.2f, NavMesh.AllAreas) && Mathf.Abs(hit.position.y - at.y) < 0.25f) { floor = new Vector3(hit.position.x, at.y, hit.position.z); return true; }
                 }
             return false;
+        }
+
+        /// <summary>Straight at a point a short way off, on the ground, at this speed: for keeping beside the player.</summary>
+        void StepToward(Vector3 target, float speed, float dt)
+        {
+            Vector3 d = Flat(target - transform.position);
+            float dist = d.magnitude;
+            if (dist < 1e-4f) return;
+            Vector3 pos = transform.position + d / dist * Mathf.Min(dist, speed * dt);
+            pos.y = Mathf.MoveTowards(pos.y, target.y, Mathf.Max(1f, speed) * dt);
+            transform.position = pos;
         }
 
         void DropSeat()

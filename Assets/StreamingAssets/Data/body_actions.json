@@ -1,4 +1,5 @@
 {
+  "seats": false,
   "rules": [
     { "words": ["running down", "out for a run", "jogging"], "pace": "run" },
 

@@ -12,6 +12,7 @@ namespace NovemberForever.SimCli
             var g = Town(new ScriptedLlm(), 11);
             var body = g.Doings;
             Check(g.BodyProblem == null && body.Rules.Count > 5, "body_actions.json loads: " + (g.BodyProblem ?? body.Rules.Count + " rules"));
+            Check(new BodyActionSettings().Seats, "with nothing said, the town's seats are in use");
 
             Check(body.For("coffee at the Lamplight counter, same stool as always", "diner").ToString() == "sit + drink (mug)", "a coffee at the counter is sitting with a mug");
             Check(body.For("working the fryer through lunch", "diner").ToString() == "stand", "working through lunch is not eating lunch");

@@ -9,11 +9,26 @@ namespace NovemberForever.Game
         /// <summary>How near a seat has to be to sit on it.</summary>
         const float SitRange = 1.5f;
 
+        /// <summary>
+        /// Whether anyone sits at all: body_actions.json's "seats", or the game started with -nf-seats or
+        /// -nf-actions to look at the sitting while it is switched off in the data.
+        /// </summary>
+        public bool SeatsOpen
+        {
+            get
+            {
+                if (Session == null) return false;
+                if (!seatsOpen.HasValue) seatsOpen = Arg("-nf-seats") || Arg("-nf-actions") || (Session.Doings != null && Session.Doings.Seats);
+                return seatsOpen.Value;
+            }
+        }
+        bool? seatsOpen;
+
         /// <summary>A free seat within reach of the player, or null. Beds are not for sitting.</summary>
         public TownSeats.Seat NearSeat()
         {
             var seats = TownSeats.Current;
-            if (seats == null || Player == null || Player.Seated) return null;
+            if (seats == null || Player == null || Player.Seated || !SeatsOpen) return null;
             // Reach is measured to where the sitter would be and to where they would step on from, whichever is nearer.
             TownSeats.Seat best = null;
             float bestGap = SitRange;
