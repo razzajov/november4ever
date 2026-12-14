@@ -198,6 +198,13 @@ namespace NovemberForever.Game
                 }
             }
 
+            // Where E opens this menu it cannot also sit the player down, so a seat in reach is a row here. Not on the clock.
+            if (def.Visible && !AtWork())
+            {
+                if (Player.Seated) list.Add(new ListItem { Label = "Get up", Do = () => Player.StandUp() });
+                else if (NearSeat() != null) list.Add(new ListItem { Label = "Sit down", Do = () => { SitDown(); } });
+            }
+
             if (home) list.Add(new ListItem { Label = "Sleep until " + Session.Life.WakeTime, Do = () => StartCoroutine(SleepRoutine()) });
             if (home || def.Wait) list.Add(new ListItem { Label = "Wait here a while", Do = () => OpenWait(def) });
             list.Add(new ListItem { Label = "Never mind", Do = () => { } });

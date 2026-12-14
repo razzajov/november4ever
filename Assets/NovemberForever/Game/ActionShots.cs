@@ -133,6 +133,42 @@ namespace NovemberForever.Game
             Log("Prop kinds: " + string.Join(", ", seats.PropKinds.Select(k => k.Key + " " + k.Value).ToArray()));
 
             int day = g.Clock.Day + 1;
+
+            // First, before any day is skipped (skipped shifts cost the job): Tyler at work. Find the first shift he can
+            // clock in for, stand by a diner stool, and see what E and F do on the clock.
+            for (int d = g.Clock.Day; d <= g.Clock.Day + 2; d++)
+            {
+                yield return At(d, 7 * 60 + 55);
+                var stool = seats.Seats.Where(x => x.Kind == "seat:stool" && x.Free).OrderBy(x => x.Position.x).FirstOrDefault();
+                if (stool == null) break;
+                Vector3 to = stool.Position - stool.Approach;
+                game.Player.Teleport(stool.Approach + Vector3.up * 0.2f, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+                yield return new WaitForSecondsRealtime(0.6f);
+                string cannot = g.Economy.CannotClockIn();
+                if (cannot != null) { Log("on shift test, day " + d + ": cannot clock in: " + cannot); continue; }
+                Log("on shift test, day " + d + ": clock in -> " + (g.Economy.ClockIn() ?? "on the clock"));
+                yield return new WaitForSecondsRealtime(0.5f);
+                var step = game.NearStep();
+                game.Interact();
+                yield return new WaitForSecondsRealtime(0.8f);
+                Log("interact by a stool on shift: at work " + game.AtWork() + ", on shift " + g.Economy.OnShift + ", F step here " + (step != null ? step.Label : "none")
+                    + " -> menu open " + game.ListOpen + (game.ListOpen ? " [" + string.Join(" | ", game.ListLabels().ToArray()) + "]" : "") + ", seated " + game.Player.Seated);
+                yield return Shot("interact-stool-on-shift");
+                if (game.ListOpen) game.CloseList();
+                if (game.Player.Seated) { game.Player.ScriptedMove = new Vector2(0, -1); yield return null; yield return null; game.Player.ScriptedMove = null; }
+                // F where the fryer is: the work steps are still there with a seat in reach.
+                {
+                    Vector3 fryer = game.AnchorPosition("diner_kitchen");
+                    game.Player.Teleport(fryer + Vector3.up * 0.2f, 180f);
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    var s2 = game.NearStep();
+                    Log("at the fryer on shift: F step " + (s2 != null ? s2.Label + (s2.NotYet != null ? " (not yet: " + s2.NotYet + ")" : "") : "none") + "; a seat in E's reach " + (game.NearSeat() != null));
+                    yield return Shot("on-shift-fryer");
+                }
+                Log("clock out -> " + (g.Economy.ClockOut() ?? "off the clock"));
+                break;
+            }
+
             string[] times = { "05:30", "07:30", "09:30", "12:30", "16:00", "19:30", "21:30", "02:00" };
             var shotOf = new HashSet<string>();
             int last = -1;
@@ -230,6 +266,80 @@ namespace NovemberForever.Game
                 yield return Shot("player-stood-" + kind.Replace("seat:", ""));
             }
 
+            // E by a diner stool, off shift and on shift: does E sit, or open the work menu (main's Interact puts the menu first at work)?
+            foreach (int minute in new[] { 11 * 60 })
+            {
+                yield return At(day + 3, minute);
+                var stool = seats.Seats.Where(x => x.Kind == "seat:stool" && x.Free).OrderBy(x => x.Position.x).FirstOrDefault();
+                if (stool == null) { Log("interact: no free diner stool"); continue; }
+                Vector3 to = stool.Position - stool.Approach;
+                player.Teleport(stool.Approach + Vector3.up * 0.2f, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+                yield return new WaitForSecondsRealtime(0.6f);
+                bool atWork = game.AtWork();
+                var step = game.NearStep();
+                game.Interact();
+                yield return new WaitForSecondsRealtime(0.8f);
+                Log("interact by a stool at " + TimeUtil.FormatHm(minute) + ": at work " + atWork + ", on shift " + g.Economy.OnShift + ", F step here " + (step != null ? step.Label : "none")
+                    + " -> menu open " + game.ListOpen + (game.ListOpen ? " [" + string.Join(" | ", game.ListLabels().ToArray()) + "]" : "") + ", seated " + player.Seated);
+                yield return Shot("interact-stool-" + TimeUtil.FormatHm(minute).Replace(":", ""));
+                // The menu's own seat rows: Sit down, then Get up, and moving the selection with the menu open does not stand him up.
+                if (game.ListOpen)
+                {
+                    int sit = game.ListLabels().IndexOf("Sit down");
+                    if (sit >= 0)
+                    {
+                        yield return Shot("menu-sit-down-row");
+                        game.PickList(sit);
+                        yield return new WaitForSecondsRealtime(1.0f);
+                        Log("  picked Sit down -> seated " + player.Seated);
+                        game.Interact();
+                        yield return new WaitForSecondsRealtime(0.5f);
+                        Log("  E again -> menu [" + (game.ListOpen ? string.Join(" | ", game.ListLabels().ToArray()) : "closed") + "], seated " + player.Seated);
+                        player.ScriptedMove = new Vector2(0, 1);                      // W held with the menu open
+                        for (int i = 0; i < 5; i++) yield return null;
+                        player.ScriptedMove = null;
+                        Log("  W with the menu open -> still seated " + player.Seated);
+                        int up = game.ListOpen ? game.ListLabels().IndexOf("Get up") : -1;
+                        if (up >= 0) { game.PickList(up); yield return new WaitForSecondsRealtime(0.6f); }
+                        Log("  picked Get up -> seated " + player.Seated);
+                        game.SitDown();
+                        yield return new WaitForSecondsRealtime(0.6f);
+                        player.ScriptedMove = new Vector2(0, -1); yield return null; yield return null; player.ScriptedMove = null;
+                        yield return new WaitForSecondsRealtime(0.4f);
+                        Log("  sat again, then S with the menu closed -> seated " + player.Seated);
+                    }
+                    else Log("  no Sit down row in the menu");
+                }
+                if (game.ListOpen) game.CloseList();
+                if (player.Seated) { player.ScriptedMove = new Vector2(0, -1); yield return null; yield return null; player.ScriptedMove = null; yield return new WaitForSecondsRealtime(0.5f); }
+
+                // At home: no seat row unless a seat is really in reach.
+                game.Player.Teleport(game.AnchorPosition(g.Player.Home) + Vector3.up * 0.2f, 0f);
+                yield return new WaitForSecondsRealtime(0.6f);
+                game.Interact();
+                yield return new WaitForSecondsRealtime(0.5f);
+                Log("E at home: menu [" + (game.ListOpen ? string.Join(" | ", game.ListLabels().ToArray()) : "closed") + "], a seat in reach " + (game.NearSeat() != null) + ", seated " + player.Seated);
+                if (game.ListOpen) game.CloseList();
+
+                // Where there is no menu, E sits straight away: the library bench, a Millrace bar stool.
+                foreach (var kind in new[] { "bench", "bar_stool" })
+                {
+                    var seat = seats.Seats.Where(x => x.Kind == kind && x.Free).OrderBy(x => (x.Position - game.AnchorPosition(kind == "bench" ? "bench" : "bar")).sqrMagnitude).FirstOrDefault();
+                    if (seat == null) continue;
+                    Vector3 t2 = seat.Position - seat.Approach;
+                    player.Teleport(seat.Approach + Vector3.up * 0.2f, Mathf.Atan2(t2.x, t2.z) * Mathf.Rad2Deg);
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    game.Interact();
+                    yield return new WaitForSecondsRealtime(0.8f);
+                    Log("E by a " + kind + ": menu [" + (game.ListOpen ? string.Join(" | ", game.ListLabels().ToArray()) : "closed") + "], seated " + player.Seated + (game.Partner != null ? ", talking" : ""));
+                    if (game.ListOpen) game.CloseList();
+                    if (player.Seated) { player.ScriptedMove = new Vector2(0, -1); yield return null; yield return null; player.ScriptedMove = null; yield return new WaitForSecondsRealtime(0.4f); }
+                }
+                // Who is where at the diner now: nobody in the kitchen on a seat, Rick on his own spot.
+                foreach (var a in game.Locals.Where(x => x.Visible && g.Residents.WhereIs(x.Id).Place != null && g.Residents.WhereIs(x.Id).Place.StartsWith("diner")))
+                    Log("  diner: " + Describe(a) + " at " + a.transform.position);
+            }
+
             // The player runs, then walks, down a clear stretch of street by the diner.
             Vector3 door = game.AnchorPosition("diner_door"), start = door;
             float runYaw = 90f;
@@ -313,6 +423,13 @@ namespace NovemberForever.Game
                 else Log("cody not visible at 15:30 day " + (day + 2));
                 Free();
             }
+            // The map opens and closes.
+            Free();
+            game.OpenMap();
+            yield return new WaitForSecondsRealtime(0.6f);
+            Log("map open " + game.MapOpen);
+            yield return Shot("map");
+            game.CloseMap();
             Log("DONE");
         }
     }
