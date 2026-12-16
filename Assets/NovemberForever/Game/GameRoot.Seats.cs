@@ -54,6 +54,18 @@ namespace NovemberForever.Game
             return best;
         }
 
+        /// <summary>How someone sits on this counter stool: their own way, unless whoever is on a stool beside it sits like that already.</summary>
+        public NovemberForever.Sim.Sitter StyleOn(string id, TownSeats.Seat seat)
+        {
+            if (Session == null || Session.Doings == null || seat == null || !seat.AtCounter) return null;
+            var beside = new System.Collections.Generic.List<string>();
+            foreach (var other in TownSeats.Current.Seats)
+                if (other != seat && other.AtCounter && !other.Free && other.HowTheySit != null && (other.Position - seat.Position).magnitude < 1.4f) beside.Add(other.HowTheySit);
+            var style = Session.Doings.SitterBeside(id, beside);
+            seat.HowTheySit = style.Pose;
+            return style;
+        }
+
         static float FlatGap(Vector3 v) { v.y = 0; return v.magnitude; }
 
         /// <summary>Sit on the nearest free seat. False when there is none in reach.</summary>
@@ -62,6 +74,7 @@ namespace NovemberForever.Game
             var seat = NearSeat();
             if (seat == null) return false;
             seat.Occupant = Player;
+            Player.Style = StyleOn(Session.Player.Name.Trim().ToLowerInvariant(), seat);
             Player.SitDown(seat);
             return true;
         }

@@ -27,46 +27,110 @@ MonoBehaviour:
     Prefab: {fileID: 5250041618813436055, guid: 41be620abd8b4b149a5e942621ddb5a9, type: 3}
   - Id: bar_stool
     Prefab: {fileID: 8416173947308817897, guid: 86b03113fc1f5024cb41fd6e518f53fd, type: 3}
+  - Id: bed_double
+    Prefab: {fileID: 6963244313040236516, guid: 5d580385ddfd1d444acef6fe86d4b975, type: 3}
+  - Id: bed_double_1
+    Prefab: {fileID: 6963244313040236516, guid: 5d580385ddfd1d444acef6fe86d4b975, type: 3}
+  - Id: bed_double
+    Prefab: {fileID: 5355276267193671797, guid: b75890f17fdb3d849ba16286c45a584e, type: 3}
+  - Id: bed_double_2
+    Prefab: {fileID: 5355276267193671797, guid: b75890f17fdb3d849ba16286c45a584e, type: 3}
+  - Id: bed_single
+    Prefab: {fileID: 28660567135848051, guid: 83d3e5f38a995ab469c5a8b945888856, type: 3}
+  - Id: bed_single_1
+    Prefab: {fileID: 28660567135848051, guid: 83d3e5f38a995ab469c5a8b945888856, type: 3}
+  - Id: bed_single
+    Prefab: {fileID: 2721472717845068476, guid: 2b41ef32fd0baee47a29c699fca9ee99, type: 3}
+  - Id: bed_single_2
+    Prefab: {fileID: 2721472717845068476, guid: 2b41ef32fd0baee47a29c699fca9ee99, type: 3}
   - Id: bench
     Prefab: {fileID: 7645454900250045624, guid: 4bcc129bfe7b3c242ace4e336c49db4d, type: 3}
   - Id: bin
     Prefab: {fileID: 2499195618275523751, guid: 949dec30664ac754c94aa3dc4d735dc3, type: 3}
+  - Id: bookcase
+    Prefab: {fileID: 7348275473955201592, guid: 1d08e4beac930634ca59bc808c60d5c1, type: 3}
   - Id: boxcar
     Prefab: {fileID: 3812098954675926024, guid: a4f43ab171a3ebb4a98b0768aeadfff5, type: 3}
+  - Id: boxes
+    Prefab: {fileID: 6469472534060091710, guid: cfe35b8c3e475ee4cabbcb451b1f399b, type: 3}
+  - Id: bunk_bed
+    Prefab: {fileID: 3582766682859943723, guid: 66896db753dae5244984626ac6655408, type: 3}
   - Id: bus
     Prefab: {fileID: 7137229770834373845, guid: 5962f693f5474bf4f888aa06f000b77d, type: 3}
   - Id: bus_seat
     Prefab: {fileID: 8926839652388994753, guid: 36b3598fe4b042847b5f6c0f6e3b29c0, type: 3}
   - Id: car
     Prefab: {fileID: 2195590973743140268, guid: 3a7ba02b67d956a488f1f0ab43bad348, type: 3}
+  - Id: car_1
+    Prefab: {fileID: 2195590973743140268, guid: 3a7ba02b67d956a488f1f0ab43bad348, type: 3}
   - Id: car
+    Prefab: {fileID: 4784048603023775759, guid: 91b64121bbea866428edad9759d583ec, type: 3}
+  - Id: car_2
     Prefab: {fileID: 4784048603023775759, guid: 91b64121bbea866428edad9759d583ec, type: 3}
   - Id: car
     Prefab: {fileID: 5626905258274731014, guid: 96fe412fba2a840449aa5c39ff046d48, type: 3}
+  - Id: car_3
+    Prefab: {fileID: 5626905258274731014, guid: 96fe412fba2a840449aa5c39ff046d48, type: 3}
   - Id: car
+    Prefab: {fileID: 2279852108206111069, guid: 776215565576beb4abc91eabc6f86d98, type: 3}
+  - Id: car_4
     Prefab: {fileID: 2279852108206111069, guid: 776215565576beb4abc91eabc6f86d98, type: 3}
   - Id: car
     Prefab: {fileID: 2108689129701325825, guid: 151c1214eb8687a41848670f09c3ccbf, type: 3}
+  - Id: car_5
+    Prefab: {fileID: 2108689129701325825, guid: 151c1214eb8687a41848670f09c3ccbf, type: 3}
   - Id: car
+    Prefab: {fileID: 1655241681691297912, guid: 286df7bf20a2cb34d8b403db00ab583d, type: 3}
+  - Id: car_6
     Prefab: {fileID: 1655241681691297912, guid: 286df7bf20a2cb34d8b403db00ab583d, type: 3}
   - Id: card_catalog
     Prefab: {fileID: 2483319339023421857, guid: 6aa916e96a77b1b4d8a79a4073cd0574, type: 3}
+  - Id: china_cabinet
+    Prefab: {fileID: 358311189962151822, guid: bedaad066b1cd994f88a6d3f6f16b5cf, type: 3}
+  - Id: clothes_pile
+    Prefab: {fileID: 2610285508400601181, guid: 8081ad204288fbb44a0dec1cd5bc11e2, type: 3}
   - Id: coffee_machine
     Prefab: {fileID: 2449222937863108824, guid: 92c6a855a62769242b1685eb122e67b0, type: 3}
+  - Id: coffee_table
+    Prefab: {fileID: 7352834181334119371, guid: 8fc4dcffe7931ba4190083c72e804a15, type: 3}
   - Id: cooler
     Prefab: {fileID: 2632080196684100782, guid: 9e57ac4392a4f354cbd0f364922b138d, type: 3}
+  - Id: cot
+    Prefab: {fileID: 7075946425592777358, guid: 6d216686d26497343ba6754d834c95ee, type: 3}
+  - Id: couch
+    Prefab: {fileID: 7736589604470553270, guid: 6da26853273e7b449bdf2a1e554284e6, type: 3}
+  - Id: couch_1
+    Prefab: {fileID: 7736589604470553270, guid: 6da26853273e7b449bdf2a1e554284e6, type: 3}
+  - Id: couch
+    Prefab: {fileID: 6022819365093375983, guid: 64e1cfcc10319fd4ebc241eda6c76c0d, type: 3}
+  - Id: couch_2
+    Prefab: {fileID: 6022819365093375983, guid: 64e1cfcc10319fd4ebc241eda6c76c0d, type: 3}
+  - Id: couch
+    Prefab: {fileID: 6536375592983368920, guid: 4656179de680024419a6ddbe42952213, type: 3}
+  - Id: couch_3
+    Prefab: {fileID: 6536375592983368920, guid: 4656179de680024419a6ddbe42952213, type: 3}
   - Id: crates
     Prefab: {fileID: 1500524942567887581, guid: bf6d79165a1c4ba4d897471ae432c356, type: 3}
+  - Id: desk_home
+    Prefab: {fileID: 7538236671253147955, guid: bd5ec5644e7e24b42b18a4a324557567, type: 3}
+  - Id: dresser
+    Prefab: {fileID: 6300953849974086653, guid: 2863a714a133b454cbd02e1ef0d68ce2, type: 3}
   - Id: dryer
     Prefab: {fileID: 2021467209557875350, guid: b7405c065300cff498b1a55dc1136fd4, type: 3}
   - Id: dumpster
     Prefab: {fileID: 6132610386616097466, guid: 7b6ba7db6a900d744a2d8336b5f75807, type: 3}
+  - Id: end_table
+    Prefab: {fileID: 4005067956880255080, guid: 3d8d42e47f7347149be4d5370bc21a05, type: 3}
   - Id: exam_table
     Prefab: {fileID: 56881169481852738, guid: 0c2fb02d441e73d4fbaf4efd0fb806a1, type: 3}
   - Id: filing_cabinet
     Prefab: {fileID: 6926237390181059789, guid: b089f960e2a50e747a4d087f9ac02438, type: 3}
   - Id: fridge
     Prefab: {fileID: 3919329486464132485, guid: 239c783d1014c8f4689df39e558feb14, type: 3}
+  - Id: fridge_home
+    Prefab: {fileID: 5224068609626819176, guid: a02ea316e8fe2d54899b6c1a51797927, type: 3}
+  - Id: futon
+    Prefab: {fileID: 718715826100448384, guid: ce8666d2999373c47a64469babf2109d, type: 3}
   - Id: gas_pump
     Prefab: {fileID: 3336580704499323081, guid: 27ca9d7fca4c799438b1271a2b658452, type: 3}
   - Id: gravestone
@@ -83,6 +147,32 @@ MonoBehaviour:
     Prefab: {fileID: 6073493142680409827, guid: 21a722b2bb5d2234187c5e584b4cdfac, type: 3}
   - Id: jukebox
     Prefab: {fileID: 301377190074489351, guid: 4097046ca9b7c3349895ed387142b154, type: 3}
+  - Id: kitchen_base
+    Prefab: {fileID: 7707370439543982582, guid: d41265268fe838a44ab745b2c344c6ea, type: 3}
+  - Id: kitchen_chair
+    Prefab: {fileID: 7450435099101567877, guid: 4cee6cd25f9ab1944af15187a7f9e008, type: 3}
+  - Id: kitchen_chair_1
+    Prefab: {fileID: 7450435099101567877, guid: 4cee6cd25f9ab1944af15187a7f9e008, type: 3}
+  - Id: kitchen_chair
+    Prefab: {fileID: 689239989788212034, guid: e4072380fea7da94bbffee4de8c421e3, type: 3}
+  - Id: kitchen_chair_2
+    Prefab: {fileID: 689239989788212034, guid: e4072380fea7da94bbffee4de8c421e3, type: 3}
+  - Id: kitchen_chair
+    Prefab: {fileID: 7722790256544554551, guid: 0470ae9213045f84cb13e8246ec61daa, type: 3}
+  - Id: kitchen_chair_3
+    Prefab: {fileID: 7722790256544554551, guid: 0470ae9213045f84cb13e8246ec61daa, type: 3}
+  - Id: kitchen_sink
+    Prefab: {fileID: 7811991823037321922, guid: aa87538f24dbf4348b4a28574cd1134c, type: 3}
+  - Id: kitchen_table
+    Prefab: {fileID: 1841060283524193036, guid: 18353c88c2ba3b04b958ac9a67cf0170, type: 3}
+  - Id: kitchen_wall
+    Prefab: {fileID: 1489044262357623980, guid: db794d87a6753394bbb3028182b00276, type: 3}
+  - Id: lamp_floor
+    Prefab: {fileID: 1294264574680314167, guid: 43e3a04de96feaf479aca0591c063af9, type: 3}
+  - Id: lamp_table
+    Prefab: {fileID: 2635022938532295100, guid: de68bc9f965bb1940b86cc5d7e69d48d, type: 3}
+  - Id: laundry_basket
+    Prefab: {fileID: 5924234972428199466, guid: 4b9735c8630dd5a43b7211bdbe68f092, type: 3}
   - Id: laundry_cart
     Prefab: {fileID: 4573165225016166634, guid: 0d39eb40a057670468c709625658f36f, type: 3}
   - Id: lockers
@@ -95,10 +185,14 @@ MonoBehaviour:
     Prefab: {fileID: 7613491870605981988, guid: a6249e857511c3c4383e4c116522375f, type: 3}
   - Id: newspaper_box
     Prefab: {fileID: 574732371442231238, guid: ee1a7ea2d1b15d6498287752736e816b, type: 3}
+  - Id: nightstand
+    Prefab: {fileID: 2039443636775875774, guid: 66b8eb6296e76ce4492fee34430ac6ba, type: 3}
   - Id: office_desk
     Prefab: {fileID: 1901547921352589871, guid: 125600cf0730aec4f962189b8d00b9bb, type: 3}
   - Id: oil_drum
     Prefab: {fileID: 8857086521997995476, guid: 5f2c7ff0484070b4aa28a41cc238a1b5, type: 3}
+  - Id: oxygen_concentrator
+    Prefab: {fileID: 3461509848794804160, guid: bcbbfbc0b01837b4ab5a7328dccd18e6, type: 3}
   - Id: payphone
     Prefab: {fileID: 8630426888701958426, guid: e6b4f2cced618bb4ead0f83e827bdf70, type: 3}
   - Id: piano
@@ -109,10 +203,32 @@ MonoBehaviour:
     Prefab: {fileID: 596896059741760952, guid: 55506e25a5500df4eb6db947447377d0, type: 3}
   - Id: pool_table
     Prefab: {fileID: 1970955031703973730, guid: a03292bf40b7a654f9ca9fd7d592337b, type: 3}
+  - Id: radiator
+    Prefab: {fileID: 4889792420891713957, guid: ab7284e67a4865848b5866811aa74a86, type: 3}
+  - Id: range_home
+    Prefab: {fileID: 3897679904220498548, guid: 47ec56af12d11294eb22d261d3a49450, type: 3}
+  - Id: recliner
+    Prefab: {fileID: 2885260841194220393, guid: bd3da8909163d1d4780894c7d5183cd4, type: 3}
+  - Id: recliner_1
+    Prefab: {fileID: 2885260841194220393, guid: bd3da8909163d1d4780894c7d5183cd4, type: 3}
+  - Id: recliner
+    Prefab: {fileID: 4986040293949299751, guid: d41d1b706d6c336428c48bce30d144ae, type: 3}
+  - Id: recliner_2
+    Prefab: {fileID: 4986040293949299751, guid: d41d1b706d6c336428c48bce30d144ae, type: 3}
   - Id: register
     Prefab: {fileID: 1994125302728456937, guid: b1098a416965a364daf6a707f17af958, type: 3}
+  - Id: salon_chair
+    Prefab: {fileID: 973320656516899077, guid: 89ca1b3e0825d274ca5a208d1f7f7b92, type: 3}
+  - Id: sheet_chair
+    Prefab: {fileID: 5517010083227140257, guid: 19b7e012f764eb14c8c8deb894cf97c3, type: 3}
+  - Id: sheet_sofa
+    Prefab: {fileID: 2517206320270932296, guid: 994c79d589bf007479dfeeefaf7d2015, type: 3}
+  - Id: shelf_wall
+    Prefab: {fileID: 1819484677745577543, guid: 4c66774adf86d97429a6e93c37f09aff, type: 3}
   - Id: sofa
     Prefab: {fileID: 7880107818121221657, guid: 1b48d1278fa921341bacc086c23bf0d0, type: 3}
+  - Id: space_heater
+    Prefab: {fileID: 5217500427743983702, guid: 095e554b3203737459f79ba3cd394666, type: 3}
   - Id: stove
     Prefab: {fileID: 8152397120811737400, guid: 58a34b0a284d81c45b48d5ae72bd255a, type: 3}
   - Id: tool_chest
@@ -121,12 +237,16 @@ MonoBehaviour:
     Prefab: {fileID: 7636755505326480846, guid: 3c6a4d6012a3e80459222c0bdeee2f25, type: 3}
   - Id: tv
     Prefab: {fileID: 423397435628502597, guid: b943380acf17648408d21ee22d818f0e, type: 3}
+  - Id: tv_cabinet
+    Prefab: {fileID: 6540940203717959552, guid: ceb7b179c4f0439458ac15de9669f436, type: 3}
   - Id: tyre_stack
     Prefab: {fileID: 4723675796527023484, guid: b9d880b8ec72fc74d87d833e06fb98e3, type: 3}
   - Id: vending
     Prefab: {fileID: 1458024044299864905, guid: ef08910cac3e50d4792978f7af67e028, type: 3}
   - Id: waiting_chairs
     Prefab: {fileID: 27936139242217438, guid: fb6f43742a7737544b1249ad7480f388, type: 3}
+  - Id: wardrobe
+    Prefab: {fileID: 1310863564071666359, guid: d3f53ff18182aab4598fa66d7493793b, type: 3}
   - Id: washer
     Prefab: {fileID: 1356981681759952485, guid: 883f39c6f1f5d244eaf59f444a060715, type: 3}
   - Id: water_cooler

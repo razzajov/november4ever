@@ -40,6 +40,23 @@ namespace NovemberForever.SimCli
             Check(t.Arms == Sitter.OneArm && t.Arm == "left" && t.Ring == "left" && Math.Abs((t.Turn ?? 0f) + 12f) < 0.01f, "what the data says for a local wins: " + t);
             var e = told.SitterFor("elena"); var e0 = new BodyActionSettings().SitterFor("elena");
             Check(e.Ring == "right" && e.Arms == e0.Arms && e.Turn == e0.Turn, "a sitter override changes only the fields it names");
+            // A full row: whoever sits down next never holds the pose of either neighbour, in any order of arriving.
+            var row = g.Residents.Defs.Keys.ToList();
+            bool alike = false;
+            for (int start = 0; start < row.Count; start++)
+            {
+                var poses = new string[7];
+                foreach (int at in new[] { 0, 2, 4, 6, 1, 3, 5 })
+                {
+                    var beside = new List<string>();
+                    if (at > 0 && poses[at - 1] != null) beside.Add(poses[at - 1]);
+                    if (at < 6 && poses[at + 1] != null) beside.Add(poses[at + 1]);
+                    poses[at] = body.SitterBeside(row[(start + at) % row.Count], beside).Pose;
+                    if (beside.Contains(poses[at])) alike = true;
+                }
+            }
+            Check(!alike, "no two neighbours along a counter sit alike, whoever they are");
+            Check(told.SitterBeside("tyler", new[] { "one left" }).Pose == "one left", "a neighbour does not change what the data says for a local");
             Check(BodyActions.BodyIndex(BodyActions.Perch) == 4 && BodyActions.BodyIndex("lean") == 3, "perch is added after the other bodies, keeping their numbers");
 
             Check(body.For("coffee at the Lamplight counter, same stool as always", "diner").ToString() == "sit + drink (mug)", "a coffee at the counter is sitting with a mug");

@@ -76,6 +76,7 @@ namespace NovemberForever.Town
                 if (!string.IsNullOrEmpty(p.Anchor)) list.Add(p.Anchor);
                 foreach (var d in p.Doors) if (!string.IsNullOrEmpty(d.Anchor)) list.Add(d.Anchor);
                 foreach (var a in p.ExtraAnchors) list.Add(a);
+                if (p.BackDoor != null && !string.IsNullOrEmpty(p.BackDoor.Id)) list.Add(p.BackDoor.Id);
             }
             foreach (var a in Areas) if (!string.IsNullOrEmpty(a.Anchor)) list.Add(a.Anchor);
             foreach (var a in Anchors) if (!string.IsNullOrEmpty(a.Id)) list.Add(a.Id);
@@ -170,6 +171,8 @@ namespace NovemberForever.Town
         public string Prop;
         /// <summary>More doors on the same front, each with its own anchor, such as a flat above a shop.</summary>
         public List<DoorSpec> Doors = new List<DoorSpec>();
+        /// <summary>From the town plan's back_doors: a second door in the back wall, out to the yard and the alley.</summary>
+        public BackDoorSpec BackDoor;
         /// <summary>From the town plan: the middle of the building or spot, its door on the street, and the way its front faces (out to the street).</summary>
         public float[] Center;
         public float[] Door;
@@ -184,6 +187,22 @@ namespace NovemberForever.Town
         /// <summary>Anchor name, used exactly as written.</summary>
         public string Anchor;
         public float Offset;
+    }
+
+    /// <summary>A door in a building's back wall (the plan's back_doors). Its anchor, named by Id, stands just outside it.</summary>
+    public class BackDoorSpec
+    {
+        /// <summary>The plan's id, such as back_door_diner. Also the anchor outside the door, and the leg's name in the plan's trips.</summary>
+        public string Id;
+        /// <summary>Where it stands in the back wall: world x and z.</summary>
+        public float[] At;
+        /// <summary>"staff" (those who work there), "residents" (those who live there) or "anyone".</summary>
+        public string Who = "anyone";
+        /// <summary>Held open, such as the Wash-O-Mat's on its brick, while the place is open.</summary>
+        public bool Propped;
+        /// <summary>Where the plan's way out of it ends, on the alley or lane (world x and z), and how long that way is.</summary>
+        public float[] To;
+        public float ToMetres;
     }
 
     public class AreaSpec

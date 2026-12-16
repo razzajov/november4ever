@@ -23,11 +23,16 @@ namespace NovemberForever.Game
             double minute = Session.Clock.MinuteOfDay;
             string work = Session.Life != null && Session.Life.Job != null ? Session.Life.Job.Place : null;
             string home = Session.Life != null ? Session.Life.Home : null;
+            // A life's home is its door's anchor (flats_tyler_door): the place is the building it opens.
+            if (home != null && home.EndsWith("_door")) home = home.Substring(0, home.Length - 5);
             foreach (var door in TownDoor.All)
             {
-                if (!door.Entrance || string.IsNullOrEmpty(door.Place)) continue;
+                if (string.IsNullOrEmpty(door.Place) || !(door.Entrance || door.Back)) continue;
                 bool own = door.Place == work || door.Place == home;
-                door.Locked = !own && !Session.Daylight.RoomOpen(door.Place, minute);
+                // A staff or residents' back door is shut to anyone without keys at every hour; one anyone uses (the
+                // Wash-O-Mat's, the Annex's) keeps the place's hours, like its front door.
+                bool keyed = door.Back && (door.Who == "staff" || door.Who == "residents");
+                door.Locked = !own && (keyed || !Session.Daylight.RoomOpen(door.Place, minute));
             }
         }
 
@@ -45,6 +50,9 @@ namespace NovemberForever.Game
                 shutToastAt = Time.unscaledTime;
                 var place = Session.World.Place(door.Place);
                 string name = place != null && !string.IsNullOrEmpty(place.Name) ? place.Name : "It";
+                string known = place != null && !string.IsNullOrEmpty(place.Name) ? place.Name : null;
+                if (door.Back && door.Who == "staff") { Toast(known != null ? "That's " + known + "'s back door. Staff only, and it's locked." : "A back door. Staff only, and it's locked."); return; }
+                if (door.Back && door.Who == "residents") { Toast("The back door. It's locked, and you don't have a key."); return; }
                 string hours;
                 string opens = Session.Daylight.Rooms.Hours != null && Session.Daylight.Rooms.Hours.TryGetValue(door.Place, out hours) && hours.Contains("-") ? hours.Split('-')[0] : null;
                 Toast(opens != null ? name + " is shut. It opens at " + opens + "." : name + " is shut.");

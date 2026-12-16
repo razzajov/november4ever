@@ -37,7 +37,31 @@ namespace NovemberForever.Town
             /// <summary>The stool's foot ring: height of its top above the floor and its radius. Zero for none.</summary>
             public float RingHeight, RingRadius;
 
+            /// <summary>How whoever has it sits at the counter (Sitter.Pose), so the next person along sits another way.</summary>
+            public string HowTheySit;
+
             public bool AtCounter { get { return CounterTop > 0f; } }
+
+            float measured = -1f;
+            /// <summary>
+            /// How far ahead the counter's edge really is. Bar stools are left where the last person pushed them, so the table's
+            /// CounterReach is only the usual one: this feels for the top from above, once, and is 9 with none in front.
+            /// </summary>
+            public float ReachNow()
+            {
+                if (measured >= 0f) return measured;
+                measured = 9f;
+                Vector3 ahead = Rotation * Vector3.forward;
+                for (float d = 0.1f; d < 0.9f; d += 0.01f)
+                {
+                    RaycastHit hit;
+                    if (!Physics.Raycast(Position + ahead * d + Vector3.up * (CounterTop + 0.1f), Vector3.down, out hit, 0.2f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    if (Mathf.Abs(hit.point.y - Position.y - CounterTop) > 0.04f) continue;
+                    measured = d;
+                    break;
+                }
+                return measured;
+            }
 
             public bool Free { get { return Occupant == null; } }
         }
@@ -47,7 +71,7 @@ namespace NovemberForever.Town
         {
             public string Pose; public float X, Height, Z, Yaw; public Vector3 Approach;
             public float CounterTop, CounterReach, RingHeight, RingRadius;
-            public Spot(string pose, float x, float height, float z, float yaw, float ax, float az) { Pose = pose; X = x; Height = height; Z = z; Yaw = yaw; Approach = new Vector3(ax, 0, az); }
+            public Spot(string pose, float x, float height, float z, float yaw, float ax, float az) : this() { Pose = pose; X = x; Height = height; Z = z; Yaw = yaw; Approach = new Vector3(ax, 0, az); }
         }
 
         static Spot S(float x, float height, float z, float yaw = 0f) { var back = Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0, 0.6f); return new Spot(Sit, x, height, z, yaw, x + back.x, z + back.z); }
@@ -77,7 +101,7 @@ namespace NovemberForever.Town
             { "bus_shelter", new[] { S(-0.6f, 0.48f, -0.3f), S(0.6f, 0.48f, -0.3f) } },
             { "picnic_table", new[] { T(-0.45f, 0.43f, 0.55f, 180f), T(0.45f, 0.43f, 0.55f, 180f), T(-0.45f, 0.43f, -0.55f), T(0.45f, 0.43f, -0.55f) } },
             // The Millrace's: seat 0.74, ring 0.27 up (radius 0.2, from the model); the bar top is 1.12 up and its arm rail
-            // 0.34 in front of a stool where MillraceFront sets most of them (some stand further out and reach nothing).
+            // usually 0.34 in front of a stool (ReachNow measures each one: they stand where somebody left them).
             { "bar_stool", new[] { Stool(0.74f, 1.12f, 0.34f, 0.27f, 0.2f) } },
             { "lunch_table", new[] { T(-0.27f, 0.44f, 0.52f, 180f), T(0.4f, 0.44f, 0.52f, 180f), T(-0.25f, 0.44f, -0.52f), T(0.33f, 0.44f, -0.52f) } },   // four chairs pushed in
             { "waiting_chairs", new[] { S(-0.7f, 0.44f, 0.06f), S(-0.2f, 0.44f, 0.06f), S(0.3f, 0.44f, 0.06f), S(0.8f, 0.44f, 0.06f) } },

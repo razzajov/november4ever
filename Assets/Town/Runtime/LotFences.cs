@@ -48,7 +48,7 @@ namespace NovemberForever.Town
                     case "iron": Iron(mb, r, a, dir, len, h); break;
                     case "stone_wall": Wall(mb, r, a, dir, side, len, h, "stone", 0.42f, keep); break;
                     case "brick_wall": Wall(mb, r, a, dir, side, len, h, "brick_red", 0.24f, keep); break;
-                    case "gate": Gate(mb, r, a, dir, side, len, h, f.Of ?? "board", keep); break;
+                    case "gate": Gate(mb, r, a, dir, side, len, h, f.Of ?? "board", keep, f.Open); break;
                     case "tin": Tin(mb, r, a, dir, side, len, h); break;
                 }
             }
@@ -358,14 +358,15 @@ namespace NovemberForever.Town
             }
         }
 
-        /// <summary>A yard gate in the back fence: shut, or hanging open on one hinge.</summary>
-        static void Gate(MeshBuilder mb, System.Random r, Vector3 a, Vector3 dir, Vector3 side, float len, float h, string of, float keep)
+        /// <summary>A yard gate in the back fence: shut, or hanging open on one hinge; held right open on a back door's way out.</summary>
+        static void Gate(MeshBuilder mb, System.Random r, Vector3 a, Vector3 dir, Vector3 side, float len, float h, string of, float keep, bool held = false)
         {
             bool mesh = of.StartsWith("chain");
             string frame = mesh ? (keep < 0.35f ? "rust" : keep < 0.8f ? "steel_dull" : "steel") : of == "picket" ? "trim" : "wood_grey";
             Post(mb, frame, a, h + 0.1f, mesh ? 0.07f : 0.11f);
             Post(mb, frame, a + dir * len, h + 0.1f, mesh ? 0.07f : 0.11f);
             float open = keep < 0.5f ? F(r, 0.3f, 1.1f) : Chance(r, 0.25f) ? F(r, 0.15f, 0.5f) : 0f;
+            if (held) open = 2.9f;                       // on a back door's way to the alley: swung right back against the fence
             var swing = (dir * Mathf.Cos(open) + side * Mathf.Sin(open) * (Chance(r, 0.5f) ? 1f : -1f)).normalized;
             var p = a + dir * 0.06f;
             var q = p + swing * (len - 0.12f);

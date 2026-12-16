@@ -81,3 +81,17 @@ for i in (1, 2):
     col = np.where(fl[..., None], [0.42, 0.44, 0.30], [0.20 + 0.04 * i, 0.25, 0.13]) * (0.85 + n[..., None] * 0.3)
     a = np.where((y < 6) | (y > S - 6) | (x < 6) | (x > S - 6), 0, a)
     save(np.concatenate([col, a[..., None]], -1), f"moss_{i}.png")
+
+# rust run-off: the same streak, rust-brown and stronger, for tin sheds, steel lintels and fixings
+rng_r = np.random.default_rng(2207)
+cx = S / 2 + noise(S, 3, 2, 31)[:, :1] * 70
+w = 0.38 * S * (0.3 + 0.7 * (y / S)) ** 0.5
+a = np.clip(1 - np.abs(x - cx) / w, 0, 1) ** 0.6 * (y / S) ** 1.2 * 0.8
+a *= 0.7 + 0.6 * (noise(S, 20, 3, 32) + 0.5)
+for _ in range(9):
+    c = rng_r.integers(S // 5, 4 * S // 5); a = np.maximum(a, ((np.abs(x - c) < 2) * (y / S) ** 1.6 * 0.6))
+a = np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255
+a = a[::-1]
+tone = 0.85 + 0.3 * (noise(S, 12, 3, 33) + 0.5)[..., None]
+col = np.clip(np.ones((S, S, 3)) * np.array([0.42, 0.2, 0.09]) * tone, 0, 1)
+save(np.concatenate([col, a[..., None]], -1), "wear_rust.png")

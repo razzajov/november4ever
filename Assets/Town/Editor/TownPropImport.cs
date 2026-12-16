@@ -183,6 +183,8 @@ namespace NovemberForever.Town.Editor
                 var prefab = PrefabUtility.SaveAsPrefabAsset(root, Folder + "/Prefabs/" + name + ".prefab");
                 UnityEngine.Object.DestroyImmediate(root);
                 kit.Pieces.Add(new TownKit.PieceEntry { Id = PieceOf(name), Prefab = prefab });
+                // A variant can also be asked for by its own name (recliner_2 for Walt's, not whichever recliner).
+                if (PieceOf(name) != name) kit.Pieces.Add(new TownKit.PieceEntry { Id = name, Prefab = prefab });
                 made++;
             }
             EditorUtility.SetDirty(kit);

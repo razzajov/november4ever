@@ -555,8 +555,21 @@ namespace NovemberForever.Town
 
         void BackLot(AreaSpec a, Rect r)
         {
-            FenceRect(r, 1.8f, "fence", new List<Rect> { Rect.MinMaxRect(r.xMin - 0.5f, r.yMin, r.xMin + 0.5f, r.yMax) });
-            Prop("car", new Vector3(r.center.x + 3f, _curb, r.center.y + 1.5f), 20f, "car_beige", true);
+            var open = new List<Rect> { Rect.MinMaxRect(r.xMin - 0.5f, r.yMin, r.xMin + 0.5f, r.yMax) };
+            // A gap wherever a back door's way to the alley crosses the fence (the Garrow flats' back door).
+            var corners = new[] { new Vector2(r.xMin, r.yMin), new Vector2(r.xMax, r.yMin), new Vector2(r.xMax, r.yMax), new Vector2(r.xMin, r.yMax) };
+            foreach (var seg in BackSegments())
+                for (int e = 0; e < 4; e++)
+                {
+                    float t, s;
+                    if (!Cross(corners[e], corners[(e + 1) % 4], seg[0], seg[1], out t, out s)) continue;
+                    var at = Vector2.Lerp(corners[e], corners[(e + 1) % 4], t);
+                    float g = BackPathWidth * 0.5f + 0.5f;
+                    open.Add(Rect.MinMaxRect(at.x - g, at.y - g, at.x + g, at.y + g));
+                }
+            FenceRect(r, 1.8f, "fence", open);
+            // The dead Corolla, on the far side of the lot from the flats' back door and its path.
+            Prop("car", new Vector3(r.xMin + 3.6f, _curb, r.center.y + 1.5f), 20f, "car_beige", true);
             for (int i = 0; i < 3; i++) Prop("bin", new Vector3(r.xMax - 1f, _curb, r.yMin + 1.5f + i * 0.9f), 0f, null, true);
             Prop("dumpster", new Vector3(r.xMax - 1.3f, _curb, r.yMax - 1.8f), 270f, null, true);
             Prop("trash_bags", new Vector3(r.xMax - 2.8f, _curb, r.yMax - 1.0f), 30f, null, true);

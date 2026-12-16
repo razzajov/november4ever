@@ -56,6 +56,7 @@ namespace NovemberForever.Game
         {
             if (seat == null) return;
             LeaveSeat();
+            if (gettingUp) { gettingUp = false; if (hold != null) hold.Drop(); }
             Seat = seat;
             body.enabled = false;
             lastMove = Vector3.zero;
@@ -66,12 +67,16 @@ namespace NovemberForever.Game
         public void StandUp()
         {
             if (Seat == null) return;
-            Vector3 at = Seat.Approach + Vector3.up * 0.1f;
+            Vector3 at = Seat.Approach + Vector3.up * 0.1f, from = transform.position;
             float yaw = Seat.Rotation.eulerAngles.y;
             LeaveSeat();
             body.enabled = false;
-            transform.position = at;
             transform.rotation = Quaternion.Euler(0, yaw, 0);
+            riseFrom = from;
+            riseTo = at;
+            // Off a counter stool the body takes its time, and the camera goes with it (Update). Off anything else, at once.
+            if (hold != null && hold.Rising) { gettingUp = true; return; }
+            transform.position = at;
             body.enabled = true;
         }
 
@@ -83,6 +88,13 @@ namespace NovemberForever.Game
             if (hold != null) hold.Release();
             body.enabled = true;
         }
+
+        Vector3 riseFrom, riseTo;
+        bool gettingUp;
+        /// <summary>Getting up off a counter stool: not walking yet.</summary>
+        public bool GettingUp { get { return gettingUp; } }
+        /// <summary>The counter contacts as last solved, for checks. Null off a counter stool.</summary>
+        public BodyHold.ContactReport ContactsNow { get { return hold != null && Seat != null && Seat.AtCounter ? hold.Report : null; } }
 
         BodyHold Hold()
         {
@@ -102,6 +114,8 @@ namespace NovemberForever.Game
         public void Teleport(Vector3 position, float yaw)
         {
             LeaveSeat();
+            if (hold != null) hold.Drop();
+            gettingUp = false;
             body.enabled = false;
             transform.position = position;
             body.enabled = true;
@@ -141,9 +155,12 @@ namespace NovemberForever.Game
                 }
             }
 
-            if (hold != null && hold.Rising)
+            if (gettingUp)
             {
-                // Getting up off a stool: on their feet at the get-on point once the clip has them up.
+                // Getting up off a stool: they are walking again once the clip has them on their feet at the get-on point.
+                bool done = hold == null || !hold.Rising;
+                transform.position = done ? riseTo : Vector3.Lerp(riseFrom, riseTo, hold.RiseProgress);
+                if (done) { gettingUp = false; body.enabled = true; }
                 IsWalking = false;
                 speedShown = 0f;
                 BodyAnimation.Drive(Body, 0f, false, BodyActions.Stand, BodyActions.NoHands);

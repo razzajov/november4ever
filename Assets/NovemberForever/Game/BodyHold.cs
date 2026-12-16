@@ -60,6 +60,7 @@ namespace NovemberForever.Game
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 held = true;
                 rising = false;
+                lowered = contact = 0f;
                 MeasureStanding();
             }
             this.seat = seat;
@@ -73,7 +74,7 @@ namespace NovemberForever.Game
             if (!perching) return;
             animator.SetInteger("Action", BodyActions.BodyIndex(BodyActions.Perch));
             animator.Play(BodyAnimation.StateName(BodyActions.Perch), 0, Random.value);
-            contact = 1f;
+            contact = lowered = 1f;
         }
 
         /// <summary>
@@ -84,12 +85,23 @@ namespace NovemberForever.Game
         {
             if (!held || model == null) return;
             held = false;
-            if (perching && seat != null && Lowered() > 0.05f) { rising = true; riseStart = Time.time; return; }
+            if (perching && seat != null && lowered > 0.05f) { rising = true; riseStart = Time.time; return; }
+            EndSeat();
+        }
+
+        /// <summary>On their feet at once, with no getting up: for a warp, a load or a teleport.</summary>
+        public void Drop()
+        {
+            if (model == null || (!held && !rising)) return;
+            held = false;
+            if (perching) animator.Play("Move", 0);
             EndSeat();
         }
 
         /// <summary>Getting up off a counter stool, and so not ready to walk yet.</summary>
         public bool Rising { get { return rising; } }
+        /// <summary>How far through the getting up, 0 to 1: the owner slides from the seat to the get-on point by this.</summary>
+        public float RiseProgress { get { return rising ? 1f - lowered : 1f; } }
 
         void EndSeat()
         {
@@ -110,14 +122,14 @@ namespace NovemberForever.Game
 
         public sealed class ContactReport
         {
-            public float Lean, HeadPitch, Weight;
+            public float Lean, HeadPitch, Weight, Reach;
             public float RightElbowGap = float.NaN, RightWristGap = float.NaN, LeftElbowGap = float.NaN, LeftWristGap = float.NaN, LapGap = float.NaN;
             public float RightFootGap = float.NaN, LeftFootGap = float.NaN;
             public string RightFoot = "", LeftFoot = "";
             public override string ToString()
             {
                 System.Func<float, string> f = v => float.IsNaN(v) ? "-" : v.ToString("0.000");
-                return "lean " + Lean.ToString("0") + ", head " + HeadPitch.ToString("0.0") + ", elbows R " + f(RightElbowGap) + " L " + f(LeftElbowGap)
+                return "reach " + Reach.ToString("0.00") + ", lean " + Lean.ToString("0") + ", head " + HeadPitch.ToString("0.0") + ", elbows R " + f(RightElbowGap) + " L " + f(LeftElbowGap)
                      + ", wrists R " + f(RightWristGap) + " L " + f(LeftWristGap) + ", lap " + f(LapGap)
                      + ", feet R " + RightFoot + " " + f(RightFootGap) + " L " + LeftFoot + " " + f(LeftFootGap) + ", weight " + Weight.ToString("0.00");
             }
@@ -125,7 +137,7 @@ namespace NovemberForever.Game
 
         TownSeats.Seat seat;
         bool perching, rising;
-        float riseStart, contact;
+        float riseStart, contact, lowered;
         float footRest = 0.085f;
         Vector3 headForward = Vector3.forward;     // the head's own axis that points ahead when standing, in the head's space
 
@@ -154,18 +166,20 @@ namespace NovemberForever.Game
             var next = moving ? animator.GetNextAnimatorStateInfo(0) : cur;
             int perch = Animator.StringToHash(BodyAnimation.StateName(BodyActions.Perch));
             int down = Animator.StringToHash(BodyAnimation.SitDownState), up = Animator.StringToHash(BodyAnimation.StandUpState);
-            if (cur.shortNameHash == perch) return 1f;
-            if (cur.shortNameHash == down) return Smooth(cur.normalizedTime);
-            if (cur.shortNameHash == up) return 1f - Smooth(cur.normalizedTime);
-            if (moving && (next.shortNameHash == up)) return 1f;
-            return 0f;     // still in Move, or blending into SitDown: on their feet
+            // Blending into one of the two, its clip is already running: go by that, or there is a jump when the blend ends.
+            var at = moving && (next.shortNameHash == up || next.shortNameHash == down) ? next : cur;
+            if (at.shortNameHash == down) return Smooth(at.normalizedTime);
+            if (at.shortNameHash == up) return 1f - Smooth(at.normalizedTime);
+            return at.shortNameHash == perch ? 1f : 0f;
         }
 
         /// <summary>Where the model goes: its standing place, the seat, or in between while getting on and off.</summary>
         void Place()
         {
             if (seat == null) return;
-            float k = Lowered();
+            // Never faster than a third of a second from one to the other, so a change of mind half way down does not jump.
+            lowered = perching ? Mathf.MoveTowards(lowered, Lowered(), Time.deltaTime * 3f) : Lowered();
+            float k = lowered;
             if (rising)
             {
                 var cur = animator.GetCurrentAnimatorStateInfo(0);
@@ -196,7 +210,7 @@ namespace NovemberForever.Game
             }
             if (!perching) return;
             // Getting on and off, the sit-down clip was made for a chair: under a stool it lifts the feet off the floor.
-            if (k > 0.01f && (rising || Lowered() < 0.999f || contact < 1f)) PlantFeet(seat.Position.y, 1f - contact);
+            if (k > 0.01f && (rising || k < 0.999f || contact < 1f)) PlantFeet(seat.Position.y, 1f - contact);
             float want = held && !rising && k > 0.999f ? 1f : 0f;
             contact = Mathf.MoveTowards(contact, want, Time.deltaTime / (want > contact ? 0.4f : 0.27f));
             if (contact > 0.001f) Contacts(Smooth(contact));
@@ -322,6 +336,8 @@ namespace NovemberForever.Game
         // solve is done, then mixed with the clip's pose bone by bone by the weight: a part-weighted solve wobbles.
 
         const float ArmRadius = 0.045f, LeanCap = 25f, LeanStep = 2f;
+        /// <summary>The counter's edge further ahead of the hips than this is out of reach without folding the body in half.</summary>
+        const float MaxReach = 0.45f;
         Transform[] solved;
         Quaternion[] free;
 
@@ -342,9 +358,16 @@ namespace NovemberForever.Game
 
             Vector3 o = seat.Position, fwd = seat.Rotation * Vector3.forward, right = seat.Rotation * Vector3.right;
             float plane = o.y + seat.CounterTop + ArmRadius;
-            report.Lean = Lean(o, fwd, plane, seat.CounterReach, rightOnCounter, leftOnCounter);
-            if (rightOnCounter) OnCounter(true, o, fwd, right, plane, seat.CounterReach, report); else InLap(true, fwd, report);
-            if (leftOnCounter) OnCounter(false, o, fwd, right, plane, seat.CounterReach, report); else InLap(false, fwd, report);
+            float reach = seat.ReachNow();
+            report.Reach = reach;
+            if (reach > MaxReach)
+            {
+                // The stool was left too far out, or has nothing in front of it: both hands stay in the lap.
+                rightOnCounter = leftOnCounter = false;
+            }
+            else report.Lean = Lean(o, fwd, plane, reach, rightOnCounter, leftOnCounter);
+            if (rightOnCounter) OnCounter(true, o, fwd, right, plane, reach, report); else InLap(true, fwd, report);
+            if (leftOnCounter) OnCounter(false, o, fwd, right, plane, reach, report); else InLap(false, fwd, report);
             Feet(o, fwd, right, style.Ring != "left", report);
 
             if (w < 0.999f)

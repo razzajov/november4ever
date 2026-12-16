@@ -164,6 +164,15 @@ namespace NovemberForever.Game
                 Application.Quit();
                 yield break;
             }
+            // -nf-stools: only look at the counter stools (rows, contacts, getting on and off), then stop.
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-nf-stools") >= 0)
+            {
+                yield return gameObject.AddComponent<StoolShots>().Run(game, outDir);
+                Log("DONE");
+                log.Close();
+                Application.Quit();
+                yield break;
+            }
             // -nf-actions: only look at what bodies do (seats, leaning, things in the hand, running), then stop. -nf-bodies: the same
             // with the seats as the data has them (-nf-actions opens them), to check the game with the sitting switched off.
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-nf-actions") >= 0 || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-nf-bodies") >= 0)

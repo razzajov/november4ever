@@ -41,7 +41,8 @@ namespace NovemberForever.Game
         /// <summary>What their body is doing right now, for the debug view: "stand", "sit", "lie" or "lean".</summary>
         public string BodyNow { get { return Seated && seat != null ? BodyAnimation.BodyOn(animator, seat) : leaning ? BodyActions.Lean : BodyActions.Stand; } }
 
-        /// <summary>Getting up off a counter stool: they stay where they are until the clip has them on their feet.</summary>
+        Vector3 riseFrom, riseTo;
+        /// <summary>Getting up off a counter stool: not walking yet, sliding to the get-on point as the clip has them rise.</summary>
         public bool GettingUp { get { return hold != null && hold.Rising; } }
         /// <summary>The counter contacts as last solved, for checks. Null off a counter stool.</summary>
         public BodyHold.ContactReport ContactsNow { get { return hold != null && Seated && seat != null && seat.AtCounter ? hold.Report : null; } }
@@ -75,6 +76,25 @@ namespace NovemberForever.Game
             doing = game.Session.Things.Held(Id, game.Session.Doings.For(where.Activity, where.Place, where.Body, where.Hands));
         }
 
+        bool heldForCheck;
+        /// <summary>For the scripted check only: put them on this seat and keep them there, whatever their day says, or let them go with null.</summary>
+        public void SeatForCheck(TownSeats.Seat where)
+        {
+            heldForCheck = false;
+            Seated = false;
+            if (hold != null) hold.Drop();
+            DropSeat();
+            if (where == null) return;
+            seat = where;
+            seat.Occupant = this;
+            Seated = heldForCheck = true;
+            SetVisible(true);
+            transform.position = seat.Position;
+            transform.rotation = seat.Rotation;
+            hold.Style = game.StyleOn(Id, seat);
+            hold.SettleOn(seat);
+        }
+
         /// <summary>
         /// Seated people stay where they are. False when they are on their feet, or have just got up:
         /// because the player wants them to walk, because they are going over to the player, or
@@ -84,9 +104,9 @@ namespace NovemberForever.Game
         {
             if (!Seated) return false;
             RefreshDoing();
-            bool getUp = seat == null || Approaching
+            bool getUp = seat == null || !heldForCheck && (Approaching
                       || (InConversation && (MoveTag == "walk_with" || MoveTag == "leave"))
-                      || (!InConversation && (doingPlace != seatPlace || doing.Body != seat.Pose));
+                      || (!InConversation && (doingPlace != seatPlace || doing.Body != seat.Pose)));
             if (getUp) { StandUp(); return false; }
             SetVisible(true);
             // Onto a counter stool at the pace the sit-down clip lowers the body; onto anything else briskly.
@@ -129,7 +149,7 @@ namespace NovemberForever.Game
         /// <summary>At the spot. Sit down, or put their back to the wall. False when there is nothing to do but stand.</summary>
         bool ArriveAction(float dt)
         {
-            if (seat != null) { Seated = true; return true; }
+            if (seat != null) { if (seat.AtCounter && hold != null) hold.Style = game.StyleOn(Id, seat); Seated = true; return true; }
             if (doing.Body == BodyActions.Lean && hasWall && wallPlace == doingPlace)
             {
                 leaning = true;
@@ -146,11 +166,14 @@ namespace NovemberForever.Game
                 Vector3 at;
                 if (!FloorNear(seat.Approach, out at, 3f)) { at = seat.Approach; Debug.Log("[seats] " + Id + ": no floor by the get-on point of " + seat.Kind + " at " + seat.Approach); }
                 else if (Flat(at - seat.Approach).magnitude > 0.4f) Debug.Log("[seats] " + Id + ": floor for " + seat.Kind + " found " + Flat(at - seat.Approach).magnitude.ToString("0.0") + " m from its get-on point");
-                transform.position = at;
                 pathAge = 99f;
+                if (hold != null) hold.Release();
+                riseFrom = transform.position;
+                riseTo = at;
+                if (hold == null || !hold.Rising) transform.position = at;   // off a counter stool they slide there as they rise (Update)
             }
             Seated = false;
-            if (hold != null) hold.Release();
+            if (hold != null && !hold.Rising) hold.Release();
             DropSeat();
         }
 
@@ -200,7 +223,7 @@ namespace NovemberForever.Game
         void SettleAction(bool placeVisible)
         {
             Seated = false;
-            if (hold != null) hold.Release();
+            if (hold != null) hold.Drop();
             DropSeat();
             hasWall = false;
             seatRetryAt = 0f;
@@ -212,7 +235,7 @@ namespace NovemberForever.Game
                 Seated = true;
                 transform.position = seat.Position;
                 transform.rotation = seat.Rotation;
-                if (hold != null) hold.SettleOn(seat);
+                if (hold != null) { hold.Style = game.StyleOn(Id, seat); hold.SettleOn(seat); }
             }
             else if (doing.Body == BodyActions.Lean && hasWall)
             {
@@ -294,7 +317,7 @@ namespace NovemberForever.Game
         void LateUpdate()
         {
             if (hold == null) return;
-            if (hold.Style == null && game != null) hold.Style = game.Session.Doings.SitterFor(Id);
+
             if (Seated && seat != null) hold.Seat(seat);
             hold.Late();
         }

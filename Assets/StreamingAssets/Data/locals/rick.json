@@ -77,6 +77,7 @@
   "start_trust": 30,
   "start_mood": "neutral",
   "home": "rick_home_door",
+  "keys": ["diner"],
   "schedule": [
     {
       "from": "00:00",

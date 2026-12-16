@@ -72,6 +72,10 @@ namespace NovemberForever.Sim
         /// <summary>Degrees the body turns on the stool, to the sitter's left when positive.</summary>
         public float? Turn;
 
+        /// <summary>Which of the three ways of sitting it is: "both", "one right" or "one left".</summary>
+        [Newtonsoft.Json.JsonIgnore]
+        public string Pose { get { return Arms == OneArm ? Arms + " " + Arm : Arms; } }
+
         public override string ToString() { return Arms + (Arms == OneArm ? " (" + Arm + ")" : "") + ", ring " + Ring + ", turn " + (Turn ?? 0f).ToString("0"); }
     }
 
@@ -111,6 +115,26 @@ namespace NovemberForever.Sim
                 if (w.Turn.HasValue) s.Turn = Math.Max(-45f, Math.Min(45f, w.Turn.Value));
                 else if (w.Arms != null || w.Arm != null) s.Turn = s.Arms == Sitter.BothArms ? own : (s.Arm == "right" ? 20f : -20f) + own * 0.4f;
             }
+            return s;
+        }
+
+        /// <summary>
+        /// The same, next to other people: when someone beside them already sits the way this one would (taken holds their
+        /// Pose), they take another of the three ways, so no two neighbours at a counter hold the same pose. What the data
+        /// says for a local is left alone.
+        /// </summary>
+        public Sitter SitterBeside(string id, ICollection<string> taken)
+        {
+            var s = SitterFor(id);
+            if (taken == null || !taken.Contains(s.Pose) || (id != null && Sitters != null && Sitters.ContainsKey(id))) return s;
+            float own = (s.Turn ?? 0f) % 8f;
+            var ways = new[]
+            {
+                new Sitter { Arms = Sitter.OneArm, Arm = s.Arm, Ring = s.Ring, Turn = (s.Arm == "right" ? 20f : -20f) + own * 0.4f },
+                new Sitter { Arms = Sitter.OneArm, Arm = s.Arm == "right" ? "left" : "right", Ring = s.Ring, Turn = (s.Arm == "right" ? -20f : 20f) + own * 0.4f },
+                new Sitter { Arms = Sitter.BothArms, Arm = s.Arm, Ring = s.Ring, Turn = own },
+            };
+            foreach (var w in ways) if (!taken.Contains(w.Pose)) return w;
             return s;
         }
 

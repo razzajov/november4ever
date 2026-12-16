@@ -3,6 +3,7 @@
     {
       "id": "bus",
       "label": "Take the bus to Corbin Falls and stay on it",
+      "short": "the bus",
       "from": [
         "bus_stop"
       ],
@@ -27,6 +28,7 @@
     {
       "id": "walk",
       "label": "Walk out Corbin Road, past the town line",
+      "short": "on foot, out Corbin Road",
       "meet": "bench",
       "minutes": 60,
       "ending": [
@@ -41,6 +43,7 @@
     {
       "id": "hitch",
       "label": "Stand on the Route 9 on-ramp with a thumb out",
+      "short": "a lift off Route 9",
       "from": [
         "overpass"
       ],
@@ -65,6 +68,7 @@
     {
       "id": "drive",
       "label": "Drive past the town line",
+      "short": "the Corolla",
       "from": [
         "flats_tyler_door"
       ],
@@ -85,6 +89,7 @@
     {
       "id": "freight",
       "label": "Get on a freight out of the yard",
+      "short": "a freight",
       "from": [
         "rail_yard",
         "rail_yard_gate"
@@ -176,7 +181,11 @@
         "never": true,
         "says": "Hal is in room 9 at Birchwood House. He asks you to describe the road instead."
       }
-    }
+    },
+    "goal": "Meet {name} at {place} with a bag, to leave by {way}",
+    "would": "{name} would come. How, and when?",
+    "called_off": "You tell {name} it is off. {name} nods as if it was always going to be.",
+    "called_off_fact": "{me} asked me to leave town with them, and then called it off before the day came."
   },
   "ending": {
     "max_people": 5,
@@ -273,5 +282,30 @@
         ]
       }
     }
+  },
+  "talk": {
+    "intro": "BIG ASKS\nIf {player_name} clearly does one of these in what they just said, answer the way it says here, in your own words, and add \"asked\": \"the word in brackets\" to your reply. Only when it is clear from their own words. Leave asked out otherwise.",
+    "stay_yes": "- Asks to sleep at your place, because they have nowhere (\"stay\"): you say yes, for a few nights.",
+    "stay_no": "- Asks to sleep at your place, because they have nowhere (\"stay\"): you say no. {why}",
+    "come_yes": "- Asks you to leave {town} with them, for good (\"come\"): you would go. Say so, and ask how and when.",
+    "come_no": "- Asks you to leave {town} with them, for good (\"come\"): you will not go. {why}",
+    "leaving": "- Tells you they are leaving {town} for good (\"leaving\"): react as yourself.",
+    "why": {
+      "feelings": "You do not know them or trust them well enough for that.",
+      "minor": "You are a child. It is not yours to decide.",
+      "household": "You have lost the same roof they have.",
+      "worn_out": "They stayed with you not long ago and you had to ask them to go.",
+      "stood_up": "You stood waiting with a bag once already and they never came.",
+      "away": "You are not in a position to have anyone."
+    },
+    "say_stay": "Could I sleep at yours for a few nights? I have nowhere.",
+    "say_come": "Come with me. {way}, {weekday} at {time}. For good.",
+    "say_come_open": "Would you leave with me? Out of here, for good.",
+    "say_leaving": "I'm leaving {town}. For good. I wanted you to hear it from me.",
+    "say_call_off": "About leaving together. I'm calling it off.",
+    "decided_yes": "{player_name} has just asked you that, and you have already decided: yes. {what}",
+    "decided_no": "{player_name} has just asked you that, and you have already decided: no. {why}",
+    "decided_told": "{player_name} has just told you, to your face, that they are leaving {town} for good.",
+    "decided_call_off": "{player_name} is calling off leaving town together."
   }
 }

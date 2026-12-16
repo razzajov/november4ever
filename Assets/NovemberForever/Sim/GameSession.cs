@@ -59,6 +59,8 @@ namespace NovemberForever.Sim
         public Body Body;
         /// <summary>Whether the player still has their job.</summary>
         public Employment Employment;
+        /// <summary>The key hints of the first moments, and which the player no longer needs.</summary>
+        public Onboarding Onboard;
         /// <summary>Set once the character has left town or died. Nothing happens after it.</summary>
         public EndingState Ending;
         /// <summary>The locals' lives with each other, by rules. Never null once loaded.</summary>
@@ -69,6 +71,8 @@ namespace NovemberForever.Sim
         public TownWatch Watch;
         /// <summary>How written activities become sitting, lying, leaning and things in the hand. Never null once loaded.</summary>
         public BodyActionSettings Doings = new BodyActionSettings();
+        /// <summary>The rest of the population: named, on routines, never talked to. Never null once loaded; Count is 0 when there are none.</summary>
+        public Fillers Fillers;
         /// <summary>Counts every model call, for the debug view. Wraps whichever client is in use.</summary>
         public LlmMeter Meter;
         /// <summary>
@@ -161,6 +165,7 @@ namespace NovemberForever.Sim
             g.Housing = new Housing(g, HousingDef.Load(dataDir));
             g.Body = new Body(g, BodyDef.Load(dataDir));
             g.Employment = new Employment(g, WorkDef.Load(dataDir));
+            g.Onboard = new Onboarding(g, OnboardingDef.Load(dataDir));
             string townProblem;
             g.Town = new TownLife(g, TownLifeSettings.Load(dataDir, out townProblem));
             g.Town.Happened += e => g.Residents.NoteTown(e.Text);
@@ -182,6 +187,9 @@ namespace NovemberForever.Sim
             g.Conversation.OverhearCallsPerDay = g.Town.Settings.OverhearCallsPerDay;
             if (townProblem != null) g.Conversation.Templates.Problems.Add(townProblem);
             if (shopProblem != null) g.Conversation.Templates.Problems.Add(shopProblem);
+            string fillerProblem;
+            g.Fillers = new Fillers(g, FillerSettings.Load(dataDir, out fillerProblem), fillerProblem);
+            if (g.Fillers.Problem != null) g.Conversation.Templates.Problems.Add(g.Fillers.Problem);
             g.Conversation.SetIntent = (id, kind, reason) => g.Residents.SetIntent(id, kind, reason, "overheard");
             g.SavePath = savePath;
             g.Tick();
@@ -465,10 +473,43 @@ namespace NovemberForever.Sim
                 sb.Append(dueDay >= Clock.Day ? (dueDay == Clock.Day ? ", due today" : ", due day " + dueDay) : ", overdue").Append(".");
             }
             sb.Append("\n");
+            string standing = Standing(localId);
+            if (standing.Length > 0) sb.Append(standing);
             int from, to;
             if (Economy.ShiftOn(Clock.Day, out from, out to))
                 sb.Append("- Works ").Append(TimeUtil.FormatHm(from)).Append(" to ").Append(TimeUtil.FormatHm(to)).Append(" today at ").Append(Residents.PlaceName(Life.Job.Place)).Append(".\n");
             return sb.ToString().TrimEnd('\n');
+        }
+
+        /// <summary>
+        /// Where the played character stands with a roof, the goals they are held to, and anyone
+        /// they have arranged to leave with, for writing their suggested replies. So a player with
+        /// nowhere to sleep is offered the words to ask for a floor.
+        /// </summary>
+        string Standing(string localId)
+        {
+            var sb = new System.Text.StringBuilder();
+            if (Housing != null && Housing.Active)
+            {
+                if (Housing.Host != null)
+                    sb.Append("- Is sleeping on ").Append(Housing.Host == localId ? "your" : Residents.Defs[Housing.Host].Name + "'s").Append(" floor, night ").Append(Housing.State.HostNights + 1).Append(".\n");
+                else if (!Housing.Housed)
+                    sb.Append("- Has lost their home. The locks were changed. Has nowhere to sleep tonight.\n");
+                else if (Housing.State.Status == "notice" && Housing.State.LockoutAbs >= 0)
+                    sb.Append("- A final notice is on the door: the locks change ").Append(Goals.By(this, Housing.State.LockoutAbs).Replace("by ", "")).Append(" unless the rent is paid.\n");
+            }
+            foreach (var goal in Goals.Open(this))
+            {
+                if (goal.Kind == "rent" || goal.Kind == "roof") continue;
+                if (goal.Kind == "along")
+                {
+                    if (goal.Who == localId) sb.Append("- Has arranged to leave town with you, ").Append(Goals.By(this, goal.ByAbs).Replace("by ", "")).Append(", from ").Append(Residents.PlaceName(goal.Place)).Append(".\n");
+                    else sb.Append("- Has arranged to leave town for good with ").Append(Residents.Defs[goal.Who].Name).Append(". Has told nobody else.\n");
+                    continue;
+                }
+                sb.Append("- Has on their mind: ").Append(Goals.Line(this, goal)).Append(".\n");
+            }
+            return sb.ToString();
         }
 
         public void Save()
