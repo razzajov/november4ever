@@ -39,7 +39,12 @@ namespace NovemberForever.Game
         /// <summary>On a seat or a bed right now.</summary>
         public bool Seated { get; private set; }
         /// <summary>What their body is doing right now, for the debug view: "stand", "sit", "lie" or "lean".</summary>
-        public string BodyNow { get { return Seated && seat != null ? seat.Pose : leaning ? BodyActions.Lean : BodyActions.Stand; } }
+        public string BodyNow { get { return Seated && seat != null ? BodyAnimation.BodyOn(animator, seat) : leaning ? BodyActions.Lean : BodyActions.Stand; } }
+
+        /// <summary>Getting up off a counter stool: they stay where they are until the clip has them on their feet.</summary>
+        public bool GettingUp { get { return hold != null && hold.Rising; } }
+        /// <summary>The counter contacts as last solved, for checks. Null off a counter stool.</summary>
+        public BodyHold.ContactReport ContactsNow { get { return hold != null && Seated && seat != null && seat.AtCounter ? hold.Report : null; } }
 
         /// <summary>The seat or bed they are on, or null. For checks and the debug view.</summary>
         public TownSeats.Seat SeatNow { get { return Seated ? seat : null; } }
@@ -84,7 +89,8 @@ namespace NovemberForever.Game
                       || (!InConversation && (doingPlace != seatPlace || doing.Body != seat.Pose));
             if (getUp) { StandUp(); return false; }
             SetVisible(true);
-            transform.position = Vector3.MoveTowards(transform.position, seat.Position, 2.5f * dt);
+            // Onto a counter stool at the pace the sit-down clip lowers the body; onto anything else briskly.
+            transform.position = Vector3.MoveTowards(transform.position, seat.Position, (seat.AtCounter ? 0.6f : 2.5f) * dt);
             transform.rotation = Quaternion.Slerp(transform.rotation, seat.Rotation, 1f - Mathf.Exp(-10f * dt));
             return true;
         }
@@ -109,7 +115,7 @@ namespace NovemberForever.Game
                 if (seat == null && seats != null && Time.time >= seatRetryAt)
                 {
                     Vector3 spot;
-                    if (game.StandSpot(doingPlace, out spot)) seat = seats.Claim(spot, SeatRange, doing.Body, this);
+                    if (game.StandSpot(doingPlace, out spot)) seat = seats.Claim(spot, SeatRange, doing.Body, this, game.SeatOpen);
                     seatPlace = doingPlace;
                     if (seat == null) seatRetryAt = Time.time + 5f;   // all taken, or nowhere to sit here: stand, and look again shortly
                 }
@@ -206,6 +212,7 @@ namespace NovemberForever.Game
                 Seated = true;
                 transform.position = seat.Position;
                 transform.rotation = seat.Rotation;
+                if (hold != null) hold.SettleOn(seat);
             }
             else if (doing.Body == BodyActions.Lean && hasWall)
             {
@@ -287,6 +294,7 @@ namespace NovemberForever.Game
         void LateUpdate()
         {
             if (hold == null) return;
+            if (hold.Style == null && game != null) hold.Style = game.Session.Doings.SitterFor(Id);
             if (Seated && seat != null) hold.Seat(seat);
             hold.Late();
         }

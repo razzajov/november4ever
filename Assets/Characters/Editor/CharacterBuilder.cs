@@ -38,6 +38,9 @@ namespace NovemberForever.Characters
             { "smoke", true }, { "drink", true }, { "eat", true }, { "phone", true }, { "read", true }, { "carry", true },
         };
 
+        // Clips that play once: getting onto a stool and off it.
+        static readonly HashSet<string> OneShot = new HashSet<string> { "sitdown", "standup" };
+
         // Arm actions by the layer that plays them: one arm, so the other keeps doing what the body does, or both.
         static readonly string[] OneArm = { "smoke", "drink", "eat", "phone", "carry" };
         static readonly string[] BothArms = { "read" };
@@ -96,7 +99,7 @@ namespace NovemberForever.Characters
             const int W = 384, H = 576;
             var rt = new RenderTexture(W, H, 24);
             cam.targetTexture = rt;
-            var allClipNames = new[] { "rest", "idle", "walk", "run", "talk", "sit", "lie", "lean", "smoke", "drink", "eat", "phone", "read", "carry" };
+            var allClipNames = new[] { "rest", "idle", "walk", "run", "talk", "sit", "perch", "lie", "lean", "smoke", "drink", "eat", "phone", "read", "carry" };
             foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { Prefabs }))
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
@@ -177,7 +180,7 @@ namespace NovemberForever.Characters
             {
                 c.name = c.name.Contains("|") ? c.name.Substring(c.name.LastIndexOf('|') + 1) : c.name;
                 c.name = c.name.ToLowerInvariant();
-                c.loopTime = true;
+                c.loopTime = !OneShot.Contains(c.name);
                 // Play only one clean gait cycle of the walk: the full 72-frame take ends mid-stride and
                 // snapped back to frame 0 at every loop. Frames 26-57 meet within one frame's movement.
                 if (WalkCycle.TryGetValue(c.name, out var cycle) && c.lastFrame >= cycle.y)
@@ -306,6 +309,23 @@ namespace NovemberForever.Characters
             rig.RightForeArm = find("RightForeArm", HumanBodyBones.RightLowerArm);
             rig.LeftFoot = find("LeftFoot", HumanBodyBones.LeftFoot);
             rig.RightFoot = find("RightFoot", HumanBodyBones.RightFoot);
+            // For the counter contacts. The spine role names run top-down on these rigs (Spine02 is the lowest), so the two
+            // lowest are picked by height in the bind pose, not by name.
+            var spine = new[] { "Spine", "Spine01", "Spine02", "Spine03" }.Select(n => Bone(go, bones, n)).Where(t => t != null).OrderBy(t => t.position.y).ToList();
+            if (spine.Count == 0 && anim.isHuman) spine = new[] { anim.GetBoneTransform(HumanBodyBones.Spine), anim.GetBoneTransform(HumanBodyBones.Chest) }.Where(t => t != null).ToList();
+            rig.SpineLow = spine.Count > 0 ? spine[0] : null;
+            rig.SpineMid = spine.Count > 1 ? spine[1] : null;
+            rig.Neck = find("neck", HumanBodyBones.Neck) ?? find("Neck", HumanBodyBones.Neck);
+            rig.LeftShoulder = find("LeftShoulder", HumanBodyBones.LeftShoulder);
+            rig.RightShoulder = find("RightShoulder", HumanBodyBones.RightShoulder);
+            rig.LeftArm = find("LeftArm", HumanBodyBones.LeftUpperArm);
+            rig.RightArm = find("RightArm", HumanBodyBones.RightUpperArm);
+            rig.LeftUpLeg = find("LeftUpLeg", HumanBodyBones.LeftUpperLeg);
+            rig.RightUpLeg = find("RightUpLeg", HumanBodyBones.RightUpperLeg);
+            rig.LeftLeg = find("LeftLeg", HumanBodyBones.LeftLowerLeg);
+            rig.RightLeg = find("RightLeg", HumanBodyBones.RightLowerLeg);
+            rig.LeftToe = find("LeftToeBase", HumanBodyBones.LeftToes);
+            rig.RightToe = find("RightToeBase", HumanBodyBones.RightToes);
             if (rig.Hips == null || rig.RightHand == null) Debug.LogWarning($"[Characters] {name}: no hips or right hand bone found, so seats and held things fall back to guesses");
             AddBlobShadow(go.transform);
             var prefabPath = $"{Prefabs}/{name.ToLowerInvariant()}.prefab";
@@ -438,7 +458,11 @@ namespace NovemberForever.Characters
             AddToggleState(sm, move, "Talk", Clip("talk"), "Talking");
             AddToggleState(sm, move, "Run", Clip("run"), "Running");
             for (int i = 1; i < BodyActions.Bodies.Length; i++)
+            {
+                if (BodyActions.Bodies[i] == BodyActions.Perch && Clip("sitdown") != null && Clip("standup") != null) continue;
                 AddNumberedState(sm, move, BodyAnimation.StateName(BodyActions.Bodies[i]), Clip(BodyActions.Bodies[i]), "Action", i, 0.35f);
+            }
+            AddPerch(sm, move, Clip("perch"), Clip("sitdown"), Clip("standup"));
 
             AddArmLayer(c, BodyAnimation.HandLayer, OneArm, Clip, armMask != null ? armMask(false) : null);
             AddArmLayer(c, BodyAnimation.ArmsLayer, BothArms, Clip, armMask != null ? armMask(true) : null);
@@ -459,6 +483,22 @@ namespace NovemberForever.Characters
             sm.defaultState = none;
             foreach (var action in actions)
                 AddNumberedState(sm, none, BodyAnimation.StateName(action), Clip(action), "Hands", System.Array.IndexOf(BodyActions.HandsList, action), 0.3f);
+        }
+
+        // On a stool at a counter: SitDown plays once into Perch, which loops until Action changes, and then StandUp plays once
+        // back to Move. A change of mind half way down goes straight into StandUp. BodyHold reads these state names.
+        static void AddPerch(AnimatorStateMachine sm, AnimatorState move, AnimationClip perch, AnimationClip down, AnimationClip up)
+        {
+            if (perch == null || down == null || up == null) return;
+            int n = System.Array.IndexOf(BodyActions.Bodies, BodyActions.Perch);
+            var sitDown = sm.AddState(BodyAnimation.SitDownState); sitDown.motion = down;
+            var sit = sm.AddState(BodyAnimation.StateName(BodyActions.Perch)); sit.motion = perch;
+            var standUp = sm.AddState(BodyAnimation.StandUpState); standUp.motion = up;
+            var t = move.AddTransition(sitDown); t.hasExitTime = false; t.duration = 0.2f; t.AddCondition(AnimatorConditionMode.Equals, n, "Action");
+            t = sitDown.AddTransition(sit); t.hasExitTime = true; t.exitTime = 0.97f; t.duration = 0.12f;
+            t = sitDown.AddTransition(standUp); t.hasExitTime = false; t.duration = 0.2f; t.AddCondition(AnimatorConditionMode.NotEqual, n, "Action");
+            t = sit.AddTransition(standUp); t.hasExitTime = false; t.duration = 0.25f; t.AddCondition(AnimatorConditionMode.NotEqual, n, "Action");
+            t = standUp.AddTransition(move); t.hasExitTime = true; t.exitTime = 0.94f; t.duration = 0.25f;
         }
 
         // A state entered while an int parameter holds its number, and left when it holds anything else.

@@ -136,6 +136,7 @@ namespace NovemberForever.Game
                 foreach (var c in model.GetComponentsInChildren<Collider>()) Destroy(c);
                 Player.Body = model.GetComponentInChildren<Animator>();
             }
+            Player.Style = Session.Doings != null ? Session.Doings.SitterFor(Session.Player.Name.Trim().ToLowerInvariant()) : null;
             else
             {
                 var shape = Box(PrimitiveType.Capsule, body.transform, new Vector3(0, 0.9f, 0), new Vector3(0.6f, 0.9f, 0.6f), new Color(0.32f, 0.33f, 0.36f));

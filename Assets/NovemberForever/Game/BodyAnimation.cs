@@ -45,6 +45,20 @@ namespace NovemberForever.Game
         /// <summary>The same for the run clip: it strides 1.1 degrees to the right (GaitProbe, all 43 locals: -0.2 to 2.7).</summary>
         public const float RunYawCorrection = -1.1f;
 
+        /// <summary>The states that get a body onto a counter stool and off it, around Perch (CharacterBuilder.AddPerch).</summary>
+        public const string SitDownState = "SitDown", StandUpState = "StandUp";
+
+        /// <summary>
+        /// The body action for sitting on this seat: "perch" on a stool at a counter when the body has those clips, otherwise
+        /// the seat's own pose ("sit" or "lie").
+        /// </summary>
+        public static string BodyOn(Animator animator, Town.TownSeats.Seat seat)
+        {
+            if (seat == null) return BodyActions.Stand;
+            if (seat.AtCounter && seat.Pose == BodyActions.Sit && Can(animator, BodyActions.Perch)) return BodyActions.Perch;
+            return seat.Pose;
+        }
+
         /// <summary>The Animator layers that carry arm actions over the body: one arm, and both.</summary>
         public const string HandLayer = "Hand", ArmsLayer = "Arms";
 

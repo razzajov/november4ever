@@ -29,6 +29,15 @@ namespace NovemberForever.Town
             public Vector3 Approach;
             /// <summary>Whoever has it, or null.</summary>
             public Object Occupant;
+            /// <summary>
+            /// For a stool at a counter or a bar: the counter top's height above the floor, and how far in front of the
+            /// sitter its front edge is. Zero for a seat with nothing in front. The sitter's forearms go on it (BodyHold).
+            /// </summary>
+            public float CounterTop, CounterReach;
+            /// <summary>The stool's foot ring: height of its top above the floor and its radius. Zero for none.</summary>
+            public float RingHeight, RingRadius;
+
+            public bool AtCounter { get { return CounterTop > 0f; } }
 
             public bool Free { get { return Occupant == null; } }
         }
@@ -37,13 +46,24 @@ namespace NovemberForever.Town
         struct Spot
         {
             public string Pose; public float X, Height, Z, Yaw; public Vector3 Approach;
+            public float CounterTop, CounterReach, RingHeight, RingRadius;
             public Spot(string pose, float x, float height, float z, float yaw, float ax, float az) { Pose = pose; X = x; Height = height; Z = z; Yaw = yaw; Approach = new Vector3(ax, 0, az); }
         }
 
         static Spot S(float x, float height, float z, float yaw = 0f) { var back = Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0, 0.6f); return new Spot(Sit, x, height, z, yaw, x + back.x, z + back.z); }
         /// <summary>A seat with a table in front, such as a picnic table's: got onto from behind, where there is room.</summary>
         static Spot T(float x, float height, float z, float yaw = 0f) { var back = Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0, -0.55f); return new Spot(Sit, x, height, z, yaw, x + back.x, z + back.z); }
-        static Spot Stool(float height) { return new Spot(Sit, 0, height, 0, 0, 0, -0.6f); }   // climbed onto from behind: the counter is in front
+        /// <summary>
+        /// A stool at a counter: got onto from behind and to the right, where there is room between stools; the sitter slides
+        /// on as they lower (the sitdown clip). The counter is in front: its top's height and how far its edge is from the
+        /// stool's centre, and the stool's foot ring (height of its top, radius).
+        /// </summary>
+        static Spot Stool(float height, float counterTop, float reach, float ring, float ringRadius)
+        {
+            var s = new Spot(Sit, 0, height, 0, 0, 0.42f, -0.25f);
+            s.CounterTop = counterTop; s.CounterReach = reach; s.RingHeight = ring; s.RingRadius = ringRadius;
+            return s;
+        }
         static Spot Bed(float height, float halfWidth) { return new Spot(Lie, 0, height, 0, 0, halfWidth + 0.45f, 0); }
 
         /// <summary>
@@ -56,7 +76,9 @@ namespace NovemberForever.Town
             { "bench", new[] { S(-0.42f, 0.44f, 0.04f), S(0.42f, 0.44f, 0.04f) } },
             { "bus_shelter", new[] { S(-0.6f, 0.48f, -0.3f), S(0.6f, 0.48f, -0.3f) } },
             { "picnic_table", new[] { T(-0.45f, 0.43f, 0.55f, 180f), T(0.45f, 0.43f, 0.55f, 180f), T(-0.45f, 0.43f, -0.55f), T(0.45f, 0.43f, -0.55f) } },
-            { "bar_stool", new[] { Stool(0.74f) } },
+            // The Millrace's: seat 0.74, ring 0.27 up (radius 0.2, from the model); the bar top is 1.12 up and its arm rail
+            // 0.34 in front of a stool where MillraceFront sets most of them (some stand further out and reach nothing).
+            { "bar_stool", new[] { Stool(0.74f, 1.12f, 0.34f, 0.27f, 0.2f) } },
             { "lunch_table", new[] { T(-0.27f, 0.44f, 0.52f, 180f), T(0.4f, 0.44f, 0.52f, 180f), T(-0.25f, 0.44f, -0.52f), T(0.33f, 0.44f, -0.52f) } },   // four chairs pushed in
             { "waiting_chairs", new[] { S(-0.7f, 0.44f, 0.06f), S(-0.2f, 0.44f, 0.06f), S(0.3f, 0.44f, 0.06f), S(0.8f, 0.44f, 0.06f) } },
             { "armchair", new[] { S(0f, 0.43f, 0.06f) } },
@@ -75,7 +97,9 @@ namespace NovemberForever.Town
             { "bunk_bed", new[] { Bed(0.42f, 0.5f) } },
             { "cot", new[] { Bed(0.4f, 0.37f) } },
             // Built into a room: a counter stool facing the counter, and one bench of a booth, got into from the aisle on the sitter's right or left.
-            { "seat:stool", new[] { Stool(0.68f) } },
+            // The Lamplight's (BuildingBuilder.Diner): seat 0.68 (measured in the built town), steel top 1.05 up and its edge
+            // 0.30 in front, the foot ring's top 0.295 up, radius 0.17.
+            { "seat:stool", new[] { Stool(0.68f, 1.05f, 0.30f, 0.295f, 0.17f) } },
             { "seat:booth_right", new[] { new Spot(Sit, 0, 0.45f, 0, 0, 0.8f, 0.1f), new Spot(Sit, -0.55f, 0.45f, 0, 0, 0.8f, 0.1f) } },
             { "seat:booth_left", new[] { new Spot(Sit, 0, 0.45f, 0, 0, -0.8f, 0.1f), new Spot(Sit, 0.55f, 0.45f, 0, 0, -0.8f, 0.1f) } },
             // The Millrace's booths: the same shape with a deeper cushion, 0.47 up.
@@ -161,18 +185,21 @@ namespace NovemberForever.Town
                     Rotation = space.rotation * turn,
                     Height = spot.Height,
                     Approach = space.TransformPoint(position + rotation * spot.Approach),
+                    CounterTop = spot.CounterTop, CounterReach = spot.CounterReach,
+                    RingHeight = spot.RingHeight, RingRadius = spot.RingRadius,
                 });
             }
         }
 
         /// <summary>The nearest free seat of this pose within range of a point, or null. Height counts double, so a seat on another floor is not picked through the ceiling.</summary>
-        public Seat Nearest(Vector3 near, float range, string pose, Object forWhom = null)
+        public Seat Nearest(Vector3 near, float range, string pose, Object forWhom = null, System.Func<Seat, bool> allowed = null)
         {
             Seat best = null;
             float bestGap = range;
             foreach (var seat in Seats)
             {
                 if (seat.Pose != pose) continue;
+                if (allowed != null && !allowed(seat)) continue;
                 if (seat.Occupant != null && seat.Occupant != forWhom) continue;
                 Vector3 d = seat.Position - near;
                 d.y *= 2f;
@@ -183,9 +210,9 @@ namespace NovemberForever.Town
         }
 
         /// <summary>Take the nearest free seat for someone. Null when there is none in range.</summary>
-        public Seat Claim(Vector3 near, float range, string pose, Object who)
+        public Seat Claim(Vector3 near, float range, string pose, Object who, System.Func<Seat, bool> allowed = null)
         {
-            var seat = Nearest(near, range, pose, who);
+            var seat = Nearest(near, range, pose, who, allowed);
             if (seat != null) seat.Occupant = who;
             return seat;
         }

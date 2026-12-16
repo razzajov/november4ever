@@ -1,5 +1,6 @@
 {
-  "seats": false,
+  "seats": ["seat:stool", "bar_stool"],
+  "sitters": {},
   "rules": [
     { "words": ["running down", "out for a run", "jogging"], "pace": "run" },
 

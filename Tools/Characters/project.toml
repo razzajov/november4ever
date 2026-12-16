@@ -95,6 +95,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2 }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 # idle (2026-12-14): the shared idle hung its arms out from the sides and stooped ("hunched, hands apart from the
 # chest"). Every idle now has arms_in = 12 (each arm swung 12 degrees in toward the body, a retarget option added to
 # motion_retarget.py). Tyler's, the one without torso = "rest", also gets upper_pitch = -6 (six degrees more upright);
@@ -103,6 +106,16 @@ sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", u
 # AnimationLibrary/CMU_Mocap_FBX, which stays out of git), an easy run at 3.3 m/s. Converted FBX -> BVH in Blender
 # (axes baked, turned Y-up) and saved as out/Tyler_st/motion_src/run.bvh, then retargeted like every other clip.
 # One clean cycle is frames 6-29 (CharacterBuilder trims to it); loop_blend = 2 keeps the loop blend out of that window.
+
+# perch, sitdown, standup (2026-12-14): sitting on a counter or bar stool, and getting on and off it. Kimodo, generated on
+# Tyler_st in the actions lab (prompts in Docs/Actions/lab/notes.md; picked by the peg board, Docs/Actions/lab/pegs):
+#   perch   = sitcounter_turned_b, both forearms on the counter, the body a little turned; head_level = 0 levels the
+#             clip's head (it looked 16-43 degrees down). The game puts the forearms and feet on the counter and the
+#             foot ring after the pose (BodyHold), so the clip only gives the torso, the shoulders and the living movement.
+#   sitdown = sitdown_c frames 53-86: the lowering only. Its turn on the spot before it is cut and the hips turned back
+#             to face forward (Tools/Characters/cut_bvh.py), hips over the origin at the seated end.
+#   standup = standup_b frames 16-52, hips over the origin at the seated start.
+# No torso = "rest" on these three on any local: the lab pilot ran without it on five builds and passed.
 
 # Body build (2026-12-08, from builds.toml): 19, "lanky", "a bit underfed"
 [assets.Tyler_st.build]
@@ -117,6 +130,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", upper_pitch = 15, torso = "rest" }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Riley, 24, they/them, Lamplight dishwasher. The player character.
 # pick (2026-12-06): concepts.toml Riley_ref_2431, green work jacket (style_ref = Elena's concept; Tyler's kept giving Tyler's face)
@@ -133,6 +149,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Rick Kowalczyk, 56, Lamplight manager (look brief: project files locals/rick.json)
 [assets.Rick_st]
@@ -148,6 +167,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): heavyset, gut, broad shoulders, thick forearms.
 [assets.Rick_st.build]
@@ -171,6 +193,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 44, "small and wiry", parka two sizes too big. now 0.130 (the parka)
 [assets.Deb_st.build]
@@ -193,6 +218,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 63, "a big man once; the frame is still there with less in it" (COPD). now 0.128
 [assets.Walt_st.build]
@@ -215,6 +243,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 48, "tall and broad through the shoulders, gone a little soft at the middle". now 0.107
 [assets.Sam_st.build]
@@ -236,6 +267,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 29, "tall and broad through the shoulders from ten years of lifting salt bags". now 0.112
 [assets.Jonah_st.build]
@@ -257,6 +291,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 26, tall, long neck, runs. now 0.097
 [assets.Nadia_st.build]
@@ -278,6 +315,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 41, "big through the shoulders and a little heavy through the middle", 6'1". now 0.125
 [assets.Marcus_st.build]
@@ -301,6 +341,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2 }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Dani Reyes, 24, night aide at Birchwood (look brief: project files locals/dani.md)
 # pick (2026-12-06): concepts.toml Dani_ref_2446 (style_ref = Elena's concept)
@@ -317,6 +360,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2 }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 24, small, round-faced, puffy coat two sizes too big. now 0.109
 [assets.Dani_st.build]
@@ -340,6 +386,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Sunny Gill, 46, corner market owner (concept Sunny_ref_4603)
 [assets.Sunny_st]
@@ -355,6 +404,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 [assets.Sunny_st.build]
 width = 1.14
@@ -375,6 +427,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 18, "narrow shoulders". now 0.157 (long puffer)
 [assets.Priya_st.build]
@@ -395,6 +450,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 52, "lean and slightly stooped". now 0.122
 [assets.Ken_st.build]
@@ -415,6 +473,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 39, "short and compact". now 0.128
 [assets.Manny_st.build]
@@ -435,6 +496,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 68, "tall and once big, now stooped and lean", enormous hands. now 0.120
 [assets.Hank_st.build]
@@ -457,6 +521,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 64, "tall, straight-backed and slender". now 0.107
 [assets.Ruth_st.build]
@@ -477,6 +544,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 64, "lean gone a bit soft at the middle", very straight. now 0.120
 [assets.Arnie_st.build]
@@ -497,6 +567,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 52, "small and sturdy, strong forearms". now 0.098, reads slim
 [assets.Jo_st.build]
@@ -519,6 +592,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 22, "small and quick". now 0.124
 [assets.Tess_st.build]
@@ -538,6 +614,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 23, tall, long-limbed, "a swimmer's shoulders". now 0.124 (oversized field jacket)
 [assets.Brooke_st.build]
@@ -562,6 +641,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Dale Kowalczyk, 43, Dale's Auto and Parts (concept Dale_ref_9302)
 [assets.Dale_st]
@@ -577,6 +659,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build (2026-12-08, from builds.toml): 43, "thick-set", "a belly he calls the warranty"
 [assets.Dale_st.build]
@@ -598,6 +683,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "square and heavy through the chest and forearms", "a working belly"
 [assets.Gene_st.build]
@@ -620,6 +708,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "still tall", "all long bones", stooped
 [assets.Hal_st.build]
@@ -642,6 +733,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "tall and very straight, thin as a coat hanger" (the mink adds bulk)
 [assets.Evelyn_st.build]
@@ -663,6 +757,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "six foot, lean and rangy, built by work"
 [assets.Wes_st.build]
@@ -684,6 +781,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "six foot three and broad, a big man"
 [assets.Brandon_st.build]
@@ -706,6 +806,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "six foot one and broad from the yard, a little weight round the middle"
 [assets.Devon_st.build]
@@ -728,6 +831,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "barrel-shaped, a big belly over a wide belt, thick forearms"
 [assets.Ed_st.build]
@@ -749,6 +855,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "lean and long-limbed"
 [assets.Kyle_st.build]
@@ -769,6 +878,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "strong and compact" (the parka adds bulk)
 [assets.Tasha_st.build]
@@ -789,6 +901,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "six foot four, long and lean, a basketball player's shoulders"
 [assets.Andre_st.build]
@@ -810,6 +925,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "tall, thin and very straight"
 [assets.Vic_st.build]
@@ -830,6 +948,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "five foot one, small and quick, fine-boned"
 [assets.Linda_st.build]
@@ -850,6 +971,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "tall and big-framed, broad-shouldered from the farm"
 [assets.Ingrid_st.build]
@@ -871,6 +995,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "five foot three, slim, quick and strong"
 [assets.May_st.build]
@@ -890,6 +1017,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "five foot nine, compact and powerfully built"
 [assets.Luis_st.build]
@@ -911,6 +1041,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "five foot seven, solid and strong"
 [assets.Alicia_st.build]
@@ -931,6 +1064,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "slight, slightly stooped"
 [assets.Howard_st.build]
@@ -951,6 +1087,9 @@ walk = { bvh = "out/Tyler_st/motion_src/walk.bvh", loop = true, torso = "rest" }
 run = { bvh = "out/Tyler_st/motion_src/run.bvh", loop = true, loop_blend = 2, torso = "rest" }
 talk = { bvh = "out/Tyler_st/motion_src/talk.bvh", loop = true, torso = "rest" }
 sit = { bvh = "out/Tyler_st/motion_src/sit.bvh", loop = true, root = "static", torso = "rest", upper_pitch = 15 }
+perch = { bvh = "out/Tyler_st/motion_src/perch.bvh", loop = true, root = "static", head_level = 0 }
+sitdown = { bvh = "out/Tyler_st/motion_src/sitdown.bvh", loop = false, root = "keep" }
+standup = { bvh = "out/Tyler_st/motion_src/standup.bvh", loop = false, root = "keep" }
 
 # Body build: "small, round and quick"
 [assets.Dot_st.build]

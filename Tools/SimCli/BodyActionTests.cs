@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NovemberForever.Sim;
@@ -13,6 +14,33 @@ namespace NovemberForever.SimCli
             var body = g.Doings;
             Check(g.BodyProblem == null && body.Rules.Count > 5, "body_actions.json loads: " + (g.BodyProblem ?? body.Rules.Count + " rules"));
             Check(new BodyActionSettings().Seats, "with nothing said, the town's seats are in use");
+
+            // "seats" is true, false or a list of seat kinds; a list opens only those kinds.
+            var listed = Json.Parse<BodyActionSettings>("{ \"seats\": [\"seat:stool\", \"bar_stool\"] }");
+            var off = Json.Parse<BodyActionSettings>("{ \"seats\": false }");
+            var on = Json.Parse<BodyActionSettings>("{ \"seats\": true }");
+            Check(listed.Seats && listed.SeatKindOpen("seat:stool") && listed.SeatKindOpen("bar_stool") && !listed.SeatKindOpen("bench") && !listed.SeatKindOpen("seat:booth_right"),
+                "a list of seat kinds opens those and no others");
+            Check(!off.Seats && !off.SeatKindOpen("bar_stool") && on.Seats && on.SeatKindOpen("bench") && on.SeatKinds == null, "seats true opens every kind, false none");
+            Check(body.SeatKinds != null && body.SeatKinds.Count > 0 && body.SeatKinds.All(k => k == "seat:stool" || k == "bar_stool"),
+                "the data opens only the counter and bar stools for the sitting pilot: " + (body.SeatKinds == null ? "all or none" : string.Join(", ", body.SeatKinds)));
+            Check(Json.Parse<BodyActionSettings>(Json.Write(listed)).SeatKindOpen("bar_stool") && !Json.Parse<BodyActionSettings>(Json.Write(off)).Seats, "the seats setting survives being written and read back");
+
+            // How each local sits at a counter comes from their id, so neighbours differ with nothing written; "sitters" wins.
+            var sitters = g.Residents.Defs.Keys.Select(id => body.SitterFor(id)).ToList();
+            int bothArms = sitters.Count(x => x.Arms == Sitter.BothArms), oneArm = sitters.Count(x => x.Arms == Sitter.OneArm);
+            int ringRight = sitters.Count(x => x.Ring == "right"), ringLeft = sitters.Count(x => x.Ring == "left");
+            int turns = sitters.Select(x => (int)Math.Round(x.Turn ?? 0f)).Distinct().Count();
+            Check(sitters.Count >= 40 && bothArms >= sitters.Count / 4 && oneArm >= sitters.Count / 4 && ringRight >= sitters.Count / 4 && ringLeft >= sitters.Count / 4 && turns >= 8,
+                "the " + sitters.Count + " locals sit both ways at a counter: both forearms " + bothArms + ", one " + oneArm + "; ring foot right " + ringRight + ", left " + ringLeft + "; " + turns + " different turns");
+            Check(g.Residents.Defs.Keys.All(id => body.SitterFor(id).ToString() == body.SitterFor(id).ToString()), "a local sits the same way every time");
+            Check(sitters.All(x => Math.Abs(x.Turn ?? 0f) <= 25f) && sitters.Where(x => x.Arms == Sitter.OneArm).All(x => Math.Abs(x.Turn ?? 0f) >= 15f), "one forearm down turns the body about 20 degrees; both down, a few");
+            var told = Json.Parse<BodyActionSettings>("{ \"sitters\": { \"tyler\": { \"arms\": \"one\", \"arm\": \"left\", \"ring\": \"left\", \"turn\": -12 }, \"elena\": { \"ring\": \"right\" } } }");
+            var t = told.SitterFor("tyler");
+            Check(t.Arms == Sitter.OneArm && t.Arm == "left" && t.Ring == "left" && Math.Abs((t.Turn ?? 0f) + 12f) < 0.01f, "what the data says for a local wins: " + t);
+            var e = told.SitterFor("elena"); var e0 = new BodyActionSettings().SitterFor("elena");
+            Check(e.Ring == "right" && e.Arms == e0.Arms && e.Turn == e0.Turn, "a sitter override changes only the fields it names");
+            Check(BodyActions.BodyIndex(BodyActions.Perch) == 4 && BodyActions.BodyIndex("lean") == 3, "perch is added after the other bodies, keeping their numbers");
 
             Check(body.For("coffee at the Lamplight counter, same stool as always", "diner").ToString() == "sit + drink (mug)", "a coffee at the counter is sitting with a mug");
             Check(body.For("working the fryer through lunch", "diner").ToString() == "stand", "working through lunch is not eating lunch");

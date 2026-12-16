@@ -154,6 +154,11 @@ namespace NovemberForever.Game
             {
                 // In a seat or a bed: they stay in it, and talk from it.
             }
+            else if (GettingUp)
+            {
+                // Off a counter stool: still rising, so not walking off yet.
+                SetVisible(true);
+            }
             else if (InConversation)
             {
                 SetVisible(true);

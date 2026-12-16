@@ -298,9 +298,10 @@ namespace NovemberForever.Town
             float bx = r.X0 + 2.85f, bz0 = z0 + 2.0f, bz1 = r.Z1 - 3.4f, top = 1.06f, elbow = bx - 0.45f;
             r.Box("panelling", bx - 0.28f, 0, bz0, bx + 0.28f, top, bz1);
             r.Box("panelling", elbow, 0, bz1, bx + 0.28f, top, bz1 + 0.56f);
-            r.Box("bar_top", bx - 0.32f, top - 0.04f, bz0 - 0.05f, bx + 0.38f, top + 0.06f, bz1 + 0.02f);
-            r.Box("bar_top", elbow - 0.05f, top - 0.04f, bz1 - 0.04f, bx + 0.38f, top + 0.06f, bz1 + 0.64f);
-            r.Box("trim_dark", bx + 0.36f, top - 0.04f, bz0 - 0.05f, bx + 0.42f, top + 0.07f, bz1 + 0.64f);      // the arm rail, worn through its varnish
+            // The top overhangs the front by 0.18 m, so a sitter's knees go under it and their forearms reach it (TownSeats "bar_stool").
+            r.Box("bar_top", bx - 0.32f, top - 0.04f, bz0 - 0.05f, bx + 0.44f, top + 0.06f, bz1 + 0.02f);
+            r.Box("bar_top", elbow - 0.05f, top - 0.04f, bz1 - 0.04f, bx + 0.44f, top + 0.06f, bz1 + 0.64f);
+            r.Box("trim_dark", bx + 0.42f, top - 0.04f, bz0 - 0.05f, bx + 0.48f, top + 0.07f, bz1 + 0.64f);      // the arm rail, worn through its varnish
             r.Box("booth_wood", bx + 0.28f, 0.1f, bz0 + 0.3f, bx + 0.3f, 0.9f, bz1 + 0.3f);                       // the front, kicked dark
             r.Box("steel", bx + 0.3f, 0.2f, bz0 + 0.1f, bx + 0.36f, 0.25f, bz1 + 0.5f);                           // foot rail
             for (float z = bz0 + 0.4f; z < bz1 + 0.5f; z += 1.7f) r.Box("steel", bx + 0.28f, 0, z, bx + 0.34f, 0.2f, z + 0.04f);
@@ -331,11 +332,12 @@ namespace NovemberForever.Town
             mb.PanelSide("glass_screen", kx + 0.555f, bz1 - 1.04f, bz1 - 0.51f, 2.06f, 2.46f, true);
             r.Box("metal_dark", kx, 1.9f, bz1 - 0.85f, kx + 0.4f, 2.0f, bz1 - 0.7f);
 
-            // Stools, none of them where the last person left it; one is right out in the aisle.
+            // Stools, none of them where the last person left it; one is right out in the aisle. A stool is round, so its own turn
+            // does not show; it is kept within about 15 degrees of facing the bar because a sitter faces the way their stool does.
             float[] nudge = { 0.05f, -0.16f, 0.24f, 0f, 0.62f, -0.1f, 0.14f, -0.2f, 0.08f };
             int n = 0;
             for (float z = bz0 + 0.5f; z < bz1 - 0.1f; z += 0.84f, n++)
-                r.Prop("bar_stool", bx + 0.82f + Mathf.Max(-0.06f, nudge[n % nudge.Length]), z + nudge[(n + 3) % nudge.Length] * 0.7f, 270 + nudge[(n + 5) % nudge.Length] * 190f);
+                r.Prop("bar_stool", bx + 0.82f + Mathf.Max(-0.06f, nudge[n % nudge.Length]), z + nudge[(n + 3) % nudge.Length] * 0.7f, 270 + nudge[(n + 5) % nudge.Length] * 25f);
             // Taps, the register, and what collects on a bar top.
             float tapZ = midZ;
             foreach (float tz0 in new[] { tapZ, tapZ - 1.9f })

@@ -12,5 +12,18 @@ namespace NovemberForever.Game
         public Transform Hips, Head;
         public Transform LeftHand, RightHand, LeftForeArm, RightForeArm;
         public Transform LeftFoot, RightFoot;
+        /// <summary>For the counter contacts (BodyHold): the two lowest spine joints, lowest first, the neck, the collarbones, the upper arms and the legs.</summary>
+        public Transform SpineLow, SpineMid, Neck;
+        public Transform LeftShoulder, RightShoulder, LeftArm, RightArm;
+        public Transform LeftUpLeg, RightUpLeg, LeftLeg, RightLeg, LeftToe, RightToe;
+
+        public bool HasContacts
+        {
+            get
+            {
+                return Hips != null && Head != null && SpineLow != null && LeftArm != null && RightArm != null && LeftForeArm != null && RightForeArm != null
+                    && LeftHand != null && RightHand != null && LeftUpLeg != null && RightUpLeg != null && LeftLeg != null && RightLeg != null && LeftFoot != null && RightFoot != null;
+            }
+        }
     }
 }

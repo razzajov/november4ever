@@ -45,41 +45,161 @@ namespace NovemberForever.Game
 
         public bool HasHands { get { return rig != null && rig.RightHand != null && rig.RightForeArm != null; } }
 
-        /// <summary>Settle the model on the seat. The owner's transform is already at the seat's floor point, facing its way.</summary>
+        /// <summary>
+        /// Sitting on this seat (call every frame while seated, before Late). On a counter stool with the clips for it the body
+        /// gets on in its own time: Late lowers it onto the seat as the SitDown clip plays, then rests the forearms on the
+        /// counter and the feet on the ring. On any other seat the hips are put on the seat at once.
+        /// </summary>
         public void Seat(TownSeats.Seat seat)
         {
             if (model == null || seat == null) return;
-            // The hips are measured from the pose, so the pose has to be there even off screen: a culled body keeps
-            // its standing pose, and that would put a standing body's hips on the seat and sink the legs into the floor.
-            if (!held) animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-            held = true;
-            Vector3 top = seat.Position + Vector3.up * seat.Height;
+            if (!held)
+            {
+                // The hips are measured from the pose, so the pose has to be there even off screen: a culled body keeps
+                // its standing pose, and that would put a standing body's hips on the seat and sink the legs into the floor.
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                held = true;
+                rising = false;
+                MeasureStanding();
+            }
+            this.seat = seat;
+            perching = seat.AtCounter && BodyAnimation.Can(animator, BodyActions.Perch) && animator.HasState(0, Animator.StringToHash(BodyAnimation.SitDownState)) && rig != null && rig.HasContacts;
+        }
+
+        /// <summary>Put straight onto the seat, already sitting (after a warp or a load): no getting on.</summary>
+        public void SettleOn(TownSeats.Seat seat)
+        {
+            Seat(seat);
+            if (!perching) return;
+            animator.SetInteger("Action", BodyActions.BodyIndex(BodyActions.Perch));
+            animator.Play(BodyAnimation.StateName(BodyActions.Perch), 0, Random.value);
+            contact = 1f;
+        }
+
+        /// <summary>
+        /// Back on their feet. Off a counter stool the StandUp clip plays first, from the seat, while the owner already stands
+        /// at the get-on point: the owner keeps still while Rising. Anything else returns to where it stands at once.
+        /// </summary>
+        public void Release()
+        {
+            if (!held || model == null) return;
+            held = false;
+            if (perching && seat != null && Lowered() > 0.05f) { rising = true; riseStart = Time.time; return; }
+            EndSeat();
+        }
+
+        /// <summary>Getting up off a counter stool, and so not ready to walk yet.</summary>
+        public bool Rising { get { return rising; } }
+
+        void EndSeat()
+        {
+            rising = false;
+            seat = null;
+            contact = 0f;
+            animator.cullingMode = culling;
+            model.localPosition = restPosition;
+            model.localRotation = Quaternion.identity;
+            if (shadow != null) { shadow.gameObject.SetActive(true); shadow.localPosition = shadowRest; }
+        }
+
+        /// <summary>How this body sits at a counter (from the data: BodyActionSettings.SitterFor). Set once by the owner.</summary>
+        public Sitter Style;
+
+        /// <summary>The last counter contacts, for checks: gaps in metres, the lean and the head's pitch in degrees.</summary>
+        public ContactReport Report { get; private set; }
+
+        public sealed class ContactReport
+        {
+            public float Lean, HeadPitch, Weight;
+            public float RightElbowGap = float.NaN, RightWristGap = float.NaN, LeftElbowGap = float.NaN, LeftWristGap = float.NaN, LapGap = float.NaN;
+            public float RightFootGap = float.NaN, LeftFootGap = float.NaN;
+            public string RightFoot = "", LeftFoot = "";
+            public override string ToString()
+            {
+                System.Func<float, string> f = v => float.IsNaN(v) ? "-" : v.ToString("0.000");
+                return "lean " + Lean.ToString("0") + ", head " + HeadPitch.ToString("0.0") + ", elbows R " + f(RightElbowGap) + " L " + f(LeftElbowGap)
+                     + ", wrists R " + f(RightWristGap) + " L " + f(LeftWristGap) + ", lap " + f(LapGap)
+                     + ", feet R " + RightFoot + " " + f(RightFootGap) + " L " + LeftFoot + " " + f(LeftFootGap) + ", weight " + Weight.ToString("0.00");
+            }
+        }
+
+        TownSeats.Seat seat;
+        bool perching, rising;
+        float riseStart, contact;
+        float footRest = 0.085f;
+        Vector3 headForward = Vector3.forward;     // the head's own axis that points ahead when standing, in the head's space
+
+        /// <summary>While still standing at the start of a sit: how high the ankles stand, and which way the head looks.</summary>
+        void MeasureStanding()
+        {
+            if (rig == null) return;
+            float floor = model.parent != null ? model.parent.position.y : model.position.y;
+            if (rig.LeftFoot != null && rig.RightFoot != null)
+            {
+                float f = Mathf.Min(rig.LeftFoot.position.y, rig.RightFoot.position.y) - floor;
+                if (f > 0.02f && f < 0.2f) footRest = f;
+            }
+            if (rig.Head != null) headForward = Quaternion.Inverse(rig.Head.rotation) * Flat(model.forward).normalized;
+        }
+
+        static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+        static float Smooth(float t) { t = Mathf.Clamp01(t); return t * t * (3f - 2f * t); }
+
+        /// <summary>0 standing, 1 down on the seat: from where the Animator is in SitDown or StandUp.</summary>
+        float Lowered()
+        {
+            if (!perching) return held ? 1f : 0f;
+            var cur = animator.GetCurrentAnimatorStateInfo(0);
+            bool moving = animator.IsInTransition(0);
+            var next = moving ? animator.GetNextAnimatorStateInfo(0) : cur;
+            int perch = Animator.StringToHash(BodyAnimation.StateName(BodyActions.Perch));
+            int down = Animator.StringToHash(BodyAnimation.SitDownState), up = Animator.StringToHash(BodyAnimation.StandUpState);
+            if (cur.shortNameHash == perch) return 1f;
+            if (cur.shortNameHash == down) return Smooth(cur.normalizedTime);
+            if (cur.shortNameHash == up) return 1f - Smooth(cur.normalizedTime);
+            if (moving && (next.shortNameHash == up)) return 1f;
+            return 0f;     // still in Move, or blending into SitDown: on their feet
+        }
+
+        /// <summary>Where the model goes: its standing place, the seat, or in between while getting on and off.</summary>
+        void Place()
+        {
+            if (seat == null) return;
+            float k = Lowered();
+            if (rising)
+            {
+                var cur = animator.GetCurrentAnimatorStateInfo(0);
+                bool done = !animator.IsInTransition(0) && cur.shortNameHash != Animator.StringToHash(BodyAnimation.StandUpState)
+                            && cur.shortNameHash != Animator.StringToHash(BodyAnimation.StateName(BodyActions.Perch));
+                if (done || Time.time - riseStart > 3f) { EndSeat(); return; }
+            }
             bool lying = seat.Pose == TownSeats.Lie;
+            float turn = perching && Style != null && Style.Turn.HasValue ? Style.Turn.Value : 0f;
+            model.localRotation = Quaternion.Euler(0f, -turn * k, 0f);
+            Vector3 rest = model.parent != null ? model.parent.TransformPoint(restPosition) : restPosition;
+            Vector3 top = seat.Position + Vector3.up * seat.Height;
             if (rig != null && rig.Hips != null)
             {
-                Vector3 rests = rig.Hips.position - Vector3.up * (lying ? HipToBed : HipToSeat);
-                model.position += top - rests;
+                Vector3 hips = rig.Hips.position - model.position;
+                Vector3 seated = top + Vector3.up * (lying ? HipToBed : HipToSeat) - hips;
+                model.position = Vector3.Lerp(rest, seated, k);
             }
             else
             {
-                model.localPosition = restPosition + Vector3.up * (seat.Height - (lying ? 0f : SitClipSeat));
+                model.localPosition = restPosition + Vector3.up * (seat.Height - (lying ? 0f : SitClipSeat)) * k;
             }
             // The blob shadow stays on the floor under them, and goes when they are on a bed.
             if (shadow != null)
             {
                 if (shadow.gameObject.activeSelf == lying) shadow.gameObject.SetActive(!lying);
-                shadow.position = new Vector3(top.x, seat.Position.y + 0.02f, top.z);
+                shadow.position = new Vector3(Mathf.Lerp(rest.x, top.x, k), seat.Position.y + 0.02f, Mathf.Lerp(rest.z, top.z, k));
             }
-        }
-
-        /// <summary>Back on their feet: the model returns to where it stands.</summary>
-        public void Release()
-        {
-            if (!held || model == null) return;
-            held = false;
-            animator.cullingMode = culling;
-            model.localPosition = restPosition;
-            if (shadow != null) { shadow.gameObject.SetActive(true); shadow.localPosition = shadowRest; }
+            if (!perching) return;
+            // Getting on and off, the sit-down clip was made for a chair: under a stool it lifts the feet off the floor.
+            if (k > 0.01f && (rising || Lowered() < 0.999f || contact < 1f)) PlantFeet(seat.Position.y, 1f - contact);
+            float want = held && !rising && k > 0.999f ? 1f : 0f;
+            contact = Mathf.MoveTowards(contact, want, Time.deltaTime / (want > contact ? 0.4f : 0.27f));
+            if (contact > 0.001f) Contacts(Smooth(contact));
         }
 
         /// <summary>
@@ -152,6 +272,7 @@ namespace NovemberForever.Game
         /// <summary>After the pose is applied: the things in the hands follow the hands. Rigs do not agree on bone axes, so things are placed from where the bones are, not how they are turned.</summary>
         public void Late()
         {
+            if (model != null && (held || rising)) Place();
             if (prop != null && HasHands) Place(prop, propName, rig.RightHand, rig.RightForeArm, true);
             if (leftProp != null && HasLeftHand) Place(leftProp, leftName, rig.LeftHand, rig.LeftForeArm, false);
         }
@@ -191,6 +312,216 @@ namespace NovemberForever.Game
                     thing.transform.rotation = Quaternion.identity;
                     break;
             }
+        }
+
+        // ---------------------------------------------------------------- the counter contacts
+        // Ported from the actions lab (Docs/Actions/lab/pilot/contacts_reference.py). After the clip's pose, on a stool at a
+        // counter: the back rounds just enough for the elbows to reach the counter, the head is kept level, a shoulder too
+        // high drops at the collarbone, the forearms lie on the top (or one does and the other hand rests on the thigh), one
+        // foot goes on the ring and the other toward the floor, or onto the ring too when the floor is out of reach. The whole
+        // solve is done, then mixed with the clip's pose bone by bone by the weight: a part-weighted solve wobbles.
+
+        const float ArmRadius = 0.045f, LeanCap = 25f, LeanStep = 2f;
+        Transform[] solved;
+        Quaternion[] free;
+
+        void Contacts(float w)
+        {
+            var r = rig;
+            if (solved == null)
+                solved = new[] { r.SpineLow, r.SpineMid, r.Neck, r.Head, r.LeftShoulder, r.RightShoulder, r.LeftArm, r.RightArm, r.LeftForeArm, r.RightForeArm,
+                                 r.LeftHand, r.RightHand, r.LeftUpLeg, r.RightUpLeg, r.LeftLeg, r.RightLeg, r.LeftFoot, r.RightFoot };
+            if (free == null) free = new Quaternion[solved.Length];
+            for (int i = 0; i < solved.Length; i++) if (solved[i] != null) free[i] = solved[i].localRotation;
+
+            var style = Style ?? new Sitter { Arms = Sitter.BothArms, Arm = "right", Ring = "right", Turn = 0f };
+            bool both = style.Arms != Sitter.OneArm;
+            bool rightOnCounter = both || style.Arm != "left";
+            bool leftOnCounter = both || style.Arm == "left";
+            var report = new ContactReport { Weight = w };
+
+            Vector3 o = seat.Position, fwd = seat.Rotation * Vector3.forward, right = seat.Rotation * Vector3.right;
+            float plane = o.y + seat.CounterTop + ArmRadius;
+            report.Lean = Lean(o, fwd, plane, seat.CounterReach, rightOnCounter, leftOnCounter);
+            if (rightOnCounter) OnCounter(true, o, fwd, right, plane, seat.CounterReach, report); else InLap(true, fwd, report);
+            if (leftOnCounter) OnCounter(false, o, fwd, right, plane, seat.CounterReach, report); else InLap(false, fwd, report);
+            Feet(o, fwd, right, style.Ring != "left", report);
+
+            if (w < 0.999f)
+                for (int i = 0; i < solved.Length; i++)
+                    if (solved[i] != null) solved[i].localRotation = Quaternion.Slerp(free[i], solved[i].localRotation, w);
+            if (r.Head != null) report.HeadPitch = HeadPitch();
+            Report = report;
+        }
+
+        /// <summary>Degrees the head looks down from level (negative: up), against the way it looked standing.</summary>
+        public float HeadPitch()
+        {
+            if (rig == null || rig.Head == null) return 0f;
+            Vector3 d = rig.Head.rotation * headForward;
+            return -Mathf.Asin(Mathf.Clamp(d.normalized.y, -1f, 1f)) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>Round the back at its two lowest joints, 2 degrees at a time, until the elbows can reach; turn the head back by as much.</summary>
+        float Lean(Vector3 o, Vector3 fwd, float plane, float reach, bool rightArm, bool leftArm)
+        {
+            var r = rig;
+            Vector3 axis = model.right;
+            float used = 0f;
+            while (used < LeanCap && !((!rightArm || Reaches(r.RightArm, r.RightForeArm, o, fwd, plane, reach)) && (!leftArm || Reaches(r.LeftArm, r.LeftForeArm, o, fwd, plane, reach))))
+            {
+                if (r.SpineMid != null) { Turn(r.SpineLow, axis, LeanStep * 0.5f); Turn(r.SpineMid, axis, LeanStep * 0.5f); }
+                else Turn(r.SpineLow, axis, LeanStep);
+                used += LeanStep;
+            }
+            if (used > 0f && r.Head != null) Turn(r.Head, axis, -used);
+            return used;
+        }
+
+        static bool Reaches(Transform upper, Transform fore, Vector3 o, Vector3 fwd, float plane, float reach)
+        {
+            Vector3 s = upper.position;
+            float l1 = (fore.position - s).magnitude, drop = s.y - plane;
+            if (drop >= l1) return false;
+            return Vector3.Dot(s - o, fwd) + Mathf.Sqrt(l1 * l1 - drop * drop) >= reach - 0.10f;   // the elbow on the counter or just off its edge
+        }
+
+        void OnCounter(bool rightSide, Vector3 o, Vector3 fwd, Vector3 right, float plane, float reach, ContactReport report)
+        {
+            var r = rig;
+            Transform up = rightSide ? r.RightArm : r.LeftArm, fore = rightSide ? r.RightForeArm : r.LeftForeArm, hand = rightSide ? r.RightHand : r.LeftHand;
+            Transform collar = rightSide ? r.RightShoulder : r.LeftShoulder;
+            Vector3 s = up.position;
+            float l1 = (fore.position - s).magnitude, l2 = (hand.position - fore.position).magnitude;
+            // A shoulder too high for the upper arm to reach the counter drops at the collarbone, up to 20 degrees, whichever way lowers it.
+            if (collar != null && s.y - plane > l1 * 0.97f)
+            {
+                Quaternion start = collar.rotation, best = start;
+                float bestY = s.y;
+                foreach (float sign in new[] { 1f, -1f })
+                {
+                    collar.rotation = start;
+                    for (int k = 0; k < 10; k++)
+                    {
+                        Turn(collar, model.forward, 2f * sign);
+                        if (up.position.y - plane <= l1 * 0.97f) break;
+                    }
+                    if (up.position.y < bestY) { bestY = up.position.y; best = collar.rotation; }
+                }
+                collar.rotation = best;
+                s = up.position;
+            }
+            Vector3 outward = rightSide ? right : -right;
+            float drop = s.y - plane;
+            Vector3 elbow;
+            if (drop < l1)
+            {
+                Vector3 d = (fwd + outward * 0.12f).normalized;
+                elbow = new Vector3(s.x, plane, s.z) + d * Mathf.Sqrt(Mathf.Max(0f, l1 * l1 - drop * drop));
+            }
+            else elbow = s + (fwd * 0.3f - Vector3.up).normalized * l1;      // cannot reach the counter: hangs toward it
+            float ahead = Vector3.Dot(elbow - o, fwd);
+            if (ahead < reach - 0.06f) elbow += fwd * (reach - 0.06f - ahead);   // on the counter, or just off its edge
+            Vector3 wrist = elbow + (fwd - outward * 0.45f).normalized * l2;
+            wrist.y = plane;
+            Aim(up, fore.position, elbow);
+            Aim(fore, hand.position, wrist);
+            // The hand lies on along the forearm, a little down.
+            Vector3 along = (hand.position - fore.position).normalized;
+            hand.rotation = Quaternion.FromToRotation(along, (along + Vector3.down * 0.25f).normalized) * hand.rotation;
+            if (rightSide) { report.RightElbowGap = fore.position.y - plane; report.RightWristGap = hand.position.y - plane; }
+            else { report.LeftElbowGap = fore.position.y - plane; report.LeftWristGap = hand.position.y - plane; }
+        }
+
+        /// <summary>The free hand on the top of the thigh, as far toward the knee as the arm reaches: a hip-relative target, so a short arm never floats.</summary>
+        void InLap(bool rightSide, Vector3 fwd, ContactReport report)
+        {
+            var r = rig;
+            Transform up = rightSide ? r.RightArm : r.LeftArm, fore = rightSide ? r.RightForeArm : r.LeftForeArm, hand = rightSide ? r.RightHand : r.LeftHand;
+            Transform hip = rightSide ? r.RightUpLeg : r.LeftUpLeg, knee = rightSide ? r.RightLeg : r.LeftLeg;
+            float l1 = (fore.position - up.position).magnitude, l2 = (hand.position - fore.position).magnitude;
+            float thigh = 0.07f * (knee.position - hip.position).magnitude / 0.45f;       // the thigh's half thickness, scaled with the leg
+            Vector3 target = hip.position + Vector3.up * thigh;
+            for (float t = 0.6f; t >= 0.1f; t -= 0.05f)
+            {
+                target = Vector3.Lerp(hip.position, knee.position, t) + Vector3.up * thigh;
+                if ((target - up.position).magnitude <= (l1 + l2) * 0.97f) break;
+            }
+            TwoBone(up, fore, hand, target, fore.position - fwd * 0.25f - Vector3.up);
+            Vector3 along = (knee.position - hip.position).normalized;
+            Aim(hand, hand.position + (hand.position - fore.position).normalized * 0.1f, hand.position + (along + Vector3.down * 0.3f).normalized * 0.1f);
+            report.LapGap = (hand.position - target).magnitude;
+        }
+
+        /// <summary>One foot on the ring, the other toward the floor; on the ring too when the floor is more than 5 cm out of reach.</summary>
+        void Feet(Vector3 o, Vector3 fwd, Vector3 right, bool ringRight, ContactReport report)
+        {
+            var r = rig;
+            foreach (bool rightSide in new[] { true, false })
+            {
+                Transform hip = rightSide ? r.RightUpLeg : r.LeftUpLeg, knee = rightSide ? r.RightLeg : r.LeftLeg, foot = rightSide ? r.RightFoot : r.LeftFoot;
+                Transform toe = rightSide ? r.RightToe : r.LeftToe;
+                Vector3 outward = rightSide ? right : -right;
+                float legLength = (knee.position - hip.position).magnitude + (foot.position - knee.position).magnitude;
+                Vector3 ring = o + outward * 0.104f + fwd * Mathf.Max(0.05f, seat.RingRadius - 0.03f) + Vector3.up * (seat.RingHeight + 0.075f);
+                Vector3 floor = o + outward * 0.1625f + fwd * 0.34f + Vector3.up * footRest;
+                bool onRing = seat.RingHeight > 0f && (rightSide == ringRight || (floor - hip.position).magnitude > legLength + 0.05f);
+                Vector3 target = onRing ? ring : floor;
+                TwoBone(hip, knee, foot, target, knee.position + fwd + Vector3.up * 0.2f + outward * 0.04f);
+                if (toe != null) Aim(foot, toe.position, foot.position + (fwd + Vector3.down * (onRing ? 0.35f : 0.6f)).normalized * 0.15f);
+                float gap = (foot.position - target).magnitude;
+                if (rightSide) { report.RightFoot = onRing ? "ring" : "floor"; report.RightFootGap = gap; }
+                else { report.LeftFoot = onRing ? "ring" : "floor"; report.LeftFootGap = gap; }
+            }
+        }
+
+        /// <summary>Getting on and off: the feet stay down on the floor where the clip has them, not lifted with the hips.</summary>
+        void PlantFeet(float floorY, float w)
+        {
+            if (w <= 0.001f) return;
+            var r = rig;
+            foreach (bool rightSide in new[] { true, false })
+            {
+                Transform hip = rightSide ? r.RightUpLeg : r.LeftUpLeg, knee = rightSide ? r.RightLeg : r.LeftLeg, foot = rightSide ? r.RightFoot : r.LeftFoot;
+                float lift = foot.position.y - (floorY + footRest);
+                if (lift <= 0.005f) continue;
+                Vector3 target = foot.position - Vector3.up * lift * w;
+                TwoBone(hip, knee, foot, target, knee.position + model.forward + Vector3.up * 0.1f);
+            }
+        }
+
+        /// <summary>Turn a bone about an axis through its own joint, in world space; its children follow.</summary>
+        static void Turn(Transform bone, Vector3 axis, float degrees)
+        {
+            if (bone == null) return;
+            bone.rotation = Quaternion.AngleAxis(degrees, axis) * bone.rotation;
+        }
+
+        /// <summary>Turn a bone so the point at now (its child's joint) moves onto the line toward target.</summary>
+        static void Aim(Transform bone, Vector3 now, Vector3 target)
+        {
+            Vector3 a = now - bone.position, b = target - bone.position;
+            if (a.sqrMagnitude < 1e-8f || b.sqrMagnitude < 1e-8f) return;
+            bone.rotation = Quaternion.FromToRotation(a, b) * bone.rotation;
+        }
+
+        /// <summary>Two-bone reach (hip, knee, ankle or shoulder, elbow, wrist): the end onto target, bending toward pole.</summary>
+        static void TwoBone(Transform upper, Transform lower, Transform end, Vector3 target, Vector3 pole)
+        {
+            Vector3 a = upper.position, b = lower.position, c = end.position;
+            float la = (b - a).magnitude, lb = (c - b).magnitude;
+            if (la < 1e-4f || lb < 1e-4f) return;
+            Vector3 toTarget = target - a;
+            float d = Mathf.Clamp(toTarget.magnitude, Mathf.Abs(la - lb) + 1e-3f, la + lb - 1e-3f);
+            Vector3 dir = toTarget.sqrMagnitude > 1e-8f ? toTarget.normalized : (c - a).normalized;
+            Vector3 bend = Vector3.ProjectOnPlane(pole - a, dir);
+            if (bend.sqrMagnitude < 1e-8f) bend = Vector3.ProjectOnPlane(b - a, dir);
+            bend.Normalize();
+            float cos = Mathf.Clamp((la * la + d * d - lb * lb) / (2f * la * d), -1f, 1f);
+            Vector3 knee = a + dir * (la * cos) + bend * (la * Mathf.Sqrt(1f - cos * cos));
+            upper.rotation = Quaternion.FromToRotation(b - a, knee - a) * upper.rotation;
+            b = lower.position; c = end.position;
+            lower.rotation = Quaternion.FromToRotation(c - b, a + dir * d - b) * lower.rotation;
         }
 
         public void SetVisible(bool visible)

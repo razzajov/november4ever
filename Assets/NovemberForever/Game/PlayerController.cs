@@ -29,6 +29,8 @@ namespace NovemberForever.Game
         public Animator Body;
         /// <summary>What is in the player's hand, by hand prop name, and what the arm does with it standing still. Set by the game.</summary>
         public string HeldProp = "", HeldHands = BodyActions.NoHands;
+        /// <summary>How the player sits at a counter. Set by the game from the data (BodyActionSettings.SitterFor).</summary>
+        public Sitter Style;
         float speedShown;
 
         public bool IsWalking { get; private set; }
@@ -85,6 +87,7 @@ namespace NovemberForever.Game
         BodyHold Hold()
         {
             if (hold == null || heldFor != Body) { hold = Body != null ? new BodyHold(Body) : null; heldFor = Body; }
+            if (hold != null) hold.Style = Style;
             return hold;
         }
 
@@ -129,12 +132,22 @@ namespace NovemberForever.Game
                 else
                 {
                     IsWalking = false;
-                    transform.position = Vector3.MoveTowards(transform.position, Seat.Position, 2.5f * Time.deltaTime);
+                    // Onto a counter stool at the pace the sit-down clip lowers the body; onto anything else briskly.
+                    transform.position = Vector3.MoveTowards(transform.position, Seat.Position, (Seat.AtCounter ? 0.6f : 2.5f) * Time.deltaTime);
                     transform.rotation = Quaternion.Slerp(transform.rotation, Seat.Rotation, 1f - Mathf.Exp(-10f * Time.deltaTime));
                     speedShown = 0f;
-                    BodyAnimation.Drive(Body, 0f, false, Seat.Pose, HeldProp.Length > 0 && Seat.Pose != BodyActions.Lie ? HeldHands : BodyActions.NoHands);
+                    BodyAnimation.Drive(Body, 0f, false, BodyAnimation.BodyOn(Body, Seat), HeldProp.Length > 0 && Seat.Pose != BodyActions.Lie ? HeldHands : BodyActions.NoHands);
                     return;
                 }
+            }
+
+            if (hold != null && hold.Rising)
+            {
+                // Getting up off a stool: on their feet at the get-on point once the clip has them up.
+                IsWalking = false;
+                speedShown = 0f;
+                BodyAnimation.Drive(Body, 0f, false, BodyActions.Stand, BodyActions.NoHands);
+                return;
             }
 
             Vector3 move;

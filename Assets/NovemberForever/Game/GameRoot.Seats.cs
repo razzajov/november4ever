@@ -24,6 +24,17 @@ namespace NovemberForever.Game
         }
         bool? seatsOpen;
 
+        /// <summary>
+        /// May anyone sit on this seat now? Seats must be open, and when body_actions.json's "seats" is a list of kinds, the
+        /// seat's kind must be on it (also with -nf-seats or -nf-actions).
+        /// </summary>
+        public bool SeatOpen(TownSeats.Seat seat)
+        {
+            if (seat == null || !SeatsOpen) return false;
+            var doings = Session.Doings;
+            return doings == null || doings.SeatKinds == null || doings.SeatKindOpen(seat.Kind);
+        }
+
         /// <summary>A free seat within reach of the player, or null. Beds are not for sitting.</summary>
         public TownSeats.Seat NearSeat()
         {
@@ -35,7 +46,7 @@ namespace NovemberForever.Game
             Vector3 at = Player.transform.position;
             foreach (var seat in seats.Seats)
             {
-                if (seat.Pose != TownSeats.Sit || !seat.Free) continue;
+                if (seat.Pose != TownSeats.Sit || !seat.Free || !SeatOpen(seat)) continue;
                 if (Mathf.Abs(seat.Position.y - at.y) > 1.2f) continue;
                 float gap = Mathf.Min(FlatGap(seat.Position - at), FlatGap(seat.Approach - at));
                 if (gap < bestGap) { bestGap = gap; best = seat; }
