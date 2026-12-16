@@ -243,7 +243,8 @@ namespace NovemberForever.Game
                         var r = id == "tyler" ? game.Player.ContactsNow : a != null ? a.ContactsNow : null;
                         if (r == null) continue;
                         float[] w;
-                        if (!worst.TryGetValue(id, out w)) worst[id] = w = new[] { 99f, -99f, 0f, 0f, 0f, 0f };
+                        if (!worst.TryGetValue(id, out w)) worst[id] = w = new[] { 99f, -99f, 0f, 0f, 0f, 0f, 0f, 0f };
+                        w[6] += r.HeadPitch; w[7] += 1f;
                         w[0] = Mathf.Min(w[0], r.HeadPitch); w[1] = Mathf.Max(w[1], r.HeadPitch);
                         foreach (var v in new[] { r.RightElbowGap, r.LeftElbowGap }) if (!float.IsNaN(v)) w[2] = Mathf.Max(w[2], Mathf.Abs(v));
                         foreach (var v in new[] { r.RightWristGap, r.LeftWristGap }) if (!float.IsNaN(v)) w[3] = Mathf.Max(w[3], Mathf.Abs(v));
@@ -253,7 +254,7 @@ namespace NovemberForever.Game
                     yield return null;
                 }
                 LogRow("five-" + place, row);
-                foreach (var w in worst) Log("  " + w.Key + " worst over 4 s: head " + w.Value[0].ToString("0.0") + " to " + w.Value[1].ToString("0.0") + ", elbow " + w.Value[2].ToString("0.000") + ", wrist " + w.Value[3].ToString("0.000") + ", lap " + w.Value[4].ToString("0.000") + ", foot " + w.Value[5].ToString("0.000"));
+                foreach (var w in worst) Log("  " + w.Key + " worst over 4 s: head mean " + (w.Value[6] / w.Value[7]).ToString("0.0") + ", from " + w.Value[0].ToString("0.0") + " to " + w.Value[1].ToString("0.0") + ", elbow " + w.Value[2].ToString("0.000") + ", wrist " + w.Value[3].ToString("0.000") + ", lap " + w.Value[4].ToString("0.000") + ", foot " + w.Value[5].ToString("0.000"));
                 // And from over the counter, where somebody working sees them.
                 var follow = Camera.main.GetComponent<FollowCamera>();
                 follow.enabled = false;

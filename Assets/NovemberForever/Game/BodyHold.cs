@@ -61,6 +61,7 @@ namespace NovemberForever.Game
                 held = true;
                 rising = false;
                 lowered = contact = 0f;
+                lapTried = lapTooFar = false;
                 if (!measured) MeasureStanding();
             }
             this.seat = seat;
@@ -123,7 +124,7 @@ namespace NovemberForever.Game
 
         public sealed class ContactReport
         {
-            public float Lean, HeadPitch, Weight, Reach;
+            public float Lean, HeadPitch, Weight, Reach, LapTry;
             public float RightElbowGap = float.NaN, RightWristGap = float.NaN, LeftElbowGap = float.NaN, LeftWristGap = float.NaN, LapGap = float.NaN;
             public float RightFootGap = float.NaN, LeftFootGap = float.NaN;
             public string RightFoot = "", LeftFoot = "";
@@ -131,7 +132,7 @@ namespace NovemberForever.Game
             {
                 System.Func<float, string> f = v => float.IsNaN(v) ? "-" : v.ToString("0.000");
                 return "reach " + Reach.ToString("0.00") + ", lean " + Lean.ToString("0") + ", head " + HeadPitch.ToString("0.0") + ", elbows R " + f(RightElbowGap) + " L " + f(LeftElbowGap)
-                     + ", wrists R " + f(RightWristGap) + " L " + f(LeftWristGap) + ", lap " + f(LapGap)
+                     + ", wrists R " + f(RightWristGap) + " L " + f(LeftWristGap) + ", lap " + f(LapGap) + " (tried " + f(LapTry) + ")"
                      + ", feet R " + RightFoot + " " + f(RightFootGap) + " L " + LeftFoot + " " + f(LeftFootGap) + ", weight " + Weight.ToString("0.00");
             }
         }
@@ -194,7 +195,11 @@ namespace NovemberForever.Game
                 if (done || Time.time - riseStart > 3f) { EndSeat(); return; }
             }
             bool lying = seat.Pose == TownSeats.Lie;
-            float turn = perching && Style != null && Style.Turn.HasValue ? Style.Turn.Value : 0f;
+            float wanted = perching && Style != null && Style.Turn.HasValue ? Style.Turn.Value : 0f;
+            // With both forearms down after all, less of a turn, or the far arm is left stretching for the counter.
+            if (lapTooFar) wanted = bothTurn;
+            turnNow = contact > 0f ? Mathf.MoveTowards(turnNow, wanted, Time.deltaTime * 40f) : wanted;
+            float turn = turnNow;
             model.localRotation = Quaternion.Euler(0f, -turn * k, 0f);
             Vector3 rest = model.parent != null ? model.parent.TransformPoint(restPosition) : restPosition;
             Vector3 top = seat.Position + Vector3.up * seat.Height;
@@ -348,6 +353,23 @@ namespace NovemberForever.Game
         const float ArmRadius = 0.045f, LeanCap = 25f, LeanStep = 2f;
         /// <summary>The counter's edge further ahead of the hips than this is out of reach without folding the body in half.</summary>
         const float MaxReach = 0.45f;
+        /// <summary>The wrist further than this off the thigh reads as a hand in the air; nearer, the palm turned down covers it.</summary>
+        const float LapOff = 0.045f;
+        bool lapTried, lapTooFar;
+        float lapTry, bothTurn, turnNow;
+
+        /// <summary>Both forearms down with the body turned a little, the other way from a neighbour who sits like that.</summary>
+        void BothTurned()
+        {
+            bool left = Style == null || (Style.Turn ?? 0f) >= 0f;
+            string mine = left ? "both, turned left" : "both, turned right";
+            if (TownSeats.Current != null)
+                foreach (var other in TownSeats.Current.Seats)
+                    if (other != seat && other.AtCounter && !other.Free && other.HowTheySit == mine && (other.Position - seat.Position).magnitude < 1.4f)
+                    { left = !left; mine = left ? "both, turned left" : "both, turned right"; break; }
+            bothTurn = left ? 10f : -10f;
+            seat.HowTheySit = mine;
+        }
         Transform[] solved;
         Quaternion[] free;
 
@@ -375,14 +397,31 @@ namespace NovemberForever.Game
                 // The stool was left too far out, or has nothing in front of it: both hands stay in the lap.
                 rightOnCounter = leftOnCounter = false;
             }
+            if (!both && reach <= MaxReach && !lapTried)
+            {
+                // A child's arm does not get down to the leg from an adult's stool. Found out once, as they settle: then
+                // the free forearm goes on the counter too, the body still turned.
+                lapTried = true;
+                Feet(o, fwd, right, style.Ring != "left", report);
+                Lean(o, fwd, plane, reach, rightOnCounter, leftOnCounter);
+                InLap(!rightOnCounter, fwd, report);
+                lapTry = report.LapGap;
+                lapTooFar = lapTry > LapOff;
+                report.LapGap = float.NaN;
+                if (lapTooFar) BothTurned();
+                for (int i = 0; i < solved.Length; i++) if (solved[i] != null) solved[i].localRotation = free[i];
+            }
+            if (lapTooFar) rightOnCounter = leftOnCounter = true;
+            // The legs first: the free hand rests on the thigh where the foot on the ring has put it.
+            Feet(o, fwd, right, style.Ring != "left", report);
             report.Lean = Lean(o, fwd, plane, reach, rightOnCounter, leftOnCounter);
             if (rightOnCounter) OnCounter(true, o, fwd, right, plane, reach, report); else InLap(true, fwd, report);
             if (leftOnCounter) OnCounter(false, o, fwd, right, plane, reach, report); else InLap(false, fwd, report);
-            Feet(o, fwd, right, style.Ring != "left", report);
 
             if (w < 0.999f)
                 for (int i = 0; i < solved.Length; i++)
                     if (solved[i] != null) solved[i].localRotation = Quaternion.Slerp(free[i], solved[i].localRotation, w);
+            report.LapTry = lapTried ? lapTry : float.NaN;
             if (r.Head != null) report.HeadPitch = HeadPitch();
             Report = report;
         }
@@ -421,7 +460,7 @@ namespace NovemberForever.Game
             Transform up = rightSide ? r.RightArm : r.LeftArm, fore = rightSide ? r.RightForeArm : r.LeftForeArm, hand = rightSide ? r.RightHand : r.LeftHand;
             Transform hip = rightSide ? r.RightUpLeg : r.LeftUpLeg, knee = rightSide ? r.RightLeg : r.LeftLeg;
             float arm = ((fore.position - up.position).magnitude + (hand.position - fore.position).magnitude) * 0.97f;
-            for (float t = 0.2f; t <= 0.6f; t += 0.1f)
+            for (float t = 0.2f; t <= 1.01f; t += 0.1f)
                 if ((Vector3.Lerp(hip.position, knee.position, t) + Vector3.up * Thigh(hip, knee) - up.position).magnitude <= arm) return true;
             return false;
         }
@@ -495,8 +534,9 @@ namespace NovemberForever.Game
             for (int k = 0; ; k++)
             {
                 float nearest = 99f;
-                for (float t = 0.6f; t >= 0.19f; t -= 0.05f)
+                for (int i = 0; i <= 16; i++)
                 {
+                    float t = i <= 8 ? 0.6f - i * 0.05f : 0.6f + (i - 8) * 0.05f;      // down from the middle of the thigh, then out to the knee
                     float d = (Vector3.Lerp(hip.position, knee.position, t) + Vector3.up * thigh - up.position).magnitude;
                     if (d < nearest - 0.0005f) { nearest = d; at = t; }
                     if (d <= arm) break;

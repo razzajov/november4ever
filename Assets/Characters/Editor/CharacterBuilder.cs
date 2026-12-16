@@ -229,6 +229,20 @@ namespace NovemberForever.Characters
             catch (System.Exception e) { Debug.LogWarning($"[Characters] {file}: {e.Message}"); return new Dictionary<string, string>(); }
         }
 
+        /// <summary>
+        /// How a bone is turned with the body at rest, in the world. Not the bone's own rotation: an _anim.fbx comes in posed
+        /// as the first frame of a clip (the idle, its head 11 to 14 degrees up), so the rest is read from the skin's bind pose.
+        /// </summary>
+        static Quaternion RestRotation(GameObject go, Transform bone)
+        {
+            foreach (var skin in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                int i = System.Array.IndexOf(skin.bones, bone);
+                if (i >= 0 && skin.sharedMesh != null && i < skin.sharedMesh.bindposes.Length) return skin.transform.rotation * skin.sharedMesh.bindposes[i].inverse.rotation;
+            }
+            return bone.rotation;
+        }
+
         static Transform Bone(GameObject go, Dictionary<string, string> bones, string humanName)
         {
             if (bones == null || !bones.TryGetValue(humanName, out var boneName)) return null;
@@ -303,7 +317,7 @@ namespace NovemberForever.Characters
             System.Func<string, HumanBodyBones, Transform> find = (n, h) => Bone(go, bones, n) ?? (anim.isHuman ? anim.GetBoneTransform(h) : null);
             rig.Hips = find("Hips", HumanBodyBones.Hips);
             rig.Head = find("Head", HumanBodyBones.Head);
-            if (rig.Head != null) rig.HeadForward = Quaternion.Inverse(rig.Head.rotation) * go.transform.forward;
+            if (rig.Head != null) rig.HeadForward = Quaternion.Inverse(RestRotation(go, rig.Head)) * go.transform.forward;
             rig.LeftHand = find("LeftHand", HumanBodyBones.LeftHand);
             rig.RightHand = find("RightHand", HumanBodyBones.RightHand);
             rig.LeftForeArm = find("LeftForeArm", HumanBodyBones.LeftLowerArm);

@@ -344,7 +344,9 @@ namespace NovemberForever.Town
             int n = 0, seat = 0;
             for (float z = bz0 + 0.5f; z < bz1 - 0.1f; z += 0.84f, n++)
             {
-                float stoolX = bx + 0.82f + Mathf.Max(-0.06f, nudge[n % nudge.Length]), stoolZ = z + nudge[(n + 3) % nudge.Length] * 0.15f;
+                float pulled = Mathf.Max(-0.06f, nudge[n % nudge.Length]);
+                if (pulled > 0.2f) pulled = 0f;                      // at the bar, not left standing off it: a sitter has to reach the top
+                float stoolX = bx + 0.82f + pulled, stoolZ = z + nudge[(n + 3) % nudge.Length] * 0.15f;
                 if (n == 4) continue;                                // that one is out in the aisle, not at the bar
                 r.LooseProp("bar_stool", stoolX, stoolZ, 270 + nudge[(n + 5) % nudge.Length] * 25f);
                 // A seat somebody can be sat on: on the stool, facing the bar. Numbered over the stools at the bar, so the numbers run on with no gap.
@@ -379,7 +381,7 @@ namespace NovemberForever.Town
             r.Anchors.RemoveAll(a => a.Name == r.P.Id + "_inside");
             r.Anchor(r.P.Id + "_inside", dx - 0.6f, r.Z1 - 3.1f, 250);
             r.Anchor(r.P.Id + "_stool", bx + 0.76f, bz0 + 1.43f, 270);                // Dot's stool, the second from the back
-            r.Anchor(r.P.Id + "_stool_next", bx + 1.06f, bz0 + 2.17f, 270);           // the one beside her
+            r.Anchor(r.P.Id + "_stool_next", bx + 0.82f, bz0 + 2.17f, 270);           // the one beside her
             r.Anchor(r.P.Id + "_till", bx + 0.76f, bz0 + 4.71f, 270);                 // Hank's, the last stool, by the till
             // The back end is shut by a lift-up flap and a gate under it; staff come round the street end.
             r.Box("bar_top", bx - 0.32f, top - 0.04f, z0 + 0.04f, bx + 0.38f, top + 0.02f, bz0 - 0.05f);

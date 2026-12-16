@@ -12,90 +12,91 @@
 [Day 1, Mon 05:02] stool seat:stool at (-45.65, 12.62, 11.89): seat top 0.680 (table 0.68), counter top 1.050 (table 1.05), edge 0.30 ahead (table 0.30)
 [Day 1, Mon 05:02] stool bar_stool at (-192.62, 0.18, 14.45): seat top 0.780 (table 0.74), counter top 1.130 (table 1.12), edge 0.40 ahead (table 0.34)
 [Day 1, Mon 05:02] stool bar_stool at (-192.51, 0.18, 13.52): seat top 0.780 (table 0.74), counter top 1.130 (table 1.12), edge 0.29 ahead (table 0.34)
-[Day 1, Mon 05:02] stool bar_stool at (-192.81, 0.18, 12.79): seat top 0.780 (table 0.74), counter top 1.130 (table 1.12), edge 0.59 ahead (table 0.34)
+[Day 1, Mon 05:02] stool bar_stool at (-192.57, 0.18, 12.79): seat top 0.780 (table 0.74), counter top 1.130 (table 1.12), edge 0.35 ahead (table 0.34)
 [Day 1, Mon 05:02] stool bar_stool at (-192.57, 0.18, 11.91): seat top 0.780 (table 0.74), counter top 1.130 (table 1.12), edge 0.35 ahead (table 0.34)
 [Day 1, Mon 05:02] stool bar_stool at (-192.51, 0.18, 10.24): seat top 0.780 (table 0.74), counter top 1.130 (table 1.12), edge 0.29 ahead (table 0.34)
 [Day 1, Mon 05:02] stool bar_stool at (-200.10, 0.18, 15.45): seat top 0.780 (table 0.74), counter top none (table 1.12), edge none ahead (table 0.34)
 [Day 1, Mon 05:02] stool bar_stool at (-198.85, 0.18, 13.95): seat top 0.780 (table 0.74), counter top none (table 1.12), edge none ahead (table 0.34)
 [Day 1, Mon 05:02] === 05:30
 [Day 2, Tue 05:30] 0530-diner: 4 of 11 stools taken
-[Day 2, Tue 05:30]   stool 5: ed, one left; reach 0.30, lean 26, head 10.0, elbows R - L 0.000, wrists R - L 0.000, lap 0.023, feet R floor 0.001 L ring 0.000, weight 1.00
-[Day 2, Tue 05:30]   stool 6: marcus, both; reach 0.30, lean 26, head 13.6, elbows R 0.024 L 0.022, wrists R 0.001 L 0.001, lap -, feet R ring 0.000 L floor 0.000, weight 1.00
-[Day 2, Tue 05:30]   stool 7: devon, one right; reach 0.30, lean 26, head 14.1, elbows R 0.000 L -, wrists R 0.000 L -, lap 0.000, feet R ring 0.000 L floor 0.000, weight 1.00
-[Day 2, Tue 05:30]   stool 8: brandon, both; reach 0.30, lean 22, head 14.0, elbows R 0.003 L 0.018, wrists R 0.000 L 0.001, lap -, feet R ring 0.000 L floor 0.000, weight 1.00
+[Day 2, Tue 05:30]   stool 5: ed, both, turned right; reach 0.30, lean 26, head -0.7, elbows R 0.038 L 0.018, wrists R 0.004 L 0.001, lap - (tried 0.083), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 2, Tue 05:30]   stool 6: marcus, both; reach 0.30, lean 26, head 3.0, elbows R 0.024 L 0.023, wrists R 0.001 L 0.001, lap - (tried -), feet R ring 0.000 L floor 0.000, weight 1.00
+[Day 2, Tue 05:30]   stool 7: devon, one right; reach 0.30, lean 26, head 2.7, elbows R 0.000 L -, wrists R 0.000 L -, lap 0.038 (tried 0.038), feet R ring 0.000 L floor 0.000, weight 1.00
+[Day 2, Tue 05:30]   stool 8: brandon, both; reach 0.30, lean 20, head -6.1, elbows R 0.002 L 0.010, wrists R 0.000 L 0.000, lap - (tried -), feet R ring 0.000 L floor 0.000, weight 1.00
 [Day 2, Tue 05:31] 0530-bar: 0 of 5 stools taken
 [Day 2, Tue 05:31] === 07:30
 [Day 2, Tue 07:30] 0730-diner: 5 of 11 stools taken
-[Day 2, Tue 07:30]   stool 4: deb, both; reach 0.30, lean 24, head 11.5, elbows R 0.004 L 0.015, wrists R 0.000 L 0.001, lap -, feet R floor 0.047 L ring 0.000, weight 1.00
-[Day 2, Tue 07:30]   stool 5: may, one left; reach 0.30, lean 14, head 8.0, elbows R - L 0.000, wrists R - L 0.000, lap 0.000, feet R floor 0.032 L ring 0.000, weight 1.00
-[Day 2, Tue 07:30]   stool 6: dale, both; reach 0.30, lean 26, head 11.5, elbows R 0.000 L 0.035, wrists R 0.000 L 0.003, lap -, feet R ring 0.000 L floor 0.000, weight 1.00
-[Day 2, Tue 07:30]   stool 7: vic, one left; reach 0.30, lean 26, head 12.9, elbows R - L 0.000, wrists R - L 0.000, lap 0.000, feet R floor 0.000 L ring 0.000, weight 1.00
-[Day 2, Tue 07:30]   stool 9: dani, one left; reach 0.30, lean 26, head 11.6, elbows R - L 0.000, wrists R - L 0.000, lap 0.000, feet R ring 0.000 L floor 0.023, weight 1.00
+[Day 2, Tue 07:30]   stool 4: deb, both; reach 0.30, lean 26, head 2.4, elbows R 0.007 L 0.020, wrists R 0.000 L 0.002, lap - (tried -), feet R floor 0.046 L ring 0.000, weight 1.00
+[Day 2, Tue 07:30]   stool 5: may, one left; reach 0.30, lean 26, head -0.2, elbows R - L 0.000, wrists R - L 0.000, lap 0.000 (tried 0.000), feet R floor 0.030 L ring 0.000, weight 1.00
+[Day 2, Tue 07:30]   stool 6: dale, both; reach 0.30, lean 26, head -4.9, elbows R 0.003 L 0.032, wrists R 0.000 L 0.003, lap - (tried -), feet R ring 0.000 L floor 0.000, weight 1.00
+[Day 2, Tue 07:30]   stool 7: vic, one left; reach 0.30, lean 26, head -2.3, elbows R - L 0.000, wrists R - L 0.000, lap 0.000 (tried 0.000), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 2, Tue 07:30]   stool 9: dani, one left; reach 0.30, lean 26, head 0.1, elbows R - L 0.000, wrists R - L 0.000, lap 0.000 (tried 0.000), feet R ring 0.000 L floor 0.023, weight 1.00
 [Day 2, Tue 07:31] 0730-bar: 0 of 5 stools taken
 [Day 2, Tue 07:31] === 12:30
-[Day 2, Tue 12:30] 1230-diner: 10 of 11 stools taken
-[Day 2, Tue 12:30]   stool 1: neil (townsfolk), one left; reach 0.30, lean 26, head 9.9, elbows R - L 0.052, wrists R - L 0.008, lap 0.003, feet R ring 0.002 L floor 0.008, weight 1.00
-[Day 2, Tue 12:30]   stool 2: dot, one right; reach 0.30, lean 26, head 15.3, elbows R 0.000 L -, wrists R 0.000 L -, lap 0.000, feet R ring 0.000 L ring 0.000, weight 1.00
-[Day 2, Tue 12:30]   stool 3: nadia, one left; reach 0.30, lean 12, head 10.5, elbows R - L 0.016, wrists R - L 0.001, lap 0.000, feet R floor 0.000 L ring 0.000, weight 1.00
-[Day 2, Tue 12:30]   stool 4: sam, one right; reach 0.30, lean 26, head 7.4, elbows R 0.000 L -, wrists R 0.000 L -, lap 0.000, feet R floor 0.000 L ring 0.000, weight 1.00
-[Day 2, Tue 12:30]   stool 5: howard, one left; reach 0.30, lean 26, head 10.1, elbows R - L 0.000, wrists R - L 0.000, lap 0.000, feet R floor 0.000 L ring 0.000, weight 1.00
-[Day 2, Tue 12:30]   stool 6: dale, both; reach 0.30, lean 26, head 12.6, elbows R 0.011 L 0.045, wrists R 0.000 L 0.006, lap -, feet R ring 0.000 L floor 0.000, weight 1.00
-[Day 2, Tue 12:30]   stool 7: alicia, one right; reach 0.30, lean 0, head 7.1, elbows R 0.003 L -, wrists R 0.000 L -, lap 0.000, feet R floor 0.000 L ring 0.000, weight 1.00
-[Day 2, Tue 12:30]   stool 8: walt, both; reach 0.30, lean 22, head 8.7, elbows R 0.019 L 0.016, wrists R 0.001 L 0.001, lap -, feet R floor 0.000 L ring 0.000, weight 1.00
-[Day 2, Tue 12:30]   stool 9: jonah, one right; reach 0.30, lean 26, head 9.4, elbows R 0.038 L -, wrists R 0.004 L -, lap 0.012, feet R floor 0.000 L ring 0.000, weight 1.00
-[Day 2, Tue 12:30]   stool 10: hank, both; reach 0.30, lean 26, head 7.8, elbows R 0.000 L 0.018, wrists R 0.000 L 0.001, lap -, feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 2, Tue 12:30] 1230-diner: 11 of 11 stools taken
+[Day 2, Tue 12:30]   stool 1: neil (townsfolk), one left; reach 0.30, lean 26, head -0.2, elbows R - L 0.051, wrists R - L 0.008, lap 0.003 (tried 0.004), feet R ring 0.002 L floor 0.008, weight 1.00
+[Day 2, Tue 12:30]   stool 2: brooke, one right; reach 0.30, lean 26, head -5.5, elbows R 0.000 L -, wrists R 0.000 L -, lap 0.000 (tried 0.000), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 2, Tue 12:30]   stool 3: nadia, one left; reach 0.30, lean 26, head -1.5, elbows R - L 0.000, wrists R - L 0.000, lap 0.000 (tried 0.000), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 2, Tue 12:30]   stool 4: sam, one right; reach 0.30, lean 26, head 2.1, elbows R 0.000 L -, wrists R 0.000 L -, lap 0.011 (tried 0.013), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 2, Tue 12:30]   stool 5: howard, one left; reach 0.30, lean 26, head -5.6, elbows R - L 0.000, wrists R - L 0.000, lap 0.000 (tried 0.000), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 2, Tue 12:30]   stool 6: dale, both; reach 0.30, lean 26, head 2.0, elbows R 0.013 L 0.043, wrists R 0.000 L 0.005, lap - (tried -), feet R ring 0.000 L floor 0.000, weight 1.00
+[Day 2, Tue 12:30]   stool 7: alicia, one right; reach 0.30, lean 0, head 1.6, elbows R 0.008 L -, wrists R 0.000 L -, lap 0.000 (tried 0.000), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 2, Tue 12:30]   stool 8: walt, both; reach 0.30, lean 24, head -5.5, elbows R 0.014 L 0.012, wrists R 0.001 L 0.000, lap - (tried -), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 2, Tue 12:30]   stool 9: jonah, one right; reach 0.30, lean 26, head -2.8, elbows R 0.032 L -, wrists R 0.002 L -, lap 0.018 (tried 0.016), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 2, Tue 12:30]   stool 10: hank, both; reach 0.30, lean 26, head -0.7, elbows R 0.000 L 0.031, wrists R 0.000 L 0.003, lap - (tried -), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 2, Tue 12:30]   stool 11: dot, one left; reach 0.30, lean 26, head 1.1, elbows R - L 0.000, wrists R - L 0.000, lap 0.000 (tried 0.000), feet R ring 0.000 L ring 0.000, weight 1.00
 [Day 2, Tue 12:31] 1230-bar: 0 of 5 stools taken
 [Day 2, Tue 12:31] === 16:00
 [Day 2, Tue 16:00] 1600-diner: 0 of 11 stools taken
 [Day 2, Tue 16:01] 1600-bar: 3 of 5 stools taken
-[Day 2, Tue 16:01]   stool 1: hank, both; reach 0.29, lean 24, head 11.8, elbows R 0.000 L 0.019, wrists R 0.000 L 0.001, lap -, feet R floor 0.000 L ring 0.000, weight 1.00
-[Day 2, Tue 16:01]   stool 2: ed, one left; reach 0.35, lean 26, head 14.2, elbows R - L 0.017, wrists R - L 0.001, lap 0.029, feet R ring 0.000 L ring 0.000, weight 1.00
-[Day 2, Tue 16:01]   stool 3: dot, one right; reach 0.59, lean 26, head 15.5, elbows R - L -, wrists R - L -, lap 0.000, feet R ring 0.000 L ring 0.000, weight 1.00
+[Day 2, Tue 16:01]   stool 1: hank, both; reach 0.29, lean 26, head -2.0, elbows R 0.000 L 0.015, wrists R 0.000 L 0.001, lap - (tried -), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 2, Tue 16:01]   stool 2: ed, both, turned right; reach 0.35, lean 26, head 2.5, elbows R 0.056 L 0.040, wrists R 0.012 L 0.005, lap - (tried 0.090), feet R floor 0.039 L ring 0.000, weight 1.00
+[Day 2, Tue 16:01]   stool 3: dot, one right; reach 0.35, lean 26, head -5.5, elbows R 0.000 L -, wrists R 0.000 L -, lap 0.007 (tried 0.011), feet R ring 0.000 L ring 0.000, weight 1.00
 [Day 2, Tue 16:01] === 20:30
 [Day 2, Tue 20:30] 2030-diner: 0 of 11 stools taken
 [Day 2, Tue 20:31] 2030-bar: 3 of 5 stools taken
-[Day 2, Tue 20:31]   stool 1: hank, both; reach 0.29, lean 26, head 11.9, elbows R 0.000 L 0.022, wrists R 0.000 L 0.002, lap -, feet R floor 0.000 L ring 0.000, weight 1.00
-[Day 2, Tue 20:31]   stool 4: dale, both; reach 0.29, lean 26, head 7.0, elbows R 0.000 L 0.025, wrists R 0.000 L 0.002, lap -, feet R ring 0.000 L floor 0.005, weight 1.00
-[Day 2, Tue 20:31]   stool 5: gene, one left; reach 0.40, lean 26, head 14.3, elbows R - L 0.035, wrists R - L 0.003, lap 0.010, feet R floor 0.037 L ring 0.000, weight 1.00
+[Day 2, Tue 20:31]   stool 1: hank, both; reach 0.29, lean 26, head -0.9, elbows R 0.000 L 0.018, wrists R 0.000 L 0.001, lap - (tried -), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 2, Tue 20:31]   stool 4: dale, both; reach 0.29, lean 26, head 2.5, elbows R 0.002 L 0.039, wrists R 0.000 L 0.004, lap - (tried -), feet R ring 0.000 L floor 0.007, weight 1.00
+[Day 2, Tue 20:31]   stool 5: gene, both, turned right; reach 0.40, lean 26, head 2.2, elbows R 0.066 L 0.060, wrists R 0.018 L 0.012, lap - (tried 0.072), feet R floor 0.023 L ring 0.000, weight 1.00
 [Day 3, Wed 14:30] === five builds at the diner
 [Day 3, Wed 14:30] five-diner: 7 of 11 stools taken
-[Day 3, Wed 14:30]   stool 1: player, both; reach 0.30, lean 8, head 9.7, elbows R 0.000 L 0.018, wrists R 0.000 L 0.001, lap -, feet R floor 0.000 L ring 0.000, weight 1.00
-[Day 3, Wed 14:30]   stool 2: elena, one left; reach 0.30, lean 14, head 9.9, elbows R - L 0.009, wrists R - L 0.001, lap 0.000, feet R ring 0.000 L floor 0.000, weight 1.00
-[Day 3, Wed 14:30]   stool 3: rick, one right; reach 0.30, lean 26, head 12.4, elbows R 0.000 L -, wrists R 0.000 L -, lap 0.013, feet R ring 0.000 L floor 0.000, weight 1.00
-[Day 3, Wed 14:30]   stool 4: deb, both; reach 0.30, lean 26, head 11.6, elbows R 0.005 L 0.016, wrists R 0.000 L 0.001, lap -, feet R floor 0.047 L ring 0.000, weight 1.00
-[Day 3, Wed 14:30]   stool 5: cody, one right; reach 0.30, lean 26, head 14.6, elbows R 0.000 L -, wrists R 0.000 L -, lap 0.050, feet R ring 0.000 L ring 0.000, weight 1.00
-[Day 3, Wed 14:30]   stool 6: marcus, both; reach 0.30, lean 26, head 11.8, elbows R 0.017 L 0.020, wrists R 0.001 L 0.001, lap -, feet R ring 0.000 L floor 0.000, weight 1.00
-[Day 3, Wed 14:30]   stool 7: kyle, one right; reach 0.30, lean 6, head 14.8, elbows R 0.000 L -, wrists R 0.000 L -, lap 0.000, feet R ring 0.000 L floor 0.000, weight 1.00
-[Day 3, Wed 14:30]   tyler worst over 4 s: head 4.1 to 12.5, elbow 0.019, wrist 0.001, lap 0.000, foot 0.000
-[Day 3, Wed 14:30]   elena worst over 4 s: head 8.0 to 13.0, elbow 0.011, wrist 0.002, lap 0.000, foot 0.000
-[Day 3, Wed 14:30]   rick worst over 4 s: head 6.8 to 12.4, elbow 0.000, wrist 0.000, lap 0.013, foot 0.000
-[Day 3, Wed 14:30]   deb worst over 4 s: head 7.0 to 14.5, elbow 0.019, wrist 0.001, lap 0.000, foot 0.048
-[Day 3, Wed 14:30]   cody worst over 4 s: head 8.0 to 17.3, elbow 0.000, wrist 0.000, lap 0.056, foot 0.000
+[Day 3, Wed 14:30]   stool 1: player, both; reach 0.30, lean 8, head 0.1, elbows R 0.000 L 0.018, wrists R 0.000 L 0.001, lap - (tried -), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 3, Wed 14:30]   stool 2: elena, one left; reach 0.30, lean 14, head -3.8, elbows R - L 0.009, wrists R - L 0.001, lap 0.000 (tried 0.000), feet R ring 0.000 L floor 0.000, weight 1.00
+[Day 3, Wed 14:30]   stool 3: rick, both, turned left; reach 0.30, lean 26, head -4.3, elbows R 0.000 L 0.036, wrists R 0.000 L 0.005, lap - (tried 0.052), feet R ring 0.000 L floor 0.000, weight 1.00
+[Day 3, Wed 14:30]   stool 4: deb, both; reach 0.30, lean 24, head 0.6, elbows R 0.008 L 0.018, wrists R 0.000 L 0.001, lap - (tried -), feet R floor 0.047 L ring 0.000, weight 1.00
+[Day 3, Wed 14:30]   stool 5: cody, both, turned left; reach 0.30, lean 26, head 2.0, elbows R 0.000 L 0.035, wrists R 0.000 L 0.011, lap - (tried 0.081), feet R ring 0.000 L ring 0.000, weight 1.00
+[Day 3, Wed 14:30]   stool 6: marcus, both; reach 0.30, lean 26, head 1.0, elbows R 0.018 L 0.016, wrists R 0.001 L 0.000, lap - (tried -), feet R ring 0.000 L floor 0.000, weight 1.00
+[Day 3, Wed 14:30]   stool 7: kyle, one right; reach 0.30, lean 26, head 2.4, elbows R 0.000 L -, wrists R 0.000 L -, lap 0.000 (tried 0.000), feet R ring 0.000 L floor 0.000, weight 1.00
+[Day 3, Wed 14:30]   tyler worst over 4 s: head mean -0.2, from -5.8 to 3.9, elbow 0.019, wrist 0.001, lap 0.000, foot 0.000
+[Day 3, Wed 14:30]   elena worst over 4 s: head mean -1.0, from -3.6 to 2.2, elbow 0.011, wrist 0.001, lap 0.000, foot 0.000
+[Day 3, Wed 14:30]   rick worst over 4 s: head mean -0.3, from -4.2 to 3.0, elbow 0.052, wrist 0.010, lap 0.000, foot 0.000
+[Day 3, Wed 14:30]   deb worst over 4 s: head mean -0.9, from -6.0 to 3.3, elbow 0.021, wrist 0.002, lap 0.000, foot 0.048
+[Day 3, Wed 14:30]   cody worst over 4 s: head mean -2.1, from -5.9 to 2.1, elbow 0.035, wrist 0.011, lap 0.000, foot 0.000
 [Day 3, Wed 16:00] === five builds at the bar
 [Day 3, Wed 16:00] five-bar: 5 of 5 stools taken
-[Day 3, Wed 16:00]   stool 1: player, both; reach 0.29, lean 6, head 9.7, elbows R 0.000 L 0.016, wrists R 0.000 L 0.001, lap -, feet R floor 0.000 L ring 0.000, weight 1.00
-[Day 3, Wed 16:00]   stool 2: elena, one left; reach 0.35, lean 26, head 11.6, elbows R - L 0.012, wrists R - L 0.002, lap 0.000, feet R ring 0.000 L floor 0.015, weight 1.00
-[Day 3, Wed 16:00]   stool 3: rick, one right; reach 0.59, lean 26, head 10.3, elbows R - L -, wrists R - L -, lap 0.006, feet R ring 0.000 L floor 0.000, weight 1.00
-[Day 3, Wed 16:00]   stool 4: deb, both; reach 0.29, lean 20, head 12.5, elbows R 0.005 L 0.018, wrists R 0.000 L 0.001, lap -, feet R ring 0.000 L ring 0.000, weight 1.00
-[Day 3, Wed 16:00]   stool 5: cody, one right; reach 0.40, lean 26, head 13.0, elbows R 0.016 L -, wrists R 0.003 L -, lap 0.050, feet R ring 0.024 L ring 0.030, weight 1.00
-[Day 3, Wed 16:00]   tyler worst over 4 s: head 4.1 to 12.5, elbow 0.019, wrist 0.002, lap 0.000, foot 0.000
-[Day 3, Wed 16:00]   elena worst over 4 s: head 6.1 to 11.6, elbow 0.012, wrist 0.002, lap 0.000, foot 0.015
-[Day 3, Wed 16:00]   rick worst over 4 s: head 6.8 to 13.3, elbow 0.000, wrist 0.000, lap 0.015, foot 0.000
-[Day 3, Wed 16:00]   deb worst over 4 s: head 7.8 to 14.5, elbow 0.019, wrist 0.002, lap 0.000, foot 0.000
-[Day 3, Wed 16:00]   cody worst over 4 s: head 7.6 to 16.9, elbow 0.017, wrist 0.004, lap 0.056, foot 0.031
-[Day 4, Thu 14:30]   diner f000 turn 0.6 hips +0.002 y 0.940 cam +0.000 lowest foot 0.122
-[Day 4, Thu 14:30]   diner f001 turn 0.6 hips +0.002 y 0.940 cam +0.000 lowest foot 0.122
-[Day 4, Thu 14:30]   diner f002 turn 0.4 hips +0.002 y 0.940 cam +0.000 lowest foot 0.122
-[Day 4, Thu 14:30]   diner f003 turn 0.3 hips +0.002 y 0.940 cam +0.000 lowest foot 0.122
+[Day 3, Wed 16:00]   stool 1: player, both; reach 0.29, lean 6, head 0.2, elbows R 0.000 L 0.016, wrists R 0.000 L 0.001, lap - (tried -), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 3, Wed 16:00]   stool 2: elena, one left; reach 0.35, lean 26, head -1.8, elbows R - L 0.009, wrists R - L 0.001, lap 0.000 (tried 0.000), feet R ring 0.000 L floor 0.014, weight 1.00
+[Day 3, Wed 16:00]   stool 3: rick, both, turned left; reach 0.35, lean 26, head -5.6, elbows R 0.000 L 0.053, wrists R 0.000 L 0.012, lap - (tried 0.062), feet R ring 0.000 L floor 0.000, weight 1.00
+[Day 3, Wed 16:00]   stool 4: deb, both; reach 0.29, lean 22, head -1.3, elbows R 0.009 L 0.017, wrists R 0.000 L 0.001, lap - (tried -), feet R ring 0.000 L ring 0.000, weight 1.00
+[Day 3, Wed 16:00]   stool 5: cody, both, turned left; reach 0.40, lean 26, head 2.1, elbows R 0.017 L 0.043, wrists R 0.004 L 0.020, lap - (tried 0.097), feet R ring 0.025 L ring 0.025, weight 1.00
+[Day 3, Wed 16:00]   tyler worst over 4 s: head mean -0.2, from -5.8 to 3.9, elbow 0.019, wrist 0.002, lap 0.000, foot 0.000
+[Day 3, Wed 16:00]   elena worst over 4 s: head mean -1.2, from -5.8 to 2.2, elbow 0.013, wrist 0.002, lap 0.000, foot 0.015
+[Day 3, Wed 16:00]   rick worst over 4 s: head mean -1.5, from -6.0 to 3.0, elbow 0.065, wrist 0.017, lap 0.000, foot 0.000
+[Day 3, Wed 16:00]   deb worst over 4 s: head mean -2.2, from -6.0 to 3.3, elbow 0.019, wrist 0.002, lap 0.000, foot 0.000
+[Day 3, Wed 16:00]   cody worst over 4 s: head mean 0.9, from -5.3 to 4.4, elbow 0.048, wrist 0.023, lap 0.000, foot 0.026
+[Day 4, Thu 14:30]   diner f000 turn 0.5 hips +0.002 y 0.940 cam +0.000 lowest foot 0.122
+[Day 4, Thu 14:30]   diner f001 turn 0.4 hips +0.002 y 0.940 cam +0.000 lowest foot 0.122
+[Day 4, Thu 14:30]   diner f002 turn 0.3 hips +0.001 y 0.940 cam +0.000 lowest foot 0.122
+[Day 4, Thu 14:30]   diner f003 turn 0.4 hips +0.001 y 0.940 cam +0.000 lowest foot 0.122
 [Day 4, Thu 14:30]   diner f004 turn 0.4 hips +0.001 y 0.940 cam +0.000 lowest foot 0.122
-[Day 4, Thu 14:30]   diner f005 turn 0.4 hips +0.000 y 0.940 cam +0.000 lowest foot 0.122
-[Day 4, Thu 14:30]   diner f006 turn 0.5 hips +0.020 y 0.939 cam +0.009 lowest foot 0.121
+[Day 4, Thu 14:30]   diner f005 turn 0.5 hips +0.000 y 0.940 cam +0.000 lowest foot 0.122
+[Day 4, Thu 14:30]   diner f006 turn 0.5 hips +0.020 y 0.940 cam +0.009 lowest foot 0.121
 [Day 4, Thu 14:30]   diner f007 turn 7.3 hips +0.022 y 0.938 cam +0.009 lowest foot 0.124
 [Day 4, Thu 14:30]   diner f008 turn 8.4 hips +0.025 y 0.936 cam +0.009 lowest foot 0.118
-[Day 4, Thu 14:30]   diner f009 turn 9.0 hips +0.028 y 0.933 cam +0.009 lowest foot 0.118
-[Day 4, Thu 14:30]   diner f010 turn 9.7 hips +0.030 y 0.930 cam +0.009 lowest foot 0.118
-[Day 4, Thu 14:30]   diner f011 turn 9.7 hips +0.032 y 0.926 cam +0.009 lowest foot 0.118
-[Day 4, Thu 14:30]   diner f012 turn 8.5 hips +0.033 y 0.921 cam +0.009 lowest foot 0.118
+[Day 4, Thu 14:30]   diner f009 turn 8.9 hips +0.028 y 0.933 cam +0.009 lowest foot 0.118
+[Day 4, Thu 14:30]   diner f010 turn 9.6 hips +0.030 y 0.930 cam +0.009 lowest foot 0.118
+[Day 4, Thu 14:30]   diner f011 turn 9.6 hips +0.032 y 0.926 cam +0.009 lowest foot 0.118
+[Day 4, Thu 14:30]   diner f012 turn 8.4 hips +0.033 y 0.921 cam +0.009 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f013 turn 3.6 hips +0.034 y 0.916 cam +0.009 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f014 turn 4.5 hips +0.034 y 0.911 cam +0.036 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f015 turn 4.4 hips +0.034 y 0.905 cam +0.020 lowest foot 0.118
@@ -104,7 +105,7 @@
 [Day 4, Thu 14:30]   diner f018 turn 3.8 hips +0.033 y 0.886 cam +0.020 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f019 turn 3.9 hips +0.032 y 0.880 cam +0.020 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f020 turn 3.7 hips +0.031 y 0.873 cam +0.020 lowest foot 0.118
-[Day 4, Thu 14:30]   diner f021 turn 3.6 hips +0.030 y 0.867 cam +0.020 lowest foot 0.118
+[Day 4, Thu 14:30]   diner f021 turn 3.6 hips +0.029 y 0.867 cam +0.020 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f022 turn 3.6 hips +0.028 y 0.860 cam +0.020 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f023 turn 3.9 hips +0.026 y 0.853 cam +0.020 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f024 turn 4.4 hips +0.024 y 0.847 cam +0.020 lowest foot 0.118
@@ -117,73 +118,73 @@
 [Day 4, Thu 14:30]   diner f031 turn 3.4 hips +0.011 y 0.808 cam +0.020 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f032 turn 2.8 hips +0.009 y 0.804 cam +0.020 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f033 turn 2.4 hips +0.007 y 0.801 cam +0.020 lowest foot 0.118
-[Day 4, Thu 14:30]   diner f034 turn 2.1 hips +0.006 y 0.798 cam +0.020 lowest foot 0.118
+[Day 4, Thu 14:30]   diner f034 turn 2.1 hips +0.005 y 0.798 cam +0.020 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f035 turn 1.7 hips +0.004 y 0.795 cam +0.020 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f036 turn 1.5 hips +0.003 y 0.793 cam +0.020 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f037 turn 1.1 hips +0.002 y 0.791 cam +0.020 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f038 turn 0.8 hips +0.001 y 0.790 cam +0.020 lowest foot 0.118
-[Day 4, Thu 14:30]   diner f039 turn 6.2 hips +0.000 y 0.790 cam +0.020 lowest foot 0.118 w 0.02 pitch 22
-[Day 4, Thu 14:30]   diner f040 turn 6.5 hips +0.000 y 0.790 cam +0.013 lowest foot 0.118 w 0.07 pitch 18
-[Day 4, Thu 14:30]   diner f041 turn 5.8 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.16 pitch 13
-[Day 4, Thu 14:30]   diner f042 turn 3.3 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.26 pitch 10
-[Day 4, Thu 14:30]   diner f043 turn 1.5 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.38 pitch 11
-[Day 4, Thu 14:30]   diner f044 turn 1.7 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.50 pitch 11
-[Day 4, Thu 14:30]   diner f045 turn 1.8 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.62 pitch 11
-[Day 4, Thu 14:30]   diner f046 turn 1.8 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.74 pitch 11
-[Day 4, Thu 14:30]   diner f047 turn 1.6 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.84 pitch 11
-[Day 4, Thu 14:30]   diner f048 turn 1.4 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 0.93 pitch 11
-[Day 4, Thu 14:30]   diner f049 turn 0.9 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 0.98 pitch 11
-[Day 4, Thu 14:30]   diner f050 turn 0.3 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 11
-[Day 4, Thu 14:30]   diner f051 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 11
-[Day 4, Thu 14:30]   diner f052 turn 0.4 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 11
-[Day 4, Thu 14:30]   diner f053 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 11
-[Day 4, Thu 14:30]   diner f054 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 11
-[Day 4, Thu 14:30]   diner f055 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 11
-[Day 4, Thu 14:30]   diner f056 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 11
-[Day 4, Thu 14:30]   diner f057 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 11
-[Day 4, Thu 14:30]   diner f058 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 10
-[Day 4, Thu 14:30]   diner f059 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 10
-[Day 4, Thu 14:30]   diner f060 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 10
-[Day 4, Thu 14:30]   diner f061 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 10
-[Day 4, Thu 14:30]   diner f062 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 9
-[Day 4, Thu 14:30]   diner f063 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 9
-[Day 4, Thu 14:30]   diner f064 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 9
-[Day 4, Thu 14:30]   diner f065 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 9
-[Day 4, Thu 14:30]   diner f066 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 8
-[Day 4, Thu 14:30]   diner f067 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 8
-[Day 4, Thu 14:30]   diner f068 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 7
-[Day 4, Thu 14:30]   diner f069 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 7
-[Day 4, Thu 14:30]   diner f070 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 7
-[Day 4, Thu 14:30]   diner f071 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 6
-[Day 4, Thu 14:30]   diner f072 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 6
-[Day 4, Thu 14:30]   diner f073 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 6
-[Day 4, Thu 14:30]   diner f074 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 6
-[Day 4, Thu 14:30]   diner f075 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 5
-[Day 4, Thu 14:30]   diner f076 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 5
-[Day 4, Thu 14:30]   diner f077 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 5
-[Day 4, Thu 14:30]   diner f078 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 5
-[Day 4, Thu 14:30]   diner f079 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 5
-[Day 4, Thu 14:30]   diner f080 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 5
-[Day 4, Thu 14:30]   diner f081 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 5
-[Day 4, Thu 14:30]   diner f082 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 4
-[Day 4, Thu 14:30]   diner f083 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 4
-[Day 4, Thu 14:30]   diner f084 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 4
-[Day 4, Thu 14:30]   diner f085 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 4
-[Day 4, Thu 14:30]   diner f086 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 4
-[Day 4, Thu 14:30]   diner f087 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 4
-[Day 4, Thu 14:30]   diner f088 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 4
-[Day 4, Thu 14:30]   diner f089 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 4
-[Day 4, Thu 14:30]   diner f090 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 4
-[Day 4, Thu 14:30]   diner seated: reach 0.30, lean 8, head 4.0, elbows R 0.000 L 0.016, wrists R 0.000 L 0.001, lap -, feet R floor 0.000 L ring 0.000, weight 1.00
-[Day 4, Thu 14:30]   diner f091 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 4
-[Day 4, Thu 14:30]   diner f092 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 4
-[Day 4, Thu 14:30]   diner f093 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 4
-[Day 4, Thu 14:30]   diner f094 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 4
+[Day 4, Thu 14:30]   diner f039 turn 6.2 hips +0.000 y 0.790 cam +0.020 lowest foot 0.118 w 0.02 pitch 12
+[Day 4, Thu 14:30]   diner f040 turn 6.5 hips +0.000 y 0.790 cam +0.013 lowest foot 0.118 w 0.07 pitch 8
+[Day 4, Thu 14:30]   diner f041 turn 5.8 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.16 pitch 3
+[Day 4, Thu 14:30]   diner f042 turn 3.3 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.26 pitch 1
+[Day 4, Thu 14:30]   diner f043 turn 1.5 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.38 pitch 1
+[Day 4, Thu 14:30]   diner f044 turn 1.7 hips +0.000 y 0.790 cam +0.000 lowest foot 0.116 w 0.50 pitch 1
+[Day 4, Thu 14:30]   diner f045 turn 1.8 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.62 pitch 1
+[Day 4, Thu 14:30]   diner f046 turn 1.8 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.74 pitch 1
+[Day 4, Thu 14:30]   diner f047 turn 1.6 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.84 pitch 1
+[Day 4, Thu 14:30]   diner f048 turn 1.4 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 0.93 pitch 1
+[Day 4, Thu 14:30]   diner f049 turn 0.9 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 0.98 pitch 1
+[Day 4, Thu 14:30]   diner f050 turn 0.3 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 1
+[Day 4, Thu 14:30]   diner f051 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 1
+[Day 4, Thu 14:30]   diner f052 turn 0.4 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 1
+[Day 4, Thu 14:30]   diner f053 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 1
+[Day 4, Thu 14:30]   diner f054 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 1
+[Day 4, Thu 14:30]   diner f055 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 1
+[Day 4, Thu 14:30]   diner f056 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 1
+[Day 4, Thu 14:30]   diner f057 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 1
+[Day 4, Thu 14:30]   diner f058 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 0
+[Day 4, Thu 14:30]   diner f059 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 0
+[Day 4, Thu 14:30]   diner f060 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 0
+[Day 4, Thu 14:30]   diner f061 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch 0
+[Day 4, Thu 14:30]   diner f062 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -1
+[Day 4, Thu 14:30]   diner f063 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -1
+[Day 4, Thu 14:30]   diner f064 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -1
+[Day 4, Thu 14:30]   diner f065 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -1
+[Day 4, Thu 14:30]   diner f066 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -2
+[Day 4, Thu 14:30]   diner f067 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -2
+[Day 4, Thu 14:30]   diner f068 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -3
+[Day 4, Thu 14:30]   diner f069 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -3
+[Day 4, Thu 14:30]   diner f070 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -3
+[Day 4, Thu 14:30]   diner f071 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -3
+[Day 4, Thu 14:30]   diner f072 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -4
+[Day 4, Thu 14:30]   diner f073 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -4
+[Day 4, Thu 14:30]   diner f074 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -4
+[Day 4, Thu 14:30]   diner f075 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -4
+[Day 4, Thu 14:30]   diner f076 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -4
+[Day 4, Thu 14:30]   diner f077 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -5
+[Day 4, Thu 14:30]   diner f078 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -5
+[Day 4, Thu 14:30]   diner f079 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -5
+[Day 4, Thu 14:30]   diner f080 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -5
+[Day 4, Thu 14:30]   diner f081 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -5
+[Day 4, Thu 14:30]   diner f082 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -5
+[Day 4, Thu 14:30]   diner f083 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -5
+[Day 4, Thu 14:30]   diner f084 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -6
+[Day 4, Thu 14:30]   diner f085 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -6
+[Day 4, Thu 14:30]   diner f086 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -6
+[Day 4, Thu 14:30]   diner f087 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -6
+[Day 4, Thu 14:30]   diner f088 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -6
+[Day 4, Thu 14:30]   diner f089 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -6
+[Day 4, Thu 14:30]   diner f090 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -6
+[Day 4, Thu 14:30]   diner seated: reach 0.30, lean 8, head -6.0, elbows R 0.000 L 0.016, wrists R 0.000 L 0.001, lap - (tried -), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 4, Thu 14:30]   diner f091 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -6
+[Day 4, Thu 14:30]   diner f092 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -6
+[Day 4, Thu 14:30]   diner f093 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -6
+[Day 4, Thu 14:30]   diner f094 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118 w 1.00 pitch -6
 [Day 4, Thu 14:30]   diner f095 turn 1.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f096 turn 1.9 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117
 [Day 4, Thu 14:30]   diner f097 turn 5.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117
 [Day 4, Thu 14:30]   diner f098 turn 5.6 hips +0.001 y 0.791 cam +0.001 lowest foot 0.117
-[Day 4, Thu 14:30]   diner f099 turn 6.3 hips +0.001 y 0.792 cam +0.004 lowest foot 0.118
+[Day 4, Thu 14:30]   diner f099 turn 6.3 hips +0.001 y 0.792 cam +0.004 lowest foot 0.117
 [Day 4, Thu 14:30]   diner f100 turn 7.7 hips +0.002 y 0.794 cam +0.007 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f101 turn 8.3 hips +0.002 y 0.796 cam +0.010 lowest foot 0.118
 [Day 4, Thu 14:30]   diner f102 turn 7.5 hips +0.003 y 0.799 cam +0.012 lowest foot 0.118
@@ -212,7 +213,7 @@
 [Day 4, Thu 14:30]   diner f125 turn 2.6 hips +0.033 y 0.911 cam +0.010 lowest foot 0.104
 [Day 4, Thu 14:30]   diner f126 turn 2.5 hips +0.031 y 0.915 cam +0.009 lowest foot 0.104
 [Day 4, Thu 14:30]   diner f127 turn 2.3 hips +0.028 y 0.918 cam +0.008 lowest foot 0.105
-[Day 4, Thu 14:30]   diner f128 turn 2.1 hips +0.025 y 0.921 cam +0.007 lowest foot 0.106
+[Day 4, Thu 14:30]   diner f128 turn 2.1 hips +0.025 y 0.921 cam +0.007 lowest foot 0.107
 [Day 4, Thu 14:30]   diner f129 turn 2.0 hips +0.021 y 0.923 cam +0.006 lowest foot 0.108
 [Day 4, Thu 14:30]   diner f130 turn 2.4 hips +0.016 y 0.925 cam +0.005 lowest foot 0.108
 [Day 4, Thu 14:30]   diner f131 turn 5.0 hips +0.011 y 0.926 cam +0.004 lowest foot 0.109
@@ -222,7 +223,7 @@
 [Day 4, Thu 14:30]   diner f135 turn 2.2 hips +0.000 y 0.926 cam +0.000 lowest foot 0.109
 [Day 4, Thu 14:30]   diner f136 turn 2.1 hips +0.000 y 0.926 cam +0.000 lowest foot 0.108
 [Day 4, Thu 14:30]   diner f137 turn 2.1 hips +0.000 y 0.926 cam +0.000 lowest foot 0.108
-[Day 4, Thu 14:30]   diner f138 turn 0.7 hips +0.002 y 0.926 cam +0.000 lowest foot 0.108
+[Day 4, Thu 14:30]   diner f138 turn 0.7 hips +0.003 y 0.926 cam +0.000 lowest foot 0.108
 [Day 4, Thu 14:30]   diner f139 turn 0.3 hips +0.001 y 0.926 cam +0.000 lowest foot 0.108
 [Day 4, Thu 14:30]   diner f140 turn 0.4 hips +0.001 y 0.926 cam +0.000 lowest foot 0.108
 [Day 4, Thu 14:30]   diner f141 turn 0.4 hips +0.001 y 0.926 cam +0.000 lowest foot 0.108
@@ -254,7 +255,7 @@
 [Day 4, Thu 14:30]   diner f167 turn 0.0 hips +0.003 y 0.925 cam +0.000 lowest foot 0.107
 [Day 4, Thu 14:30]   diner f168 turn 0.1 hips +0.003 y 0.924 cam +0.000 lowest foot 0.107
 [Day 4, Thu 14:30]   diner f169 turn 0.1 hips +0.003 y 0.924 cam +0.000 lowest foot 0.107
-[Day 4, Thu 14:30] diner: on in 1.50 s, off in 1.47 s; biggest change in one frame: bones 9.7 degrees at f10, hips 0.036 m, camera 0.036 m; highest lower foot getting on and off 0.124 m; stool free after True
+[Day 4, Thu 14:30] diner: on in 1.50 s, off in 1.47 s; biggest change in one frame: bones 9.6 degrees at f10, hips 0.036 m, camera 0.036 m; highest lower foot getting on and off 0.124 m; stool free after True
 [Day 4, Thu 14:30]   diner-side f000 turn 0.1 hips +0.001 y 0.936 cam +0.000 lowest foot 0.121
 [Day 4, Thu 14:30]   diner-side f001 turn 0.1 hips +0.001 y 0.936 cam +0.000 lowest foot 0.121
 [Day 4, Thu 14:30]   diner-side f002 turn 0.1 hips +0.001 y 0.937 cam +0.000 lowest foot 0.121
@@ -294,63 +295,63 @@
 [Day 4, Thu 14:31]   diner-side f036 turn 1.5 hips +0.003 y 0.793 cam +0.020 lowest foot 0.117
 [Day 4, Thu 14:31]   diner-side f037 turn 1.1 hips +0.002 y 0.791 cam +0.020 lowest foot 0.117
 [Day 4, Thu 14:31]   diner-side f038 turn 0.8 hips +0.001 y 0.790 cam +0.020 lowest foot 0.117
-[Day 4, Thu 14:31]   diner-side f039 turn 6.2 hips +0.000 y 0.790 cam +0.020 lowest foot 0.117 w 0.02 pitch 22
-[Day 4, Thu 14:31]   diner-side f040 turn 6.5 hips +0.000 y 0.790 cam +0.013 lowest foot 0.117 w 0.07 pitch 18
-[Day 4, Thu 14:31]   diner-side f041 turn 5.8 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.16 pitch 13
-[Day 4, Thu 14:31]   diner-side f042 turn 3.3 hips +0.000 y 0.790 cam +0.000 lowest foot 0.116 w 0.26 pitch 10
-[Day 4, Thu 14:31]   diner-side f043 turn 1.5 hips +0.000 y 0.790 cam +0.000 lowest foot 0.116 w 0.38 pitch 11
-[Day 4, Thu 14:31]   diner-side f044 turn 1.7 hips +0.000 y 0.790 cam +0.000 lowest foot 0.116 w 0.50 pitch 11
-[Day 4, Thu 14:31]   diner-side f045 turn 1.8 hips +0.000 y 0.790 cam +0.000 lowest foot 0.116 w 0.62 pitch 11
-[Day 4, Thu 14:31]   diner-side f046 turn 1.8 hips +0.000 y 0.790 cam +0.000 lowest foot 0.116 w 0.74 pitch 11
-[Day 4, Thu 14:31]   diner-side f047 turn 1.6 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.84 pitch 11
-[Day 4, Thu 14:31]   diner-side f048 turn 1.4 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.93 pitch 11
-[Day 4, Thu 14:31]   diner-side f049 turn 0.9 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.98 pitch 11
-[Day 4, Thu 14:31]   diner-side f050 turn 0.3 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 14:31]   diner-side f051 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 14:31]   diner-side f052 turn 0.4 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 14:31]   diner-side f053 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 14:31]   diner-side f054 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 14:31]   diner-side f055 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 14:31]   diner-side f056 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 14:31]   diner-side f057 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 14:31]   diner-side f058 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 10
-[Day 4, Thu 14:31]   diner-side f059 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 10
-[Day 4, Thu 14:31]   diner-side f060 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 10
-[Day 4, Thu 14:31]   diner-side f061 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 10
-[Day 4, Thu 14:31]   diner-side f062 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 9
-[Day 4, Thu 14:31]   diner-side f063 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 9
-[Day 4, Thu 14:31]   diner-side f064 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 9
-[Day 4, Thu 14:31]   diner-side f065 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 9
-[Day 4, Thu 14:31]   diner-side f066 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 8
-[Day 4, Thu 14:31]   diner-side f067 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 8
-[Day 4, Thu 14:31]   diner-side f068 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 7
-[Day 4, Thu 14:31]   diner-side f069 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 7
-[Day 4, Thu 14:31]   diner-side f070 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 7
-[Day 4, Thu 14:31]   diner-side f071 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 6
-[Day 4, Thu 14:31]   diner-side f072 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 6
-[Day 4, Thu 14:31]   diner-side f073 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 6
-[Day 4, Thu 14:31]   diner-side f074 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 6
-[Day 4, Thu 14:31]   diner-side f075 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 14:31]   diner-side f076 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 14:31]   diner-side f077 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 14:31]   diner-side f078 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 14:31]   diner-side f079 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 14:31]   diner-side f080 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 14:31]   diner-side f081 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 14:31]   diner-side f082 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 14:31]   diner-side f083 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 14:31]   diner-side f084 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 14:31]   diner-side f085 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 14:31]   diner-side f086 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 14:31]   diner-side f087 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 14:31]   diner-side f088 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 14:31]   diner-side f089 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 14:31]   diner-side f090 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 14:31]   diner-side seated: reach 0.30, lean 8, head 4.0, elbows R 0.000 L 0.016, wrists R 0.000 L 0.001, lap -, feet R floor 0.000 L ring 0.000, weight 1.00
-[Day 4, Thu 14:31]   diner-side f091 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 14:31]   diner-side f092 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 14:31]   diner-side f093 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 14:31]   diner-side f094 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
+[Day 4, Thu 14:31]   diner-side f039 turn 6.2 hips +0.000 y 0.790 cam +0.020 lowest foot 0.117 w 0.02 pitch 12
+[Day 4, Thu 14:31]   diner-side f040 turn 6.5 hips +0.000 y 0.790 cam +0.013 lowest foot 0.117 w 0.07 pitch 8
+[Day 4, Thu 14:31]   diner-side f041 turn 5.8 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.16 pitch 3
+[Day 4, Thu 14:31]   diner-side f042 turn 3.3 hips +0.000 y 0.790 cam +0.000 lowest foot 0.116 w 0.26 pitch 1
+[Day 4, Thu 14:31]   diner-side f043 turn 1.5 hips +0.000 y 0.790 cam +0.000 lowest foot 0.116 w 0.38 pitch 1
+[Day 4, Thu 14:31]   diner-side f044 turn 1.7 hips +0.000 y 0.790 cam +0.000 lowest foot 0.116 w 0.50 pitch 1
+[Day 4, Thu 14:31]   diner-side f045 turn 1.8 hips +0.000 y 0.790 cam +0.000 lowest foot 0.116 w 0.62 pitch 1
+[Day 4, Thu 14:31]   diner-side f046 turn 1.8 hips +0.000 y 0.790 cam +0.000 lowest foot 0.116 w 0.74 pitch 1
+[Day 4, Thu 14:31]   diner-side f047 turn 1.6 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.84 pitch 1
+[Day 4, Thu 14:31]   diner-side f048 turn 1.4 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.93 pitch 1
+[Day 4, Thu 14:31]   diner-side f049 turn 0.9 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 0.98 pitch 1
+[Day 4, Thu 14:31]   diner-side f050 turn 0.3 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 14:31]   diner-side f051 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 14:31]   diner-side f052 turn 0.4 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 14:31]   diner-side f053 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 14:31]   diner-side f054 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 14:31]   diner-side f055 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 14:31]   diner-side f056 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 14:31]   diner-side f057 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 14:31]   diner-side f058 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 0
+[Day 4, Thu 14:31]   diner-side f059 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 0
+[Day 4, Thu 14:31]   diner-side f060 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 0
+[Day 4, Thu 14:31]   diner-side f061 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch 0
+[Day 4, Thu 14:31]   diner-side f062 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -1
+[Day 4, Thu 14:31]   diner-side f063 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -1
+[Day 4, Thu 14:31]   diner-side f064 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -1
+[Day 4, Thu 14:31]   diner-side f065 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -1
+[Day 4, Thu 14:31]   diner-side f066 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -2
+[Day 4, Thu 14:31]   diner-side f067 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -2
+[Day 4, Thu 14:31]   diner-side f068 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -3
+[Day 4, Thu 14:31]   diner-side f069 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -3
+[Day 4, Thu 14:31]   diner-side f070 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -3
+[Day 4, Thu 14:31]   diner-side f071 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -3
+[Day 4, Thu 14:31]   diner-side f072 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -4
+[Day 4, Thu 14:31]   diner-side f073 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -4
+[Day 4, Thu 14:31]   diner-side f074 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -4
+[Day 4, Thu 14:31]   diner-side f075 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -4
+[Day 4, Thu 14:31]   diner-side f076 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -4
+[Day 4, Thu 14:31]   diner-side f077 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 14:31]   diner-side f078 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 14:31]   diner-side f079 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 14:31]   diner-side f080 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 14:31]   diner-side f081 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 14:31]   diner-side f082 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 14:31]   diner-side f083 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 14:31]   diner-side f084 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 14:31]   diner-side f085 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 14:31]   diner-side f086 turn 0.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 14:31]   diner-side f087 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 14:31]   diner-side f088 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 14:31]   diner-side f089 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 14:31]   diner-side f090 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 14:31]   diner-side seated: reach 0.30, lean 8, head -6.0, elbows R 0.000 L 0.016, wrists R 0.000 L 0.001, lap - (tried -), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 4, Thu 14:31]   diner-side f091 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 14:31]   diner-side f092 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 14:31]   diner-side f093 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 14:31]   diner-side f094 turn 0.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
 [Day 4, Thu 14:31]   diner-side f095 turn 1.0 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117
 [Day 4, Thu 14:31]   diner-side f096 turn 1.9 hips +0.000 y 0.790 cam +0.000 lowest foot 0.117
 [Day 4, Thu 14:31]   diner-side f097 turn 5.1 hips +0.000 y 0.790 cam +0.000 lowest foot 0.116
@@ -427,111 +428,111 @@
 [Day 4, Thu 14:31]   diner-side f168 turn 0.1 hips +0.003 y 0.924 cam +0.000 lowest foot 0.107
 [Day 4, Thu 14:31]   diner-side f169 turn 0.1 hips +0.003 y 0.924 cam +0.000 lowest foot 0.107
 [Day 4, Thu 14:31] diner-side: on in 1.50 s, off in 1.47 s; biggest change in one frame: bones 9.5 degrees at f11, hips 0.039 m, camera 0.027 m; highest lower foot getting on and off 0.122 m; stool free after True
-[Day 4, Thu 16:00]   bar f000 turn 0.2 hips +0.000 y 0.945 cam +0.000 lowest foot 0.129
-[Day 4, Thu 16:00]   bar f001 turn 0.2 hips +0.000 y 0.945 cam +0.000 lowest foot 0.129
-[Day 4, Thu 16:00]   bar f002 turn 0.2 hips +0.000 y 0.945 cam +0.000 lowest foot 0.129
-[Day 4, Thu 16:00]   bar f003 turn 0.2 hips +0.000 y 0.945 cam +0.000 lowest foot 0.129
-[Day 4, Thu 16:00]   bar f004 turn 0.2 hips +0.000 y 0.945 cam +0.000 lowest foot 0.129
-[Day 4, Thu 16:00]   bar f005 turn 0.2 hips +0.000 y 0.945 cam +0.000 lowest foot 0.129
-[Day 4, Thu 16:00]   bar f006 turn 0.2 hips +0.020 y 0.944 cam +0.003 lowest foot 0.128
-[Day 4, Thu 16:00]   bar f007 turn 7.1 hips +0.022 y 0.942 cam +0.003 lowest foot 0.130
-[Day 4, Thu 16:00]   bar f008 turn 8.4 hips +0.026 y 0.940 cam +0.003 lowest foot 0.118
-[Day 4, Thu 16:00]   bar f009 turn 8.7 hips +0.029 y 0.938 cam +0.003 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f010 turn 9.3 hips +0.031 y 0.936 cam +0.003 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f011 turn 9.3 hips +0.033 y 0.933 cam +0.003 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f012 turn 8.3 hips +0.035 y 0.929 cam +0.004 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f013 turn 3.6 hips +0.036 y 0.926 cam +0.004 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f014 turn 4.5 hips +0.037 y 0.922 cam +0.004 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f015 turn 4.4 hips +0.037 y 0.919 cam +0.033 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f016 turn 3.7 hips +0.037 y 0.915 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f017 turn 3.5 hips +0.037 y 0.910 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f018 turn 3.8 hips +0.036 y 0.906 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f019 turn 3.8 hips +0.035 y 0.902 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f020 turn 3.7 hips +0.034 y 0.898 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f021 turn 3.6 hips +0.033 y 0.894 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f022 turn 3.6 hips +0.031 y 0.890 cam +0.020 lowest foot 0.119
-[Day 4, Thu 16:00]   bar f023 turn 3.8 hips +0.029 y 0.886 cam +0.020 lowest foot 0.120
-[Day 4, Thu 16:00]   bar f024 turn 4.4 hips +0.028 y 0.882 cam +0.020 lowest foot 0.118
-[Day 4, Thu 16:00]   bar f025 turn 5.2 hips +0.026 y 0.878 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f026 turn 5.8 hips +0.023 y 0.875 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f027 turn 6.0 hips +0.021 y 0.871 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f028 turn 5.8 hips +0.019 y 0.868 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f029 turn 5.2 hips +0.017 y 0.865 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f030 turn 4.3 hips +0.015 y 0.862 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f031 turn 3.5 hips +0.013 y 0.860 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f032 turn 2.8 hips +0.011 y 0.858 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f033 turn 2.4 hips +0.009 y 0.856 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f034 turn 2.1 hips +0.007 y 0.854 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f035 turn 1.7 hips +0.005 y 0.853 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f000 turn 0.0 hips +0.001 y 0.945 cam +0.000 lowest foot 0.130
+[Day 4, Thu 16:00]   bar f001 turn 0.0 hips +0.001 y 0.945 cam +0.000 lowest foot 0.130
+[Day 4, Thu 16:00]   bar f002 turn 0.0 hips +0.001 y 0.945 cam +0.000 lowest foot 0.130
+[Day 4, Thu 16:00]   bar f003 turn 0.0 hips +0.001 y 0.945 cam +0.000 lowest foot 0.130
+[Day 4, Thu 16:00]   bar f004 turn 0.0 hips +0.001 y 0.945 cam +0.000 lowest foot 0.129
+[Day 4, Thu 16:00]   bar f005 turn 0.0 hips +0.000 y 0.945 cam +0.000 lowest foot 0.129
+[Day 4, Thu 16:00]   bar f006 turn 0.0 hips +0.020 y 0.944 cam +0.007 lowest foot 0.128
+[Day 4, Thu 16:00]   bar f007 turn 7.1 hips +0.022 y 0.943 cam +0.007 lowest foot 0.131
+[Day 4, Thu 16:00]   bar f008 turn 8.4 hips +0.026 y 0.941 cam +0.007 lowest foot 0.118
+[Day 4, Thu 16:00]   bar f009 turn 8.7 hips +0.029 y 0.939 cam +0.007 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f010 turn 9.4 hips +0.032 y 0.936 cam +0.007 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f011 turn 9.4 hips +0.034 y 0.933 cam +0.007 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f012 turn 8.4 hips +0.036 y 0.930 cam +0.007 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f013 turn 3.6 hips +0.037 y 0.927 cam +0.007 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f014 turn 4.5 hips +0.038 y 0.923 cam +0.007 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f015 turn 4.4 hips +0.039 y 0.919 cam +0.007 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f016 turn 3.7 hips +0.039 y 0.915 cam +0.046 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f017 turn 3.5 hips +0.038 y 0.911 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f018 turn 3.8 hips +0.038 y 0.907 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f019 turn 3.8 hips +0.037 y 0.903 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f020 turn 3.7 hips +0.036 y 0.899 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f021 turn 3.6 hips +0.035 y 0.895 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f022 turn 3.6 hips +0.033 y 0.890 cam +0.020 lowest foot 0.119
+[Day 4, Thu 16:00]   bar f023 turn 3.8 hips +0.031 y 0.886 cam +0.020 lowest foot 0.121
+[Day 4, Thu 16:00]   bar f024 turn 4.4 hips +0.029 y 0.883 cam +0.020 lowest foot 0.118
+[Day 4, Thu 16:00]   bar f025 turn 5.3 hips +0.027 y 0.879 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f026 turn 5.8 hips +0.025 y 0.875 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f027 turn 6.0 hips +0.023 y 0.872 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f028 turn 5.8 hips +0.021 y 0.868 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f029 turn 5.2 hips +0.019 y 0.865 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f030 turn 4.3 hips +0.016 y 0.863 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f031 turn 3.5 hips +0.014 y 0.860 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f032 turn 2.8 hips +0.012 y 0.858 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f033 turn 2.4 hips +0.010 y 0.856 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f034 turn 2.1 hips +0.008 y 0.854 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f035 turn 1.7 hips +0.006 y 0.853 cam +0.020 lowest foot 0.117
 [Day 4, Thu 16:00]   bar f036 turn 1.5 hips +0.004 y 0.851 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f037 turn 1.2 hips +0.002 y 0.851 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f038 turn 0.8 hips +0.001 y 0.850 cam +0.020 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f039 turn 6.3 hips +0.000 y 0.850 cam +0.020 lowest foot 0.117 w 0.02 pitch 22
-[Day 4, Thu 16:00]   bar f040 turn 6.6 hips +0.000 y 0.850 cam +0.020 lowest foot 0.116 w 0.07 pitch 18
-[Day 4, Thu 16:00]   bar f041 turn 5.9 hips +0.000 y 0.850 cam +0.020 lowest foot 0.116 w 0.16 pitch 13
-[Day 4, Thu 16:00]   bar f042 turn 3.4 hips +0.000 y 0.850 cam +0.020 lowest foot 0.115 w 0.26 pitch 10
-[Day 4, Thu 16:00]   bar f043 turn 1.5 hips +0.000 y 0.850 cam +0.020 lowest foot 0.115 w 0.38 pitch 11
-[Day 4, Thu 16:00]   bar f044 turn 1.7 hips +0.000 y 0.850 cam +0.020 lowest foot 0.115 w 0.50 pitch 11
-[Day 4, Thu 16:00]   bar f045 turn 1.8 hips +0.000 y 0.850 cam +0.000 lowest foot 0.115 w 0.62 pitch 11
-[Day 4, Thu 16:00]   bar f046 turn 1.8 hips +0.000 y 0.850 cam +0.000 lowest foot 0.115 w 0.74 pitch 11
-[Day 4, Thu 16:00]   bar f047 turn 1.6 hips +0.000 y 0.850 cam +0.000 lowest foot 0.116 w 0.84 pitch 11
-[Day 4, Thu 16:00]   bar f048 turn 1.3 hips +0.000 y 0.850 cam +0.000 lowest foot 0.116 w 0.93 pitch 11
-[Day 4, Thu 16:00]   bar f049 turn 0.9 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 0.98 pitch 11
-[Day 4, Thu 16:00]   bar f050 turn 0.3 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 16:00]   bar f051 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 16:00]   bar f052 turn 0.5 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 16:00]   bar f053 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 16:00]   bar f054 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 16:00]   bar f055 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 16:00]   bar f056 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 16:00]   bar f057 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 16:00]   bar f058 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 10
-[Day 4, Thu 16:00]   bar f059 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 10
-[Day 4, Thu 16:00]   bar f060 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 10
-[Day 4, Thu 16:00]   bar f061 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 10
-[Day 4, Thu 16:00]   bar f062 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 9
-[Day 4, Thu 16:00]   bar f063 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 9
-[Day 4, Thu 16:00]   bar f064 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 9
-[Day 4, Thu 16:00]   bar f065 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 9
-[Day 4, Thu 16:00]   bar f066 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 8
-[Day 4, Thu 16:00]   bar f067 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 8
-[Day 4, Thu 16:00]   bar f068 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 7
-[Day 4, Thu 16:00]   bar f069 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 7
-[Day 4, Thu 16:00]   bar f070 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 7
-[Day 4, Thu 16:00]   bar f071 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 6
-[Day 4, Thu 16:00]   bar f072 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 6
-[Day 4, Thu 16:00]   bar f073 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 6
-[Day 4, Thu 16:00]   bar f074 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 6
-[Day 4, Thu 16:00]   bar f075 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 16:00]   bar f076 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 16:00]   bar f077 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 16:00]   bar f078 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 16:00]   bar f079 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 16:00]   bar f080 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 16:00]   bar f081 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 16:00]   bar f082 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:00]   bar f083 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:00]   bar f084 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:00]   bar f085 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:00]   bar f086 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:00]   bar f087 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:00]   bar f088 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:00]   bar f089 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:00]   bar f090 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:00]   bar seated: reach 0.29, lean 6, head 4.0, elbows R 0.000 L 0.014, wrists R 0.000 L 0.001, lap -, feet R floor 0.000 L ring 0.000, weight 1.00
-[Day 4, Thu 16:00]   bar f091 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:00]   bar f092 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:00]   bar f093 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:00]   bar f094 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:00]   bar f095 turn 1.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.116
-[Day 4, Thu 16:00]   bar f096 turn 1.8 hips +0.000 y 0.850 cam +0.000 lowest foot 0.115
-[Day 4, Thu 16:00]   bar f097 turn 5.2 hips +0.000 y 0.850 cam +0.000 lowest foot 0.115
-[Day 4, Thu 16:00]   bar f098 turn 5.6 hips +0.000 y 0.850 cam +0.002 lowest foot 0.115
-[Day 4, Thu 16:00]   bar f099 turn 6.6 hips +0.001 y 0.851 cam +0.005 lowest foot 0.116
-[Day 4, Thu 16:00]   bar f100 turn 7.9 hips +0.001 y 0.852 cam +0.009 lowest foot 0.116
+[Day 4, Thu 16:00]   bar f037 turn 1.2 hips +0.003 y 0.851 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f038 turn 0.8 hips +0.002 y 0.850 cam +0.020 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f039 turn 6.3 hips +0.000 y 0.850 cam +0.020 lowest foot 0.117 w 0.02 pitch 12
+[Day 4, Thu 16:00]   bar f040 turn 6.6 hips +0.000 y 0.850 cam +0.020 lowest foot 0.117 w 0.07 pitch 8
+[Day 4, Thu 16:00]   bar f041 turn 5.9 hips +0.000 y 0.850 cam +0.020 lowest foot 0.116 w 0.16 pitch 3
+[Day 4, Thu 16:00]   bar f042 turn 3.4 hips +0.000 y 0.850 cam +0.020 lowest foot 0.116 w 0.26 pitch 1
+[Day 4, Thu 16:00]   bar f043 turn 1.5 hips +0.000 y 0.850 cam +0.020 lowest foot 0.116 w 0.38 pitch 1
+[Day 4, Thu 16:00]   bar f044 turn 1.7 hips +0.000 y 0.850 cam +0.020 lowest foot 0.115 w 0.50 pitch 1
+[Day 4, Thu 16:00]   bar f045 turn 1.8 hips +0.000 y 0.850 cam +0.020 lowest foot 0.116 w 0.62 pitch 1
+[Day 4, Thu 16:00]   bar f046 turn 1.8 hips +0.000 y 0.850 cam +0.017 lowest foot 0.116 w 0.74 pitch 1
+[Day 4, Thu 16:00]   bar f047 turn 1.6 hips +0.000 y 0.850 cam +0.000 lowest foot 0.116 w 0.84 pitch 1
+[Day 4, Thu 16:00]   bar f048 turn 1.3 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 0.93 pitch 1
+[Day 4, Thu 16:00]   bar f049 turn 0.9 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 0.98 pitch 1
+[Day 4, Thu 16:00]   bar f050 turn 0.3 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 16:00]   bar f051 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 16:00]   bar f052 turn 0.5 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 16:00]   bar f053 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 16:00]   bar f054 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 16:00]   bar f055 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 16:00]   bar f056 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 16:00]   bar f057 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 16:00]   bar f058 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 0
+[Day 4, Thu 16:00]   bar f059 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 0
+[Day 4, Thu 16:00]   bar f060 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 0
+[Day 4, Thu 16:00]   bar f061 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 0
+[Day 4, Thu 16:00]   bar f062 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -1
+[Day 4, Thu 16:00]   bar f063 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -1
+[Day 4, Thu 16:00]   bar f064 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -1
+[Day 4, Thu 16:00]   bar f065 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -1
+[Day 4, Thu 16:00]   bar f066 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -2
+[Day 4, Thu 16:00]   bar f067 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -2
+[Day 4, Thu 16:00]   bar f068 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -3
+[Day 4, Thu 16:00]   bar f069 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -3
+[Day 4, Thu 16:00]   bar f070 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -3
+[Day 4, Thu 16:00]   bar f071 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -3
+[Day 4, Thu 16:00]   bar f072 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -4
+[Day 4, Thu 16:00]   bar f073 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -4
+[Day 4, Thu 16:00]   bar f074 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -4
+[Day 4, Thu 16:00]   bar f075 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -4
+[Day 4, Thu 16:00]   bar f076 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -4
+[Day 4, Thu 16:00]   bar f077 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 16:00]   bar f078 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 16:00]   bar f079 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 16:00]   bar f080 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 16:00]   bar f081 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 16:00]   bar f082 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 16:00]   bar f083 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 16:00]   bar f084 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:00]   bar f085 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:00]   bar f086 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:00]   bar f087 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:00]   bar f088 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:00]   bar f089 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:00]   bar f090 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:00]   bar seated: reach 0.29, lean 6, head -6.0, elbows R 0.000 L 0.014, wrists R 0.000 L 0.001, lap - (tried -), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 4, Thu 16:00]   bar f091 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:00]   bar f092 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:00]   bar f093 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:00]   bar f094 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:00]   bar f095 turn 1.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f096 turn 1.8 hips +0.000 y 0.850 cam +0.000 lowest foot 0.116
+[Day 4, Thu 16:00]   bar f097 turn 5.2 hips +0.000 y 0.850 cam +0.000 lowest foot 0.116
+[Day 4, Thu 16:00]   bar f098 turn 5.6 hips +0.000 y 0.850 cam +0.002 lowest foot 0.116
+[Day 4, Thu 16:00]   bar f099 turn 6.6 hips +0.001 y 0.851 cam +0.005 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f100 turn 7.9 hips +0.001 y 0.852 cam +0.009 lowest foot 0.117
 [Day 4, Thu 16:00]   bar f101 turn 8.5 hips +0.001 y 0.853 cam +0.012 lowest foot 0.117
 [Day 4, Thu 16:00]   bar f102 turn 7.6 hips +0.002 y 0.854 cam +0.015 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f103 turn 5.9 hips +0.003 y 0.855 cam +0.017 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f103 turn 5.8 hips +0.003 y 0.855 cam +0.017 lowest foot 0.117
 [Day 4, Thu 16:00]   bar f104 turn 3.9 hips +0.004 y 0.857 cam +0.020 lowest foot 0.117
 [Day 4, Thu 16:00]   bar f105 turn 2.8 hips +0.006 y 0.859 cam +0.022 lowest foot 0.117
 [Day 4, Thu 16:00]   bar f106 turn 2.6 hips +0.008 y 0.861 cam +0.024 lowest foot 0.117
@@ -548,25 +549,25 @@
 [Day 4, Thu 16:00]   bar f117 turn 4.3 hips +0.038 y 0.890 cam +0.033 lowest foot 0.117
 [Day 4, Thu 16:00]   bar f118 turn 4.9 hips +0.040 y 0.893 cam +0.033 lowest foot 0.117
 [Day 4, Thu 16:00]   bar f119 turn 5.2 hips +0.042 y 0.896 cam +0.032 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f120 turn 4.9 hips +0.043 y 0.899 cam +0.031 lowest foot 0.117
-[Day 4, Thu 16:00]   bar f121 turn 4.3 hips +0.044 y 0.902 cam +0.030 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f120 turn 4.9 hips +0.043 y 0.900 cam +0.031 lowest foot 0.117
+[Day 4, Thu 16:00]   bar f121 turn 4.3 hips +0.043 y 0.903 cam +0.030 lowest foot 0.117
 [Day 4, Thu 16:00]   bar f122 turn 3.7 hips +0.044 y 0.905 cam +0.029 lowest foot 0.118
 [Day 4, Thu 16:00]   bar f123 turn 3.1 hips +0.043 y 0.908 cam +0.028 lowest foot 0.112
 [Day 4, Thu 16:00]   bar f124 turn 2.7 hips +0.042 y 0.911 cam +0.026 lowest foot 0.108
 [Day 4, Thu 16:00]   bar f125 turn 2.6 hips +0.040 y 0.913 cam +0.024 lowest foot 0.106
-[Day 4, Thu 16:00]   bar f126 turn 2.5 hips +0.037 y 0.915 cam +0.022 lowest foot 0.105
-[Day 4, Thu 16:00]   bar f127 turn 2.3 hips +0.034 y 0.917 cam +0.020 lowest foot 0.105
+[Day 4, Thu 16:00]   bar f126 turn 2.5 hips +0.037 y 0.916 cam +0.022 lowest foot 0.105
+[Day 4, Thu 16:00]   bar f127 turn 2.3 hips +0.034 y 0.918 cam +0.020 lowest foot 0.105
 [Day 4, Thu 16:00]   bar f128 turn 2.1 hips +0.030 y 0.919 cam +0.017 lowest foot 0.105
-[Day 4, Thu 16:00]   bar f129 turn 2.0 hips +0.025 y 0.920 cam +0.015 lowest foot 0.105
+[Day 4, Thu 16:00]   bar f129 turn 2.0 hips +0.025 y 0.921 cam +0.015 lowest foot 0.105
 [Day 4, Thu 16:00]   bar f130 turn 2.4 hips +0.020 y 0.922 cam +0.012 lowest foot 0.105
-[Day 4, Thu 16:00]   bar f131 turn 5.0 hips +0.014 y 0.922 cam +0.009 lowest foot 0.105
+[Day 4, Thu 16:00]   bar f131 turn 5.0 hips +0.014 y 0.923 cam +0.009 lowest foot 0.105
 [Day 4, Thu 16:00]   bar f132 turn 4.8 hips +0.007 y 0.923 cam +0.005 lowest foot 0.105
 [Day 4, Thu 16:00]   bar f133 turn 2.3 hips +0.002 y 0.923 cam +0.002 lowest foot 0.105
 [Day 4, Thu 16:00]   bar f134 turn 2.3 hips +0.000 y 0.923 cam +0.000 lowest foot 0.105
 [Day 4, Thu 16:00]   bar f135 turn 2.2 hips +0.000 y 0.923 cam +0.000 lowest foot 0.105
 [Day 4, Thu 16:00]   bar f136 turn 2.1 hips +0.000 y 0.923 cam +0.000 lowest foot 0.105
-[Day 4, Thu 16:00]   bar f137 turn 2.1 hips +0.000 y 0.923 cam +0.000 lowest foot 0.104
-[Day 4, Thu 16:00]   bar f138 turn 0.7 hips +0.029 y 0.926 cam +0.000 lowest foot 0.108
+[Day 4, Thu 16:00]   bar f137 turn 2.1 hips +0.000 y 0.923 cam +0.000 lowest foot 0.105
+[Day 4, Thu 16:00]   bar f138 turn 0.7 hips +0.031 y 0.926 cam +0.000 lowest foot 0.108
 [Day 4, Thu 16:00]   bar f139 turn 0.3 hips +0.001 y 0.926 cam +0.000 lowest foot 0.108
 [Day 4, Thu 16:00]   bar f140 turn 0.4 hips +0.001 y 0.926 cam +0.000 lowest foot 0.108
 [Day 4, Thu 16:00]   bar f141 turn 0.4 hips +0.001 y 0.926 cam +0.000 lowest foot 0.108
@@ -598,103 +599,103 @@
 [Day 4, Thu 16:00]   bar f167 turn 0.0 hips +0.003 y 0.925 cam +0.000 lowest foot 0.107
 [Day 4, Thu 16:00]   bar f168 turn 0.1 hips +0.003 y 0.924 cam +0.000 lowest foot 0.107
 [Day 4, Thu 16:00]   bar f169 turn 0.1 hips +0.003 y 0.924 cam +0.000 lowest foot 0.107
-[Day 4, Thu 16:00] bar: on in 1.50 s, off in 1.47 s; biggest change in one frame: bones 9.3 degrees at f10, hips 0.044 m, camera 0.033 m; highest lower foot getting on and off 0.130 m; stool free after True
-[Day 4, Thu 16:00]   bar-side f000 turn 0.0 hips +0.001 y 0.945 cam +0.000 lowest foot 0.130
-[Day 4, Thu 16:00]   bar-side f001 turn 0.0 hips +0.001 y 0.945 cam +0.000 lowest foot 0.130
-[Day 4, Thu 16:00]   bar-side f002 turn 0.0 hips +0.000 y 0.945 cam +0.000 lowest foot 0.129
-[Day 4, Thu 16:00]   bar-side f003 turn 0.0 hips +0.000 y 0.945 cam +0.000 lowest foot 0.129
-[Day 4, Thu 16:00]   bar-side f004 turn 0.0 hips +0.000 y 0.945 cam +0.000 lowest foot 0.129
-[Day 4, Thu 16:00]   bar-side f005 turn 0.0 hips +0.000 y 0.945 cam +0.000 lowest foot 0.129
-[Day 4, Thu 16:00]   bar-side f006 turn 0.1 hips +0.020 y 0.944 cam +0.023 lowest foot 0.128
-[Day 4, Thu 16:00]   bar-side f007 turn 7.1 hips +0.022 y 0.942 cam +0.023 lowest foot 0.131
-[Day 4, Thu 16:00]   bar-side f008 turn 8.4 hips +0.026 y 0.941 cam +0.023 lowest foot 0.118
-[Day 4, Thu 16:00]   bar-side f009 turn 8.7 hips +0.029 y 0.938 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:00]   bar-side f010 turn 9.4 hips +0.031 y 0.936 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:00]   bar-side f011 turn 9.4 hips +0.033 y 0.933 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:00]   bar-side f012 turn 8.3 hips +0.035 y 0.930 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:00]   bar-side f013 turn 3.6 hips +0.036 y 0.926 cam +0.026 lowest foot 0.117
-[Day 4, Thu 16:00]   bar-side f014 turn 4.5 hips +0.037 y 0.922 cam +0.024 lowest foot 0.117
-[Day 4, Thu 16:00]   bar-side f015 turn 4.4 hips +0.037 y 0.919 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:00]   bar-side f016 turn 3.7 hips +0.037 y 0.915 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:00]   bar-side f017 turn 3.5 hips +0.037 y 0.911 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:00]   bar-side f018 turn 3.8 hips +0.036 y 0.906 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:00]   bar-side f019 turn 3.8 hips +0.035 y 0.902 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:00]   bar-side f020 turn 3.7 hips +0.034 y 0.898 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:00]   bar-side f021 turn 3.6 hips +0.033 y 0.894 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:00]   bar-side f022 turn 3.6 hips +0.031 y 0.890 cam +0.023 lowest foot 0.119
-[Day 4, Thu 16:00]   bar-side f023 turn 3.8 hips +0.029 y 0.886 cam +0.023 lowest foot 0.120
-[Day 4, Thu 16:00]   bar-side f024 turn 4.4 hips +0.028 y 0.882 cam +0.023 lowest foot 0.118
-[Day 4, Thu 16:00]   bar-side f025 turn 5.3 hips +0.026 y 0.878 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:00]   bar-side f026 turn 5.8 hips +0.023 y 0.875 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:00]   bar-side f027 turn 6.0 hips +0.021 y 0.871 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:00]   bar-side f028 turn 5.8 hips +0.019 y 0.868 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f029 turn 5.2 hips +0.017 y 0.865 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f030 turn 4.3 hips +0.015 y 0.862 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f031 turn 3.5 hips +0.013 y 0.860 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f032 turn 2.8 hips +0.011 y 0.858 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f033 turn 2.4 hips +0.009 y 0.856 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f034 turn 2.1 hips +0.007 y 0.854 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f035 turn 1.7 hips +0.005 y 0.853 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f036 turn 1.5 hips +0.004 y 0.851 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f037 turn 1.2 hips +0.002 y 0.851 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f038 turn 0.8 hips +0.001 y 0.850 cam +0.023 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f039 turn 6.3 hips +0.000 y 0.850 cam +0.023 lowest foot 0.117 w 0.02 pitch 22
-[Day 4, Thu 16:01]   bar-side f040 turn 6.6 hips +0.000 y 0.850 cam +0.023 lowest foot 0.117 w 0.07 pitch 18
-[Day 4, Thu 16:01]   bar-side f041 turn 5.9 hips +0.000 y 0.850 cam +0.023 lowest foot 0.116 w 0.16 pitch 13
-[Day 4, Thu 16:01]   bar-side f042 turn 3.4 hips +0.000 y 0.850 cam +0.023 lowest foot 0.116 w 0.26 pitch 10
-[Day 4, Thu 16:01]   bar-side f043 turn 1.5 hips +0.000 y 0.850 cam +0.023 lowest foot 0.115 w 0.38 pitch 11
-[Day 4, Thu 16:01]   bar-side f044 turn 1.7 hips +0.000 y 0.850 cam +0.023 lowest foot 0.115 w 0.50 pitch 11
-[Day 4, Thu 16:01]   bar-side f045 turn 1.8 hips +0.000 y 0.850 cam +0.000 lowest foot 0.115 w 0.62 pitch 11
-[Day 4, Thu 16:01]   bar-side f046 turn 1.8 hips +0.000 y 0.850 cam +0.000 lowest foot 0.116 w 0.74 pitch 11
-[Day 4, Thu 16:01]   bar-side f047 turn 1.6 hips +0.000 y 0.850 cam +0.000 lowest foot 0.116 w 0.84 pitch 11
-[Day 4, Thu 16:01]   bar-side f048 turn 1.3 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 0.93 pitch 11
-[Day 4, Thu 16:01]   bar-side f049 turn 0.9 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 0.98 pitch 11
-[Day 4, Thu 16:01]   bar-side f050 turn 0.3 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 16:01]   bar-side f051 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 16:01]   bar-side f052 turn 0.5 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 16:01]   bar-side f053 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 16:01]   bar-side f054 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 16:01]   bar-side f055 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 16:01]   bar-side f056 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 16:01]   bar-side f057 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 11
-[Day 4, Thu 16:01]   bar-side f058 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 10
-[Day 4, Thu 16:01]   bar-side f059 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 10
-[Day 4, Thu 16:01]   bar-side f060 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 10
-[Day 4, Thu 16:01]   bar-side f061 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 10
-[Day 4, Thu 16:01]   bar-side f062 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 9
-[Day 4, Thu 16:01]   bar-side f063 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 9
-[Day 4, Thu 16:01]   bar-side f064 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 9
-[Day 4, Thu 16:01]   bar-side f065 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 9
-[Day 4, Thu 16:01]   bar-side f066 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 8
-[Day 4, Thu 16:01]   bar-side f067 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 8
-[Day 4, Thu 16:01]   bar-side f068 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 7
-[Day 4, Thu 16:01]   bar-side f069 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 7
-[Day 4, Thu 16:01]   bar-side f070 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 7
-[Day 4, Thu 16:01]   bar-side f071 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 6
-[Day 4, Thu 16:01]   bar-side f072 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 6
-[Day 4, Thu 16:01]   bar-side f073 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 6
-[Day 4, Thu 16:01]   bar-side f074 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 6
-[Day 4, Thu 16:01]   bar-side f075 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 16:01]   bar-side f076 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 16:01]   bar-side f077 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 16:01]   bar-side f078 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 16:01]   bar-side f079 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 16:01]   bar-side f080 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 16:01]   bar-side f081 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 5
-[Day 4, Thu 16:01]   bar-side f082 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:01]   bar-side f083 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:01]   bar-side f084 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:01]   bar-side f085 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:01]   bar-side f086 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:01]   bar-side f087 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:01]   bar-side f088 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:01]   bar-side f089 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:01]   bar-side f090 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:01]   bar-side seated: reach 0.29, lean 6, head 4.0, elbows R 0.000 L 0.014, wrists R 0.000 L 0.001, lap -, feet R floor 0.000 L ring 0.000, weight 1.00
-[Day 4, Thu 16:01]   bar-side f091 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:01]   bar-side f092 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:01]   bar-side f093 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
-[Day 4, Thu 16:01]   bar-side f094 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 4
+[Day 4, Thu 16:00] bar: on in 1.50 s, off in 1.47 s; biggest change in one frame: bones 9.4 degrees at f11, hips 0.044 m, camera 0.046 m; highest lower foot getting on and off 0.131 m; stool free after True
+[Day 4, Thu 16:00]   bar-side f000 turn 0.1 hips +0.001 y 0.945 cam +0.000 lowest foot 0.129
+[Day 4, Thu 16:00]   bar-side f001 turn 0.1 hips +0.001 y 0.945 cam +0.000 lowest foot 0.129
+[Day 4, Thu 16:00]   bar-side f002 turn 0.1 hips +0.001 y 0.945 cam +0.000 lowest foot 0.129
+[Day 4, Thu 16:00]   bar-side f003 turn 0.1 hips +0.001 y 0.945 cam +0.000 lowest foot 0.129
+[Day 4, Thu 16:00]   bar-side f004 turn 0.0 hips +0.001 y 0.945 cam +0.000 lowest foot 0.129
+[Day 4, Thu 16:00]   bar-side f005 turn 0.0 hips +0.000 y 0.945 cam +0.000 lowest foot 0.130
+[Day 4, Thu 16:00]   bar-side f006 turn 0.0 hips +0.020 y 0.944 cam +0.027 lowest foot 0.129
+[Day 4, Thu 16:00]   bar-side f007 turn 7.1 hips +0.022 y 0.943 cam +0.027 lowest foot 0.131
+[Day 4, Thu 16:00]   bar-side f008 turn 8.4 hips +0.026 y 0.941 cam +0.027 lowest foot 0.119
+[Day 4, Thu 16:00]   bar-side f009 turn 8.7 hips +0.029 y 0.939 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:00]   bar-side f010 turn 9.4 hips +0.032 y 0.936 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:00]   bar-side f011 turn 9.4 hips +0.034 y 0.933 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:00]   bar-side f012 turn 8.4 hips +0.036 y 0.930 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:00]   bar-side f013 turn 3.6 hips +0.037 y 0.927 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:00]   bar-side f014 turn 4.5 hips +0.038 y 0.923 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:00]   bar-side f015 turn 4.4 hips +0.038 y 0.919 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:00]   bar-side f016 turn 3.7 hips +0.038 y 0.915 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:00]   bar-side f017 turn 3.5 hips +0.038 y 0.911 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:00]   bar-side f018 turn 3.8 hips +0.038 y 0.907 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:00]   bar-side f019 turn 3.8 hips +0.037 y 0.903 cam +0.029 lowest foot 0.117
+[Day 4, Thu 16:00]   bar-side f020 turn 3.7 hips +0.036 y 0.899 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:00]   bar-side f021 turn 3.6 hips +0.034 y 0.895 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:00]   bar-side f022 turn 3.6 hips +0.033 y 0.890 cam +0.027 lowest foot 0.119
+[Day 4, Thu 16:00]   bar-side f023 turn 3.8 hips +0.031 y 0.886 cam +0.027 lowest foot 0.121
+[Day 4, Thu 16:00]   bar-side f024 turn 4.4 hips +0.029 y 0.883 cam +0.027 lowest foot 0.118
+[Day 4, Thu 16:00]   bar-side f025 turn 5.3 hips +0.027 y 0.879 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:00]   bar-side f026 turn 5.8 hips +0.025 y 0.875 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:00]   bar-side f027 turn 6.0 hips +0.023 y 0.872 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:00]   bar-side f028 turn 5.8 hips +0.021 y 0.868 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f029 turn 5.2 hips +0.018 y 0.865 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f030 turn 4.3 hips +0.016 y 0.863 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f031 turn 3.5 hips +0.014 y 0.860 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f032 turn 2.8 hips +0.012 y 0.858 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f033 turn 2.4 hips +0.010 y 0.856 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f034 turn 2.1 hips +0.008 y 0.854 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f035 turn 1.7 hips +0.006 y 0.853 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f036 turn 1.5 hips +0.004 y 0.851 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f037 turn 1.2 hips +0.003 y 0.851 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f038 turn 0.8 hips +0.001 y 0.850 cam +0.027 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f039 turn 6.3 hips +0.000 y 0.850 cam +0.027 lowest foot 0.117 w 0.02 pitch 12
+[Day 4, Thu 16:01]   bar-side f040 turn 6.6 hips +0.000 y 0.850 cam +0.027 lowest foot 0.117 w 0.07 pitch 8
+[Day 4, Thu 16:01]   bar-side f041 turn 5.9 hips +0.000 y 0.850 cam +0.027 lowest foot 0.116 w 0.16 pitch 3
+[Day 4, Thu 16:01]   bar-side f042 turn 3.4 hips +0.000 y 0.850 cam +0.027 lowest foot 0.116 w 0.26 pitch 1
+[Day 4, Thu 16:01]   bar-side f043 turn 1.5 hips +0.000 y 0.850 cam +0.027 lowest foot 0.116 w 0.38 pitch 1
+[Day 4, Thu 16:01]   bar-side f044 turn 1.7 hips +0.000 y 0.850 cam +0.027 lowest foot 0.115 w 0.50 pitch 1
+[Day 4, Thu 16:01]   bar-side f045 turn 1.8 hips +0.000 y 0.850 cam +0.027 lowest foot 0.116 w 0.62 pitch 1
+[Day 4, Thu 16:01]   bar-side f046 turn 1.8 hips +0.000 y 0.850 cam +0.023 lowest foot 0.116 w 0.74 pitch 1
+[Day 4, Thu 16:01]   bar-side f047 turn 1.6 hips +0.000 y 0.850 cam +0.000 lowest foot 0.116 w 0.84 pitch 1
+[Day 4, Thu 16:01]   bar-side f048 turn 1.3 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 0.93 pitch 1
+[Day 4, Thu 16:01]   bar-side f049 turn 0.9 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 0.98 pitch 1
+[Day 4, Thu 16:01]   bar-side f050 turn 0.3 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 16:01]   bar-side f051 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 16:01]   bar-side f052 turn 0.5 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 16:01]   bar-side f053 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 16:01]   bar-side f054 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 16:01]   bar-side f055 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 16:01]   bar-side f056 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 16:01]   bar-side f057 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 1
+[Day 4, Thu 16:01]   bar-side f058 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 0
+[Day 4, Thu 16:01]   bar-side f059 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 0
+[Day 4, Thu 16:01]   bar-side f060 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 0
+[Day 4, Thu 16:01]   bar-side f061 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch 0
+[Day 4, Thu 16:01]   bar-side f062 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -1
+[Day 4, Thu 16:01]   bar-side f063 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -1
+[Day 4, Thu 16:01]   bar-side f064 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -1
+[Day 4, Thu 16:01]   bar-side f065 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -1
+[Day 4, Thu 16:01]   bar-side f066 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -2
+[Day 4, Thu 16:01]   bar-side f067 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -2
+[Day 4, Thu 16:01]   bar-side f068 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -3
+[Day 4, Thu 16:01]   bar-side f069 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -3
+[Day 4, Thu 16:01]   bar-side f070 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -3
+[Day 4, Thu 16:01]   bar-side f071 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -3
+[Day 4, Thu 16:01]   bar-side f072 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -4
+[Day 4, Thu 16:01]   bar-side f073 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -4
+[Day 4, Thu 16:01]   bar-side f074 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -4
+[Day 4, Thu 16:01]   bar-side f075 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -4
+[Day 4, Thu 16:01]   bar-side f076 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -4
+[Day 4, Thu 16:01]   bar-side f077 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 16:01]   bar-side f078 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 16:01]   bar-side f079 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 16:01]   bar-side f080 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 16:01]   bar-side f081 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 16:01]   bar-side f082 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 16:01]   bar-side f083 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -5
+[Day 4, Thu 16:01]   bar-side f084 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:01]   bar-side f085 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:01]   bar-side f086 turn 0.1 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:01]   bar-side f087 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:01]   bar-side f088 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:01]   bar-side f089 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:01]   bar-side f090 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:01]   bar-side seated: reach 0.29, lean 6, head -6.0, elbows R 0.000 L 0.014, wrists R 0.000 L 0.001, lap - (tried -), feet R floor 0.000 L ring 0.000, weight 1.00
+[Day 4, Thu 16:01]   bar-side f091 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:01]   bar-side f092 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:01]   bar-side f093 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
+[Day 4, Thu 16:01]   bar-side f094 turn 0.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117 w 1.00 pitch -6
 [Day 4, Thu 16:01]   bar-side f095 turn 1.0 hips +0.000 y 0.850 cam +0.000 lowest foot 0.117
 [Day 4, Thu 16:01]   bar-side f096 turn 1.8 hips +0.000 y 0.850 cam +0.000 lowest foot 0.116
 [Day 4, Thu 16:01]   bar-side f097 turn 5.2 hips +0.000 y 0.850 cam +0.000 lowest foot 0.116
@@ -705,8 +706,8 @@
 [Day 4, Thu 16:01]   bar-side f102 turn 7.6 hips +0.002 y 0.854 cam +0.014 lowest foot 0.117
 [Day 4, Thu 16:01]   bar-side f103 turn 5.8 hips +0.003 y 0.855 cam +0.016 lowest foot 0.117
 [Day 4, Thu 16:01]   bar-side f104 turn 3.9 hips +0.004 y 0.857 cam +0.019 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f105 turn 2.8 hips +0.006 y 0.859 cam +0.021 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f106 turn 2.6 hips +0.008 y 0.861 cam +0.023 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f105 turn 2.8 hips +0.005 y 0.859 cam +0.021 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f106 turn 2.6 hips +0.007 y 0.861 cam +0.023 lowest foot 0.117
 [Day 4, Thu 16:01]   bar-side f107 turn 2.0 hips +0.010 y 0.863 cam +0.024 lowest foot 0.117
 [Day 4, Thu 16:01]   bar-side f108 turn 1.4 hips +0.012 y 0.865 cam +0.026 lowest foot 0.117
 [Day 4, Thu 16:01]   bar-side f109 turn 0.9 hips +0.015 y 0.867 cam +0.027 lowest foot 0.117
@@ -716,13 +717,13 @@
 [Day 4, Thu 16:01]   bar-side f113 turn 2.1 hips +0.027 y 0.878 cam +0.031 lowest foot 0.117
 [Day 4, Thu 16:01]   bar-side f114 turn 2.6 hips +0.030 y 0.881 cam +0.031 lowest foot 0.117
 [Day 4, Thu 16:01]   bar-side f115 turn 3.1 hips +0.033 y 0.884 cam +0.031 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f116 turn 3.6 hips +0.036 y 0.887 cam +0.031 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f116 turn 3.6 hips +0.035 y 0.887 cam +0.031 lowest foot 0.117
 [Day 4, Thu 16:01]   bar-side f117 turn 4.3 hips +0.038 y 0.890 cam +0.031 lowest foot 0.117
 [Day 4, Thu 16:01]   bar-side f118 turn 4.9 hips +0.040 y 0.893 cam +0.031 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f119 turn 5.2 hips +0.042 y 0.896 cam +0.030 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f120 turn 4.9 hips +0.043 y 0.899 cam +0.029 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f121 turn 4.3 hips +0.043 y 0.902 cam +0.028 lowest foot 0.117
-[Day 4, Thu 16:01]   bar-side f122 turn 3.7 hips +0.044 y 0.905 cam +0.027 lowest foot 0.118
+[Day 4, Thu 16:01]   bar-side f119 turn 5.2 hips +0.041 y 0.896 cam +0.030 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f120 turn 4.9 hips +0.042 y 0.900 cam +0.029 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f121 turn 4.3 hips +0.043 y 0.903 cam +0.028 lowest foot 0.117
+[Day 4, Thu 16:01]   bar-side f122 turn 3.7 hips +0.043 y 0.905 cam +0.027 lowest foot 0.118
 [Day 4, Thu 16:01]   bar-side f123 turn 3.1 hips +0.043 y 0.908 cam +0.026 lowest foot 0.112
 [Day 4, Thu 16:01]   bar-side f124 turn 2.7 hips +0.042 y 0.911 cam +0.024 lowest foot 0.108
 [Day 4, Thu 16:01]   bar-side f125 turn 2.6 hips +0.040 y 0.913 cam +0.023 lowest foot 0.106
@@ -731,14 +732,14 @@
 [Day 4, Thu 16:01]   bar-side f128 turn 2.1 hips +0.030 y 0.919 cam +0.016 lowest foot 0.105
 [Day 4, Thu 16:01]   bar-side f129 turn 2.0 hips +0.025 y 0.921 cam +0.014 lowest foot 0.105
 [Day 4, Thu 16:01]   bar-side f130 turn 2.4 hips +0.020 y 0.922 cam +0.012 lowest foot 0.105
-[Day 4, Thu 16:01]   bar-side f131 turn 5.0 hips +0.014 y 0.922 cam +0.010 lowest foot 0.105
+[Day 4, Thu 16:01]   bar-side f131 turn 5.0 hips +0.014 y 0.923 cam +0.010 lowest foot 0.105
 [Day 4, Thu 16:01]   bar-side f132 turn 4.8 hips +0.007 y 0.923 cam +0.006 lowest foot 0.105
 [Day 4, Thu 16:01]   bar-side f133 turn 2.3 hips +0.002 y 0.923 cam +0.002 lowest foot 0.105
 [Day 4, Thu 16:01]   bar-side f134 turn 2.3 hips +0.000 y 0.923 cam +0.000 lowest foot 0.105
 [Day 4, Thu 16:01]   bar-side f135 turn 2.2 hips +0.000 y 0.923 cam +0.000 lowest foot 0.105
 [Day 4, Thu 16:01]   bar-side f136 turn 2.1 hips +0.000 y 0.923 cam +0.000 lowest foot 0.105
 [Day 4, Thu 16:01]   bar-side f137 turn 2.1 hips +0.000 y 0.923 cam +0.000 lowest foot 0.105
-[Day 4, Thu 16:01]   bar-side f138 turn 0.7 hips +0.030 y 0.926 cam +0.000 lowest foot 0.108
+[Day 4, Thu 16:01]   bar-side f138 turn 0.7 hips +0.036 y 0.926 cam +0.000 lowest foot 0.108
 [Day 4, Thu 16:01]   bar-side f139 turn 0.3 hips +0.001 y 0.926 cam +0.000 lowest foot 0.108
 [Day 4, Thu 16:01]   bar-side f140 turn 0.4 hips +0.001 y 0.926 cam +0.000 lowest foot 0.108
 [Day 4, Thu 16:01]   bar-side f141 turn 0.4 hips +0.001 y 0.926 cam +0.000 lowest foot 0.108
@@ -770,5 +771,5 @@
 [Day 4, Thu 16:01]   bar-side f167 turn 0.0 hips +0.003 y 0.925 cam +0.000 lowest foot 0.107
 [Day 4, Thu 16:01]   bar-side f168 turn 0.1 hips +0.003 y 0.924 cam +0.000 lowest foot 0.107
 [Day 4, Thu 16:01]   bar-side f169 turn 0.1 hips +0.003 y 0.924 cam +0.000 lowest foot 0.107
-[Day 4, Thu 16:01] bar-side: on in 1.50 s, off in 1.47 s; biggest change in one frame: bones 9.4 degrees at f11, hips 0.044 m, camera 0.031 m; highest lower foot getting on and off 0.131 m; stool free after True
+[Day 4, Thu 16:01] bar-side: on in 1.50 s, off in 1.47 s; biggest change in one frame: bones 9.4 degrees at f11, hips 0.043 m, camera 0.031 m; highest lower foot getting on and off 0.131 m; stool free after True
 [Day 4, Thu 16:01] DONE
