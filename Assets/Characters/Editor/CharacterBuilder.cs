@@ -303,6 +303,7 @@ namespace NovemberForever.Characters
             System.Func<string, HumanBodyBones, Transform> find = (n, h) => Bone(go, bones, n) ?? (anim.isHuman ? anim.GetBoneTransform(h) : null);
             rig.Hips = find("Hips", HumanBodyBones.Hips);
             rig.Head = find("Head", HumanBodyBones.Head);
+            if (rig.Head != null) rig.HeadForward = Quaternion.Inverse(rig.Head.rotation) * go.transform.forward;
             rig.LeftHand = find("LeftHand", HumanBodyBones.LeftHand);
             rig.RightHand = find("RightHand", HumanBodyBones.RightHand);
             rig.LeftForeArm = find("LeftForeArm", HumanBodyBones.LeftLowerArm);

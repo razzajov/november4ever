@@ -209,20 +209,30 @@ namespace NovemberForever.Game
             }
 
             // Five builds in a row at each counter, kept there, nobody else: the lab's measurements in the game.
-            yield return At(day + 1, 3 * 60 + 30);
+            // Tyler is the player, so the player takes the first stool. By day, with the lights on; whoever is there gives up their stool.
             var five = new[] { "tyler", "elena", "rick", "deb", "cody" };
             foreach (var row in new[] { diner, bar })
             {
                 string place = row == diner ? "diner" : "bar";
+                yield return At(day + 1, row == diner ? 14 * 60 + 30 : 16 * 60);
                 Log("=== five builds at the " + place);
                 Stand(row[0].Position - row[0].Rotation * Vector3.forward * 1.9f, row[2].Position);
                 yield return new WaitForSecondsRealtime(1f);
-                for (int i = 0; i < five.Length && i < row.Count; i++)
+                foreach (var s in row)
+                {
+                    var l = s.Occupant as LocalActor; if (l != null) l.SeatForCheck(null);
+                    var b = s.Occupant as FillerActor; if (b != null) b.LeaveStool();
+                }
+                game.Player.Teleport(row[0].Approach + Vector3.up * 0.1f, row[0].Rotation.eulerAngles.y);
+                row[0].Occupant = game.Player;
+                game.Player.Style = game.StyleOn("tyler", row[0]);
+                game.Player.SitDown(row[0]);
+                for (int i = 1; i < five.Length && i < row.Count; i++)
                 {
                     var a = game.Locals.FirstOrDefault(x => x.Id == five[i]);
                     if (a != null) a.SeatForCheck(row[i]);
                 }
-                yield return new WaitForSecondsRealtime(2f);
+                yield return new WaitForSecondsRealtime(3f);
                 // The gaps over four seconds of the clip, not one lucky frame.
                 var worst = new Dictionary<string, float[]>();
                 for (float t0 = Time.time; Time.time - t0 < 4f;)
@@ -230,7 +240,7 @@ namespace NovemberForever.Game
                     foreach (var id in five)
                     {
                         var a = game.Locals.FirstOrDefault(x => x.Id == id);
-                        var r = a != null ? a.ContactsNow : null;
+                        var r = id == "tyler" ? game.Player.ContactsNow : a != null ? a.ContactsNow : null;
                         if (r == null) continue;
                         float[] w;
                         if (!worst.TryGetValue(id, out w)) worst[id] = w = new[] { 99f, -99f, 0f, 0f, 0f, 0f };
@@ -244,10 +254,6 @@ namespace NovemberForever.Game
                 }
                 LogRow("five-" + place, row);
                 foreach (var w in worst) Log("  " + w.Key + " worst over 4 s: head " + w.Value[0].ToString("0.0") + " to " + w.Value[1].ToString("0.0") + ", elbow " + w.Value[2].ToString("0.000") + ", wrist " + w.Value[3].ToString("0.000") + ", lap " + w.Value[4].ToString("0.000") + ", foot " + w.Value[5].ToString("0.000"));
-                yield return Shot("five-" + place + "-from-right");
-                Stand(row[4].Position - row[4].Rotation * Vector3.forward * 1.9f, row[2].Position);
-                yield return new WaitForSecondsRealtime(1f);
-                yield return Shot("five-" + place + "-from-left");
                 // And from over the counter, where somebody working sees them.
                 var follow = Camera.main.GetComponent<FollowCamera>();
                 follow.enabled = false;
@@ -265,14 +271,28 @@ namespace NovemberForever.Game
                     yield return Shot("close-" + place + "-" + five[i] + "-behind");
                 }
                 follow.enabled = true;
+                // The player gets up and looks along the row from both ends, through their own camera.
+                Stand(row[0].Position - row[0].Rotation * Vector3.forward * 1.9f, row[2].Position);
+                yield return new WaitForSecondsRealtime(1f);
+                yield return Shot("five-" + place + "-from-right");
+                Stand(row[4].Position - row[4].Rotation * Vector3.forward * 1.9f, row[2].Position);
+                yield return new WaitForSecondsRealtime(1f);
+                yield return Shot("five-" + place + "-from-left");
                 foreach (var id in five) { var a = game.Locals.FirstOrDefault(x => x.Id == id); if (a != null) a.SeatForCheck(null); }
             }
 
             // The player on and off, in both places, with nobody about.
-            yield return At(day + 2, 3 * 60 + 30);
-            yield return Strip("diner", diner[2], 0f, true);
-            yield return Strip("diner-side", diner[2], 55f, true);
-            yield return Strip("bar", bar[1], 0f, true);
+            yield return At(day + 2, 14 * 60 + 30);
+            Stand(diner[2].Approach, diner[2].Position);
+            yield return new WaitForSecondsRealtime(2f);
+            yield return Strip("diner", diner.First(x => x.Free), 0f, true);
+            yield return Strip("diner-side", diner.First(x => x.Free), 55f, true);
+            yield return At(day + 2, 16 * 60);
+            Stand(bar[3].Approach, bar[3].Position);
+            yield return new WaitForSecondsRealtime(2f);
+            var free = bar.FirstOrDefault(x => x.Free && x.ReachNow() < 0.42f);
+            if (free != null) { yield return Strip("bar", free, 0f, true); yield return Strip("bar-side", free, 55f, true); }
+            else Log("FAILED no free bar stool for the player");
             Log("DONE");
         }
     }

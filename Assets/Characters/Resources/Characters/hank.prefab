@@ -243,6 +243,7 @@ MonoBehaviour:
   RightLeg: {fileID: 3665420548945623083}
   LeftToe: {fileID: 6872257867590285734}
   RightToe: {fileID: 7683029297800678297}
+  HeadForward: {x: -0.17527986, y: 0.07865151, z: 0.98137194}
 --- !u!4 &3665420548945623083 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8080039436541094776, guid: 57da629ba41e86e40b91ad35c462e43a, type: 3}

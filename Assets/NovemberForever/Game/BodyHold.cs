@@ -61,7 +61,7 @@ namespace NovemberForever.Game
                 held = true;
                 rising = false;
                 lowered = contact = 0f;
-                MeasureStanding();
+                if (!measured) MeasureStanding();
             }
             this.seat = seat;
             perching = seat.AtCounter && BodyAnimation.Can(animator, BodyActions.Perch) && animator.HasState(0, Animator.StringToHash(BodyAnimation.SitDownState)) && rig != null && rig.HasContacts;
@@ -107,6 +107,7 @@ namespace NovemberForever.Game
         {
             rising = false;
             seat = null;
+            Report = null;
             contact = 0f;
             animator.cullingMode = culling;
             model.localPosition = restPosition;
@@ -141,17 +142,22 @@ namespace NovemberForever.Game
         float footRest = 0.085f;
         Vector3 headForward = Vector3.forward;     // the head's own axis that points ahead when standing, in the head's space
 
-        /// <summary>While still standing at the start of a sit: how high the ankles stand, and which way the head looks.</summary>
+        bool measured;
+        Vector3 standHips;      // where the hips are over the standing place, in the owner's space
+
+        /// <summary>While standing about: where the hips are, how high the ankles stand, and which way the head looks.</summary>
         void MeasureStanding()
         {
-            if (rig == null) return;
+            if (rig == null || rig.Hips == null) return;
+            standHips = model.parent != null ? Quaternion.Inverse(model.parent.rotation) * (rig.Hips.position - model.parent.position) : rig.Hips.position;
             float floor = model.parent != null ? model.parent.position.y : model.position.y;
             if (rig.LeftFoot != null && rig.RightFoot != null)
             {
                 float f = Mathf.Min(rig.LeftFoot.position.y, rig.RightFoot.position.y) - floor;
                 if (f > 0.02f && f < 0.2f) footRest = f;
             }
-            if (rig.Head != null) headForward = Quaternion.Inverse(rig.Head.rotation) * Flat(model.forward).normalized;
+            if (rig.HeadForward.sqrMagnitude > 0.5f) headForward = rig.HeadForward;
+            else if (rig.Head != null) headForward = Quaternion.Inverse(rig.Head.rotation) * Flat(model.forward).normalized;
         }
 
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
@@ -194,9 +200,11 @@ namespace NovemberForever.Game
             Vector3 top = seat.Position + Vector3.up * seat.Height;
             if (rig != null && rig.Hips != null)
             {
-                Vector3 hips = rig.Hips.position - model.position;
-                Vector3 seated = top + Vector3.up * (lying ? HipToBed : HipToSeat) - hips;
-                model.position = Vector3.Lerp(rest, seated, k);
+                Vector3 seated = top + Vector3.up * (lying ? HipToBed : HipToSeat);
+                // The hips go in one line from where they are standing to the seat. The clips were made for a chair, lower
+                // than a stool, and wander a step: left to them the body sinks through the stool and slides back at the end.
+                Vector3 standing = perching && model.parent != null ? model.parent.position + model.parent.rotation * standHips : rest + (rig.Hips.position - model.position);
+                model.position += Vector3.Lerp(standing, seated, k) - rig.Hips.position;
             }
             else
             {
@@ -210,7 +218,7 @@ namespace NovemberForever.Game
             }
             if (!perching) return;
             // Getting on and off, the sit-down clip was made for a chair: under a stool it lifts the feet off the floor.
-            if (k > 0.01f && (rising || k < 0.999f || contact < 1f)) PlantFeet(seat.Position.y, 1f - contact);
+            if (k > 0.01f && (rising || k < 0.999f || contact < 1f)) PlantFeet(seat.Position.y, 1f);
             float want = held && !rising && k > 0.999f ? 1f : 0f;
             contact = Mathf.MoveTowards(contact, want, Time.deltaTime / (want > contact ? 0.4f : 0.27f));
             if (contact > 0.001f) Contacts(Smooth(contact));
@@ -287,6 +295,8 @@ namespace NovemberForever.Game
         public void Late()
         {
             if (model != null && (held || rising)) Place();
+            else if (model != null && rig != null && animator.isActiveAndEnabled && !animator.IsInTransition(0)
+                     && animator.GetFloat("Speed") < 0.05f && animator.GetCurrentAnimatorStateInfo(0).IsName("Move")) { MeasureStanding(); measured = true; }
             if (prop != null && HasHands) Place(prop, propName, rig.RightHand, rig.RightForeArm, true);
             if (leftProp != null && HasLeftHand) Place(leftProp, leftName, rig.LeftHand, rig.LeftForeArm, false);
         }
@@ -365,7 +375,7 @@ namespace NovemberForever.Game
                 // The stool was left too far out, or has nothing in front of it: both hands stay in the lap.
                 rightOnCounter = leftOnCounter = false;
             }
-            else report.Lean = Lean(o, fwd, plane, reach, rightOnCounter, leftOnCounter);
+            report.Lean = Lean(o, fwd, plane, reach, rightOnCounter, leftOnCounter);
             if (rightOnCounter) OnCounter(true, o, fwd, right, plane, reach, report); else InLap(true, fwd, report);
             if (leftOnCounter) OnCounter(false, o, fwd, right, plane, reach, report); else InLap(false, fwd, report);
             Feet(o, fwd, right, style.Ring != "left", report);
@@ -391,7 +401,8 @@ namespace NovemberForever.Game
             var r = rig;
             Vector3 axis = model.right;
             float used = 0f;
-            while (used < LeanCap && !((!rightArm || Reaches(r.RightArm, r.RightForeArm, o, fwd, plane, reach)) && (!leftArm || Reaches(r.LeftArm, r.LeftForeArm, o, fwd, plane, reach))))
+            while (used < LeanCap && !((!rightArm || Reaches(r.RightArm, r.RightForeArm, o, fwd, plane, reach)) && (!leftArm || Reaches(r.LeftArm, r.LeftForeArm, o, fwd, plane, reach))
+                && (rightArm || LapReaches(true)) && (leftArm || LapReaches(false))))
             {
                 if (r.SpineMid != null) { Turn(r.SpineLow, axis, LeanStep * 0.5f); Turn(r.SpineMid, axis, LeanStep * 0.5f); }
                 else Turn(r.SpineLow, axis, LeanStep);
@@ -399,6 +410,20 @@ namespace NovemberForever.Game
             }
             if (used > 0f && r.Head != null) Turn(r.Head, axis, -used);
             return used;
+        }
+
+        static float Thigh(Transform hip, Transform knee) { return 0.07f * (knee.position - hip.position).magnitude / 0.45f; }   // half its thickness, scaled with the leg
+
+        /// <summary>Can the free hand touch the thigh from here?</summary>
+        bool LapReaches(bool rightSide)
+        {
+            var r = rig;
+            Transform up = rightSide ? r.RightArm : r.LeftArm, fore = rightSide ? r.RightForeArm : r.LeftForeArm, hand = rightSide ? r.RightHand : r.LeftHand;
+            Transform hip = rightSide ? r.RightUpLeg : r.LeftUpLeg, knee = rightSide ? r.RightLeg : r.LeftLeg;
+            float arm = ((fore.position - up.position).magnitude + (hand.position - fore.position).magnitude) * 0.97f;
+            for (float t = 0.2f; t <= 0.6f; t += 0.1f)
+                if ((Vector3.Lerp(hip.position, knee.position, t) + Vector3.up * Thigh(hip, knee) - up.position).magnitude <= arm) return true;
+            return false;
         }
 
         static bool Reaches(Transform upper, Transform fore, Vector3 o, Vector3 fwd, float plane, float reach)
@@ -463,16 +488,34 @@ namespace NovemberForever.Game
             Transform up = rightSide ? r.RightArm : r.LeftArm, fore = rightSide ? r.RightForeArm : r.LeftForeArm, hand = rightSide ? r.RightHand : r.LeftHand;
             Transform hip = rightSide ? r.RightUpLeg : r.LeftUpLeg, knee = rightSide ? r.RightLeg : r.LeftLeg;
             float l1 = (fore.position - up.position).magnitude, l2 = (hand.position - fore.position).magnitude;
-            float thigh = 0.07f * (knee.position - hip.position).magnitude / 0.45f;       // the thigh's half thickness, scaled with the leg
-            Vector3 target = hip.position + Vector3.up * thigh;
-            for (float t = 0.6f; t >= 0.1f; t -= 0.05f)
+            float thigh = Thigh(hip, knee), at = 0.6f, arm = (l1 + l2) * 0.97f;
+            // As far toward the knee as the arm reaches; out of reach all along, the nearest point, with the shoulder let down to it.
+            Transform collar = rightSide ? r.RightShoulder : r.LeftShoulder;
+            float side = 0f;
+            for (int k = 0; ; k++)
             {
-                target = Vector3.Lerp(hip.position, knee.position, t) + Vector3.up * thigh;
-                if ((target - up.position).magnitude <= (l1 + l2) * 0.97f) break;
+                float nearest = 99f;
+                for (float t = 0.6f; t >= 0.19f; t -= 0.05f)
+                {
+                    float d = (Vector3.Lerp(hip.position, knee.position, t) + Vector3.up * thigh - up.position).magnitude;
+                    if (d < nearest - 0.0005f) { nearest = d; at = t; }
+                    if (d <= arm) break;
+                }
+                if (nearest <= arm || collar == null || k >= 10) break;
+                if (side == 0f)
+                {
+                    float y = up.position.y;
+                    Turn(collar, model.forward, 2f);
+                    side = up.position.y < y ? 1f : -1f;
+                    if (side < 0f) Turn(collar, model.forward, -4f);
+                }
+                else Turn(collar, model.forward, 2f * side);
             }
+            Vector3 target = Vector3.Lerp(hip.position, knee.position, at) + Vector3.up * thigh;
             TwoBone(up, fore, hand, target, fore.position - fwd * 0.25f - Vector3.up);
-            Vector3 along = (knee.position - hip.position).normalized;
-            Aim(hand, hand.position + (hand.position - fore.position).normalized * 0.1f, hand.position + (along + Vector3.down * 0.3f).normalized * 0.1f);
+            // The palm on the thigh, whatever the wrist managed.
+            Vector3 palm = Vector3.Lerp(hip.position, knee.position, at + 0.25f) + Vector3.up * thigh * 0.8f;
+            Aim(hand, hand.position + (hand.position - fore.position).normalized * 0.1f, palm);
             report.LapGap = (hand.position - target).magnitude;
         }
 

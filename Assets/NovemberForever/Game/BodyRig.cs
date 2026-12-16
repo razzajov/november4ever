@@ -17,6 +17,9 @@ namespace NovemberForever.Game
         public Transform LeftShoulder, RightShoulder, LeftArm, RightArm;
         public Transform LeftUpLeg, RightUpLeg, LeftLeg, RightLeg, LeftToe, RightToe;
 
+        /// <summary>The way the face points with the body at rest (the model's bind pose), in the head bone's own space. Zero on an old prefab.</summary>
+        public Vector3 HeadForward;
+
         public bool HasContacts
         {
             get

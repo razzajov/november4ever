@@ -67,7 +67,7 @@ namespace NovemberForever.Game
         public void StandUp()
         {
             if (Seat == null) return;
-            Vector3 at = Seat.Approach + Vector3.up * 0.1f, from = transform.position;
+            Vector3 at = ClearBeside(Seat), from = transform.position;
             float yaw = Seat.Rotation.eulerAngles.y;
             LeaveSeat();
             body.enabled = false;
@@ -78,6 +78,23 @@ namespace NovemberForever.Game
             if (hold != null && hold.Rising) { gettingUp = true; return; }
             transform.position = at;
             body.enabled = true;
+        }
+
+        /// <summary>
+        /// Where to get off: the seat's get-on point, or the other side or behind when something is in the way there (the next
+        /// stool, a table). Put inside something, the player would be thrown out of it as soon as they can move.
+        /// </summary>
+        Vector3 ClearBeside(TownSeats.Seat seat)
+        {
+            if (!seat.AtCounter) return seat.Approach + Vector3.up * 0.1f;
+            Vector3 mine = Quaternion.Inverse(seat.Rotation) * (seat.Approach - seat.Position);
+            float r = body.radius + body.skinWidth;
+            foreach (var local in new[] { mine, new Vector3(-mine.x, 0, mine.z), new Vector3(mine.x, 0, -0.5f), new Vector3(-mine.x, 0, -0.5f), new Vector3(0, 0, -0.6f), new Vector3(0, 0, -0.8f) })
+            {
+                Vector3 at = seat.Position + seat.Rotation * local;
+                if (!Physics.CheckCapsule(at + Vector3.up * (r + 0.08f), at + Vector3.up * 1.5f, r, ~0, QueryTriggerInteraction.Ignore)) return at + Vector3.up * 0.02f;
+            }
+            return seat.Approach + Vector3.up * 0.1f;
         }
 
         void LeaveSeat()
