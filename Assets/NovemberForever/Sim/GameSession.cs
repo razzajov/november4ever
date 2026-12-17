@@ -73,6 +73,8 @@ namespace NovemberForever.Sim
         public BodyActionSettings Doings = new BodyActionSettings();
         /// <summary>The rest of the population: named, on routines, never talked to. Never null once loaded; Count is 0 when there are none.</summary>
         public Fillers Fillers;
+        /// <summary>What locals do with a quiet minute: potter about, mutter, pass a word. Never null once loaded.</summary>
+        public IdleLife Idle;
         /// <summary>Counts every model call, for the debug view. Wraps whichever client is in use.</summary>
         public LlmMeter Meter;
         /// <summary>
@@ -174,6 +176,8 @@ namespace NovemberForever.Sim
             string bodyProblem;
             g.Doings = BodyActionSettings.Load(dataDir, out bodyProblem);
             g.BodyProblem = bodyProblem;
+            string idleProblem;
+            g.Idle = new IdleLife(g, IdleSettings.Load(dataDir, out idleProblem));
             if (g.Life != null) g.StartLife();
 
             if (llm == null)
@@ -190,6 +194,7 @@ namespace NovemberForever.Sim
             string fillerProblem;
             g.Fillers = new Fillers(g, FillerSettings.Load(dataDir, out fillerProblem), fillerProblem);
             if (g.Fillers.Problem != null) g.Conversation.Templates.Problems.Add(g.Fillers.Problem);
+            if (idleProblem != null) g.Conversation.Templates.Problems.Add(idleProblem);
             g.Conversation.SetIntent = (id, kind, reason) => g.Residents.SetIntent(id, kind, reason, "overheard");
             g.SavePath = savePath;
             g.Tick();

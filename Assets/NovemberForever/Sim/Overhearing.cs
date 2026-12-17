@@ -40,6 +40,8 @@ namespace NovemberForever.Sim
         public string Line;
         /// <summary>The answer, or null when the other one has nothing written to say back.</summary>
         public string Answer;
+        /// <summary>Idle small talk from idle.json, not something either of them wrote: nobody overhearing it makes anything of it.</summary>
+        public bool Generic;
 
         public List<HeardLine> Heard(ResidentSim sim)
         {

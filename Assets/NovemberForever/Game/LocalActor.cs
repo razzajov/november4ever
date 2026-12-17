@@ -189,6 +189,7 @@ namespace NovemberForever.Game
             transform.position = ScheduleTarget(out placeVisible);
             if (placeVisible && game.Player != null) transform.position = PersonalSpace.Beside(game.Player, transform.position);
             Space.Reset();
+            ResetIdle();
             SetVisible(placeVisible);
             pathAge = 99f;
             SettleAction(placeVisible);
@@ -270,16 +271,18 @@ namespace NovemberForever.Game
                 if (Stance == "avoid" && placeVisible) target = KeepAway(target, player.position);
                 else hasAwaySpot = false;
                 target = ActionTarget(target, placeVisible);   // a seat or a wall, when that is what they are here for
+                target = Potter(target, placeVisible);          // now and then a turn about the place
                 // Measured flat: a spot whose height is off the ground by a little must still count as reached.
                 float gap = Flat(target - transform.position).magnitude;
                 if (gap > 0.3f && !(placeVisible && Visible && PersonalSpace.Taken(game.Player, target, transform.position)))
                 {
                     going = true;
                     SetVisible(true);
-                    MoveToward(target, PaceTo(gap), dt);
+                    if (Pottering && gap < 2f * IdleSet.WanderRadius + 1f) { running = false; MoveToward(target, PotterPace, dt); }
+                    else MoveToward(target, PaceTo(gap), dt);
                 }
                 else if (!placeVisible) SetVisible(false);
-                else if (!ArriveAction(dt)) Glance(player.position, dt);
+                else if (!ArriveAction(dt) && !IdleFace(dt)) Glance(player.position, dt);
             }
 
             if (Visible && !Seated) transform.position = Space.Keep(game.Player, before, transform.position, WalkSpeed * MoodPace, going, dt);
@@ -287,6 +290,7 @@ namespace NovemberForever.Game
             float moved = dt > 0 ? Flat(transform.position - before).magnitude / dt : 0;   // over the ground: a step up or down is not pace
             speedNow = Mathf.Lerp(speedNow, moved, 1f - Mathf.Exp(-8f * dt));
             DriveBody(speedNow);
+            Mutter();
         }
 
         /// <summary>
