@@ -30,6 +30,8 @@ namespace NovemberForever.Game
         float turn, nextGlance;
         bool sat;
 
+        /// <summary>Keeping out of the player, and the player out of them.</summary>
+        public readonly PersonalSpace Space = new PersonalSpace();
         GameRoot game;
         Animator animator;
         bool hasSitting, hasCarrying;
@@ -128,7 +130,8 @@ namespace NovemberForever.Game
                 return;
             }
 
-            if (!Arrived)
+            bool going = !Arrived && !PersonalSpace.Taken(game.Player, Target, transform.position);
+            if (going)
             {
                 // Late for where they should already be: step out. Otherwise their own pace.
                 bool late = Step.Kind != "walk";
@@ -137,6 +140,8 @@ namespace NovemberForever.Game
             else if (Time.time < lookAtUntil) Face(lookAt - transform.position, dt);
             else if (HasFacing) Face(Facing * Quaternion.Euler(0, turn, 0) * Vector3.forward, dt * 0.7f);
             if (Arrived && Step.Kind != "walk") Glance();
+
+            transform.position = Space.Keep(game.Player, before, transform.position, Pace, going, dt);
 
             float moved = dt > 0 ? Vector3.Distance(before, transform.position) / dt : 0;
             speedNow = Mathf.Lerp(speedNow, moved, 1f - Mathf.Exp(-8f * dt));
@@ -260,7 +265,7 @@ namespace NovemberForever.Game
             Vector3 step = Flat(next - transform.position);
             float distance = step.magnitude;
             if (distance < 0.001f) return;
-            Vector3 pos = transform.position + step / distance * Mathf.Min(distance, speed * dt);
+            Vector3 pos = transform.position + Space.Round(game.Player, transform.position, step / distance) * Mathf.Min(distance, speed * dt);
 
             RaycastHit ground;
             if (Physics.Raycast(pos + Vector3.up * 1.5f, Vector3.down, out ground, 4f, ~0, QueryTriggerInteraction.Ignore) && ground.collider.GetComponentInParent<PlayerController>() == null)

@@ -122,6 +122,7 @@ namespace NovemberForever.Game
             controller.skinWidth = 0.03f;
             controller.minMoveDistance = 0f;
             Player = playerObject.AddComponent<PlayerController>();
+            Player.Game = this;
             playerObject.AddComponent<NovemberForever.Town.DoorUser>();   // doors open as the player walks up; the player carries no keys
             // The controller rides its skin width above the ground, so the body is sunk by that much to stand on it.
             var body = new GameObject("Body");

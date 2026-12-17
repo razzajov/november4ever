@@ -37,6 +37,8 @@ namespace NovemberForever.Game
         bool hasAwaySpot;
         public bool Visible { get; private set; } = true;
 
+        /// <summary>Keeping out of the player, and the player out of them.</summary>
+        public readonly PersonalSpace Space = new PersonalSpace();
         GameRoot game;
         Animator animator;
         Renderer[] renderers;
@@ -185,6 +187,8 @@ namespace NovemberForever.Game
         {
             bool placeVisible;
             transform.position = ScheduleTarget(out placeVisible);
+            if (placeVisible && game.Player != null) transform.position = PersonalSpace.Beside(game.Player, transform.position);
+            Space.Reset();
             SetVisible(placeVisible);
             pathAge = 99f;
             SettleAction(placeVisible);
@@ -204,6 +208,7 @@ namespace NovemberForever.Game
                 playerSpeed = Mathf.Lerp(playerSpeed, v, 1f - Mathf.Exp(-8f * dt));
             }
 
+            bool going = false;
             if (InConversation || Approaching) leaning = false;
             if (UpdateSeated(dt))
             {
@@ -267,14 +272,17 @@ namespace NovemberForever.Game
                 target = ActionTarget(target, placeVisible);   // a seat or a wall, when that is what they are here for
                 // Measured flat: a spot whose height is off the ground by a little must still count as reached.
                 float gap = Flat(target - transform.position).magnitude;
-                if (gap > 0.3f)
+                if (gap > 0.3f && !(placeVisible && Visible && PersonalSpace.Taken(game.Player, target, transform.position)))
                 {
+                    going = true;
                     SetVisible(true);
                     MoveToward(target, PaceTo(gap), dt);
                 }
                 else if (!placeVisible) SetVisible(false);
                 else if (!ArriveAction(dt)) Glance(player.position, dt);
             }
+
+            if (Visible && !Seated) transform.position = Space.Keep(game.Player, before, transform.position, WalkSpeed * MoodPace, going, dt);
 
             float moved = dt > 0 ? Flat(transform.position - before).magnitude / dt : 0;   // over the ground: a step up or down is not pace
             speedNow = Mathf.Lerp(speedNow, moved, 1f - Mathf.Exp(-8f * dt));
@@ -352,7 +360,9 @@ namespace NovemberForever.Game
             float distance = step.magnitude;
             if (distance < 0.001f) return;
             Vector3 heading = step / distance;
-            Vector3 pos = transform.position + Steer(heading, distance) * Mathf.Min(distance, speed * dt);
+            Vector3 way = Steer(heading, distance);
+            if (!InConversation) way = Space.Round(game.Player, transform.position, way);
+            Vector3 pos = transform.position + way * Mathf.Min(distance, speed * dt);
 
             RaycastHit ground;
             if (Physics.Raycast(pos + Vector3.up * 1.5f, Vector3.down, out ground, 4f, ~0, QueryTriggerInteraction.Ignore) && ground.collider.GetComponentInParent<PlayerController>() == null)
