@@ -38,6 +38,12 @@ namespace NovemberForever.Game
         public TownSeats.Seat Seat { get; private set; }
         public bool Seated { get { return Seat != null; } }
 
+        /// <summary>The game, for who is in the way. Set by GameRoot.</summary>
+        public GameRoot Game;
+        public readonly PersonalSpace Space = new PersonalSpace();
+        /// <summary>Which way the player is trying to walk, in metres a second.</summary>
+        public Vector3 Heading { get { return lastMove; } }
+
         CharacterController body;
         Vector3 lastMove;
         float fall;
@@ -103,6 +109,7 @@ namespace NovemberForever.Game
             transform.position = position;
             body.enabled = true;
             Yaw = yaw;
+            Space.Reset();
             transform.rotation = Quaternion.Euler(0, yaw, 0);
             lastMove = Vector3.zero;
         }
@@ -171,7 +178,12 @@ namespace NovemberForever.Game
             }
 
             fall = body.isGrounded ? -1f : fall - 9.8f * Time.deltaTime;
-            body.Move((move + Vector3.up * fall) * Time.deltaTime);
+            float dt = Time.deltaTime;
+            Vector3 stepNow = move * dt, from = transform.position;
+            if (Game != null) stepNow = Space.PlayerStep(Game, from, stepNow, dt);
+            body.Move(stepNow + Vector3.up * fall * dt);
+            Vector3 went = transform.position - from; went.y = 0;
+            Space.PlayerMoved(move.magnitude * dt, went.magnitude, dt);
 
             if (Body != null && Body.runtimeAnimatorController != null)
             {

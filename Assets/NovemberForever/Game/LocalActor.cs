@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NovemberForever.Sim;
 using UnityEngine;
 using UnityEngine.AI;
@@ -36,6 +37,8 @@ namespace NovemberForever.Game
         bool hasAwaySpot;
         public bool Visible { get; private set; } = true;
 
+        /// <summary>Keeping out of the player, and the player out of them.</summary>
+        public readonly PersonalSpace Space = new PersonalSpace();
         GameRoot game;
         Animator animator;
         Renderer[] renderers;
@@ -56,8 +59,8 @@ namespace NovemberForever.Game
             name = "Local_" + def.Id;
             // A small ring around the spot, so several locals at one place do not stand in each other
             // and nobody is pushed through a wall however many locals there are.
-            float turn = index * 137.5f * Mathf.Deg2Rad, reach = 0.45f + 0.12f * (index % 4);
-            PlaceOffset = new Vector3(Mathf.Cos(turn) * reach, 0, Mathf.Sin(turn) * reach);
+            // Until they are first placed, the ring by index; after that PlaceSlot spreads whoever shares a place.
+            PlaceOffset = SlotOffset(index);
 
             var prefab = Resources.Load<GameObject>("Characters/" + def.Id);
             if (prefab != null)
@@ -105,6 +108,53 @@ namespace NovemberForever.Game
             prop.transform.localPosition = new Vector3(0.32f - grip.x, 0f, -0.28f - grip.z);
         }
 
+        /// <summary>Sunflower spiral: slot 0 on the spot, the rest about a metre and more apart from each other.</summary>
+        static Vector3 SlotOffset(int slot)
+        {
+            float turn = slot * 137.5f * Mathf.Deg2Rad, reach = 0.95f * Mathf.Sqrt(slot);
+            return new Vector3(Mathf.Cos(turn) * reach, 0, Mathf.Sin(turn) * reach);
+        }
+
+        const float SlotGap = 0.85f;
+        Vector3 slotPoint;
+        bool hasSlotPoint;
+        static readonly List<Vector3> slotTaken = new List<Vector3>();
+
+        // Where at the place this local stands: everyone due there picks, in order, the first slot on the spiral whose
+        // floor (after snapping to the navmesh) is clear of those who picked before. Redone a couple of times a second.
+        string slotPlace;
+        float slotAt = -99f;
+        void RefreshSlot(string place, Vector3 spot)
+        {
+            if (place == slotPlace && Time.time - slotAt < 0.5f) return;
+            slotPlace = place;
+            slotAt = Time.time;
+            slotTaken.Clear();
+            var residents = game.Session.Residents;
+            foreach (var other in game.Locals)
+            {
+                bool me = other == this;
+                if (!me && (residents.WhereIs(other.Id).Place != place || residents.IsAway(other.Id))) continue;
+                Vector3 own;
+                if (!me && game.OwnSpot(place, other.Id, out own)) { slotTaken.Add(own); continue; }
+                Vector3 pick = spot;
+                for (int k = 0; k < 24; k++)
+                {
+                    Vector3 want = spot + SlotOffset(k), flat = want;
+                    NavMeshHit hit;
+                    if (NavMesh.SamplePosition(want, out hit, 1.0f, NavMesh.AllAreas)) flat = new Vector3(hit.position.x, spot.y, hit.position.z);
+                    else if (k > 0) continue;   // off the floor: not a slot
+                    pick = flat;
+                    bool clear = true;
+                    foreach (var t in slotTaken)
+                        if (Flat(t - flat).sqrMagnitude < SlotGap * SlotGap) { clear = false; break; }
+                    if (clear) break;
+                }
+                slotTaken.Add(pick);
+                if (me) { slotPoint = pick; hasSlotPoint = true; return; }
+            }
+        }
+
         Vector3 ScheduleTarget(out bool placeVisible)
         {
             var where = game.Session.Residents.WhereIs(Id);
@@ -128,10 +178,8 @@ namespace NovemberForever.Game
                 return game.StandSpot(Def.Home, out spot) ? spot : transform.position;
             }
             if (!placeVisible) return spot;
-            // Keep to ground people can stand on.
-            NavMeshHit hit;
-            if (NavMesh.SamplePosition(spot + PlaceOffset, out hit, 1.0f, NavMesh.AllAreas)) return new Vector3(hit.position.x, spot.y, hit.position.z);
-            return spot;
+            RefreshSlot(where.Place, spot);
+            return hasSlotPoint ? slotPoint : spot;
         }
 
         /// <summary>Put the local where the schedule says, at once. Used on load and after sleeping.</summary>
@@ -139,6 +187,8 @@ namespace NovemberForever.Game
         {
             bool placeVisible;
             transform.position = ScheduleTarget(out placeVisible);
+            if (placeVisible && game.Player != null) transform.position = PersonalSpace.Beside(game.Player, transform.position);
+            Space.Reset();
             SetVisible(placeVisible);
             pathAge = 99f;
             SettleAction(placeVisible);
@@ -158,6 +208,7 @@ namespace NovemberForever.Game
                 playerSpeed = Mathf.Lerp(playerSpeed, v, 1f - Mathf.Exp(-8f * dt));
             }
 
+            bool going = false;
             if (InConversation || Approaching) leaning = false;
             if (UpdateSeated(dt))
             {
@@ -221,14 +272,17 @@ namespace NovemberForever.Game
                 target = ActionTarget(target, placeVisible);   // a seat or a wall, when that is what they are here for
                 // Measured flat: a spot whose height is off the ground by a little must still count as reached.
                 float gap = Flat(target - transform.position).magnitude;
-                if (gap > 0.3f)
+                if (gap > 0.3f && !(placeVisible && Visible && PersonalSpace.Taken(game.Player, target, transform.position)))
                 {
+                    going = true;
                     SetVisible(true);
                     MoveToward(target, PaceTo(gap), dt);
                 }
                 else if (!placeVisible) SetVisible(false);
                 else if (!ArriveAction(dt)) Glance(player.position, dt);
             }
+
+            if (Visible && !Seated) transform.position = Space.Keep(game.Player, before, transform.position, WalkSpeed * MoodPace, going, dt);
 
             float moved = dt > 0 ? Flat(transform.position - before).magnitude / dt : 0;   // over the ground: a step up or down is not pace
             speedNow = Mathf.Lerp(speedNow, moved, 1f - Mathf.Exp(-8f * dt));
@@ -305,7 +359,10 @@ namespace NovemberForever.Game
             Vector3 step = Flat(next - transform.position);
             float distance = step.magnitude;
             if (distance < 0.001f) return;
-            Vector3 pos = transform.position + step / distance * Mathf.Min(distance, speed * dt);
+            Vector3 heading = step / distance;
+            Vector3 way = Steer(heading, distance);
+            if (!InConversation) way = Space.Round(game.Player, transform.position, way);
+            Vector3 pos = transform.position + way * Mathf.Min(distance, speed * dt);
 
             RaycastHit ground;
             if (Physics.Raycast(pos + Vector3.up * 1.5f, Vector3.down, out ground, 4f, ~0, QueryTriggerInteraction.Ignore) && ground.collider.GetComponentInParent<PlayerController>() == null)
@@ -315,6 +372,30 @@ namespace NovemberForever.Game
 
             transform.position = pos;
             if (!InConversation) Face(step, dt);
+        }
+
+        const float PassGap = 0.8f;
+
+        /// <summary>Bend the way of walking away from locals close by, so people on one route pass each other instead of through.</summary>
+        Vector3 Steer(Vector3 heading, float distanceLeft)
+        {
+            if (distanceLeft < 0.5f) return heading;   // arriving: the slot spacing keeps the end clear
+            Vector3 push = Vector3.zero;
+            foreach (var other in game.Locals)
+            {
+                if (other == this || !other.Visible) continue;
+                Vector3 away = Flat(transform.position - other.transform.position);
+                float d = away.magnitude;
+                if (d >= PassGap) continue;
+                // Dead on top of each other: the one later in the list steps aside to its right.
+                away = d < 0.02f ? Flat(transform.right) : away / d;
+                push += away * (1f - d / PassGap);
+            }
+            if (push.sqrMagnitude < 0.0001f) return heading;
+            Vector3 dir = (heading + push * 1.5f).normalized;
+            if (Vector3.Dot(dir, heading) < 0.2f) dir = heading;   // never turn back on the way
+            NavMeshHit hit;
+            return NavMesh.SamplePosition(transform.position + dir * 0.4f, out hit, 0.3f, NavMesh.AllAreas) ? dir : heading;
         }
 
         int areaMask = NavMesh.AllAreas, areaMaskVersion = -1;
