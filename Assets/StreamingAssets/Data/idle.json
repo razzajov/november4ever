@@ -1,0 +1,193 @@
+{
+  "about": "What locals do with a quiet minute: potter about the place their day has put them, talk to themselves, pass a word with whoever is next to them. Dressing round the written lives, never instead of them. No model calls. Add a line here and it is in the game.",
+  "enabled": true,
+  "seed": 2121,
+
+  "wander_chance": 65,
+  "wander_radius": 3.2,
+  "wander_pause": [4, 12],
+  "wander_rest": [8, 26],
+  "wander_pace": 0.55,
+
+  "mutter_minutes": 12,
+  "mutter_chance": 35,
+
+  "mutters": [
+    {
+      "words": ["smoke", "cigarette"],
+      "lines": [
+        "One more. Then I quit.",
+        "Last one. I say that every time.",
+        "Doesn't even taste like anything anymore.",
+        "Fog's thick enough to smoke by itself."
+      ]
+    },
+    {
+      "words": ["on the phone", "phone call", "video call", "texting", "phone"],
+      "not": ["phone book"],
+      "lines": [
+        "Pick up. Pick up.",
+        "One bar. There's never more than one bar.",
+        "Read at 4:10. Not a word since.",
+        "Sure. Sure. Fine."
+      ]
+    },
+    {
+      "words": ["coffee", "tea", "thermos", "flask", "mug"],
+      "not": ["making coffee", "coffee pot", "coffee machine"],
+      "lines": [
+        "Still hot. That's something.",
+        "Needs another sugar. Needs more than sugar.",
+        "Mmm. Better than the stuff at home.",
+        "Don't let it go cold. Don't let it go cold."
+      ]
+    },
+    {
+      "words": ["reading", "the paper", "newspaper", "crossword", "word search", "paperback", "novel", "book", "books"],
+      "lines": [
+        "Seven letters. Starts with an M.",
+        "Same page three times. Concentrate.",
+        "Hm. They've changed the ending. Haven't they.",
+        "Nothing in the paper. Nothing in the paper ever."
+      ]
+    },
+    {
+      "words": ["eating", "breakfast", "lunch", "dinner", "supper", "soup", "eggs", "sandwich", "toast", "fries"],
+      "not": ["making dinner", "making his breakfast", "making her breakfast", "cooking", "running lunch"],
+      "lines": [
+        "Bit more salt.",
+        "Somebody's cooking something good.",
+        "Cold already. Always cold already.",
+        "I was hungrier than I thought."
+      ]
+    },
+    {
+      "words": ["beer", "whiskey", "one drink", "one beer", "tending bar", "at the bar", "the bar"],
+      "lines": [
+        "One more and I'm gone.",
+        "That jukebox has been stuck on the same four songs since spring.",
+        "Tab's getting long.",
+        "Slow tonight."
+      ]
+    },
+    {
+      "words": ["waiting at the bus", "bus shelter", "bus stop", "waiting for the bus", "shelter"],
+      "lines": [
+        "It was supposed to be here at ten past.",
+        "Every time. Every single time.",
+        "Should've walked.",
+        "If it doesn't come I'm going home."
+      ]
+    },
+    {
+      "words": ["washing", "laundry", "dryer", "wash-o-mat", "folding"],
+      "lines": [
+        "Where does the other sock go. Where.",
+        "Four quarters. Four. Who has four quarters.",
+        "Still damp. Another dime.",
+        "Don't shrink. Don't shrink."
+      ]
+    },
+    {
+      "words": ["freight", "yard", "crossing", "railway", "train", "signal"],
+      "lines": [
+        "That's the six-forty. Right on time, for once.",
+        "Long one. Don't even try to count.",
+        "Can hear it before you see it. Every time.",
+        "Gate's down. Always down when you're in a hurry."
+      ]
+    },
+    {
+      "words": ["sweeping", "shelving", "cleaning", "wiping", "mopping", "raking", "stacking", "unlocking", "locking up", "closing up"],
+      "lines": [
+        "Swept it an hour ago. Look at it.",
+        "Who keeps tracking mud in here.",
+        "Nobody's ever put this back where it goes.",
+        "Another day, another dollar. A small dollar."
+      ]
+    },
+    {
+      "words": ["working the counter", "behind the counter", "on the counter", "late counter", "on the till", "waiting tables", "working the fryer", "on the grill", "evening grill"],
+      "lines": [
+        "Quiet. It'll get busy the second I sit down.",
+        "Order up. Order up. Nobody's even ordered.",
+        "I can smell this grease in my sleep.",
+        "Feet hurt already."
+      ]
+    },
+    {
+      "words": ["walking", "a walk", "on patrol", "rounds", "heading", "on the way"],
+      "lines": [
+        "Cold enough to see my breath.",
+        "Left the stove on? No. No, I didn't.",
+        "Bad knees in this weather.",
+        "Keep moving. Keep moving."
+      ]
+    },
+    {
+      "words": ["homework", "workbook", "studying", "school"],
+      "lines": [
+        "That can't be right. That can't be the answer.",
+        "Nobody uses this in real life.",
+        "Eleven. No, twelve. No."
+      ]
+    }
+  ],
+
+  "by_body": {
+    "stand": [
+      "Hm.",
+      "Where did I put it.",
+      "Should be going. Shouldn't I.",
+      "Just a minute more.",
+      "Somebody's late."
+    ],
+    "sit": [
+      "Nice to be off my feet.",
+      "Could sit here all day.",
+      "Mm. Comfortable, this.",
+      "Won't get up. Won't get up."
+    ],
+    "lean": [
+      "Good wall, this.",
+      "Don't mind me, wall.",
+      "Might just stay here.",
+      "Anybody got the time?"
+    ]
+  },
+
+  "any": [
+    "Four degrees. Feels like less.",
+    "Same fog as yesterday.",
+    "November. Still November.",
+    "Is it ever going to be December.",
+    "Can't remember the last time we had any sun.",
+    "Light's gone by four. Every day.",
+    "Smells like rain. It won't, though.",
+    "Cold gets in everywhere.",
+    "Funny how the days run together.",
+    "Another quiet one."
+  ],
+
+  "small_talk_gap_minutes": 20,
+  "small_talk": [
+    { "say": "Cold enough for you?", "reply": "Colder every day." },
+    { "say": "You see that fog this morning?", "reply": "Couldn't see my own hand." },
+    { "say": "Did you hear the freight last night?", "reply": "Hard not to. Shook the whole shelf." },
+    { "say": "Quiet today.", "reply": "Quiet's fine by me." },
+    { "say": "You're up early.", "reply": "Not by choice." },
+    { "say": "Think it'll ever clear?", "reply": "Not before Christmas." },
+    { "say": "Bus was late again.", "reply": "Bus is always late." },
+    { "say": "They say rain tomorrow.", "reply": "They said that yesterday." },
+    { "say": "How's the family?", "reply": "Hanging in there. You?" },
+    { "say": "Prices keep going up.", "reply": "Coffee's up another dime. Another dime!" },
+    { "say": "Heard they might cut hours again.", "reply": "Don't say that out loud." },
+    { "say": "Sleep any?", "reply": "Some. Not enough." },
+    { "say": "Look at that sky.", "reply": "What sky?" },
+    { "say": "Anything good on lately?", "reply": "Same three channels." },
+    { "say": "You hear about Corbin Falls?", "reply": "Always something happening in Corbin Falls." },
+    { "say": "Kids these days.", "reply": "Were we any better?" },
+    { "say": "Heat's barely working at my place.", "reply": "Mine's worse. Wear your coat to bed." },
+    { "say": "Funny kind of month.", "reply": "Longest one I can remember." }
+  ]
+}

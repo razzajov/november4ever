@@ -93,7 +93,8 @@ namespace NovemberForever.Game
             }
             foreach (var kv in byPlace)
             {
-                var ex = Session.Conversation.TryLocalExchange(kv.Key, kv.Value);
+                // What they have written to say to each other first; failing that, a word about the weather.
+                var ex = Session.Conversation.TryLocalExchange(kv.Key, kv.Value) ?? Session.Idle.SmallTalk(kv.Key, kv.Value);
                 if (ex == null) continue;
                 var from = Find(ex.From);
                 var to = Find(ex.To);
@@ -103,6 +104,10 @@ namespace NovemberForever.Game
                 if (!string.IsNullOrEmpty(ex.Answer)) { pendingAnswer = ex; pendingAnswerAt = Time.unscaledTime + ChatterAnswerSeconds; }
                 // Seen talking is talking: it counts between the two of them like any other meeting.
                 Session.Town.SawTogether(ex.From, ex.To, ex.PlaceId);
+                from.LookAtFor(to.transform.position, 4f);
+                to.LookAtFor(from.transform.position, 6f);
+                // Idle small talk is only dressing: nobody makes anything of it, so it costs no model call.
+                if (ex.Generic) return;
                 Vector3 middle = (from.transform.position + to.transform.position) * 0.5f;
                 var heard = ex.Heard(Session.Residents);
                 foreach (var listener in InEarshotOf(middle, new[] { ex.From, ex.To }))
