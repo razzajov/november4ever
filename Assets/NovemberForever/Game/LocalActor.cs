@@ -56,8 +56,8 @@ namespace NovemberForever.Game
             name = "Local_" + def.Id;
             // A small ring around the spot, so several locals at one place do not stand in each other
             // and nobody is pushed through a wall however many locals there are.
-            float turn = index * 137.5f * Mathf.Deg2Rad, reach = 0.45f + 0.12f * (index % 4);
-            PlaceOffset = new Vector3(Mathf.Cos(turn) * reach, 0, Mathf.Sin(turn) * reach);
+            // Until they are first placed, the ring by index; after that PlaceSlot spreads whoever shares a place.
+            PlaceOffset = SlotOffset(index);
 
             var prefab = Resources.Load<GameObject>("Characters/" + def.Id);
             if (prefab != null)
@@ -105,6 +105,30 @@ namespace NovemberForever.Game
             prop.transform.localPosition = new Vector3(0.32f - grip.x, 0f, -0.28f - grip.z);
         }
 
+        /// <summary>Sunflower spiral: slot 0 on the spot, the rest about a metre and more apart from each other.</summary>
+        static Vector3 SlotOffset(int slot)
+        {
+            float turn = slot * 137.5f * Mathf.Deg2Rad, reach = 0.95f * Mathf.Sqrt(slot);
+            return new Vector3(Mathf.Cos(turn) * reach, 0, Mathf.Sin(turn) * reach);
+        }
+
+        // Which slot at the place this local takes: their rank among everyone due at the same place. Looked at a couple of times a second.
+        string slotPlace;
+        float slotAt = -99f;
+        void RefreshSlot(string place)
+        {
+            if (place == slotPlace && Time.time - slotAt < 0.5f) return;
+            slotPlace = place;
+            slotAt = Time.time;
+            int rank = 0;
+            foreach (var other in game.Locals)
+            {
+                if (other == this) break;
+                if (game.Session.Residents.WhereIs(other.Id).Place == place && !game.Session.Residents.IsAway(other.Id)) rank++;
+            }
+            PlaceOffset = SlotOffset(rank);
+        }
+
         Vector3 ScheduleTarget(out bool placeVisible)
         {
             var where = game.Session.Residents.WhereIs(Id);
@@ -128,6 +152,7 @@ namespace NovemberForever.Game
                 return game.StandSpot(Def.Home, out spot) ? spot : transform.position;
             }
             if (!placeVisible) return spot;
+            RefreshSlot(where.Place);
             // Keep to ground people can stand on.
             NavMeshHit hit;
             if (NavMesh.SamplePosition(spot + PlaceOffset, out hit, 1.0f, NavMesh.AllAreas)) return new Vector3(hit.position.x, spot.y, hit.position.z);
