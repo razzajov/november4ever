@@ -262,6 +262,8 @@ namespace NovemberForever.Game
             foreach (var actor in Locals)
             {
                 if (!actor.Visible) continue;
+                // Names are for people the player has talked to. Strangers stay unlabelled (the observer sees everyone).
+                if (!Observing && !Session.Residents.PlayerKnows(actor.Id)) continue;
                 Vector3 head = actor.transform.position + Vector3.up * 2.05f;
                 Vector3 screen = cam.WorldToScreenPoint(head);
                 if (screen.z < 0.5f || screen.z > far) continue;

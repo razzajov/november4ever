@@ -396,6 +396,13 @@ namespace NovemberForever.Sim
             if (Tags.Has(Tags.Moods, mood)) s.Mood = mood;
         }
 
+        /// <summary>True once the player has talked with this local, so the game may show their name. Strangers stay unnamed.</summary>
+        public bool PlayerKnows(string localId)
+        {
+            LocalState s;
+            return States.TryGetValue(localId, out s) && (s.Conversations > 0 || s.LastTalkAbs >= 0);
+        }
+
         void AddFactAt(string localId, int day, int minute, string text, string kind, bool pinned)
         {
             text = Clip(text, 220);

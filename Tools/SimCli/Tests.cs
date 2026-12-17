@@ -471,6 +471,7 @@ namespace NovemberForever.SimCli
             var llm = new ScriptedLlm();
             var g = New(llm);
             var tyler = g.Residents.States["tyler"];
+            Check(!g.Residents.PlayerKnows("tyler"), "a local the player has not talked to is a stranger, no name shown");
             g.Clock.Set(1, 10 * 60 + 5);
             Check(g.Residents.Defs["tyler"].Barks != null && g.Residents.Defs["elena"].Barks != null, "both locals have a bank of written lines");
 
@@ -491,6 +492,7 @@ namespace NovemberForever.SimCli
             llm.Replies.Enqueue(Sum);
             await g.Conversation.End("goodbye");
             Check(tyler.Conversations == 1, "an answered hello counts as a conversation");
+            Check(g.Residents.PlayerKnows("tyler"), "a local the player has talked to is known, so their name shows");
 
             // Walking up with E just after a hello: they do not say hello twice.
             g.Clock.Set(2, 10 * 60 + 5);
