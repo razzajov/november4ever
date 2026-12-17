@@ -841,6 +841,14 @@ namespace NovemberForever.Sim
             return One(byName, i, abs, 7).Replace("{hello}", plain).Replace("{name}", otherName);
         }
 
+        /// <summary>They and the played character know each other ("player" in their knows list), so their name is shown over them.</summary>
+        public bool KnowsPlayer(int i)
+        {
+            if (i < 0 || i >= Count) return false;
+            var knows = Def(i).Knows;
+            return knows != null && knows.Contains("player");
+        }
+
         /// <summary>What they say when the player tries to talk to them. There is always one.</summary>
         public string BrushOff(int i, double abs)
         {

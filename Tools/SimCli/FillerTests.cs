@@ -18,6 +18,9 @@ namespace NovemberForever.SimCli
             Check(f != null && f.Problem == null, "fillers.json loads clean: " + (f == null ? "no fillers" : f.Problem ?? "ok"));
             if (f == null || f.Count == 0) { Check(false, "there are fillers to check"); return; }
             Check(f.Count >= 40, "the town has at least forty people besides the locals: " + f.Count);
+            var friends = Enumerable.Range(0, f.Count).Where(i => f.KnowsPlayer(i)).ToList();
+            Check(friends.Count > 0 && friends.Count < f.Count && friends.All(i => f.Def(i).Knows.Contains("player")) && !f.KnowsPlayer(-1) && !f.KnowsPlayer(f.Count),
+                "some of them know the player and get a name over them, the rest are strangers: " + friends.Count + " of " + f.Count);
 
             // ---- Who they are ----
             var localNames = new HashSet<string>(g.Residents.Defs.Values.Select(d => d.Name.Split(' ').Last()), StringComparer.OrdinalIgnoreCase);

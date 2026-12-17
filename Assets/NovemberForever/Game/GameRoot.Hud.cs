@@ -262,13 +262,10 @@ namespace NovemberForever.Game
             foreach (var actor in Locals)
             {
                 if (!actor.Visible) continue;
-                Vector3 head = actor.transform.position + Vector3.up * 2.05f;
-                Vector3 screen = cam.WorldToScreenPoint(head);
-                if (screen.z < 0.5f || screen.z > far) continue;
-                float alpha = Mathf.Clamp01((far - screen.z) / 6f);
                 bool followed = Observing && actor.Id == ObservedId;
-                Color ink = followed ? SubtitleYellow : new Color(1, 1, 1, 0.8f * alpha);
-                Outlined(new Rect(screen.x / s - 150, (Screen.height - screen.y) / s - 40, 300, 40), actor.Def.Name, style, ink);
+                Vector3 screen;
+                Color ink;
+                if (!DrawName(actor.transform.position, actor.Def.Name, far, followed, style, out screen, out ink)) continue;
                 if (Observing && screen.z < 35f)
                 {
                     string mood;
@@ -277,6 +274,27 @@ namespace NovemberForever.Game
                     Outlined(new Rect(screen.x / s - 150, (Screen.height - screen.y) / s, 300, 22), mood, moodStyle, new Color(ink.r, ink.g, ink.b, ink.a * 0.75f));
                 }
             }
+            // The rest of the town: only the ones the player knows. Everyone else is a face.
+            foreach (var body in FillerBodies)
+            {
+                if (body == null || !Session.Fillers.KnowsPlayer(body.Index)) continue;
+                Vector3 screen;
+                Color ink;
+                DrawName(body.transform.position, body.Def.Name, far, false, style, out screen, out ink);
+            }
+        }
+
+        /// <summary>One name over one head. False when they are behind the camera or too far off to read.</summary>
+        bool DrawName(Vector3 feet, string text, float far, bool followed, GUIStyle style, out Vector3 screen, out Color ink)
+        {
+            float s = Screen.height / 1080f;
+            ink = Color.clear;
+            screen = cam.WorldToScreenPoint(feet + Vector3.up * 2.05f);
+            if (screen.z < 0.5f || screen.z > far) return false;
+            float alpha = Mathf.Clamp01((far - screen.z) / 6f);
+            ink = followed ? SubtitleYellow : new Color(1, 1, 1, 0.8f * alpha);
+            Outlined(new Rect(screen.x / s - 150, (Screen.height - screen.y) / s - 40, 300, 40), text, style, ink);
+            return true;
         }
 
         void DrawPortrait(float x, float y)
